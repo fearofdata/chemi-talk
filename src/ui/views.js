@@ -426,6 +426,33 @@ export function renderChemi(app) {
 }
 
 /* ---------------- 사주 기본 리포트 블록 ---------------- */
+export function tenGodPanelHtml(sd, key) {
+  const p = sd && sd.panels ? sd.panels[key] : null;
+  if (!p) return '';
+  const head = `<div class="tghead"><span class="tgpill">${d.esc(p.label)}</span><span class="tgstage">${d.esc(p.stage)}</span></div>
+    <p class="tglead">${d.esc(p.lead)}</p>`;
+  if (p.empty) {
+    return `<div class="tengod tg-empty" data-tengod-panel data-pillar="${p.key}">
+      ${head}
+      <div class="tgempty">
+        <p>출생시간을 입력하면 말년 · 속마음 자리 풀이까지 열려요.</p>
+        <button type="button" class="btn line sm" data-act="open-edit-me">출생시간 입력하기</button>
+      </div>
+    </div>`;
+  }
+  const rows = p.rows.map((r) => `<div class="tgrow">
+      <div class="tgtag">${d.esc(r.tag)}</div>
+      <div class="tgtop"><span class="tgname">${d.esc(r.name)}</span><span class="tgplain">${d.esc(r.plain)}</span></div>
+      <p class="tgdesc">${d.esc(r.desc)}</p>
+      <p class="tgread">${d.esc(r.read)}</p>
+    </div>`).join('');
+  return `<div class="tengod" data-tengod-panel data-pillar="${p.key}">
+    ${head}
+    <div class="tgrows">${rows}</div>
+    <p class="tgfoot">같은 이름이라도 어느 기둥에 앉았느냐에 따라 쓰임이 달라져요. 위 글자는 겉으로 드러나는 쪽, 아래 글자는 생활에서 실제로 쓰이는 쪽으로 읽으면 쉬워요.</p>
+  </div>`;
+}
+
 function pillarCell(label, hanja, hangul, image, element, extra = '') {
   return `<div class="pcell" style="background:${ELEMENT_SOFT[element] || '#F7F8FA'};${extra}">
     <div class="hj" style="color:${ELEMENT_COLOR[element] || 'var(--ink)'}">${hanja}</div>
@@ -434,21 +461,22 @@ function pillarCell(label, hanja, hangul, image, element, extra = '') {
   </div>`;
 }
 
-function wongukHtml(sd) {
+function wongukHtml(sd, openKey = 'day') {
   const maxN = Math.max(...sd.bars.map((b) => b.n), 1);
   const maxG = Math.max(...sd.godBars.map((b) => b.n), 1);
+  const open = sd.panels && sd.panels[openKey] ? openKey : 'day';
 
-  const pillars = sd.pillars.map((p) => `<div class="pillar ${p.isDay ? 'day' : ''}" data-pillar="${p.key}">
+  const pillars = sd.pillars.map((p) => `<button type="button" class="pillar ${p.isDay ? 'day' : ''} ${p.key === open ? 'on' : ''}" data-act="pillar" data-key="${p.key}" aria-pressed="${p.key === open}" aria-label="${p.label} 뜻과 자리 풀이 보기">
       <div class="pos">${p.label}</div>
       ${pillarCell('', p.stemHanja, p.stem, p.stemImage, p.stemElement)}
       ${pillarCell('', p.branchHanja, p.branch, p.branchImage, p.branchElement)}
       <div class="pgod">${[p.stemGod, p.branchGod].filter(Boolean).join(' · ') || '나'}</div>
-    </div>`).join('');
+    </button>`).join('');
 
-  const unknown = sd.hasHour ? '' : `<div class="pillar unknown" data-pillar="hour">
+  const unknown = sd.hasHour ? '' : `<button type="button" class="pillar unknown ${open === 'hour' ? 'on' : ''}" data-act="pillar" data-key="hour" aria-pressed="${open === 'hour'}" aria-label="시주 뜻과 자리 풀이 보기">
       <div class="pos">시주</div>
       <div class="pcell tall"><div class="hg">?</div><div class="im">시간 모름</div></div>
-    </div>`;
+    </button>`;
 
   const bars = sd.bars.map((b) => `<div class="ebar" data-element="${b.e}">
       <span class="el" style="color:${b.color}">${b.e}</span>
@@ -471,7 +499,9 @@ function wongukHtml(sd) {
     <div class="card">
       <div class="day-point">나는 <b style="color:${ELEMENT_COLOR[sd.dayElement]}">${sd.stemHanja} ${d.esc(sd.stem)}</b> · ${d.esc(sd.dayPoint)} · ${d.esc(sd.dayElementLabel)}의 기운</div>
       <div class="pillars">${pillars}${unknown}</div>
-      ${sd.hasHour ? '' : '<button class="btn line sm mt12" data-act="open-edit-me" style="width:100%">출생시간을 넣으면 시주까지 채워져요</button>'}
+      <p class="tg-hint">기둥을 누르면 그 자리의 글자 뜻과 풀이가 열려요</p>
+      ${tenGodPanelHtml(sd, open)}
+      ${sd.hasHour || open === 'hour' ? '' : '<button class="btn line sm mt12" data-act="open-edit-me" style="width:100%">출생시간을 넣으면 시주까지 채워져요</button>'}
       <div class="divider"></div>
       <div class="card-title">오행 밸런스 <span class="opt2">강한 ${d.esc(sd.strong.label)} · 부족한 ${d.esc(sd.weak.label)}</span></div>
       <div class="ebars">${bars}</div>
@@ -607,7 +637,7 @@ export function renderMe(app) {
     </div>
 
     ${todayHtml(app.todayFortune)}
-    ${sd ? wongukHtml(sd) : ''}
+    ${sd ? wongukHtml(sd, app.ui?.pillar || 'day') : ''}
     ${sd ? areasHtml(sd) : ''}
     ${sd ? flowHtml(sd) : ''}
 

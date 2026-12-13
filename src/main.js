@@ -3,7 +3,7 @@ import { analyzePair, dailyMatches, analyzeGroup, talkOf } from './core/scoring.
 import { buildSelfReport } from './core/selfReport.js';
 import { buildSajuDetail } from './core/sajuDetail.js';
 import { buildToday } from './core/todayFortune.js';
-import { renderOnboarding, renderPeople, renderChemi, renderMe, renderGroup, renderInvite, ICONS, mbtiChoiceGrid } from './ui/views.js';
+import { renderOnboarding, renderPeople, renderChemi, renderMe, renderGroup, renderInvite, ICONS, mbtiChoiceGrid, tenGodPanelHtml } from './ui/views.js';
 import { drawShareCard, drawSelfCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
 import * as d from './ui/dom.js';
@@ -25,7 +25,7 @@ function loadState() {
 
 const app = {
   state: loadState(),
-  ui: { situation: 'usual', accOpen: false, selectMode: false, selected: [], groupIds: [] },
+  ui: { situation: 'usual', accOpen: false, selectMode: false, selected: [], groupIds: [], pillar: 'day' },
   tab: 'chemi',
   todayDate: new Date(),
   today: computeTodayIljin(new Date()),
@@ -435,6 +435,24 @@ document.addEventListener('click', async (ev) => {
   if (act === 'situation') {
     app.ui.situation = el.dataset.key;
     render();
+    return;
+  }
+
+  if (act === 'pillar') {
+    const key = el.dataset.key;
+    const sd = app.sajuDetail;
+    if (!sd || !sd.panels || !sd.panels[key]) return;
+    app.ui.pillar = key;
+    const section = el.closest('[data-saju-wonguk]');
+    if (section) {
+      section.querySelectorAll('[data-act="pillar"]').forEach((b) => {
+        const on = b.dataset.key === key;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const panel = section.querySelector('[data-tengod-panel]');
+      if (panel) panel.outerHTML = tenGodPanelHtml(sd, key);
+    }
     return;
   }
 

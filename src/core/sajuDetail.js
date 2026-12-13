@@ -2,12 +2,13 @@
  * 사주 기본 리포트 조립 — 원국표 · 오행 밸런스 · 4대 영역 · 올해/이달 흐름
  * 화면에 쓰는 값만 만든다. 계산은 core/saju.js, 문구는 content/sajuReport.js.
  */
-import { ELEMENTS, ELEMENT_LABEL, GOD_GROUPS } from './saju.js';
+import { ELEMENTS, ELEMENT_LABEL, GOD_GROUPS, tenGod } from './saju.js';
 import {
   STEM_IMAGE, BRANCH_IMAGE, ELEMENT_COLOR, ELEMENT_SOFT, ELEMENT_TRAIT,
   GOD_GROUP_LABEL, AREA_WORK, AREA_MONEY, AREA_LOVE, AREA_PEOPLE,
   YEAR_FLOW, MONTH_FLOW, DAY_BRANCH_FLOW, RELATION_PLAIN,
 } from '../content/sajuReport.js';
+import { TEN_GOD_MEANING, PILLAR_POSITION, TEN_GOD_AT, DAY_STEM_SELF } from '../content/tenGods.js';
 
 const WORK_TIP = {
   목: '새로 시작하는 자리에서 먼저 손 드는 쪽이 유리함. 벌인 일은 하나만 끝내도 값이 남음.',
@@ -96,6 +97,55 @@ export function buildSajuDetail(me, flow) {
       branchGod: p.branchGod,
       isDay: p.key === 'day',
     };
+  });
+
+  /* ── 기둥별 글자 뜻·자리 풀이 (기둥을 누르면 열린다) ── */
+  const PILLAR_KEYS = ['year', 'month', 'day', 'hour'];
+  const byKey = Object.fromEntries(pillars.map((p) => [p.key, p]));
+  const panels = {};
+  PILLAR_KEYS.forEach((key) => {
+    const pos = PILLAR_POSITION[key];
+    const p = byKey[key];
+    if (!pos) return;
+    if (!p) {
+      panels[key] = { key, label: pos.label, stage: pos.stage, lead: pos.lead, empty: true, rows: [] };
+      return;
+    }
+    const rows = [];
+    if (key === 'day') {
+      const self = DAY_STEM_SELF[p.stem] || DAY_STEM_SELF.갑;
+      rows.push({
+        tag: '위 글자',
+        name: '일간 · 나 본인',
+        plain: self.plain,
+        desc: `${p.stem} · ${(STEM_IMAGE[p.stem] || {}).image || ''}`,
+        read: self.read,
+      });
+    } else {
+      const god = p.stemGod || tenGod(stem, p.stem);
+      const m = TEN_GOD_MEANING[god];
+      if (m) {
+        rows.push({
+          tag: '위 글자',
+          name: god,
+          plain: m.plain,
+          desc: m.desc,
+          read: (TEN_GOD_AT[key] || {})[god] || '',
+        });
+      }
+    }
+    const branchGod = p.branchGod;
+    const bm = TEN_GOD_MEANING[branchGod];
+    if (bm) {
+      rows.push({
+        tag: key === 'day' ? '아래 글자 · 배우자 자리' : '아래 글자',
+        name: branchGod,
+        plain: bm.plain,
+        desc: bm.desc,
+        read: (TEN_GOD_AT[key] || {})[branchGod] || '',
+      });
+    }
+    panels[key] = { key, label: pos.label, stage: pos.stage, lead: pos.lead, empty: false, rows };
   });
 
   /* ── 오행 밸런스 ── */
@@ -189,6 +239,7 @@ export function buildSajuDetail(me, flow) {
     dayElement: el,
     dayElementLabel: ELEMENT_LABEL[el] || el,
     pillars,
+    panels,
     hasHour: Boolean(me.time),
     bars,
     strong: { e: strongEl, label: ELEMENT_LABEL[strongEl], text: ELEMENT_TRAIT[strongEl].strong },
