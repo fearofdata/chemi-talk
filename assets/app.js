@@ -1,4 +1,4 @@
-/* 케미톡 MVP — build 산출물. 원본은 src/ (npm run build로 재생성) */
+/* 케미톡 — build 산출물. 원본은 src/ (npm run build로 재생성) */
 (() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
@@ -3595,8 +3595,8 @@
     const elRel = elementRelation(a.dayElement, b.dayElement);
     const deltaA = today ? iljinAffinity(a, today) : 0;
     const deltaB = today ? iljinAffinity(b, today) : 0;
-    const todayScore = Math.max(20, Math.min(99, Math.round(score + (deltaA + deltaB) * 0.7)));
-    const todayBand = scoreBand(todayScore);
+    const todayScore2 = Math.max(20, Math.min(99, Math.round(score + (deltaA + deltaB) * 0.7)));
+    const todayBand = scoreBand(todayScore2);
     return {
       a,
       b,
@@ -3612,7 +3612,7 @@
       myManual: manualOf(a),
       weights: w,
       score,
-      todayScore,
+      todayScore: todayScore2,
       todayBand,
       sajuScore,
       mbtiScore: mScore,
@@ -3728,6 +3728,256 @@
       elementGap: elementGap.e,
       mbtiGap,
       totalScore: avg
+    };
+  }
+
+  // src/content/today.js
+  var TODAY_ELEMENT = {
+    \uBAA9: {
+      image: "\uD070 \uB098\uBB34",
+      vibe: "\uC704\uB85C \uBED7\uB294",
+      color: "\uCD08\uB85D",
+      colorHex: "#2FA36B",
+      direction: "\uB3D9\uCABD",
+      place: "\uCC3D\uAC00\xB7\uB098\uBB34 \uBCF4\uC774\uB294 \uC790\uB9AC",
+      line: "\uC0C8\uB85C \uC2DC\uC791\uD558\uB294 \uCABD\uC73C\uB85C \uAE30\uC6B4\uC774 \uBED7\uB294 \uB0A0"
+    },
+    \uD654: {
+      image: "\uD55C\uB0AE\uC758 \uBCD5",
+      vibe: "\uD65C\uD65C \uC624\uB974\uB294",
+      color: "\uBE68\uAC15",
+      colorHex: "#FF5A5E",
+      direction: "\uB0A8\uCABD",
+      place: "\uBC1D\uACE0 \uC0AC\uB78C \uB9CE\uC740 \uC790\uB9AC",
+      line: "\uB4DC\uB7EC\uB0B4\uACE0 \uB370\uC6B0\uB294 \uCABD\uC73C\uB85C \uAE30\uC6B4\uC774 \uC624\uB974\uB294 \uB0A0"
+    },
+    \uD1A0: {
+      image: "\uB450\uD23C\uD55C \uD759",
+      vibe: "\uAC00\uB77C\uC549\uC544 \uBC84\uD2F0\uB294",
+      color: "\uB178\uB791",
+      colorHex: "#C88A3D",
+      direction: "\uC775\uC219\uD55C \uC9D1 \uADFC\uCC98",
+      place: "\uC9D1 \uADFC\uCC98 \uC775\uC219\uD55C \uC790\uB9AC",
+      line: "\uC911\uC2EC\uC744 \uC7A1\uACE0 \uBC84\uD2F0\uB294 \uCABD\uC73C\uB85C \uAE30\uC6B4\uC774 \uAC00\uB77C\uC549\uB294 \uB0A0"
+    },
+    \uAE08: {
+      image: "\uBCBC\uB9B0 \uCE7C",
+      vibe: "\uB05D\uC744 \uB9FA\uB294",
+      color: "\uD770\uC0C9",
+      colorHex: "#7B8794",
+      direction: "\uC11C\uCABD",
+      place: "\uC815\uB9AC\uB41C \uCC45\uC0C1\xB7\uC870\uC6A9\uD55C \uC790\uB9AC",
+      line: "\uC815\uB9AC\uD558\uACE0 \uB04A\uC5B4\uB0B4\uB294 \uCABD\uC73C\uB85C \uAE30\uC6B4\uC774 \uC11C\uB294 \uB0A0"
+    },
+    \uC218: {
+      image: "\uAE4A\uC740 \uBB3C",
+      vibe: "\uC870\uC6A9\uD788 \uC2A4\uBA70\uB4DC\uB294",
+      color: "\uD30C\uB791",
+      colorHex: "#3182F6",
+      direction: "\uBD81\uCABD",
+      place: "\uC870\uC6A9\uD558\uACE0 \uBB3C \uAC00\uAE4C\uC6B4 \uC790\uB9AC",
+      line: "\uC77D\uACE0 \uC2A4\uBA70\uB4DC\uB294 \uCABD\uC73C\uB85C \uAE30\uC6B4\uC774 \uD750\uB974\uB294 \uB0A0"
+    }
+  };
+  var TODAY_RELATION = {
+    in: {
+      label: "\uBC1B\uB294 \uB0A0",
+      lines: [
+        "\uC624\uB298 \uAE30\uC6B4\uC774 \uB0B4 \uCABD\uC73C\uB85C \uB4E4\uC5B4\uC624\uB294 \uB0A0. \uC2DC\uD0A4\uC9C0 \uC54A\uC544\uB3C4 \uC77C\uC774 \uD480\uB9AC\uACE0, \uBBF8\uB904\uB454 \uBD80\uD0C1 \uD558\uB098\uB294 \uC624\uB298 \uAEBC\uB0B4\uBA74 \uC798 \uBC1B\uC544\uC9D0.",
+        "\uC624\uB298\uC740 \uD750\uB984\uC774 \uB0B4 \uD3B8\uC778 \uB0A0. \uC0C8\uB85C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC815\uB9AC\uD574\uB454 \uAC78 \uB9C8\uBB34\uB9AC\uD558\uBA74 \uACB0\uACFC\uAC00 \uB0A8\uACE0, \uBB3C\uC5B4\uBCFC \uC0AC\uB78C\uC5D0\uAC8C \uBB3C\uC5B4\uBCF4\uBA74 \uB2F5\uC774 \uC798 \uB098\uC634.",
+        "\uC624\uB298\uC740 \uCC44\uC6CC\uC9C0\uB294 \uB0A0. \uBAB8\uC774 \uAC00\uBCCD\uACE0 \uD310\uB2E8\uC774 \uBE68\uB77C\uC9C0\uB2C8, \uBBF8\uB904\uB454 \uACB0\uC815 \uD558\uB098\uB294 \uC624\uB298 \uB0B4\uB824\uB3C4 \uB428."
+      ]
+    },
+    out: {
+      label: "\uD37C\uC8FC\uB294 \uB0A0",
+      lines: [
+        "\uC624\uB298\uC740 \uB0B4 \uAE30\uC6B4\uC774 \uBC16\uC73C\uB85C \uB098\uAC00\uB294 \uB0A0. \uC77C\uC740 \uC798 \uB418\uB294\uB370 \uC0AC\uB78C\uC5D0\uAC8C \uB2E4 \uC368\uBC84\uB9AC\uBA74 \uC800\uB141\uC5D0 \uD145 \uBE54. \uC911\uAC04\uC5D0 \uD55C \uBC88 \uB04A\uC5B4 \uC26C\uAE30.",
+        "\uC624\uB298\uC740 \uB0B4\uAC00 \uBA3C\uC800 \uC6C0\uC9C1\uC5EC\uC57C \uAD74\uB7EC\uAC00\uB294 \uB0A0. \uC124\uBA85\uD560 \uC77C\uC774 \uB298\uACE0, \uB0A8 \uCC59\uAE30\uB2E4 \uB0B4 \uC77C\uC774 \uBC00\uB9AC\uAE30 \uC26C\uC6C0.",
+        "\uC624\uB298\uC740 \uC7AC\uC8FC\uAC00 \uB4DC\uB7EC\uB098\uB294 \uB0A0. \uB300\uC2E0 \uB2E4 \uD574\uC8FC\uBA74 \uACE0\uB9D9\uB2E4\uB294 \uB9D0\uB9CC \uB0A8\uC73C\uB2C8, \uD558\uB098\uB294 \uB0B4 \uBAAB\uC73C\uB85C \uB0A8\uACA8\uB450\uAE30."
+      ]
+    },
+    same: {
+      label: "\uACB0\uC774 \uB9DE\uB294 \uB0A0",
+      lines: [
+        "\uC624\uB298\uC740 \uB0B4 \uACB0\uACFC \uAC19\uC740 \uAE30\uC6B4\uC774 \uB3C4\uB294 \uB0A0. \uD3C9\uC18C \uD558\uB358 \uB300\uB85C \uD558\uBA74 \uBB34\uB9AC \uC5C6\uC774 \uC9C0\uB098\uAC00\uACE0, \uCDE8\uD5A5\uC774 \uBE44\uC2B7\uD55C \uC0AC\uB78C\uACFC \uB9D0\uC774 \uC798 \uD1B5\uD568.",
+        "\uC624\uB298\uC740 \uD798 \uBE7C\uACE0 \uAC00\uB3C4 \uB418\uB294 \uB0A0. \uD06C\uAC8C \uBC8C\uC774\uC9C0 \uB9D0\uACE0 \uD558\uB358 \uAC78 \uC774\uC5B4\uAC00\uBA74 \uC54C\uC544\uC11C \uAD74\uB7EC\uAC10.",
+        "\uC624\uB298\uC740 \uD150\uC158\uC774 \uACE0\uB978 \uB0A0. \uD280\uC9C0\uB3C4 \uAC00\uB77C\uC549\uC9C0\uB3C4 \uC54A\uC73C\uB2C8, \uD558\uB8E8 \uC21C\uC11C\uB300\uB85C \uC6C0\uC9C1\uC774\uBA74 \uD3B8\uD568."
+      ]
+    },
+    press: {
+      label: "\uB20C\uB9AC\uB294 \uB0A0",
+      lines: [
+        "\uC624\uB298\uC740 \uAE30\uC6B4\uC774 \uB098\uB97C \uB204\uB974\uB294 \uB0A0. \uC0AC\uC18C\uD55C \uC77C\uC5D0 \uC608\uBBFC\uD574\uC9C0\uACE0 \uB9D0\uC774 \uC138\uAC8C \uB098\uAC00\uAE30 \uC26C\uC6C0. \uC911\uC694\uD55C \uACB0\uC815\uC740 \uD558\uB8E8 \uBBF8\uB8E8\uAE30.",
+        "\uC624\uB298\uC740 \uBAB8\uC774 \uBA3C\uC800 \uBB34\uAC70\uC6CC\uC9C0\uB294 \uB0A0. \uC77C\uC774 \uBAB0\uB9AC\uBA74 \uC9DC\uC99D\uC774 \uB9D0\uB85C \uB098\uAC00\uB2C8, \uB2F5\uC7A5\uC740 \uD55C \uBC15\uC790 \uB450\uACE0 \uD558\uAE30.",
+        "\uC624\uB298\uC740 \uBC84\uD2F0\uB294 \uB0A0. \uC0C8\uB85C \uBC8C\uC774\uC9C0 \uB9D0\uACE0 \uD558\uB358 \uAC83\uB9CC \uC815\uB9AC\uD574\uB3C4 \uCDA9\uBD84\uD568."
+      ]
+    },
+    push: {
+      label: "\uBC00\uC5B4\uC57C \uD558\uB294 \uB0A0",
+      lines: [
+        "\uC624\uB298\uC740 \uB0B4\uAC00 \uD798\uC744 \uC368\uC11C \uBC00\uC5B4\uC57C \uD558\uB294 \uB0A0. \uBC00\uBA74 \uBC00\uB9AC\uB294 \uB300\uB85C \uB418\uC9C0\uB9CC, \uC138\uAC8C \uB098\uAC00\uBA74 \uAD00\uACC4\uAC00 \uC0C1\uD568.",
+        "\uC624\uB298\uC740 \uAE30\uC900\uC744 \uC138\uC6CC\uC57C \uD558\uB294 \uB0A0. \uC560\uB9E4\uD558\uAC8C \uB118\uAE30\uBA74 \uB4A4\uC5D0 \uC190\uD574 \uBCF4\uB2C8, \uD55C \uBC88\uC740 \uB610\uBC15\uB610\uBC15 \uB9D0\uD558\uAE30.",
+        "\uC624\uB298\uC740 \uC815\uB9AC\uD558\uB294 \uB0A0. \uB9D0\uB85C \uC774\uAE30\uB824 \uB4E4\uBA74 \uB0A8\uB294 \uAC8C \uC5C6\uC73C\uB2C8, \uACB0\uB860\uB9CC \uC9E7\uAC8C \uB9D0\uD558\uAE30."
+      ]
+    }
+  };
+  var TODAY_POINTS = {
+    in: {
+      work: [
+        "\uC624\uC804\uC5D0 \uC5F0\uB77D\uD560 \uC0AC\uB78C \uD558\uB098 \uC815\uD574\uB450\uAE30. \uC624\uB298\uC740 \uBA3C\uC800 \uAEBC\uB0B4\uB294 \uCABD\uC774 \uC720\uB9AC\uD568.",
+        "\uB3C4\uC640\uC8FC\uACA0\uB2E4\uB294 \uC0AC\uB78C\uC774 \uC788\uC73C\uBA74 \uC0AC\uC591\uD558\uC9C0 \uB9D0\uACE0 \uBC1B\uAE30. \uD63C\uC790 \uD558\uBA74 \uC624\uD788\uB824 \uB2A6\uC5B4\uC9D0."
+      ],
+      money: [
+        "\uB098\uAC00\uB294 \uB3C8\uBCF4\uB2E4 \uB4E4\uC5B4\uC624\uB294 \uB3C8\uC774 \uBA3C\uC800 \uBCF4\uC774\uB294 \uB0A0. \uBBF8\uB904\uB454 \uC815\uC0B0\xB7\uD658\uAE09 \uD655\uC778\uD574 \uBCF4\uAE30.",
+        "\uC791\uAC8C\uB77C\uB3C4 \uB4E4\uC5B4\uC624\uB294 \uAE38\uC774 \uC5F4\uB9BC. \uBC1B\uC744 \uB3C8\uC740 \uC624\uB298 \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uAE30."
+      ],
+      people: [
+        "\uBA3C\uC800 \uC5F0\uB77D\uD55C \uCABD\uC774 \uC774\uB4DD\uC778 \uB0A0. \uB2F5\uC7A5 \uBBF8\uB904\uB454 \uC0AC\uB78C\uC5D0\uAC8C \uD55C\uB9C8\uB514 \uB358\uC838\uBCF4\uAE30.",
+        "\uC18C\uAC1C\xB7\uC5F0\uACB0\uC774 \uC798 \uBD99\uB294 \uB0A0. \uB204\uAD70\uAC00\uB97C \uC18C\uAC1C\uD574 \uB2EC\uB77C\uACE0 \uB9D0\uD574\uBCF4\uAE30."
+      ]
+    },
+    out: {
+      work: [
+        "\uC77C\uC774 \uBAB0\uB9AC\uB294 \uB0A0. \uC624\uC804\uC5D0 \uC81C\uC77C \uBB34\uAC70\uC6B4 \uD558\uB098\uB9CC \uB05D\uB0B4\uACE0 \uB098\uBA38\uC9C0\uB294 \uB0B4\uC77C\uB85C \uB118\uAE30\uAE30.",
+        "\uC124\uBA85\uD560 \uC77C\uC774 \uB9CE\uC544\uC9D0. \uB9D0\uB85C \uB2E4 \uD558\uC9C0 \uB9D0\uACE0 \uD55C \uC7A5\uC73C\uB85C \uC815\uB9AC\uD574 \uBCF4\uC5EC\uC8FC\uAE30."
+      ],
+      money: [
+        "\uC4F0\uB294 \uB3C8\uC774 \uB298\uC5B4\uB098\uB294 \uB0A0. \uCE74\uB4DC \uD55C\uB3C4\uBD80\uD130 \uC815\uD574\uB193\uACE0 \uC2DC\uC791\uD558\uAE30.",
+        "\uB0A8 \uCC59\uAE30\uB2E4 \uC9C0\uCD9C\uC774 \uC0C8\uAE30 \uC26C\uC6C0. \uC624\uB298\uC740 \uD55C \uBC88\uB9CC \uC0AC\uC8FC\uAE30."
+      ],
+      people: [
+        "\uB2E4 \uD574\uC8FC\uBA74 \uACE0\uB9D9\uB2E4\uB294 \uB9D0\uB9CC \uB0A8\uC74C. \uC548 \uB418\uB294 \uAC74 \uC548 \uB41C\uB2E4\uACE0 \uB9D0\uD558\uAE30.",
+        "\uD53C\uACE4\uC774 \uB9D0\uD22C\uB85C \uB098\uAC00\uAE30 \uC26C\uC6C0. \uC57D\uC18D\uC740 \uC9E7\uAC8C \uC7A1\uACE0 \uC77C\uCC0D \uBE60\uC9C0\uAE30."
+      ]
+    },
+    same: {
+      work: [
+        "\uD3C9\uC18C \uC18D\uB3C4\uB300\uB85C \uD558\uBA74 \uB418\uB294 \uB0A0. \uC0C8\uB85C \uBC8C\uC774\uC9C0 \uB9D0\uACE0 \uD558\uB358 \uC77C \uB9C8\uBB34\uB9AC\uD558\uAE30.",
+        "\uB208\uC5D0 \uB744\uB294 \uC131\uACFC\uBCF4\uB2E4 \uC2E4\uC218 \uC5C6\uC774 \uAC00\uB294 \uAC8C \uC774\uB4DD. \uD55C \uBC88 \uB354 \uD655\uC778\uD558\uACE0 \uB118\uAE30\uAE30."
+      ],
+      money: [
+        "\uB4E4\uC5B4\uC628 \uB9CC\uD07C \uB098\uAC00\uB294 \uB0A0. \uACE0\uC815 \uC9C0\uCD9C \uD55C \uC904\uB9CC \uC810\uAC80\uD558\uAE30.",
+        "\uD070 \uACB0\uC815\uBCF4\uB2E4 \uC0DD\uD65C\uBE44 \uC815\uB9AC. \uAD6C\uB3C5 \uD558\uB098\uB9CC \uC815\uB9AC\uD574\uB3C4 \uB0A8\uB294 \uAC8C \uC788\uC74C."
+      ],
+      people: [
+        "\uD3B8\uD55C \uC0AC\uB78C\uACFC \uD3B8\uD558\uAC8C. \uC0C8\uB85C \uB9CC\uB098\uB294 \uC790\uB9AC\uBCF4\uB2E4 \uC544\uB294 \uC0AC\uB78C\uC774 \uB2F5\uC784.",
+        "\uB9D0 \uC548 \uD574\uB3C4 \uD1B5\uD558\uB294 \uC0AC\uC774\uB77C\uB3C4 \uD55C \uBC88\uC740 \uBB3C\uC5B4\uBCF4\uAE30. \uC624\uD574\uAC00 \uC2F9 \uD2B8\uAE30 \uC26C\uC6B4 \uB0A0."
+      ]
+    },
+    press: {
+      work: [
+        "\uC77C\uC774 \uBAB0\uB9AC\uACE0 \uC9DC\uC99D\uC774 \uC62C\uB77C\uC624\uB294 \uB0A0. \uD68C\uC758\uC5D0\uC11C \uC989\uC11D \uBC18\uBC15\uC740 \uC0BC\uAC00\uACE0, \uB2F5\uC7A5\uC740 \uD55C \uBC15\uC790 \uB450\uACE0 \uD558\uAE30.",
+        "\uC911\uC694\uD55C \uACB0\uC815\xB7\uACC4\uC57D\uC740 \uC624\uB298 \uB9D0\uACE0 \uB0B4\uC77C\uB85C. \uB300\uC2E0 \uAE09\uD55C \uBD88 \uD558\uB098\uB9CC \uB044\uACE0 \uD1F4\uADFC\uD558\uAE30."
+      ],
+      money: [
+        "\uD070 \uC9C0\uCD9C\uC740 \uD558\uB8E8 \uBBF8\uB8E8\uAE30. \uD765\uBD84\uD574\uC11C \uACB0\uC81C\uD558\uB294 \uAC74 \uC624\uB298 \uD53C\uD558\uAE30.",
+        "\uC0C8\uB294 \uB3C8\uC774 \uB208\uC5D0 \uB744\uB294 \uB0A0. \uACB0\uC81C \uB0B4\uC5ED \uD55C \uBC88 \uD6D1\uC5B4\uBCF4\uAE30."
+      ],
+      people: [
+        "\uB9D0\uC774 \uC138\uAC8C \uB098\uAC00\uAE30 \uC26C\uC6C0. \uACB0\uB860\uBD80\uD130 \uB9D0\uD558\uC9C0 \uB9D0\uACE0 \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uACE0 \uB9D0\uD558\uAE30.",
+        "\uC608\uBBFC\uD55C \uC598\uAE30\uB294 \uC624\uB298 \uAEBC\uB0B4\uC9C0 \uC54A\uAE30. \uB9CC\uB098\uBA74 \uAC00\uBCBC\uC6B4 \uC598\uAE30\uB9CC."
+      ]
+    },
+    push: {
+      work: [
+        "\uC624\uB298 \uCC98\uB9AC\uD574\uC57C \uD560 \uC77C\uC740 \uD558\uB098\uB9CC \uACE0\uB974\uAE30. \uC5EC\uB7EC \uAC1C\uB97C \uAC19\uC774 \uBC00\uBA74 \uB2E4 \uBC18\uCBE4\uC5D0\uC11C \uBA48\uCDA4.",
+        "\uB0B4\uAC00 \uBC29\uD5A5\uC744 \uC7A1\uC544\uC57C \uD480\uB9AC\uB294 \uB0A0. \uC560\uB9E4\uD558\uAC8C \uB0A8\uC740 \uC77C \uD558\uB098\uB97C \uC9C0\uAE08 \uC815\uB9AC\uD574\uB450\uAE30."
+      ],
+      money: [
+        "\uC870\uAC74\uC740 \uAF2D \uBB38\uC11C\uB85C. \uAD6C\uB450\uB85C \uB118\uAE30\uBA74 \uC624\uB298 \uD55C \uAC74\uC740 \uC0C8\uAE30 \uC26C\uC6C0.",
+        "\uBBF8\uB904\uB454 \uC774\uCCB4\xB7\uC815\uC0B0 \uD558\uB098\uB294 \uC624\uB298 \uCC98\uB9AC\uD558\uAE30. \uBBF8\uB8E8\uBA74 \uC78A\uC5B4\uBC84\uB9AC\uAE30 \uC26C\uC6B4 \uB0A0."
+      ],
+      people: [
+        "\uB9D0\uB85C \uC774\uAE30\uB824 \uB4E4\uBA74 \uB0A8\uB294 \uAC8C \uC5C6\uC74C. \uACB0\uB860\uB9CC \uC9E7\uAC8C \uB9D0\uD558\uACE0 \uB118\uAE30\uAE30.",
+        "\uBB34\uB9AC\uD55C \uBD80\uD0C1\uC740 \uC624\uB298 \uC815\uC911\uD788 \uAC70\uC808\uD558\uAE30. \uC120\uC744 \uADF8\uC5B4\uC57C \uD3B8\uD55C \uB0A0."
+      ]
+    }
+  };
+  var TODAY_AVOID = {
+    in: "\uBC1B\uC740 \uD638\uC758 \uAC70\uC808",
+    out: "\uB0A8 \uC77C \uB2E4 \uB5A0\uB9E1\uAE30",
+    same: "\uB0A8\uACFC \uBE44\uAD50\uD558\uAE30",
+    press: "\uD070 \uACB0\uC815\xB7\uC989\uC11D \uBC18\uBC15",
+    push: "\uB9D0\uB85C \uC774\uAE30\uAE30"
+  };
+  var TODAY_BRANCH = {
+    \uC721\uD569: "\uC624\uB298\uC740 \uC0AC\uB78C \uC778\uC5F0\uC774 \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uBD99\uB294 \uC790\uB9AC. \uC57D\uC18D\uC774 \uC0DD\uAE30\uBA74 \uC7A1\uC544\uB450\uAE30.",
+    \uC0BC\uD569: "\uC624\uB298\uC740 \uC5EC\uB7FF\uC774 \uD55C \uBC29\uD5A5\uC73C\uB85C \uBAA8\uC774\uB294 \uC790\uB9AC. \uAC19\uC774 \uD558\uB294 \uC77C\uC774 \uC798 \uD480\uB9BC.",
+    \uD569: "\uC624\uB298\uC740 \uAD00\uACC4\uAC00 \uBB36\uC774\uB294 \uC790\uB9AC. \uBA3C\uC800 \uB9D0 \uAC78\uBA74 \uB300\uD654\uAC00 \uC774\uC5B4\uC9D0.",
+    \uCDA9: "\uC624\uB298\uC740 \uB0B4 \uC790\uB9AC\uAC00 \uD754\uB4E4\uB9AC\uB294 \uC790\uB9AC. \uAC11\uC791\uC2A4\uB7EC\uC6B4 \uBCC0\uACBD\uC774 \uC0DD\uACA8\uB3C4 \uD55C \uBC88 \uB450\uACE0 \uBCF4\uAE30.",
+    \uD615: "\uC624\uB298\uC740 \uC608\uBBFC\uD574\uC9C0\uB294 \uC790\uB9AC. \uC0AC\uC18C\uD55C \uB9D0\uC5D0 \uD06C\uAC8C \uBC18\uC751\uD558\uC9C0 \uC54A\uAE30.",
+    \uD30C: "\uC624\uB298\uC740 \uC57D\uC18D\uC774 \uC5B4\uAE0B\uB098\uAE30 \uC26C\uC6B4 \uC790\uB9AC. \uC2DC\uAC04\xB7\uC7A5\uC18C\uB294 \uD55C \uBC88 \uB354 \uD655\uC778\uD558\uAE30.",
+    \uD574: "\uC624\uB298\uC740 \uC18D\uC73C\uB85C \uC0C1\uD558\uAE30 \uC26C\uC6B4 \uC790\uB9AC. \uB9D0 \uC548 \uD55C \uC11C\uC6B4\uD568\uC740 \uADF8\uB0A0 \uD480\uAE30.",
+    \uBB34\uAD00: "\uC624\uB298\uC740 \uB0B4 \uC790\uB9AC\uC640 \uBD80\uB52A\uD788\uC9C0 \uC54A\uB294 \uC790\uB9AC. \uD558\uB358 \uB300\uB85C \uAC00\uBA74 \uB428."
+  };
+
+  // src/core/todayFortune.js
+  var DAY_NAMES = ["\uC77C", "\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0"];
+  var KEY_BASE = { in: 86, out: 80, same: 74, press: 50, push: 57 };
+  var BRANCH_ADJ = { \uC721\uD569: 6, \uC0BC\uD569: 5, \uD569: 4, \uBB34\uAD00: 0, \uD574: -2, \uD30C: -3, \uD615: -5, \uCDA9: -8 };
+  var MOTHER = { \uBAA9: "\uC218", \uD654: "\uBAA9", \uD1A0: "\uD654", \uAE08: "\uD1A0", \uC218: "\uAE08" };
+  function waGwa(word) {
+    const last = word.charCodeAt(word.length - 1) - 44032;
+    return last >= 0 && last <= 11171 && last % 28 !== 0 ? "\uACFC" : "\uC640";
+  }
+  function todayScore(saju, iljin) {
+    var _a;
+    const mine = saju.dayElement || "\uBAA9";
+    const theirs = (iljin == null ? void 0 : iljin.stemElement) || "\uBAA9";
+    let key = "same";
+    if (theirs !== mine) {
+      if (GENERATES[theirs] === mine) key = "in";
+      else if (GENERATES[mine] === theirs) key = "out";
+      else if (CONTROLS[theirs] === mine) key = "press";
+      else if (CONTROLS[mine] === theirs) key = "push";
+    }
+    const branchRel = branchRelation(iljin == null ? void 0 : iljin.branch, saju.dayBranch);
+    const raw = KEY_BASE[key] + ((_a = BRANCH_ADJ[branchRel]) != null ? _a : 0);
+    const score = Math.max(38, Math.min(96, raw));
+    const tier = score >= 78 ? "good" : score >= 62 ? "flat" : "low";
+    return { key, score, tier, branchRel };
+  }
+  function dateLabelOf(date) {
+    return `${date.getMonth() + 1}\uC6D4 ${date.getDate()}\uC77C ${DAY_NAMES[date.getDay()]}\uC694\uC77C`;
+  }
+  function buildToday(saju, iljin, balance, date = /* @__PURE__ */ new Date()) {
+    const { key, score, tier, branchRel } = todayScore(saju, iljin);
+    const seed = `${saju.key}|${iljin.date}`;
+    const stemEl = iljin.stemElement;
+    const branchEl = iljin.branchElement;
+    const meta = TODAY_ELEMENT[stemEl] || TODAY_ELEMENT.\uBAA9;
+    const elementLine = stemEl === branchEl ? meta.line : `${ELEMENT_LABEL[stemEl]}${waGwa(ELEMENT_LABEL[stemEl])} ${ELEMENT_LABEL[branchEl]} \uAE30\uC6B4\uC774 \uAC19\uC774 \uB3C4\uB294 \uB0A0`;
+    const luckyEl = GENERATES[stemEl] || MOTHER[saju.dayElement] || "\uC218";
+    const luckyMeta = TODAY_ELEMENT[luckyEl] || TODAY_ELEMENT.\uC218;
+    const points = [
+      { k: "\uC77C", v: pick(TODAY_POINTS[key].work, `${seed}|work`) },
+      { k: "\uB3C8", v: pick(TODAY_POINTS[key].money, `${seed}|money`) },
+      { k: "\uC0AC\uB78C\xB7\uC5F0\uC560", v: pick(TODAY_POINTS[key].people, `${seed}|people`) }
+    ];
+    return {
+      date: iljin.date,
+      dateLabel: dateLabelOf(date),
+      iljinLabel: `${iljin.stem}${iljin.branch}\uC77C`,
+      elementLabel: stemEl === branchEl ? `${ELEMENT_LABEL[stemEl]} \uAE30\uC6B4` : `${ELEMENT_LABEL[stemEl]} \xB7 ${ELEMENT_LABEL[branchEl]}`,
+      elementLine,
+      elementImage: meta.image,
+      relationKey: key,
+      relationLabel: TODAY_RELATION[key].label,
+      score,
+      tier,
+      tierLabel: (balance == null ? void 0 : balance.label) || "",
+      headline: pick(TODAY_RELATION[key].lines, `${seed}|head`),
+      tip: (balance == null ? void 0 : balance.tip) || "",
+      points,
+      branchRel,
+      branchLine: TODAY_BRANCH[branchRel] || TODAY_BRANCH.\uBB34\uAD00,
+      lucky: {
+        color: luckyMeta.color,
+        colorHex: luckyMeta.colorHex,
+        direction: luckyMeta.direction,
+        place: luckyMeta.place,
+        avoid: TODAY_AVOID[key]
+      }
     };
   }
 
@@ -4013,8 +4263,7 @@
     ].filter(Boolean) : [];
     const gaps = axisLines.filter((l) => l.kind === "gap").length;
     const label = !mbti ? "\uD0C0\uACE0\uB09C \uACB0 \uADF8\uB300\uB85C" : gaps === 0 ? "\uAC89\uACFC \uC18D\uC774 \uAC19\uC740 \uCABD" : gaps === 1 ? "\uD55C \uAD70\uB370\uB9CC \uC5B4\uAE0B\uB098\uB294 \uCABD" : "\uAC89\uACFC \uC18D\uC774 \uAF64 \uB2E4\uB978 \uCABD";
-    const delta = today ? iljinAffinity(me, today) : 0;
-    const tier = delta >= 4 ? "good" : delta <= -4 ? "low" : "flat";
+    const tier = today ? todayScore(me, today).tier : "flat";
     const cards = [
       {
         key: "easy",
@@ -4508,7 +4757,7 @@
     const godTop = workKey(g);
     const relationLines = (me.relations || []).map((r) => ({
       type: r.type,
-      text: `${r.kind === "\uCC9C\uAC04" ? `${r.a}\xB7${r.b} \uCC9C\uAC04` : `${r.a}\xB7${r.b}`} ${RELATION_PLAIN[r.type] || ""}(${r.type})`
+      text: `${r.a}\xB7${r.b} ${RELATION_PLAIN[r.type] || ""}`
     }));
     const hasClash = (me.relations || []).some((r) => ["\uCDA9", "\uD615", "\uD30C", "\uD574"].includes(r.type));
     const hasTie = (me.relations || []).some((r) => ["\uC721\uD569", "\uC0BC\uD569", "\uD569"].includes(r.type));
@@ -5191,6 +5440,44 @@
     </div>
   </div>`;
   }
+  function todayHtml(t) {
+    if (!t) return "";
+    const tierWord = t.tier === "good" ? "\uC88B\uC74C" : t.tier === "low" ? "\uCC28\uBD84\uD788" : "\uBB34\uB09C\uD568";
+    return `<div class="section today-section" data-today-section>
+    <div class="section-title">
+      <h2>\uC624\uB298\uC758 \uC6B4\uC138</h2>
+      <span class="hint">\uC624\uB298\uC740 ${esc(t.relationLabel)}</span>
+    </div>
+    <div class="card today-card" data-today-card>
+      <div class="today-top">
+        <div style="flex:1;min-width:0">
+          <div class="today-day">${esc(t.dateLabel)}</div>
+          <div class="today-element">${esc(t.iljinLabel)} <span class="sep">\xB7</span> ${esc(t.elementLabel)}</div>
+          <div class="today-tier ${t.tier}">\uC624\uB298 \uAE30\uC6B4 \xB7 ${tierWord}</div>
+        </div>
+        <div class="today-score">
+          ${ring(t.score, 88)}
+          <div class="today-score-cap">\uC624\uB298\uC758 \uC9C0\uC218</div>
+        </div>
+      </div>
+
+      <div class="today-head" data-self-today="${t.tier}">${esc(t.headline)}</div>
+      <p class="today-tip" data-today-tip>${esc(t.tip)}</p>
+
+      <div class="today-points">
+        ${t.points.map((p) => `<div class="tp"><span class="tp-k">${esc(p.k)}</span><span class="tp-v">${esc(p.v)}</span></div>`).join("")}
+      </div>
+
+      <div class="today-branch">${ICONS.clock}<span>${esc(t.branchLine)}</span></div>
+
+      <div class="today-lucky">
+        <span class="lucky"><i style="background:${t.lucky.colorHex}"></i>\uC0C9 \xB7 ${esc(t.lucky.color)}</span>
+        <span class="lucky">\uBC29\uD5A5 \xB7 ${esc(t.lucky.direction)}</span>
+        <span class="lucky avoid">\uD53C\uD560 \uAC83 \xB7 ${esc(t.lucky.avoid)}</span>
+      </div>
+    </div>
+  </div>`;
+  }
   function renderMe(app2) {
     const me = app2.me;
     const r = app2.self;
@@ -5198,7 +5485,6 @@
     const has = r.core.hasMbti;
     const sd = app2.sajuDetail;
     const invite = inviteUrl({ n: app2.state.me.name || "\uB098", b: app2.state.me.birth, t: app2.state.me.time || "", g: app2.state.me.gender || "F", m: app2.state.me.mbti || "" });
-    const toneClass = r.balance.tier === "good" ? "good" : r.balance.tier === "low" ? "warn" : "";
     const cardIcon = { easy: ICONS.heart, tiring: ICONS.warn, fight: ICONS.bolt, cheat: ICONS.key };
     return `${header("\uB098", has ? "\uB0B4 \uC0AC\uC8FC \xD7 MBTI \uB9AC\uD3EC\uD2B8" : "\uB0B4 \uC0AC\uC8FC \uAE30\uBCF8 \uB9AC\uD3EC\uD2B8")}
   <div class="page" data-page="self" data-self-stage="${r.stage}">
@@ -5223,6 +5509,7 @@
       <div class="fact mt12" data-self-fact>${esc(r.character.fact)}</div>
     </div>
 
+    ${todayHtml(app2.todayFortune)}
     ${sd ? wongukHtml(sd) : ""}
     ${sd ? areasHtml(sd) : ""}
     ${sd ? flowHtml(sd) : ""}
@@ -5298,14 +5585,6 @@
       target: "me",
       cta: "MBTI \uB123\uACE0 \uC5F4\uAE30"
     })}
-    </div>
-
-    <div class="section">
-      <div class="section-title"><h2>\uC624\uB298\uC758 \uB0B4 \uCEE8\uB514\uC158</h2><span class="hint">${todayLabel(app2.todayDate)}</span></div>
-      <div class="talk ${toneClass}" data-self-today="${r.balance.tier}">
-        <h3>${ICONS.clock} \uC624\uB298\uC740 ${esc(r.balance.label)}</h3>
-        <p data-today-tip>${esc(r.balance.tip)}</p>
-      </div>
     </div>
 
     <div class="card mt16">
@@ -5817,6 +6096,7 @@
     self: null,
     flow: null,
     sajuDetail: null,
+    todayFortune: null,
     people: [],
     scores: {},
     pair: null,
@@ -5851,6 +6131,7 @@
     app.self = app.me ? buildSelfReport(app.me, app.today) : null;
     app.flow = app.me ? computeFlow(app.me, app.todayDate) : null;
     app.sajuDetail = app.me && app.flow ? buildSajuDetail(app.me, app.flow) : null;
+    app.todayFortune = app.me && app.self ? buildToday(app.me, app.today, app.self.balance, app.todayDate) : null;
     app.people = app.state.people.filter((p) => p.birth).map(decorate);
     app.scores = {};
     if (app.me) {

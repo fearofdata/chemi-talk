@@ -17,7 +17,7 @@ const opts = {
   minify: false,
   logLevel: 'info',
   banner: {
-    js: '/* 케미톡 MVP — build 산출물. 원본은 src/ (npm run build로 재생성) */',
+    js: '/* 케미톡 — build 산출물. 원본은 src/ (npm run build로 재생성) */',
   },
 };
 

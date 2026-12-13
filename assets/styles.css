@@ -239,10 +239,10 @@ a { color: inherit; text-decoration: none; }
 .score-ring { position: relative; width: 92px; height: 92px; flex: 0 0 auto; }
 .score-ring svg { transform: rotate(-90deg); }
 .score-ring .val {
-  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
-  font-size: 25px; font-weight: 800; letter-spacing: -0.04em;
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center;
+  font-size: 25px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.02;
 }
-.score-ring .val small { display: block; font-size: 9px; color: var(--ink-4); font-weight: 700; letter-spacing: 0; margin-top: -2px; }
+.score-ring .val small { display: block; font-size: 9px; color: var(--ink-4); font-weight: 700; letter-spacing: 0; margin-top: 2px; line-height: 1.2; }
 .fact { font-size: 14.5px; color: var(--ink-2); line-height: 1.6; font-weight: 600; }
 .float-note { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 12px; color: var(--ink-3); font-weight: 600; }
 
@@ -470,3 +470,46 @@ a { color: inherit; text-decoration: none; }
 .kv2 .k { color: var(--ink-3); font-weight: 800; flex: 0 0 64px; font-size: 12px; padding-top: 2px; }
 .kv2 .v { color: var(--ink-2); font-weight: 600; flex: 1; line-height: 1.55; }
 .flow-head { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0 4px; }
+
+/* ── 오늘의 운세 — '나' 탭 최상단 카드 ── */
+.today-section { margin-top: 16px; }
+.today-card { position: relative; overflow: hidden; padding: 18px; }
+.today-card::before {
+  content: ''; position: absolute; inset: -70% -35% auto auto; width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(124, 92, 255, .16), transparent 70%);
+  pointer-events: none;
+}
+.today-top { position: relative; display: flex; align-items: flex-start; gap: 12px; }
+.today-day { font-size: 12px; font-weight: 800; color: var(--ink-3); letter-spacing: -0.01em; }
+.today-element { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; margin-top: 3px; line-height: 1.3; }
+.today-element .sep { color: var(--ink-4); font-weight: 700; margin: 0 1px; }
+.today-tier {
+  display: inline-flex; margin-top: 7px; padding: 3px 9px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; background: #F2F4F6; color: var(--ink-2);
+}
+.today-tier.good { background: var(--rose-soft); color: #E0474B; }
+.today-tier.flat { background: var(--blue-soft); color: #2272E0; }
+.today-tier.low { background: var(--amber-soft); color: #B26A00; }
+.today-score { flex: 0 0 auto; text-align: center; margin-top: -2px; }
+.today-score-cap { font-size: 10px; font-weight: 800; color: var(--ink-4); margin-top: 2px; }
+.today-head {
+  position: relative; margin-top: 14px; font-size: 16px; font-weight: 800;
+  line-height: 1.52; letter-spacing: -0.025em;
+}
+.today-tip {
+  margin: 7px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); font-weight: 600;
+  background: #F7F8FA; border-radius: 14px; padding: 11px 13px;
+}
+.today-points { margin-top: 12px; }
+.tp { display: flex; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--line-2); }
+.tp:last-child { border-bottom: 0; padding-bottom: 2px; }
+.tp-k { flex: 0 0 62px; font-size: 11.5px; font-weight: 800; color: var(--ink-3); padding-top: 2px; }
+.tp-v { flex: 1; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); font-weight: 600; }
+.today-branch { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.today-lucky { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.lucky {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
+  background: #F7F8FA; color: var(--ink-2); font-size: 11px; font-weight: 700;
+}
+.lucky i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(17, 24, 39, .08); }
+.lucky.avoid { background: #FFF7F7; color: #9A5B5E; }

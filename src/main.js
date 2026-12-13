@@ -2,6 +2,7 @@ import { computeSaju, computeTodayIljin, computeFlow } from './core/saju.js';
 import { analyzePair, dailyMatches, analyzeGroup, talkOf } from './core/scoring.js';
 import { buildSelfReport } from './core/selfReport.js';
 import { buildSajuDetail } from './core/sajuDetail.js';
+import { buildToday } from './core/todayFortune.js';
 import { renderOnboarding, renderPeople, renderChemi, renderMe, renderGroup, renderInvite, ICONS, mbtiChoiceGrid } from './ui/views.js';
 import { drawShareCard, drawSelfCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
@@ -32,6 +33,7 @@ const app = {
   self: null,
   flow: null,
   sajuDetail: null,
+  todayFortune: null,
   people: [],
   scores: {},
   pair: null,
@@ -69,6 +71,7 @@ function derive() {
   app.self = app.me ? buildSelfReport(app.me, app.today) : null;
   app.flow = app.me ? computeFlow(app.me, app.todayDate) : null;
   app.sajuDetail = app.me && app.flow ? buildSajuDetail(app.me, app.flow) : null;
+  app.todayFortune = app.me && app.self ? buildToday(app.me, app.today, app.self.balance, app.todayDate) : null;
   app.people = app.state.people.filter((p) => p.birth).map(decorate);
   app.scores = {};
   if (app.me) {

@@ -8,7 +8,8 @@ import { pick } from './scoring.js';
 import { normalizeMbti } from './mbti.js';
 import { stackOf, typeProfileOf } from './functions.js';
 import { ELEMENT_CROSS } from '../content/cognitive.js';
-import { iljinAffinity, ELEMENT_LABEL } from './saju.js';
+import { ELEMENT_LABEL } from './saju.js';
+import { todayScore } from './todayFortune.js';
 import {
   SELF_CHARACTER, SELF_FACT, SELF_INNATE, MBTI_AXIS_LINE,
   SELF_EASY, SELF_TIRING, SELF_FIGHT, SELF_CHEAT,
@@ -71,8 +72,7 @@ export function buildSelfReport(me, today) {
     ? '타고난 결 그대로'
     : gaps === 0 ? '겉과 속이 같은 쪽' : gaps === 1 ? '한 군데만 어긋나는 쪽' : '겉과 속이 꽤 다른 쪽';
 
-  const delta = today ? iljinAffinity(me, today) : 0;
-  const tier = delta >= 4 ? 'good' : delta <= -4 ? 'low' : 'flat';
+  const tier = today ? todayScore(me, today).tier : 'flat';
 
   const cards = [
     {

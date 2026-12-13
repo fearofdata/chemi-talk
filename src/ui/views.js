@@ -533,6 +533,46 @@ function flowHtml(sd) {
   </div>`;
 }
 
+/* ---------------- '나' 탭 최상단: 오늘의 운세 ---------------- */
+function todayHtml(t) {
+  if (!t) return '';
+  const tierWord = t.tier === 'good' ? '좋음' : t.tier === 'low' ? '차분히' : '무난함';
+  return `<div class="section today-section" data-today-section>
+    <div class="section-title">
+      <h2>오늘의 운세</h2>
+      <span class="hint">오늘은 ${d.esc(t.relationLabel)}</span>
+    </div>
+    <div class="card today-card" data-today-card>
+      <div class="today-top">
+        <div style="flex:1;min-width:0">
+          <div class="today-day">${d.esc(t.dateLabel)}</div>
+          <div class="today-element">${d.esc(t.iljinLabel)} <span class="sep">·</span> ${d.esc(t.elementLabel)}</div>
+          <div class="today-tier ${t.tier}">오늘 기운 · ${tierWord}</div>
+        </div>
+        <div class="today-score">
+          ${ring(t.score, 88)}
+          <div class="today-score-cap">오늘의 지수</div>
+        </div>
+      </div>
+
+      <div class="today-head" data-self-today="${t.tier}">${d.esc(t.headline)}</div>
+      <p class="today-tip" data-today-tip>${d.esc(t.tip)}</p>
+
+      <div class="today-points">
+        ${t.points.map((p) => `<div class="tp"><span class="tp-k">${d.esc(p.k)}</span><span class="tp-v">${d.esc(p.v)}</span></div>`).join('')}
+      </div>
+
+      <div class="today-branch">${ICONS.clock}<span>${d.esc(t.branchLine)}</span></div>
+
+      <div class="today-lucky">
+        <span class="lucky"><i style="background:${t.lucky.colorHex}"></i>색 · ${d.esc(t.lucky.color)}</span>
+        <span class="lucky">방향 · ${d.esc(t.lucky.direction)}</span>
+        <span class="lucky avoid">피할 것 · ${d.esc(t.lucky.avoid)}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
 /* ---------------- 탭 3: 나 — 사주 기본 → MBTI 해금 ---------------- */
 export function renderMe(app) {
   const me = app.me;
@@ -541,7 +581,6 @@ export function renderMe(app) {
   const has = r.core.hasMbti;
   const sd = app.sajuDetail;
   const invite = d.inviteUrl({ n: app.state.me.name || '나', b: app.state.me.birth, t: app.state.me.time || '', g: app.state.me.gender || 'F', m: app.state.me.mbti || '' });
-  const toneClass = r.balance.tier === 'good' ? 'good' : r.balance.tier === 'low' ? 'warn' : '';
   const cardIcon = { easy: ICONS.heart, tiring: ICONS.warn, fight: ICONS.bolt, cheat: ICONS.key };
 
   return `${header('나', has ? '내 사주 × MBTI 리포트' : '내 사주 기본 리포트')}
@@ -567,6 +606,7 @@ export function renderMe(app) {
       <div class="fact mt12" data-self-fact>${d.esc(r.character.fact)}</div>
     </div>
 
+    ${todayHtml(app.todayFortune)}
     ${sd ? wongukHtml(sd) : ''}
     ${sd ? areasHtml(sd) : ''}
     ${sd ? flowHtml(sd) : ''}
@@ -645,14 +685,6 @@ export function renderMe(app) {
       target: 'me',
       cta: 'MBTI 넣고 열기',
     })}
-    </div>
-
-    <div class="section">
-      <div class="section-title"><h2>오늘의 내 컨디션</h2><span class="hint">${d.todayLabel(app.todayDate)}</span></div>
-      <div class="talk ${toneClass}" data-self-today="${r.balance.tier}">
-        <h3>${ICONS.clock} 오늘은 ${d.esc(r.balance.label)}</h3>
-        <p data-today-tip>${d.esc(r.balance.tip)}</p>
-      </div>
     </div>
 
     <div class="card mt16">

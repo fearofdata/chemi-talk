@@ -127,7 +127,7 @@ export function buildSajuDetail(me, flow) {
   /* ── 합·충 ── */
   const relationLines = (me.relations || []).map((r) => ({
     type: r.type,
-    text: `${r.kind === '천간' ? `${r.a}·${r.b} 천간` : `${r.a}·${r.b}`} ${RELATION_PLAIN[r.type] || ''}(${r.type})`,
+    text: `${r.a}·${r.b} ${RELATION_PLAIN[r.type] || ''}`,
   }));
   const hasClash = (me.relations || []).some((r) => ['충', '형', '파', '해'].includes(r.type));
   const hasTie = (me.relations || []).some((r) => ['육합', '삼합', '합'].includes(r.type));
