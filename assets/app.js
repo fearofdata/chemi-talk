@@ -4202,7 +4202,7 @@
   var SELF_BALANCE_LABEL = {
     good: "\uC88B\uC74C",
     flat: "\uBB34\uB09C\uD568",
-    low: "\uB0AE\uAC8C"
+    low: "\uB0AE\uC74C"
   };
   var DAILY_MATCH = {
     nice: {

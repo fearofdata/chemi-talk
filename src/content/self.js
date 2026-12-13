@@ -242,7 +242,7 @@ export const SELF_BALANCE = {
 export const SELF_BALANCE_LABEL = {
   good: '좋음',
   flat: '무난함',
-  low: '낮게',
+  low: '낮음',
 };
 
 export const DAILY_MATCH = {
