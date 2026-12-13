@@ -392,7 +392,7 @@ function sheetSelfShare() {
     balanceLabel: r.balance.label,
     balanceTip: r.balance.tip,
     modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
-    caption: '내 사주 전체 결과는 케미톡에서',
+    caption: '내 사주 전체 결과는 오늘의 사주에서',
     extra: null,
     dateLabel: d.todayLabel(app.todayDate),
   });

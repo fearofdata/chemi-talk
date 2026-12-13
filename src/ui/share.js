@@ -93,7 +93,7 @@ function brand(ctx, dateLabel = '') {
   ctx.stroke();
 }
 
-function footer(ctx, left = '', right = 'chemitalk') {
+function footer(ctx, left = '', right = '오늘의 사주') {
   ctx.strokeStyle = C.line;
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -159,9 +159,12 @@ export function drawShareCard(canvas, data) {
   const bandLines = wrapText(ctx, data.bandLine || '', W - PAD - (PAD + 226), 3);
   drawLines(ctx, bandLines, PAD + 226, sealY + 22, 37);
 
-  // 팩트 한 줄
+  // 팩트 한 줄 (내용 길이에 맞춰 높이 조정)
   y = sealY + 120;
-  roundRect(ctx, PAD, y, W - PAD * 2, 300, 28);
+  ctx.font = `700 33px ${FONT}`;
+  const factLines = wrapText(ctx, data.fact, W - PAD * 2 - 68, 4);
+  const factH = Math.max(190, 104 + factLines.length * 46 + 34);
+  roundRect(ctx, PAD, y, W - PAD * 2, factH, 28);
   ctx.fillStyle = C.card;
   ctx.fill();
   ctx.strokeStyle = C.line;
@@ -172,12 +175,14 @@ export function drawShareCard(canvas, data) {
   ctx.fillText('이 사이, 한 줄로 말하면', PAD + 34, y + 54);
   ctx.fillStyle = C.ink;
   ctx.font = `700 33px ${FONT}`;
-  const factLines = wrapText(ctx, data.fact, W - PAD * 2 - 68, 4);
   drawLines(ctx, factLines, PAD + 34, y + 104, 46);
-  y += 300 + 26;
+  y += factH + 22;
 
-  // 금지 한마디
-  roundRect(ctx, PAD, y, W - PAD * 2, 236, 28);
+  // 금지 한마디 (내용 길이에 맞춰 높이 조정)
+  ctx.font = `600 30px ${FONT}`;
+  const banLines = wrapText(ctx, data.ban || '', W - PAD * 2 - 68, 3);
+  const banH = Math.max(170, 112 + banLines.length * 43 + 30);
+  roundRect(ctx, PAD, y, W - PAD * 2, banH, 28);
   ctx.fillStyle = C.rose;
   ctx.fill();
   ctx.strokeStyle = C.roseLine;
@@ -188,7 +193,6 @@ export function drawShareCard(canvas, data) {
   ctx.fillText('이 말은 하지 마', PAD + 34, y + 56);
   ctx.fillStyle = C.ink;
   ctx.font = `600 30px ${FONT}`;
-  const banLines = wrapText(ctx, data.ban || '', W - PAD * 2 - 68, 3);
   drawLines(ctx, banLines, PAD + 34, y + 106, 43);
 
   footer(ctx, data.label || '사주로 본 케미');
@@ -271,7 +275,7 @@ export function drawSelfCard(canvas, data) {
   ctx.textAlign = 'center';
   ctx.fillStyle = C.ink4;
   ctx.font = `600 22px ${FONT}`;
-  ctx.fillText(data.caption || '내 사주 전체 결과는 케미톡에서', W / 2, Math.min(y + 200, H - 168));
+  ctx.fillText(data.caption || '내 사주 전체 결과는 오늘의 사주에서', W / 2, Math.min(y + 200, H - 168));
   ctx.textAlign = 'left';
 
   footer(ctx, data.modeLabel || '사주로 본 내 결');

@@ -7460,7 +7460,7 @@
     ctx.lineTo(W2 - PAD, 140);
     ctx.stroke();
   }
-  function footer(ctx, left = "", right = "chemitalk") {
+  function footer(ctx, left = "", right = "\uC624\uB298\uC758 \uC0AC\uC8FC") {
     ctx.strokeStyle = C2.line;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -7518,7 +7518,10 @@
     const bandLines = wrapText(ctx, data.bandLine || "", W2 - PAD - (PAD + 226), 3);
     drawLines(ctx, bandLines, PAD + 226, sealY + 22, 37);
     y2 = sealY + 120;
-    roundRect(ctx, PAD, y2, W2 - PAD * 2, 300, 28);
+    ctx.font = `700 33px ${FONT}`;
+    const factLines = wrapText(ctx, data.fact, W2 - PAD * 2 - 68, 4);
+    const factH = Math.max(190, 104 + factLines.length * 46 + 34);
+    roundRect(ctx, PAD, y2, W2 - PAD * 2, factH, 28);
     ctx.fillStyle = C2.card;
     ctx.fill();
     ctx.strokeStyle = C2.line;
@@ -7529,10 +7532,12 @@
     ctx.fillText("\uC774 \uC0AC\uC774, \uD55C \uC904\uB85C \uB9D0\uD558\uBA74", PAD + 34, y2 + 54);
     ctx.fillStyle = C2.ink;
     ctx.font = `700 33px ${FONT}`;
-    const factLines = wrapText(ctx, data.fact, W2 - PAD * 2 - 68, 4);
     drawLines(ctx, factLines, PAD + 34, y2 + 104, 46);
-    y2 += 300 + 26;
-    roundRect(ctx, PAD, y2, W2 - PAD * 2, 236, 28);
+    y2 += factH + 22;
+    ctx.font = `600 30px ${FONT}`;
+    const banLines = wrapText(ctx, data.ban || "", W2 - PAD * 2 - 68, 3);
+    const banH = Math.max(170, 112 + banLines.length * 43 + 30);
+    roundRect(ctx, PAD, y2, W2 - PAD * 2, banH, 28);
     ctx.fillStyle = C2.rose;
     ctx.fill();
     ctx.strokeStyle = C2.roseLine;
@@ -7543,7 +7548,6 @@
     ctx.fillText("\uC774 \uB9D0\uC740 \uD558\uC9C0 \uB9C8", PAD + 34, y2 + 56);
     ctx.fillStyle = C2.ink;
     ctx.font = `600 30px ${FONT}`;
-    const banLines = wrapText(ctx, data.ban || "", W2 - PAD * 2 - 68, 3);
     drawLines(ctx, banLines, PAD + 34, y2 + 106, 43);
     footer(ctx, data.label || "\uC0AC\uC8FC\uB85C \uBCF8 \uCF00\uBBF8");
   }
@@ -7613,7 +7617,7 @@
     ctx.textAlign = "center";
     ctx.fillStyle = C2.ink4;
     ctx.font = `600 22px ${FONT}`;
-    ctx.fillText(data.caption || "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uACB0\uACFC\uB294 \uCF00\uBBF8\uD1A1\uC5D0\uC11C", W2 / 2, Math.min(y2 + 200, H2 - 168));
+    ctx.fillText(data.caption || "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uACB0\uACFC\uB294 \uC624\uB298\uC758 \uC0AC\uC8FC\uC5D0\uC11C", W2 / 2, Math.min(y2 + 200, H2 - 168));
     ctx.textAlign = "left";
     footer(ctx, data.modeLabel || "\uC0AC\uC8FC\uB85C \uBCF8 \uB0B4 \uACB0");
   }
@@ -8062,7 +8066,7 @@
       balanceLabel: r2.balance.label,
       balanceTip: r2.balance.tip,
       modeLabel: sd.hasHour ? "\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uBCF8 \uC0AC\uC8FC" : "\uC0DD\uB144\uC6D4\uC77C\uB85C \uBCF8 \uC0AC\uC8FC",
-      caption: "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uACB0\uACFC\uB294 \uCF00\uBBF8\uD1A1\uC5D0\uC11C",
+      caption: "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uACB0\uACFC\uB294 \uC624\uB298\uC758 \uC0AC\uC8FC\uC5D0\uC11C",
       extra: null,
       dateLabel: todayLabel(app.todayDate)
     });
