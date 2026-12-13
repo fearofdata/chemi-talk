@@ -25,7 +25,7 @@ export function mbtiInfo(mbti) {
   };
 }
 
-export const MBTI_UNKNOWN_LABEL = 'MBTI 미입력';
+export const MBTI_UNKNOWN_LABEL = 'MBTI 모름';
 
 export function mbtiLabel(v) {
   return normalizeMbti(v) || MBTI_UNKNOWN_LABEL;

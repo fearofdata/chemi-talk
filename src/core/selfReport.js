@@ -6,7 +6,7 @@
  */
 import { pick } from './scoring.js';
 import { normalizeMbti } from './mbti.js';
-import { stackOf, stackChips, typeProfileOf } from './functions.js';
+import { stackOf, typeProfileOf } from './functions.js';
 import { ELEMENT_CROSS } from '../content/cognitive.js';
 import { iljinAffinity, ELEMENT_LABEL } from './saju.js';
 import {
@@ -21,7 +21,7 @@ const FAST_ELEMENT = { 목: true, 화: true, 토: false, 금: false, 수: false 
 
 export const LOCK_TEASERS = {
   core: [
-    '에너지 · 말투 · 속도, 3축으로 겉과 속이 얼마나 다른지',
+    '에너지 · 말투 · 속도, 이 세 가지로 겉과 속이 얼마나 다른지',
     '내가 밖에서 쓰는 말투와 안에서 굴러가는 마음의 갭',
   ],
   manual: [
@@ -37,16 +37,13 @@ export const LOCK_TEASERS = {
 
 export function selfWeights(me) {
   const mbti = normalizeMbti(me?.mbti);
+  const label = me?.timeUnknown ? '생년월일로 본 결과' : '출생시간까지 본 결과';
   if (!mbti) {
-    return {
-      saju: 100, mbti: 0, mode: 'saju',
-      label: me?.timeUnknown ? '생일만 · 사주 100' : '출생시간 반영 · 사주 100',
-      badge: '사주 100',
-    };
+    return { saju: 100, mbti: 0, mode: 'saju', label, badge: '사주 기본 리포트' };
   }
   return me?.timeUnknown
-    ? { saju: 70, mbti: 30, mode: '3ju', label: '생일만 반영', badge: '사주 70 : MBTI 30' }
-    : { saju: 80, mbti: 20, mode: '4ju', label: '출생시간 반영', badge: '사주 80 : MBTI 20' };
+    ? { saju: 70, mbti: 30, mode: '3ju', label, badge: '사주 × MBTI 리포트' }
+    : { saju: 80, mbti: 20, mode: '4ju', label, badge: '사주 × MBTI 리포트' };
 }
 
 export function buildSelfReport(me, today) {
@@ -71,7 +68,7 @@ export function buildSelfReport(me, today) {
   ].filter(Boolean) : [];
   const gaps = axisLines.filter((l) => l.kind === 'gap').length;
   const label = !mbti
-    ? '사주 100% 기본 결과'
+    ? '타고난 결 그대로'
     : gaps === 0 ? '겉과 속이 같은 쪽' : gaps === 1 ? '한 군데만 어긋나는 쪽' : '겉과 속이 꽤 다른 쪽';
 
   const delta = today ? iljinAffinity(me, today) : 0;
@@ -107,7 +104,7 @@ export function buildSelfReport(me, today) {
 
   const manual = mbti && profile ? {
     headline: profile.headline,
-    badge: `${mbti} · ${stack[0]}–${stack[1]}`,
+    badge: '타고난 결 × 실제 작동',
     cards: [
       { key: 'decision', title: '결정할 때', outer: profile.decision, inner: ELEMENT_CROSS.decision[el] },
       { key: 'conflict', title: '싸울 때', outer: profile.conflict, inner: ELEMENT_CROSS.conflict[el] },
@@ -153,9 +150,7 @@ export function buildSelfReport(me, today) {
       `#일지_${me.dayBranch}${me.dayBranchElement}`,
       `#중심_${ELEMENT_LABEL[me.dominant] || me.dominant}`,
       `#부족_${ELEMENT_LABEL[me.lacking] || me.lacking}`,
-      mbti ? `#${mbti}` : '#MBTI_미입력',
-      ...(stack ? stackChips(mbti) : []),
-      weights.mbti ? `#사주${weights.saju}_MBTI${weights.mbti}` : '#사주100',
-    ],
+      mbti ? `#${mbti}` : null,
+    ].filter(Boolean),
   };
 }

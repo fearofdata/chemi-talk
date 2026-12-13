@@ -89,7 +89,7 @@ export const TONES = {
 
 export const UNKNOWN_TONE = {
   key: 'unknown',
-  label: 'MBTI 미입력',
+  label: '말투는 아직 모름',
   short: '사주로만 보는 케미',
   banExtra: [
     'MBTI를 모르는 상대라면 말투보다 타이밍을 먼저 봐. 상대가 바쁜 얼굴이면 결론부터 꺼내지 않는 게 좋아.',

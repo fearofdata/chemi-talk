@@ -5,7 +5,7 @@
  *  - 정반대 기능이면(opposite) 초반 마찰, 대신 크게 보완
  *  - 서로의 열등기능을 상대 주기능이 채우면 가점
  */
-import { STACKS, FUNC, SLOT_LABEL, RELATION_TEXT, TYPE_PROFILE } from '../content/cognitive.js';
+import { STACKS, FUNC, RELATION_TEXT, TYPE_PROFILE } from '../content/cognitive.js';
 
 export function stackOf(mbti) {
   const s = String(mbti || '').toUpperCase();
@@ -81,12 +81,8 @@ export function functionInteraction(ma, mb, nameA = '나', nameB = '상대') {
   if (rDom === 'compete') friction.push('먼저 나가려는 쪽이 둘이라 초반에 주도권 싸움이 생김. 역할만 나누면 빨라짐.');
 
   const score = Math.max(30, Math.min(97, Math.round(66 + bonus * 1.4)));
-  const chipTag = bonus >= 7 ? '기능_보완' : bonus <= -5 ? '기능_부딪힘' : '기능_반반';
-  const chips = [
-    `#${da}_주기능`, `#${aa}_부기능`,
-    `#${db}_주기능`, `#${ab}_부기능`,
-    `#${chipTag}`,
-  ];
+  const chipTag = bonus >= 7 ? '서로_채워주는_사이' : bonus <= -5 ? '부딪히는_사이' : '반반_섞이는_사이';
+  const chips = [`#${chipTag}`];
 
   return {
     bonus,
@@ -99,11 +95,9 @@ export function functionInteraction(ma, mb, nameA = '나', nameB = '상대') {
   };
 }
 
-/** 유형의 스택을 근거 칩으로 */
-export function stackChips(mbti) {
-  const st = stackOf(mbti);
-  if (!st) return [];
-  return st.map((f, i) => `#${f}_${SLOT_LABEL[i]}`);
+/** 유형의 스택을 근거 칩으로 — 화면에는 기능 코드를 쓰지 않아 빈 목록을 돌려준다 */
+export function stackChips() {
+  return [];
 }
 
 /** 유형의 실제 작동 방식 (없으면 null) */

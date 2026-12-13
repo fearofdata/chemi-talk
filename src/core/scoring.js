@@ -5,7 +5,7 @@
  */
 import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS } from './saju.js';
 import { normalizeMbti, toneKeyOf, axisDiffs } from './mbti.js';
-import { functionInteraction, stackChips, typeProfileOf } from './functions.js';
+import { functionInteraction, typeProfileOf } from './functions.js';
 import { ARCHETYPES, SITUATIONS, scoreBand } from '../content/archetype.js';
 import { TONES, UNKNOWN_TONE } from '../content/tone.js';
 import { TYPE_TONE } from '../content/cognitive.js';
@@ -72,20 +72,18 @@ export function sajuScoreOf(a, b) {
  * 데이터 단계별 가중치
  * - 양쪽 MBTI가 있으면 사주 75:MBTI 25 (시간 반영) / 65:35 (생일만)
  * - 한쪽이라도 MBTI가 없으면 사주 100 — 없는 정보를 기본값으로 채우지 않는다
+ * 화면에는 숫자 대신 '사주 기본 케미' / '사주 × MBTI 케미'로만 보여준다
  */
 export function weightsFor(a, b) {
   const bothMbti = Boolean(normalizeMbti(a.mbti) && normalizeMbti(b.mbti));
   const bothTime = !a.timeUnknown && !b.timeUnknown;
+  const label = bothTime ? '출생시간까지 본 케미' : '생년월일로 본 케미';
   if (!bothMbti) {
-    return {
-      saju: 100, mbti: 0, mode: 'saju',
-      label: bothTime ? '사주 기본 · 출생시간 반영' : '사주 기본 · 생일만',
-      badge: '사주 100',
-    };
+    return { saju: 100, mbti: 0, mode: 'saju', label, badge: '사주 기본 케미' };
   }
   return bothTime
-    ? { saju: 75, mbti: 25, mode: '4ju', label: '출생시간 반영', badge: '사주 75 : MBTI 25' }
-    : { saju: 65, mbti: 35, mode: '3ju', label: '생일만 반영', badge: '사주 65 : MBTI 35' };
+    ? { saju: 75, mbti: 25, mode: '4ju', label, badge: '사주 × MBTI 케미' }
+    : { saju: 65, mbti: 35, mode: '3ju', label, badge: '사주 × MBTI 케미' };
 }
 
 function chipsOf(a, b, arch, tone, fn) {
@@ -109,16 +107,8 @@ function chipsOf(a, b, arch, tone, fn) {
   const mb = normalizeMbti(b.mbti);
   if (ma) out.push(`#${ma}`);
   if (mb) out.push(`#${mb}`);
-  if (!ma) out.push('#내MBTI_미입력');
-  if (!mb) out.push('#상대MBTI_미입력');
-  if (ma && mb) {
-    out.push(...stackChips(ma).slice(0, 2));
-    out.push(...stackChips(mb).slice(0, 2));
-    if (fn) out.push(fn.chips[fn.chips.length - 1]);
-  } else {
-    out.push('#사주기본케미');
-  }
-  out.push(`#${tone.label.replace(/\s/g, '')}`);
+  if (!ma && !mb) out.push('#사주기본케미');
+  if (tone.key !== 'unknown') out.push(`#${tone.label.replace(/\s/g, '')}`);
   return out;
 }
 

@@ -25,8 +25,6 @@ export const STACKS = {
   ENTJ: ['Te', 'Ni', 'Se', 'Fi'],
 };
 
-export const SLOT_LABEL = ['주기능', '부기능', '3차기능', '열등기능'];
-
 /** 기능 코드 → 계열/방향/생활어 */
 export const FUNC = {
   Ne: { family: 'perception', axis: 'N', attitude: 'e', plain: '가능성부터 훑는' },

@@ -5,6 +5,7 @@ import { SITUATIONS } from '../content/archetype.js';
 import { DAILY_MATCH } from '../content/self.js';
 import { MOOD_MAKER, MOOD_MAKER_LINE, GROUP_LINE, ELEMENT_HOOK, MBTI_HOOK } from '../content/group.js';
 import { ELEMENT_LABEL } from '../core/saju.js';
+import { ELEMENT_COLOR, ELEMENT_SOFT } from '../content/sajuReport.js';
 import { mbtiLabel } from '../core/mbti.js';
 import * as d from './dom.js';
 
@@ -32,6 +33,8 @@ const ICONS = {
   clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>',
   lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  coin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5 12 13l3.5-4.5M8.5 13.5h7"/></svg>',
+  friends: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.2"/><path d="M22 19v-1a4 4 0 0 0-3-3.87"/></svg>',
 };
 
 function ring(score, size = 92) {
@@ -144,7 +147,7 @@ export function renderOnboarding(app) {
       <div class="mt16">
         <button type="submit" class="btn rose">내 사주 결과 보기</button>
       </div>
-      <p class="foot-note">생일만으로 사주 100% 기본 결과가 열리고, MBTI를 추가하면 겉과 속 교차 분석·실전 관계 매뉴얼까지 열려요. 입력한 정보는 이 기기(브라우저)에만 저장돼요.</p>
+      <p class="foot-note">생일만 넣으면 사주 기본 리포트가 바로 열리고, MBTI를 추가하면 겉과 속 교차 분석·실전 관계 매뉴얼까지 열려요. 내 정보는 이 기기에만 안전하게 저장돼요.</p>
     </form>
   </div>`;
 }
@@ -196,7 +199,7 @@ export function renderPeople(app) {
           ${d.avatar(p.name)}
           <div class="meta">
             <div class="name">${d.esc(p.name)}</div>
-            <div class="desc">${p.mbti ? `<span class="chip violet" style="height:21px;font-size:10.5px;padding:0 7px">${p.mbti}</span>` : '<span class="chip" style="height:21px;font-size:10.5px;padding:0 7px">MBTI 미입력</span>'}
+            <div class="desc">${p.mbti ? `<span class="chip violet" style="height:21px;font-size:10.5px;padding:0 7px">${p.mbti}</span>` : '<span class="chip" style="height:21px;font-size:10.5px;padding:0 7px">MBTI 모름</span>'}
               <span>${d.birthLabel(p)}</span>${p.time ? '' : ' <span>· 시간 모름</span>'}</div>
           </div>
           ${sm ? `<span class="check ${on ? 'on' : ''}">${on ? ICONS.check : ''}</span>`
@@ -329,7 +332,6 @@ export function renderChemi(app) {
         <span class="chip rose" data-pair-weights>${d.esc(weights.badge)}</span>
         <span class="chip ${weights.mbti ? (weights.mode === '4ju' ? 'mint' : 'amber') : 'line'}">${d.esc(weights.label)}</span>
         <span class="chip line" data-pair-tone>${pair.tone.label}</span>
-        ${pair.a.id !== 'me' ? '<span class="chip blue">타인 vs 타인</span>' : ''}
         <button class="chip chip-btn" data-act="open-edit-person" data-id="${b.id}">${d.esc(b.name)} 정보 수정</button>
       </div>
       <div class="nick">${d.esc(pair.nickname)}</div>
@@ -342,7 +344,7 @@ export function renderChemi(app) {
       </div>
       <div class="float-note">${ICONS.heart}<span>${pair.band.label} · ${pair.band.line}</span></div>
       <div class="float-note" style="margin-top:6px">${ICONS.clock}<span>오늘 케미 <b style="color:#191F28">${pair.todayScore}</b> · ${pair.todayBand.label} — ${pair.today?.mood || ''}</span></div>
-      ${!pair.mbtiKnown ? `<div class="notice mt12" data-pair-hint>지금은 사주 100% 기본 케미예요. ${d.esc(b.name)} MBTI를 넣으면 아래 실전 매뉴얼까지 열려요.</div>` : ''}
+      ${!pair.mbtiKnown ? `<div class="notice mt12" data-pair-hint>지금은 사주만으로 본 케미예요. ${d.esc(b.name)} MBTI를 넣으면 아래 실전 매뉴얼까지 열려요.</div>` : ''}
       <div class="row mt16">
         <button class="btn rose" data-act="open-share">${ICONS.share} 공유 카드 저장</button>
         <button class="btn line" data-act="open-invite" style="flex:0 0 116px">초대 링크</button>
@@ -418,9 +420,117 @@ export function renderChemi(app) {
     <div class="evidence">
       ${pair.chips.map((c) => `<span class="chip">${d.esc(c)}</span>`).join('')}
     </div>
-    <p class="foot-note">사주가 뼈대와 점수를, MBTI가 실제 작동 방식을 맡았어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
+    <p class="foot-note">사주로 뼈대와 결을 보고, MBTI로 실제 말투와 방식을 얹었어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
   </div>
   ${nav('chemi')}`;
+}
+
+/* ---------------- 사주 기본 리포트 블록 ---------------- */
+function pillarCell(label, hanja, hangul, image, element, extra = '') {
+  return `<div class="pcell" style="background:${ELEMENT_SOFT[element] || '#F7F8FA'};${extra}">
+    <div class="hj" style="color:${ELEMENT_COLOR[element] || 'var(--ink)'}">${hanja}</div>
+    <div class="hg">${hangul}</div>
+    <div class="im">${d.esc(image)}</div>
+  </div>`;
+}
+
+function wongukHtml(sd) {
+  const maxN = Math.max(...sd.bars.map((b) => b.n), 1);
+  const maxG = Math.max(...sd.godBars.map((b) => b.n), 1);
+
+  const pillars = sd.pillars.map((p) => `<div class="pillar ${p.isDay ? 'day' : ''}" data-pillar="${p.key}">
+      <div class="pos">${p.label}</div>
+      ${pillarCell('', p.stemHanja, p.stem, p.stemImage, p.stemElement)}
+      ${pillarCell('', p.branchHanja, p.branch, p.branchImage, p.branchElement)}
+      <div class="pgod">${[p.stemGod, p.branchGod].filter(Boolean).join(' · ') || '나'}</div>
+    </div>`).join('');
+
+  const unknown = sd.hasHour ? '' : `<div class="pillar unknown" data-pillar="hour">
+      <div class="pos">시주</div>
+      <div class="pcell tall"><div class="hg">?</div><div class="im">시간 모름</div></div>
+    </div>`;
+
+  const bars = sd.bars.map((b) => `<div class="ebar" data-element="${b.e}">
+      <span class="el" style="color:${b.color}">${b.e}</span>
+      <span class="track"><i style="width:${Math.max(6, Math.round((b.n / maxN) * 100))}%;background:${b.color}"></i></span>
+      <span class="n">${b.n}</span>
+    </div>`).join('');
+
+  const godBars = sd.godBars.map((b) => `<div class="gbar" data-god="${b.group}">
+      <span class="gl">${b.label}<small>${b.short}</small></span>
+      <span class="track"><i style="width:${Math.max(4, Math.round((b.n / maxG) * 100))}%"></i></span>
+      <span class="n">${b.n}</span>
+    </div>`).join('');
+
+  const rel = sd.relations.length
+    ? sd.relations.map((r) => `<div class="bullet"><span class="d"></span><span>${d.esc(r.text)}</span></div>`).join('')
+    : '<p class="small muted" style="margin:2px 0 0">크게 부딪히거나 묶이는 자리 없이 담백하게 이어진 원국이에요.</p>';
+
+  return `<div class="section" data-saju-wonguk>
+    <div class="section-title"><h2>내 사주 원국</h2><span class="hint">태어난 순간의 글자</span></div>
+    <div class="card">
+      <div class="day-point">나는 <b style="color:${ELEMENT_COLOR[sd.dayElement]}">${sd.stemHanja} ${d.esc(sd.stem)}</b> · ${d.esc(sd.dayPoint)} · ${d.esc(sd.dayElementLabel)}의 기운</div>
+      <div class="pillars">${pillars}${unknown}</div>
+      ${sd.hasHour ? '' : '<button class="btn line sm mt12" data-act="open-edit-me" style="width:100%">출생시간을 넣으면 시주까지 채워져요</button>'}
+      <div class="divider"></div>
+      <div class="card-title">오행 밸런스 <span class="opt2">강한 ${d.esc(sd.strong.label)} · 부족한 ${d.esc(sd.weak.label)}</span></div>
+      <div class="ebars">${bars}</div>
+      <div class="enote">
+        <div class="erow">
+          <span class="etag" style="color:${ELEMENT_COLOR[sd.strong.e]};background:${ELEMENT_SOFT[sd.strong.e]}">가장 강한 기운 · ${d.esc(sd.strong.label)}</span>
+          <p>${d.esc(sd.strong.text)}</p>
+        </div>
+        <div class="erow">
+          <span class="etag weak">부족한 기운 · ${d.esc(sd.weak.label)}</span>
+          <p>${d.esc(sd.weak.text)}${sd.weak.also && sd.weak.also.length ? ` ${sd.weak.also.join('·')} 기운도 함께 비어 있어요.` : ''}</p>
+          <div class="fills"><b>일상에서 채우는 법</b>${sd.weak.fills.map((f) => `<span>${d.esc(f)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">기운의 구성 <span class="opt2">나 · 표현 · 돈 · 일 · 배움</span></div>
+      <div class="gbars">${godBars}</div>
+      <div class="rel">
+        <div class="rel-t">원국 안에서 서로 얽힌 자리</div>
+        ${rel}
+      </div>
+    </div>
+  </div>`;
+}
+
+function areasHtml(sd) {
+  return `<div class="section" data-saju-areas>
+    <div class="section-title"><h2>사주가 보는 네 가지</h2><span class="hint">일 · 돈 · 연애 · 사람</span></div>
+    ${sd.areas.map((a) => `<div class="talk" data-saju-area="${a.key}" style="margin-top:10px">
+      <h3>${ICONS[a.icon] || ICONS.heart} ${d.esc(a.title)}</h3>
+      <div class="area-head">${d.esc(a.head)}</div>
+      <p>${d.esc(a.body)}</p>
+      <div class="bullet"><span class="d"></span><span>${d.esc(a.tip)}</span></div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function flowHtml(sd) {
+  const y = sd.year;
+  const m = sd.month;
+  return `<div class="section" data-saju-flow>
+    <div class="section-title"><h2>올해 · 이번 달 흐름</h2><span class="hint">내 원국과 겹쳐서</span></div>
+    <div class="card" data-saju-year>
+      <div class="wrap"><span class="chip rose">${d.esc(y.label)}</span><span class="chip line">${d.esc(y.stemGod)}</span><span class="chip line">${d.esc(y.element)} 기운</span></div>
+      <div class="flow-head">${d.esc(y.head)}</div>
+      <p class="card-body" style="margin:4px 0 0">${d.esc(y.body)}</p>
+      <div class="kv2"><span class="k">잡을 기회</span><span class="v">${d.esc(y.chance)}</span></div>
+      <div class="kv2"><span class="k">조심할 점</span><span class="v">${d.esc(y.caution)}</span></div>
+      <div class="float-note">${ICONS.clock}<span>${d.esc(y.branchLine)}</span></div>
+    </div>
+    <div class="card mt12" data-saju-month style="margin-top:10px">
+      <div class="wrap"><span class="chip violet">${d.esc(m.label)}</span><span class="chip line">${d.esc(m.stemGod)}</span></div>
+      <div class="flow-head" style="font-size:16px">${d.esc(m.head)}</div>
+      <p class="card-body" style="margin:4px 0 0">${d.esc(m.body)}</p>
+      <div class="kv2"><span class="k">잡을 기회</span><span class="v">${d.esc(m.chance)}</span></div>
+      <div class="kv2"><span class="k">조심할 점</span><span class="v">${d.esc(m.caution)}</span></div>
+      <div class="float-note">${ICONS.clock}<span>${d.esc(m.branchLine)}</span></div>
+    </div>
+  </div>`;
 }
 
 /* ---------------- 탭 3: 나 — 사주 기본 → MBTI 해금 ---------------- */
@@ -429,6 +539,7 @@ export function renderMe(app) {
   const r = app.self;
   if (!me || !r) return renderOnboarding(app);
   const has = r.core.hasMbti;
+  const sd = app.sajuDetail;
   const invite = d.inviteUrl({ n: app.state.me.name || '나', b: app.state.me.birth, t: app.state.me.time || '', g: app.state.me.gender || 'F', m: app.state.me.mbti || '' });
   const toneClass = r.balance.tier === 'good' ? 'good' : r.balance.tier === 'low' ? 'warn' : '';
   const cardIcon = { easy: ICONS.heart, tiring: ICONS.warn, fight: ICONS.bolt, cheat: ICONS.key };
@@ -441,7 +552,7 @@ export function renderMe(app) {
         <div style="flex:1">
           <div style="font-size:20px;font-weight:800;letter-spacing:-.03em">${d.esc(r.name)}</div>
           <div class="wrap" style="margin-top:6px">
-            ${r.mbti ? `<span class="chip violet">${r.mbti}</span>` : '<span class="chip">MBTI 미입력</span>'}
+            ${r.mbti ? `<span class="chip violet">${r.mbti}</span>` : '<span class="chip">MBTI 모름</span>'}
             <span class="chip ${r.weights.mbti ? (r.weights.mode === '4ju' ? 'mint' : 'amber') : 'line'}">${d.esc(r.weights.label)}</span>
             <span class="chip line">${d.birthLabel(app.state.me)}</span>
           </div>
@@ -455,6 +566,10 @@ export function renderMe(app) {
       <div class="tag">${d.esc(r.character.tag)}</div>
       <div class="fact mt12" data-self-fact>${d.esc(r.character.fact)}</div>
     </div>
+
+    ${sd ? wongukHtml(sd) : ''}
+    ${sd ? areasHtml(sd) : ''}
+    ${sd ? flowHtml(sd) : ''}
 
     <div class="section">
       <div class="section-title"><h2>나의 핵심 결</h2><span class="hint">${has ? '타고난 기질 × MBTI' : '타고난 기질'}</span></div>
@@ -545,7 +660,7 @@ export function renderMe(app) {
         <button class="btn rose" data-act="open-self-share">${ICONS.share} 내 카드 저장</button>
         <button class="btn line" data-act="open-invite" style="flex:0 0 124px">초대 링크</button>
       </div>
-      <p class="foot-note" style="margin:10px 0 0">4:5 · 1080×1350 PNG. ${has ? '지금 리포트 그대로 한 장에 담김.' : '지금은 사주 기본 카드로 저장되고, MBTI를 넣으면 더 채워져요.'}</p>
+      <p class="foot-note" style="margin:10px 0 0">카톡 프로필·스토리에 그대로 올리는 4:5 카드. ${has ? '지금 리포트 그대로 한 장에 담김.' : '지금은 사주 기본 카드로 저장되고, MBTI를 넣으면 더 채워져요.'}</p>
     </div>
 
     <div class="section">
@@ -560,11 +675,11 @@ export function renderMe(app) {
     <div class="evidence" data-self-evidence>
       ${r.chips.map((c) => `<span class="chip">${d.esc(c)}</span>`).join('')}
     </div>
-    <p class="foot-note">사주가 뼈대를, MBTI가 실제 작동 방식을 맡았어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요. 입력한 정보는 이 브라우저(localStorage)에만 저장돼요.</p>
+    <p class="foot-note">사주가 뼈대를, MBTI가 실제 작동 방식을 맡았어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요. 내 정보는 이 기기에만 안전하게 저장돼요.</p>
 
     <div class="stack mt16">
       <button class="btn line" data-act="open-edit-me">내 정보 수정</button>
-      <button class="btn-ghost" data-act="reset" style="margin:4px auto 0">이 기기 데이터 초기화</button>
+      <button class="btn-ghost" data-act="reset" style="margin:4px auto 0">처음부터 다시 시작하기</button>
     </div>
   </div>
   ${nav('me')}`;
@@ -707,7 +822,7 @@ export function renderInvite(app) {
         <select class="select" id="iv-mbti">${mbtiOptions('')}</select></div>
       <button type="submit" class="btn rose mt16">케미 열기</button>
     </form>
-    <p class="foot-note">재미로 보는 콘텐츠예요. 입력한 정보는 이 브라우저에만 저장돼요.</p>
+    <p class="foot-note">재미로 보는 콘텐츠예요. 내 정보는 이 기기에만 안전하게 저장돼요.</p>
   </div>`;
 }
 

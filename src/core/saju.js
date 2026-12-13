@@ -11,6 +11,14 @@ export const STEM_ELEMENT = ['목', '목', '화', '화', '토', '토', '금', '�
 export const BRANCH_ELEMENT = ['수', '토', '목', '목', '토', '화', '화', '토', '금', '금', '토', '수'];
 export const ELEMENTS = ['목', '화', '토', '금', '수'];
 export const ELEMENT_LABEL = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+export const TEN_GODS = ['비견', '겁재', '식신', '상관', '편재', '정재', '편관', '정관', '편인', '정인'];
+/** 십성 10 → 5묶음(비겁·식상·재성·관성·인성) */
+export const TEN_GOD_GROUP = {
+  비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상',
+  편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성',
+  일간: '비겁',
+};
+export const GOD_GROUPS = ['비겁', '식상', '재성', '관성', '인성'];
 export const GENERATES = { 목: '화', 화: '토', 토: '금', 금: '수', 수: '목' };
 export const CONTROLS = { 목: '토', 토: '수', 수: '화', 화: '금', 금: '목' };
 
@@ -24,6 +32,9 @@ const STEM_HAP = ['갑기', '을경', '병신', '정임', '무계'];
 const STEM_CHUNG = ['갑경', '을신', '병임', '정계'];
 
 const pairKey = (a, b) => [a, b].sort().join('');
+
+/** 원국 안의 기둥 위치 이름 (시 → 일 → 월 → 연 순서로 보여준다) */
+export const PILLAR_LABEL = { hour: '시주', day: '일주', month: '월주', year: '연주' };
 
 /** 같은 조합인지 양방향 비교 */
 function inPairs(list, a, b) {
@@ -107,12 +118,56 @@ export function computeSaju({ birth, time, gender = 'F', timeUnknown = false }) 
   branches.forEach((b) => { elementCount[BRANCH_ELEMENT[BRANCHES.indexOf(b)]] += 1; });
 
   const sorted = [...ELEMENTS].sort((a, b) => elementCount[b] - elementCount[a]);
+  const pillars = { year: o.year, month: o.month, day: o.day, hour: hasTime ? o.hour : null };
+  const tenGods = res.tenGods || null;
+
+  // 원국 기둥 상세 (시·일·월·연 순서) — 화면 원국표·십성 분포에 쓴다
+  const detail = ['hour', 'day', 'month', 'year']
+    .filter((k) => pillars[k])
+    .map((k) => ({
+      key: k,
+      label: PILLAR_LABEL[k],
+      stem: pillars[k][0],
+      branch: pillars[k][1],
+      stemElement: STEM_ELEMENT[STEMS.indexOf(pillars[k][0])],
+      branchElement: BRANCH_ELEMENT[BRANCHES.indexOf(pillars[k][1])],
+      stemGod: k === 'day' ? null : (tenGods?.[k]?.stem || null),
+      branchGod: tenGods?.[k]?.branch || null,
+    }));
+
+  // 십성 분포 — 천간 3(일간 제외) + 지지 4 = 7자리
+  const godCount = { 비겁: 0, 식상: 0, 재성: 0, 관성: 0, 인성: 0 };
+  detail.forEach((p) => {
+    if (p.stemGod && TEN_GOD_GROUP[p.stemGod]) godCount[TEN_GOD_GROUP[p.stemGod]] += 1;
+    if (p.branchGod && TEN_GOD_GROUP[p.branchGod]) godCount[TEN_GOD_GROUP[p.branchGod]] += 1;
+  });
+  const godTotal = GOD_GROUPS.reduce((acc, g) => acc + godCount[g], 0) || 1;
+  const godSorted = [...GOD_GROUPS].sort((a, b) => godCount[b] - godCount[a]);
+
+  // 원국 안의 합·충 (지지 6쌍 + 천간 6쌍)
+  const relations = [];
+  for (let i = 0; i < detail.length; i += 1) {
+    for (let j = i + 1; j < detail.length; j += 1) {
+      const a = detail[i];
+      const b = detail[j];
+      const br = branchRelation(a.branch, b.branch);
+      if (br !== '무관') {
+        relations.push({ kind: '지지', a: a.label, b: b.label, type: br });
+      }
+      const st = stemRelation(a.stem, b.stem);
+      if (st !== '무관') {
+        relations.push({ kind: '천간', a: a.label, b: b.label, type: st });
+      }
+    }
+  }
+
   return {
     birth,
     time: hasTime ? time : null,
     timeUnknown: !hasTime,
     gender,
-    pillars: { year: o.year, month: o.month, day: o.day, hour: hasTime ? o.hour : null },
+    pillars,
+    pillarsDetail: detail,
     dayStem,
     dayBranch,
     dayElement: STEM_ELEMENT[STEMS.indexOf(dayStem)],
@@ -122,7 +177,12 @@ export function computeSaju({ birth, time, gender = 'F', timeUnknown = false }) 
     elementCount,
     dominant: sorted[0],
     lacking: sorted[sorted.length - 1],
-    tenGods: res.tenGods || null,
+    tenGods,
+    godCount,
+    godTotal,
+    godDominant: godSorted[0],
+    godLacking: godSorted[godSorted.length - 1],
+    relations,
     key: `${o.year}${o.month}${o.day}${hasTime ? o.hour : ''}`,
   };
 }
@@ -157,6 +217,37 @@ export function iljinAffinity(saju, iljin) {
   const br = branchRelation(iljin.branch, saju.dayBranch);
   v += br === '육합' || br === '삼합' ? 5 : br === '충' ? -6 : br === '형' ? -3 : br === '파' || br === '해' ? -2 : 0;
   return Math.max(-10, Math.min(10, v));
+}
+
+/**
+ * 올해 세운 + 이번 달 월운
+ * - 세운은 그 해 사주 기준(입춘 이후)으로 계산하려고 7월 1일 기준 연주를 쓴다
+ * - 월운은 오늘 날짜의 월주
+ */
+export function computeFlow(saju, date = new Date()) {
+  const y = date.getFullYear();
+  const yearPillar = calculateFourPillars({ year: y, month: 7, day: 1, hour: 12, minute: 0 }).toObject().year;
+  const monthPillar = calculateFourPillars({
+    year: y, month: date.getMonth() + 1, day: date.getDate(), hour: 12, minute: 0,
+  }).toObject().month;
+
+  const piece = (pillar, label) => ({
+    label,
+    pillar,
+    stem: pillar[0],
+    branch: pillar[1],
+    stemElement: STEM_ELEMENT[STEMS.indexOf(pillar[0])],
+    branchElement: BRANCH_ELEMENT[BRANCHES.indexOf(pillar[1])],
+    stemGod: tenGod(saju.dayStem, pillar[0]),
+    godGroup: TEN_GOD_GROUP[tenGod(saju.dayStem, pillar[0])],
+    branchRelation: branchRelation(pillar[1], saju.dayBranch),
+    elementRelation: elementRelation(STEM_ELEMENT[STEMS.indexOf(pillar[0])], saju.dayElement),
+  });
+
+  return {
+    year: piece(yearPillar, `${y}년 ${yearPillar}년`),
+    month: piece(monthPillar, `${date.getMonth() + 1}월 ${monthPillar}월`),
+  };
 }
 
 /** 원국 오행 분포에서 가장 부족한 기운 */

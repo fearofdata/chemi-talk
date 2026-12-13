@@ -165,9 +165,7 @@ export function drawShareCard(canvas, data) {
   ctx.stroke();
   ctx.fillStyle = '#8B95A1';
   ctx.font = `600 23px ${font}`;
-  const weightLine = data.weights.mbti
-    ? `사주 ${data.weights.saju} : MBTI ${data.weights.mbti} · ${data.modeLabel}`
-    : `사주 100 · ${data.modeLabel}`;
+  const weightLine = `${data.weights.badge || '사주 기본 리포트'}${data.modeLabel ? ` · ${data.modeLabel}` : ''}`;
   ctx.fillText(weightLine, PAD, H - 84);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#B0B8C1';
@@ -343,9 +341,7 @@ export function drawSelfCard(canvas, data) {
   ctx.stroke();
   ctx.fillStyle = '#8B95A1';
   ctx.font = `600 23px ${font}`;
-  const selfWeightLine = data.weights.mbti
-    ? `사주 ${data.weights.saju} : MBTI ${data.weights.mbti} · ${data.modeLabel}`
-    : `사주 100 · ${data.modeLabel}`;
+  const selfWeightLine = `${data.weights.badge || '사주 기본 리포트'}${data.modeLabel ? ` · ${data.modeLabel}` : ''}`;
   ctx.fillText(selfWeightLine, PAD, H - 84);
   ctx.textAlign = 'right';
   ctx.fillStyle = '#B0B8C1';

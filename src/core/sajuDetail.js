@@ -1,0 +1,210 @@
+/**
+ * 사주 기본 리포트 조립 — 원국표 · 오행 밸런스 · 4대 영역 · 올해/이달 흐름
+ * 화면에 쓰는 값만 만든다. 계산은 core/saju.js, 문구는 content/sajuReport.js.
+ */
+import { ELEMENTS, ELEMENT_LABEL, GOD_GROUPS } from './saju.js';
+import {
+  STEM_IMAGE, BRANCH_IMAGE, ELEMENT_COLOR, ELEMENT_SOFT, ELEMENT_TRAIT,
+  GOD_GROUP_LABEL, AREA_WORK, AREA_MONEY, AREA_LOVE, AREA_PEOPLE,
+  YEAR_FLOW, MONTH_FLOW, DAY_BRANCH_FLOW, RELATION_PLAIN,
+} from '../content/sajuReport.js';
+
+const WORK_TIP = {
+  목: '새로 시작하는 자리에서 먼저 손 드는 쪽이 유리함. 벌인 일은 하나만 끝내도 값이 남음.',
+  화: '사람 앞에 서는 자리에서 존재감이 커짐. 발표·영업처럼 드러나는 일이 잘 붙음.',
+  토: '중간에서 정리하는 역할이 붙으면 오래 감. 대신 내 공을 말로 남겨야 인정받음.',
+  금: '기준을 세워 자르는 일에서 평가가 붙음. 애매한 걸 정리하는 자리가 맞음.',
+  수: '조용히 오래 보는 자리에서 강함. 분석·기획처럼 시간이 필요한 일이 맞음.',
+};
+
+const MONEY_TIP = {
+  목: '교육·성장처럼 키우는 쪽에 돈을 쓰면 다시 돌아옴.',
+  화: '사람·콘텐츠처럼 드러나는 것에 쓴 돈이 제일 잘 돌아옴.',
+  토: '부동산·생활 기반처럼 눈에 보이는 자산이 맞음.',
+  금: '계약·거래처럼 정리되는 돈이 맞음. 대신 조건은 꼭 문서로.',
+  수: '정보·흐름을 읽어서 버는 쪽이 맞음. 대신 새는 지출을 먼저 막기.',
+};
+
+const PEOPLE_TIP = {
+  비겁: '내 몫을 말로 챙겨야 오래 감. 말 안 하고 양보하면 서운함이 쌓임.',
+  식상: '말이 앞서면 상대 속도를 놓침. 한 번 물어보고 말하면 훨씬 편함.',
+  인성: '다 받아주다 지침. 안 받는 연습이 필요함.',
+  관성: '선을 지키는 게 장점인데, 가끔은 먼저 다가가야 정이 붙음.',
+  재성: '쓸모로만 사람을 보면 정이 안 남음. 아무것도 안 하는 시간도 필요함.',
+  균형: '먼저 연락하는 쪽이 이김. 기다리면 관계가 식음.',
+};
+
+const ratioOf = (n, total) => Math.round((n / (total || 1)) * 100);
+
+/** 영역별 대표 주제 고르기 */
+function workKey(g) {
+  const top = Math.max(...GOD_GROUPS.map((k) => g[k]));
+  if (top < 2) return '균형';
+  return GOD_GROUPS.find((k) => g[k] === top);
+}
+
+function moneyKey(g) {
+  if (g.재성 >= 2) return '재성';
+  if (g.식상 >= 1 && g.재성 >= 1) return '식상';
+  if (g.비겁 >= 3) return '비겁';
+  if (g.인성 >= 2) return '인성';
+  if (g.관성 >= 2) return '관성';
+  return '균형';
+}
+
+function loveKey(g, gender) {
+  const spouse = gender === 'M' ? '재성' : '관성';
+  if (g[spouse] >= 2) return spouse;
+  if (g.식상 >= 2) return '식상';
+  if (g.인성 >= 2) return '인성';
+  if (g.비겁 >= 2) return '비겁';
+  return '균형';
+}
+
+function peopleKey(g) {
+  if (g.비겁 >= 3) return '비겁';
+  if (g.식상 >= 2) return '식상';
+  if (g.인성 >= 2) return '인성';
+  if (g.관성 >= 2) return '관성';
+  if (g.재성 >= 2) return '재성';
+  return '균형';
+}
+
+export function buildSajuDetail(me, flow) {
+  const el = me.dayElement || '목';
+  const stem = me.dayStem || '갑';
+  const stemImg = STEM_IMAGE[stem] || STEM_IMAGE.갑;
+  const total = me.godTotal || 7;
+  const g = me.godCount || { 비겁: 0, 식상: 0, 재성: 0, 관성: 0, 인성: 0 };
+
+  /* ── 원국표 ── */
+  const pillars = (me.pillarsDetail || []).map((p) => {
+    const s = STEM_IMAGE[p.stem] || {};
+    const b = BRANCH_IMAGE[p.branch] || {};
+    return {
+      key: p.key,
+      label: p.label,
+      stem: p.stem,
+      branch: p.branch,
+      stemHanja: s.hanja || '',
+      branchHanja: b.hanja || '',
+      stemImage: s.image || '',
+      branchImage: b.image || '',
+      stemElement: p.stemElement,
+      branchElement: p.branchElement,
+      stemGod: p.stemGod,
+      branchGod: p.branchGod,
+      isDay: p.key === 'day',
+    };
+  });
+
+  /* ── 오행 밸런스 ── */
+  const elementTotal = ELEMENTS.reduce((acc, e) => acc + (me.elementCount[e] || 0), 0) || 1;
+  const bars = ELEMENTS.map((e) => ({
+    e,
+    label: ELEMENT_LABEL[e],
+    n: me.elementCount[e] || 0,
+    pct: ratioOf(me.elementCount[e] || 0, elementTotal),
+    color: ELEMENT_COLOR[e],
+    soft: ELEMENT_SOFT[e],
+    status: me.elementCount[e] === 0 ? 'none' : me.elementCount[e] === 1 ? 'thin' : 'ok',
+  }));
+  const strongEl = me.dominant || '목';
+  const weakEl = me.lacking || '수';
+  const zeroEls = ELEMENTS.filter((e) => (me.elementCount[e] || 0) === 0);
+  const weakAlso = zeroEls.filter((e) => e !== weakEl).map((e) => ELEMENT_LABEL[e]);
+
+  /* ── 십성 분포 ── */
+  const godBars = GOD_GROUPS.map((k) => ({
+    group: k,
+    label: GOD_GROUP_LABEL[k].label,
+    short: GOD_GROUP_LABEL[k].short,
+    n: g[k],
+    pct: ratioOf(g[k], total),
+  }));
+  const godTop = workKey(g);
+
+  /* ── 합·충 ── */
+  const relationLines = (me.relations || []).map((r) => ({
+    type: r.type,
+    text: `${r.kind === '천간' ? `${r.a}·${r.b} 천간` : `${r.a}·${r.b}`} ${RELATION_PLAIN[r.type] || ''}(${r.type})`,
+  }));
+  const hasClash = (me.relations || []).some((r) => ['충', '형', '파', '해'].includes(r.type));
+  const hasTie = (me.relations || []).some((r) => ['육합', '삼합', '합'].includes(r.type));
+
+  /* ── 4대 영역 ── */
+  const wKey = workKey(g);
+  const mKey = moneyKey(g);
+  const lKey = loveKey(g, me.gender);
+  const pKey = peopleKey(g);
+
+  const workTip = hasClash
+    ? '일하는 자리가 자주 바뀌는 편임. 옮길 때마다 배운 걸 적어두면 다음 자리에서 값이 오름.'
+    : hasTie
+      ? '사람을 통해 일이 들어오는 편임. 혼자 준비하기보다 먼저 말 꺼내는 게 빠름.'
+      : WORK_TIP[el];
+
+  const loveTip = (me.gender === 'M' && g.재성 === 0)
+    ? '표현은 서툴러도 행동으로 챙기는 쪽임. 말보다 오래 곁에 있는 게 나의 애정임. 상대가 그걸 알아보게 평소에 한 번씩 말로 해주기.'
+    : (me.gender !== 'M' && g.관성 === 0)
+      ? '간섭 없이 내 자리를 존중해주는 사람이 맞음. 구속하는 순간 마음이 닫힘.'
+      : hasTie
+        ? '곁에 있는 사람과 자연스럽게 이어지는 편임. 처음 보는 사람보다 두세 번 만난 사람이 답임.'
+        : hasClash
+          ? '가까워질수록 부딪히기 쉬움. 거리를 조금 두는 게 오히려 오래 감.'
+          : '좋아하는 마음은 말로 해야 전달됨. 눈치로 알아주길 기다리면 놓침.';
+
+  const areas = [
+    { key: 'work', title: '일 · 커리어', icon: 'bolt', head: AREA_WORK[wKey].head, body: AREA_WORK[wKey].body, tip: workTip },
+    { key: 'money', title: '재물 · 돈', icon: 'won', head: AREA_MONEY[mKey].head, body: AREA_MONEY[mKey].body, tip: MONEY_TIP[el] },
+    { key: 'love', title: '연애 · 인연', icon: 'heart', head: AREA_LOVE[lKey].head, body: AREA_LOVE[lKey].body, tip: loveTip },
+    { key: 'people', title: '대인 · 관계', icon: 'friends', head: AREA_PEOPLE[pKey].head, body: AREA_PEOPLE[pKey].body, tip: PEOPLE_TIP[pKey] },
+  ];
+
+  /* ── 올해 · 이번 달 ── */
+  const packFlow = (piece, pool) => {
+    const c = pool[piece.stemGod] || pool.정인;
+    const brLine = DAY_BRANCH_FLOW[piece.branchRelation] || DAY_BRANCH_FLOW.무관;
+    return {
+      label: piece.label,
+      pillar: piece.pillar,
+      stemGod: piece.stemGod,
+      element: piece.stemElement,
+      head: c.head,
+      body: c.body,
+      chance: c.chance,
+      caution: c.caution,
+      branchLine: brLine.line,
+      branchGood: brLine.good,
+      branchRelation: piece.branchRelation,
+    };
+  };
+
+  return {
+    stem,
+    stemImage: stemImg.image || '',
+    stemVerb: stemImg.verb || '',
+    stemHanja: stemImg.hanja || '',
+    dayPoint: `${stemImg.verb || ''} ${stemImg.image || ''}`.trim(),
+    dayElement: el,
+    dayElementLabel: ELEMENT_LABEL[el] || el,
+    pillars,
+    hasHour: Boolean(me.time),
+    bars,
+    strong: { e: strongEl, label: ELEMENT_LABEL[strongEl], text: ELEMENT_TRAIT[strongEl].strong },
+    weak: {
+      e: weakEl,
+      label: ELEMENT_LABEL[weakEl],
+      text: ELEMENT_TRAIT[weakEl].lack,
+      fills: ELEMENT_TRAIT[weakEl].fills,
+      also: weakAlso,
+    },
+    godBars,
+    godTop,
+    godTopLabel: GOD_GROUP_LABEL[godTop]?.label || '균형',
+    relations: relationLines,
+    areas,
+    year: packFlow(flow.year, YEAR_FLOW),
+    month: packFlow(flow.month, MONTH_FLOW),
+  };
+}

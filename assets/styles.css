@@ -414,3 +414,59 @@ a { color: inherit; text-decoration: none; }
 /* 겉과 속 갭(주황) / 시너지(민트) 구분 */
 .lens .bullet[data-core-line="gap"] .d { background: #FF9500; }
 .lens .bullet[data-core-line="synergy"] .d { background: #00C2A8; }
+
+/* ── 사주 기본 리포트: 원국표 · 오행 밸런스 · 4대 영역 · 올해/이달 ── */
+.card-title .opt2 { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--ink-4); }
+.day-point {
+  font-size: 12.5px; color: var(--ink-2); font-weight: 600; line-height: 1.5;
+  background: #F7F8FA; border-radius: 12px; padding: 9px 12px;
+}
+.pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 10px; }
+.pillar {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 7px 4px 6px; text-align: center;
+}
+.pillar.day { border-color: #FFC9CB; background: linear-gradient(180deg, #FFF7F7, #fff); }
+.pillar .pos { font-size: 10px; font-weight: 800; color: var(--ink-4); margin-bottom: 5px; }
+.pcell { border-radius: 10px; padding: 5px 2px 6px; }
+.pcell + .pcell { margin-top: 4px; }
+.pcell .hj { font-size: 22px; font-weight: 800; line-height: 1.05; }
+.pcell .hg { font-size: 12px; font-weight: 800; color: var(--ink-2); margin-top: 1px; }
+.pcell .im { font-size: 8.5px; font-weight: 700; color: var(--ink-3); margin-top: 2px; line-height: 1.2; letter-spacing: -0.02em; }
+.pillar .pgod { font-size: 8.5px; font-weight: 800; color: var(--ink-4); margin-top: 5px; }
+.pillar.unknown .pcell.tall { display: flex; flex-direction: column; justify-content: center; min-height: 104px; background: #F7F8FA; }
+.pillar.unknown .pcell.tall .hg { font-size: 18px; color: var(--ink-4); }
+
+.ebars, .gbars { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+.ebar, .gbar { display: flex; align-items: center; gap: 8px; }
+.ebar .el { font-size: 12px; font-weight: 800; flex: 0 0 16px; text-align: center; }
+.ebar .track, .gbar .track { flex: 1; height: 8px; border-radius: 999px; background: #F0F2F5; overflow: hidden; }
+.ebar .track i, .gbar .track i { display: block; height: 100%; border-radius: 999px; }
+.ebar .n, .gbar .n { font-size: 11px; font-weight: 800; color: var(--ink-3); flex: 0 0 14px; text-align: right; }
+.gbar .gl { flex: 0 0 74px; font-size: 11.5px; font-weight: 800; color: var(--ink-2); line-height: 1.2; }
+.gbar .gl small { display: block; font-size: 9px; font-weight: 700; color: var(--ink-4); }
+.gbar .track i { background: linear-gradient(90deg, #FFB0B2, #FF5A5E); }
+
+.enote { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.erow { background: #F7F8FA; border-radius: 14px; padding: 11px 12px; }
+.erow p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink-2); font-weight: 600; }
+.etag {
+  display: inline-block; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+  background: #EAF7F0; color: #2FA36B;
+}
+.etag.weak { background: #FFF5E6; color: #B26A00; }
+.fills { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+.fills b { font-size: 10.5px; font-weight: 800; color: var(--ink-3); flex: 0 0 100%; margin-bottom: 1px; }
+.fills span { font-size: 11px; font-weight: 700; color: #6244E0; background: #F1EEFF; border-radius: 999px; padding: 4px 9px; }
+
+.rel { margin-top: 12px; }
+.rel-t { font-size: 11.5px; font-weight: 800; color: var(--ink-3); margin-bottom: 6px; }
+.rel .bullet { display: flex; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-2); font-weight: 600; }
+.rel .bullet + .bullet { margin-top: 6px; }
+.rel .bullet .d { width: 5px; height: 5px; border-radius: 50%; background: var(--rose); margin-top: 8px; flex: 0 0 auto; }
+
+.area-head { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; margin-bottom: 6px; }
+.kv2 { display: flex; gap: 8px; padding: 9px 0; border-top: 1px dashed var(--line-2); font-size: 13.5px; }
+.kv2 .k { color: var(--ink-3); font-weight: 800; flex: 0 0 64px; font-size: 12px; padding-top: 2px; }
+.kv2 .v { color: var(--ink-2); font-weight: 600; flex: 1; line-height: 1.55; }
+.flow-head { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; margin: 10px 0 4px; }

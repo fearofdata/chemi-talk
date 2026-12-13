@@ -2089,6 +2089,20 @@
   var BRANCH_ELEMENT = ["\uC218", "\uD1A0", "\uBAA9", "\uBAA9", "\uD1A0", "\uD654", "\uD654", "\uD1A0", "\uAE08", "\uAE08", "\uD1A0", "\uC218"];
   var ELEMENTS = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
   var ELEMENT_LABEL = { \uBAA9: "\uB098\uBB34", \uD654: "\uBD88", \uD1A0: "\uD759", \uAE08: "\uC1E0", \uC218: "\uBB3C" };
+  var TEN_GOD_GROUP = {
+    \uBE44\uACAC: "\uBE44\uAC81",
+    \uAC81\uC7AC: "\uBE44\uAC81",
+    \uC2DD\uC2E0: "\uC2DD\uC0C1",
+    \uC0C1\uAD00: "\uC2DD\uC0C1",
+    \uD3B8\uC7AC: "\uC7AC\uC131",
+    \uC815\uC7AC: "\uC7AC\uC131",
+    \uD3B8\uAD00: "\uAD00\uC131",
+    \uC815\uAD00: "\uAD00\uC131",
+    \uD3B8\uC778: "\uC778\uC131",
+    \uC815\uC778: "\uC778\uC131",
+    \uC77C\uAC04: "\uBE44\uAC81"
+  };
+  var GOD_GROUPS = ["\uBE44\uAC81", "\uC2DD\uC0C1", "\uC7AC\uC131", "\uAD00\uC131", "\uC778\uC131"];
   var GENERATES = { \uBAA9: "\uD654", \uD654: "\uD1A0", \uD1A0: "\uAE08", \uAE08: "\uC218", \uC218: "\uBAA9" };
   var CONTROLS = { \uBAA9: "\uD1A0", \uD1A0: "\uC218", \uC218: "\uD654", \uD654: "\uAE08", \uAE08: "\uBAA9" };
   var HAP_PAIRS = ["\uC790\uCD95", "\uC778\uD574", "\uBB18\uC220", "\uC9C4\uC720", "\uC0AC\uC2E0", "\uC624\uBBF8"];
@@ -2100,6 +2114,7 @@
   var STEM_HAP = ["\uAC11\uAE30", "\uC744\uACBD", "\uBCD1\uC2E0", "\uC815\uC784", "\uBB34\uACC4"];
   var STEM_CHUNG = ["\uAC11\uACBD", "\uC744\uC2E0", "\uBCD1\uC784", "\uC815\uACC4"];
   var pairKey = (a, b) => [a, b].sort().join("");
+  var PILLAR_LABEL = { hour: "\uC2DC\uC8FC", day: "\uC77C\uC8FC", month: "\uC6D4\uC8FC", year: "\uC5F0\uC8FC" };
   function inPairs(list, a, b) {
     const k = pairKey(a, b);
     return list.some((p) => pairKey(p[0], p[1]) === k);
@@ -2171,12 +2186,50 @@
       elementCount[BRANCH_ELEMENT[BRANCHES.indexOf(b)]] += 1;
     });
     const sorted = [...ELEMENTS].sort((a, b) => elementCount[b] - elementCount[a]);
+    const pillars = { year: o.year, month: o.month, day: o.day, hour: hasTime ? o.hour : null };
+    const tenGods = res.tenGods || null;
+    const detail = ["hour", "day", "month", "year"].filter((k) => pillars[k]).map((k) => {
+      var _a, _b;
+      return {
+        key: k,
+        label: PILLAR_LABEL[k],
+        stem: pillars[k][0],
+        branch: pillars[k][1],
+        stemElement: STEM_ELEMENT[STEMS.indexOf(pillars[k][0])],
+        branchElement: BRANCH_ELEMENT[BRANCHES.indexOf(pillars[k][1])],
+        stemGod: k === "day" ? null : ((_a = tenGods == null ? void 0 : tenGods[k]) == null ? void 0 : _a.stem) || null,
+        branchGod: ((_b = tenGods == null ? void 0 : tenGods[k]) == null ? void 0 : _b.branch) || null
+      };
+    });
+    const godCount = { \uBE44\uAC81: 0, \uC2DD\uC0C1: 0, \uC7AC\uC131: 0, \uAD00\uC131: 0, \uC778\uC131: 0 };
+    detail.forEach((p) => {
+      if (p.stemGod && TEN_GOD_GROUP[p.stemGod]) godCount[TEN_GOD_GROUP[p.stemGod]] += 1;
+      if (p.branchGod && TEN_GOD_GROUP[p.branchGod]) godCount[TEN_GOD_GROUP[p.branchGod]] += 1;
+    });
+    const godTotal = GOD_GROUPS.reduce((acc, g) => acc + godCount[g], 0) || 1;
+    const godSorted = [...GOD_GROUPS].sort((a, b) => godCount[b] - godCount[a]);
+    const relations = [];
+    for (let i = 0; i < detail.length; i += 1) {
+      for (let j = i + 1; j < detail.length; j += 1) {
+        const a = detail[i];
+        const b = detail[j];
+        const br = branchRelation(a.branch, b.branch);
+        if (br !== "\uBB34\uAD00") {
+          relations.push({ kind: "\uC9C0\uC9C0", a: a.label, b: b.label, type: br });
+        }
+        const st = stemRelation(a.stem, b.stem);
+        if (st !== "\uBB34\uAD00") {
+          relations.push({ kind: "\uCC9C\uAC04", a: a.label, b: b.label, type: st });
+        }
+      }
+    }
     return {
       birth,
       time: hasTime ? time : null,
       timeUnknown: !hasTime,
       gender,
-      pillars: { year: o.year, month: o.month, day: o.day, hour: hasTime ? o.hour : null },
+      pillars,
+      pillarsDetail: detail,
       dayStem,
       dayBranch,
       dayElement: STEM_ELEMENT[STEMS.indexOf(dayStem)],
@@ -2186,7 +2239,12 @@
       elementCount,
       dominant: sorted[0],
       lacking: sorted[sorted.length - 1],
-      tenGods: res.tenGods || null,
+      tenGods,
+      godCount,
+      godTotal,
+      godDominant: godSorted[0],
+      godLacking: godSorted[godSorted.length - 1],
+      relations,
       key: `${o.year}${o.month}${o.day}${hasTime ? o.hour : ""}`
     };
   }
@@ -2219,6 +2277,33 @@
     v += br === "\uC721\uD569" || br === "\uC0BC\uD569" ? 5 : br === "\uCDA9" ? -6 : br === "\uD615" ? -3 : br === "\uD30C" || br === "\uD574" ? -2 : 0;
     return Math.max(-10, Math.min(10, v));
   }
+  function computeFlow(saju, date = /* @__PURE__ */ new Date()) {
+    const y = date.getFullYear();
+    const yearPillar = (0, import_manseryeok.calculateFourPillars)({ year: y, month: 7, day: 1, hour: 12, minute: 0 }).toObject().year;
+    const monthPillar = (0, import_manseryeok.calculateFourPillars)({
+      year: y,
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+      hour: 12,
+      minute: 0
+    }).toObject().month;
+    const piece = (pillar, label) => ({
+      label,
+      pillar,
+      stem: pillar[0],
+      branch: pillar[1],
+      stemElement: STEM_ELEMENT[STEMS.indexOf(pillar[0])],
+      branchElement: BRANCH_ELEMENT[BRANCHES.indexOf(pillar[1])],
+      stemGod: tenGod(saju.dayStem, pillar[0]),
+      godGroup: TEN_GOD_GROUP[tenGod(saju.dayStem, pillar[0])],
+      branchRelation: branchRelation(pillar[1], saju.dayBranch),
+      elementRelation: elementRelation(STEM_ELEMENT[STEMS.indexOf(pillar[0])], saju.dayElement)
+    });
+    return {
+      year: piece(yearPillar, `${y}\uB144 ${yearPillar}\uB144`),
+      month: piece(monthPillar, `${date.getMonth() + 1}\uC6D4 ${monthPillar}\uC6D4`)
+    };
+  }
 
   // src/core/mbti.js
   var AXES = [
@@ -2231,7 +2316,7 @@
     const s = String(v || "").toUpperCase().replace(/[^A-Z]/g, "");
     return /^[EI][NS][TF][JP]$/.test(s) ? s : null;
   }
-  var MBTI_UNKNOWN_LABEL = "MBTI \uBBF8\uC785\uB825";
+  var MBTI_UNKNOWN_LABEL = "MBTI \uBAA8\uB984";
   function mbtiLabel(v) {
     return normalizeMbti(v) || MBTI_UNKNOWN_LABEL;
   }
@@ -2275,7 +2360,6 @@
     ENFJ: ["Fe", "Ni", "Se", "Ti"],
     ENTJ: ["Te", "Ni", "Se", "Fi"]
   };
-  var SLOT_LABEL = ["\uC8FC\uAE30\uB2A5", "\uBD80\uAE30\uB2A5", "3\uCC28\uAE30\uB2A5", "\uC5F4\uB4F1\uAE30\uB2A5"];
   var FUNC = {
     Ne: { family: "perception", axis: "N", attitude: "e", plain: "\uAC00\uB2A5\uC131\uBD80\uD130 \uD6D1\uB294" },
     Ni: { family: "perception", axis: "N", attitude: "i", plain: "\uACB0\uB860\uBD80\uD130 \uBCF4\uB294" },
@@ -2610,14 +2694,8 @@
     if (ia === ib) friction.push(`\uB458 \uB2E4 ${FUNC[ia].plain} \uCABD\uC774 \uC81C\uC77C \uC57D\uD574\uC11C, \uADF8\uAC8C \uD544\uC694\uD55C \uC21C\uAC04\uC5D0 \uC544\uBB34\uB3C4 \uC548 \uB098\uC12C.`);
     if (rDom === "compete") friction.push("\uBA3C\uC800 \uB098\uAC00\uB824\uB294 \uCABD\uC774 \uB458\uC774\uB77C \uCD08\uBC18\uC5D0 \uC8FC\uB3C4\uAD8C \uC2F8\uC6C0\uC774 \uC0DD\uAE40. \uC5ED\uD560\uB9CC \uB098\uB204\uBA74 \uBE68\uB77C\uC9D0.");
     const score = Math.max(30, Math.min(97, Math.round(66 + bonus * 1.4)));
-    const chipTag = bonus >= 7 ? "\uAE30\uB2A5_\uBCF4\uC644" : bonus <= -5 ? "\uAE30\uB2A5_\uBD80\uB52A\uD798" : "\uAE30\uB2A5_\uBC18\uBC18";
-    const chips = [
-      `#${da}_\uC8FC\uAE30\uB2A5`,
-      `#${aa}_\uBD80\uAE30\uB2A5`,
-      `#${db}_\uC8FC\uAE30\uB2A5`,
-      `#${ab}_\uBD80\uAE30\uB2A5`,
-      `#${chipTag}`
-    ];
+    const chipTag = bonus >= 7 ? "\uC11C\uB85C_\uCC44\uC6CC\uC8FC\uB294_\uC0AC\uC774" : bonus <= -5 ? "\uBD80\uB52A\uD788\uB294_\uC0AC\uC774" : "\uBC18\uBC18_\uC11E\uC774\uB294_\uC0AC\uC774";
+    const chips = [`#${chipTag}`];
     return {
       bonus,
       score,
@@ -2627,11 +2705,6 @@
       friction: friction.slice(0, 3),
       chips
     };
-  }
-  function stackChips(mbti) {
-    const st = stackOf(mbti);
-    if (!st) return [];
-    return st.map((f, i) => `#${f}_${SLOT_LABEL[i]}`);
   }
   function typeProfileOf(mbti) {
     const s = String(mbti || "").toUpperCase();
@@ -3320,7 +3393,7 @@
   };
   var UNKNOWN_TONE = {
     key: "unknown",
-    label: "MBTI \uBBF8\uC785\uB825",
+    label: "\uB9D0\uD22C\uB294 \uC544\uC9C1 \uBAA8\uB984",
     short: "\uC0AC\uC8FC\uB85C\uB9CC \uBCF4\uB294 \uCF00\uBBF8",
     banExtra: [
       "MBTI\uB97C \uBAA8\uB974\uB294 \uC0C1\uB300\uB77C\uBA74 \uB9D0\uD22C\uBCF4\uB2E4 \uD0C0\uC774\uBC0D\uC744 \uBA3C\uC800 \uBD10. \uC0C1\uB300\uAC00 \uBC14\uC05C \uC5BC\uAD74\uC774\uBA74 \uACB0\uB860\uBD80\uD130 \uAEBC\uB0B4\uC9C0 \uC54A\uB294 \uAC8C \uC88B\uC544."
@@ -3455,16 +3528,11 @@
   function weightsFor(a, b) {
     const bothMbti = Boolean(normalizeMbti(a.mbti) && normalizeMbti(b.mbti));
     const bothTime = !a.timeUnknown && !b.timeUnknown;
+    const label = bothTime ? "\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uBCF8 \uCF00\uBBF8" : "\uC0DD\uB144\uC6D4\uC77C\uB85C \uBCF8 \uCF00\uBBF8";
     if (!bothMbti) {
-      return {
-        saju: 100,
-        mbti: 0,
-        mode: "saju",
-        label: bothTime ? "\uC0AC\uC8FC \uAE30\uBCF8 \xB7 \uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601" : "\uC0AC\uC8FC \uAE30\uBCF8 \xB7 \uC0DD\uC77C\uB9CC",
-        badge: "\uC0AC\uC8FC 100"
-      };
+      return { saju: 100, mbti: 0, mode: "saju", label, badge: "\uC0AC\uC8FC \uAE30\uBCF8 \uCF00\uBBF8" };
     }
-    return bothTime ? { saju: 75, mbti: 25, mode: "4ju", label: "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601", badge: "\uC0AC\uC8FC 75 : MBTI 25" } : { saju: 65, mbti: 35, mode: "3ju", label: "\uC0DD\uC77C\uB9CC \uBC18\uC601", badge: "\uC0AC\uC8FC 65 : MBTI 35" };
+    return bothTime ? { saju: 75, mbti: 25, mode: "4ju", label, badge: "\uC0AC\uC8FC \xD7 MBTI \uCF00\uBBF8" } : { saju: 65, mbti: 35, mode: "3ju", label, badge: "\uC0AC\uC8FC \xD7 MBTI \uCF00\uBBF8" };
   }
   function chipsOf(a, b, arch, tone, fn) {
     const elA = a.dayElement;
@@ -3486,16 +3554,8 @@
     const mb = normalizeMbti(b.mbti);
     if (ma) out.push(`#${ma}`);
     if (mb) out.push(`#${mb}`);
-    if (!ma) out.push("#\uB0B4MBTI_\uBBF8\uC785\uB825");
-    if (!mb) out.push("#\uC0C1\uB300MBTI_\uBBF8\uC785\uB825");
-    if (ma && mb) {
-      out.push(...stackChips(ma).slice(0, 2));
-      out.push(...stackChips(mb).slice(0, 2));
-      if (fn) out.push(fn.chips[fn.chips.length - 1]);
-    } else {
-      out.push("#\uC0AC\uC8FC\uAE30\uBCF8\uCF00\uBBF8");
-    }
-    out.push(`#${tone.label.replace(/\s/g, "")}`);
+    if (!ma && !mb) out.push("#\uC0AC\uC8FC\uAE30\uBCF8\uCF00\uBBF8");
+    if (tone.key !== "unknown") out.push(`#${tone.label.replace(/\s/g, "")}`);
     return out;
   }
   function manualOf(person) {
@@ -3912,7 +3972,7 @@
   var FAST_ELEMENT = { \uBAA9: true, \uD654: true, \uD1A0: false, \uAE08: false, \uC218: false };
   var LOCK_TEASERS = {
     core: [
-      "\uC5D0\uB108\uC9C0 \xB7 \uB9D0\uD22C \xB7 \uC18D\uB3C4, 3\uCD95\uC73C\uB85C \uAC89\uACFC \uC18D\uC774 \uC5BC\uB9C8\uB098 \uB2E4\uB978\uC9C0",
+      "\uC5D0\uB108\uC9C0 \xB7 \uB9D0\uD22C \xB7 \uC18D\uB3C4, \uC774 \uC138 \uAC00\uC9C0\uB85C \uAC89\uACFC \uC18D\uC774 \uC5BC\uB9C8\uB098 \uB2E4\uB978\uC9C0",
       "\uB0B4\uAC00 \uBC16\uC5D0\uC11C \uC4F0\uB294 \uB9D0\uD22C\uC640 \uC548\uC5D0\uC11C \uAD74\uB7EC\uAC00\uB294 \uB9C8\uC74C\uC758 \uAC2D"
     ],
     manual: [
@@ -3927,16 +3987,11 @@
   };
   function selfWeights(me) {
     const mbti = normalizeMbti(me == null ? void 0 : me.mbti);
+    const label = (me == null ? void 0 : me.timeUnknown) ? "\uC0DD\uB144\uC6D4\uC77C\uB85C \uBCF8 \uACB0\uACFC" : "\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uBCF8 \uACB0\uACFC";
     if (!mbti) {
-      return {
-        saju: 100,
-        mbti: 0,
-        mode: "saju",
-        label: (me == null ? void 0 : me.timeUnknown) ? "\uC0DD\uC77C\uB9CC \xB7 \uC0AC\uC8FC 100" : "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601 \xB7 \uC0AC\uC8FC 100",
-        badge: "\uC0AC\uC8FC 100"
-      };
+      return { saju: 100, mbti: 0, mode: "saju", label, badge: "\uC0AC\uC8FC \uAE30\uBCF8 \uB9AC\uD3EC\uD2B8" };
     }
-    return (me == null ? void 0 : me.timeUnknown) ? { saju: 70, mbti: 30, mode: "3ju", label: "\uC0DD\uC77C\uB9CC \uBC18\uC601", badge: "\uC0AC\uC8FC 70 : MBTI 30" } : { saju: 80, mbti: 20, mode: "4ju", label: "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601", badge: "\uC0AC\uC8FC 80 : MBTI 20" };
+    return (me == null ? void 0 : me.timeUnknown) ? { saju: 70, mbti: 30, mode: "3ju", label, badge: "\uC0AC\uC8FC \xD7 MBTI \uB9AC\uD3EC\uD2B8" } : { saju: 80, mbti: 20, mode: "4ju", label, badge: "\uC0AC\uC8FC \xD7 MBTI \uB9AC\uD3EC\uD2B8" };
   }
   function buildSelfReport(me, today) {
     const stem = me.dayStem || "\uAC11";
@@ -3957,7 +4012,7 @@
       MBTI_AXIS_LINE.JP[`${fast ? "fast" : "slow"}_${mbti[3]}`]
     ].filter(Boolean) : [];
     const gaps = axisLines.filter((l) => l.kind === "gap").length;
-    const label = !mbti ? "\uC0AC\uC8FC 100% \uAE30\uBCF8 \uACB0\uACFC" : gaps === 0 ? "\uAC89\uACFC \uC18D\uC774 \uAC19\uC740 \uCABD" : gaps === 1 ? "\uD55C \uAD70\uB370\uB9CC \uC5B4\uAE0B\uB098\uB294 \uCABD" : "\uAC89\uACFC \uC18D\uC774 \uAF64 \uB2E4\uB978 \uCABD";
+    const label = !mbti ? "\uD0C0\uACE0\uB09C \uACB0 \uADF8\uB300\uB85C" : gaps === 0 ? "\uAC89\uACFC \uC18D\uC774 \uAC19\uC740 \uCABD" : gaps === 1 ? "\uD55C \uAD70\uB370\uB9CC \uC5B4\uAE0B\uB098\uB294 \uCABD" : "\uAC89\uACFC \uC18D\uC774 \uAF64 \uB2E4\uB978 \uCABD";
     const delta = today ? iljinAffinity(me, today) : 0;
     const tier = delta >= 4 ? "good" : delta <= -4 ? "low" : "flat";
     const cards = [
@@ -3989,7 +4044,7 @@
     ];
     const manual = mbti && profile ? {
       headline: profile.headline,
-      badge: `${mbti} \xB7 ${stack[0]}\u2013${stack[1]}`,
+      badge: "\uD0C0\uACE0\uB09C \uACB0 \xD7 \uC2E4\uC81C \uC791\uB3D9",
       cards: [
         { key: "decision", title: "\uACB0\uC815\uD560 \uB54C", outer: profile.decision, inner: ELEMENT_CROSS.decision[el] },
         { key: "conflict", title: "\uC2F8\uC6B8 \uB54C", outer: profile.conflict, inner: ELEMENT_CROSS.conflict[el] },
@@ -4034,10 +4089,484 @@
         `#\uC77C\uC9C0_${me.dayBranch}${me.dayBranchElement}`,
         `#\uC911\uC2EC_${ELEMENT_LABEL[me.dominant] || me.dominant}`,
         `#\uBD80\uC871_${ELEMENT_LABEL[me.lacking] || me.lacking}`,
-        mbti ? `#${mbti}` : "#MBTI_\uBBF8\uC785\uB825",
-        ...stack ? stackChips(mbti) : [],
-        weights.mbti ? `#\uC0AC\uC8FC${weights.saju}_MBTI${weights.mbti}` : "#\uC0AC\uC8FC100"
-      ]
+        mbti ? `#${mbti}` : null
+      ].filter(Boolean)
+    };
+  }
+
+  // src/content/sajuReport.js
+  var STEM_IMAGE = {
+    \uAC11: { hanja: "\u7532", image: "\uD070 \uB098\uBB34", verb: "\uC704\uB85C \uACE7\uAC8C \uBED7\uB294" },
+    \uC744: { hanja: "\u4E59", image: "\uB369\uAD74", verb: "\uD718\uC5B4\uB3C4 \uC548 \uB04A\uAE30\uB294" },
+    \uBCD1: { hanja: "\u4E19", image: "\uD55C\uB0AE \uD0DC\uC591", verb: "\uBE5B\uC744 \uD06C\uAC8C \uBFCC\uB9AC\uB294" },
+    \uC815: { hanja: "\u4E01", image: "\uCD1B\uBD88", verb: "\uAC00\uAE4C\uC6B4 \uACF3\uC744 \uB370\uC6B0\uB294" },
+    \uBB34: { hanja: "\u620A", image: "\uD070 \uC0B0", verb: "\uC790\uB9AC\uB97C \uC9C0\uD0A4\uB294" },
+    \uAE30: { hanja: "\u5DF1", image: "\uAE30\uB984\uC9C4 \uBC2D", verb: "\uB0A8\uC744 \uD0A4\uC6B0\uB294" },
+    \uACBD: { hanja: "\u5E9A", image: "\uBC14\uC704", verb: "\uB2E8\uB2E8\uD558\uAC8C \uBC84\uD2F0\uB294" },
+    \uC2E0: { hanja: "\u8F9B", image: "\uBCBC\uB9B0 \uCE7C", verb: "\uB05D\uC744 \uC815\uB9AC\uD558\uB294" },
+    \uC784: { hanja: "\u58EC", image: "\uD070 \uBC14\uB2E4", verb: "\uB113\uAC8C \uD488\uB294" },
+    \uACC4: { hanja: "\u7678", image: "\uC774\uC2AC\uBE44", verb: "\uC870\uC6A9\uD788 \uC2A4\uBA70\uB4DC\uB294" }
+  };
+  var BRANCH_IMAGE = {
+    \uC790: { hanja: "\u5B50", image: "\uD55C\uBC24\uC758 \uBB3C" },
+    \uCD95: { hanja: "\u4E11", image: "\uACA8\uC6B8 \uD759" },
+    \uC778: { hanja: "\u5BC5", image: "\uAE68\uC5B4\uB098\uB294 \uB098\uBB34" },
+    \uBB18: { hanja: "\u536F", image: "\uBD04 \uD480" },
+    \uC9C4: { hanja: "\u8FB0", image: "\uC816\uC740 \uD759" },
+    \uC0AC: { hanja: "\u5DF3", image: "\uD55C\uB0AE\uC758 \uBD88" },
+    \uC624: { hanja: "\u5348", image: "\uD55C\uC5EC\uB984 \uBCD5" },
+    \uBBF8: { hanja: "\u672A", image: "\uC5EC\uB984 \uD759" },
+    \uC2E0: { hanja: "\u7533", image: "\uB2E8\uB2E8\uD55C \uC1E0" },
+    \uC720: { hanja: "\u9149", image: "\uBCBC\uB9B0 \uCE7C" },
+    \uC220: { hanja: "\u620C", image: "\uAC00\uC744 \uD759" },
+    \uD574: { hanja: "\u4EA5", image: "\uD070 \uBC14\uB2E4" }
+  };
+  var ELEMENT_COLOR = { \uBAA9: "#2FA36B", \uD654: "#FF5A5E", \uD1A0: "#C88A3D", \uAE08: "#7B8794", \uC218: "#3182F6" };
+  var ELEMENT_SOFT = { \uBAA9: "#EAF7F0", \uD654: "#FFF1F1", \uD1A0: "#FBF3E7", \uAE08: "#F2F4F6", \uC218: "#EAF2FE" };
+  var ELEMENT_TRAIT = {
+    \uBAA9: {
+      strong: "\uBC00\uACE0 \uB098\uAC00\uB294 \uD798. \uC0C8\uB85C \uC2DC\uC791\uD558\uACE0 \uD310\uC744 \uBC8C\uB9AC\uB294 \uC790\uB9AC\uC5D0\uC11C \uC81C\uC77C \uBA3C\uC800 \uC6C0\uC9C1\uC784.",
+      lack: "\uC2DC\uC791\uC744 \uC790\uAFB8 \uBBF8\uB8E8\uACE0, \uC774\uBBF8 \uC788\uB294 \uAC83\uC5D0\uB9CC \uBA38\uBB34\uB974\uAC8C \uB428.",
+      fills: ["\uC544\uCE68\uC5D0 \uBC16\uC73C\uB85C \uB098\uAC00 \uAC77\uAE30", "\uC548 \uD574\uBCF8 \uAC70 \uD558\uB098\uC529 \uC2DC\uB3C4\uD558\uAE30", "\uD654\uCD08 \uD558\uB098 \uD0A4\uC6B0\uAE30"]
+    },
+    \uD654: {
+      strong: "\uB4DC\uB7EC\uB0B4\uB294 \uD798. \uBD84\uC704\uAE30\uC640 \uC628\uB3C4\uB97C \uC62C\uB9AC\uACE0 \uC0AC\uB78C\uC744 \uB04C\uC5B4\uB2F9\uAE30\uB294 \uCABD.",
+      lack: "\uC88B\uC740 \uB9D0\uB3C4 \uC548 \uAEBC\uB0B4\uC11C \uC18D\uC744 \uBAA8\uB974\uAC8C \uD558\uACE0, \uAE30\uC6B4\uC774 \uAC00\uB77C\uC549\uAE30 \uC26C\uC6C0.",
+      fills: ["\uC88B\uC740 \uB9D0\uC744 \uC18C\uB9AC \uB0B4\uC5B4 \uD558\uAE30", "\uD587\uBCD5 \uD55C \uBC88 \uCB10\uAE30", "\uC0AC\uB78C \uB9CE\uC740 \uC790\uB9AC\uC5D0 \uC77C\uBD80\uB7EC \uB098\uAC00\uAE30"]
+    },
+    \uD1A0: {
+      strong: "\uBC84\uD2F0\uB294 \uD798. \uC911\uAC04\uC5D0\uC11C \uC870\uC728\uD558\uACE0 \uB05D\uAE4C\uC9C0 \uC790\uB9AC\uB97C \uC9C0\uD0A4\uB294 \uCABD.",
+      lack: "\uC911\uC2EC\uC774 \uD754\uB4E4\uB824 \uC8FC\uBCC0\uC5D0 \uD729\uC4F8\uB9AC\uACE0, \uB05D\uAE4C\uC9C0 \uBD99\uC7A1\uB294 \uD798\uC774 \uC57D\uD574\uC9D0.",
+      fills: ["\uC815\uD574\uC9C4 \uC2DC\uAC04\uC5D0 \uBC25 \uBA39\uAE30", "\uC57D\uC18D\uC740 \uCE98\uB9B0\uB354\uC5D0 \uC801\uC5B4\uB450\uAE30", "\uC0AC\uB294 \uB3D9\uB124 \uD55C \uBC14\uD034 \uB3CC\uAE30"]
+    },
+    \uAE08: {
+      strong: "\uC815\uB9AC\uD558\uB294 \uD798. \uAE30\uC900\uC744 \uC138\uC6B0\uACE0 \uC120\uC744 \uAE0B\uACE0 \uB05D\uC744 \uB9FA\uB294 \uCABD.",
+      lack: "\uB05D\uC744 \uBABB \uB9FA\uACE0 \uBBF8\uB8E8\uB2E4\uAC00 \uBC8C\uC5EC\uB193\uC740 \uAC83\uB9CC \uC313\uC784.",
+      fills: ["\uCC45\uC0C1 \uC704\uBD80\uD130 \uC815\uB9AC\uD558\uAE30", "\uC548 \uC4F0\uB294 \uBB3C\uAC74 \uD558\uB098 \uBC84\uB9AC\uAE30", "\uD560 \uC77C\uC744 \uC21C\uC11C\uB300\uB85C \uC801\uAE30"]
+    },
+    \uC218: {
+      strong: "\uC77D\uB294 \uD798. \uD750\uB984\uC744 \uC0B4\uD53C\uACE0 \uC548\uCABD\uC73C\uB85C \uAE4A\uAC8C \uD30C\uACE0\uB4DC\uB294 \uCABD.",
+      lack: "\uC274 \uB54C\uB97C \uB193\uCCD0 \uBAB8\uC774 \uB9C8\uB974\uACE0, \uAC10\uC815\uB3C4 \uAC19\uC774 \uB9C8\uB984.",
+      fills: ["\uBB3C \uC790\uC8FC \uB9C8\uC2DC\uAE30", "\uD63C\uC790 \uC870\uC6A9\uD55C \uC2DC\uAC04 \uAC16\uAE30", "\uBC24\uC5D0 \uC77C\uCC0D \uB215\uAE30"]
+    }
+  };
+  var GOD_GROUP_LABEL = {
+    \uBE44\uAC81: { label: "\uB098\xB7\uB3D9\uB8CC", short: "\uB0B4 \uD798" },
+    \uC2DD\uC0C1: { label: "\uD45C\uD604", short: "\uB0B4\uAC00 \uB9CC\uB4DC\uB294 \uD798" },
+    \uC7AC\uC131: { label: "\uB3C8", short: "\uD604\uC2E4\uC744 \uC7A1\uB294 \uD798" },
+    \uAD00\uC131: { label: "\uC77C\xB7\uADDC\uCE59", short: "\uD3C9\uAC00\uBC1B\uB294 \uD798" },
+    \uC778\uC131: { label: "\uBC30\uC6C0", short: "\uBC1B\uC544\uB4E4\uC774\uB294 \uD798" }
+  };
+  var AREA_WORK = {
+    \uAD00\uC131: {
+      head: "\uD2C0 \uC548\uC5D0\uC11C \uC778\uC815\uBC1B\uB294 \uCABD",
+      body: "\uD3C9\uAC00\uD558\uB294 \uC0AC\uB78C\uC774 \uC788\uB294 \uC790\uB9AC\uC5D0\uC11C \uC624\uD788\uB824 \uD798\uC774 \uB098\uC634. \uAE30\uC900\uC774 \uBD84\uBA85\uD55C \uC870\uC9C1\xB7\uC9C1\uBB34\uC5D0\uC11C \uC624\uB798 \uAC10. \uB300\uC2E0 \uB2F5\uB2F5\uD574\uC9C0\uBA74 \uB9D0\uC5C6\uC774 \uB098\uAC00\uBC84\uB9AC\uB294 \uAC8C \uBB38\uC81C\uC784."
+    },
+    \uC2DD\uC0C1: {
+      head: "\uB9CC\uB4E4\uC5B4\uC11C \uBCF4\uC5EC\uC8FC\uB294 \uCABD",
+      body: "\uB0B4 \uC190\uC73C\uB85C \uACB0\uACFC\uBB3C\uC744 \uB9CC\uB4DC\uB294 \uC77C\uC5D0\uC11C \uC81C\uC77C \uC798 \uB098\uC634. \uC124\uBA85\uBCF4\uB2E4 \uACB0\uACFC\uBB3C\uB85C \uB9D0\uD558\uB294 \uAC8C \uD3B8\uD568. \uB300\uC2E0 \uB9C8\uBB34\uB9AC \uC804\uC5D0 \uB2E4\uC74C \uAC78 \uBC8C\uB824\uC11C \uB05D\uC774 \uC548 \uB0A8\uAE30 \uC26C\uC6C0."
+    },
+    \uC7AC\uC131: {
+      head: "\uC22B\uC790\uC640 \uACB0\uACFC\uB85C \uB9D0\uD558\uB294 \uCABD",
+      body: "\uB3C8\uC774 \uAC78\uB9B0 \uC77C\uC5D0\uC11C \uD310\uB2E8\uC774 \uBE68\uB77C\uC9D0. \uACC4\uD68D\uC11C\uBCF4\uB2E4 \uB9E4\uCD9C\xB7\uC9C0\uD45C\uAC00 \uBCF4\uC774\uBA74 \uBAB8\uC774 \uBA3C\uC800 \uC6C0\uC9C1\uC784. \uB300\uC2E0 \uC131\uACFC\uAC00 \uC548 \uBCF4\uC774\uB294 \uC77C\uC5D0\uB294 \uD765\uBBF8\uAC00 \uAE08\uBC29 \uC2DD\uC74C."
+    },
+    \uC778\uC131: {
+      head: "\uBC30\uC6CC\uC11C \uC815\uB9AC\uD558\uB294 \uCABD",
+      body: "\uC0C8\uB85C \uBC30\uC6B4 \uAC78 \uAD6C\uC870\uB85C \uBB36\uB294 \uB370 \uAC15\uD568. \uB0A8\uC774 \uB9CC\uB4E0 \uC2DC\uC2A4\uD15C\uC744 \uB0B4 \uAC83\uC73C\uB85C \uB9CC\uB4DC\uB294 \uAC8C \uBE60\uB984. \uB300\uC2E0 \uBC30\uC6B0\uB294 \uB370\uC11C \uBA48\uCD94\uACE0 \uBC16\uC73C\uB85C \uC548 \uB098\uAC00\uB294 \uAC8C \uD568\uC815\uC784."
+    },
+    \uBE44\uAC81: {
+      head: "\uB0B4 \uD310\uC744 \uC5EC\uB294 \uCABD",
+      body: "\uB204\uAC00 \uC2DC\uD0A4\uB294 \uC77C\uBCF4\uB2E4 \uB0B4\uAC00 \uC815\uD55C \uC77C\uC5D0\uC11C \uC624\uB798 \uBC84\uD300. \uB3D9\uB8CC\uC640 \uAC19\uC774 \uD310\uC744 \uD0A4\uC6B0\uB294 \uC790\uB9AC\uB3C4 \uC798 \uB9DE\uC74C. \uB300\uC2E0 \uD63C\uC790 \uB2E4 \uD558\uB824\uB2E4 \uBAB8\uC774 \uBA3C\uC800 \uC9C0\uCE68."
+    },
+    \uADE0\uD615: {
+      head: "\uC5EC\uB7EC \uC790\uB9AC \uB2E4 \uB418\uB294 \uCABD",
+      body: "\uD55C\uCABD\uC73C\uB85C \uCE58\uC6B0\uCE58\uC9C0 \uC54A\uC544\uC11C \uC5B4\uB5A4 \uC790\uB9AC\uC5D0\uB3C4 \uBD99\uC74C. \uB300\uC2E0 \uD655\uC2E4\uD788 \uC798\uD558\uB294 \uAC78 \uD558\uB098 \uC815\uD574\uB450\uC9C0 \uC54A\uC73C\uBA74 \uC5B4\uB514\uC11C\uB4E0 \uB450 \uBC88\uC9F8\uAC00 \uB418\uAE30 \uC26C\uC6C0."
+    }
+  };
+  var AREA_MONEY = {
+    \uC7AC\uC131: {
+      head: "\uB3C8\uC774 \uBCF4\uC774\uB294 \uCABD",
+      body: "\uB4E4\uC5B4\uC624\uACE0 \uB098\uAC00\uB294 \uD750\uB984\uC744 \uAC10\uC73C\uB85C \uC7A1\uC74C. \uBC84\uB294 \uC7AC\uC8FC\uC640 \uBAA8\uC73C\uB294 \uC7AC\uC8FC\uAC00 \uAC19\uC774 \uC788\uB294 \uD3B8. \uB300\uC2E0 \uC4F8 \uACF3\uC774 \uC0DD\uAE30\uBA74 \uBA3C\uC800 \uC4F0\uB294 \uC2B5\uAD00\uC774 \uC788\uC5B4\uC11C \uD1B5\uC7A5\uC744 \uB098\uB220\uB450\uB294 \uAC8C \uC548\uC804\uD568."
+    },
+    \uC2DD\uC0C1: {
+      head: "\uB9CC\uB4E4\uC5B4\uC11C \uBC84\uB294 \uCABD",
+      body: "\uB0B4\uAC00 \uB9CC\uB4E0 \uAC78\uB85C \uB3C8\uC774 \uB418\uB294 \uD750\uB984\uC774 \uC790\uC5F0\uC2A4\uB7EC\uC6C0. \uBD80\uC5C5\xB7\uCF58\uD150\uCE20\xB7\uAE30\uC220 \uD310\uB9E4\uCC98\uB7FC \uACB0\uACFC\uBB3C\uC774 \uC313\uC774\uB294 \uCABD\uC774 \uC798 \uBD99\uC74C. \uB300\uC2E0 \uC791\uC740 \uB3C8\uC774\uB77C\uB3C4 \uC190\uC5D0 \uC7A1\uD788\uB294 \uAC78 \uC2DC\uC791\uD574\uC57C \uAD74\uB7EC\uAC10."
+    },
+    \uAD00\uC131: {
+      head: "\uD55C \uC6B0\uBB3C\uC5D0\uC11C \uCEE4\uC9C0\uB294 \uCABD",
+      body: "\uB3C8\uC774 \uD06C\uAC8C \uCD9C\uB801\uC774\uAE30\uBCF4\uB2E4 \uC790\uB9AC\uAC00 \uC7A1\uD788\uBA74 \uC548\uC815\uC801\uC73C\uB85C \uB298\uC5B4\uB0A8. \uAE09\uD558\uAC8C \uD55C \uBC88\uC5D0 \uBC84\uB294 \uCABD\uBCF4\uB2E4 \uC624\uB798 \uC313\uB294 \uCABD\uC774 \uB9DE\uC74C. \uB300\uC2E0 \uAE30\uD68C\uAC00 \uC640\uB3C4 \uC548\uC804\uD55C \uCABD\uB9CC \uACE0\uB974\uB2E4 \uB193\uCE60 \uC218 \uC788\uC74C."
+    },
+    \uC778\uC131: {
+      head: "\uB3C8\uBCF4\uB2E4 \uC2E4\uB825\uC774 \uBA3C\uC800\uC778 \uCABD",
+      body: "\uC798\uD558\uB294 \uAC8C \uAE4A\uC5B4\uC9C0\uBA74 \uB3C8\uC740 \uB4A4\uB530\uB77C \uB4E4\uC5B4\uC624\uB294 \uAD6C\uC870\uC784. \uB2E4\uB9CC \uC624\uB294 \uB3C8\uC744 \uCC59\uAE30\uB294 \uC77C\uC740 \uB298 \uB4B7\uC804\uC774\uB77C \uC0C8\uB294 \uB370\uAC00 \uC0DD\uAE40."
+    },
+    \uBE44\uAC81: {
+      head: "\uAC19\uC774 \uBC8C\uBA74 \uCEE4\uC9C0\uB294 \uCABD",
+      body: "\uD63C\uC790\uBCF4\uB2E4 \uC0AC\uB78C\uACFC \uBD99\uC5C8\uC744 \uB54C \uB3C8\uC774 \uCEE4\uC9D0. \uB300\uC2E0 \uC815\uC0B0\uC774 \uD750\uB824\uC9C0\uBA74 \uAD00\uACC4\uAE4C\uC9C0 \uC0C1\uD558\uAE30 \uC26C\uC6C0. \uB3C8 \uC598\uAE30\uB294 \uC0AC\uB78C\uACFC \uBD84\uB9AC\uD574\uC11C \uBB38\uC11C\uB85C \uB0A8\uAE30\uB294 \uAC8C \uC548\uC804\uD568."
+    },
+    \uADE0\uD615: {
+      head: "\uB4E4\uC5B4\uC624\uB294 \uB300\uB85C \uB3C4\uB294 \uCABD",
+      body: "\uD070 \uC695\uC2EC \uC5C6\uC774 \uB4E4\uC5B4\uC628 \uB9CC\uD07C \uC4F0\uB294 \uD3B8. \uADF8\uB798\uC11C \uC0DD\uD65C\uC740 \uD3B8\uD55C\uB370 \uBAA8\uC774\uB294 \uAC8C \uC801\uC74C. \uC6D4\uAE09\uB0A0\uC5D0 \uBA3C\uC800 \uB5BC\uC5B4\uB193\uB294 \uC2B5\uAD00 \uD558\uB098\uBA74 \uD310\uC774 \uB2EC\uB77C\uC9D0."
+    }
+  };
+  var AREA_LOVE = {
+    \uAD00\uC131: {
+      head: "\uB098\uB97C \uC138\uC6CC\uC8FC\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB04C\uB9BC",
+      body: "\uB2E4\uC815\uD55C \uB9D0\uBCF4\uB2E4 \uB4E0\uB4E0\uD55C \uD0DC\uB3C4\uC5D0\uC11C \uB9C8\uC74C\uC774 \uC5F4\uB9BC. \uB0B4\uAC00 \uD754\uB4E4\uB9B4 \uB54C \uC911\uC2EC\uC744 \uC7A1\uC544\uC8FC\uB294 \uCABD\uC774 \uB9DE\uC74C. \uB300\uC2E0 \uAC04\uC12D\uC774 \uC2EC\uD574\uC9C0\uBA74 \uBC14\uB85C \uB2EB\uD798."
+    },
+    \uC7AC\uC131: {
+      head: "\uCC59\uACA8\uC8FC\uACE0 \uD45C\uD604\uD558\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB04C\uB9BC",
+      body: "\uAC19\uC774 \uC788\uC73C\uBA74 \uC0DD\uD65C\uC774 \uD48D\uC131\uD574\uC9C0\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB9C8\uC74C\uC774 \uAC10. \uB9D0\uBCF4\uB2E4 \uD589\uB3D9\uC73C\uB85C \uCC59\uACA8\uC8FC\uB294 \uCABD\uC774 \uC798 \uB9DE\uC74C. \uB300\uC2E0 \uD45C\uD604\uC774 \uC5C6\uB294 \uCABD\uACFC\uB294 \uC624\uB798 \uAC00\uAE30 \uC5B4\uB824\uC6C0."
+    },
+    \uC2DD\uC0C1: {
+      head: "\uB9D0\uC774 \uD1B5\uD558\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB04C\uB9BC",
+      body: "\uB300\uD654\uAC00 \uC774\uC5B4\uC9C0\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uBA3C\uC800 \uB9C8\uC74C\uC774 \uAC10. \uC6C3\uAE30\uACE0 \uD45C\uD604\uC774 \uC790\uC5F0\uC2A4\uB7EC\uC6B4 \uCABD\uC774 \uC798 \uB9DE\uC74C. \uB300\uC2E0 \uC2DC\uC791\uC740 \uBE60\uB978\uB370 \uAE4A\uC5B4\uC9C0\uB294 \uB370 \uC2DC\uAC04\uC774 \uAC78\uB9BC."
+    },
+    \uC778\uC131: {
+      head: "\uC54C\uC544\uBD10 \uC8FC\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB04C\uB9BC",
+      body: "\uBA3C\uC800 \uB2E4\uAC00\uAC00\uAE30\uBCF4\uB2E4 \uC0C1\uB300\uAC00 \uB098\uB97C \uC54C\uC544\uBD10 \uC8FC\uAE38 \uAE30\uB2E4\uB9AC\uB294 \uD3B8. \uD55C \uBC88 \uB9C8\uC74C\uC744 \uC5F4\uBA74 \uC624\uB798 \uAC10. \uB300\uC2E0 \uAE30\uB2E4\uB9AC\uAE30\uB9CC \uD558\uB2E4 \uD0C0\uC774\uBC0D\uC744 \uB193\uCE58\uAE30 \uC26C\uC6C0."
+    },
+    \uBE44\uAC81: {
+      head: "\uCE5C\uAD6C\uCC98\uB7FC \uD3B8\uD55C \uC0AC\uB78C\uC5D0\uAC8C \uB04C\uB9BC",
+      body: "\uC124\uB808\uB294 \uAC83\uBCF4\uB2E4 \uD3B8\uD55C \uAC8C \uC624\uB798 \uAC10. \uAC19\uC774 \uC788\uC73C\uBA74 \uB9D0\uC774 \uC548 \uD574\uB3C4 \uB418\uB294 \uCABD\uC774 \uB9DE\uC74C. \uB300\uC2E0 \uB108\uBB34 \uD3B8\uD574\uC838\uC11C \uC5F0\uC560\uC778\uC9C0 \uC6B0\uC815\uC778\uC9C0 \uD750\uB824\uC9C0\uAE30 \uC26C\uC6C0."
+    },
+    \uADE0\uD615: {
+      head: "\uACB0\uC774 \uB9DE\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB04C\uB9BC",
+      body: "\uD55C \uAC00\uC9C0 \uC870\uAC74\uC73C\uB85C \uB04C\uB9AC\uAE30\uBCF4\uB2E4 \uB300\uD654\xB7\uC0DD\uD65C\xB7\uD15C\uD3EC\uAC00 \uAC19\uC774 \uB9DE\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uB9C8\uC74C\uC774 \uAC10. \uADF8\uB798\uC11C \uCCAB\uC778\uC0C1\uBCF4\uB2E4 \uB450\uC138 \uBC88 \uB9CC\uB098\uC57C \uD310\uC774 \uB098\uC634."
+    }
+  };
+  var AREA_PEOPLE = {
+    \uBE44\uAC81: {
+      head: "\uC0AC\uB78C \uC0AC\uC774\uC5D0\uC11C \uD798\uC744 \uC4F0\uB294 \uCABD",
+      body: "\uC5B4\uB514\uC11C\uB4E0 \uC0AC\uB78C \uC0AC\uC774\uC5D0 \uB07C\uC5B4 \uC798 \uAD74\uB7EC\uAC10. \uBAA8\uC784\uC5D0\uC11C \uC5C6\uC73C\uBA74 \uD5C8\uC804\uD558\uB2E4\uB294 \uB9D0\uC744 \uB4E4\uC74C. \uB300\uC2E0 \uB2E4 \uCC59\uAE30\uB2E4 \uBCF4\uBA74 \uB0B4 \uBAAB\uC774 \uB0A8\uC9C0 \uC54A\uC74C."
+    },
+    \uC2DD\uC0C1: {
+      head: "\uB9D0\uC774 \uC798 \uD1B5\uD558\uB294 \uCABD",
+      body: "\uCC98\uC74C \uB9CC\uB09C \uC0AC\uB78C\uACFC\uB3C4 \uB300\uD654\uAC00 \uC774\uC5B4\uC9D0. \uC6C3\uAE30\uACE0 \uD45C\uD604\uC774 \uC790\uC5F0\uC2A4\uB7EC\uC6CC\uC11C \uD638\uAC10\uC774 \uBE68\uB9AC \uBD99\uC74C. \uB300\uC2E0 \uB9D0\uC774 \uC55E\uC11C\uC11C \uC0C1\uB300 \uC18D\uB3C4\uB97C \uB193\uCE58\uAE30\uB3C4 \uD568."
+    },
+    \uC778\uC131: {
+      head: "\uC798 \uB4E4\uC5B4\uC8FC\uB294 \uCABD",
+      body: "\uB9D0\uC744 \uB05D\uAE4C\uC9C0 \uB4E3\uACE0 \uC815\uB9AC\uD574\uC8FC\uB294 \uD3B8\uC774\uB77C \uACE0\uBBFC \uC0C1\uB2F4\uC774 \uBAB0\uB9BC. \uB300\uC2E0 \uB2E4 \uBC1B\uC544\uC8FC\uB2E4 \uBCF4\uBA74 \uAE30\uC6B4\uC774 \uBA3C\uC800 \uBE60\uC9D0."
+    },
+    \uAD00\uC131: {
+      head: "\uC120\uC744 \uC9C0\uD0A4\uB294 \uCABD",
+      body: "\uAC00\uAE4C\uC6CC\uB3C4 \uC608\uC758\uB97C \uC9C0\uD0A4\uACE0, \uC2EB\uC740 \uAC74 \uC2EB\uB2E4\uACE0 \uB9D0\uD574\uB3C4 \uAD00\uACC4\uAC00 \uC548 \uD750\uB824\uC9D0. \uB300\uC2E0 \uC815\uC774 \uC595\uC544 \uBCF4\uC778\uB2E4\uB294 \uB9D0\uC744 \uB4E3\uAE30\uB3C4 \uD568."
+    },
+    \uC7AC\uC131: {
+      head: "\uC2E4\uC18D \uC788\uAC8C \uC0AC\uADC0\uB294 \uCABD",
+      body: "\uC0AC\uB78C\uC744 \uB9CE\uC774\uBCF4\uB2E4 \uC4F8\uBAA8 \uC788\uB294 \uAD00\uACC4\uB97C \uC624\uB798 \uAC10. \uAC19\uC774 \uC77C\uD558\uAC70\uB098 \uAC19\uC774 \uBB54\uAC00 \uD558\uB294 \uC0AC\uC774\uAC00 \uD3B8\uD568. \uB300\uC2E0 \uAC10\uC815\uB9CC \uC624\uAC00\uB294 \uAD00\uACC4\uB294 \uAE08\uBC29 \uBA40\uC5B4\uC9D0."
+    },
+    \uADE0\uD615: {
+      head: "\uAC70\uB9AC \uC870\uC808\uC774 \uB418\uB294 \uCABD",
+      body: "\uAC00\uAE4C\uC6B4 \uC0AC\uB78C \uBA87 \uBA85\uACFC \uC624\uB798 \uAC00\uB294 \uD3B8. \uB098\uC11C\uC9C0 \uC54A\uB294\uB370\uB3C4 \uBAA8\uC784\uC5D0\uC11C \uBE60\uC9C0\uBA74 \uC544\uC26C\uC6CC\uD558\uB294 \uC0AC\uB78C\uC774 \uC788\uC74C."
+    }
+  };
+  var YEAR_FLOW = {
+    \uC815\uAD00: {
+      head: "\uC774\uB984\uC774 \uBD99\uB294 \uD574",
+      body: "\uD3C9\uAC00\uBC1B\uB294 \uC790\uB9AC\uAC00 \uC6C0\uC9C1\uC774\uB294 \uD574\uC784. \uC2B9\uC9C4\xB7\uC774\uC9C1\xB7\uACF5\uC2DD \uC790\uB9AC\uCC98\uB7FC \uC774\uB984\uC774 \uBD99\uB294 \uC77C\uC774 \uC0DD\uAE40. \uB300\uC2E0 \uADDC\uCE59\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uBC14\uB85C \uD2F0\uAC00 \uB0A8.",
+      chance: "\uACF5\uC2DD\uC801\uC778 \uC694\uCCAD, \uBCF4\uACE0, \uC9C0\uC6D0\uC740 \uC62C\uD574 \uC548\uC5D0 \uAEBC\uB0B4\uB294 \uAC8C \uC88B\uC74C.",
+      caution: "\uB9D0\uBCF4\uB2E4 \uC11C\uB958\xB7\uAE30\uB85D\uC73C\uB85C \uB0A8\uAE30\uAE30. \uAD6C\uB450 \uC57D\uC18D\uC73C\uB85C \uBC00\uBA74 \uB098\uC911\uC5D0 \uC190\uD574\uC784."
+    },
+    \uD3B8\uAD00: {
+      head: "\uC555\uBC15\uC774 \uC138\uC9C0\uB294 \uD574",
+      body: "\uC77C\uC774 \uBAB0\uB9AC\uACE0 \uCC45\uC784\uC774 \uCEE4\uC9C0\uB294 \uD574\uC784. \uBC84\uD2F0\uBA74 \uB2E8\uB2E8\uD574\uC9C0\uC9C0\uB9CC, \uBB34\uB9AC\uD558\uBA74 \uBAB8\uC774 \uBA3C\uC800 \uC2E0\uD638\uB97C \uBCF4\uB0C4.",
+      chance: "\uD798\uB4E0 \uC790\uB9AC\uB97C \uB9E1\uC544\uC11C \uB05D\uB0B4\uBA74 \uADF8\uAC8C \uC81C\uC77C \uD070 \uC774\uB825\uC774 \uB428.",
+      caution: "\uC7A0\uACFC \uC2DD\uC0AC\uBD80\uD130 \uCC59\uAE30\uAE30. \uBC00\uC5B4\uBD99\uC774\uB294 \uAC83\uACFC \uBAB8\uC744 \uAC08\uC544\uB123\uB294 \uAC74 \uB2E4\uB984."
+    },
+    \uC815\uC7AC: {
+      head: "\uD604\uC2E4\uC774 \uC7A1\uD788\uB294 \uD574",
+      body: "\uC6D4\uAE09\xB7\uC800\uCD95\xB7\uC0DD\uD65C \uAE30\uBC18\uCC98\uB7FC \uC190\uC5D0 \uC7A1\uD788\uB294 \uAC8C \uB298\uC5B4\uB098\uB294 \uD574\uC784. \uD070 \uB3C4\uBC15\uBCF4\uB2E4 \uC313\uB294 \uCABD\uC774 \uB9DE\uC74C.",
+      chance: "\uACE0\uC815 \uC218\uC785\uC744 \uC62C\uB9AC\uB294 \uD611\uC0C1, \uC801\uAE08\xB7\uCCAD\uC57D \uAC19\uC740 \uAD6C\uC870 \uB9CC\uB4E4\uAE30.",
+      caution: "\uD55C \uBC88\uC5D0 \uD06C\uAC8C \uBC84\uB294 \uCABD\uC73C\uB85C \uAC00\uBA74 \uC560\uC4F4 \uB9CC\uD07C \uC548 \uB0A8\uC74C."
+    },
+    \uD3B8\uC7AC: {
+      head: "\uB3C8\uC774 \uD06C\uAC8C \uB3C4\uB294 \uD574",
+      body: "\uB4E4\uC5B4\uC624\uB294 \uB9CC\uD07C \uB098\uAC00\uAE30\uB3C4 \uC26C\uC6B4 \uD574\uC784. \uC0AC\uB78C\uC774 \uB298\uACE0 \uC9C0\uCD9C\uB3C4 \uAC19\uC774 \uB298\uC5B4\uB0A8.",
+      chance: "\uC0AC\uB78C\uC744 \uD1B5\uD574 \uB4E4\uC5B4\uC624\uB294 \uC77C\uC740 \uC7A1\uC544\uBCF4\uAE30. \uB2E4\uB9CC \uC870\uAC74\uC740 \uBB38\uC11C\uB85C \uD655\uC778.",
+      caution: "\uCE74\uB4DC\uAC12\xB7\uBAA8\uC784\uBE44\uAC00 \uC0C8\uB294 \uC790\uB9AC. \uC774\uBC88 \uD574\uC5D4 \uD1B5\uC7A5\uC744 \uB098\uB220\uB450\uB294 \uAC8C \uC548\uC804\uD568."
+    },
+    \uC2DD\uC2E0: {
+      head: "\uD3B8\uC548\uD788 \uD37C\uC9C0\uB294 \uD574",
+      body: "\uD558\uB294 \uC77C\uC774 \uC220\uC220 \uD480\uB9AC\uACE0 \uBA39\uACE0 \uB178\uB294 \uBCF5\uC774 \uBD99\uB294 \uD574\uC784. \uB300\uC2E0 \uB108\uBB34 \uD3B8\uD574\uC11C \uC548 \uC6C0\uC9C1\uC774\uBA74 \uADF8\uB300\uB85C \uD55C \uD574\uAC00 \uAC10.",
+      chance: "\uBBF8\uB904\uB454 \uCDE8\uBBF8\xB7\uBD80\uC5C5\xB7\uCF58\uD150\uCE20\uB97C \uC2DC\uC791\uD558\uAE30 \uC88B\uC740 \uD574.",
+      caution: "\uD3B8\uD55C \uAC8C \uC88B\uC544\uC11C \uACB0\uC815\uC744 \uBBF8\uB8E8\uBA74 \uAE30\uD68C\uAC00 \uC9C0\uB098\uAC10."
+    },
+    \uC0C1\uAD00: {
+      head: "\uD560 \uB9D0\uC774 \uB9CE\uC544\uC9C0\uB294 \uD574",
+      body: "\uC0C8\uB85C \uC2DC\uB3C4\uD558\uB294 \uD798\uC774 \uC138\uC9C0\uB294 \uD574\uC784. \uB300\uC2E0 \uC717\uC0AC\uB78C\uACFC \uBD80\uB52A\uD788\uAE30 \uC26C\uC6CC\uC11C \uB9D0\uC774 \uBB38\uC81C\uAC00 \uB428.",
+      chance: "\uC0C8\uB85C\uC6B4 \uBC29\uC2DD \uC81C\uC548, \uB0B4 \uC774\uB984 \uAC78\uACE0 \uD558\uB294 \uD504\uB85C\uC81D\uD2B8.",
+      caution: "\uD68C\uC758\uC5D0\uC11C \uAC10\uC815 \uC11E\uC778 \uD55C\uB9C8\uB514\uB294 \uADF8\uB300\uB85C \uAE30\uB85D\uC5D0 \uB0A8\uC74C."
+    },
+    \uBE44\uACAC: {
+      head: "\uB3D9\uB8CC\uAC00 \uB298\uC5B4\uB098\uB294 \uD574",
+      body: "\uB0B4 \uC790\uB9AC\uB97C \uAC19\uC774 \uB098\uB204\uAC8C \uB418\uB294 \uD574\uC784. \uD611\uC5C5\uC740 \uC798 \uD480\uB9AC\uB294\uB370 \uC8FC\uB3C4\uAD8C \uC2F8\uC6C0\uC774 \uC0DD\uAE30\uAE30 \uC26C\uC6C0.",
+      chance: "\uAC19\uC774 \uD558\uB294 \uC77C\uC5D0\uC11C \uC5ED\uD560\uC744 \uBA3C\uC800 \uC815\uD574\uB450\uBA74 \uD6E8\uC52C \uD3B8\uD568.",
+      caution: "\uB0B4 \uBAAB\uC744 \uB9D0 \uC548 \uD558\uACE0 \uB118\uAE30\uBA74 \uB098\uC911\uC5D0 \uC11C\uC6B4\uD568\uC73C\uB85C \uB3CC\uC544\uC634."
+    },
+    \uAC81\uC7AC: {
+      head: "\uACBD\uC7C1\uC774 \uAC70\uC138\uC9C0\uB294 \uD574",
+      body: "\uBE44\uC2B7\uD55C \uC790\uB9AC\uB97C \uB450\uACE0 \uACA8\uB8E8\uB294 \uC77C\uC774 \uC0DD\uAE30\uB294 \uD574\uC784. \uB3C8\uB3C4 \uC0C8\uAE30 \uC26C\uC6CC\uC11C \uC9C0\uCD9C \uC810\uAC80\uC774 \uD544\uC694\uD568.",
+      chance: "\uB0B4 \uC2E4\uB825\uC744 \uBC16\uC73C\uB85C \uC99D\uBA85\uD558\uB294 \uC790\uB9AC(\uBC1C\uD45C\xB7\uD3EC\uD2B8\uD3F4\uB9AC\uC624)\uC5D0 \uC9D1\uC911.",
+      caution: "\uBCF4\uC99D\xB7\uB3D9\uC5C5\xB7\uD070 \uC9C0\uCD9C\uC740 \uD55C \uBC88 \uB354 \uD655\uC778\uD558\uACE0 \uACB0\uC815\uD558\uAE30."
+    },
+    \uC815\uC778: {
+      head: "\uBC30\uC6C0\uACFC \uBCF4\uD638\uAC00 \uB4E4\uC5B4\uC624\uB294 \uD574",
+      body: "\uACF5\uBD80\xB7\uC790\uACA9\xB7\uAC74\uAC15\uCC98\uB7FC \uB098\uB97C \uCC44\uC6B0\uB294 \uC77C\uC774 \uC798 \uB418\uB294 \uD574\uC784. \uB2E4\uB9CC \uC548\uC73C\uB85C \uC6C0\uCE20\uB7EC\uB4E4\uAE30 \uC26C\uC6C0.",
+      chance: "\uC790\uACA9\uC99D, \uAD50\uC721, \uAC74\uAC15\uAC80\uC9C4\uCC98\uB7FC \uB098\uD55C\uD14C \uD22C\uC790\uD558\uB294 \uC77C.",
+      caution: "\uC900\uBE44\uB9CC \uD558\uB2E4 \uC2DC\uC791\uC744 \uBABB \uD558\uBA74 \uD574\uAC00 \uB05D\uB0A8."
+    },
+    \uD3B8\uC778: {
+      head: "\uC0DD\uAC01\uC774 \uB9CE\uC544\uC9C0\uB294 \uD574",
+      body: "\uB0A8\uB4E4\uC774 \uC548 \uBCF4\uB294 \uAC78 \uCC3E\uC544\uB0B4\uB294 \uD574\uC784. \uB300\uC2E0 \uC2E4\uD589\uC774 \uB2A6\uC73C\uBA74 \uD63C\uC790\uB9CC \uC544\uB294 \uC774\uC57C\uAE30\uB85C \uB05D\uB0A8.",
+      chance: "\uC544\uC774\uB514\uC5B4\uB97C \uC791\uAC8C\uB77C\uB3C4 \uD558\uB098 \uC138\uC0C1\uC5D0 \uAEBC\uB0B4\uBCF4\uAE30.",
+      caution: "\uD63C\uC790 \uC815\uB9AC\uB9CC \uD558\uB2E4 \uB9C8\uAC10\uC744 \uB118\uAE30\uC9C0 \uC54A\uAC8C \uD558\uAE30."
+    }
+  };
+  var MONTH_FLOW = {
+    \uC815\uAD00: {
+      head: "\uC694\uCCAD\uC774 \uC798 \uBA39\uD788\uB294 \uB2EC",
+      body: "\uACF5\uC2DD\uC801\uC778 \uBD80\uD0C1\xB7\uBCF4\uACE0\uAC00 \uC798 \uD1B5\uD558\uB294 \uB2EC\uC784. \uC717\uC0AC\uB78C\uC5D0\uAC8C \uD560 \uB9D0\uC740 \uC774\uBC88 \uB2EC\uC5D0 \uAEBC\uB0B4\uB294 \uAC8C \uC88B\uC74C.",
+      chance: "\uBBF8\uB904\uB454 \uC5F0\uB77D, \uC81C\uC548, \uC9C0\uC6D0\uC744 \uC774\uBC88 \uB2EC \uC548\uC5D0.",
+      caution: "\uADDC\uCE59\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uBC14\uB85C \uC9C0\uC801\uBC1B\uC74C."
+    },
+    \uD3B8\uAD00: {
+      head: "\uC77C\uC774 \uBAB0\uB9AC\uB294 \uB2EC",
+      body: "\uD574\uC57C \uD560 \uC77C\uC774 \uD55C\uAEBC\uBC88\uC5D0 \uB4E4\uC5B4\uC624\uB294 \uB2EC\uC784. \uC6B0\uC120\uC21C\uC704\uB97C \uC548 \uC815\uD558\uBA74 \uBC24\uC0C8\uB3C4 \uB05D\uC774 \uC548 \uB0A8.",
+      chance: "\uC81C\uC77C \uBB34\uAC70\uC6B4 \uC77C \uD558\uB098\uB97C \uC624\uC804\uC5D0 \uBD99\uC7A1\uAE30.",
+      caution: "\uC9DC\uC99D\uC774 \uB9D0\uB85C \uB098\uAC00\uBA74 \uAD00\uACC4\uAC00 \uC0C1\uD568. \uB2F5\uC7A5\uC740 \uD55C \uBC15\uC790 \uB450\uACE0."
+    },
+    \uC815\uC7AC: {
+      head: "\uB3C8 \uAD00\uB9AC\uAC00 \uC798 \uB418\uB294 \uB2EC",
+      body: "\uC218\uC785\uACFC \uC9C0\uCD9C\uC774 \uB208\uC5D0 \uBCF4\uC774\uB294 \uB2EC\uC784. \uACE0\uC815\uBE44\uB97C \uC815\uB9AC\uD558\uAE30 \uC88B\uC74C.",
+      chance: "\uAD6C\uB3C5\xB7\uBCF4\uD5D8\xB7\uD1B5\uC2E0\uBE44 \uC810\uAC80, \uC800\uCD95 \uC790\uB3D9\uC774\uCCB4 \uAC78\uAE30.",
+      caution: "\uC791\uC740 \uC9C0\uCD9C\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uC6D4\uB9D0\uC5D0 \uBAA8\uC790\uB78C."
+    },
+    \uD3B8\uC7AC: {
+      head: "\uC0AC\uB78C\uACFC \uB3C8\uC774 \uAC19\uC774 \uB3C4\uB294 \uB2EC",
+      body: "\uBAA8\uC784\xB7\uAC70\uB798\uAC00 \uB298\uACE0 \uC9C0\uCD9C\uB3C4 \uAC19\uC774 \uB298\uC5B4\uB098\uB294 \uB2EC\uC784.",
+      chance: "\uC0AC\uB78C\uC744 \uD1B5\uD574 \uB4E4\uC5B4\uC624\uB294 \uC77C\uC740 \uBC18\uAC11\uAC8C \uBC1B\uAE30.",
+      caution: "\uCE74\uB4DC\uAC12\uACFC \uBAA8\uC784\uBE44\uAC00 \uC0C8\uAE30 \uC26C\uC6C0. \uD55C\uB3C4 \uBA3C\uC800 \uC815\uD574\uB450\uAE30."
+    },
+    \uC2DD\uC2E0: {
+      head: "\uB9D0\uC774 \uC798 \uD480\uB9AC\uB294 \uB2EC",
+      body: "\uD3B8\uD558\uAC8C \uB300\uD654\uAC00 \uC774\uC5B4\uC9C0\uACE0 \uBA39\uACE0 \uB178\uB294 \uC790\uB9AC\uAC00 \uC798 \uB9DE\uB294 \uB2EC\uC784.",
+      chance: "\uBBF8\uB904\uB454 \uC57D\uC18D, \uC18C\uAC1C\uD305, \uBAA8\uC784\uC740 \uC774\uBC88 \uB2EC\uC774 \uC88B\uC74C.",
+      caution: "\uD3B8\uD55C \uB370 \uBE60\uC838 \uC77C\uC774 \uBC00\uB9AC\uC9C0 \uC54A\uAC8C \uD558\uAE30."
+    },
+    \uC0C1\uAD00: {
+      head: "\uB9D0\uC774 \uC138\uC9C0\uB294 \uB2EC",
+      body: "\uD558\uACE0 \uC2F6\uC740 \uB9D0\uC774 \uB9CE\uC544\uC9C0\uACE0 \uC0C8\uB85C \uC2DC\uB3C4\uD558\uACE0 \uC2F6\uC5B4\uC9C0\uB294 \uB2EC\uC784.",
+      chance: "\uB0B4 \uC758\uACAC\uC744 \uC815\uB9AC\uD574\uC11C \uB9D0\uD560 \uC790\uB9AC. \uC0C8 \uC544\uC774\uB514\uC5B4 \uD558\uB098 \uAEBC\uB0B4\uAE30.",
+      caution: "\uC717\uC0AC\uB78C \uC55E\uC5D0\uC11C \uC989\uC11D\uC73C\uB85C \uBC18\uBC15\uD558\uC9C0 \uC54A\uAE30. \uBB38\uC7A5\uC73C\uB85C \uC815\uB9AC\uD574\uC11C \uB9D0\uD558\uAE30."
+    },
+    \uBE44\uACAC: {
+      head: "\uB3D9\uB8CC\uC640 \uBD99\uB294 \uB2EC",
+      body: "\uAC19\uC774 \uD558\uB294 \uC77C\uC774 \uB298\uACE0 \uB0B4 \uC790\uB9AC\uB97C \uB098\uB204\uB294 \uB2EC\uC784.",
+      chance: "\uC5ED\uD560\uC744 \uBA3C\uC800 \uC815\uD574\uB450\uACE0 \uC2DC\uC791\uD558\uBA74 \uD3B8\uD568.",
+      caution: "\uB9D0 \uC548 \uD558\uACE0 \uC591\uBCF4\uD558\uBA74 \uC11C\uC6B4\uD568\uC774 \uC313\uC784."
+    },
+    \uAC81\uC7AC: {
+      head: "\uACBD\uC7C1\uC774 \uBD99\uB294 \uB2EC",
+      body: "\uBE44\uC2B7\uD55C \uC790\uB9AC\uC5D0\uC11C \uACA8\uB8E8\uB294 \uC77C\uC774 \uC0DD\uAE30\uB294 \uB2EC\uC784.",
+      chance: "\uB0B4 \uC2E4\uB825\uC744 \uBCF4\uC5EC\uC8FC\uB294 \uC790\uB9AC\uC5D0\uC11C \uD798\uC744 \uC4F0\uAE30.",
+      caution: "\uBE4C\uB824\uC8FC\uACE0 \uBABB \uBC1B\uB294 \uB3C8\uC774 \uC0DD\uAE30\uAE30 \uC26C\uC6C0. \uB3C8\uAC70\uB798\uB294 \uC774\uBC88 \uB2EC \uB118\uAE30\uAE30."
+    },
+    \uC815\uC778: {
+      head: "\uC26C\uBA74\uC11C \uCC44\uC6B0\uB294 \uB2EC",
+      body: "\uBC30\uC6B0\uACE0 \uC815\uB9AC\uD558\uAE30 \uC88B\uACE0, \uBAB8\uC744 \uCC59\uAE30\uAE30 \uC88B\uC740 \uB2EC\uC784.",
+      chance: "\uACF5\uBD80\xB7\uB3C5\uC11C\xB7\uAC74\uAC15 \uCC59\uAE30\uAE30. \uBBF8\uB904\uB454 \uAC80\uC9C4.",
+      caution: "\uC0DD\uAC01\uB9CC \uD558\uB2E4 \uD558\uB8E8\uAC00 \uAC00\uAE30 \uC26C\uC6C0. \uD558\uB098\uB9CC \uC815\uD574\uC11C \uD558\uAE30."
+    },
+    \uD3B8\uC778: {
+      head: "\uD63C\uC790 \uD30C\uACE0\uB4DC\uB294 \uB2EC",
+      body: "\uC9D1\uC911\uC740 \uC798 \uB418\uB294\uB370 \uC0AC\uB78C \uB9CC\uB098\uAE30\uAC00 \uADC0\uCC2E\uC544\uC9C0\uB294 \uB2EC\uC784.",
+      chance: "\uD63C\uC790 \uD558\uB294 \uC791\uC5C5, \uAE30\uD68D, \uC815\uB9AC\uC5D0 \uBAB0\uC544\uC11C \uC4F0\uAE30.",
+      caution: "\uC5F0\uB77D\uC744 \uBBF8\uB8E8\uBA74 \uAD00\uACC4\uAC00 \uC2DD\uC74C. \uB2F5\uC7A5\uB9CC\uC774\uB77C\uB3C4 \uD558\uAE30."
+    }
+  };
+  var DAY_BRANCH_FLOW = {
+    \uC721\uD569: { line: "\uC62C\uD574\xB7\uC774\uBC88 \uB2EC \uC0AC\uB78C \uC778\uC5F0\uC774 \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uBD99\uB294 \uC790\uB9AC\uC784.", good: true },
+    \uC0BC\uD569: { line: "\uC5EC\uB7EC \uC0AC\uB78C\uC774 \uD55C \uBC29\uD5A5\uC73C\uB85C \uBAA8\uC774\uB294 \uC790\uB9AC\uC784.", good: true },
+    \uD569: { line: "\uAD00\uACC4\uAC00 \uBB36\uC774\uB294 \uC790\uB9AC\uB77C \uC57D\uC18D\uC774 \uC0DD\uAE30\uAE30 \uC26C\uC6C0.", good: true },
+    \uCDA9: { line: "\uB0B4 \uC790\uB9AC\uAC00 \uD754\uB4E4\uB9AC\uB294 \uC790\uB9AC\uC784. \uC774\uC0AC\xB7\uC774\uC9C1 \uAC19\uC740 \uBCC0\uD654\uAC00 \uC790\uC5F0\uC2A4\uB7EC\uC6C0.", good: false },
+    \uD615: { line: "\uC608\uBBFC\uD574\uC9C0\uB294 \uC790\uB9AC\uC784. \uC0AC\uC18C\uD55C \uB9D0\uC5D0 \uD06C\uAC8C \uBC18\uC751\uD558\uAE30 \uC26C\uC6C0.", good: false },
+    \uD30C: { line: "\uC740\uADFC\uD788 \uAC78\uB9AC\uB294 \uC790\uB9AC\uC784. \uC57D\uC18D\uC774 \uC5B4\uAE0B\uB098\uAE30 \uC26C\uC6C0.", good: false },
+    \uD574: { line: "\uC18D\uC73C\uB85C \uC0C1\uD558\uB294 \uC790\uB9AC\uC784. \uB9D0 \uC548 \uD55C \uC11C\uC6B4\uD568\uC744 \uC624\uB798 \uB450\uC9C0 \uC54A\uAE30.", good: false },
+    \uBB34\uAD00: { line: "\uB0B4 \uC790\uB9AC\uC640 \uBD80\uB52A\uD788\uC9C0 \uC54A\uB294 \uC790\uB9AC\uC784. \uD558\uB358 \uB300\uB85C \uAC00\uBA74 \uB428.", good: true }
+  };
+  var RELATION_PLAIN = {
+    \uC721\uD569: "\uC11C\uB85C \uB2F9\uAE30\uB294 \uC790\uB9AC",
+    \uC0BC\uD569: "\uD55C \uBC29\uD5A5\uC73C\uB85C \uBAA8\uC774\uB294 \uC790\uB9AC",
+    \uD569: "\uC11C\uB85C \uBB36\uC774\uB294 \uC790\uB9AC",
+    \uCDA9: "\uC815\uBA74\uC73C\uB85C \uBD80\uB52A\uD788\uB294 \uC790\uB9AC",
+    \uD615: "\uC11C\uB85C \uC608\uBBFC\uD574\uC9C0\uB294 \uC790\uB9AC",
+    \uD30C: "\uC740\uADFC\uD788 \uAC78\uB9AC\uB294 \uC790\uB9AC",
+    \uD574: "\uC18D\uC73C\uB85C \uC0C1\uD558\uB294 \uC790\uB9AC"
+  };
+
+  // src/core/sajuDetail.js
+  var WORK_TIP = {
+    \uBAA9: "\uC0C8\uB85C \uC2DC\uC791\uD558\uB294 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC190 \uB4DC\uB294 \uCABD\uC774 \uC720\uB9AC\uD568. \uBC8C\uC778 \uC77C\uC740 \uD558\uB098\uB9CC \uB05D\uB0B4\uB3C4 \uAC12\uC774 \uB0A8\uC74C.",
+    \uD654: "\uC0AC\uB78C \uC55E\uC5D0 \uC11C\uB294 \uC790\uB9AC\uC5D0\uC11C \uC874\uC7AC\uAC10\uC774 \uCEE4\uC9D0. \uBC1C\uD45C\xB7\uC601\uC5C5\uCC98\uB7FC \uB4DC\uB7EC\uB098\uB294 \uC77C\uC774 \uC798 \uBD99\uC74C.",
+    \uD1A0: "\uC911\uAC04\uC5D0\uC11C \uC815\uB9AC\uD558\uB294 \uC5ED\uD560\uC774 \uBD99\uC73C\uBA74 \uC624\uB798 \uAC10. \uB300\uC2E0 \uB0B4 \uACF5\uC744 \uB9D0\uB85C \uB0A8\uACA8\uC57C \uC778\uC815\uBC1B\uC74C.",
+    \uAE08: "\uAE30\uC900\uC744 \uC138\uC6CC \uC790\uB974\uB294 \uC77C\uC5D0\uC11C \uD3C9\uAC00\uAC00 \uBD99\uC74C. \uC560\uB9E4\uD55C \uAC78 \uC815\uB9AC\uD558\uB294 \uC790\uB9AC\uAC00 \uB9DE\uC74C.",
+    \uC218: "\uC870\uC6A9\uD788 \uC624\uB798 \uBCF4\uB294 \uC790\uB9AC\uC5D0\uC11C \uAC15\uD568. \uBD84\uC11D\xB7\uAE30\uD68D\uCC98\uB7FC \uC2DC\uAC04\uC774 \uD544\uC694\uD55C \uC77C\uC774 \uB9DE\uC74C."
+  };
+  var MONEY_TIP = {
+    \uBAA9: "\uAD50\uC721\xB7\uC131\uC7A5\uCC98\uB7FC \uD0A4\uC6B0\uB294 \uCABD\uC5D0 \uB3C8\uC744 \uC4F0\uBA74 \uB2E4\uC2DC \uB3CC\uC544\uC634.",
+    \uD654: "\uC0AC\uB78C\xB7\uCF58\uD150\uCE20\uCC98\uB7FC \uB4DC\uB7EC\uB098\uB294 \uAC83\uC5D0 \uC4F4 \uB3C8\uC774 \uC81C\uC77C \uC798 \uB3CC\uC544\uC634.",
+    \uD1A0: "\uBD80\uB3D9\uC0B0\xB7\uC0DD\uD65C \uAE30\uBC18\uCC98\uB7FC \uB208\uC5D0 \uBCF4\uC774\uB294 \uC790\uC0B0\uC774 \uB9DE\uC74C.",
+    \uAE08: "\uACC4\uC57D\xB7\uAC70\uB798\uCC98\uB7FC \uC815\uB9AC\uB418\uB294 \uB3C8\uC774 \uB9DE\uC74C. \uB300\uC2E0 \uC870\uAC74\uC740 \uAF2D \uBB38\uC11C\uB85C.",
+    \uC218: "\uC815\uBCF4\xB7\uD750\uB984\uC744 \uC77D\uC5B4\uC11C \uBC84\uB294 \uCABD\uC774 \uB9DE\uC74C. \uB300\uC2E0 \uC0C8\uB294 \uC9C0\uCD9C\uC744 \uBA3C\uC800 \uB9C9\uAE30."
+  };
+  var PEOPLE_TIP = {
+    \uBE44\uAC81: "\uB0B4 \uBAAB\uC744 \uB9D0\uB85C \uCC59\uACA8\uC57C \uC624\uB798 \uAC10. \uB9D0 \uC548 \uD558\uACE0 \uC591\uBCF4\uD558\uBA74 \uC11C\uC6B4\uD568\uC774 \uC313\uC784.",
+    \uC2DD\uC0C1: "\uB9D0\uC774 \uC55E\uC11C\uBA74 \uC0C1\uB300 \uC18D\uB3C4\uB97C \uB193\uCE68. \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uACE0 \uB9D0\uD558\uBA74 \uD6E8\uC52C \uD3B8\uD568.",
+    \uC778\uC131: "\uB2E4 \uBC1B\uC544\uC8FC\uB2E4 \uC9C0\uCE68. \uC548 \uBC1B\uB294 \uC5F0\uC2B5\uC774 \uD544\uC694\uD568.",
+    \uAD00\uC131: "\uC120\uC744 \uC9C0\uD0A4\uB294 \uAC8C \uC7A5\uC810\uC778\uB370, \uAC00\uB054\uC740 \uBA3C\uC800 \uB2E4\uAC00\uAC00\uC57C \uC815\uC774 \uBD99\uC74C.",
+    \uC7AC\uC131: "\uC4F8\uBAA8\uB85C\uB9CC \uC0AC\uB78C\uC744 \uBCF4\uBA74 \uC815\uC774 \uC548 \uB0A8\uC74C. \uC544\uBB34\uAC83\uB3C4 \uC548 \uD558\uB294 \uC2DC\uAC04\uB3C4 \uD544\uC694\uD568.",
+    \uADE0\uD615: "\uBA3C\uC800 \uC5F0\uB77D\uD558\uB294 \uCABD\uC774 \uC774\uAE40. \uAE30\uB2E4\uB9AC\uBA74 \uAD00\uACC4\uAC00 \uC2DD\uC74C."
+  };
+  var ratioOf = (n, total) => Math.round(n / (total || 1) * 100);
+  function workKey(g) {
+    const top = Math.max(...GOD_GROUPS.map((k) => g[k]));
+    if (top < 2) return "\uADE0\uD615";
+    return GOD_GROUPS.find((k) => g[k] === top);
+  }
+  function moneyKey(g) {
+    if (g.\uC7AC\uC131 >= 2) return "\uC7AC\uC131";
+    if (g.\uC2DD\uC0C1 >= 1 && g.\uC7AC\uC131 >= 1) return "\uC2DD\uC0C1";
+    if (g.\uBE44\uAC81 >= 3) return "\uBE44\uAC81";
+    if (g.\uC778\uC131 >= 2) return "\uC778\uC131";
+    if (g.\uAD00\uC131 >= 2) return "\uAD00\uC131";
+    return "\uADE0\uD615";
+  }
+  function loveKey(g, gender) {
+    const spouse = gender === "M" ? "\uC7AC\uC131" : "\uAD00\uC131";
+    if (g[spouse] >= 2) return spouse;
+    if (g.\uC2DD\uC0C1 >= 2) return "\uC2DD\uC0C1";
+    if (g.\uC778\uC131 >= 2) return "\uC778\uC131";
+    if (g.\uBE44\uAC81 >= 2) return "\uBE44\uAC81";
+    return "\uADE0\uD615";
+  }
+  function peopleKey(g) {
+    if (g.\uBE44\uAC81 >= 3) return "\uBE44\uAC81";
+    if (g.\uC2DD\uC0C1 >= 2) return "\uC2DD\uC0C1";
+    if (g.\uC778\uC131 >= 2) return "\uC778\uC131";
+    if (g.\uAD00\uC131 >= 2) return "\uAD00\uC131";
+    if (g.\uC7AC\uC131 >= 2) return "\uC7AC\uC131";
+    return "\uADE0\uD615";
+  }
+  function buildSajuDetail(me, flow) {
+    var _a;
+    const el = me.dayElement || "\uBAA9";
+    const stem = me.dayStem || "\uAC11";
+    const stemImg = STEM_IMAGE[stem] || STEM_IMAGE.\uAC11;
+    const total = me.godTotal || 7;
+    const g = me.godCount || { \uBE44\uAC81: 0, \uC2DD\uC0C1: 0, \uC7AC\uC131: 0, \uAD00\uC131: 0, \uC778\uC131: 0 };
+    const pillars = (me.pillarsDetail || []).map((p) => {
+      const s = STEM_IMAGE[p.stem] || {};
+      const b = BRANCH_IMAGE[p.branch] || {};
+      return {
+        key: p.key,
+        label: p.label,
+        stem: p.stem,
+        branch: p.branch,
+        stemHanja: s.hanja || "",
+        branchHanja: b.hanja || "",
+        stemImage: s.image || "",
+        branchImage: b.image || "",
+        stemElement: p.stemElement,
+        branchElement: p.branchElement,
+        stemGod: p.stemGod,
+        branchGod: p.branchGod,
+        isDay: p.key === "day"
+      };
+    });
+    const elementTotal = ELEMENTS.reduce((acc, e) => acc + (me.elementCount[e] || 0), 0) || 1;
+    const bars = ELEMENTS.map((e) => ({
+      e,
+      label: ELEMENT_LABEL[e],
+      n: me.elementCount[e] || 0,
+      pct: ratioOf(me.elementCount[e] || 0, elementTotal),
+      color: ELEMENT_COLOR[e],
+      soft: ELEMENT_SOFT[e],
+      status: me.elementCount[e] === 0 ? "none" : me.elementCount[e] === 1 ? "thin" : "ok"
+    }));
+    const strongEl = me.dominant || "\uBAA9";
+    const weakEl = me.lacking || "\uC218";
+    const zeroEls = ELEMENTS.filter((e) => (me.elementCount[e] || 0) === 0);
+    const weakAlso = zeroEls.filter((e) => e !== weakEl).map((e) => ELEMENT_LABEL[e]);
+    const godBars = GOD_GROUPS.map((k) => ({
+      group: k,
+      label: GOD_GROUP_LABEL[k].label,
+      short: GOD_GROUP_LABEL[k].short,
+      n: g[k],
+      pct: ratioOf(g[k], total)
+    }));
+    const godTop = workKey(g);
+    const relationLines = (me.relations || []).map((r) => ({
+      type: r.type,
+      text: `${r.kind === "\uCC9C\uAC04" ? `${r.a}\xB7${r.b} \uCC9C\uAC04` : `${r.a}\xB7${r.b}`} ${RELATION_PLAIN[r.type] || ""}(${r.type})`
+    }));
+    const hasClash = (me.relations || []).some((r) => ["\uCDA9", "\uD615", "\uD30C", "\uD574"].includes(r.type));
+    const hasTie = (me.relations || []).some((r) => ["\uC721\uD569", "\uC0BC\uD569", "\uD569"].includes(r.type));
+    const wKey = workKey(g);
+    const mKey = moneyKey(g);
+    const lKey = loveKey(g, me.gender);
+    const pKey = peopleKey(g);
+    const workTip = hasClash ? "\uC77C\uD558\uB294 \uC790\uB9AC\uAC00 \uC790\uC8FC \uBC14\uB00C\uB294 \uD3B8\uC784. \uC62E\uAE38 \uB54C\uB9C8\uB2E4 \uBC30\uC6B4 \uAC78 \uC801\uC5B4\uB450\uBA74 \uB2E4\uC74C \uC790\uB9AC\uC5D0\uC11C \uAC12\uC774 \uC624\uB984." : hasTie ? "\uC0AC\uB78C\uC744 \uD1B5\uD574 \uC77C\uC774 \uB4E4\uC5B4\uC624\uB294 \uD3B8\uC784. \uD63C\uC790 \uC900\uBE44\uD558\uAE30\uBCF4\uB2E4 \uBA3C\uC800 \uB9D0 \uAEBC\uB0B4\uB294 \uAC8C \uBE60\uB984." : WORK_TIP[el];
+    const loveTip = me.gender === "M" && g.\uC7AC\uC131 === 0 ? "\uD45C\uD604\uC740 \uC11C\uD234\uB7EC\uB3C4 \uD589\uB3D9\uC73C\uB85C \uCC59\uAE30\uB294 \uCABD\uC784. \uB9D0\uBCF4\uB2E4 \uC624\uB798 \uACC1\uC5D0 \uC788\uB294 \uAC8C \uB098\uC758 \uC560\uC815\uC784. \uC0C1\uB300\uAC00 \uADF8\uAC78 \uC54C\uC544\uBCF4\uAC8C \uD3C9\uC18C\uC5D0 \uD55C \uBC88\uC529 \uB9D0\uB85C \uD574\uC8FC\uAE30." : me.gender !== "M" && g.\uAD00\uC131 === 0 ? "\uAC04\uC12D \uC5C6\uC774 \uB0B4 \uC790\uB9AC\uB97C \uC874\uC911\uD574\uC8FC\uB294 \uC0AC\uB78C\uC774 \uB9DE\uC74C. \uAD6C\uC18D\uD558\uB294 \uC21C\uAC04 \uB9C8\uC74C\uC774 \uB2EB\uD798." : hasTie ? "\uACC1\uC5D0 \uC788\uB294 \uC0AC\uB78C\uACFC \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uC774\uC5B4\uC9C0\uB294 \uD3B8\uC784. \uCC98\uC74C \uBCF4\uB294 \uC0AC\uB78C\uBCF4\uB2E4 \uB450\uC138 \uBC88 \uB9CC\uB09C \uC0AC\uB78C\uC774 \uB2F5\uC784." : hasClash ? "\uAC00\uAE4C\uC6CC\uC9C8\uC218\uB85D \uBD80\uB52A\uD788\uAE30 \uC26C\uC6C0. \uAC70\uB9AC\uB97C \uC870\uAE08 \uB450\uB294 \uAC8C \uC624\uD788\uB824 \uC624\uB798 \uAC10." : "\uC88B\uC544\uD558\uB294 \uB9C8\uC74C\uC740 \uB9D0\uB85C \uD574\uC57C \uC804\uB2EC\uB428. \uB208\uCE58\uB85C \uC54C\uC544\uC8FC\uAE38 \uAE30\uB2E4\uB9AC\uBA74 \uB193\uCE68.";
+    const areas = [
+      { key: "work", title: "\uC77C \xB7 \uCEE4\uB9AC\uC5B4", icon: "bolt", head: AREA_WORK[wKey].head, body: AREA_WORK[wKey].body, tip: workTip },
+      { key: "money", title: "\uC7AC\uBB3C \xB7 \uB3C8", icon: "won", head: AREA_MONEY[mKey].head, body: AREA_MONEY[mKey].body, tip: MONEY_TIP[el] },
+      { key: "love", title: "\uC5F0\uC560 \xB7 \uC778\uC5F0", icon: "heart", head: AREA_LOVE[lKey].head, body: AREA_LOVE[lKey].body, tip: loveTip },
+      { key: "people", title: "\uB300\uC778 \xB7 \uAD00\uACC4", icon: "friends", head: AREA_PEOPLE[pKey].head, body: AREA_PEOPLE[pKey].body, tip: PEOPLE_TIP[pKey] }
+    ];
+    const packFlow = (piece, pool) => {
+      const c = pool[piece.stemGod] || pool.\uC815\uC778;
+      const brLine = DAY_BRANCH_FLOW[piece.branchRelation] || DAY_BRANCH_FLOW.\uBB34\uAD00;
+      return {
+        label: piece.label,
+        pillar: piece.pillar,
+        stemGod: piece.stemGod,
+        element: piece.stemElement,
+        head: c.head,
+        body: c.body,
+        chance: c.chance,
+        caution: c.caution,
+        branchLine: brLine.line,
+        branchGood: brLine.good,
+        branchRelation: piece.branchRelation
+      };
+    };
+    return {
+      stem,
+      stemImage: stemImg.image || "",
+      stemVerb: stemImg.verb || "",
+      stemHanja: stemImg.hanja || "",
+      dayPoint: `${stemImg.verb || ""} ${stemImg.image || ""}`.trim(),
+      dayElement: el,
+      dayElementLabel: ELEMENT_LABEL[el] || el,
+      pillars,
+      hasHour: Boolean(me.time),
+      bars,
+      strong: { e: strongEl, label: ELEMENT_LABEL[strongEl], text: ELEMENT_TRAIT[strongEl].strong },
+      weak: {
+        e: weakEl,
+        label: ELEMENT_LABEL[weakEl],
+        text: ELEMENT_TRAIT[weakEl].lack,
+        fills: ELEMENT_TRAIT[weakEl].fills,
+        also: weakAlso
+      },
+      godBars,
+      godTop,
+      godTopLabel: ((_a = GOD_GROUP_LABEL[godTop]) == null ? void 0 : _a.label) || "\uADE0\uD615",
+      relations: relationLines,
+      areas,
+      year: packFlow(flow.year, YEAR_FLOW),
+      month: packFlow(flow.month, MONTH_FLOW)
     };
   }
 
@@ -4195,7 +4724,9 @@
     key: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2 20 20M17 20l2-2M14.5 17.5l2-2"/></svg>',
     clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
     bolt: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>',
-    lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
+    lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    coin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 8.5 12 13l3.5-4.5M8.5 13.5h7"/></svg>',
+    friends: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.2"/><path d="M22 19v-1a4 4 0 0 0-3-3.87"/></svg>'
   };
   function ring(score, size = 92) {
     const r = size / 2 - 8;
@@ -4297,7 +4828,7 @@
       <div class="mt16">
         <button type="submit" class="btn rose">\uB0B4 \uC0AC\uC8FC \uACB0\uACFC \uBCF4\uAE30</button>
       </div>
-      <p class="foot-note">\uC0DD\uC77C\uB9CC\uC73C\uB85C \uC0AC\uC8FC 100% \uAE30\uBCF8 \uACB0\uACFC\uAC00 \uC5F4\uB9AC\uACE0, MBTI\uB97C \uCD94\uAC00\uD558\uBA74 \uAC89\uACFC \uC18D \uAD50\uCC28 \uBD84\uC11D\xB7\uC2E4\uC804 \uAD00\uACC4 \uB9E4\uB274\uC5BC\uAE4C\uC9C0 \uC5F4\uB824\uC694. \uC785\uB825\uD55C \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30(\uBE0C\uB77C\uC6B0\uC800)\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
+      <p class="foot-note">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC0AC\uC8FC \uAE30\uBCF8 \uB9AC\uD3EC\uD2B8\uAC00 \uBC14\uB85C \uC5F4\uB9AC\uACE0, MBTI\uB97C \uCD94\uAC00\uD558\uBA74 \uAC89\uACFC \uC18D \uAD50\uCC28 \uBD84\uC11D\xB7\uC2E4\uC804 \uAD00\uACC4 \uB9E4\uB274\uC5BC\uAE4C\uC9C0 \uC5F4\uB824\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC548\uC804\uD558\uAC8C \uC800\uC7A5\uB3FC\uC694.</p>
     </form>
   </div>`;
   }
@@ -4348,7 +4879,7 @@
           ${avatar(p.name)}
           <div class="meta">
             <div class="name">${esc(p.name)}</div>
-            <div class="desc">${p.mbti ? `<span class="chip violet" style="height:21px;font-size:10.5px;padding:0 7px">${p.mbti}</span>` : '<span class="chip" style="height:21px;font-size:10.5px;padding:0 7px">MBTI \uBBF8\uC785\uB825</span>'}
+            <div class="desc">${p.mbti ? `<span class="chip violet" style="height:21px;font-size:10.5px;padding:0 7px">${p.mbti}</span>` : '<span class="chip" style="height:21px;font-size:10.5px;padding:0 7px">MBTI \uBAA8\uB984</span>'}
               <span>${birthLabel(p)}</span>${p.time ? "" : " <span>\xB7 \uC2DC\uAC04 \uBAA8\uB984</span>"}</div>
           </div>
           ${sm ? `<span class="check ${on ? "on" : ""}">${on ? ICONS.check : ""}</span>` : score ? `<div class="score"><b>${score.score}</b><span>\uC624\uB298 \uCF00\uBBF8</span></div>` : ""}
@@ -4473,7 +5004,6 @@
         <span class="chip rose" data-pair-weights>${esc(weights.badge)}</span>
         <span class="chip ${weights.mbti ? weights.mode === "4ju" ? "mint" : "amber" : "line"}">${esc(weights.label)}</span>
         <span class="chip line" data-pair-tone>${pair.tone.label}</span>
-        ${pair.a.id !== "me" ? '<span class="chip blue">\uD0C0\uC778 vs \uD0C0\uC778</span>' : ""}
         <button class="chip chip-btn" data-act="open-edit-person" data-id="${b.id}">${esc(b.name)} \uC815\uBCF4 \uC218\uC815</button>
       </div>
       <div class="nick">${esc(pair.nickname)}</div>
@@ -4486,7 +5016,7 @@
       </div>
       <div class="float-note">${ICONS.heart}<span>${pair.band.label} \xB7 ${pair.band.line}</span></div>
       <div class="float-note" style="margin-top:6px">${ICONS.clock}<span>\uC624\uB298 \uCF00\uBBF8 <b style="color:#191F28">${pair.todayScore}</b> \xB7 ${pair.todayBand.label} \u2014 ${((_a = pair.today) == null ? void 0 : _a.mood) || ""}</span></div>
-      ${!pair.mbtiKnown ? `<div class="notice mt12" data-pair-hint>\uC9C0\uAE08\uC740 \uC0AC\uC8FC 100% \uAE30\uBCF8 \uCF00\uBBF8\uC608\uC694. ${esc(b.name)} MBTI\uB97C \uB123\uC73C\uBA74 \uC544\uB798 \uC2E4\uC804 \uB9E4\uB274\uC5BC\uAE4C\uC9C0 \uC5F4\uB824\uC694.</div>` : ""}
+      ${!pair.mbtiKnown ? `<div class="notice mt12" data-pair-hint>\uC9C0\uAE08\uC740 \uC0AC\uC8FC\uB9CC\uC73C\uB85C \uBCF8 \uCF00\uBBF8\uC608\uC694. ${esc(b.name)} MBTI\uB97C \uB123\uC73C\uBA74 \uC544\uB798 \uC2E4\uC804 \uB9E4\uB274\uC5BC\uAE4C\uC9C0 \uC5F4\uB824\uC694.</div>` : ""}
       <div class="row mt16">
         <button class="btn rose" data-act="open-share">${ICONS.share} \uACF5\uC720 \uCE74\uB4DC \uC800\uC7A5</button>
         <button class="btn line" data-act="open-invite" style="flex:0 0 116px">\uCD08\uB300 \uB9C1\uD06C</button>
@@ -4562,15 +5092,111 @@
     <div class="evidence">
       ${pair.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}
     </div>
-    <p class="foot-note">\uC0AC\uC8FC\uAC00 \uBF08\uB300\uC640 \uC810\uC218\uB97C, MBTI\uAC00 \uC2E4\uC81C \uC791\uB3D9 \uBC29\uC2DD\uC744 \uB9E1\uC558\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
+    <p class="foot-note">\uC0AC\uC8FC\uB85C \uBF08\uB300\uC640 \uACB0\uC744 \uBCF4\uACE0, MBTI\uB85C \uC2E4\uC81C \uB9D0\uD22C\uC640 \uBC29\uC2DD\uC744 \uC5B9\uC5C8\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
   </div>
   ${nav("chemi")}`;
+  }
+  function pillarCell(label, hanja, hangul, image, element, extra = "") {
+    return `<div class="pcell" style="background:${ELEMENT_SOFT[element] || "#F7F8FA"};${extra}">
+    <div class="hj" style="color:${ELEMENT_COLOR[element] || "var(--ink)"}">${hanja}</div>
+    <div class="hg">${hangul}</div>
+    <div class="im">${esc(image)}</div>
+  </div>`;
+  }
+  function wongukHtml(sd) {
+    const maxN = Math.max(...sd.bars.map((b) => b.n), 1);
+    const maxG = Math.max(...sd.godBars.map((b) => b.n), 1);
+    const pillars = sd.pillars.map((p) => `<div class="pillar ${p.isDay ? "day" : ""}" data-pillar="${p.key}">
+      <div class="pos">${p.label}</div>
+      ${pillarCell("", p.stemHanja, p.stem, p.stemImage, p.stemElement)}
+      ${pillarCell("", p.branchHanja, p.branch, p.branchImage, p.branchElement)}
+      <div class="pgod">${[p.stemGod, p.branchGod].filter(Boolean).join(" \xB7 ") || "\uB098"}</div>
+    </div>`).join("");
+    const unknown = sd.hasHour ? "" : `<div class="pillar unknown" data-pillar="hour">
+      <div class="pos">\uC2DC\uC8FC</div>
+      <div class="pcell tall"><div class="hg">?</div><div class="im">\uC2DC\uAC04 \uBAA8\uB984</div></div>
+    </div>`;
+    const bars = sd.bars.map((b) => `<div class="ebar" data-element="${b.e}">
+      <span class="el" style="color:${b.color}">${b.e}</span>
+      <span class="track"><i style="width:${Math.max(6, Math.round(b.n / maxN * 100))}%;background:${b.color}"></i></span>
+      <span class="n">${b.n}</span>
+    </div>`).join("");
+    const godBars = sd.godBars.map((b) => `<div class="gbar" data-god="${b.group}">
+      <span class="gl">${b.label}<small>${b.short}</small></span>
+      <span class="track"><i style="width:${Math.max(4, Math.round(b.n / maxG * 100))}%"></i></span>
+      <span class="n">${b.n}</span>
+    </div>`).join("");
+    const rel = sd.relations.length ? sd.relations.map((r) => `<div class="bullet"><span class="d"></span><span>${esc(r.text)}</span></div>`).join("") : '<p class="small muted" style="margin:2px 0 0">\uD06C\uAC8C \uBD80\uB52A\uD788\uAC70\uB098 \uBB36\uC774\uB294 \uC790\uB9AC \uC5C6\uC774 \uB2F4\uBC31\uD558\uAC8C \uC774\uC5B4\uC9C4 \uC6D0\uAD6D\uC774\uC5D0\uC694.</p>';
+    return `<div class="section" data-saju-wonguk>
+    <div class="section-title"><h2>\uB0B4 \uC0AC\uC8FC \uC6D0\uAD6D</h2><span class="hint">\uD0DC\uC5B4\uB09C \uC21C\uAC04\uC758 \uAE00\uC790</span></div>
+    <div class="card">
+      <div class="day-point">\uB098\uB294 <b style="color:${ELEMENT_COLOR[sd.dayElement]}">${sd.stemHanja} ${esc(sd.stem)}</b> \xB7 ${esc(sd.dayPoint)} \xB7 ${esc(sd.dayElementLabel)}\uC758 \uAE30\uC6B4</div>
+      <div class="pillars">${pillars}${unknown}</div>
+      ${sd.hasHour ? "" : '<button class="btn line sm mt12" data-act="open-edit-me" style="width:100%">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC2DC\uC8FC\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694</button>'}
+      <div class="divider"></div>
+      <div class="card-title">\uC624\uD589 \uBC38\uB7F0\uC2A4 <span class="opt2">\uAC15\uD55C ${esc(sd.strong.label)} \xB7 \uBD80\uC871\uD55C ${esc(sd.weak.label)}</span></div>
+      <div class="ebars">${bars}</div>
+      <div class="enote">
+        <div class="erow">
+          <span class="etag" style="color:${ELEMENT_COLOR[sd.strong.e]};background:${ELEMENT_SOFT[sd.strong.e]}">\uAC00\uC7A5 \uAC15\uD55C \uAE30\uC6B4 \xB7 ${esc(sd.strong.label)}</span>
+          <p>${esc(sd.strong.text)}</p>
+        </div>
+        <div class="erow">
+          <span class="etag weak">\uBD80\uC871\uD55C \uAE30\uC6B4 \xB7 ${esc(sd.weak.label)}</span>
+          <p>${esc(sd.weak.text)}${sd.weak.also && sd.weak.also.length ? ` ${sd.weak.also.join("\xB7")} \uAE30\uC6B4\uB3C4 \uD568\uAED8 \uBE44\uC5B4 \uC788\uC5B4\uC694.` : ""}</p>
+          <div class="fills"><b>\uC77C\uC0C1\uC5D0\uC11C \uCC44\uC6B0\uB294 \uBC95</b>${sd.weak.fills.map((f) => `<span>${esc(f)}</span>`).join("")}</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title">\uAE30\uC6B4\uC758 \uAD6C\uC131 <span class="opt2">\uB098 \xB7 \uD45C\uD604 \xB7 \uB3C8 \xB7 \uC77C \xB7 \uBC30\uC6C0</span></div>
+      <div class="gbars">${godBars}</div>
+      <div class="rel">
+        <div class="rel-t">\uC6D0\uAD6D \uC548\uC5D0\uC11C \uC11C\uB85C \uC5BD\uD78C \uC790\uB9AC</div>
+        ${rel}
+      </div>
+    </div>
+  </div>`;
+  }
+  function areasHtml(sd) {
+    return `<div class="section" data-saju-areas>
+    <div class="section-title"><h2>\uC0AC\uC8FC\uAC00 \uBCF4\uB294 \uB124 \uAC00\uC9C0</h2><span class="hint">\uC77C \xB7 \uB3C8 \xB7 \uC5F0\uC560 \xB7 \uC0AC\uB78C</span></div>
+    ${sd.areas.map((a) => `<div class="talk" data-saju-area="${a.key}" style="margin-top:10px">
+      <h3>${ICONS[a.icon] || ICONS.heart} ${esc(a.title)}</h3>
+      <div class="area-head">${esc(a.head)}</div>
+      <p>${esc(a.body)}</p>
+      <div class="bullet"><span class="d"></span><span>${esc(a.tip)}</span></div>
+    </div>`).join("")}
+  </div>`;
+  }
+  function flowHtml(sd) {
+    const y = sd.year;
+    const m = sd.month;
+    return `<div class="section" data-saju-flow>
+    <div class="section-title"><h2>\uC62C\uD574 \xB7 \uC774\uBC88 \uB2EC \uD750\uB984</h2><span class="hint">\uB0B4 \uC6D0\uAD6D\uACFC \uACB9\uCCD0\uC11C</span></div>
+    <div class="card" data-saju-year>
+      <div class="wrap"><span class="chip rose">${esc(y.label)}</span><span class="chip line">${esc(y.stemGod)}</span><span class="chip line">${esc(y.element)} \uAE30\uC6B4</span></div>
+      <div class="flow-head">${esc(y.head)}</div>
+      <p class="card-body" style="margin:4px 0 0">${esc(y.body)}</p>
+      <div class="kv2"><span class="k">\uC7A1\uC744 \uAE30\uD68C</span><span class="v">${esc(y.chance)}</span></div>
+      <div class="kv2"><span class="k">\uC870\uC2EC\uD560 \uC810</span><span class="v">${esc(y.caution)}</span></div>
+      <div class="float-note">${ICONS.clock}<span>${esc(y.branchLine)}</span></div>
+    </div>
+    <div class="card mt12" data-saju-month style="margin-top:10px">
+      <div class="wrap"><span class="chip violet">${esc(m.label)}</span><span class="chip line">${esc(m.stemGod)}</span></div>
+      <div class="flow-head" style="font-size:16px">${esc(m.head)}</div>
+      <p class="card-body" style="margin:4px 0 0">${esc(m.body)}</p>
+      <div class="kv2"><span class="k">\uC7A1\uC744 \uAE30\uD68C</span><span class="v">${esc(m.chance)}</span></div>
+      <div class="kv2"><span class="k">\uC870\uC2EC\uD560 \uC810</span><span class="v">${esc(m.caution)}</span></div>
+      <div class="float-note">${ICONS.clock}<span>${esc(m.branchLine)}</span></div>
+    </div>
+  </div>`;
   }
   function renderMe(app2) {
     const me = app2.me;
     const r = app2.self;
     if (!me || !r) return renderOnboarding(app2);
     const has = r.core.hasMbti;
+    const sd = app2.sajuDetail;
     const invite = inviteUrl({ n: app2.state.me.name || "\uB098", b: app2.state.me.birth, t: app2.state.me.time || "", g: app2.state.me.gender || "F", m: app2.state.me.mbti || "" });
     const toneClass = r.balance.tier === "good" ? "good" : r.balance.tier === "low" ? "warn" : "";
     const cardIcon = { easy: ICONS.heart, tiring: ICONS.warn, fight: ICONS.bolt, cheat: ICONS.key };
@@ -4582,7 +5208,7 @@
         <div style="flex:1">
           <div style="font-size:20px;font-weight:800;letter-spacing:-.03em">${esc(r.name)}</div>
           <div class="wrap" style="margin-top:6px">
-            ${r.mbti ? `<span class="chip violet">${r.mbti}</span>` : '<span class="chip">MBTI \uBBF8\uC785\uB825</span>'}
+            ${r.mbti ? `<span class="chip violet">${r.mbti}</span>` : '<span class="chip">MBTI \uBAA8\uB984</span>'}
             <span class="chip ${r.weights.mbti ? r.weights.mode === "4ju" ? "mint" : "amber" : "line"}">${esc(r.weights.label)}</span>
             <span class="chip line">${birthLabel(app2.state.me)}</span>
           </div>
@@ -4596,6 +5222,10 @@
       <div class="tag">${esc(r.character.tag)}</div>
       <div class="fact mt12" data-self-fact>${esc(r.character.fact)}</div>
     </div>
+
+    ${sd ? wongukHtml(sd) : ""}
+    ${sd ? areasHtml(sd) : ""}
+    ${sd ? flowHtml(sd) : ""}
 
     <div class="section">
       <div class="section-title"><h2>\uB098\uC758 \uD575\uC2EC \uACB0</h2><span class="hint">${has ? "\uD0C0\uACE0\uB09C \uAE30\uC9C8 \xD7 MBTI" : "\uD0C0\uACE0\uB09C \uAE30\uC9C8"}</span></div>
@@ -4683,7 +5313,7 @@
         <button class="btn rose" data-act="open-self-share">${ICONS.share} \uB0B4 \uCE74\uB4DC \uC800\uC7A5</button>
         <button class="btn line" data-act="open-invite" style="flex:0 0 124px">\uCD08\uB300 \uB9C1\uD06C</button>
       </div>
-      <p class="foot-note" style="margin:10px 0 0">4:5 \xB7 1080\xD71350 PNG. ${has ? "\uC9C0\uAE08 \uB9AC\uD3EC\uD2B8 \uADF8\uB300\uB85C \uD55C \uC7A5\uC5D0 \uB2F4\uAE40." : "\uC9C0\uAE08\uC740 \uC0AC\uC8FC \uAE30\uBCF8 \uCE74\uB4DC\uB85C \uC800\uC7A5\uB418\uACE0, MBTI\uB97C \uB123\uC73C\uBA74 \uB354 \uCC44\uC6CC\uC838\uC694."}</p>
+      <p class="foot-note" style="margin:10px 0 0">\uCE74\uD1A1 \uD504\uB85C\uD544\xB7\uC2A4\uD1A0\uB9AC\uC5D0 \uADF8\uB300\uB85C \uC62C\uB9AC\uB294 4:5 \uCE74\uB4DC. ${has ? "\uC9C0\uAE08 \uB9AC\uD3EC\uD2B8 \uADF8\uB300\uB85C \uD55C \uC7A5\uC5D0 \uB2F4\uAE40." : "\uC9C0\uAE08\uC740 \uC0AC\uC8FC \uAE30\uBCF8 \uCE74\uB4DC\uB85C \uC800\uC7A5\uB418\uACE0, MBTI\uB97C \uB123\uC73C\uBA74 \uB354 \uCC44\uC6CC\uC838\uC694."}</p>
     </div>
 
     <div class="section">
@@ -4698,11 +5328,11 @@
     <div class="evidence" data-self-evidence>
       ${r.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}
     </div>
-    <p class="foot-note">\uC0AC\uC8FC\uAC00 \uBF08\uB300\uB97C, MBTI\uAC00 \uC2E4\uC81C \uC791\uB3D9 \uBC29\uC2DD\uC744 \uB9E1\uC558\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694. \uC785\uB825\uD55C \uC815\uBCF4\uB294 \uC774 \uBE0C\uB77C\uC6B0\uC800(localStorage)\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
+    <p class="foot-note">\uC0AC\uC8FC\uAC00 \uBF08\uB300\uB97C, MBTI\uAC00 \uC2E4\uC81C \uC791\uB3D9 \uBC29\uC2DD\uC744 \uB9E1\uC558\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC548\uC804\uD558\uAC8C \uC800\uC7A5\uB3FC\uC694.</p>
 
     <div class="stack mt16">
       <button class="btn line" data-act="open-edit-me">\uB0B4 \uC815\uBCF4 \uC218\uC815</button>
-      <button class="btn-ghost" data-act="reset" style="margin:4px auto 0">\uC774 \uAE30\uAE30 \uB370\uC774\uD130 \uCD08\uAE30\uD654</button>
+      <button class="btn-ghost" data-act="reset" style="margin:4px auto 0">\uCC98\uC74C\uBD80\uD130 \uB2E4\uC2DC \uC2DC\uC791\uD558\uAE30</button>
     </div>
   </div>
   ${nav("me")}`;
@@ -4842,7 +5472,7 @@
         <select class="select" id="iv-mbti">${mbtiOptions("")}</select></div>
       <button type="submit" class="btn rose mt16">\uCF00\uBBF8 \uC5F4\uAE30</button>
     </form>
-    <p class="foot-note">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694. \uC785\uB825\uD55C \uC815\uBCF4\uB294 \uC774 \uBE0C\uB77C\uC6B0\uC800\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
+    <p class="foot-note">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC548\uC804\uD558\uAC8C \uC800\uC7A5\uB3FC\uC694.</p>
   </div>`;
   }
 
@@ -4989,7 +5619,7 @@
     ctx.stroke();
     ctx.fillStyle = "#8B95A1";
     ctx.font = `600 23px ${font}`;
-    const weightLine = data.weights.mbti ? `\uC0AC\uC8FC ${data.weights.saju} : MBTI ${data.weights.mbti} \xB7 ${data.modeLabel}` : `\uC0AC\uC8FC 100 \xB7 ${data.modeLabel}`;
+    const weightLine = `${data.weights.badge || "\uC0AC\uC8FC \uAE30\uBCF8 \uB9AC\uD3EC\uD2B8"}${data.modeLabel ? ` \xB7 ${data.modeLabel}` : ""}`;
     ctx.fillText(weightLine, PAD, H - 84);
     ctx.textAlign = "right";
     ctx.fillStyle = "#B0B8C1";
@@ -5140,7 +5770,7 @@
     ctx.stroke();
     ctx.fillStyle = "#8B95A1";
     ctx.font = `600 23px ${font}`;
-    const selfWeightLine = data.weights.mbti ? `\uC0AC\uC8FC ${data.weights.saju} : MBTI ${data.weights.mbti} \xB7 ${data.modeLabel}` : `\uC0AC\uC8FC 100 \xB7 ${data.modeLabel}`;
+    const selfWeightLine = `${data.weights.badge || "\uC0AC\uC8FC \uAE30\uBCF8 \uB9AC\uD3EC\uD2B8"}${data.modeLabel ? ` \xB7 ${data.modeLabel}` : ""}`;
     ctx.fillText(selfWeightLine, PAD, H - 84);
     ctx.textAlign = "right";
     ctx.fillStyle = "#B0B8C1";
@@ -5185,6 +5815,8 @@
     today: computeTodayIljin(/* @__PURE__ */ new Date()),
     me: null,
     self: null,
+    flow: null,
+    sajuDetail: null,
     people: [],
     scores: {},
     pair: null,
@@ -5217,6 +5849,8 @@
     app.today = computeTodayIljin(app.todayDate);
     app.me = ((_a = app.state.me) == null ? void 0 : _a.birth) ? decorate({ ...app.state.me, id: "me", name: app.state.me.name || "\uB098" }) : null;
     app.self = app.me ? buildSelfReport(app.me, app.today) : null;
+    app.flow = app.me ? computeFlow(app.me, app.todayDate) : null;
+    app.sajuDetail = app.me && app.flow ? buildSajuDetail(app.me, app.flow) : null;
     app.people = app.state.people.filter((p) => p.birth).map(decorate);
     app.scores = {};
     if (app.me) {
@@ -5351,10 +5985,10 @@
     if (!pair) return;
     const sit = app.ui.situation;
     const talk = talkOf(pair, sit);
-    const modeLabel = pair.weights.mode === "4ju" ? "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601" : "\uC0DD\uC77C\uB9CC \uBC18\uC601";
+    const modeLabel = pair.weights.label;
     openSheet(`
     <h2>\uCF00\uBBF8 \uC601\uC218\uC99D</h2>
-    <p class="sub">4:5 \xB7 1080\xD71350 PNG\uB85C \uC800\uC7A5\uB3FC\uC694</p>
+    <p class="sub">\uCE74\uD1A1\xB7\uC778\uC2A4\uD0C0\uC5D0 \uADF8\uB300\uB85C \uC62C\uB9AC\uB294 4:5 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uB3FC\uC694</p>
     <form id="form-share" style="position:relative;margin:0">
       <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
@@ -5382,12 +6016,11 @@
     app.shareDataUrl = canvas.toDataURL("image/png");
   }
   function sheetSelfShare() {
-    var _a;
     const r = app.self;
     if (!r) return;
     openSheet(`
     <h2>\uB0B4 \uCE74\uB4DC</h2>
-    <p class="sub">4:5 \xB7 1080\xD71350 PNG\uB85C \uC800\uC7A5\uB3FC\uC694</p>
+    <p class="sub">\uCE74\uD1A1\xB7\uC778\uC2A4\uD0C0\uC5D0 \uADF8\uB300\uB85C \uC62C\uB9AC\uB294 4:5 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uB3FC\uC694</p>
     <form id="form-share-self" style="position:relative;margin:0">
       <canvas id="self-share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
@@ -5395,7 +6028,7 @@
         <button type="submit" class="btn rose">${ICONS.share} \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
       </div>
     </form>
-    <p class="foot-note">${r.core.hasMbti ? "\uB0B4 \uBCC4\uBA85\xB7\uD575\uC2EC \uACB0\xB7\uC624\uB298 \uCEE8\uB514\uC158\uAE4C\uC9C0 \uD55C \uC7A5\uC5D0 \uB2F4\uC558\uC5B4\uC694. \uCE74\uD1A1 \uD504\uB85C\uD544\xB7\uC2A4\uD1A0\uB9AC\uC5D0 \uADF8\uB300\uB85C \uC62C\uB9AC\uBA74 \uB428." : "\uC9C0\uAE08\uC740 \uC0AC\uC8FC 100% \uAE30\uBCF8 \uCE74\uB4DC\uC608\uC694. MBTI\uB97C \uB123\uC73C\uBA74 \uAC89\uACFC \uC18D\xB7\uC2E4\uC804 \uB9E4\uB274\uC5BC\uAE4C\uC9C0 \uD55C \uC7A5\uC5D0 \uB2F4\uACA8\uC694."}</p>
+    <p class="foot-note">${r.core.hasMbti ? "\uB0B4 \uBCC4\uBA85\xB7\uD575\uC2EC \uACB0\xB7\uC624\uB298 \uCEE8\uB514\uC158\uAE4C\uC9C0 \uD55C \uC7A5\uC5D0 \uB2F4\uC558\uC5B4\uC694. \uCE74\uD1A1 \uD504\uB85C\uD544\xB7\uC2A4\uD1A0\uB9AC\uC5D0 \uADF8\uB300\uB85C \uC62C\uB9AC\uBA74 \uB428." : "\uC9C0\uAE08\uC740 \uC0AC\uC8FC \uAE30\uBCF8 \uCE74\uB4DC\uB85C \uC800\uC7A5\uB3FC\uC694. MBTI\uB97C \uB123\uC73C\uBA74 \uAC89\uACFC \uC18D\xB7\uC2E4\uC804 \uB9E4\uB274\uC5BC\uAE4C\uC9C0 \uD55C \uC7A5\uC5D0 \uB2F4\uACA8\uC694."}</p>
   `);
     const canvas = document.getElementById("self-share-canvas");
     drawSelfCard(canvas, {
@@ -5411,7 +6044,7 @@
       balanceLabel: r.balance.label,
       balanceTip: r.balance.tip,
       weights: r.weights,
-      modeLabel: r.core.hasMbti ? r.weights.label : ((_a = app.state.me) == null ? void 0 : _a.time) ? "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601" : "\uC0DD\uC77C\uB9CC",
+      modeLabel: r.weights.label,
       caption: r.core.hasMbti ? "\uB0B4 \uC0AC\uC8FC \xD7 MBTI \uC804\uCCB4 \uACB0\uACFC\uB294 \uCF00\uBBF8\uD1A1\uC5D0\uC11C" : "\uB0B4 \uC0AC\uC8FC \uAE30\uBCF8 \uACB0\uACFC \xB7 \uCF00\uBBF8\uD1A1",
       extra: r.core.hasMbti ? null : {
         title: "MBTI\uB97C \uB123\uC73C\uBA74 \uC5F4\uB9AC\uB294 \uAC83",
@@ -5650,7 +6283,7 @@
       return;
     }
     if (act === "reset") {
-      if (window.confirm("\uC774 \uAE30\uAE30\uC5D0 \uC800\uC7A5\uB41C \uB0B4 \uC815\uBCF4\uC640 \uC0AC\uB78C\uB4E4\uC744 \uBAA8\uB450 \uC9C0\uC6B8\uAE4C\uC694?")) {
+      if (window.confirm("\uC800\uC7A5\uB41C \uB0B4 \uC815\uBCF4\uC640 \uC0AC\uB78C\uB4E4\uC744 \uBAA8\uB450 \uC9C0\uC6B8\uAE4C\uC694? \uB418\uB3CC\uB9B4 \uC218 \uC5C6\uC5B4\uC694.")) {
         localStorage.removeItem(KEY);
         app.state = { ...EMPTY, people: [] };
         app.tab = "chemi";
@@ -5749,13 +6382,13 @@
     if (form.id === "form-share") {
       const canvas = document.getElementById("share-canvas");
       await downloadCanvas(canvas, `chemi_${(_a = app.pair) == null ? void 0 : _a.a.name}_${(_b = app.pair) == null ? void 0 : _b.b.name}.png`);
-      toast("\uC774\uBBF8\uC9C0 \uC800\uC7A5 \uC644\uB8CC (PNG)");
+      toast("\uC774\uBBF8\uC9C0 \uC800\uC7A5 \uC644\uB8CC");
       return;
     }
     if (form.id === "form-share-self") {
       const canvas = document.getElementById("self-share-canvas");
       await downloadCanvas(canvas, `chemi_me_${((_c = app.state.me) == null ? void 0 : _c.name) || "me"}.png`);
-      toast("\uC774\uBBF8\uC9C0 \uC800\uC7A5 \uC644\uB8CC (PNG)");
+      toast("\uC774\uBBF8\uC9C0 \uC800\uC7A5 \uC644\uB8CC");
       return;
     }
     if (form.id === "form-invite") {

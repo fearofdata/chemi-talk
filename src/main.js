@@ -1,6 +1,7 @@
-import { computeSaju, computeTodayIljin } from './core/saju.js';
+import { computeSaju, computeTodayIljin, computeFlow } from './core/saju.js';
 import { analyzePair, dailyMatches, analyzeGroup, talkOf } from './core/scoring.js';
 import { buildSelfReport } from './core/selfReport.js';
+import { buildSajuDetail } from './core/sajuDetail.js';
 import { renderOnboarding, renderPeople, renderChemi, renderMe, renderGroup, renderInvite, ICONS, mbtiChoiceGrid } from './ui/views.js';
 import { drawShareCard, drawSelfCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
@@ -29,6 +30,8 @@ const app = {
   today: computeTodayIljin(new Date()),
   me: null,
   self: null,
+  flow: null,
+  sajuDetail: null,
   people: [],
   scores: {},
   pair: null,
@@ -64,6 +67,8 @@ function derive() {
   app.today = computeTodayIljin(app.todayDate);
   app.me = app.state.me?.birth ? decorate({ ...app.state.me, id: 'me', name: app.state.me.name || '나' }) : null;
   app.self = app.me ? buildSelfReport(app.me, app.today) : null;
+  app.flow = app.me ? computeFlow(app.me, app.todayDate) : null;
+  app.sajuDetail = app.me && app.flow ? buildSajuDetail(app.me, app.flow) : null;
   app.people = app.state.people.filter((p) => p.birth).map(decorate);
   app.scores = {};
   if (app.me) {
@@ -207,10 +212,10 @@ function sheetShare() {  const pair = app.pair;
   if (!pair) return;
   const sit = app.ui.situation;
   const talk = talkOf(pair, sit);
-  const modeLabel = pair.weights.mode === '4ju' ? '출생시간 반영' : '생일만 반영';
+  const modeLabel = pair.weights.label;
   openSheet(`
     <h2>케미 영수증</h2>
-    <p class="sub">4:5 · 1080×1350 PNG로 저장돼요</p>
+    <p class="sub">카톡·인스타에 그대로 올리는 4:5 이미지로 저장돼요</p>
     <form id="form-share" style="position:relative;margin:0">
       <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
@@ -243,7 +248,7 @@ function sheetSelfShare() {
   if (!r) return;
   openSheet(`
     <h2>내 카드</h2>
-    <p class="sub">4:5 · 1080×1350 PNG로 저장돼요</p>
+    <p class="sub">카톡·인스타에 그대로 올리는 4:5 이미지로 저장돼요</p>
     <form id="form-share-self" style="position:relative;margin:0">
       <canvas id="self-share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
@@ -251,7 +256,7 @@ function sheetSelfShare() {
         <button type="submit" class="btn rose">${ICONS.share} 이미지 저장</button>
       </div>
     </form>
-    <p class="foot-note">${r.core.hasMbti ? '내 별명·핵심 결·오늘 컨디션까지 한 장에 담았어요. 카톡 프로필·스토리에 그대로 올리면 됨.' : '지금은 사주 100% 기본 카드예요. MBTI를 넣으면 겉과 속·실전 매뉴얼까지 한 장에 담겨요.'}</p>
+    <p class="foot-note">${r.core.hasMbti ? '내 별명·핵심 결·오늘 컨디션까지 한 장에 담았어요. 카톡 프로필·스토리에 그대로 올리면 됨.' : '지금은 사주 기본 카드로 저장돼요. MBTI를 넣으면 겉과 속·실전 매뉴얼까지 한 장에 담겨요.'}</p>
   `);
   const canvas = document.getElementById('self-share-canvas');
   drawSelfCard(canvas, {
@@ -267,7 +272,7 @@ function sheetSelfShare() {
     balanceLabel: r.balance.label,
     balanceTip: r.balance.tip,
     weights: r.weights,
-    modeLabel: r.core.hasMbti ? r.weights.label : (app.state.me?.time ? '출생시간 반영' : '생일만'),
+    modeLabel: r.weights.label,
     caption: r.core.hasMbti ? '내 사주 × MBTI 전체 결과는 케미톡에서' : '내 사주 기본 결과 · 케미톡',
     extra: r.core.hasMbti ? null : {
       title: 'MBTI를 넣으면 열리는 것',
@@ -489,7 +494,7 @@ document.addEventListener('click', async (ev) => {
   }
 
   if (act === 'reset') {
-    if (window.confirm('이 기기에 저장된 내 정보와 사람들을 모두 지울까요?')) {
+    if (window.confirm('저장된 내 정보와 사람들을 모두 지울까요? 되돌릴 수 없어요.')) {
       localStorage.removeItem(KEY);
       app.state = { ...EMPTY, people: [] };
       app.tab = 'chemi';
@@ -584,14 +589,14 @@ document.addEventListener('submit', async (ev) => {
   if (form.id === 'form-share') {
     const canvas = document.getElementById('share-canvas');
     await downloadCanvas(canvas, `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`);
-    d.toast('이미지 저장 완료 (PNG)');
+    d.toast('이미지 저장 완료');
     return;
   }
 
   if (form.id === 'form-share-self') {
     const canvas = document.getElementById('self-share-canvas');
     await downloadCanvas(canvas, `chemi_me_${app.state.me?.name || 'me'}.png`);
-    d.toast('이미지 저장 완료 (PNG)');
+    d.toast('이미지 저장 완료');
     return;
   }
 
