@@ -536,7 +536,7 @@ function flowHtml(sd) {
 /* ---------------- '나' 탭 최상단: 오늘의 운세 ---------------- */
 function todayHtml(t) {
   if (!t) return '';
-  const tierWord = t.tier === 'good' ? '좋음' : t.tier === 'low' ? '차분히' : '무난함';
+  const tierWord = t.tier === 'good' ? '좋음' : t.tier === 'low' ? '낮음' : '무난함';
   return `<div class="section today-section" data-today-section>
     <div class="section-title">
       <h2>오늘의 운세</h2>

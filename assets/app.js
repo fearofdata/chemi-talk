@@ -5442,7 +5442,7 @@
   }
   function todayHtml(t) {
     if (!t) return "";
-    const tierWord = t.tier === "good" ? "\uC88B\uC74C" : t.tier === "low" ? "\uCC28\uBD84\uD788" : "\uBB34\uB09C\uD568";
+    const tierWord = t.tier === "good" ? "\uC88B\uC74C" : t.tier === "low" ? "\uB0AE\uC74C" : "\uBB34\uB09C\uD568";
     return `<div class="section today-section" data-today-section>
     <div class="section-title">
       <h2>\uC624\uB298\uC758 \uC6B4\uC138</h2>
