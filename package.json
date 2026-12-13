@@ -1,0 +1,22 @@
+{
+  "name": "chemi-talk-mvp",
+  "private": true,
+  "version": "1.2.0",
+  "description": "사주 x MBTI 케미 토크 MVP — 만세력 계산 + 사전 생성 문구 조회, 운영 LLM 0원 구조",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "serve": "python3 -m http.server 4321",
+    "validate": "node scripts/validate-manseryeok.mjs",
+    "check:dist": "node scripts/check-distribution.mjs",
+    "verify:ui": "python3 scripts/verify_ui.py"
+  },
+  "dependencies": {
+    "manseryeok": "2.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "lunar-javascript": "^1.7.9"
+  }
+}
