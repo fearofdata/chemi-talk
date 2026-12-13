@@ -1,5 +1,7 @@
 # 케미톡 — 사주 × MBTI 케미 토크 MVP
 
+**라이브: https://fearofdata.github.io/chemi-talk/** (GitHub Pages · `main` 브랜치 루트)
+
 **생일만 넣으면 사주 100% 기본 결과가 먼저 열리고, MBTI를 추가하면 내 겉과 속·실전 관계 매뉴얼까지 해금되는**
 **girls night 수다 톤 관계 엔터테인먼트 웹앱**입니다.
 
@@ -140,6 +142,8 @@ python3 generate_chemi_pool.py --ingest out/batch_xxx.jsonl --out out/chemi_pool
 - 결과는 전부 `qa_status='draft'`로 들어가고, 검수(금지어·글자 수·필드 개수 자동 검사 + 사람 검수) 후 `live`로 전환
 
 ## 7. 검증
+
+> 검증 스크립트(`scripts/`)와 스크린샷·결과(`docs/`)는 개인 테스트 데이터가 담겨 있어 이 저장소에는 포함하지 않고 로컬 워크스페이스에만 보관합니다.
 
 - 만세력 계산 교차 검증: `docs/검증-만세력-교차검증.md` (일주 21/21 · 일진 연속성 200/200)
 - 화면 동작 검증: `docs/검증-화면-동작.md` (headless Chromium **74/74** + `file://` **9/9**, 콘솔 에러 0건, 스크린샷 `docs/screenshots/`)
