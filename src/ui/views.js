@@ -12,12 +12,15 @@ import * as d from './dom.js';
 const MBTI_LIST = ['ISTJ', 'ISFJ', 'INFJ', 'INTJ', 'ISTP', 'ISFP', 'INFP', 'INTP', 'ESTP', 'ESFP', 'ENFP', 'ENTP', 'ESTJ', 'ESFJ', 'ENFJ', 'ENTJ'];
 
 const TABS = [
-  { key: 'people', label: '내 사람들', icon: 'people' },
+  { key: 'today', label: '오늘', icon: 'sun' },
+  { key: 'me', label: '내 사주', icon: 'user' },
   { key: 'chemi', label: '케미 토크', icon: 'chat' },
-  { key: 'me', label: '나', icon: 'user' },
+  { key: 'people', label: '내 사람들', icon: 'people' },
 ];
 
 const ICONS = {
+  sun: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>',
+  edit: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="M13.5 6.5 17.5 10.5"/></svg>',
   people: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="7" r="3.2"/><path d="M22 19v-1a4 4 0 0 0-3-3.87"/><path d="M16 4.13A4 4 0 0 1 16 11.6"/></svg>',
   chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.3-.6L3 21l1.7-4.4A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/></svg>',
   user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>',
@@ -563,47 +566,86 @@ function flowHtml(sd) {
   </div>`;
 }
 
-/* ---------------- '나' 탭 최상단: 오늘의 운세 ---------------- */
-function todayHtml(t) {
-  if (!t) return '';
-  const tierWord = t.tier === 'good' ? '좋음' : t.tier === 'low' ? '낮음' : '무난함';
-  return `<div class="section today-section" data-today-section>
-    <div class="section-title">
-      <h2>오늘의 운세</h2>
-      <span class="hint">오늘은 ${d.esc(t.relationLabel)}</span>
+/* ---------------- 탭 1: 오늘 — 매일 바뀌는 20개 카드 ---------------- */
+function hubItemHtml(item, app) {
+  const done = item.checks ? item.checks.filter((c) => app.checks?.[c.id]).length : 0;
+  const title = `<div class="hub-k"><span>${d.esc(item.title)}</span>${item.checks ? `<span class="hub-count" data-check-count>${done}/${item.checks.length}</span>` : ''}</div>`;
+  const chip = item.chip ? `<div class="hub-chip-line"><span class="chip rose">${d.esc(item.chip)}</span></div>` : '';
+  const body = item.body ? `<div class="hub-v">${d.esc(item.body)}</div>` : '';
+  const rows = item.rows ? `<div class="hub-rows">${item.rows.map((r) => `<div class="hub-row"><span class="hr-k">${d.esc(r.k)}</span><span class="hr-v">${d.esc(r.v)}</span></div>`).join('')}</div>` : '';
+  const chips = item.chips ? `<div class="hub-chips">${item.chips.map((c) => `<span class="hub-chip"><b>${d.esc(c.k)}</b>${d.esc(c.v)}</span>`).join('')}</div>` : '';
+  const links = item.links?.length ? `<div class="hub-links">${item.links.map((l) => `<button class="hub-person ${l.role}" data-act="open-person" data-id="${l.id}" data-hub-person="${l.role}">
+      <span class="hp-top"><b>${d.esc(l.name)}</b><span class="hp-score">${l.score}</span></span>
+      <span class="hp-line">${d.esc(l.line)}</span>
+    </button>`).join('')}</div>` : '';
+  const empty = item.empty ? `<p class="hub-note">${d.esc(item.empty)}</p>` : '';
+  const checks = item.checks ? `<div class="hub-checks">${item.checks.map((c) => {
+    const on = Boolean(app.checks?.[c.id]);
+    return `<button class="hub-check ${on ? 'on' : ''}" data-act="check-item" data-check="${c.id}" aria-pressed="${on}">
+        <span class="hbox">${on ? ICONS.check : ''}</span><span class="htxt">${d.esc(c.text)}</span></button>`;
+  }).join('')}</div>` : '';
+  const share = item.share ? `<button class="btn line sm hub-share" data-act="open-today-share">${ICONS.share} 부적 카드로 저장</button>` : '';
+  return `<div class="hub-item" data-hub-item="${item.key}">
+    ${title}${chip}${body}${rows}${chips}${links}${empty}${checks}${share}
+  </div>`;
+}
+
+function hubChapterHtml(ch, app) {
+  return `<div class="section" data-hub-chapter="${ch.key}">
+    <div class="section-title"><h2>${d.esc(ch.title)}</h2></div>
+    <div class="card hub-card">${ch.items.map((item) => hubItemHtml(item, app)).join('')}</div>
+  </div>`;
+}
+
+function hubSummaryHtml(h) {
+  const dec = h.summary.decision;
+  const cls = dec.code === 'O' ? 'go' : dec.code === 'X' ? 'stop' : 'half';
+  return `<div class="card today-card hub-summary" data-hub-summary>
+    <div class="today-top">
+      <div style="flex:1;min-width:0">
+        <div class="today-day">${d.esc(h.dateLabel)}</div>
+        <div class="today-element">${d.esc(h.iljinLabel)} <span class="sep">·</span> ${d.esc(h.elementLabel)}</div>
+        <span class="today-tier ${h.tier}" data-hub-tier>오늘 지수 · ${d.esc(h.tierWord)}</span>
+      </div>
+      <div class="today-score">
+        ${ring(h.score, 88)}
+        <div class="today-score-cap">오늘의 지수</div>
+      </div>
     </div>
-    <div class="card today-card" data-today-card>
-      <div class="today-top">
-        <div style="flex:1;min-width:0">
-          <div class="today-day">${d.esc(t.dateLabel)}</div>
-          <div class="today-element">${d.esc(t.iljinLabel)} <span class="sep">·</span> ${d.esc(t.elementLabel)}</div>
-          <div class="today-tier ${t.tier}">오늘 기운 · ${tierWord}</div>
-        </div>
-        <div class="today-score">
-          ${ring(t.score, 88)}
-          <div class="today-score-cap">오늘의 지수</div>
-        </div>
-      </div>
-
-      <div class="today-head" data-self-today="${t.tier}">${d.esc(t.headline)}</div>
-      <p class="today-tip" data-today-tip>${d.esc(t.tip)}</p>
-
-      <div class="today-points">
-        ${t.points.map((p) => `<div class="tp"><span class="tp-k">${d.esc(p.k)}</span><span class="tp-v">${d.esc(p.v)}</span></div>`).join('')}
-      </div>
-
-      <div class="today-branch">${ICONS.clock}<span>${d.esc(t.branchLine)}</span></div>
-
-      <div class="today-lucky">
-        <span class="lucky"><i style="background:${t.lucky.colorHex}"></i>색 · ${d.esc(t.lucky.color)}</span>
-        <span class="lucky">방향 · ${d.esc(t.lucky.direction)}</span>
-        <span class="lucky avoid">피할 것 · ${d.esc(t.lucky.avoid)}</span>
-      </div>
+    <div class="today-head" data-hub-headline>${d.esc(h.summary.headline)}</div>
+    <p class="hub-line" data-hub-line>${d.esc(h.summary.line)}</p>
+    <div class="hub-signal ${cls}" data-hub-decision data-code="${dec.code}">
+      <span class="sig">${dec.code}</span>
+      <div><b>오늘 결정, 밀까 말까 · ${d.esc(dec.label)}</b><span>${d.esc(dec.why)}</span></div>
+    </div>
+    <div class="hub-two">
+      <div class="ht"><span>피할 실수</span><b data-hub-mistake>${d.esc(h.summary.mistake)}</b></div>
+      <div class="ht"><span>먹히는 한 수</span><b data-hub-move>${d.esc(h.summary.move)}</b></div>
     </div>
   </div>`;
 }
 
-/* ---------------- 탭 3: 나 — 사주 기본 → MBTI 해금 ---------------- */
+export function renderToday(app) {
+  const h = app.todayHub;
+  const me = app.me;
+  if (!me || !h) return renderOnboarding(app);
+  const st = app.state.me || {};
+  return `${header('오늘', `${h.dateLabel} · ${h.iljinLabel}`)}
+  <div class="page" data-page="today" data-today-hub>
+    <div class="hub-mini" data-hub-mini>
+      ${d.avatar(st.name || '나', 'sm')}
+      <div class="hm-t"><b>${d.esc(st.name || '나')}</b><span>${d.esc(d.birthLabel(st))}${st.mbti ? ` · ${d.esc(st.mbti)}` : ''}</span></div>
+      <button class="icon-btn" data-act="open-edit-me" aria-label="내 정보 수정">${ICONS.edit}</button>
+    </div>
+    ${hubSummaryHtml(h)}
+    ${h.chapters.map((ch) => hubChapterHtml(ch, app)).join('')}
+    <p class="foot-note">오늘 운세는 내 사주와 오늘 날짜로 매일 새로 계산돼요. 재미로 보는 콘텐츠이고, 사람을 단정하지 않아요.</p>
+  </div>
+  ${nav('today')}`;
+}
+
+/* ---------------- 탭 3: 내 사주 — 사주 기본 → MBTI 해금 ---------------- */
+
 export function renderMe(app) {
   const me = app.me;
   const r = app.self;
@@ -613,7 +655,7 @@ export function renderMe(app) {
   const invite = d.inviteUrl({ n: app.state.me.name || '나', b: app.state.me.birth, t: app.state.me.time || '', g: app.state.me.gender || 'F', m: app.state.me.mbti || '' });
   const cardIcon = { easy: ICONS.heart, tiring: ICONS.warn, fight: ICONS.bolt, cheat: ICONS.key };
 
-  return `${header('나', has ? '내 사주 × MBTI 리포트' : '내 사주 기본 리포트')}
+  return `${header('내 사주', has ? '내 사주 × MBTI 리포트' : '내 사주 기본 리포트')}
   <div class="page" data-page="self" data-self-stage="${r.stage}">
     <div class="card summary">
       <div class="inline" style="gap:14px">
@@ -636,7 +678,6 @@ export function renderMe(app) {
       <div class="fact mt12" data-self-fact>${d.esc(r.character.fact)}</div>
     </div>
 
-    ${todayHtml(app.todayFortune)}
     ${sd ? wongukHtml(sd, app.ui?.pillar || 'day') : ''}
     ${sd ? areasHtml(sd) : ''}
     ${sd ? flowHtml(sd) : ''}

@@ -3,13 +3,34 @@ import { analyzePair, dailyMatches, analyzeGroup, talkOf } from './core/scoring.
 import { buildSelfReport } from './core/selfReport.js';
 import { buildSajuDetail } from './core/sajuDetail.js';
 import { buildToday } from './core/todayFortune.js';
-import { renderOnboarding, renderPeople, renderChemi, renderMe, renderGroup, renderInvite, ICONS, mbtiChoiceGrid, tenGodPanelHtml } from './ui/views.js';
-import { drawShareCard, drawSelfCard, downloadCanvas } from './ui/share.js';
+import { buildTodayHub } from './core/todayHub.js';
+import { renderOnboarding, renderPeople, renderChemi, renderMe, renderGroup, renderInvite, renderToday, ICONS, mbtiChoiceGrid, tenGodPanelHtml } from './ui/views.js';
+import { drawShareCard, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
 import * as d from './ui/dom.js';
 
 const KEY = 'chemitalk.v1';
+const CHECK_KEY = 'chemitalk.checks.v1';
 const EMPTY = { me: null, people: [], lastPair: null };
+
+function isoOf(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+/** 오늘 해치울 것 체크 상태 — 날짜가 바뀌면 자동으로 새로 시작 */
+function loadChecks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHECK_KEY));
+    if (saved && saved.date === isoOf(new Date()) && saved.done) return saved.done;
+  } catch (e) { /* noop */ }
+  return {};
+}
+
+function saveChecks(done) {
+  try {
+    localStorage.setItem(CHECK_KEY, JSON.stringify({ date: isoOf(new Date()), done }));
+  } catch (e) { /* noop */ }
+}
 
 function loadState() {
   try {
@@ -26,7 +47,10 @@ function loadState() {
 const app = {
   state: loadState(),
   ui: { situation: 'usual', accOpen: false, selectMode: false, selected: [], groupIds: [], pillar: 'day' },
-  tab: 'chemi',
+  tab: 'today',
+  checks: loadChecks(),
+  checkDate: isoOf(new Date()),
+  todayDataUrl: null,
   todayDate: new Date(),
   today: computeTodayIljin(new Date()),
   me: null,
@@ -82,6 +106,13 @@ function derive() {
   } else {
     app.daily = null;
   }
+  if (app.checkDate !== isoOf(app.todayDate)) {
+    app.checkDate = isoOf(app.todayDate);
+    app.checks = loadChecks();
+  }
+  app.todayHub = app.me && app.self
+    ? buildTodayHub(app.me, app.today, app.self, app.daily, app.todayFortune, app.todayDate)
+    : null;
   const lp = app.state.lastPair;
   if (app.me && lp?.bId) {
     const aRaw = lp.aId === 'me' ? app.me : app.people.find((p) => p.id === lp.aId);
@@ -105,6 +136,7 @@ function currentView() {
   if (app.tab === 'group') return renderGroup(app);
   if (app.tab === 'people') return renderPeople(app);
   if (app.tab === 'me') return renderMe(app);
+  if (app.tab === 'today') return renderToday(app);
   return renderChemi(app);
 }
 
@@ -286,6 +318,37 @@ function sheetSelfShare() {
   app.selfDataUrl = canvas.toDataURL('image/png');
 }
 
+function sheetTodayShare() {
+  const h = app.todayHub;
+  if (!h) return;
+  openSheet(`
+    <h2>오늘의 부적</h2>
+    <p class="sub">스토리에 그대로 올리는 4:5 이미지로 저장돼요</p>
+    <form id="form-share-today" style="position:relative;margin:0">
+      <canvas id="today-share-canvas" class="share-preview" style="position:relative"></canvas>
+      <div class="row">
+        <button type="button" class="btn line" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
+        <button type="submit" class="btn rose">${ICONS.share} 이미지 저장</button>
+      </div>
+    </form>
+    <p class="foot-note">오늘 하루 지나면 다시 만들어야 하는 카드예요. 지금 저장해두면 됨.</p>
+  `);
+  const canvas = document.getElementById('today-share-canvas');
+  drawTodayCard(canvas, {
+    name: h.share.name,
+    dateLabel: h.dateLabel,
+    iljinLabel: h.iljinLabel,
+    score: h.share.score,
+    tierWord: h.share.tierWord,
+    headline: h.share.headline,
+    amulet: h.share.amulet,
+    decision: h.summary.decision,
+    mistake: h.summary.mistake,
+    move: h.summary.move,
+  });
+  app.todayDataUrl = canvas.toDataURL('image/png');
+}
+
 function personFormHtml(prefix, p = {}) {
   return `
     <div class="field">
@@ -338,9 +401,9 @@ function startFromOnboarding() {
   app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, mbti: me.mbti };
   save();
   app.ui.situation = 'usual';
-  d.toast(app.state.me.mbti ? `${app.state.me.name} 저장됨` : '사주 기본 결과 열렸어요 — MBTI 넣으면 더 열려요');
-  // 첫 결과는 '나' 집중 리포트 → 상대 추가는 그 다음 단계
-  go('me');
+  d.toast(app.state.me.mbti ? `${app.state.me.name} 저장됨` : '오늘 운세부터 볼게요 — MBTI 넣으면 더 열려요');
+  // 첫 화면은 오늘 탭. 내 사주·사람은 아래 탭에서 이어짐
+  go('today');
 }
 
 async function copyUrl(url) {
@@ -464,6 +527,25 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  if (act === 'open-today-share') { sheetTodayShare(); return; }
+  if (act === 'check-item') {
+    const key = el.dataset.check;
+    app.checks = { ...app.checks, [key]: !app.checks[key] };
+    saveChecks(app.checks);
+    const on = Boolean(app.checks[key]);
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const box = el.querySelector('.hbox');
+    if (box) box.innerHTML = on ? ICONS.check : '';
+    const wrap = el.closest('[data-hub-checklist], [data-hub-item]');
+    const count = wrap?.querySelector('[data-check-count]');
+    if (count) {
+      const total = wrap.querySelectorAll('[data-act="check-item"]').length;
+      const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
+      count.textContent = `${now}/${total}`;
+    }
+    return;
+  }
   if (act === 'open-add') { sheetAddPerson(); return; }
   if (act === 'open-mbti-unlock') { sheetMbtiUnlock('me'); return; }
   if (act === 'open-person-mbti') {
@@ -616,6 +698,13 @@ document.addEventListener('submit', async (ev) => {
     return;
   }
 
+  if (form.id === 'form-share-today') {
+    const canvas = document.getElementById('today-share-canvas');
+    await downloadCanvas(canvas, `today_${app.state.me?.name || 'me'}.png`);
+    d.toast('이미지 저장 완료');
+    return;
+  }
+
   if (form.id === 'form-share-self') {
     const canvas = document.getElementById('self-share-canvas');
     await downloadCanvas(canvas, `chemi_me_${app.state.me?.name || 'me'}.png`);
@@ -647,9 +736,9 @@ document.addEventListener('submit', async (ev) => {
     app.inviteSnapshot = inv;
     app.tab = 'invite';
   } else {
-    // 첫 진입이면 '나' 집중 리포트, 사람이 이미 있으면 케미 토크로 시작
+    // 첫 진입이면 오늘 탭, 저장된 내 정보가 없으면 온보딩
     derive();
-    app.tab = app.me ? (app.people.length ? 'chemi' : 'me') : 'chemi';
+    app.tab = app.me ? 'today' : 'chemi';
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
   render();
@@ -662,6 +751,10 @@ window.__chemi = {
   openShare: () => { sheetShare(); return app.shareDataUrl; },
   self: () => app.self,
   selfDataUrl: () => app.selfDataUrl,
+  hub: () => app.todayHub,
+  checks: () => app.checks,
+  todayDataUrl: () => app.todayDataUrl,
+  openTodayShare: () => { sheetTodayShare(); return app.todayDataUrl; },
   openSelfShare: () => { sheetSelfShare(); return app.selfDataUrl; },
   setSituation: (k) => { app.ui.situation = k; render(); },
   openMbtiSheet: (target = 'me', id = null) => sheetMbtiUnlock(target, id || (target === 'me' ? null : target)),
