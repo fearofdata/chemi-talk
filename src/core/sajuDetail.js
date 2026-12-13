@@ -1,6 +1,7 @@
 /**
- * 사주 기본 리포트 조립 — 원국표 · 오행 밸런스 · 4대 영역 · 올해/이달 흐름
- * 화면에 쓰는 값만 만든다. 계산은 core/saju.js, 문구는 content/sajuReport.js.
+ * '내 사주' 탭 조립 — 내 사주 판 · 나를 돕는 무기 · 인생 큰 흐름
+ * 계산은 core/saju.js(원국) + core/sajuEngine.js(격국·용신·신강·12운성·지장간·신살·대운·공망),
+ * 문구는 content/sajuReport.js · tenGods.js · sajuAdvanced.js.
  */
 import { ELEMENTS, ELEMENT_LABEL, GOD_GROUPS, tenGod } from './saju.js';
 import {
@@ -9,6 +10,7 @@ import {
   YEAR_FLOW, MONTH_FLOW, DAY_BRANCH_FLOW, RELATION_PLAIN,
 } from '../content/sajuReport.js';
 import { TEN_GOD_MEANING, PILLAR_POSITION, TEN_GOD_AT, DAY_STEM_SELF } from '../content/tenGods.js';
+import { GEUKGUK, DAY_STRENGTH, STAGES12, SINSAL_INFO, GONGMANG, YONGSIN, DAEUN_TIP } from '../content/sajuAdvanced.js';
 
 const WORK_TIP = {
   목: '새로 시작하는 자리에서 먼저 손 드는 쪽이 유리함. 벌인 일은 하나만 끝내도 값이 남음.',
@@ -37,7 +39,6 @@ const PEOPLE_TIP = {
 
 const ratioOf = (n, total) => Math.round((n / (total || 1)) * 100);
 
-/** 영역별 대표 주제 고르기 */
 function workKey(g) {
   const top = Math.max(...GOD_GROUPS.map((k) => g[k]));
   if (top < 2) return '균형';
@@ -71,14 +72,15 @@ function peopleKey(g) {
   return '균형';
 }
 
-export function buildSajuDetail(me, flow) {
+export function buildSajuDetail(me, flow, adv) {
   const el = me.dayElement || '목';
   const stem = me.dayStem || '갑';
   const stemImg = STEM_IMAGE[stem] || STEM_IMAGE.갑;
   const total = me.godTotal || 7;
   const g = me.godCount || { 비겁: 0, 식상: 0, 재성: 0, 관성: 0, 인성: 0 };
+  const advanced = adv && adv.ok ? adv : null;
 
-  /* ── 원국표 ── */
+  /* ── 원국표 (+ 12운성 · 지장간) ── */
   const pillars = (me.pillarsDetail || []).map((p) => {
     const s = STEM_IMAGE[p.stem] || {};
     const b = BRANCH_IMAGE[p.branch] || {};
@@ -96,10 +98,11 @@ export function buildSajuDetail(me, flow) {
       stemGod: p.stemGod,
       branchGod: p.branchGod,
       isDay: p.key === 'day',
+      stage: advanced?.stages?.[p.key] || '',
     };
   });
 
-  /* ── 기둥별 글자 뜻·자리 풀이 (기둥을 누르면 열린다) ── */
+  /* ── 기둥별 풀이: 십성 뜻 · 자리별 해석 + 지장간 + 12운성 ── */
   const PILLAR_KEYS = ['year', 'month', 'day', 'hour'];
   const byKey = Object.fromEntries(pillars.map((p) => [p.key, p]));
   const panels = {};
@@ -108,7 +111,17 @@ export function buildSajuDetail(me, flow) {
     const p = byKey[key];
     if (!pos) return;
     if (!p) {
-      panels[key] = { key, label: pos.label, stage: pos.stage, lead: pos.lead, empty: true, rows: [] };
+      panels[key] = {
+        key,
+        label: pos.label,
+        stageText: pos.stage,
+        lead: pos.lead,
+        empty: true,
+        rows: [],
+        hidden: [],
+        stage: '',
+        stagePlain: '',
+      };
       return;
     }
     const rows = [];
@@ -145,7 +158,18 @@ export function buildSajuDetail(me, flow) {
         read: (TEN_GOD_AT[key] || {})[branchGod] || '',
       });
     }
-    panels[key] = { key, label: pos.label, stage: pos.stage, lead: pos.lead, empty: false, rows };
+    const stage = advanced?.stages?.[key] || '';
+    panels[key] = {
+      key,
+      label: pos.label,
+      stageText: pos.stage,
+      lead: pos.lead,
+      empty: false,
+      rows,
+      hidden: advanced?.hidden?.[key] || [],
+      stage,
+      stagePlain: STAGES12[stage] || '',
+    };
   });
 
   /* ── 오행 밸런스 ── */
@@ -230,6 +254,35 @@ export function buildSajuDetail(me, flow) {
     };
   };
 
+  /* ── 신강/신약 · 격국 · 용신 ── */
+  const strengthKey = advanced?.strength || 'neutral';
+  const strengthInfo = DAY_STRENGTH[strengthKey] || DAY_STRENGTH.neutral;
+  const geukKey = advanced?.geukgukKey || '기타';
+  const geukInfo = GEUKGUK[geukKey] || GEUKGUK.기타;
+
+  const yongEl = advanced?.yongsin?.element || '';
+  const yongInfo = YONGSIN[yongEl] || null;
+
+  /* ── 신살 ── */
+  const salRows = (list, tier) => list.map((name) => {
+    const info = SINSAL_INFO[name] || { good: tier === 'core', plain: name.replace(/살$/, ''), desc: '내 사주에서 눈에 띄는 자리예요.' };
+    return { name, tier, good: info.good, plain: info.plain, desc: info.desc };
+  });
+  const sinsalCore = salRows(advanced?.sinsal?.core || [], 'core');
+  const sinsalSecond = salRows(advanced?.sinsal?.secondary || [], 'second');
+
+  /* ── 대운 ── */
+  const daeunList = (advanced?.daeun?.list || []).map((d) => ({
+    ...d,
+    tip: DAEUN_TIP[d.stemGod] || '',
+  }));
+  const daeunCurrent = advanced?.daeun?.current
+    ? daeunList.find((d) => d.startAge === advanced.daeun.current.startAge) || null
+    : null;
+  const daeunNext = daeunCurrent
+    ? daeunList.find((d) => d.startAge === (advanced.daeun.current.endAge + 1)) || null
+    : null;
+
   return {
     stem,
     stemImage: stemImg.image || '',
@@ -241,6 +294,7 @@ export function buildSajuDetail(me, flow) {
     pillars,
     panels,
     hasHour: Boolean(me.time),
+    hasEngine: Boolean(advanced),
     bars,
     strong: { e: strongEl, label: ELEMENT_LABEL[strongEl], text: ELEMENT_TRAIT[strongEl].strong },
     weak: {
@@ -257,5 +311,33 @@ export function buildSajuDetail(me, flow) {
     areas,
     year: packFlow(flow.year, YEAR_FLOW),
     month: packFlow(flow.month, MONTH_FLOW),
+    strength: {
+      key: strengthKey,
+      label: strengthInfo.label,
+      plain: strengthInfo.plain,
+      desc: strengthInfo.desc,
+      score: advanced?.strengthScore ?? null,
+    },
+    geukguk: {
+      name: advanced?.geukguk || '격 없음',
+      plain: geukInfo.plain,
+      desc: geukInfo.desc,
+      fit: geukInfo.fit,
+    },
+    yongsin: yongInfo
+      ? { element: yongEl, label: yongInfo.plain, why: yongInfo.why, how: yongInfo.how, stems: advanced?.yongsin?.stems || [] }
+      : { element: '', label: ELEMENT_LABEL[weakEl], why: `지금 내 사주에서 제일 비어 있는 쪽이 ${ELEMENT_LABEL[weakEl]} 기운이에요. 그쪽을 채우는 게 균형에 맞습니다.`, how: ELEMENT_TRAIT[weakEl].fills, stems: [] },
+    sinsal: { core: sinsalCore, second: sinsalSecond },
+    gongmang: {
+      branches: advanced?.gongmang || [],
+      desc: GONGMANG.desc,
+      how: GONGMANG.how,
+    },
+    daeun: {
+      startAge: advanced?.daeun?.startAge ?? null,
+      list: daeunList,
+      current: daeunCurrent,
+      next: daeunNext,
+    },
   };
 }

@@ -32,12 +32,12 @@ export function initials(name = '') {
 }
 
 const AVATAR_COLORS = [
-  'linear-gradient(135deg,#9AA6FF,#7C5CFF)',
-  'linear-gradient(135deg,#FFB1B3,#FF5A5E)',
-  'linear-gradient(135deg,#7FE0D2,#00C2A8)',
-  'linear-gradient(135deg,#FFD08A,#FF9500)',
-  'linear-gradient(135deg,#9FD2FF,#3182F6)',
-  'linear-gradient(135deg,#D6B8FF,#A855F7)',
+  'linear-gradient(135deg,#8a6a33,#5f4720)',
+  'linear-gradient(135deg,#7f6f63,#564a41)',
+  'linear-gradient(135deg,#63856f,#43604c)',
+  'linear-gradient(135deg,#9c6a60,#6e453e)',
+  'linear-gradient(135deg,#767c66,#515644)',
+  'linear-gradient(135deg,#82729b,#584b70)',
 ];
 export function avatarStyle(name = '') {
   let h = 0;

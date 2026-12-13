@@ -1,14 +1,9 @@
 /**
- * 케미 스코어링 + 조립
- * 1단계(생일만) = 사주 100% 기본 케미 · 2단계(MBTI 추가) = 사주 뼈대 × 8기능 상호작용
- * 출생시간이 양쪽 다 있으면 사주 75 : MBTI 25, 아니면 사주 65 : MBTI 35
+ * 케미 스코어링 + 조립 (사주 100%)
+ * 생일(＋출생시간)만으로 완결된다. MBTI 입력은 받지 않는다.
  */
-import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS } from './saju.js';
-import { normalizeMbti, toneKeyOf, axisDiffs } from './mbti.js';
-import { functionInteraction, typeProfileOf } from './functions.js';
+import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS, GENERATES } from './saju.js';
 import { ARCHETYPES, SITUATIONS, scoreBand } from '../content/archetype.js';
-import { TONES, UNKNOWN_TONE } from '../content/tone.js';
-import { TYPE_TONE } from '../content/cognitive.js';
 import { DAILY, ILJIN_RELATION_LINE } from '../content/daily.js';
 
 export function hashStr(str) {
@@ -68,91 +63,34 @@ export function sajuScoreOf(a, b) {
   return Math.max(32, Math.min(97, Math.round(s)));
 }
 
-/**
- * 데이터 단계별 가중치
- * - 양쪽 MBTI가 있으면 사주 75:MBTI 25 (시간 반영) / 65:35 (생일만)
- * - 한쪽이라도 MBTI가 없으면 사주 100 — 없는 정보를 기본값으로 채우지 않는다
- * 화면에는 숫자 대신 '사주 기본 케미' / '사주 × MBTI 케미'로만 보여준다
- */
-export function weightsFor(a, b) {
-  const bothMbti = Boolean(normalizeMbti(a.mbti) && normalizeMbti(b.mbti));
-  const bothTime = !a.timeUnknown && !b.timeUnknown;
-  const label = bothTime ? '출생시간까지 본 케미' : '생년월일로 본 케미';
-  if (!bothMbti) {
-    return { saju: 100, mbti: 0, mode: 'saju', label, badge: '사주 기본 케미' };
-  }
-  return bothTime
-    ? { saju: 75, mbti: 25, mode: '4ju', label, badge: '사주 × MBTI 케미' }
-    : { saju: 65, mbti: 35, mode: '3ju', label, badge: '사주 × MBTI 케미' };
-}
-
-function chipsOf(a, b, arch, tone, fn) {
-  const elA = a.dayElement;
-  const elB = b.dayElement;
-  const elName = { 목: '목', 화: '화', 토: '토', 금: '금', 수: '수' };
+function chipsOf(a, b, arch) {
   const br = branchRelation(a.dayBranch, b.dayBranch);
   const st = stemRelation(a.dayStem, b.dayStem);
-  const rel = elementRelation(elA, elB);
-  const relChip = rel.type === '생' ? `#${elA}생${elB}` : rel.type === '극' ? `#${elA}극${elB}` : `#비화_${elA}`;
+  const rel = elementRelation(a.dayElement, b.dayElement);
+  const relChip = rel.type === '생' ? `#${a.dayElement}생${b.dayElement}` : rel.type === '극' ? `#${a.dayElement}극${b.dayElement}` : `#같은_${a.dayElement}`;
   const out = [
-    `#일간_${a.dayStem}${elName[elA]}`,
-    `#일간_${b.dayStem}${elName[elB]}`,
+    `#일간_${a.dayStem}${a.dayElement}`,
+    `#일간_${b.dayStem}${b.dayElement}`,
     relChip,
     `#일지_${br}`,
   ];
   if (st !== '무관') out.push(`#천간_${st}`);
   out.push(`#${arch.tag.replace(/\s/g, '')}`);
-
-  const ma = normalizeMbti(a.mbti);
-  const mb = normalizeMbti(b.mbti);
-  if (ma) out.push(`#${ma}`);
-  if (mb) out.push(`#${mb}`);
-  if (!ma && !mb) out.push('#사주기본케미');
-  if (tone.key !== 'unknown') out.push(`#${tone.label.replace(/\s/g, '')}`);
+  out.push('#사주케미');
   return out;
-}
-
-/** 한 사람의 실제 작동 매뉴얼 (MBTI가 있을 때만) */
-export function manualOf(person) {
-  const mbti = normalizeMbti(person?.mbti);
-  const p = typeProfileOf(mbti);
-  if (!p) return null;
-  return {
-    mbti,
-    name: person.name,
-    headline: p.headline,
-    rows: [
-      { k: '결정', v: p.decision },
-      { k: '갈등', v: p.conflict },
-      { k: '감정', v: p.emotion },
-      { k: '속도', v: p.speed },
-    ],
-    approach: p.approach,
-    avoid: p.avoid,
-  };
 }
 
 /**
  * 두 사람 케미 분석
- * @param {object} a 내 사주 프로필 (computeSaju 결과 + nickname/mbti)
+ * @param {object} a 내 사주 프로필 (computeSaju 결과 + name)
  * @param {object} b 상대
  * @param {object} today computeTodayIljin 결과
  */
 export function analyzePair(a, b, today) {
-  const ma = normalizeMbti(a.mbti);
-  const mb = normalizeMbti(b.mbti);
-  const mbtiKnown = Boolean(ma && mb);
-  const pairStage = mbtiKnown ? 'full' : (ma || mb) ? 'one' : 'saju';
   const archKey = archetypeOf(a, b);
   const arch = ARCHETYPES[archKey];
-  const toneKey = mbtiKnown ? toneKeyOf(ma, mb) : 'unknown';
-  const tone = mbtiKnown ? TONES[toneKey] : UNKNOWN_TONE;
-  const fn = mbtiKnown ? functionInteraction(ma, mb, a.name, b.name) : null;
-  const sajuScore = sajuScoreOf(a, b);
-  const w = weightsFor(a, b);
-  const mScore = mbtiKnown ? fn.score : null;
-  const score = Math.max(20, Math.min(99, Math.round((sajuScore * w.saju + (mScore || 0) * w.mbti) / 100)));
-  const pairKey = `${a.key}|${b.key}|${ma || '-'}|${mb || '-'}`;
+  const score = sajuScoreOf(a, b);
+  const pairKey = `${a.key}|${b.key}`;
   const band = scoreBand(score);
   const elRel = elementRelation(a.dayElement, b.dayElement);
 
@@ -160,6 +98,7 @@ export function analyzePair(a, b, today) {
   const deltaB = today ? iljinAffinity(b, today) : 0;
   const todayScore = Math.max(20, Math.min(99, Math.round(score + (deltaA + deltaB) * 0.7)));
   const todayBand = scoreBand(todayScore);
+  const bothTime = !a.timeUnknown && !b.timeUnknown;
 
   return {
     a,
@@ -167,20 +106,15 @@ export function analyzePair(a, b, today) {
     pairKey,
     archKey,
     arch,
-    toneKey,
-    tone,
-    mbtiKnown,
-    mbtiStage: pairStage,
-    fn,
-    manual: manualOf(b),
-    myManual: manualOf(a),
-    weights: w,
     score,
+    sajuScore: score,
     todayScore,
     todayBand,
-    sajuScore,
-    mbtiScore: mScore,
     band,
+    how: {
+      label: bothTime ? '출생시간까지 본 케미' : '생년월일로 본 케미',
+      badge: bothTime ? '사주 케미 · 시간까지' : '사주 케미',
+    },
     elementRelation: elRel,
     branchRelation: branchRelation(a.dayBranch, b.dayBranch),
     stemRelation: stemRelation(a.dayStem, b.dayStem),
@@ -189,10 +123,7 @@ export function analyzePair(a, b, today) {
     tag: arch.tag,
     factBomb: pick(arch.factBomb, `${pairKey}|fact`),
     oneLine: band.line,
-    chips: chipsOf(a, b, arch, tone, fn),
-    axisDiffs: mbtiKnown ? axisDiffs(ma, mb) : [],
-    mbA: ma,
-    mbB: mb,
+    chips: chipsOf(a, b, arch),
     today: today
       ? {
         iljin: today,
@@ -209,34 +140,28 @@ export function analyzePair(a, b, today) {
 
 /** 상황별 수다 카드 조립 (평소/싸웠을 때/친해지고 싶을 때) */
 export function talkOf(pair, situationKey) {
-  const { arch, tone, pairKey, b } = pair;
+  const { arch, pairKey, b } = pair;
   const sit = arch[situationKey] || arch.usual;
   const seed = `${pairKey}|${situationKey}`;
-  const tonePart = tone.banExtra && tone.cheatExtra ? {
-    banExtra: pick(tone.banExtra, `${seed}|tone|ban`),
-    cheatExtra: pick(tone.cheatExtra, `${seed}|tone|cheat`),
-  } : {};
-  const typeTone = pair.mbtiKnown ? TYPE_TONE[normalizeMbti(b.mbti)] : null;
   return {
     situation: SITUATIONS.find((s) => s.key === situationKey) || SITUATIONS[0],
     point: pick(sit.point, `${seed}|point`),
-    bans: [pick(sit.ban, `${seed}|ban1`), pick(sit.ban, `${seed}|ban2`), tonePart.banExtra, typeTone?.ban].filter(Boolean),
-    cheats: [pick(sit.cheat, `${seed}|cheat`), tonePart.cheatExtra, typeTone?.cheat].filter(Boolean),
+    bans: [pick(sit.ban, `${seed}|ban1`), pick(sit.ban, `${seed}|ban2`)].filter(Boolean),
+    cheats: [pick(sit.cheat, `${seed}|cheat`), pick(sit.cheat, `${seed}|cheat2`)].filter(Boolean),
     doTogether: pick(sit.doTogether, `${seed}|do`),
     fightTogether: pick(sit.fightTogether, `${seed}|fight`),
-    toneLine: situationKey === 'usual' ? tone.translated : null,
+    toneLine: null,
     label: b?.name || '상대',
   };
 }
 
 export function lensOf(pair) {
-  const { arch, pairKey, tone } = pair;
+  const { arch, pairKey } = pair;
   const seed = `${pairKey}|lens`;
   return {
     myLens: pick(arch.lens.myLens, `${seed}|my`),
     theirLens: pick(arch.lens.theirLens, `${seed}|their`),
     translated: pick(arch.lens.translated, `${seed}|tr`),
-    toneTranslated: tone.translated,
     experiment: pick(arch.lens.experiment, `${seed}|exp`),
   };
 }
@@ -263,8 +188,8 @@ export function analyzeGroup(me, people, today) {
   pairs.sort((x, y) => y.score - x.score);
 
   const moodPerson = [...people].sort((x, y) => {
-    const sx = (x.dayElement === '화' ? 3 : x.dayElement === '목' ? 2 : x.dayElement === '토' ? 1 : 0) + (normalizeMbti(x.mbti)?.[0] === 'E' ? 3 : 0);
-    const sy = (y.dayElement === '화' ? 3 : y.dayElement === '목' ? 2 : y.dayElement === '토' ? 1 : 0) + (normalizeMbti(y.mbti)?.[0] === 'E' ? 3 : 0);
+    const sx = (x.dayElement === '화' ? 3 : x.dayElement === '목' ? 2 : x.dayElement === '토' ? 1 : 0);
+    const sy = (y.dayElement === '화' ? 3 : y.dayElement === '목' ? 2 : y.dayElement === '토' ? 1 : 0);
     return sy - sx;
   })[0];
 
@@ -272,20 +197,6 @@ export function analyzeGroup(me, people, today) {
     e,
     n: members.reduce((acc, m) => acc + m.elementCount[e], 0),
   })).sort((x, y) => x.n - y.n)[0];
-
-  const mbtiList = members.map((m) => normalizeMbti(m.mbti)).filter(Boolean);
-  let mbtiGap = null;
-  if (mbtiList.length >= 2) {
-    const letters = ['E', 'I', 'N', 'S', 'T', 'F', 'J', 'P'];
-    for (let i = 0; i < 4; i += 1) {
-      const a = letters[i * 2];
-      const b = letters[i * 2 + 1];
-      const hasA = mbtiList.some((m) => m[i] === a);
-      const hasB = mbtiList.some((m) => m[i] === b);
-      if (!hasA) { mbtiGap = a; break; }
-      if (!hasB) { mbtiGap = b; break; }
-    }
-  }
 
   const avg = Math.round(pairs.reduce((acc, p) => acc + p.score, 0) / pairs.length);
   return {
@@ -296,7 +207,44 @@ export function analyzeGroup(me, people, today) {
     conflict: pairs[pairs.length - 1],
     moodPerson,
     elementGap: elementGap.e,
-    mbtiGap,
     totalScore: avg,
+  };
+}
+
+/** 나를 낳아주는(채워주는) 기운 */
+function motherOf(el) {
+  return Object.keys(GENERATES).find((k) => GENERATES[k] === el) || '수';
+}
+
+/**
+ * 나를 살리는 최적 파트너 — 내 용신·부족한 오행을 가장 잘 채워주는 사람 1명
+ * @param {object} me
+ * @param {Array} people  decorate된 사람들 (elementCount 보유)
+ */
+export function bestPartner(me, people) {
+  if (!me || !people.length) return null;
+  const lack = me.lacking || '수';
+  const yong = me.yongsin?.element || motherOf(me.dayElement);
+  const targets = [...new Set([yong, lack].filter(Boolean))];
+
+  const ranked = people.map((p) => {
+    const pair = analyzePair(me, p, null);
+    let supply = 0;
+    targets.forEach((el, idx) => {
+      supply += (p.elementCount?.[el] || 0) * (idx === 0 ? 3 : 2);
+    });
+    if (p.dominant && targets.includes(p.dominant)) supply += 2;
+    const fit = Math.round(supply * 7 + pair.score * 0.35);
+    return { person: p, pair, supply, fit };
+  }).sort((x, y) => y.fit - x.fit || y.pair.score - x.pair.score);
+
+  const top = ranked[0];
+  const filled = targets.filter((el) => (top.person.elementCount?.[el] || 0) > 0);
+  return {
+    person: top.person,
+    pair: top.pair,
+    fits: filled,
+    supply: top.supply,
+    rest: ranked.slice(1),
   };
 }

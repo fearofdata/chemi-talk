@@ -1,17 +1,16 @@
 /**
- * 오늘 탭 조립 — 오늘 일진 × 내 사주(× MBTI, 내 사람들) → 20개 카드 값
+ * 오늘 탭 조립 — 오늘 일진 × 내 사주(× 내 사람들) → 20개 카드 값
  * 계산은 core/saju.js(일진·관계)와 core/todayFortune.js(오늘 지수)를 쓰고,
  * 문구는 content/todayHub.js 풀에서 날짜·원국을 씨앗으로 골라 쓴다.
  */
 import { computeTodayIljin, GENERATES, CONTROLS, ELEMENT_LABEL } from './saju.js';
 import { todayScore } from './todayFortune.js';
 import { pick } from './scoring.js';
-import { normalizeMbti } from './mbti.js';
 import {
   HUB_LINE, HUB_DECISION, HUB_MISTAKE, HUB_MOVE,
   WEEK_POS, WEEK_TAIL, HUB_TIME, GOLDEN_HOURS, GOLDEN_NOTE, TOMORROW,
-  WORK_TAIL, WALLET, FOCUS_METHOD, DISTRACT, DISTRACT_MBTI,
-  GAP_INNER, GAP_OUTER, GAP_TF, GAP_REL, TALK_TONE, TALK_TF,
+  WORK_TAIL, WALLET, FOCUS_METHOD, DISTRACT, DISTRACT_GOD,
+  GAP_INNER, GOD_MASK, GOD_HIDDEN, GAP_REL, TALK_TONE, TALK_GOD,
   ELEMENT_WORD, PERSON_LINE, ATTRACT, HELPFUL, HANDLE, WORDS,
   CHANCE, ACTIONS, EMPTY_TIPS, FOOD, BITE_TAIL, AMULET, NIGHT,
 } from '../content/todayHub.js';
@@ -51,7 +50,7 @@ function presserOf(el) {
 }
 
 /**
- * @param {object} me      내 원국(computeSaju + name/mbti)
+ * @param {object} me      내 원국(computeSaju + name)
  * @param {object} iljin   오늘 일진
  * @param {object} self    내 리포트(balance·core)
  * @param {object} daily   오늘의 매치 { nice, worst } | null
@@ -63,7 +62,8 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
   const key = t.key;
   const seed = `${me.key}|${iljin.date}`;
   const pickFor = (pool, tag) => pick(pool, `${seed}|${tag}`);
-  const mbti = normalizeMbti(me.mbti);
+  const dom = me.godDominant || '비겁';
+  const hiddenGod = me.advanced?.ok ? (me.advanced.hidden?.day?.[0]?.group || '') : '';
 
   const stemEl = iljin.stemElement;
   const branchEl = iljin.branchElement;
@@ -166,7 +166,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
         {
           key: 'distract',
           title: '일하다 딴길 새는 포인트',
-          body: `${pickFor(DISTRACT[key], 'distract')}${mbti ? ` ${DISTRACT_MBTI[mbti[1]]}` : ''}`,
+          body: `${pickFor(DISTRACT[key], 'distract')} ${DISTRACT_GOD[dom] || ''}`.trim(),
         },
       ],
     },
@@ -177,14 +177,12 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
         {
           key: 'gap',
           title: '겉이랑 속이 다른 이유',
-          body: mbti
-            ? `속은 ${GAP_INNER[me.dayElement]}인데 밖에서는 ${GAP_OUTER[mbti[0]]}. ${GAP_TF[mbti[2]]}. ${pickFor(GAP_REL[key], 'gap')}`
-            : `속은 ${GAP_INNER[me.dayElement]}인데 밖에서는 괜찮은 척 넘기는 얼굴. ${pickFor(GAP_REL[key], 'gap')}`,
+          body: `속은 ${GAP_INNER[me.dayElement]}인데 밖에서는 ${GOD_MASK[dom] || '괜찮은 척 넘기는 얼굴'}. ${hiddenGod ? `그 밑에는 ${GOD_HIDDEN[hiddenGod]}이 깔려 있음. ` : ''}${pickFor(GAP_REL[key], 'gap')}`,
         },
         {
           key: 'talk',
           title: '오늘 잘 먹히는 톡 말투',
-          body: `${pickFor(TALK_TONE[key], 'talk')}${mbti ? ` ${TALK_TF[mbti[2]]}` : ''}`,
+          body: `${pickFor(TALK_TONE[key], 'talk')} ${TALK_GOD[dom] || ''}`.trim(),
         },
         {
           key: 'people-match',
@@ -277,6 +275,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
       move: pickFor(HUB_MOVE[key], 'move'),
     },
     chapters,
+    golden: timeRangeLabel(golden[0], golden[1]),
     amulet: pickFor(AMULET[key], 'amulet'),
     share: {
       name: me.name || '나',

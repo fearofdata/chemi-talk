@@ -1,18 +1,21 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "1.2.0",
-  "description": "사주 x MBTI 케미 토크 MVP — 만세력 계산 + 사전 생성 문구 조회, 운영 LLM 0원 구조",
+  "version": "3.0.0",
+  "description": "오늘의 사주 — 생일 하나로 완결되는 생활 사주·궁합 앱 (5탭 · 오늘/내 사주/웰빙/달력/케미, 운영 LLM 0원)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --watch",
     "serve": "python3 -m http.server 4321",
     "validate": "node scripts/validate-manseryeok.mjs",
+    "validate:engine": "node scripts/validate-saju-engine.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
-    "verify:ui": "python3 scripts/verify_ui.py"
+    "test:tengod": "node scripts/test_tengod_data.mjs",
+    "verify": "python3 scripts/verify_app.py"
   },
   "dependencies": {
+    "@magiof/saju-calendar": "^0.4.1",
     "manseryeok": "2.0.0"
   },
   "devDependencies": {

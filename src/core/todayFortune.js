@@ -44,7 +44,7 @@ function dateLabelOf(date) {
 }
 
 /**
- * @param {object} saju  내 원국(computeSaju 결과 + name/mbti)
+ * @param {object} saju  내 원국(computeSaju 결과 + name)
  * @param {object} iljin 오늘 일진 (computeTodayIljin)
  * @param {object} balance 내 리포트의 오늘 컨디션 { tier, label, tip }
  * @param {Date} date 오늘 날짜

@@ -34,8 +34,8 @@ export const BRANCH_IMAGE = {
 };
 
 /* ② 오행 색 */
-export const ELEMENT_COLOR = { 목: '#2FA36B', 화: '#FF5A5E', 토: '#C88A3D', 금: '#7B8794', 수: '#3182F6' };
-export const ELEMENT_SOFT = { 목: '#EAF7F0', 화: '#FFF1F1', 토: '#FBF3E7', 금: '#F2F4F6', 수: '#EAF2FE' };
+export const ELEMENT_COLOR = { 목: 'var(--el-mok)', 화: 'var(--el-hwa)', 토: 'var(--el-to)', 금: 'var(--el-geum)', 수: 'var(--el-su)' };
+export const ELEMENT_SOFT = { 목: 'var(--el-mok-soft)', 화: 'var(--el-hwa-soft)', 토: 'var(--el-to-soft)', 금: 'var(--el-geum-soft)', 수: 'var(--el-su-soft)' };
 
 /* ② 강한 기운 / 부족한 기운 · 채우는 법 */
 export const ELEMENT_TRAIT = {
