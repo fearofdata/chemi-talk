@@ -816,7 +816,7 @@ export function renderGroup(app) {
       <div class="section-title"><h2>쌍별 케미 랭킹</h2><span class="hint">${g.pairs.length}쌍</span></div>
       <div class="card">
         <div class="rank">
-          ${g.pairs.map((p, i) => `<div class="rank-row ${i === 0 ? 'top' : ''} ${i === g.pairs.length - 1 ? 'bad' : ''}">
+          ${g.pairs.map((p, i) => `<div class="rank-row ${i === 0 ? 'first' : ''} ${i === g.pairs.length - 1 ? 'bad' : ''}">
             <span class="nm">${d.esc(p.a.name)} × ${d.esc(p.b.name)}</span>
             <span class="bar"><i style="width:${p.score}%"></i></span>
             <span class="sc">${p.score}</span>

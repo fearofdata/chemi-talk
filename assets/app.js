@@ -7204,7 +7204,7 @@
       <div class="section-title"><h2>\uC30D\uBCC4 \uCF00\uBBF8 \uB7AD\uD0B9</h2><span class="hint">${g2.pairs.length}\uC30D</span></div>
       <div class="card">
         <div class="rank">
-          ${g2.pairs.map((p2, i2) => `<div class="rank-row ${i2 === 0 ? "top" : ""} ${i2 === g2.pairs.length - 1 ? "bad" : ""}">
+          ${g2.pairs.map((p2, i2) => `<div class="rank-row ${i2 === 0 ? "first" : ""} ${i2 === g2.pairs.length - 1 ? "bad" : ""}">
             <span class="nm">${esc(p2.a.name)} \xD7 ${esc(p2.b.name)}</span>
             <span class="bar"><i style="width:${p2.score}%"></i></span>
             <span class="sc">${p2.score}</span>
