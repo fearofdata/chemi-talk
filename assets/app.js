@@ -5118,12 +5118,12 @@
     </div>`;
     const bars = sd.bars.map((b) => `<div class="ebar" data-element="${b.e}">
       <span class="el" style="color:${b.color}">${b.e}</span>
-      <span class="track"><i style="width:${Math.max(6, Math.round(b.n / maxN * 100))}%;background:${b.color}"></i></span>
+      <span class="track"><i style="width:${b.n === 0 ? 0 : Math.max(8, Math.round(b.n / maxN * 100))}%;background:${b.color}"></i></span>
       <span class="n">${b.n}</span>
     </div>`).join("");
     const godBars = sd.godBars.map((b) => `<div class="gbar" data-god="${b.group}">
       <span class="gl">${b.label}<small>${b.short}</small></span>
-      <span class="track"><i style="width:${Math.max(4, Math.round(b.n / maxG * 100))}%"></i></span>
+      <span class="track"><i style="width:${b.n === 0 ? 0 : Math.max(8, Math.round(b.n / maxG * 100))}%"></i></span>
       <span class="n">${b.n}</span>
     </div>`).join("");
     const rel = sd.relations.length ? sd.relations.map((r) => `<div class="bullet"><span class="d"></span><span>${esc(r.text)}</span></div>`).join("") : '<p class="small muted" style="margin:2px 0 0">\uD06C\uAC8C \uBD80\uB52A\uD788\uAC70\uB098 \uBB36\uC774\uB294 \uC790\uB9AC \uC5C6\uC774 \uB2F4\uBC31\uD558\uAC8C \uC774\uC5B4\uC9C4 \uC6D0\uAD6D\uC774\uC5D0\uC694.</p>';

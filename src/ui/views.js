@@ -452,13 +452,13 @@ function wongukHtml(sd) {
 
   const bars = sd.bars.map((b) => `<div class="ebar" data-element="${b.e}">
       <span class="el" style="color:${b.color}">${b.e}</span>
-      <span class="track"><i style="width:${Math.max(6, Math.round((b.n / maxN) * 100))}%;background:${b.color}"></i></span>
+      <span class="track"><i style="width:${b.n === 0 ? 0 : Math.max(8, Math.round((b.n / maxN) * 100))}%;background:${b.color}"></i></span>
       <span class="n">${b.n}</span>
     </div>`).join('');
 
   const godBars = sd.godBars.map((b) => `<div class="gbar" data-god="${b.group}">
       <span class="gl">${b.label}<small>${b.short}</small></span>
-      <span class="track"><i style="width:${Math.max(4, Math.round((b.n / maxG) * 100))}%"></i></span>
+      <span class="track"><i style="width:${b.n === 0 ? 0 : Math.max(8, Math.round((b.n / maxG) * 100))}%"></i></span>
       <span class="n">${b.n}</span>
     </div>`).join('');
 
