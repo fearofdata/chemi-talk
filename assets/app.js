@@ -5586,7 +5586,7 @@
       <div class="pillars">${pillars}${unknown}</div>
       <p class="tg-hint">\uAE30\uB465\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC758 \uAE00\uC790 \uB73B\uACFC \uD480\uC774\uAC00 \uC5F4\uB824\uC694</p>
       ${tenGodPanelHtml(sd, open)}
-      ${sd.hasHour || open === "hour" ? "" : '<button class="btn line sm mt12" data-act="open-edit-me" style="width:100%">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC2DC\uC8FC\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694</button>'}
+      ${sd.hasHour || open === "hour" ? "" : '<button class="btn line sm mt12" data-act="open-edit-me" data-hour-cta style="width:100%">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC2DC\uC8FC\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694</button>'}
       <div class="divider"></div>
       <div class="card-title">\uC624\uD589 \uBC38\uB7F0\uC2A4 <span class="opt2">\uAC15\uD55C ${esc(sd.strong.label)} \xB7 \uBD80\uC871\uD55C ${esc(sd.weak.label)}</span></div>
       <div class="ebars">${bars}</div>
@@ -6701,6 +6701,8 @@
         });
         const panel = section.querySelector("[data-tengod-panel]");
         if (panel) panel.outerHTML = tenGodPanelHtml(sd, key);
+        const hourCta = section.querySelector("[data-hour-cta]");
+        if (hourCta) hourCta.style.display = key === "hour" ? "none" : "";
       }
       return;
     }

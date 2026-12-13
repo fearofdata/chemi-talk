@@ -452,6 +452,8 @@ document.addEventListener('click', async (ev) => {
       });
       const panel = section.querySelector('[data-tengod-panel]');
       if (panel) panel.outerHTML = tenGodPanelHtml(sd, key);
+      const hourCta = section.querySelector('[data-hour-cta]');
+      if (hourCta) hourCta.style.display = key === 'hour' ? 'none' : '';
     }
     return;
   }

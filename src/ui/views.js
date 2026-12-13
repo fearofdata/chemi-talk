@@ -501,7 +501,7 @@ function wongukHtml(sd, openKey = 'day') {
       <div class="pillars">${pillars}${unknown}</div>
       <p class="tg-hint">기둥을 누르면 그 자리의 글자 뜻과 풀이가 열려요</p>
       ${tenGodPanelHtml(sd, open)}
-      ${sd.hasHour || open === 'hour' ? '' : '<button class="btn line sm mt12" data-act="open-edit-me" style="width:100%">출생시간을 넣으면 시주까지 채워져요</button>'}
+      ${sd.hasHour || open === 'hour' ? '' : '<button class="btn line sm mt12" data-act="open-edit-me" data-hour-cta style="width:100%">출생시간을 넣으면 시주까지 채워져요</button>'}
       <div class="divider"></div>
       <div class="card-title">오행 밸런스 <span class="opt2">강한 ${d.esc(sd.strong.label)} · 부족한 ${d.esc(sd.weak.label)}</span></div>
       <div class="ebars">${bars}</div>
