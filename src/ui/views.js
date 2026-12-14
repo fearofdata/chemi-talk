@@ -925,7 +925,7 @@ function catCard(app, p, i) {
         ${selecting ? `<span class="hbox ${on ? 'on' : ''}" aria-hidden="true"></span>` : (score != null ? `<span class="citem-score">${score}<i>점</i></span>` : '<span></span>')}
       </span>
     </button>
-    ${selecting ? '' : `<button class="citem-cover" data-act="save-cover" data-id="${p.id}" aria-label="${d.esc(p.name)} 케미 표지 저장">표지</button>`}
+    ${selecting ? '' : `<button class="citem-cover" data-act="save-cover" data-id="${p.id}" aria-label="${d.esc(p.name)} 케미 포스터 저장">포스터</button>`}
   </div>`;
 }
 

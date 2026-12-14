@@ -735,13 +735,13 @@ function sheetShare(pair = app.pair) {
   if (!pair) return;
   const v = shareVoiceFor(pair);
   openSheet(`
-    <h2>케미 표지</h2>
+    <h2>케미 포스터</h2>
     <p class="sub">한 장에 점수·두 이름·관계·날짜·한 줄이 다 들어가요. 4:5 이미지로 저장돼요.</p>
     <form id="form-share" style="position:relative;margin:0">
       <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
-        <button type="submit" class="btn primary">표지로 저장</button>
+        <button type="submit" class="btn primary">포스터 이미지 저장</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>

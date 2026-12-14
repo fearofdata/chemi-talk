@@ -9655,7 +9655,7 @@
         ${selecting ? `<span class="hbox ${on ? "on" : ""}" aria-hidden="true"></span>` : score != null ? `<span class="citem-score">${score}<i>\uC810</i></span>` : "<span></span>"}
       </span>
     </button>
-    ${selecting ? "" : `<button class="citem-cover" data-act="save-cover" data-id="${p2.id}" aria-label="${esc(p2.name)} \uCF00\uBBF8 \uD45C\uC9C0 \uC800\uC7A5">\uD45C\uC9C0</button>`}
+    ${selecting ? "" : `<button class="citem-cover" data-act="save-cover" data-id="${p2.id}" aria-label="${esc(p2.name)} \uCF00\uBBF8 \uD3EC\uC2A4\uD130 \uC800\uC7A5">\uD3EC\uC2A4\uD130</button>`}
   </div>`;
   }
   function renderPeople(app2) {
@@ -10766,13 +10766,13 @@
     if (!pair) return;
     const v2 = shareVoiceFor(pair);
     openSheet(`
-    <h2>\uCF00\uBBF8 \uD45C\uC9C0</h2>
+    <h2>\uCF00\uBBF8 \uD3EC\uC2A4\uD130</h2>
     <p class="sub">\uD55C \uC7A5\uC5D0 \uC810\uC218\xB7\uB450 \uC774\uB984\xB7\uAD00\uACC4\xB7\uB0A0\uC9DC\xB7\uD55C \uC904\uC774 \uB2E4 \uB4E4\uC5B4\uAC00\uC694. 4:5 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uB3FC\uC694.</p>
     <form id="form-share" style="position:relative;margin:0">
       <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">\uB2EB\uAE30</button>
-        <button type="submit" class="btn primary">\uD45C\uC9C0\uB85C \uC800\uC7A5</button>
+        <button type="submit" class="btn primary">\uD3EC\uC2A4\uD130 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">\uC800\uC7A5\uC774 \uC548 \uB418\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5</button>
     </form>
