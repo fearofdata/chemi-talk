@@ -84,6 +84,7 @@ const app = {
     selectedDate: null,
     rel: 'all',
     pairOpen: false,
+    chapOpen: 'day',
   },
   tab: 'today',
   checks: loadChecks(),
@@ -242,6 +243,20 @@ function syncTopbar(page) {
   if (tabs) tabs.classList.toggle('invert', on);
 }
 
+/* 리치 지면 본문 — 더 읽을 게 남았을 때만 지면 아래에 얇은 빨간 선 */
+function markRichBody(box) {
+  box.classList.toggle('has-more', box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+}
+
+function mountRichBodies() {
+  document.querySelectorAll('.rbody').forEach((box) => {
+    markRichBody(box);
+    if (box.dataset.bound === '1') return;
+    box.dataset.bound = '1';
+    box.addEventListener('scroll', () => markRichBody(box), { passive: true });
+  });
+}
+
 function parallax(feed, pages) {
   const h = feed.clientHeight || 1;
   pages.forEach((p) => {
@@ -262,6 +277,7 @@ function mountFeed() {
   pages[0].classList.add('is-active');
   setIndicator(1, pages.length);
   syncTopbar(pages[0]);
+  mountRichBodies();
 
   const reduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -706,10 +722,22 @@ document.addEventListener('click', async (ev) => {
     if (!sd) return;
     app.ui.pillar = key;
     const p = sd.panels?.[key];
+    const salGroup = sd.sinsalStory?.groups?.find((g) => g.key === key);
+    const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
+    const salBlock = salList.length ? `<div class="divider"></div>
+      <div class="tgbox">
+        <div class="tgbox-t">이 자리의 신살</div>
+        ${salList.map((s) => `<div class="tgh">
+          <div class="tghk">${s.good ? '도움' : '조심'}</div>
+          <div class="tghm"><b>${d.esc(s.name)}</b><span>${d.esc(s.plain || '')}</span></div>
+          <p class="tgdesc">${d.esc(s.at || s.desc || '')}</p>
+        </div>`).join('')}
+      </div>` : '';
     openSheet(`
       <h2>${d.esc(p ? p.label : '자리')} 풀이</h2>
       <p class="sub">${d.esc(p?.stageText || '')}</p>
       ${tenGodPanelHtml(sd, key)}
+      ${salBlock}
       <button class="btn ghost mt16" data-act="close-sheet">닫기</button>
     `);
     return;
@@ -875,7 +903,25 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'situation') {
     app.ui.situation = el.dataset.key;
-    render();
+    render({ keep: true });
+    return;
+  }
+
+  if (act === 'chapter') {
+    const key = el.dataset.key;
+    app.ui.chapOpen = app.ui.chapOpen === key ? null : key;
+    const list = el.closest('.acc');
+    if (!list) return;
+    list.querySelectorAll('[data-chap]').forEach((node) => {
+      const on = node.dataset.chap === app.ui.chapOpen;
+      node.classList.toggle('open', on);
+      const head = node.querySelector('.acc-head');
+      if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+      const pm = node.querySelector('.pm');
+      if (pm) pm.textContent = on ? '–' : '+';
+      const body = node.querySelector('.acc-body');
+      if (body) body.hidden = !on;
+    });
     return;
   }
 
@@ -1172,6 +1218,6 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '6.1.0',
+  version: '8.0.0',
   pairOpen: () => app.ui.pairOpen,
 };

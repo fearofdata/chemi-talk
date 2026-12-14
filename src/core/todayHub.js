@@ -285,6 +285,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
     dateLabel: dateLabelOf(date),
     iljinLabel: `${iljin.stem}${iljin.branch}일`,
     elementLabel,
+    key,
     score: t.score,
     tier: t.tier,
     tierWord: TIER_WORD[t.tier],

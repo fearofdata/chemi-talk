@@ -6899,6 +6899,7 @@
       dateLabel: dateLabelOf2(date),
       iljinLabel: `${iljin.stem}${iljin.branch}\uC77C`,
       elementLabel,
+      key,
       score: t2.score,
       tier: t2.tier,
       tierWord: TIER_WORD[t2.tier],
@@ -7601,7 +7602,8 @@
   ${tabbar(tab)}`;
   }
   function page(o2) {
-    return `<section class="page ${o2.cls || ""}" data-idx="${o2.no}" data-page-no="${pad23(o2.no)}">
+    const rich = Boolean(o2.body);
+    return `<section class="page ${rich ? "rich" : ""} ${o2.cls || ""}" data-idx="${o2.no}" data-page-no="${pad23(o2.no)}">
     <div class="page-kick">
       <span class="no">${pad23(o2.no)}</span>
       <span class="lab">${esc(o2.label)}</span>
@@ -7613,6 +7615,7 @@
       ${o2.desc ? `<p class="desc">${o2.desc}</p>` : ""}
       ${o2.foot ? `<div class="foot">${o2.foot}</div>` : ""}
     </div>
+    ${rich ? `<div class="rbody" data-rbody>${o2.body}</div>` : ""}
   </section>`;
   }
   function sentences(text) {
@@ -7633,12 +7636,18 @@
   function clip(text, max = 46) {
     const list = sentences(text);
     if (!list.length) return "";
-    let s2 = list[0];
+    const s2 = list[0];
     if (s2.length <= max) return s2;
-    const cut = s2.slice(0, max);
+    let cut = s2.slice(0, max);
     const sp = cut.lastIndexOf(" ");
-    const base2 = sp > max * 0.6 ? cut.slice(0, sp) : cut;
-    return `${base2.replace(/[,.·]$/, "")}\u2026`;
+    if (sp > max * 0.6) cut = cut.slice(0, sp);
+    const open = Math.max(cut.lastIndexOf('"'), cut.lastIndexOf("\u201C"));
+    if (open > 0) {
+      const after = cut.slice(open + 1);
+      const closed = /["”]/.test(after) || /["”]$/.test(cut);
+      if (!closed) cut = cut.slice(0, open);
+    }
+    return `${cut.replace(/[,.·\s]+$/, "")}\u2026`;
   }
   function clip2(text, max = 60) {
     const list = sentences(text);
@@ -7669,6 +7678,15 @@
     ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
   `, o2.cls || "glyph");
   }
+  function vBand(o2) {
+    return vFrame(`
+    <div class="vband-main ${o2.size || ""}">${esc(o2.big || "")}</div>
+    <div class="vband-side">
+      ${o2.en ? `<div class="ven">${esc(o2.en)}</div>` : ""}
+      ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
+    </div>
+  `, "band");
+  }
   function vToday(o2) {
     return vFrame(`
     <div class="vnum sm">${esc(String(o2.num))}</div>
@@ -7678,29 +7696,10 @@
     ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
   `, "today");
   }
-  function vTime(o2) {
-    return vFrame(`
-    <div class="vclock">${esc(o2.start)}</div>
-    <div class="ven">${esc(o2.en || "GOLDEN HOURS")}</div>
-    ${o2.range ? `<div class="vsub">${esc(o2.range)}</div>` : ""}
-  `, "clock");
-  }
-  function vElements(bars) {
-    return vFrame(`
-    <div class="vbars">
-      ${bars.map((b2) => `<span class="vbar" style="--h:${Math.max(8, Math.min(100, b2.n * 22))}%;--c:${b2.color}">
-        <b>${b2.n}</b>
-      </span>`).join("")}
-    </div>
-    <div class="vlabels">
-      ${bars.map((b2) => `<span class="vlabel ${b2.n === 0 ? "none" : ""}"><i style="background:${b2.color}"></i>${esc(EL_HANJA[b2.e] || "")}<em>${esc(b2.label)}</em></span>`).join("")}
-    </div>
-  `, "elements");
-  }
   function vQuestion(text) {
     return `<div class="visual-inner vquestion-wrap"><h1 class="vquestion">${esc(text)}</h1></div>`;
   }
-  function vPillars(pillars, hasHour) {
+  function vPillars(pillars, hasHour, opts = {}) {
     const order = ["year", "month", "day", "hour"];
     const byKey = Object.fromEntries(pillars.map((p2) => [p2.key, p2]));
     const cols = order.filter((k2) => k2 !== "hour" || hasHour);
@@ -7718,15 +7717,15 @@
       <span class="phg">${esc(hangul)}</span>
     </button></td>`;
     };
-    return vFrame(`
-    <table class="vtable vpillars">
+    const table = `<table class="vtable vpillars">
       <thead><tr><th scope="col" class="corner">\uC790\uB9AC</th>${head}</tr></thead>
       <tbody>
         <tr><th scope="row">\uC704</th>${cols.map((k2) => cell(k2, "stem", "r1")).join("")}</tr>
         <tr><th scope="row">\uC544\uB798</th>${cols.map((k2) => cell(k2, "branch", "r2")).join("")}</tr>
       </tbody>
-    </table>
-  `, "table");
+    </table>`;
+    if (opts.bare) return table;
+    return vFrame(table, "table");
   }
   var COLOR = { \uBAA9: "var(--el-mok)", \uD654: "var(--el-hwa)", \uD1A0: "var(--el-to)", \uAE08: "var(--el-geum)", \uC218: "var(--el-su)" };
   function colorHex(el) {
@@ -7748,14 +7747,6 @@
       <tbody>${rows}</tbody>
     </table>
   `, "table");
-  }
-  function vFlow(o2) {
-    return vFrame(`
-    ${o2.glyph ? `<div class="vglyph vtwo" ${o2.color ? `style="color:${o2.color}"` : ""}>${esc(o2.glyph)}</div>` : ""}
-    <div class="vyear">${esc(o2.year)}</div>
-    <div class="ven">${esc(o2.en || "")}</div>
-    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
-  `, "flow");
   }
   function vCover(o2) {
     return vFrame(`
@@ -7879,6 +7870,22 @@
     <p class="tgfoot">\uAC19\uC740 \uC774\uB984\uC774\uB77C\uB3C4 \uC5B4\uB290 \uAE30\uB465\uC5D0 \uC549\uC558\uB290\uB0D0\uC5D0 \uB530\uB77C \uC4F0\uC784\uC774 \uB2EC\uB77C\uC838\uC694. \uC704 \uAE00\uC790\uB294 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098\uB294 \uCABD, \uC544\uB798 \uAE00\uC790\uB294 \uC0DD\uD65C\uC5D0\uC11C \uC2E4\uC81C\uB85C \uC4F0\uC774\uB294 \uCABD\uC73C\uB85C \uC77D\uC73C\uBA74 \uC26C\uC6CC\uC694.</p>
   </div>`;
   }
+  var itemOf = (h2, chKey, itKey) => {
+    var _a, _b, _c;
+    return ((_c = (_b = (_a = h2 == null ? void 0 : h2.chapters) == null ? void 0 : _a.find((c2) => c2.key === chKey)) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === itKey)) || null;
+  };
+  function sec(label, inner) {
+    return `<div class="rsec">${label ? `<div class="rlab">${label}</div>` : ""}${inner}</div>`;
+  }
+  var rl = (text) => text ? `<p class="rline">${text}</p>` : "";
+  var es = esc;
+  var TODAY_CAUSE = {
+    in: "\uBC1B\uB294 \uCABD\uC73C\uB85C \uAE30\uC6B4\uC774 \uC5F4\uB9B0 \uB0A0\uC774\uB77C, \uAC70\uC808\uC744 \uC798 \uBABB \uD558\uACE0 \uB2E4 \uBC1B\uC544\uBC84\uB824\uC694.",
+    out: "\uB0B4 \uD798\uC774 \uBC16\uC73C\uB85C \uB098\uAC00\uB294 \uB0A0\uC774\uB77C, \uCC59\uACA8\uC8FC\uB2E4\uAC00 \uC815\uC791 \uB0B4 \uBAAB\uC774 \uBE44\uC5B4\uC694.",
+    same: "\uD3C9\uC18C\uC640 \uAC19\uC740 \uAE30\uC6B4\uC774 \uB4E4\uC5B4\uC640\uC11C, \uD558\uB358 \uC2B5\uAD00\uC774 \uADF8\uB300\uB85C \uB098\uC640\uC694.",
+    press: "\uB204\uB974\uB294 \uAE30\uC6B4\uC774 \uB4E4\uC5B4\uC640\uC11C, \uC608\uBBFC\uD55C \uC9C0\uC810\uC774 \uBA3C\uC800 \uD280\uC5B4\uB098\uC640\uC694.",
+    push: "\uB0B4\uAC00 \uBC00\uC5B4\uC57C \uD558\uB294 \uB0A0\uC774\uB77C, \uB9D0\uC774 \uC138\uAC8C \uB098\uAC00\uAE30 \uC26C\uC6CC\uC694."
+  };
   function meTodayPage(app2, h2) {
     const ij = app2.today || {};
     const glyph = `${hanjaOfStem(ij.stem)}${hanjaOfBranch(ij.branch)}`;
@@ -7888,50 +7895,70 @@
       visual: vToday({
         num: h2.score,
         glyph,
-        en: "TODAY",
-        sub: `${h2.iljinLabel} \xB7 ${h2.elementLabel} \xB7 ${h2.tierWord}`
+        en: "PROLOGUE",
+        sub: `${h2.dateLabel} \xB7 ${h2.iljinLabel} \xB7 ${h2.elementLabel}`
       }),
-      head: esc(clip2(h2.summary.headline, 46)),
+      head: esc(clip2(h2.summary.headline || `${h2.tierWord} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0\uC774\uC5D0\uC694.`, 46)),
       desc: esc(clip(h2.summary.line, 52))
     });
   }
   function meMistakePage(app2, h2) {
+    const work = itemOf(h2, "work", "distract");
+    const words = itemOf(h2, "people", "words");
+    const handle = itemOf(h2, "people", "handle");
+    const dcs = h2.summary.decision;
+    const body = [
+      sec("WHY NOW", [
+        rl(es(TODAY_CAUSE[h2.key] || "")),
+        rl(`\uADF8\uB798\uC11C \uC624\uB298\uC740 <strong>${es(h2.summary.mistake)}</strong>, \uC774 \uD55C \uAC00\uC9C0\uAC00 \uBA3C\uC800 \uD280\uC5B4\uB098\uC640\uC694.`),
+        rl(`<span class="k">\uC624\uB298 \uACB0\uC815</span>${es(dcs.code)} ${es(dcs.label)} \uCABD\uC73C\uB85C \uC7A1\uC73C\uC138\uC694.`)
+      ].join("")),
+      sec("\uC0C8\uB294 \uC9C0\uC810", [
+        work ? `<div class="aitem"><p class="aitem-t">${es(work.title)}</p><p class="aitem-b">${es(work.body)}</p></div>` : "",
+        words ? `<div class="aitem"><p class="aitem-t">${es(words.title)}</p><p class="aitem-b">${es(words.body)}</p></div>` : ""
+      ].join("")),
+      handle ? sec("\uB9C9\uB294 \uBC95", `<p class="aitem-t">${es(handle.title)}</p><p class="aitem-b">${es(handle.body)}</p>`) : ""
+    ].join("");
     return page({
       no: 2,
       label: "\uD53C\uD560 \uC2E4\uC218",
-      visual: vHanja({ glyph: "\u5FCC", en: "AVOID TODAY", sub: `${h2.summary.decision.code} \xB7 ${h2.summary.decision.label}` }),
+      visual: vBand({ big: "\u5FCC", en: "CONFLICT \xB7 AVOID TODAY", sub: `${dcs.code} ${dcs.label} \xB7 ${h2.tierWord}` }),
       head: esc(clip(h2.summary.mistake, 46)),
-      desc: esc(clip(h2.summary.decision.why, 52))
+      desc: esc(clip(dcs.why, 52)),
+      body
     });
   }
   function meMovePage(app2, h2) {
-    var _a, _b, _c;
-    const worktime = (_c = (_b = (_a = h2.chapters) == null ? void 0 : _a[1]) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === "worktime");
+    const range = timeRange(h2.golden) || { start: "20:00", end: "22:00" };
+    const golden = itemOf(h2, "day", "golden");
+    const worktime = itemOf(h2, "work", "worktime");
+    const talk = itemOf(h2, "people", "talk");
+    const tomorrow = itemOf(h2, "day", "tomorrow");
+    const body = [
+      sec("WHEN \xB7 \uC774\uB54C\uAC00 \uC81C\uC77C \uC798 \uD480\uB824\uC694", [
+        rl(`<span class="k">${es(h2.golden)}</span>${es((golden == null ? void 0 : golden.body) || "")}`)
+      ].join("")),
+      worktime ? sec("HOW \xB7 \uC77C\uC740 \uC774\uB807\uAC8C", rl(es(worktime.body))) : "",
+      talk ? sec("SAY IT LIKE THIS", rl(es(talk.body))) : "",
+      tomorrow ? sec("TOMORROW", [
+        rl(`<span class="k">${es(tomorrow.chip || "\uB0B4\uC77C")}</span>`),
+        rl(es(tomorrow.body))
+      ].join("")) : ""
+    ].join("");
     return page({
       no: 3,
       label: "\uBA39\uD788\uB294 \uD55C \uC218",
-      visual: vHanja({ glyph: "\u5F97", en: "ONE MOVE", sub: `\uACB0\uC815 ${h2.summary.decision.code} \xB7 ${h2.summary.decision.label}` }),
+      visual: vBand({ big: range.start, size: "clock", en: "TURN \xB7 GOLDEN HOURS", sub: h2.golden }),
       head: esc(clip(h2.summary.move, 46)),
-      desc: esc(clip((worktime == null ? void 0 : worktime.body) || `\uC624\uB298\uC740 ${h2.summary.decision.label} \uCABD\uC774\uC5D0\uC694.`, 52))
-    });
-  }
-  function meGoldenPage(app2, h2) {
-    var _a, _b, _c;
-    const range = timeRange(h2.golden) || { start: "20:00", end: "22:00" };
-    const item = (_c = (_b = (_a = h2.chapters) == null ? void 0 : _a[0]) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === "golden");
-    return page({
-      no: 4,
-      label: "\uACE8\uB4E0\uD0C0\uC784",
-      visual: vTime({ start: range.start, en: "GOLDEN HOURS", range: h2.golden }),
-      head: esc(clip((item == null ? void 0 : item.body) || "\uC624\uB298 \uC81C\uC77C \uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04\uC774\uC5D0\uC694.", 46)),
-      desc: esc(clip(`\uC911\uC694\uD55C \uAC83 \uD558\uB098\uB294 \uC774 \uC2DC\uAC04\uC5D0 \uBC00\uC5B4\uBD99\uC5EC \uBCF4\uC138\uC694.`, 52))
+      desc: esc(clip(`\uAC00\uC7A5 \uC798 \uD480\uB9AC\uB294 \uB54C\uB294 ${h2.golden}\uC608\uC694.`, 46)),
+      body
     });
   }
   function meAmuletPage(app2, h2) {
     return page({
-      no: 5,
+      no: 6,
       label: "\uD55C \uC904 \uBD80\uC801",
-      visual: vHanja({ glyph: "\u7B26", en: "TALISMAN" }),
+      visual: vHanja({ glyph: "\u7B26", en: "CLOSURE \xB7 TALISMAN" }),
       head: esc(clip(h2.amulet, 46)),
       desc: esc(clip("\uD558\uB8E8 \uD55C \uBC88, \uBB38\uB4DD \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694.", 52)),
       foot: '<button class="btn ghost sm" data-act="open-today-share">\uBD80\uC801 \uCE74\uB4DC\uB85C \uC800\uC7A5</button>'
@@ -7960,22 +7987,79 @@
   }
   function mePillarsPage(app2, sd) {
     var _a, _b, _c;
+    const story = sd.story;
+    const order = ["year", "month", "day", "hour"];
+    const salOf = (key) => {
+      var _a2, _b2;
+      const g2 = (_b2 = (_a2 = sd.sinsalStory) == null ? void 0 : _a2.groups) == null ? void 0 : _b2.find((x2) => x2.key === key);
+      const list = g2 ? [...g2.core, ...g2.secondary].slice(0, 3) : [];
+      return list.length ? `<span class="pil-sal">${list.map((s2) => `<span class="${s2.good ? "" : "hard"}">${es(s2.name)}</span>`).join("")}</span>` : "";
+    };
+    const blocks = order.map((key) => {
+      var _a2;
+      const p2 = (_a2 = story == null ? void 0 : story.pillars) == null ? void 0 : _a2.find((x2) => x2.key === key);
+      if (!p2) return "";
+      return `<button class="pil" data-act="pillar-sheet" data-key="${key}">
+      <span class="pil-top"><span class="pil-key">${es(p2.label)}</span><span class="pil-name">${es(p2.field)}</span><span class="pil-stage">${es(p2.stageLabel || p2.stage || "")}</span></span>
+      <span class="pil-h">${es(p2.headline)}</span>
+      <span class="pil-b">${es(p2.body)}</span>
+      ${salOf(key)}
+    </button>`;
+    }).join("");
+    const rest = (((_a = story == null ? void 0 : story.summary) == null ? void 0 : _a.paragraphs) || []).slice(1);
+    const body = [
+      `<div class="rsec"><div class="rlab">ORIGIN \xB7 \uC6D0\uAD6D \uB124 \uAE30\uB465</div>${vPillars(sd.pillars, sd.hasHour, { bare: true })}</div>`,
+      `<div class="rsec"><div class="rlab">LIFE LINE \xB7 \uCD08\uB144\uC5D0\uC11C \uB9D0\uB144\uC73C\uB85C</div>${blocks}</div>`,
+      rest.length ? sec("ONE PERSON", rest.map((t2) => rl(es(t2))).join("")) : "",
+      `<p class="rfoot">\uAE30\uB465\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC758 \uB73B\uD480\uC774\uC640 \uC2E0\uC0B4 \uD574\uC11D\uC774 \uC5F4\uB824\uC694.</p>`
+    ].join("");
     return page({
       no: 2,
-      label: "\uB124 \uAE30\uB465",
-      visual: vPillars(sd.pillars, sd.hasHour),
+      label: "\uB124 \uAE30\uB465 \uC774\uC57C\uAE30",
+      visual: vBand({
+        big: "\u56DB\u67F1",
+        en: "ORIGIN",
+        sub: `\uC5F0\uC8FC \u2192 \uC6D4\uC8FC \u2192 \uC77C\uC8FC${sd.hasHour ? " \u2192 \uC2DC\uC8FC" : ""} \xB7 ${sd.hasHour ? "\uB124 \uC790\uB9AC" : "\uC138 \uC790\uB9AC"}`
+      }),
       head: esc(clip2(`${sd.geukguk.name} \xB7 ${sd.strength.plain}`, 34)),
-      desc: esc(clip(((_c = (_b = (_a = sd.story) == null ? void 0 : _a.summary) == null ? void 0 : _b.paragraphs) == null ? void 0 : _c[0]) || sd.dayPoint, 52)),
-      foot: `<button class="mini" data-act="ilju-detail">\uAE30\uB465 \uD480\uC774</button>`
+      desc: esc(clip(((_c = (_b = story == null ? void 0 : story.summary) == null ? void 0 : _b.paragraphs) == null ? void 0 : _c[0]) || sd.dayPoint, 60)),
+      body
     });
   }
   function meElementsPage(app2, sd) {
+    var _a, _b;
+    const over = ((_a = ELEMENT_TRAIT[sd.strong.e]) == null ? void 0 : _a.overLife) || {};
+    const lack = ((_b = ELEMENT_TRAIT[sd.weak.e]) == null ? void 0 : _b.lackLife) || {};
+    const rows = sd.bars.map((b2) => `<div class="eline ${b2.n === 0 ? "none" : ""}">
+      <span class="h">${es(EL_HANJA[b2.e] || "")}</span><span class="nm">${es(b2.label)}</span>
+      <span class="track"><i style="width:${Math.max(0, Math.min(100, b2.pct))}%;background:${b2.color}"></i></span>
+      <span class="n">${b2.n} \xB7 ${b2.pct}%</span>
+    </div>`).join("");
+    const body = [
+      sec("FIVE ELEMENTS", rows),
+      sec("OVER", [
+        rl(`<strong>${es(sd.strong.label)}</strong>\uC774 \uB118\uCCD0\uC694. ${es(sd.strong.text)}`),
+        rl(es(over.personality || "")),
+        rl(es(over.work || ""))
+      ].join("")),
+      sec("UNDER", [
+        rl(`<strong>${es(sd.weak.label)}</strong>\uC774 \uBE44\uC5B4 \uC788\uC5B4\uC694. ${es(sd.weak.text)}`),
+        rl(es(lack.personality || "")),
+        rl(es(lack.work || ""))
+      ].join("")),
+      sec("YONGSIN \xB7 \uB098\uB97C \uC0B4\uB9AC\uB294 \uAE30\uC6B4", [
+        rl(`<strong>${es(sd.yongsin.label)}</strong>`),
+        rl(es(sd.yongsin.why)),
+        `<div class="rtags">${(sd.yongsin.how || []).map((t2) => `<span class="rtag">${es(t2)}</span>`).join("")}</div>`
+      ].join(""))
+    ].join("");
     return page({
       no: 3,
       label: "\uC624\uD589\uACFC \uAE30\uC6B4",
-      visual: vElements(sd.bars),
+      visual: vBand({ big: EL_HANJA[sd.strong.e] || "\u4E94", en: "ANATOMY", sub: `\uAC15\uD55C ${sd.strong.label} \xB7 \uBE48 ${sd.weak.label}` }),
       head: esc(clip2(`\uAC15\uD55C \uCABD\uC740 ${sd.strong.label}, \uBE44\uC5B4 \uC788\uB294 \uCABD\uC740 ${sd.weak.label}`, 34)),
-      desc: esc(clip(sd.weak.text, 52))
+      desc: esc(clip(sd.weak.text, 60)),
+      body
     });
   }
   function calendarPage(app2) {
@@ -8017,44 +8101,128 @@
     <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>`;
   }
   function meDaeunPage(app2, sd) {
-    var _a;
+    var _a, _b, _c, _d;
     const cur = (_a = sd.daeun) == null ? void 0 : _a.current;
+    const next = (_b = sd.daeun) == null ? void 0 : _b.next;
     const year = sd.year || {};
-    if (!cur) {
-      return page({
-        no: 4,
-        label: "\uB300\uC6B4\xB7\uC62C\uD574",
-        visual: vFlow({ year: String(app2.todayDate.getFullYear()), en: "THIS YEAR", sub: `${year.label || ""} \xB7 ${year.stemGod || ""}` }),
-        head: esc(clip(`${year.label || "\uC62C\uD574"}\uC758 \uACB0`, 30)),
-        desc: esc(clip(year.body || year.head, 52))
-      });
-    }
-    const glyph = `${hanjaOfStem(cur.stem)}${hanjaOfBranch(cur.branch)}`;
+    const month = sd.month || {};
+    const w2 = app2.wellbeing;
+    const areaBlocks = (sd.areas || []).slice(0, 3).map((a2) => sec(`AREA \xB7 ${a2.title}`, [
+      `<p class="aitem-t">${es(a2.head)}</p>`,
+      rl(es(a2.body)),
+      rl(es(a2.tip))
+    ].join(""))).join("");
+    const health = w2 ? sec("AREA \xB7 \uAC74\uAC15", [
+      `<p class="aitem-t">${es(w2.label)} \uCCB4\uC9C8 \xB7 ${es(w2.strength.label)}</p>`,
+      rl(es(w2.strength.line)),
+      rl(es(w2.today.condition.line)),
+      rl(es(w2.body))
+    ].join("")) : "";
+    const body = [
+      sec("SEASON \xB7 \uC9C0\uAE08 \uC9C0\uB098\uACE0 \uC788\uB294 \uACC4\uC808", [
+        cur ? `<p class="aitem-t">${es(cur.ganzhi)} \xB7 ${es(cur.stemGod)} \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4</p>${rl(es(cur.tip))}` : "",
+        `<p class="aitem-t">${es(year.label || "\uC62C\uD574")} \xB7 ${es(year.stemGod || "")}</p>${rl(es(year.body || year.head || ""))}`,
+        `<p class="aitem-t">${es(month.label || "\uC774\uBC88 \uB2EC")} \xB7 ${es(month.stemGod || "")}</p>${rl(es(month.body || month.head || ""))}`,
+        next ? rl(`<span class="k">\uB2E4\uC74C \uACC4\uC808</span>${es(next.ganzhi)} \xB7 ${es(next.stemGod)} \xB7 ${next.startAge}\uC0B4\uBD80\uD130`) : ""
+      ].join("")),
+      areaBlocks,
+      health
+    ].join("");
+    const glyph = cur ? `${hanjaOfStem(cur.stem)}${hanjaOfBranch(cur.branch)}` : `${hanjaOfStem(((_c = app2.today) == null ? void 0 : _c.stem) || "")}${hanjaOfBranch(((_d = app2.today) == null ? void 0 : _d.branch) || "")}`;
     return page({
       no: 4,
-      label: "\uB300\uC6B4\xB7\uC62C\uD574",
-      visual: vFlow({
-        glyph,
-        year: String(cur.startYear),
-        en: "DAEUN \xB7 10 YEARS",
-        sub: `${cur.startAge}\u2013${cur.endAge}\uC0B4 \xB7 ${year.label || ""} ${year.stemGod || ""} \uAE30\uC6B4`
+      label: "\uC9C0\uAE08\uACFC \uC55E\uC73C\uB85C",
+      visual: vBand({
+        big: glyph || "\u904B",
+        en: "CHAPTER \xB7 DAEUN",
+        sub: cur ? `${cur.startAge}\u2013${cur.endAge}\uC0B4 \xB7 ${year.label || ""} ${year.stemGod || ""} \uAE30\uC6B4`.trim() : `${year.label || "\uC62C\uD574"} \uD750\uB984`
       }),
-      head: esc(clip2(`\uC9C0\uAE08\uC740 ${cur.ganzhi} \xB7 ${cur.stemGod} \uD750\uB984`, 34)),
-      desc: esc(clip(cur.tip || year.head, 52))
+      head: esc(clip2(cur ? `\uC9C0\uAE08\uC740 ${cur.ganzhi} \xB7 ${cur.stemGod} \uD750\uB984` : `${year.label || "\uC62C\uD574"}\uC758 \uACB0`, 34)),
+      desc: esc(clip(cur && cur.tip || year.head || "", 60)),
+      body
     });
   }
-  function meBodyPage(app2, w2) {
-    var _a, _b, _c, _d, _e2;
+  function meBodyPage(app2, w2, sd) {
+    var _a, _b, _c, _d, _e2, _f, _g, _h;
     if (!w2) {
-      return page({ no: 6, label: "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30", visual: vHanja({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
+      return page({ no: 4, label: "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30", visual: vHanja({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
     }
-    const avoid = (w2.avoid || []).slice(0, 2).join(" \xB7 ");
+    const avoid = (w2.avoid || []).slice(0, 3).join(" \xB7 ");
+    const tags = [
+      { k: "\uCCB4\uC9C8", v: w2.label },
+      { k: "\uC624\uB298 \uB4E4\uC5B4\uC628 \uAE30\uC6B4", v: w2.today.label || "" },
+      { k: "\uBC1B\uCCD0\uC8FC\uB294 \uAE30\uC6B4", v: elLabel(((_a = sd == null ? void 0 : sd.yongsin) == null ? void 0 : _a.element) || w2.element) }
+    ].filter((t2, i2, arr) => t2.v && arr.findIndex((x2) => x2.v === t2.v) === i2);
+    const meals = (w2.meals || []).map((m2) => `<div class="aitem"><span class="aitem-k">${es(m2.when)}</span><p class="aitem-b">${es(m2.menu)}</p></div>`).join("");
+    const body = [
+      sec("TODAY \xB7 \uBAB8\uC758 \uCEE8\uB514\uC158", [
+        rl(`<strong>${es(w2.today.condition.label)}</strong> \u2014 ${es(w2.today.condition.line)}`),
+        rl(es(w2.strength.line)),
+        `<div class="rtags">${tags.map((t2) => `<span class="rtag">${es(t2.k)} \xB7 ${es(t2.v)}</span>`).join("")}</div>`
+      ].join("")),
+      meals ? sec("EAT \xB7 \uC624\uB298 \uD55C \uC811\uC2DC", meals) : "",
+      sec("MOVE \xB7 \uC6C0\uC9C1\uC784", [
+        rl(es((w2.activity || []).join(" \xB7 "))),
+        rl(es(w2.workout || "")),
+        rl(es(w2.rhythm || ""))
+      ].join("")),
+      sec("LEAVE \xB7 \uC624\uB298 \uB35C\uC5B4\uB0BC \uAC83", rl(es(avoid || w2.eat || ""))),
+      sec("SLEEP \xB7 \uC7A0", rl(es(w2.sleep || "")))
+    ].join("");
     return page({
-      no: 6,
+      no: 4,
       label: "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30",
-      visual: vHanja({ glyph: EL_HANJA[w2.element] || "\u8EAB", en: "BODY", sub: `${w2.label} \uCCB4\uC9C8` }),
-      head: esc(clip(((_a = w2.today) == null ? void 0 : _a.line) || ((_c = (_b = w2.today) == null ? void 0 : _b.condition) == null ? void 0 : _c.line), 46)),
-      desc: esc(clip(avoid ? `\uB35C\uC5B4\uB0BC \uAC83 \xB7 ${avoid}` : (_e2 = (_d = w2.today) == null ? void 0 : _d.condition) == null ? void 0 : _e2.line, 52))
+      visual: vBand({ big: EL_HANJA[w2.element] || "\u8EAB", en: "BODY", sub: `${w2.label} \uCCB4\uC9C8 \xB7 ${w2.today.label}` }),
+      head: esc(clip(((_b = w2.today) == null ? void 0 : _b.line) || ((_d = (_c = w2.today) == null ? void 0 : _c.condition) == null ? void 0 : _d.line), 46)),
+      desc: esc(clip(((_f = (_e2 = w2.today) == null ? void 0 : _e2.relation) == null ? void 0 : _f.line) || ((_h = (_g = w2.today) == null ? void 0 : _g.condition) == null ? void 0 : _h.line), 52)),
+      body
+    });
+  }
+  function prescriptionItemHtml(app2, it2) {
+    if (it2.checks) {
+      const rows2 = it2.checks.map((c2) => {
+        var _a;
+        const on = Boolean((_a = app2.checks) == null ? void 0 : _a[c2.id]);
+        return `<button class="chk ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on ? "true" : "false"}">
+        <span class="box" aria-hidden="true"></span><span class="tx">${es(c2.text)}</span></button>`;
+      }).join("");
+      return `<div class="aitem"><p class="aitem-t">${es(it2.title)}</p>${rows2}</div>`;
+    }
+    const rows = (it2.rows || []).map((r2) => `<p class="aitem-b"><span class="k">${es(r2.k)}</span>${es(r2.v)}</p>`).join("");
+    const links = (it2.links || []).map((l2) => `<p class="aitem-b"><span class="k">${es(l2.name)} ${l2.score}\uC810</span>${es(l2.line)}</p>`).join("");
+    const chips = (it2.chips || []).map((c2) => `<span class="achip">${es(c2.k)} ${es(c2.v)}</span>`).join("");
+    return `<div class="aitem">
+    <p class="aitem-t">${es(it2.title)}</p>
+    ${it2.body ? `<p class="aitem-b">${es(it2.body)}</p>` : ""}
+    ${rows}${links}
+    ${chips ? `<div>${chips}</div>` : ""}
+    ${it2.chip ? `<div><span class="achip">${es(it2.chip)}</span></div>` : ""}
+  </div>`;
+  }
+  function mePrescriptionPage(app2, h2) {
+    var _a;
+    const chapters = h2.chapters || [];
+    const total = chapters.reduce((n2, c2) => n2 + c2.items.length, 0);
+    const open = (_a = app2.ui.chapOpen) != null ? _a : null;
+    const acc = chapters.map((c2, i2) => {
+      const on = open === c2.key;
+      return `<div class="acc-item ${on ? "open" : ""}" data-chap="${c2.key}">
+      <button class="acc-head" data-act="chapter" data-key="${c2.key}" aria-expanded="${on ? "true" : "false"}">
+        <span class="no">CAP ${pad23(i2 + 1)}</span>
+        <span class="t">${es(c2.title)}</span>
+        <span class="n">${c2.items.length}\uD56D\uBAA9</span>
+        <span class="pm">${on ? "\u2013" : "+"}</span>
+      </button>
+      <div class="acc-body" ${on ? "" : "hidden"}>${c2.items.map((it2) => prescriptionItemHtml(app2, it2)).join("")}</div>
+    </div>`;
+    }).join("");
+    return page({
+      no: 5,
+      label: "\uC624\uB298\uC758 \uCC98\uBC29",
+      visual: vBand({ big: String(total), size: "num", en: "PRESCRIPTION", sub: "\uC77C \xB7 \uC7AC\uBB3C \xB7 \uAD00\uACC4 \xB7 \uB9C8\uC74C" }),
+      head: esc(clip2("\uC2A4\uBB34 \uAC1C \uC911\uC5D0 \uD558\uB098\uB9CC \uACE8\uB77C\uB3C4 \uC624\uB298\uC740 \uCDA9\uBD84\uD574\uC694", 34)),
+      desc: esc(clip("\uD544\uC694\uD55C \uCC55\uD130\uB9CC \uD3BC\uCCD0 \uC77D\uACE0, \uD574\uCE58\uC6B4 \uAC74 \uB20C\uB7EC\uC11C \uCCB4\uD06C\uD574 \uB450\uC138\uC694.", 52)),
+      body: `<div class="acc">${acc}</div><p class="rfoot">\uCCB4\uD06C\uD55C \uAC74 \uC624\uB298 \uD558\uB8E8\uB9CC \uB0A8\uC544\uC694. \uB0B4\uC77C\uC774\uBA74 \uC0C8\uB85C \uC2DC\uC791\uD574\uC694.</p>`
     });
   }
   function renderToday(app2) {
@@ -8064,9 +8232,9 @@
       meTodayPage(app2, h2),
       meMistakePage(app2, h2),
       meMovePage(app2, h2),
-      meGoldenPage(app2, h2),
-      meAmuletPage(app2, h2),
-      meBodyPage(app2, app2.dailyWellbeing)
+      meBodyPage(app2, app2.dailyWellbeing, app2.sajuDetail),
+      mePrescriptionPage(app2, h2),
+      meAmuletPage(app2, h2)
     ];
     return feedShell(app2, "today", pages);
   }
@@ -8109,13 +8277,66 @@
     tension: { g: "\u7DCA", en: "TIGHT" }
   };
   function renderPairFeed(app2) {
-    var _a;
+    var _a, _b, _c, _d, _e2;
     const pair = app2.pair;
     const { a: a2, b: b2 } = pair;
-    const talk = talkOf(pair, "usual");
+    const sit = app2.ui.situation || "usual";
+    const talk = talkOf(pair, sit);
+    const fight = talkOf(pair, "fight");
+    const closer = talkOf(pair, "closer");
     const lens = lensOf(pair);
     const fit = FIT_GLYPH[pair.archKey] || { g: "\u901F", en: "SAME SPEED" };
     const clash = CLASH_GLYPH[pair.archKey] || { g: "\u7570", en: "DIFFERENT" };
+    const golden = ((_a = app2.todayHub) == null ? void 0 : _a.golden) || "";
+    const range = timeRange(golden) || { start: "", end: "" };
+    const bTrait = ELEMENT_TRAIT[b2.dominant || b2.dayElement] || ELEMENT_TRAIT.\uBAA9;
+    const bGod = GOD_GROUP_LABEL[b2.godDominant] || GOD_GROUP_LABEL.\uBE44\uAC81;
+    const sitTabs = `<div class="sit" role="tablist" aria-label="\uC0C1\uD669 \uACE0\uB974\uAE30">
+    ${SITUATIONS.map((s2) => `<button data-act="situation" data-key="${s2.key}" class="${sit === s2.key ? "on" : ""}" role="tab" aria-selected="${sit === s2.key}">${es(s2.label)}</button>`).join("")}
+  </div>`;
+    const syncBody = [
+      `<div class="rsec" style="padding-top:8px">${sitTabs}</div>`,
+      sec("TOGETHER \xB7 \uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", rl(es(talk.doTogether))),
+      sec("SAY IT LIKE THIS \xB7 \uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694", (talk.cheats || []).map((t2) => rl(es(t2))).join("")),
+      sec("HOLD \xB7 \uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", (talk.bans || []).slice(0, 1).map((t2) => rl(es(t2))).join("")),
+      sec("FACT \xB7 \uC774 \uC0AC\uC774 \uD55C \uAC00\uC9C0", rl(es(pair.factBomb)))
+    ].join("");
+    const frictionBody = [
+      sec("BAN \xB7 \uC774 \uB9D0\uC740 \uAE08\uC9C0", (fight.bans || []).map((t2) => rl(es(t2))).join("")),
+      sec("TUNE \xB7 \uC870\uC728\uBC95", (fight.cheats || []).map((t2) => rl(es(t2))).join("")),
+      sec("AFTER \xB7 \uC2F8\uC6B4 \uB2E4\uC74C \uB0A0", rl(es(fight.doTogether)))
+    ].join("");
+    const sparkBody = [
+      sec("WHERE \xB7 \uC5B4\uB514\uC11C", rl(es(((_b = pair.today) == null ? void 0 : _b.place) || "\uC870\uC6A9\uD55C \uC790\uB9AC"))),
+      sec("MOOD \xB7 \uBD84\uC704\uAE30", rl(es(((_c = pair.today) == null ? void 0 : _c.mood) || ""))),
+      ((_d = pair.today) == null ? void 0 : _d.relationLine) ? sec("TODAY \xB7 \uC624\uB298 \uB450 \uC0AC\uB78C \uC0AC\uC774", rl(es(pair.today.relationLine))) : "",
+      sec("OPEN \xB7 \uB300\uD654 \uC5EC\uB294 \uD301", rl(es((talkOf(pair, "usual").cheats || [])[0] || lens.translated)))
+    ].join("");
+    const myLensBody = [
+      sec("TRANSLATE \xB7 \uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74", rl(es(lens.translated))),
+      sec("TRY \xB7 \uC774\uBC88 \uC8FC\uC5D0 \uD574\uBCFC \uAC83", rl(es(lens.experiment)))
+    ].join("");
+    const theirLensBody = [
+      sec(`${b2.name}\uC758 \uACB0`, [
+        rl(`<strong>${es(elLabel(b2.dayElement))} \uAE30\uC6B4 \xB7 ${es(bGod.label)} \uCABD</strong>\uC774 \uAC15\uD55C \uC0AC\uB78C\uC774\uC5D0\uC694.`),
+        rl(es(bTrait.overLife.personality))
+      ].join("")),
+      sec("GO \xB7 \uB2E4\uAC00\uAC00\uB294 \uBC29\uC2DD", [
+        rl(es((closer.cheats || [])[1] || (closer.cheats || [])[0] || "")),
+        rl(es(pair.tag))
+      ].join(""))
+    ].join("");
+    const actionBody = [
+      sec("AVOID \xB7 \uC774\uAC74 \uD53C\uD558\uC138\uC694", rl(es(closer.fightTogether))),
+      sec("TODAY \xB7 \uC624\uB298 \uBC14\uB85C \uD574\uBCFC \uD55C \uAC00\uC9C0", [
+        rl(`<strong>${es((closer.cheats || [])[0] || "")}</strong>`),
+        rl(es(closer.doTogether))
+      ].join("")),
+      golden ? sec("HOURS \xB7 \uC624\uB298 \uC798 \uD1B5\uD558\uB294 \uB54C", [
+        rl(`<span class="k">${es(golden)}</span>`),
+        rl(`${es(b2.name)}\uC5D0\uAC8C \uB9D0 \uAC70\uB294 \uAC74 \uC774\uB54C\uAC00 \uC81C\uC77C \uD3B8\uD574\uC694.`)
+      ].join("")) : ""
+    ].join("");
     const pages = [
       page({
         no: 1,
@@ -8134,44 +8355,55 @@
       page({
         no: 2,
         label: "\uC798 \uB9DE\uB294 \uAC83",
-        visual: vHanja({ glyph: fit.g, en: fit.en }),
-        head: esc(clip(talk.doTogether, 46)),
-        desc: esc(clip(pair.factBomb, 52))
+        visual: vBand({ big: fit.g, en: `SYNC \xB7 ${fit.en}`, sub: `${pair.nickname} \xB7 ${talk.situation.label}` }),
+        head: esc(clip(talk.point, 46)),
+        desc: esc(clip("\uC0C1\uD669\uC744 \uBC14\uAFB8\uBA74 \uAC19\uC740 \uC0AC\uC774\uB3C4 \uB2E4\uB974\uAC8C \uC77D\uD600\uC694.", 52)),
+        body: syncBody
       }),
       page({
         no: 3,
         label: "\uBD80\uB52A\uD788\uB294 \uAC83",
-        visual: vHanja({ glyph: clash.g, en: clash.en }),
-        head: esc(clip(talk.fightTogether, 46)),
-        desc: esc(clip(talk.bans[0] || pair.tag, 52))
+        visual: vBand({ big: clash.g, en: `FRICTION \xB7 ${clash.en}`, sub: "\uBD80\uB52A\uD788\uB294 \uC9C0\uC810\uACFC \uC870\uC728\uBC95" }),
+        head: esc(clip(fight.fightTogether, 46)),
+        desc: esc(clip(fight.point, 52)),
+        body: frictionBody
       }),
       page({
         no: 4,
         label: "\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C",
         cls: "invert",
-        visual: vQuestion(((_a = pair.today) == null ? void 0 : _a.topic) || "\uC624\uB298 \uC774 \uC0AC\uB78C\uACFC \uBB58 \uC774\uC57C\uAE30\uD558\uBA74 \uC88B\uC744\uAE4C\uC694"),
-        desc: esc(clip("\uC774 \uC9C8\uBB38 \uD558\uB098\uB85C \uC624\uB298 \uB300\uD654\uB97C \uC2DC\uC791\uD574 \uBCF4\uC138\uC694.", 52))
+        visual: vQuestion(((_e2 = pair.today) == null ? void 0 : _e2.topic) || "\uC624\uB298 \uC774 \uC0AC\uB78C\uACFC \uBB58 \uC774\uC57C\uAE30\uD558\uBA74 \uC88B\uC744\uAE4C\uC694"),
+        desc: esc(clip("\uC774 \uC9C8\uBB38 \uD558\uB098\uB85C \uC624\uB298 \uB300\uD654\uB97C \uC2DC\uC791\uD574 \uBCF4\uC138\uC694.", 52)),
+        body: sparkBody
       }),
       page({
         no: 5,
-        label: "\uCE5C\uD574\uC9C0\uB294 \uBC95",
-        visual: vHanja({ glyph: "\u554F", en: "ASK FIRST", sub: "GOLDEN MOVE" }),
-        head: esc(clip(talk.cheats[0] || lens.translated, 46)),
-        desc: esc(clip(lens.experiment, 52))
+        label: "\uB0B4 \uB80C\uC988",
+        visual: vBand({ big: "\u773C", en: "MY LENS", sub: `\uB0B4\uAC00 \uBCF4\uB294 ${b2.name}` }),
+        head: esc(clip(lens.myLens, 46)),
+        desc: esc(clip("\uAC19\uC740 \uC7A5\uBA74\uC744 \uB0B4 \uCABD\uC5D0\uC11C \uBA3C\uC800 \uC77D\uC5B4\uBD24\uC5B4\uC694.", 52)),
+        body: myLensBody
       }),
       page({
         no: 6,
-        label: "\uB0B4 \uB80C\uC988",
-        visual: vHanja({ glyph: "\u773C", en: "MY LENS" }),
-        head: esc(clip(lens.myLens, 46)),
-        desc: esc(clip(lens.translated, 52))
+        label: "\uC0C1\uB300 \uB80C\uC988",
+        visual: vBand({ big: "\u5F7C", en: "THEIR LENS", sub: `${b2.name}\uC774 \uBCF4\uB294 \uB098` }),
+        head: esc(clip(lens.theirLens, 46)),
+        desc: esc(clip(`${b2.name} \uCABD\uC5D0\uC11C \uBCF4\uBA74 \uAC19\uC740 \uC7A5\uBA74\uC774 \uC774\uB807\uAC8C \uBCF4\uC5EC\uC694.`, 52)),
+        body: theirLensBody
       }),
       page({
         no: 7,
-        label: "\uC0C1\uB300 \uB80C\uC988",
-        visual: vHanja({ glyph: "\u5F7C", en: "THEIR LENS" }),
-        head: esc(clip(lens.theirLens, 46)),
-        desc: esc(clip(`${b2.name} \uCABD\uC5D0\uC11C \uBCF4\uBA74 \uAC19\uC740 \uC7A5\uBA74\uC774 \uC774\uB807\uAC8C \uBCF4\uC5EC\uC694.`, 52))
+        label: "\uCE5C\uD574\uC9C0\uB294 \uBC95",
+        visual: vBand({
+          big: range.start || "\u4ECA",
+          size: range.start ? "clock" : "",
+          en: "ACTION \xB7 GOLDEN MOVE",
+          sub: golden ? `${golden} \xB7 \uC624\uB298 \uBC14\uB85C` : "\uC624\uB298 \uBC14\uB85C \uD574\uBCFC \uD55C \uAC00\uC9C0"
+        }),
+        head: esc(clip(closer.point, 46)),
+        desc: esc(clip("\uC624\uB298 \uC774 \uD55C \uAC00\uC9C0\uB9CC \uD574\uBCF4\uC138\uC694.", 52)),
+        body: actionBody
       })
     ];
     return feedShell(app2, "chemi", pages, { back: "\uBAA9\uB85D" });
@@ -8667,7 +8899,8 @@
       month: null,
       selectedDate: null,
       rel: "all",
-      pairOpen: false
+      pairOpen: false,
+      chapOpen: "day"
     },
     tab: "today",
     checks: loadChecks(),
@@ -8808,6 +9041,17 @@
     const tabs = document.querySelector(".tabbar");
     if (tabs) tabs.classList.toggle("invert", on);
   }
+  function markRichBody(box) {
+    box.classList.toggle("has-more", box.scrollHeight - box.scrollTop - box.clientHeight > 4);
+  }
+  function mountRichBodies() {
+    document.querySelectorAll(".rbody").forEach((box) => {
+      markRichBody(box);
+      if (box.dataset.bound === "1") return;
+      box.dataset.bound = "1";
+      box.addEventListener("scroll", () => markRichBody(box), { passive: true });
+    });
+  }
   function parallax(feed, pages) {
     const h2 = feed.clientHeight || 1;
     pages.forEach((p2) => {
@@ -8828,6 +9072,7 @@
     pages[0].classList.add("is-active");
     setIndicator(1, pages.length);
     syncTopbar(pages[0]);
+    mountRichBodies();
     const reduce = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     if (feedObserver) feedObserver.disconnect();
     if ("IntersectionObserver" in window) {
@@ -9220,7 +9465,7 @@
     render();
   }
   document.addEventListener("click", async (ev) => {
-    var _a, _b, _c, _d, _e2, _f, _g;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i;
     const el = ev.target.closest("[data-act]");
     if (!el) return;
     const act = el.dataset.act;
@@ -9254,10 +9499,22 @@
       if (!sd) return;
       app.ui.pillar = key;
       const p2 = (_a = sd.panels) == null ? void 0 : _a[key];
+      const salGroup = (_c = (_b = sd.sinsalStory) == null ? void 0 : _b.groups) == null ? void 0 : _c.find((g2) => g2.key === key);
+      const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
+      const salBlock = salList.length ? `<div class="divider"></div>
+      <div class="tgbox">
+        <div class="tgbox-t">\uC774 \uC790\uB9AC\uC758 \uC2E0\uC0B4</div>
+        ${salList.map((s2) => `<div class="tgh">
+          <div class="tghk">${s2.good ? "\uB3C4\uC6C0" : "\uC870\uC2EC"}</div>
+          <div class="tghm"><b>${esc(s2.name)}</b><span>${esc(s2.plain || "")}</span></div>
+          <p class="tgdesc">${esc(s2.at || s2.desc || "")}</p>
+        </div>`).join("")}
+      </div>` : "";
       openSheet(`
       <h2>${esc(p2 ? p2.label : "\uC790\uB9AC")} \uD480\uC774</h2>
       <p class="sub">${esc((p2 == null ? void 0 : p2.stageText) || "")}</p>
       ${tenGodPanelHtml(sd, key)}
+      ${salBlock}
       <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>
     `);
       return;
@@ -9359,7 +9616,7 @@
     }
     if (act === "jump-month") {
       const m2 = Number(el.dataset.month);
-      app.ui.month = { y: (_c = (_b = app.ui.month) == null ? void 0 : _b.y) != null ? _c : app.todayDate.getFullYear(), m: m2 };
+      app.ui.month = { y: (_e2 = (_d = app.ui.month) == null ? void 0 : _d.y) != null ? _e2 : app.todayDate.getFullYear(), m: m2 };
       const first = new Date(app.ui.month.y, m2 - 1, 1);
       app.ui.selectedDate = isoOf2(first);
       closeSheet();
@@ -9422,7 +9679,24 @@
     }
     if (act === "situation") {
       app.ui.situation = el.dataset.key;
-      render();
+      render({ keep: true });
+      return;
+    }
+    if (act === "chapter") {
+      const key = el.dataset.key;
+      app.ui.chapOpen = app.ui.chapOpen === key ? null : key;
+      const list = el.closest(".acc");
+      if (!list) return;
+      list.querySelectorAll("[data-chap]").forEach((node) => {
+        const on = node.dataset.chap === app.ui.chapOpen;
+        node.classList.toggle("open", on);
+        const head = node.querySelector(".acc-head");
+        if (head) head.setAttribute("aria-expanded", on ? "true" : "false");
+        const pm = node.querySelector(".pm");
+        if (pm) pm.textContent = on ? "\u2013" : "+";
+        const body = node.querySelector(".acc-body");
+        if (body) body.hidden = !on;
+      });
       return;
     }
     if (act === "pillar") {
@@ -9466,7 +9740,7 @@
     }
     if (act === "toggle-acc") {
       app.ui.accOpen = !app.ui.accOpen;
-      (_d = document.querySelector(".acc")) == null ? void 0 : _d.classList.toggle("open", app.ui.accOpen);
+      (_f = document.querySelector(".acc")) == null ? void 0 : _f.classList.toggle("open", app.ui.accOpen);
       return;
     }
     if (act === "open-today-share") {
@@ -9486,7 +9760,7 @@
         const total = wrap.querySelectorAll('[data-act="check-item"]').length;
         const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
         count.textContent = `${now}/${total}`;
-        const chapTag = (_e2 = el.closest("[data-hub-chapter]")) == null ? void 0 : _e2.querySelector("[data-chap-check]");
+        const chapTag = (_g = el.closest("[data-hub-chapter]")) == null ? void 0 : _g.querySelector("[data-chap-check]");
         if (chapTag) chapTag.textContent = ` \xB7 \uCCB4\uD06C ${now}/${total}`;
       }
       return;
@@ -9531,7 +9805,7 @@
     if (act === "remove-person") {
       const id = el.dataset.id;
       app.state.people = app.state.people.filter((p2) => p2.id !== id);
-      if (((_f = app.state.lastPair) == null ? void 0 : _f.bId) === id) {
+      if (((_h = app.state.lastPair) == null ? void 0 : _h.bId) === id) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
       save();
@@ -9558,7 +9832,7 @@
       return;
     }
     if (act === "invite-save") {
-      if (!app.state.me && ((_g = app.inviteSaved) == null ? void 0 : _g.me)) app.state.me = app.inviteSaved.me;
+      if (!app.state.me && ((_i = app.inviteSaved) == null ? void 0 : _i.me)) app.state.me = app.inviteSaved.me;
       const inv = app.invite;
       if (inv && !app.state.people.some((p2) => p2.birth === inv.b && p2.name === inv.n)) {
         const person = {
@@ -9778,7 +10052,7 @@
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "6.1.0",
+    version: "8.0.0",
     pairOpen: () => app.ui.pairOpen
   };
 })();

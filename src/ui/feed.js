@@ -57,9 +57,11 @@ export function feedShell(app, tab, pages, opts = {}) {
   ${tabbar(tab)}`;
 }
 
-/** 지면 한 장 — 키커(번호·라벨) · 비주얼 · 헤드라인 · 설명(2줄 이내) */
+/** 지면 한 장 — 키커(번호·라벨) · 비주얼 · 헤드라인 · 설명(2줄 이내)
+ *  body 를 넣으면 '리치 지면': 포스터는 위에 고정, 아래 본문만 자기 높이에서 스크롤된다. */
 export function page(o) {
-  return `<section class="page ${o.cls || ''}" data-idx="${o.no}" data-page-no="${pad2(o.no)}">
+  const rich = Boolean(o.body);
+  return `<section class="page ${rich ? 'rich' : ''} ${o.cls || ''}" data-idx="${o.no}" data-page-no="${pad2(o.no)}">
     <div class="page-kick">
       <span class="no">${pad2(o.no)}</span>
       <span class="lab">${d.esc(o.label)}</span>
@@ -71,6 +73,7 @@ export function page(o) {
       ${o.desc ? `<p class="desc">${o.desc}</p>` : ''}
       ${o.foot ? `<div class="foot">${o.foot}</div>` : ''}
     </div>
+    ${rich ? `<div class="rbody" data-rbody>${o.body}</div>` : ''}
   </section>`;
 }
 
@@ -93,16 +96,23 @@ function sentences(text) {
   return out;
 }
 
-/** 한 문장으로 줄이고 길면 단어 경계에서 자른다 — 설명 2줄 유지용 */
+/** 한 문장으로 줄이고 길면 단어 경계에서 자른다 — 설명 2줄 유지용.
+ *  따옴표 안에서 끊기면 따옴표 앞까지만 남긴다(문장이 부러져 보이지 않게). */
 export function clip(text, max = 46) {
   const list = sentences(text);
   if (!list.length) return '';
-  let s = list[0];
+  const s = list[0];
   if (s.length <= max) return s;
-  const cut = s.slice(0, max);
+  let cut = s.slice(0, max);
   const sp = cut.lastIndexOf(' ');
-  const base = sp > max * 0.6 ? cut.slice(0, sp) : cut;
-  return `${base.replace(/[,.·]$/, '')}…`;
+  if (sp > max * 0.6) cut = cut.slice(0, sp);
+  const open = Math.max(cut.lastIndexOf('"'), cut.lastIndexOf('“'));
+  if (open > 0) {
+    const after = cut.slice(open + 1);
+    const closed = /["”]/.test(after) || /["”]$/.test(cut);
+    if (!closed) cut = cut.slice(0, open);
+  }
+  return `${cut.replace(/[,.·\s]+$/, '')}…`;
 }
 
 /** 두 문장까지 — 헤드라인이 문장 하나로 안 끝날 때 */
@@ -143,6 +153,17 @@ export function vHanja(o) {
     ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
     ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
   `, o.cls || 'glyph');
+}
+
+/** 리치 지면용 가로 포스터 — 왼쪽 큰 글자/숫자, 오른쪽 영문·설명 */
+export function vBand(o) {
+  return vFrame(`
+    <div class="vband-main ${o.size || ''}">${d.esc(o.big || '')}</div>
+    <div class="vband-side">
+      ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
+      ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
+    </div>
+  `, 'band');
 }
 
 /** 거대한 숫자 (지수·점수) */
@@ -193,8 +214,8 @@ export function vQuestion(text) {
   return `<div class="visual-inner vquestion-wrap"><h1 class="vquestion">${d.esc(text)}</h1></div>`;
 }
 
-/** 원국 네 기둥 표 — 이 지면의 표 하나 */
-export function vPillars(pillars, hasHour) {
+/** 원국 네 기둥 표 — 이 지면의 표 하나. bare 면 액자 없이 본문 안에 바로 놓는다. */
+export function vPillars(pillars, hasHour, opts = {}) {
   const order = ['year', 'month', 'day', 'hour'];
   const byKey = Object.fromEntries(pillars.map((p) => [p.key, p]));
   const cols = order.filter((k) => k !== 'hour' || hasHour);
@@ -212,15 +233,15 @@ export function vPillars(pillars, hasHour) {
       <span class="phg">${d.esc(hangul)}</span>
     </button></td>`;
   };
-  return vFrame(`
-    <table class="vtable vpillars">
+  const table = `<table class="vtable vpillars">
       <thead><tr><th scope="col" class="corner">자리</th>${head}</tr></thead>
       <tbody>
         <tr><th scope="row">위</th>${cols.map((k) => cell(k, 'stem', 'r1')).join('')}</tr>
         <tr><th scope="row">아래</th>${cols.map((k) => cell(k, 'branch', 'r2')).join('')}</tr>
       </tbody>
-    </table>
-  `, 'table');
+    </table>`;
+  if (opts.bare) return table;
+  return vFrame(table, 'table');
 }
 
 const COLOR = { 목: 'var(--el-mok)', 화: 'var(--el-hwa)', 토: 'var(--el-to)', 금: 'var(--el-geum)', 수: 'var(--el-su)' };
