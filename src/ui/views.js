@@ -64,7 +64,6 @@ export function renderLanding(app) {
       </div>
     </div>
     <div class="land-rows">${rows}</div>
-    <p class="colophon">재미로 보는 콘텐츠예요. 사람을 단정하지 않아요.</p>
   </main>
   ${tabbar('home')}`;
 }

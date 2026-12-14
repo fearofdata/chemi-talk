@@ -8346,7 +8346,6 @@
       </div>
     </div>
     <div class="land-rows">${rows}</div>
-    <p class="colophon">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694. \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
   </main>
   ${tabbar("home")}`;
   }
