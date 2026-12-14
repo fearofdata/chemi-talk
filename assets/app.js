@@ -9697,6 +9697,8 @@
         const body = node.querySelector(".acc-body");
         if (body) body.hidden = !on;
       });
+      const rich = el.closest(".rbody");
+      if (rich) markRichBody(rich);
       return;
     }
     if (act === "pillar") {
