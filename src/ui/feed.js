@@ -279,6 +279,7 @@ export function vMoves(rows, sub) {
 }
 export function vNum(o) {
   return vField(`
+    ${o.who ? `<div class="vwho">${d.esc(o.who)}</div>` : ''}
     <div class="vnum ${o.small ? 'sm' : ''}" ${typeof o.num === 'number' ? `data-count="${o.num}"` : ''}>${d.esc(String(o.num))}${o.unit ? `<i>${d.esc(o.unit)}</i>` : ''}</div>
     ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
     ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}

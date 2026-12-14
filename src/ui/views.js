@@ -728,12 +728,12 @@ export function renderPairFeed(app) {
       no: 3,
       label: '오늘 둘의 케미',
       cls: 'invert',
-      visual: vNum({ num: pair.todayScore, unit: '점', en: 'TODAY', sub: `${app.todayHub?.dateLabel || d.todayLabel(app.todayDate)} · ${pair.todayBand.label}` }),
+      visual: vNum({ num: pair.todayScore, unit: '점', en: 'TODAY', who: `${a.name} × ${b.name}`, sub: `${app.todayHub?.dateLabel || d.todayLabel(app.todayDate)} · ${pair.todayBand.label}` }),
       head: es(clip(day.between.head, 34)),
       desc: es(clip(day.state.line, 64)),
       body: [
         ROWS([
-          { k: '둘 사이', v: clip(day.between.bonds, 42) },
+          { k: '둘 사이', v: clip(day.between.bonds, 66) },
           { k: '오늘 할 것', v: clip(day.state.tip, 42) },
           { k: '대화 주제', v: clip(day.talk.topic, 40) },
           { k: golden ? '골든타임' : '자리', v: golden || clip(day.talk.place, 40) },

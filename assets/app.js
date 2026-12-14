@@ -8637,6 +8637,7 @@
   }
   function vNum(o2) {
     return vField(`
+    ${o2.who ? `<div class="vwho">${esc(o2.who)}</div>` : ""}
     <div class="vnum ${o2.small ? "sm" : ""}" ${typeof o2.num === "number" ? `data-count="${o2.num}"` : ""}>${esc(String(o2.num))}${o2.unit ? `<i>${esc(o2.unit)}</i>` : ""}</div>
     ${o2.en ? `<div class="ven">${esc(o2.en)}</div>` : ""}
     ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
@@ -9490,12 +9491,12 @@
         no: 3,
         label: "\uC624\uB298 \uB458\uC758 \uCF00\uBBF8",
         cls: "invert",
-        visual: vNum({ num: pair.todayScore, unit: "\uC810", en: "TODAY", sub: `${((_b = app2.todayHub) == null ? void 0 : _b.dateLabel) || todayLabel(app2.todayDate)} \xB7 ${pair.todayBand.label}` }),
+        visual: vNum({ num: pair.todayScore, unit: "\uC810", en: "TODAY", who: `${a2.name} \xD7 ${b2.name}`, sub: `${((_b = app2.todayHub) == null ? void 0 : _b.dateLabel) || todayLabel(app2.todayDate)} \xB7 ${pair.todayBand.label}` }),
         head: es(clip(day.between.head, 34)),
         desc: es(clip(day.state.line, 64)),
         body: [
           ROWS([
-            { k: "\uB458 \uC0AC\uC774", v: clip(day.between.bonds, 42) },
+            { k: "\uB458 \uC0AC\uC774", v: clip(day.between.bonds, 66) },
             { k: "\uC624\uB298 \uD560 \uAC83", v: clip(day.state.tip, 42) },
             { k: "\uB300\uD654 \uC8FC\uC81C", v: clip(day.talk.topic, 40) },
             { k: golden ? "\uACE8\uB4E0\uD0C0\uC784" : "\uC790\uB9AC", v: golden || clip(day.talk.place, 40) }
