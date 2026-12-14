@@ -80,7 +80,7 @@ function masthead(ctx, dateLabel = '', issue = 'VOL.12') {
   ctx.fillRect(PAD, 78, 12, 12);
   ctx.fillStyle = C.ink;
   ctx.font = `700 34px ${MONO}`;
-  ctx.fillText('CHEMI', PAD + 26, 92);
+  ctx.fillText('SAJU-CHEMI', PAD + 26, 92);
   ctx.textAlign = 'right';
   ctx.fillStyle = C.ink3;
   ctx.font = `500 22px ${MONO}`;
@@ -89,7 +89,7 @@ function masthead(ctx, dateLabel = '', issue = 'VOL.12') {
   rule(ctx, 122, C.ink, 2);
 }
 
-function footer(ctx, left = '', right = 'CHEMI') {
+function footer(ctx, left = '', right = 'SAJU-CHEMI') {
   rule(ctx, H - 128, C.hair, 2);
   ctx.fillStyle = C.ink3;
   ctx.font = `500 22px ${SANS}`;
@@ -118,7 +118,7 @@ function metaRow(ctx, y, label, value) {
 export function drawShareCard(canvas, data) {
   const ctx = canvas.getContext('2d');
   base(ctx);
-  masthead(ctx, data.dateLabel, 'CHEMI TALK');
+  masthead(ctx, data.dateLabel, 'SAJU-CHEMI TALK');
 
   ctx.fillStyle = C.ink3;
   ctx.font = `500 24px ${MONO}`;
@@ -182,14 +182,14 @@ export function drawShareCard(canvas, data) {
   ctx.font = `400 31px ${SANS}`;
   drawLines(ctx, banLines, PAD, by, 42);
 
-  footer(ctx, data.label || '사주로 본 케미', 'CHEMI TALK');
+  footer(ctx, data.label || '사주로 본 케미', 'SAJU-CHEMI TALK');
 }
 
 /* 내 사주 카드 */
 export function drawSelfCard(canvas, data) {
   const ctx = canvas.getContext('2d');
   base(ctx);
-  masthead(ctx, data.dateLabel, 'CHEMI ME');
+  masthead(ctx, data.dateLabel, 'SAJU-CHEMI ME');
 
   ctx.fillStyle = C.ink3;
   ctx.font = `500 24px ${MONO}`;
@@ -250,14 +250,14 @@ export function drawSelfCard(canvas, data) {
   const tipLines = wrapText(ctx, data.balanceTip || '', W - PAD * 2, 2);
   drawLines(ctx, tipLines, PAD, y + 52, 38);
 
-  footer(ctx, data.caption || '내 사주 전체 결과는 CHEMI에서', 'CHEMI ME');
+  footer(ctx, data.caption || '내 사주 전체 결과는 CHEMI에서', 'SAJU-CHEMI ME');
 }
 
 /* 오늘의 부적 카드 */
 export function drawTodayCard(canvas, data) {
   const ctx = canvas.getContext('2d');
   base(ctx);
-  masthead(ctx, data.dateLabel, 'CHEMI TODAY');
+  masthead(ctx, data.dateLabel, 'SAJU-CHEMI TODAY');
 
   ctx.fillStyle = C.ink3;
   ctx.font = `500 24px ${MONO}`;
@@ -332,7 +332,7 @@ export function drawTodayCard(canvas, data) {
     drawLines(ctx, lines, b.x, boxY + 100, 40);
   });
 
-  footer(ctx, '오늘 하루 부적 · 매일 새로 바뀜', 'CHEMI TODAY');
+  footer(ctx, '오늘 하루 부적 · 매일 새로 바뀜', 'SAJU-CHEMI TODAY');
 }
 
 export function cardDataUrl(canvas) {

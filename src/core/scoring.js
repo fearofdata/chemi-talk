@@ -2,9 +2,10 @@
  * 케미 스코어링 + 조립 (사주 100%)
  * 생일(＋출생시간)만으로 완결된다. MBTI 입력은 받지 않는다.
  */
-import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS, GENERATES } from './saju.js';
+import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS, GENERATES, ELEMENT_LABEL } from './saju.js';
 import { ARCHETYPES, SITUATIONS, scoreBand } from '../content/archetype.js';
 import { DAILY, ILJIN_RELATION_LINE } from '../content/daily.js';
+import * as PD from '../content/pairDeep.js';
 
 export function hashStr(str) {
   let h = 2166136261;
@@ -146,6 +147,164 @@ export function analyzePair(a, b, today) {
         relationLine: ILJIN_RELATION_LINE[elementRelation(today.stemElement, a.dayElement).type] || '',
       }
       : null,
+  };
+}
+
+/* ---------------- 케미 7쪽 디벨롭(v9) ---------------- */
+
+const elLabel = (e) => ELEMENT_LABEL[e] || e || '';
+const fmt = (text, vars) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+
+/** 일하는 속도와 감정을 꺼내는 속도 — 사람 사이 차이를 짚는 기준 */
+const SPEED = { 화: 5, 목: 4, 금: 3, 토: 2, 수: 1 };
+const EXPRESS = { 화: 5, 목: 4, 금: 3, 토: 2, 수: 1 };
+
+/**
+ * 01 커버 — 관계 주도권 역학
+ * 상대가 내게 들어오는 자리(십성)로 누가 끌고 누가 받치는지 정한다.
+ */
+export function powerDynamic(a, b) {
+  const god = tenGod(a.dayStem, b.dayStem);
+  const r = PD.ROLE[god] || PD.ROLE.비견;
+  return {
+    god,
+    me: r.me,
+    other: r.other,
+    line: fmt(r.line, { a: a.name, b: b.name }),
+    tip: fmt(r.tip, { a: a.name, b: b.name }),
+  };
+}
+
+/**
+ * 02 사주로 본 두 사람 — 어떻게 맞고 어떻게 다른가
+ * 기운 관계(생극) · 빈자리 보완 · 태어난 날 자리/기운의 합과 부딪힘 · 일할 때/사석에서
+ */
+export function originOf(a, b) {
+  const rel = elementRelation(a.dayElement, b.dayElement);
+  const key = rel.type === '비' ? 'same' : `${rel.type}:${rel.direction}`;
+  const meet = PD.MEET[key] || PD.MEET.same;
+  const vars = { meEl: elLabel(a.dayElement), otherEl: elLabel(b.dayElement), a: a.name, b: b.name };
+
+  const fill = [];
+  if (b.dominant === a.lacking) fill.push(fmt(PD.FILL.gives, { b: b.name, lack: elLabel(a.lacking) }));
+  if (a.dominant === b.lacking) fill.push(fmt(PD.FILL.takes, { b: b.name, over: elLabel(a.dominant) }));
+  if (!fill.length) {
+    fill.push(a.lacking === b.lacking
+      ? fmt(PD.FILL.sameLack, { lack: elLabel(a.lacking) })
+      : fmt(PD.FILL.else, { b: b.name, lack: elLabel(a.lacking) }));
+  }
+
+  const br = branchRelation(a.dayBranch, b.dayBranch);
+  const st = stemRelation(a.dayStem, b.dayStem);
+  const joins = [PD.BRANCH_MEET[br] || PD.BRANCH_MEET.무관];
+  if (PD.STEM_MEET[st]) joins.push(PD.STEM_MEET[st]);
+
+  const workOf = (p) => `${p.name} 쪽은 ${PD.WORK[p.dayElement].speed}. 보고할 땐 ${PD.WORK[p.dayElement].report}.`;
+  const speedA = SPEED[a.dayElement] || 3;
+  const speedB = SPEED[b.dayElement] || 3;
+  const gap = Math.abs(speedA - speedB);
+  const fast = speedA > speedB ? a.name : b.name;
+  const slow = speedA > speedB ? b.name : a.name;
+  const workDiff = fmt(PD.WORK_GAP[gap >= 2 ? 'far' : gap === 1 ? 'near' : 'same'], { fast, slow });
+
+  const lifeOf = (p) => `${p.name} 쪽은 ${PD.LIFE[p.dayBranchElement] || PD.LIFE[p.dayElement]}.`;
+  const talkOf2 = (p) => `${p.name} 쪽 말투는 ${PD.TALK[p.godDominant] || PD.TALK.비견}이에요.`;
+  const exA = EXPRESS[a.dayBranchElement] || 3;
+  const exB = EXPRESS[b.dayBranchElement] || 3;
+  const lifeDiff = Math.abs(exA - exB) >= 2
+    ? '서운한 날 표현 속도가 달라서, 한쪽은 벌써 말했는데 한쪽은 아직 정리 중이에요. 말이 나올 때까지 기다려 주는 쪽이 이겨요.'
+    : '감정을 꺼내는 속도가 비슷해서, 서운함이 오래 남지 않아요.';
+
+  return {
+    elementKey: key,
+    meet: { title: meet.title, line: fmt(meet.line, vars), tip: fmt(meet.tip, vars) },
+    fill,
+    joins,
+    work: { a: workOf(a), b: workOf(b), diff: workDiff },
+    life: {
+      a: lifeOf(a),
+      b: lifeOf(b),
+      talkA: talkOf2(a),
+      talkB: talkOf2(b),
+      diff: lifeDiff,
+      comfort: `${b.name} 쪽은 ${PD.COMFORT[b.godDominant] || PD.COMFORT.비견} 편해져요.`,
+    },
+  };
+}
+
+/** 오늘 상대의 컨디션 단계 */
+function dayLevel(v) {
+  if (v >= 4) return 'up';
+  if (v >= 1) return 'ok';
+  if (v >= -3) return 'low';
+  return 'spent';
+}
+
+const BAD_BONDS = ['부딪히기 쉬워요', '예민한 데가 올라와요', '작은 오해가 남기 쉬워요', '같은 말도 다르게 들려요'];
+
+/** 오늘 둘 사이의 결론 — smooth | mixed | caution */
+export function todayVerdict(pair, today) {
+  if (!today) return 'mixed';
+  const { a, b } = pair;
+  const bondOf = (p) => PD.TODAY_BOND[branchRelation(today.branch, p.dayBranch)] || PD.TODAY_BOND.무관;
+  const bonds = [bondOf(a), bondOf(b)];
+  const bad = bonds.filter((x) => BAD_BONDS.includes(x)).length;
+  const sum = (pair.today?.deltaA || 0) + (pair.today?.deltaB || 0);
+  if (bad >= 2 || sum <= -6) return 'caution';
+  if (bad === 0 && sum >= 4) return 'smooth';
+  return 'mixed';
+}
+
+/**
+ * 03 오늘 둘의 케미 — 상대의 오늘 상태 · 오늘 둘 사이 · 대화 주제와 골든타임
+ * 날짜가 바뀌면 이 세 가지가 매일 새로 나온다.
+ */
+export function todayPairView(pair, today, golden = '') {
+  const { a, b } = pair;
+  const deltaB = pair.today?.deltaB || 0;
+  const st = PD.THEIR_DAY[dayLevel(deltaB)];
+  const bondOf = (p) => PD.TODAY_BOND[branchRelation(today.branch, p.dayBranch)] || PD.TODAY_BOND.무관;
+  const bondA = bondOf(a);
+  const bondB = bondOf(b);
+  const verdict = todayVerdict(pair, today);
+  const between = PD.BETWEEN[verdict];
+  return {
+    verdict,
+    state: { line: fmt(st.line, { name: b.name }), tip: st.tip },
+    between: {
+      head: between.head,
+      bonds: fmt('오늘 기운은 {a} 쪽과 {bondA}, {b} 쪽과 {bondB}예요.', {
+        a: a.name, b: b.name, bondA, bondB,
+      }),
+      advice: between.line,
+      avoid: between.avoid,
+    },
+    talk: {
+      topic: pair.today?.topic || '',
+      mood: pair.today?.mood || '',
+      place: pair.today?.place || '',
+      golden,
+    },
+  };
+}
+
+/**
+ * 07 실전 처방 — 지뢰 · 첫 마디 · 기분 풀리는 한 방 · 오늘 어울리는 자리
+ */
+export function remedyOf(pair, verdict = 'mixed') {
+  const { b } = pair;
+  const fight = talkOf(pair, 'fight');
+  const closer = talkOf(pair, 'closer');
+  const date = pair.today?.iljin?.date || '';
+  const opener = pick(PD.OPENERS[b.dayElement] || PD.OPENERS.토, `${pair.pairKey}|opener|${date}`);
+  const praise = PD.PRAISE[b.godDominant] || PD.PRAISE.비겁;
+  return {
+    mines: (fight.bans || []).filter(Boolean),
+    opener,
+    praise: { point: praise.point, say: praise.say },
+    place: pair.today?.place || '조용히 오래 앉아 있을 수 있는 곳',
+    avoid: (PD.BETWEEN[verdict] || PD.BETWEEN.mixed).avoid,
+    action: (closer.cheats || [])[0] || '',
   };
 }
 

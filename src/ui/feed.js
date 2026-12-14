@@ -4,6 +4,7 @@
  * 상단 제호·하단 탭바는 고정, 지면은 100dvh 한 장.
  */
 import * as d from './dom.js';
+import { hanjaNote } from '../content/hanja.js';
 
 export const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -21,7 +22,7 @@ export const TABS = [
   { key: 'chemi', label: '케미' },
 ];
 
-/** 상단 고정 헤더 — 왼쪽 ■ CHEMI, 오른쪽 날짜 · 페이지 인디케이터 · 야간 토글 */
+/** 상단 고정 헤더 — 왼쪽 ■ SAJU-CHEMI, 오른쪽 날짜 · 페이지 인디케이터 · 야간 토글 */
 export function topbar(app, opts = {}) {
   const dark = app.ui.theme === 'dark';
   const index = opts.index || 1;
@@ -30,7 +31,7 @@ export function topbar(app, opts = {}) {
   return `<header class="topbar">
     <div class="topbar-brand">
       ${opts.back ? `<button class="mini tback" data-act="${opts.backAct || 'close-pair'}">${d.esc(opts.back)}</button>` : ''}
-      <span class="mark" aria-hidden="true"></span><span class="brand">CHEMI</span>
+      <span class="mark" aria-hidden="true"></span><button class="brand" data-act="home" aria-label="사주케미 메인으로">SAJU-CHEMI</button>
     </div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app.todayDate)}</span>
@@ -139,6 +140,13 @@ export function timeRange(text) {
 
 export const EL_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
 
+/** 한자 아래에 붙는 (발음) + 짧은 해석 — 한자가 덩그러니 나오지 않게 */
+export function hjNote(text, cls = '') {
+  const n = hanjaNote(text);
+  if (!n) return '';
+  return `<div class="hjnote ${cls}"><span class="hjread">(${d.esc(n.read)})</span><span class="hjmean">${d.esc(n.mean)}</span></div>`;
+}
+
 /* ---------------- 비주얼 ---------------- */
 
 /** 비주얼 액자 — 옅은 지면 + 1px 테두리 안에 그래픽 한 덩이 */
@@ -151,6 +159,7 @@ export function vHanja(o) {
   const two = Array.from(o.glyph || '').length > 1;
   return vFrame(`
     <div class="vglyph ${two ? 'vtwo' : ''}" ${o.color ? `style="color:${o.color}"` : ''}>${d.esc(o.glyph || '')}</div>
+    ${hjNote(o.glyph || '')}
     ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
     ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
   `, o.cls || 'glyph');
@@ -159,7 +168,10 @@ export function vHanja(o) {
 /** 리치 지면용 가로 포스터 — 왼쪽 큰 글자/숫자, 오른쪽 영문·설명 */
 export function vBand(o) {
   return vFrame(`
-    <div class="vband-main ${o.size || ''}">${d.esc(o.big || '')}</div>
+    <div class="vband-mainbox">
+      <div class="vband-main ${o.size || ''}">${d.esc(o.big || '')}</div>
+      ${hjNote(o.big || '')}
+    </div>
     <div class="vband-side">
       ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
       ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
@@ -182,9 +194,25 @@ export function vToday(o) {
     <div class="vnum sm">${d.esc(String(o.num))}</div>
     <div class="vdiv" aria-hidden="true"></div>
     <div class="vglyph small">${d.esc(o.glyph || '')}</div>
+    ${hjNote(o.glyph || '')}
     <div class="ven">${d.esc(o.en || '')}</div>
     ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
   `, 'today');
+}
+
+/** 오늘의 둘 — 점수와 오늘 일진 한자를 한 줄에 (리치 지면 포스터 높이에 맞춘 압축형) */
+export function vDay(o) {
+  return vFrame(`
+    <div class="vday-main">
+      <div class="vnum sm">${d.esc(String(o.num))}<i>점</i></div>
+      <div class="ven">${d.esc(o.en || '')}</div>
+      <div class="vsub">${d.esc(o.sub || '')}</div>
+    </div>
+    <div class="vday-hanja">
+      <div class="vglyph small">${d.esc(o.glyph || '')}</div>
+      ${hjNote(o.glyph || '')}
+    </div>
+  `, 'day');
 }
 
 /** 거대한 시간 숫자 */
@@ -229,9 +257,11 @@ export function vPillars(pillars, hasHour, opts = {}) {
     const hanja = field === 'stem' ? p.stemHanja : p.branchHanja;
     const hangul = field === 'stem' ? p.stem : p.branch;
     const color = field === 'stem' ? p.stemElement : p.branchElement;
+    const note = hanjaNote(hanja);
     return `<td class="${cls}"><button class="ptd" data-act="pillar-sheet" data-key="${k}" aria-label="${d.esc(p.label)} ${d.esc(hangul)} 자리 풀이">
       <span class="pglyph" style="color:${d.esc(colorHex(color))}">${d.esc(hanja)}</span>
-      <span class="phg">${d.esc(hangul)}</span>
+      <span class="phg">(${d.esc(hangul)})</span>
+      ${note ? `<span class="pmean">${d.esc(note.mean)}</span>` : ''}
     </button></td>`;
   };
   const table = `<table class="vtable vpillars">
@@ -273,6 +303,7 @@ export function vCalendar(cal, sel) {
 export function vFlow(o) {
   return vFrame(`
     ${o.glyph ? `<div class="vglyph vtwo" ${o.color ? `style="color:${o.color}"` : ''}>${d.esc(o.glyph)}</div>` : ''}
+    ${o.glyph ? hjNote(o.glyph) : ''}
     <div class="vyear">${d.esc(o.year)}</div>
     <div class="ven">${d.esc(o.en || '')}</div>
     ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
@@ -283,7 +314,7 @@ export function vFlow(o) {
 export function vCover(o) {
   return vFrame(`
     <div class="vcovscore">${d.esc(String(o.score))}<i>점</i></div>
-    <div class="ven">CHEMI · ${d.esc(o.band)}</div>
+    <div class="ven">SAJU-CHEMI · ${d.esc(o.band)}</div>
     <div class="vduo">
       <span>${d.esc(o.a)}</span><b aria-hidden="true">×</b><span>${d.esc(o.b)}</span>
     </div>

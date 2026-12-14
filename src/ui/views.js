@@ -2,7 +2,7 @@
  * 화면 렌더 — 풀스크린 피드 (순수 문자열 템플릿). 이벤트는 main.js 위임 처리.
  * 탭 3개: 내 사람들(카탈로그) · 케미 토크(7쪽 피드) · 나(11쪽 피드)
  */
-import { talkOf, lensOf } from '../core/scoring.js';
+import { talkOf, lensOf, powerDynamic, originOf, todayPairView, remedyOf } from '../core/scoring.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { SAMPLE_PEOPLE } from '../content/samples.js';
 import { ELEMENT_LABEL } from '../core/saju.js';
@@ -10,9 +10,10 @@ import { lunarNote } from '../core/lunar.js';
 import { STEM_IMAGE, BRANCH_IMAGE, ELEMENT_TRAIT, GOD_GROUP_LABEL } from '../content/sajuReport.js';
 import {
   page, vFrame, vHanja, vToday, vNum, vTime, vElements, vQuestion, vPillars, vBand,
-  vCalendar, vFlow, vCover, feedShell, topbar, tabbar, clip, clip2, timeRange,
-  EL_HANJA, pad2, colorHex,
+  vCalendar, vFlow, vCover, vDay, feedShell, topbar, tabbar, clip, clip2, timeRange,
+  EL_HANJA, pad2, colorHex, hjNote,
 } from './feed.js';
+import { birthText, timeParts } from '../core/parseInput.js';
 import * as d from './dom.js';
 
 const RELS = ['친구', '동료'];
@@ -21,8 +22,43 @@ const hanjaOfStem = (stem) => (STEM_IMAGE[stem] || {}).hanja || '';
 const hanjaOfBranch = (branch) => (BRANCH_IMAGE[branch] || {}).hanja || '';
 const elLabel = (e) => ELEMENT_LABEL[e] || e || '';
 
-function themeMeta(app, meta) {
-  return topbar(app, { meta });
+function themeMeta(app, meta, opts = {}) {
+  return topbar(app, { meta, ...opts });
+}
+
+/* ---------------- 메인(랜딩) — 사주케미 표지 ---------------- */
+export function renderLanding(app) {
+  const hasMe = Boolean(app.state.me?.birth);
+  const rows = [
+    { no: '01', k: '오늘', v: '오늘 들어온 기운으로 하루 한 줄, 피할 실수, 먹히는 한 수' },
+    { no: '02', k: '내 사주', v: '태어난 날의 결부터 지금 지나고 있는 계절까지' },
+    { no: '03', k: '케미', v: '생일만 알면 그 사람과 어디서 맞고 어디서 부딪히는지' },
+  ].map((r) => `<div class="land-row">
+      <span class="land-no">${r.no}</span>
+      <div class="land-row-t"><b>${r.k}</b><span>${r.v}</span></div>
+    </div>`).join('');
+  return `${themeMeta(app, '메인')}
+  <main class="docpage landing" data-page="landing">
+    <section class="land-hero">
+      <div class="kick"><span>VOL.${pad2(app.todayDate.getMonth() + 1)}</span><span class="kick-sep"></span><span>사주 · 케미</span></div>
+      <div class="land-mark" aria-hidden="true"></div>
+      <h1 class="land-h">사주케미</h1>
+      <p class="land-en">SAJU CHEMI</p>
+      <p class="land-hanja">四柱</p>
+      ${hjNote('四柱', 'left')}
+      <p class="land-lead">생일 하나로 오늘의 흐름과 사람 사이를 읽어요. 가입 없이, 이 기기에만 저장돼요.</p>
+    </section>
+    <div class="land-acts">
+      <button class="btn primary" data-act="start">${hasMe ? '오늘 보기' : '생일 넣고 시작하기'}</button>
+      <div class="land-two">
+        <button class="btn ghost" data-act="go-me">내 사주</button>
+        <button class="btn ghost" data-act="go-chemi">사람과의 케미</button>
+      </div>
+    </div>
+    <div class="land-rows">${rows}</div>
+    <p class="colophon">재미로 보는 콘텐츠예요. 사람을 단정하지 않아요.</p>
+  </main>
+  ${tabbar('home')}`;
 }
 
 /* ---------------- 온보딩 (무가입 · 생일만 필수) ---------------- */
@@ -34,12 +70,22 @@ function genderSeg(prefix, value = 'F') {
   <input type="hidden" id="${prefix}-gender" value="${value}"/>`;
 }
 
-function timeField(prefix, value = '') {
-  return `<div class="label">출생시간 <span class="opt">모르면 비워도 됨</span></div>
-    <div class="row">
-      <input class="input" type="time" id="${prefix}-time" value="${value || ''}"/>
-      <button type="button" class="btn ghost sm" data-act="time-none" data-target="${prefix}">시간 모름</button>
-    </div>`;
+export function timeField(prefix, value = '') {
+  const t = timeParts(value);
+  return `<div class="label">출생시간 <span class="opt">모르면 넘어가도 됨</span></div>
+    <div class="time-row">
+      <div class="seg seg-sm ampm" data-seg="${prefix}-ampm">
+        <button type="button" data-act="ampm" data-target="${prefix}" data-value="AM" class="${t.ampm === 'AM' ? 'on' : ''}">오전</button>
+        <button type="button" data-act="ampm" data-target="${prefix}" data-value="PM" class="${t.ampm === 'PM' ? 'on' : ''}">오후</button>
+      </div>
+      <div class="inputwrap">
+        <input class="input typing" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(t.text)}" placeholder="예: 0930" maxlength="5"/>
+        <span class="input-hint">여기에 입력</span>
+      </div>
+      <button type="button" class="btn ghost sm tgl" data-act="time-none" data-target="${prefix}">시간 모름</button>
+    </div>
+    <input type="hidden" id="${prefix}-ampm" value="${t.ampm}"/>
+    <p class="input-guide">0930이나 9:30처럼 넣으면 돼요. 오전·오후와 맞춰 24시간으로 정리해요.</p>`;
 }
 
 /** 양력 · 음력(평달/윤달) 선택 + 생년월일 — 온보딩·내 정보·상대 추가·초대장이 같이 쓴다 */
@@ -54,20 +100,24 @@ export function birthField(prefix, p = {}) {
         <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === 'solar' ? 'on' : ''}">양력</button>
         <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === 'lunar' ? 'on' : ''}">음력</button>
       </div>
-      <input class="input mt8" type="date" id="${prefix}-birth" value="${p.birth || ''}" min="1900-01-01" max="2099-12-31"/>
+      <div class="inputwrap mt8">
+        <input class="input typing" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(birthText(p.birth))}" placeholder="예: 19920514" maxlength="10"/>
+        <span class="input-hint">여기에 입력</span>
+      </div>
       <div class="seg seg-sm mt8" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
         <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${leap === '0' ? 'on' : ''}">평달</button>
         <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${leap === '1' ? 'on' : ''}">윤달</button>
       </div>
       <input type="hidden" id="${prefix}-cal" value="${cal}"/>
       <input type="hidden" id="${prefix}-leap" value="${leap}"/>
+      <p class="input-guide">숫자 8자리로 넣으면 1992.05.14로 정리돼요.</p>
       <p class="birth-note ${note ? '' : 'hidden'}" id="${prefix}-cal-note" data-cal-note>${d.esc(note)}</p>
     </div>`;
 }
 
 export function renderOnboarding(app) {
   const me = app.state.me || {};
-  return `${themeMeta(app, '창간호')}
+  return `${themeMeta(app, '창간호', { back: '홈', backAct: 'home' })}
   <main class="docpage onboard" data-page="onboarding">
     <section class="doc-cover">
       <div class="kick"><span>VOL.${pad2(app.todayDate.getMonth() + 1)}</span><span class="kick-sep"></span><span>창간호 · 내 사주</span></div>
@@ -79,7 +129,10 @@ export function renderOnboarding(app) {
       <div class="form">
         <div class="field">
           <div class="label">내 별명 <span class="opt">결과에 이 이름으로 나옴</span></div>
-          <input class="input" id="me-name" placeholder="나" value="${d.esc(me.name || '나')}" maxlength="12"/>
+          <div class="inputwrap">
+            <input class="input" id="me-name" placeholder="나" value="${d.esc(me.name || '나')}" maxlength="12"/>
+            <span class="input-hint">여기에 입력</span>
+          </div>
         </div>
         ${birthField('me', me)}
         <div class="field">${timeField('me', me.time || '')}</div>
@@ -577,7 +630,11 @@ export function renderPairFeed(app) {
   const fit = FIT_GLYPH[pair.archKey] || { g: '速', en: 'SAME SPEED' };
   const clash = CLASH_GLYPH[pair.archKey] || { g: '異', en: 'DIFFERENT' };
   const golden = app.todayHub?.golden || '';
-  const range = timeRange(golden) || { start: '', end: '' };
+  const mode = app.ui.pairMode === 'life' ? 'life' : 'work';
+  const role = powerDynamic(a, b);
+  const origin = originOf(a, b);
+  const day = todayPairView(pair, app.today, golden);
+  const rem = remedyOf(pair, day.verdict);
   const bTrait = ELEMENT_TRAIT[b.dominant || b.dayElement] || ELEMENT_TRAIT.목;
   const bGod = GOD_GROUP_LABEL[b.godDominant] || GOD_GROUP_LABEL.비겁;
 
@@ -599,58 +656,150 @@ export function renderPairFeed(app) {
     sec('AFTER · 싸운 다음 날', rl(es(fight.doTogether))),
   ].join('');
 
-  const sparkBody = [
-    sec('WHERE · 어디서', rl(es(pair.today?.place || '조용한 자리'))),
-    sec('MOOD · 분위기', rl(es(pair.today?.mood || ''))),
-    pair.today?.relationLine ? sec('TODAY · 오늘 두 사람 사이', rl(es(pair.today.relationLine))) : '',
-    sec('OPEN · 대화 여는 팁', rl(es((talkOf(pair, 'usual').cheats || [])[0] || lens.translated))),
+  /* 02 — 사주로 본 두 사람 */
+  const modeTabs = `<div class="mtabs" role="tablist" aria-label="보는 방식">
+    ${[['work', '일할 때'], ['life', '사석에서']].map(([k, l]) => `<button data-act="pair-mode" data-key="${k}" class="${mode === k ? 'on' : ''}" role="tab" aria-selected="${mode === k}">${l}</button>`).join('')}
+  </div>`;
+  const modeBody = mode === 'work'
+    ? [
+      rl(es(origin.work.a)),
+      rl(es(origin.work.b)),
+      rl(`<span class="k">부딪히는 지점</span>${es(origin.work.diff)}`),
+    ].join('')
+    : [
+      rl(es(origin.life.a)),
+      rl(es(origin.life.b)),
+      rl(es(origin.life.talkA)),
+      rl(es(origin.life.talkB)),
+      rl(`<span class="k">서운한 날</span>${es(origin.life.diff)}`),
+      rl(`<span class="k">편해지는 법</span>${es(origin.life.comfort)}`),
+    ].join('');
+
+  const originBody = [
+    sec('HOW WE MEET · 기운 관계', [
+      rl(es(origin.meet.line)),
+      rl(`<span class="k">이 사이의 요령</span>${es(origin.meet.tip)}`),
+    ].join('')),
+    sec('FIT · 어떻게 맞는가', [
+      ...origin.fill.map((t) => rl(es(t))),
+      ...origin.joins.map((t) => rl(es(t))),
+    ].join('')),
+    sec('MODE · 어떻게 다른가', `${modeTabs}${modeBody}`),
   ].join('');
 
-  const myLensBody = [
-    sec('TRANSLATE · 이 말로 옮기면', rl(es(lens.translated))),
+  /* 03 — 오늘 둘의 케미 (매일 갱신) */
+  const todayBody = [
+    sec('THEIR DAY · 상대의 오늘', [
+      rl(es(day.state.line)),
+      rl(`<span class="k">먼저 할 것</span>${es(day.state.tip)}`),
+    ].join('')),
+    sec('BETWEEN · 오늘 둘 사이', [
+      rl(es(day.between.bonds)),
+      rl(es(day.between.advice)),
+    ].join('')),
+    sec('TALK · 오늘의 대화 주제', [
+      rl(`<strong>${es(day.talk.topic)}</strong>`),
+      rl(es(day.talk.mood)),
+    ].join('')),
+    sec('HOURS · 골든타임과 자리', [
+      golden ? rl(`<span class="k">${es(golden)}</span>${es(b.name)}에게 말 거는 건 이때가 제일 편해요.`) : '',
+      rl(`<span class="k">어디서</span>${es(day.talk.place)}`),
+    ].join('')),
+  ].join('');
+
+  /* 06 — 서로를 보는 시선 */
+  const lensBody = [
+    sec('MY LENS · 내가 보는 상대', [
+      rl(es(lens.myLens)),
+      rl(`<span class="k">이 말로 옮기면</span>${es(lens.translated)}`),
+    ].join('')),
+    sec(`THEIR LENS · ${b.name}이 보는 나`, [
+      rl(es(lens.theirLens)),
+      rl(`<strong>${es(elLabel(b.dayElement))} 기운 · ${es(bGod.label)} 쪽</strong>이 강한 사람이에요. ${es(bTrait.overLife.personality)}`),
+      rl(`<span class="k">다가가는 방식</span>${es((closer.cheats || [])[1] || (closer.cheats || [])[0] || '')}`),
+    ].join('')),
     sec('TRY · 이번 주에 해볼 것', rl(es(lens.experiment))),
   ].join('');
 
-  const theirLensBody = [
-    sec(`${b.name}의 결`, [
-      rl(`<strong>${es(elLabel(b.dayElement))} 기운 · ${es(bGod.label)} 쪽</strong>이 강한 사람이에요.`),
-      rl(es(bTrait.overLife.personality)),
-    ].join('')),
-    sec('GO · 다가가는 방식', [
-      rl(es((closer.cheats || [])[1] || (closer.cheats || [])[0] || '')),
-      rl(es(pair.tag)),
-    ].join('')),
-  ].join('');
-
-  const actionBody = [
-    sec('AVOID · 이건 피하세요', rl(es(closer.fightTogether))),
-    sec('TODAY · 오늘 바로 해볼 한 가지', [
-      rl(`<strong>${es((closer.cheats || [])[0] || '')}</strong>`),
-      rl(es(closer.doTogether)),
-    ].join('')),
-    golden ? sec('HOURS · 오늘 잘 통하는 때', [
-      rl(`<span class="k">${es(golden)}</span>`),
-      rl(`${es(b.name)}에게 말 거는 건 이때가 제일 편해요.`),
-    ].join('')) : '',
+  /* 07 — 실전 처방 4종 */
+  const remedyBody = [
+    `<div class="aitem">
+      <p class="aitem-k">처방 01 · 지뢰</p>
+      <p class="aitem-t">이 사람 앞에서 꺼내면 안 되는 말</p>
+      ${rem.mines.map((t) => `<p class="aitem-b">${es(t)}</p>`).join('')}
+    </div>`,
+    `<div class="aitem">
+      <p class="aitem-k">처방 02 · 첫 마디</p>
+      <p class="aitem-t">오늘 바로 던질 한마디</p>
+      <div class="say"><p>${es(rem.opener)}</p><button class="mini" data-act="copy-first" data-text="${es(rem.opener)}">복사</button></div>
+      <p class="aitem-b">그대로 보내도 되고, 끝에 한마디만 붙여도 좋아요.</p>
+    </div>`,
+    `<div class="aitem">
+      <p class="aitem-k">처방 03 · 한 방</p>
+      <p class="aitem-t">기분 풀리는 한 방</p>
+      <p class="aitem-b">${es(rem.praise.point)}</p>
+      <div class="say"><p>${es(rem.praise.say)}</p></div>
+    </div>`,
+    `<div class="aitem">
+      <p class="aitem-k">처방 04 · 자리</p>
+      <p class="aitem-t">오늘 어울리는 자리와 피할 약속</p>
+      <p class="aitem-b"><span class="k">자리</span>${es(rem.place)}</p>
+      <p class="aitem-b"><span class="k">피할 것</span>${es(rem.avoid)}</p>
+    </div>`,
   ].join('');
 
   const pages = [
     page({
       no: 1,
       label: '케미 커버',
-      action: '<button class="mini" data-act="open-share">표지로 저장</button>',
+      action: '<button class="mini" data-act="copy-chemi">복사</button><button class="mini" data-act="open-share">표지로 저장</button>',
       visual: vCover({
         score: pair.score,
         band: pair.band.label,
         a: a.name,
         b: b.name,
-        sub: `${d.birthLabel(b.raw)} · 오늘 케미 ${pair.todayScore}`,
+        sub: `오늘 케미 ${pair.todayScore}점 · ${d.birthLabel(b.raw)}`,
       }),
       head: d.esc(clip2(pair.nickname, 28)),
       desc: d.esc(clip(pair.band.line, 52)),
+      foot: `<div class="pol">
+        <span class="pol-k">관계 주도권</span>
+        <div class="pol-row">
+          <span class="pol-chip">나 · ${es(role.me)}</span>
+          <span class="pol-x" aria-hidden="true">×</span>
+          <span class="pol-chip alt">${es(b.name)} · ${es(role.other)}</span>
+        </div>
+        <p class="pol-line">${es(role.line)}</p>
+      </div>`,
     }),
     page({
       no: 2,
+      label: '사주로 본 두 사람',
+      visual: vBand({
+        big: `${EL_HANJA[a.dayElement] || ''}${EL_HANJA[b.dayElement] || ''}`,
+        en: 'ORIGIN · TWO CHARTS',
+        sub: `${elLabel(a.dayElement)} × ${elLabel(b.dayElement)} · ${origin.meet.title}`,
+      }),
+      head: d.esc(clip2(origin.meet.title, 30)),
+      desc: d.esc(clip('기운이 만나는 방식부터, 일할 때와 사석에서의 차이까지 짚었어요.', 52)),
+      body: originBody,
+    }),
+    page({
+      no: 3,
+      label: '오늘 둘의 케미',
+      cls: 'invert',
+      visual: vDay({
+        num: pair.todayScore,
+        glyph: `${hanjaOfStem(app.today?.stem || '')}${hanjaOfBranch(app.today?.branch || '')}`,
+        en: 'TODAY · PAIR',
+        sub: `${app.todayHub?.dateLabel || d.todayLabel(app.todayDate)} · ${pair.todayBand.label}`,
+      }),
+      head: d.esc(clip2(day.between.head, 30)),
+      desc: d.esc(clip('상대 컨디션과 오늘 둘 사이, 대화 주제까지 매일 새로 나와요.', 52)),
+      body: todayBody,
+    }),
+    page({
+      no: 4,
       label: '잘 맞는 것',
       visual: vBand({ big: fit.g, en: `SYNC · ${fit.en}`, sub: `${pair.nickname} · ${talk.situation.label}` }),
       head: d.esc(clip(talk.point, 46)),
@@ -658,7 +807,7 @@ export function renderPairFeed(app) {
       body: syncBody,
     }),
     page({
-      no: 3,
+      no: 5,
       label: '부딪히는 것',
       visual: vBand({ big: clash.g, en: `FRICTION · ${clash.en}`, sub: '부딪히는 지점과 조율법' }),
       head: d.esc(clip(fight.fightTogether, 46)),
@@ -666,41 +815,20 @@ export function renderPairFeed(app) {
       body: frictionBody,
     }),
     page({
-      no: 4,
-      label: '오늘의 대화 주제',
-      cls: 'invert',
-      visual: vQuestion(pair.today?.topic || '오늘 이 사람과 뭘 이야기하면 좋을까요'),
-      desc: d.esc(clip('이 질문 하나로 오늘 대화를 시작해 보세요.', 52)),
-      body: sparkBody,
-    }),
-    page({
-      no: 5,
-      label: '내 렌즈',
-      visual: vBand({ big: '眼', en: 'MY LENS', sub: `내가 보는 ${b.name}` }),
-      head: d.esc(clip(lens.myLens, 46)),
-      desc: d.esc(clip('같은 장면을 내 쪽에서 먼저 읽어봤어요.', 52)),
-      body: myLensBody,
-    }),
-    page({
       no: 6,
-      label: '상대 렌즈',
-      visual: vBand({ big: '彼', en: 'THEIR LENS', sub: `${b.name}이 보는 나` }),
-      head: d.esc(clip(lens.theirLens, 46)),
+      label: '서로를 보는 시선',
+      visual: vBand({ big: '眼', en: 'BOTH LENSES', sub: `내가 보는 ${b.name} · ${b.name}이 보는 나` }),
+      head: d.esc(clip(lens.myLens, 46)),
       desc: d.esc(clip(`${b.name} 쪽에서 보면 같은 장면이 이렇게 보여요.`, 52)),
-      body: theirLensBody,
+      body: lensBody,
     }),
     page({
       no: 7,
-      label: '친해지는 법',
-      visual: vBand({
-        big: range.start || '今',
-        size: range.start ? 'clock' : '',
-        en: 'ACTION · GOLDEN MOVE',
-        sub: golden ? `${golden} · 오늘 바로` : '오늘 바로 해볼 한 가지',
-      }),
+      label: '실전 처방',
+      visual: vBand({ big: '處', en: 'ACTION · FOUR MOVES', sub: '지뢰 · 첫 마디 · 한 방 · 자리' }),
       head: d.esc(clip(closer.point, 46)),
-      desc: d.esc(clip('오늘 이 한 가지만 해보세요.', 52)),
-      body: actionBody,
+      desc: d.esc(clip('오늘 쓸 네 가지만 한 장에 모았어요.', 52)),
+      body: remedyBody,
     }),
   ];
   return feedShell(app, 'chemi', pages, { back: '목록' });
@@ -809,7 +937,7 @@ export function renderInvite(app) {
     return `${themeMeta(app, '초대장')}
     <main class="docpage" data-page="invite-result">
       <section class="doc-cover">
-        <div class="kick"><span>CHEMI</span><span class="kick-sep"></span><span>케미 초대장 · ${d.esc(pair.how.badge)}</span></div>
+        <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>케미 초대장 · ${d.esc(pair.how.badge)}</span></div>
         <h1 class="doc-h">${d.esc(pair.nickname)}</h1>
         <p class="doc-lead">${d.esc(pair.a.name)} × ${d.esc(pair.b.name)} · ${pair.score}점 · ${d.esc(pair.band.label)}</p>
       </section>
@@ -835,14 +963,17 @@ export function renderInvite(app) {
   return `${themeMeta(app, '초대장')}
   <main class="docpage" data-page="invite">
     <section class="doc-cover">
-      <div class="kick"><span>CHEMI</span><span class="kick-sep"></span><span>케미 초대장 · 가입 없이 바로</span></div>
+      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>케미 초대장 · 가입 없이 바로</span></div>
       <h1 class="doc-h">${d.esc(inv.n)}님이<br/>케미 초대장을 보냈어요</h1>
       <p class="doc-lead">내 생일만 넣으면 케미가 바로 나와요. 시간은 몰라도 돼요.</p>
     </section>
     <form id="form-invite" autocomplete="off" class="mt24">
       <div class="form">
         <div class="field"><div class="label">내 별명</div>
-          <input class="input" id="iv-name" placeholder="나" value="나" maxlength="12"/></div>
+          <div class="inputwrap">
+            <input class="input" id="iv-name" placeholder="나" value="나" maxlength="12"/>
+            <span class="input-hint">여기에 입력</span>
+          </div></div>
         ${birthField('iv', {})}
         <div class="field">${timeField('iv', '')}</div>
         <div class="field"><div class="label">성별</div>${genderSeg('iv', 'F')}</div>

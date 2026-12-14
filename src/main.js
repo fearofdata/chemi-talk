@@ -9,8 +9,9 @@ import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
   renderOnboarding, renderChemi, renderMe, renderToday, renderCalendar,
-  renderInvite, yearSheetHtml, tenGodPanelHtml, birthField,
+  renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, renderLanding,
 } from './ui/views.js';
+import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
 import { drawShareCard, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
@@ -74,6 +75,7 @@ const app = {
   state: loadState(),
   ui: {
     situation: 'usual',
+    pairMode: 'work',
     accOpen: false,
     selectMode: false,
     selected: [],
@@ -217,8 +219,13 @@ function derive() {
 }
 
 function currentView() {
-  if (!app.me) return app.invite ? renderInvite(app) : renderOnboarding(app);
   if (app.invite) return renderInvite(app);
+  if (!app.me) {
+    if (app.tab === 'home') return renderLanding(app);
+    return renderOnboarding(app);
+  }
+  if (app.tab === 'home') return renderLanding(app);
+  if (app.tab === 'onboard') return renderOnboarding(app);
   if (app.tab === 'me') return renderMe(app);
   if (app.tab === 'calendar') return renderCalendar(app);
   if (app.tab === 'chemi') return renderChemi(app);
@@ -330,21 +337,36 @@ function render(opts = {}) {
 /* ---------------- 폼 값 읽기 ---------------- */
 function readPerson(prefix) {
   const name = (document.getElementById(`${prefix}-name`)?.value || '').trim();
-  const birth = document.getElementById(`${prefix}-birth`)?.value || '';
+  const birthRaw = document.getElementById(`${prefix}-birth`)?.value || '';
   const timeEl = document.getElementById(`${prefix}-time`);
-  const time = timeEl && !timeEl.disabled ? timeEl.value : '';
+  const timeRaw = timeEl && !timeEl.disabled ? timeEl.value : '';
+  const ampm = document.getElementById(`${prefix}-ampm`)?.value === 'PM' ? 'PM' : 'AM';
   const gender = document.getElementById(`${prefix}-gender`)?.value || 'F';
   const relation = document.getElementById(`${prefix}-relation`)?.value || '친구';
   const cal = document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar';
   const leap = cal === 'lunar' && document.getElementById(`${prefix}-leap`)?.value === '1';
-  return { name, birth, time, gender, relation, cal, leap };
+  return {
+    name,
+    birth: parseBirth(birthRaw),
+    birthRaw,
+    time: parseTime(timeRaw, ampm),
+    timeRaw,
+    gender,
+    relation,
+    cal,
+    leap,
+  };
 }
 
 function validatePerson(p, { needName = true } = {}) {
   if (needName && !p.name) return '이름(별명)을 넣어주세요';
-  if (!p.birth) return '생년월일을 넣어주세요';
+  if (!p.birth) {
+    if (p.birthRaw) return '생년월일을 다시 확인해 주세요 (예: 19920514)';
+    return '생년월일을 넣어주세요';
+  }
   const y = Number(p.birth.slice(0, 4));
   if (!(y >= 1900 && y <= 2099)) return '생년월일을 다시 확인해 주세요 (1900~2099년)';
+  if (p.timeRaw && !p.time) return '시간을 다시 확인해 주세요 (예: 0930 또는 09:30)';
   if (p.cal === 'lunar') {
     const err = lunarError(p);
     if (err) return err;
@@ -369,7 +391,7 @@ function updateBirthNote(prefix) {
   const noteEl = document.getElementById(`${prefix}-cal-note`);
   if (!noteEl) return;
   const p = {
-    birth: document.getElementById(`${prefix}-birth`)?.value || '',
+    birth: parseBirth(document.getElementById(`${prefix}-birth`)?.value || ''),
     cal: document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar',
     leap: document.getElementById(`${prefix}-leap`)?.value === '1',
   };
@@ -409,18 +431,15 @@ function closeSheet() {
 
 function personFormHtml(prefix, p = {}) {
   return `
-    <div class="field">
+    <div class="field" data-input-field>
       <div class="label">이름 / 별명</div>
-      <input class="input" id="${prefix}-name" placeholder="예: 김대리, 엄마, 민지" value="${d.esc(p.name || '')}" maxlength="16"/>
-    </div>
-    ${birthField(prefix, p)}
-    <div class="field">
-      <div class="label">출생시간 <span class="opt">모르면 비워도 됨</span></div>
-      <div class="row">
-        <input class="input" type="time" id="${prefix}-time" value="${p.time || ''}"/>
-        <button type="button" class="btn ghost" style="flex:0 0 96px;height:46px" data-act="time-none" data-target="${prefix}">시간 모름</button>
+      <div class="inputwrap">
+        <input class="input" id="${prefix}-name" placeholder="예: 김대리, 엄마, 민지" value="${d.esc(p.name || '')}" maxlength="16"/>
+        <span class="input-hint">여기에 입력</span>
       </div>
     </div>
+    ${birthField(prefix, p)}
+    <div class="field">${timeField(prefix, p.time || '')}</div>
     <div class="field">
       <div class="label">성별</div>
       <div class="seg" data-seg="${prefix}">
@@ -596,7 +615,7 @@ function sheetSelfShare() {
     balanceLabel: r.balance.label,
     balanceTip: r.balance.tip,
     modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
-    caption: '내 사주 전체 결과는 CHEMI에서',
+    caption: '내 사주 전체 결과는 SAJU-CHEMI에서',
     extra: null,
     dateLabel: d.todayLabel(app.todayDate),
   });
@@ -664,6 +683,15 @@ async function startFromOnboarding() {
   go('today');
 }
 
+/* 커버에서 카톡·인스타로 바로 던지는 2인 케미 한 줄 + 초대 링크 */
+async function copyChemiSummary() {
+  const pair = app.pair;
+  if (!pair) return;
+  const text = `${pair.a.name} × ${pair.b.name} 케미 ${pair.score}점 · ${pair.nickname}\n${pair.band.line}\n오늘 케미 ${pair.todayScore}점. 우리 케미 보기: ${inviteLinkForMe()}`;
+  const ok = await d.copyText(text);
+  d.toast(ok === false ? '복사가 안 됐어요 · 길게 눌러 복사해 주세요' : '케미 요약을 복사했어요', { ms: 2600 });
+}
+
 async function copyUrl(url) {
   const ok = await d.copyText(url);
   if (ok === false) {
@@ -706,6 +734,10 @@ document.addEventListener('click', async (ev) => {
     go(el.dataset.tab);
     return;
   }
+  if (act === 'home') { app.ui.pairOpen = false; go('home'); return; }
+  if (act === 'start') { go(app.me ? 'today' : 'onboard'); return; }
+  if (act === 'go-me') { go('me'); return; }
+  if (act === 'go-chemi') { go('chemi'); return; }
   if (act === 'close-pair') { app.ui.pairOpen = false; render(); return; }
   if (act === 'theme') { toggleTheme(); return; }
   if (act === 'back') { app.ui.selectMode = false; go('chemi'); return; }
@@ -748,7 +780,7 @@ document.addEventListener('click', async (ev) => {
     if (!sd) return;
     const day = sd.pillars.find((x) => x.isDay);
     openSheet(`
-      <h2>${day ? `${day.stemHanja}${day.branchHanja}` : '일주'} · 네 기둥</h2>
+      <h2>${day ? `${day.stemHanja}${day.branchHanja}` : '일주'}${day ? ` (${d.esc(day.stem)}${d.esc(day.branch)})` : ''} · 네 기둥</h2>
       <p class="sub">${d.esc(sd.geukguk.name)} · ${d.esc(sd.strength.plain)}</p>
       ${tenGodPanelHtml(sd, 'day')}
       ${sd.story ? `<div class="divider"></div><p class="tgfoot">${d.esc(sd.story.summary.headline)}</p>${sd.story.summary.paragraphs.map((t) => `<p class="card-body">${d.esc(t)}</p>`).join('')}` : ''}
@@ -818,6 +850,15 @@ document.addEventListener('click', async (ev) => {
     const canvas = document.querySelector('#sheet-root canvas');
     if (!canvas) return;
     showImageOverlay(canvas.toDataURL('image/png'));
+    return;
+  }
+
+  if (act === 'ampm') {
+    const target = el.dataset.target;
+    const seg = document.querySelector(`[data-seg="${target}-ampm"]`);
+    if (seg) seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
+    const hidden = document.getElementById(`${target}-ampm`);
+    if (hidden) hidden.value = el.dataset.value === 'PM' ? 'PM' : 'AM';
     return;
   }
 
@@ -904,6 +945,22 @@ document.addEventListener('click', async (ev) => {
   if (act === 'situation') {
     app.ui.situation = el.dataset.key;
     render({ keep: true });
+    return;
+  }
+
+  if (act === 'pair-mode') {
+    app.ui.pairMode = el.dataset.key === 'life' ? 'life' : 'work';
+    render({ keep: true });
+    return;
+  }
+
+  if (act === 'copy-chemi') { copyChemiSummary(); return; }
+
+  if (act === 'copy-first') {
+    const text = el.dataset.text || '';
+    if (!text) return;
+    const ok = await d.copyText(text);
+    d.toast(ok === false ? '복사가 안 됐어요 · 길게 눌러 복사해 주세요' : '첫 마디를 복사했어요');
     return;
   }
 
@@ -1165,6 +1222,9 @@ document.addEventListener('input', (ev) => {
   const id = ev.target.id || '';
   const m = id.match(/^(me|np|ep|em|iv)-birth$/);
   if (!m) return;
+  /* 숫자만 받아서 1992.05.14 모양으로 바로 정리한다 */
+  const formatted = formatBirthTyping(ev.target.value);
+  if (ev.target.value !== formatted) ev.target.value = formatted;
   updateBirthNote(m[1]);
 });
 
@@ -1181,7 +1241,8 @@ document.addEventListener('input', (ev) => {
     app.tab = 'invite';
   } else {
     derive();
-    app.tab = app.me ? 'today' : 'chemi';
+    /* 앱을 열면 늘 메인(사주케미) 표지부터 — 여기서 오늘·내 사주·케미로 들어간다 */
+    app.tab = 'home';
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
   render();
@@ -1220,6 +1281,6 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '8.0.0',
+  version: '9.0.0',
   pairOpen: () => app.ui.pairOpen,
 };

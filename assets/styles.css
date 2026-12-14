@@ -809,9 +809,10 @@ html, body { height: 100%; overflow: hidden; }
 .topbar-brand { display: flex; align-items: center; gap: 7px; }
 .topbar .mark { display: block; width: 7px; height: 7px; background: var(--ink); }
 .topbar .brand {
-  font-family: var(--serif); font-size: 15px; font-weight: 700;
-  letter-spacing: .08em; line-height: 1;
+  font-family: var(--serif); font-size: 13px; font-weight: 700;
+  letter-spacing: .045em; line-height: 1; background: transparent; border: 0; padding: 0;
 }
+.topbar .brand:active { opacity: .7; }
 .topbar-meta { display: flex; align-items: center; gap: 8px; }
 .topbar .tback { margin-right: 3px; letter-spacing: .04em; }
 .topbar .issue {
@@ -1043,8 +1044,37 @@ html, body { height: 100%; overflow: hidden; }
   margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--hair);
   font-size: 12.5px; line-height: 1.62; color: var(--ink-2); word-break: keep-all;
 }
+/* 한자 아래 (발음) + 해석 */
+.hjnote {
+  display: flex; align-items: baseline; justify-content: center; gap: 7px;
+  margin-top: 9px; flex-wrap: wrap;
+}
+.hjnote.left { justify-content: flex-start; }
+.hjread { font-size: 11px; letter-spacing: .02em; color: var(--ink-2); }
+.hjmean { font-size: 10.5px; color: var(--ink-3); }
+.hjmean::before { content: '·'; margin-right: 5px; color: var(--ink-4); }
+.v-band .hjnote { justify-content: flex-start; margin-top: 5px; }
+.page.invert .hjread { color: rgba(244,241,234,.86); }
+.page.invert .hjmean { color: rgba(244,241,234,.66); }
+.page.invert .hjmean::before { color: rgba(244,241,234,.44); }
+
 .foot { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .foot .btn { height: 34px; font-size: 11.5px; padding: 0 12px; width: auto; flex: 0 0 auto; }
+
+/* 관계 주도권 칩 — 커버 하단 */
+.pol { width: 100%; border-top: 1px solid var(--hair); padding-top: 11px; }
+.pol-k {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--ink-4);
+}
+.pol-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+.pol-chip {
+  display: inline-block; border: 1px solid var(--ink); padding: 4px 7px;
+  font-size: 10.5px; line-height: 1.2; color: var(--ink);
+}
+.pol-chip.alt { border-color: var(--hair-2); color: var(--ink-2); }
+.pol-x { color: var(--accent); font-size: 10px; }
+.pol-line { margin-top: 8px; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
 
 /* ── 모션 ─────────────────────────────────────────────────── */
 .page .visual {
@@ -1080,8 +1110,64 @@ html, body { height: 100%; overflow: hidden; }
   display: flex;
 }
 .page.invert .visual-inner { padding: 0 8px; }
+.page.invert .hl { color: var(--invert-ink); }
+.page.invert .vframe { background: transparent; border-color: rgba(244,241,234,.16); }
+.page.invert .vnum, .page.invert .vglyph, .page.invert .vclock, .page.invert .vyear { color: var(--invert-ink); }
+.page.invert .ven { color: rgba(244,241,234,.55); }
+.page.invert .vsub { color: rgba(244,241,234,.72); }
+.page.invert .vdiv { background: rgba(244,241,234,.34); }
+.page.invert .v-day .vnum.sm i { color: rgba(244,241,234,.6); }
 :root[data-theme="dark"] .page.invert .visual { border-color: rgba(244,241,234,.28); }
 :root { --invert-ink: #f4f1ea; }
+
+/* ── 입력 유도 — 빈 칸은 빨간 1px 테두리 + 연한 바탕 + 안내 ── */
+.inputwrap {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--accent); background: var(--surface);
+  padding: 0 10px; min-height: 46px;
+}
+.inputwrap .input {
+  flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: transparent;
+  font-size: 17px; font-weight: 600; letter-spacing: .02em;
+}
+.inputwrap .input:focus { border: 0; }
+.inputwrap .input:disabled { color: var(--ink-4); }
+.input-hint {
+  flex: 0 0 auto; font-size: 9.5px; letter-spacing: .02em; color: var(--accent);
+  border-left: 1px solid var(--hair-2); padding-left: 8px; white-space: nowrap;
+}
+.inputwrap input:not(:placeholder-shown) ~ .input-hint { display: none; }
+.input-guide { margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }
+.time-row { display: flex; gap: 8px; align-items: stretch; }
+.time-row .seg { flex: 0 0 auto; align-items: center; }
+.time-row .inputwrap { flex: 1 1 auto; min-width: 0; }
+.time-row .tgl { flex: 0 0 auto; height: 46px; width: auto; padding: 0 10px; }
+.ampm button { font-size: 12px; padding: 3px 0; }
+
+/* ── 메인(랜딩) — 사주케미 표지 ────────────────────────── */
+.landing { display: flex; flex-direction: column; background: var(--bg); }
+.land-hero { padding-bottom: 22px; border-bottom: 1px solid var(--ink); }
+.land-mark { width: 12px; height: 12px; background: var(--accent); margin: 18px 0 14px; }
+.land-h {
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(46px, 15.5vw, 64px); line-height: 1.02; letter-spacing: -.035em;
+  color: var(--ink);
+}
+.land-en {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .44em;
+  color: var(--ink-3); margin-top: 12px; text-transform: uppercase;
+}
+.land-hanja { font-family: var(--serif); font-size: 13px; letter-spacing: .3em; color: var(--accent); margin-top: 22px; }
+.land-lead { margin-top: 14px; font-size: 14px; line-height: 1.68; color: var(--ink-2); word-break: keep-all; }
+.land-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.land-two { display: flex; gap: 8px; }
+.land-two .btn { flex: 1; }
+.land-rows { margin-top: 28px; border-top: 1px solid var(--ink); }
+.land-row { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--hair); }
+.land-no { font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; color: var(--accent); padding-top: 4px; }
+.land-row-t { display: flex; flex-direction: column; gap: 3px; }
+.land-row-t b { font-family: var(--serif); font-size: 15px; font-weight: 600; }
+.land-row-t span { font-size: 11.5px; line-height: 1.55; color: var(--ink-3); word-break: keep-all; }
 
 /* ── 문서 지면 (온보딩 · 내 사람들 · 초대장) ─────────────── */
 .docpage {
@@ -1193,6 +1279,21 @@ html, body { height: 100%; overflow: hidden; }
   letter-spacing: -.03em; font-variant-numeric: tabular-nums;
 }
 .v-band .vband-side { text-align: left; min-width: 0; }
+.v-band .vband-mainbox { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+
+/* 오늘의 둘 — 점수 + 일진 한자 (리치 포스터 높이용) */
+.v-day .visual-inner {
+  flex-direction: row; align-items: center; justify-content: space-between;
+  padding: 0 18px; gap: 8px;
+}
+.v-day .vday-main { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.v-day .vnum.sm { font-size: clamp(46px, 14vw, 58px); }
+.v-day .vnum.sm i { font-style: normal; font-size: 12px; color: var(--ink-3); margin-left: 3px; }
+.v-day .ven { margin-top: 8px; }
+.v-day .vsub { margin-top: 5px; padding: 0; text-align: left; font-size: 10.5px; }
+.v-day .vday-hanja { flex: 0 0 auto; text-align: center; }
+.v-day .vglyph.small { font-size: clamp(46px, 14vw, 58px); }
+.v-day .hjnote { justify-content: center; margin-top: 4px; }
 .v-band .ven { margin-top: 0; }
 .v-band .vsub { margin-top: 6px; padding: 0; text-align: left; }
 
@@ -1270,6 +1371,28 @@ html, body { height: 100%; overflow: hidden; }
 .sit button:last-child { border-right: 0; }
 .sit button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
 
+/* 일할 때 / 사석에서 — 지면 안 매거진 텍스트 탭 */
+.mtabs {
+  display: flex; border: 1px solid var(--hair); margin: 9px 0 3px;
+}
+.mtabs button {
+  flex: 1; height: 32px; font-size: 11.5px; color: var(--ink-3);
+  border-right: 1px solid var(--hair); text-align: center; padding: 0 4px;
+}
+.mtabs button:last-child { border-right: 0; }
+.mtabs button.on { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+/* 실전 처방 — 복사해서 바로 보내는 멘트 */
+.say {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-top: 8px; padding: 9px 10px; border: 1px solid var(--hair-2);
+}
+.say p { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.62; color: var(--ink); word-break: keep-all; }
+.say .mini { flex: 0 0 auto; }
+.page.invert .say { border-color: rgba(244,241,234,.3); }
+.page.invert .say p { color: #f4f1ea; }
+.page.invert .say .mini { color: rgba(244,241,234,.8); border-color: rgba(244,241,234,.32); }
+
 /* 네 기둥 이야기 */
 .pil {
   display: block; width: 100%; text-align: left;
@@ -1295,7 +1418,10 @@ html, body { height: 100%; overflow: hidden; }
 .rbody .vpillars thead th { height: 22px; }
 .rbody .vpillars td { height: 60px; }
 .rbody .vpillars .pglyph { font-size: clamp(22px, 6.6vw, 28px); }
-.rbody .vpillars .phg { font-size: 9px; }
+.rbody .vpillars .phg { font-size: 8.5px; }
+.rbody .vpillars .pmean { display: block; font-size: 7.5px; color: var(--ink-4); margin-top: 1px; }
+.vpillars .phg { font-size: 9px; }
+.vpillars .pmean { display: block; font-size: 7.5px; color: var(--ink-4); margin-top: 1px; }
 
 /* 오행 막대 (리치 본문용) */
 .eline { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--hair); }
