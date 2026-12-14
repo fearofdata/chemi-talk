@@ -219,6 +219,7 @@ export function vField(inner, opts = {}) {
 /** 오늘 표지 — 지수 + 날짜 + 일진 + 오행 색면 + 오행 비율 */
 export function vTodayScore(o) {
   return vField(`
+    ${o.who ? `<div class="vwho">${d.esc(o.who)}</div>` : ''}
     <div class="vscore" data-count="${o.score}">${o.score}<i>점</i></div>
     <div class="vband">${d.esc(o.tierWord || '')} · ${d.esc(o.bandLabel || '오늘 지수')}</div>
     <div class="vline" aria-hidden="true"></div>
@@ -333,11 +334,11 @@ export function vPillars(pillars, hasHour) {
   const body = order.map((k) => {
     const p = byKey[k];
     if (!p) {
-      return `<div class="vpillar is-empty ${k === 'day' ? 'is-day' : ''}">
+      return `<button class="vpillar is-empty ${k === 'day' ? 'is-day' : ''}" data-act="pillar-sheet" data-key="hour" aria-label="시주 자리 풀이">
         <span class="vp-hj">?</span><span class="vp-hg">시간 모름</span>
-      </div>`;
+      </button>`;
     }
-    return `<div class="vpillar ${k === 'day' ? 'is-day' : ''}">
+    return `<button class="vpillar ${k === 'day' ? 'is-day' : ''}" data-act="pillar-sheet" data-key="${k}" aria-label="${d.esc(p.label)} ${d.esc(p.stem)}${d.esc(p.branch)} 자리 풀이">
       <span class="vp-bar" style="background:${colorHex(p.stemElement)}"></span>
       <span class="vp-hj" style="color:${colorHex(p.stemElement)}">${d.esc(p.stemHanja)}</span>
       <span class="vp-hg">(${d.esc(p.stem)})</span>
@@ -346,7 +347,7 @@ export function vPillars(pillars, hasHour) {
       <span class="vp-hg">(${d.esc(p.branch)})</span>
       <span class="vp-el">${ELEMENT_LABEL_PAIR(p.stemElement, p.branchElement)}</span>
       ${k === 'day' ? '<span class="vp-me">나</span>' : ''}
-    </div>`;
+    </button>`;
   }).join('');
   return `<div class="vpillars">
     <div class="vpillar-row head">${head}</div>

@@ -26,6 +26,15 @@ const hanjaOfBranch = (branch) => (BRANCH_IMAGE[branch] || {}).hanja || '';
 const elLabel = (e) => ELEMENT_LABEL[e] || e || '';
 const es = (t) => d.esc(safe(t));
 
+/** 헤드라인과 설명이 같은 말로 시작하면 설명에서 그 말을 덜어낸다 */
+function dedupeLead(head = '', desc = '') {
+  const tokens = ['오늘은 ', '오늘 ', '이 사이는 ', '지금은 '];
+  for (const t of tokens) {
+    if (head.startsWith(t) && desc.startsWith(t)) return desc.slice(t.length);
+  }
+  return desc;
+}
+
 /** 결정 표시 — O / △ / X 를 기호로 */
 const decMark = (code) => ({ O: '○', X: '×', '△': '△' }[code] || code || '');
 
@@ -219,15 +228,16 @@ function pageTodayCover(app, h, sd) {
       dateLabel: h.dateLabel,
       iljinLabel: `${h.iljinLabel} · ${glyph}`,
       elementLabel: h.elementLabel,
+      who: `${app.state.me?.name || '나'}의 오늘`,
       bars: sd?.bars,
     }),
     head: es(clip2(h.summary.headline || `${h.tierWord} 쪽으로 기운 날이에요.`, 46)),
-    desc: es(clip(h.summary.line, 64)),
+    desc: es(dedupeLead(clip2(h.summary.headline || '', 46), clip(h.summary.line, 64))),
     body: `<div class="chips">
       <span class="chip ac">${decMark(h.summary.decision.code)} ${es(h.summary.decision.label)}</span>
       <span class="chip">${es(h.golden)}</span>
     </div>`,
-    foot: `<span class="foot-note">${es(app.state.me?.name || '나')} · ${es(h.dateLabel)} · ${es(h.iljinLabel)}</span>`,
+    foot: `<span class="foot-note">오늘 지수는 내 원국과 오늘 날짜로 계산했어요.</span>`,
   });
 }
 
@@ -668,7 +678,7 @@ export function renderPairFeed(app) {
       no: 1,
       label: '케미 커버',
       first: true,
-      action: `<button class="mini" data-act="open-share">표지 저장</button>`,
+      action: `<button class="mini" data-act="open-edit-person" data-id="${b.id}">정보</button><button class="mini" data-act="open-share">표지</button>`,
       visual: vDuo({
         score: pair.score,
         band: `${pair.band.label} · 오늘 ${pair.todayScore}점`,

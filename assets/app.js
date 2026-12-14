@@ -8585,6 +8585,7 @@
   }
   function vTodayScore(o2) {
     return vField(`
+    ${o2.who ? `<div class="vwho">${esc(o2.who)}</div>` : ""}
     <div class="vscore" data-count="${o2.score}">${o2.score}<i>\uC810</i></div>
     <div class="vband">${esc(o2.tierWord || "")} \xB7 ${esc(o2.bandLabel || "\uC624\uB298 \uC9C0\uC218")}</div>
     <div class="vline" aria-hidden="true"></div>
@@ -8683,11 +8684,11 @@
     const body = order.map((k2) => {
       const p2 = byKey[k2];
       if (!p2) {
-        return `<div class="vpillar is-empty ${k2 === "day" ? "is-day" : ""}">
+        return `<button class="vpillar is-empty ${k2 === "day" ? "is-day" : ""}" data-act="pillar-sheet" data-key="hour" aria-label="\uC2DC\uC8FC \uC790\uB9AC \uD480\uC774">
         <span class="vp-hj">?</span><span class="vp-hg">\uC2DC\uAC04 \uBAA8\uB984</span>
-      </div>`;
+      </button>`;
       }
-      return `<div class="vpillar ${k2 === "day" ? "is-day" : ""}">
+      return `<button class="vpillar ${k2 === "day" ? "is-day" : ""}" data-act="pillar-sheet" data-key="${k2}" aria-label="${esc(p2.label)} ${esc(p2.stem)}${esc(p2.branch)} \uC790\uB9AC \uD480\uC774">
       <span class="vp-bar" style="background:${colorHex(p2.stemElement)}"></span>
       <span class="vp-hj" style="color:${colorHex(p2.stemElement)}">${esc(p2.stemHanja)}</span>
       <span class="vp-hg">(${esc(p2.stem)})</span>
@@ -8696,7 +8697,7 @@
       <span class="vp-hg">(${esc(p2.branch)})</span>
       <span class="vp-el">${ELEMENT_LABEL_PAIR(p2.stemElement, p2.branchElement)}</span>
       ${k2 === "day" ? '<span class="vp-me">\uB098</span>' : ""}
-    </div>`;
+    </button>`;
     }).join("");
     return `<div class="vpillars">
     <div class="vpillar-row head">${head}</div>
@@ -8822,6 +8823,13 @@
   var hanjaOfBranch = (branch) => (BRANCH_IMAGE[branch] || {}).hanja || "";
   var elLabel2 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
   var es = (t2) => esc(safe(t2));
+  function dedupeLead(head = "", desc = "") {
+    const tokens = ["\uC624\uB298\uC740 ", "\uC624\uB298 ", "\uC774 \uC0AC\uC774\uB294 ", "\uC9C0\uAE08\uC740 "];
+    for (const t2 of tokens) {
+      if (head.startsWith(t2) && desc.startsWith(t2)) return desc.slice(t2.length);
+    }
+    return desc;
+  }
   var decMark = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   function josa(name, withJong, withoutJong) {
     const ch = Array.from(String(name || "")).pop() || "";
@@ -8980,15 +8988,16 @@
         dateLabel: h2.dateLabel,
         iljinLabel: `${h2.iljinLabel} \xB7 ${glyph}`,
         elementLabel: h2.elementLabel,
+        who: `${((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098"}\uC758 \uC624\uB298`,
         bars: sd == null ? void 0 : sd.bars
       }),
       head: es(clip2(h2.summary.headline || `${h2.tierWord} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0\uC774\uC5D0\uC694.`, 46)),
-      desc: es(clip(h2.summary.line, 64)),
+      desc: es(dedupeLead(clip2(h2.summary.headline || "", 46), clip(h2.summary.line, 64))),
       body: `<div class="chips">
       <span class="chip ac">${decMark(h2.summary.decision.code)} ${es(h2.summary.decision.label)}</span>
       <span class="chip">${es(h2.golden)}</span>
     </div>`,
-      foot: `<span class="foot-note">${es(((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098")} \xB7 ${es(h2.dateLabel)} \xB7 ${es(h2.iljinLabel)}</span>`
+      foot: `<span class="foot-note">\uC624\uB298 \uC9C0\uC218\uB294 \uB0B4 \uC6D0\uAD6D\uACFC \uC624\uB298 \uB0A0\uC9DC\uB85C \uACC4\uC0B0\uD588\uC5B4\uC694.</span>`
     });
   }
   var TODAY_CAUSE = {
@@ -9422,7 +9431,7 @@
         no: 1,
         label: "\uCF00\uBBF8 \uCEE4\uBC84",
         first: true,
-        action: `<button class="mini" data-act="open-share">\uD45C\uC9C0 \uC800\uC7A5</button>`,
+        action: `<button class="mini" data-act="open-edit-person" data-id="${b2.id}">\uC815\uBCF4</button><button class="mini" data-act="open-share">\uD45C\uC9C0</button>`,
         visual: vDuo({
           score: pair.score,
           band: `${pair.band.label} \xB7 \uC624\uB298 ${pair.todayScore}\uC810`,
