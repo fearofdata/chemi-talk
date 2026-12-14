@@ -9,7 +9,7 @@ import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
   renderOnboarding, renderChemi, renderMe, renderGroup, renderInvite, renderToday,
-  renderWellbeing, renderCalendar, ICONS, tenGodPanelHtml,
+  renderCalendar, ICONS, tenGodPanelHtml,
 } from './ui/views.js';
 import { drawShareCard, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
@@ -106,6 +106,7 @@ const app = {
   calendarDay: null,
   yearChips: [],
   wellbeing: null,
+  dailyWellbeing: null,
   bestPartner: null,
 };
 
@@ -140,7 +141,8 @@ function derive() {
   app.self = app.me ? buildSelfReport(app.me, app.today) : null;
   app.flow = app.me ? computeFlow(app.me, app.todayDate) : null;
   app.sajuDetail = app.me && app.flow ? buildSajuDetail(app.me, app.flow, app.me.advanced) : null;
-  app.wellbeing = app.me ? buildWellbeing(app.me, app.me.advanced) : null;
+  app.wellbeing = app.me ? buildWellbeing(app.me, app.me.advanced, app.today, app.todayDate) : null;
+  app.dailyWellbeing = app.wellbeing;
   app.todayFortune = app.me && app.self ? buildToday(app.me, app.today, app.self.balance, app.todayDate) : null;
   app.people = app.state.people.filter((p) => p.birth).map(decorate);
   app.scores = {};
@@ -203,7 +205,6 @@ function currentView() {
   if (app.invite) return renderInvite(app);
   if (app.tab === 'group') return renderGroup(app);
   if (app.tab === 'me') return renderMe(app);
-  if (app.tab === 'wellbeing') return renderWellbeing(app);
   if (app.tab === 'calendar') return renderCalendar(app);
   if (app.tab === 'today') return renderToday(app);
   return renderChemi(app);
@@ -830,9 +831,16 @@ window.__chemi = {
   setTheme: (t) => { app.ui.theme = t === 'dark' ? 'dark' : 'light'; applyTheme(app.ui.theme); render(); },
   detail: () => app.sajuDetail,
   wellbeingData: () => app.wellbeing,
+  dailyWellbeing: () => app.dailyWellbeing,
+  wellbeingAt: (iso) => {
+    if (!app.me) return null;
+    const [y, m, day] = String(iso).split('-').map(Number);
+    const dt = new Date(y, m - 1, day, 12, 0, 0);
+    return buildWellbeing(app.me, app.me.advanced, computeTodayIljin(dt), dt);
+  },
   calendarData: () => app.calendar,
   calendarDay: () => app.calendarDay,
   bestPartner: () => app.bestPartner,
   goto: (t) => go(t),
-  version: '3.0.0',
+  version: '4.0.0',
 };

@@ -11,6 +11,7 @@ import {
 } from '../content/sajuReport.js';
 import { TEN_GOD_MEANING, PILLAR_POSITION, TEN_GOD_AT, DAY_STEM_SELF } from '../content/tenGods.js';
 import { GEUKGUK, DAY_STRENGTH, STAGES12, SINSAL_INFO, GONGMANG, YONGSIN, DAEUN_TIP } from '../content/sajuAdvanced.js';
+import { buildPillarNarrative, buildSinsalNarrative, buildGongmangStory } from './narrative.js';
 
 const WORK_TIP = {
   목: '새로 시작하는 자리에서 먼저 손 드는 쪽이 유리함. 벌인 일은 하나만 끝내도 값이 남음.',
@@ -265,7 +266,7 @@ export function buildSajuDetail(me, flow, adv) {
 
   /* ── 신살 ── */
   const salRows = (list, tier) => list.map((name) => {
-    const info = SINSAL_INFO[name] || { good: tier === 'core', plain: name.replace(/살$/, ''), desc: '내 사주에서 눈에 띄는 자리예요.' };
+    const info = SINSAL_INFO[name] || { good: tier === 'core', plain: name.replace(/살$/, ''), desc: '이 판에서 눈에 띄는 자리예요.' };
     return { name, tier, good: info.good, plain: info.plain, desc: info.desc };
   });
   const sinsalCore = salRows(advanced?.sinsal?.core || [], 'core');
@@ -296,12 +297,18 @@ export function buildSajuDetail(me, flow, adv) {
     hasHour: Boolean(me.time),
     hasEngine: Boolean(advanced),
     bars,
-    strong: { e: strongEl, label: ELEMENT_LABEL[strongEl], text: ELEMENT_TRAIT[strongEl].strong },
+    strong: {
+      e: strongEl,
+      label: ELEMENT_LABEL[strongEl],
+      text: ELEMENT_TRAIT[strongEl].strong,
+      life: ELEMENT_TRAIT[strongEl].overLife,
+    },
     weak: {
       e: weakEl,
       label: ELEMENT_LABEL[weakEl],
       text: ELEMENT_TRAIT[weakEl].lack,
       fills: ELEMENT_TRAIT[weakEl].fills,
+      life: ELEMENT_TRAIT[weakEl].lackLife,
       also: weakAlso,
     },
     godBars,
@@ -326,13 +333,22 @@ export function buildSajuDetail(me, flow, adv) {
     },
     yongsin: yongInfo
       ? { element: yongEl, label: yongInfo.plain, why: yongInfo.why, how: yongInfo.how, stems: advanced?.yongsin?.stems || [] }
-      : { element: '', label: ELEMENT_LABEL[weakEl], why: `지금 내 사주에서 제일 비어 있는 쪽이 ${ELEMENT_LABEL[weakEl]} 기운이에요. 그쪽을 채우는 게 균형에 맞습니다.`, how: ELEMENT_TRAIT[weakEl].fills, stems: [] },
+      : {
+        element: '',
+        label: ELEMENT_LABEL[weakEl],
+        why: `지금 네 판에서 제일 비어 있는 쪽이 ${ELEMENT_LABEL[weakEl]} 기운이에요. 그쪽을 채우는 게 균형에 맞습니다.`,
+        how: ELEMENT_TRAIT[weakEl].fills,
+        stems: [],
+      },
     sinsal: { core: sinsalCore, second: sinsalSecond },
+    sinsalStory: buildSinsalNarrative(me, advanced),
     gongmang: {
       branches: advanced?.gongmang || [],
       desc: GONGMANG.desc,
       how: GONGMANG.how,
     },
+    gongmangStory: buildGongmangStory(me, advanced),
+    story: buildPillarNarrative(me, advanced),
     daeun: {
       startAge: advanced?.daeun?.startAge ?? null,
       list: daeunList,

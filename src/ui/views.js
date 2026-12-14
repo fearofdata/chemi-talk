@@ -9,7 +9,6 @@ import * as d from './dom.js';
 const TABS = [
   { key: 'today', label: '오늘', icon: 'sun' },
   { key: 'me', label: '내 사주', icon: 'user' },
-  { key: 'wellbeing', label: '웰빙', icon: 'leaf' },
   { key: 'calendar', label: '달력', icon: 'cal' },
   { key: 'chemi', label: '케미', icon: 'heart' },
 ];
@@ -127,7 +126,7 @@ export function renderOnboarding(app) {
         </div>
       </div>
       <div class="mt16"><button type="submit" class="btn primary">내 사주 열기</button></div>
-      <p class="foot-note">생일만 넣어도 오늘 운세·내 사주·웰빙·달력·케미 다섯 가지가 바로 열려요. 내 정보는 이 기기에만 저장돼요.</p>
+      <p class="foot-note">생일만 넣으면 오늘 운세와 내 사주, 달력, 케미까지 네 가지가 바로 열려요. 내 정보는 이 기기에만 저장됩니다.</p>
     </form>
   </div>`;
 }
@@ -269,18 +268,119 @@ function strengthGeukgukHtml(sd) {
   </div>`;
 }
 
+function storyHtml(sd) {
+  const st = sd.story;
+  if (!st) return '';
+  const cards = st.pillars.map((p) => `<div class="story-card ${p.empty ? 'empty' : ''}" data-pillar-story="${p.key}">
+      <div class="sc-head"><span class="sc-pos">${d.esc(p.label)}</span><span class="sc-field">${d.esc(p.field)}</span></div>
+      <div class="sc-title">${d.esc(p.headline)}</div>
+      <p class="sc-body">${d.esc(p.body)}</p>
+      ${p.empty ? `<button class="btn ghost sm mt8" data-act="open-edit-me">출생시간 넣고 열기</button>` : ''}
+    </div>`).join('');
+  return `<div class="section" data-saju-story>
+    <div class="section-title"><h2>네 기둥 이야기</h2><span class="hint">년 · 월 · 일 · 시를 한 편씩</span></div>
+    <div class="story-grid">${cards}</div>
+    <div class="card gold mt12" data-saju-story-summary>
+      <div class="card-title">${d.esc(st.summary.title)} <span class="opt2">${d.esc(st.summary.hint)}</span></div>
+      <div class="story-lead">${d.esc(st.summary.headline)}</div>
+      ${st.summary.paragraphs.map((t) => `<p class="story-p">${d.esc(t)}</p>`).join('')}
+    </div>
+  </div>`;
+}
+
+const LIFE_LABEL = [
+  ['personality', '성격'],
+  ['work', '일하는 습관'],
+  ['condition', '컨디션'],
+  ['relation', '인간관계'],
+];
+
+function lifeRows(life) {
+  if (!life) return '';
+  return LIFE_LABEL.map(([key, label]) => `<div class="kv2 elife-row">
+      <span class="k">${label}</span><span class="v">${d.esc(life[key] || '')}</span>
+    </div>`).join('');
+}
+
+function elementLifeHtml(sd) {
+  return `<div class="section" data-saju-element-life>
+    <div class="section-title"><h2>기운이 넘칠 때 · 비었을 때</h2><span class="hint">내 생활에 어떻게 나타나는지</span></div>
+    <div class="card">
+      <div class="elife-head"><span class="chip" style="color:${ELEMENT_COLOR[sd.strong.e]};background:${ELEMENT_SOFT[sd.strong.e]}">가장 강한 기운 · ${d.esc(sd.strong.label)}</span></div>
+      <p class="elife-lead">${d.esc(sd.strong.text)}</p>
+      <div class="elife-rows">${lifeRows(sd.strong.life)}</div>
+      <div class="divider"></div>
+      <div class="elife-head"><span class="chip weak">부족한 기운 · ${d.esc(sd.weak.label)}</span></div>
+      <p class="elife-lead">${d.esc(sd.weak.text)}</p>
+      <div class="elife-rows" data-elife-weak>${lifeRows(sd.weak.life)}</div>
+      <div class="fills"><b>비어 있는 쪽을 채우는 법</b>${sd.weak.fills.map((f) => `<span>${d.esc(f)}</span>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function sinsalHtml(sd) {
+  const s = sd.sinsalStory;
+  if (!s) return '';
+  const detailKey = (pillar, name) => `${pillar}:${name}`;
+  const groups = s.groups.map((g) => {
+    const list = [...g.core, ...g.secondary];
+    const chips = list.map((x) => `<button class="sal ${x.good ? 'good' : ''} ${x.tier === 'core' ? 'core' : ''}" data-act="toggle-sal"
+        data-sal="${d.esc(detailKey(g.key, x.name))}" aria-expanded="false">
+        <b>${d.esc(x.name)}</b><span>${d.esc(x.plain)}</span>
+      </button>`).join('');
+    const details = list.map((x) => `<div class="sd" data-sal-detail-item="${d.esc(detailKey(g.key, x.name))}" hidden>
+        <div class="sd-t"><b>${d.esc(g.label)} · ${d.esc(x.name)}</b><span>${d.esc(x.plain)}</span></div>
+        <p>${d.esc(x.at)}</p>
+      </div>`).join('');
+    return `<div class="sal-pos" data-sal-pillar="${g.key}">
+      <div class="sal-pos-head"><b>${d.esc(g.label)}</b><span>${d.esc(g.field)}</span></div>
+      ${g.missing
+        ? '<p class="small muted">출생시간을 넣으면 이 자리까지 열려요.</p>'
+        : (list.length ? `<div class="sals">${chips}</div><div class="sal-detail">${details}</div>` : '<p class="small muted">이 자리에는 눈에 띄는 무기가 없어요. 담백하게 이어지는 쪽입니다.</p>')}
+    </div>`;
+  }).join('');
+
+  const bullets = s.bullets.map((b) => `<div class="bullet"><span class="d"></span><span><b>${d.esc(b.pillar)} · ${d.esc(b.name)}</b> — ${d.esc(b.at)}</span></div>`).join('');
+
+  return `<div class="section" data-saju-sinsal>
+    <div class="section-title"><h2>타고난 무기</h2><span class="hint">자리마다 쓰임이 달라요</span></div>
+    <div class="card">
+      <p class="card-body">같은 이름이라도 어느 기둥에 앉았는지에 따라 쓰이는 곳이 달라져요. 이름을 누르면 그 자리에서의 뜻이 열립니다.</p>
+      <div class="sal-pos-list">${groups}</div>
+      <p class="tgfoot">핵심은 그 자리에서 자주 쓰는 무기, 보조는 가끔 튀어나오는 결이에요.</p>
+    </div>
+
+    <div class="card mt12" data-sinsal-story>
+      <div class="card-title">이 무기들을 겹쳐 보면 <span class="opt2">자리별 종합</span></div>
+      <p class="story-p">${d.esc(s.story.open)}</p>
+      <p class="small muted">${d.esc(s.story.walkLead)}</p>
+      <div class="bullets">${bullets}</div>
+      <p class="story-p last">${d.esc(s.story.close)}</p>
+    </div>
+  </div>`;
+}
+
+function gongmangHtml(sd) {
+  const g = sd.gongmangStory;
+  if (!g) return '';
+  return `<div class="card mt12" data-saju-gongmang>
+    <div class="card-title">비어 있는 자리 <span class="opt2">${g.branches.map((b) => d.esc(b.branch)).join(' · ') || '없음'}</span></div>
+    <p class="card-body gm-first">${d.esc(g.metaphor)}</p>
+    <p class="card-body">${d.esc(g.desc)}</p>
+    ${g.areas.map((a) => `<div class="gm-area" data-gm-area="${a.key}">
+      <div class="gm-t"><b>${d.esc(a.label)}</b>${a.branch ? `<span>${d.esc(a.branch)} 자리</span>` : ''}</div>
+      <p>${d.esc(a.what)}</p>
+      <div class="bullet"><span class="d"></span><span>${d.esc(a.how)}</span></div>
+    </div>`).join('')}
+    <div class="fills" style="margin-top:10px"><b>이렇게 쓰면 편해요</b>${g.how.map((h) => `<span>${d.esc(h)}</span>`).join('')}</div>
+  </div>`;
+}
+
 function weaponHtml(sd) {
   const y = sd.yongsin;
-  const sinCore = sd.sinsal.core;
-  const sinSecond = sd.sinsal.second;
-  const gm = sd.gongmang;
-
-  const salChip = (s) => `<button class="sal ${s.good ? 'good' : ''}" data-act="toggle-sal" data-sal="${d.esc(s.name)}" aria-expanded="false">
-      <b>${d.esc(s.name)}</b><span>${d.esc(s.plain)}</span>
-    </button>`;
 
   return `<div class="section" data-saju-weapon>
-    <div class="section-title"><h2>나를 돕는 무기</h2><span class="hint">용신 · 신살 · 공망</span></div>
+    <div class="section-title"><h2>나를 돕는 무기</h2><span class="hint">용신 · 신살 · 비어 있는 자리</span></div>
 
     <div class="card gold" data-saju-yongsin>
       <div class="wrap">
@@ -292,28 +392,9 @@ function weaponHtml(sd) {
       <p class="card-body" style="margin:4px 0 0">${d.esc(y.why)}</p>
       <div class="fills"><b>이 기운을 채우는 법</b>${y.how.map((f) => `<span>${d.esc(f)}</span>`).join('')}</div>
     </div>
-
-    <div class="card mt12" data-saju-sinsal>
-      <div class="card-title">타고난 신살 <span class="opt2">핵심 ${sinCore.length} · 보조 ${sinSecond.length}</span></div>
-      ${sinCore.length ? `<div class="sal-group"><div class="sal-t">핵심</div><div class="sals">${sinCore.map(salChip).join('')}</div></div>` : ''}
-      ${sinSecond.length ? `<div class="sal-group"><div class="sal-t">보조</div><div class="sals">${sinSecond.map(salChip).join('')}</div></div>` : ''}
-      ${!sinCore.length && !sinSecond.length ? '<p class="small muted">눈에 띄는 신살 없이 담백한 원국이에요.</p>' : ''}
-      <div class="sal-detail" data-sal-detail>
-        ${[...sinCore, ...sinSecond].map((s) => `<div class="sd" data-sal-detail-item="${d.esc(s.name)}" hidden>
-          <div class="sd-t"><b>${d.esc(s.name)}</b><span>${d.esc(s.plain)}</span></div>
-          <p>${d.esc(s.desc)}</p>
-        </div>`).join('')}
-      </div>
-      <p class="tgfoot">이름을 누르면 무슨 뜻인지 열려요. 핵심은 내 인생에서 자주 쓰이는 무기, 보조는 가끔 튀어나오는 결이에요.</p>
-    </div>
-
-    <div class="card mt12" data-saju-gongmang>
-      <div class="card-title">비어 있는 자리 · 공망 <span class="opt2">${gm.branches.map((b) => d.esc(b.branch)).join(' · ') || '없음'}</span></div>
-      <p class="card-body" style="margin:0 0 8px">${d.esc(gm.desc)}</p>
-      ${gm.branches.map((b) => `<div class="bullet"><span class="d"></span><span><b>${d.esc(b.branch)}</b> 자리 · ${d.esc(b.element)} 기운이 비어 있어요.</span></div>`).join('')}
-      <div class="fills" style="margin-top:10px"><b>이렇게 쓰면 됩니다</b>${gm.how.map((h) => `<span>${d.esc(h)}</span>`).join('')}</div>
-    </div>
-  </div>`;
+  </div>
+  ${sinsalHtml(sd)}
+  ${gongmangHtml(sd)}`;
 }
 
 function daeunHtml(sd) {
@@ -388,7 +469,7 @@ export function renderMe(app) {
   const st = app.state.me || {};
   const invite = d.inviteUrl({ n: st.name || '나', b: st.birth, t: st.time || '', g: st.gender || 'F' });
 
-  return `${header(app, '내 사주', '내 판 · 무기 · 큰 흐름')}
+  return `${header(app, '내 사주', '내 판 · 네 기둥 · 큰 흐름')}
   <div class="page" data-page="self">
     <div class="card hero-card">
       <div class="inline" style="gap:12px">
@@ -409,6 +490,8 @@ export function renderMe(app) {
     </div>
 
     ${sd ? wongukHtml(sd, app.ui?.pillar || 'day') : ''}
+    ${sd ? storyHtml(sd) : ''}
+    ${sd ? elementLifeHtml(sd) : ''}
     ${sd ? `<div class="section"><div class="section-title"><h2>내 힘과 판</h2><span class="hint">세기 · 격</span></div>${strengthGeukgukHtml(sd)}</div>` : ''}
     ${sd ? weaponHtml(sd) : ''}
 
@@ -448,82 +531,7 @@ export function renderMe(app) {
   ${nav('me')}`;
 }
 
-/* ---------------- 탭 3: 웰빙 ---------------- */
-export function renderWellbeing(app) {
-  const w = app.wellbeing;
-  const me = app.me;
-  if (!me || !w) return renderOnboarding(app);
-
-  return `${header(app, '웰빙', '내 오행으로 본 몸의 리듬')}
-  <div class="page" data-page="wellbeing">
-    <div class="card hero-card warm">
-      <div class="wrap">
-        <span class="chip gold">오행 체질</span>
-        <span class="chip line">${d.esc(w.label)} 기운을 채우는 쪽</span>
-      </div>
-      <div class="nick">${d.esc(w.label)} 기운이 모자란 결</div>
-      <p class="card-body" style="margin:6px 0 0">${d.esc(w.body)}</p>
-      <div class="strength-box">
-        <div class="sb-k">${d.esc(w.strength.label)}</div>
-        <p>${d.esc(w.strength.line)}</p>
-      </div>
-    </div>
-
-    <div class="section" data-well-meals>
-      <div class="section-title"><h2>오늘의 세 끼</h2><span class="hint">${d.esc(w.label)} 기운을 채우는 메뉴</span></div>
-      <div class="bento three">
-        ${w.meals.map((m) => `<div class="bento-card meal">
-          <div class="bk">${d.esc(m.when)}</div>
-          <div class="meal-v">${d.esc(m.menu)}</div>
-        </div>`).join('')}
-      </div>
-    </div>
-
-    <div class="section" data-well-eat>
-      <div class="section-title"><h2>채우는 한 끼 · 피할 자극</h2></div>
-      <div class="card">
-        <div class="card-title">이런 쪽이 편해요</div>
-        ${w.eat.map((e) => `<div class="eat-row">
-          <b>${d.esc(e.name)}</b><span>${d.esc(e.why)}</span>
-        </div>`).join('')}
-        <div class="divider"></div>
-        <div class="card-title">이건 덜어내기</div>
-        <div class="wrap">${w.avoid.map((a) => `<span class="chip warn-chip">${d.esc(a)}</span>`).join('')}</div>
-        <p class="small muted" style="margin:10px 0 0">몸에 안 맞는다는 뜻이 아니라, 오늘 기운의 균형을 위해 덜어내면 편하다는 정도예요.</p>
-      </div>
-    </div>
-
-    <div class="section" data-well-hobby>
-      <div class="section-title"><h2>어울리는 취미</h2><span class="hint">기운을 돌리는 쪽</span></div>
-      <div class="card">
-        ${w.hobby.map((h) => `<div class="bullet"><span class="d"></span><span>${d.esc(h)}</span></div>`).join('')}
-      </div>
-    </div>
-
-    <div class="section" data-well-routine>
-      <div class="section-title"><h2>수면 & 다이어트 루틴</h2><span class="hint">체질별 리듬</span></div>
-      <div class="stack">
-        <div class="talk">
-          <h3>${ICONS.clock} 잠</h3>
-          <p>${d.esc(w.sleep)}</p>
-        </div>
-        <div class="talk">
-          <h3>${ICONS.bolt} 움직임</h3>
-          <p>${d.esc(w.workout)}</p>
-        </div>
-        <div class="talk">
-          <h3>${ICONS.sun} 하루 리듬</h3>
-          <p>${d.esc(w.rhythm)}</p>
-        </div>
-      </div>
-    </div>
-
-    <p class="foot-note">오행 균형으로 고른 생활 제안이에요. 몸이 불편하면 병원 진료가 먼저입니다. 재미와 참고로 봐주세요.</p>
-  </div>
-  ${nav('wellbeing')}`;
-}
-
-/* ---------------- 탭 4: 달력 ---------------- */
+/* ---------------- 탭 3: 달력 ---------------- */
 export function renderCalendar(app) {
   const me = app.me;
   const cal = app.calendar;
@@ -959,6 +967,32 @@ function hubSummaryHtml(h) {
   </div>`;
 }
 
+function todayWellbeingHtml(w) {
+  if (!w) return '';
+  const t = w.today;
+  return `<div class="section" data-today-wellbeing>
+    <div class="section-title"><h2>오늘 몸 챙기기</h2><span class="hint">${d.esc(w.label)} 체질 + 오늘 ${d.esc(t.element ? t.label : '기운')}</span></div>
+    <div class="card warm">
+      <div class="wrap">
+        <span class="chip gold" data-well-today data-element="${d.esc(t.element)}">오늘 들어온 기운 · ${d.esc(t.label)}</span>
+        <span class="chip line" data-well-relation>${d.esc(t.relation.label)}</span>
+        <span class="chip line">${d.esc(t.dateLabel)}</span>
+      </div>
+      <p class="card-body well-line" data-well-line>${d.esc(t.line)}</p>
+      <div class="meal-list" data-well-meals>
+        ${w.meals.map((m) => `<div class="meal-row">
+          <span class="mr-k">${d.esc(m.when)}</span>
+          <span class="mr-v">${d.esc(m.menu)}</span>
+        </div>`).join('')}
+      </div>
+      <div class="kv2"><span class="k">덜어낼 것</span><span class="v" data-well-avoid>${w.avoid.map((a) => d.esc(a)).join(' · ')}</span></div>
+      <div class="kv2"><span class="k">움직임</span><span class="v" data-well-activity>${w.activity.map((a) => d.esc(a)).join(' · ')}</span></div>
+      <div class="kv2"><span class="k">수면</span><span class="v" data-well-sleep>${d.esc(w.sleep)}</span></div>
+      <div class="float-note">${ICONS.clock}<span data-well-condition>${d.esc(t.condition.label)} — ${d.esc(t.condition.line)}</span></div>
+    </div>
+  </div>`;
+}
+
 export function renderToday(app) {
   const h = app.todayHub;
   const me = app.me;
@@ -983,6 +1017,7 @@ export function renderToday(app) {
         <div class="bv">${d.esc(h.amulet || '')}</div>
       </div>
     </div>
+    ${todayWellbeingHtml(app.dailyWellbeing)}
     ${h.chapters.map((ch) => hubChapterHtml(ch, app)).join('')}
     <p class="foot-note">오늘 운세는 내 사주와 오늘 날짜로 매일 새로 계산돼요. 재미로 보는 콘텐츠이고, 사람을 단정하지 않아요.</p>
   </div>

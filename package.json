@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "3.0.0",
-  "description": "오늘의 사주 — 생일 하나로 완결되는 생활 사주·궁합 앱 (5탭 · 오늘/내 사주/웰빙/달력/케미, 운영 LLM 0원)",
+  "version": "4.0.0",
+  "description": "오늘의 사주 — 생일 하나로 완결되는 생활 사주·궁합 앱 (4탭 · 오늘/내 사주/달력/케미, 운영 LLM 0원)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

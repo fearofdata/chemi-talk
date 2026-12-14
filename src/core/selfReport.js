@@ -27,8 +27,8 @@ export function buildSelfReport(me, today) {
       tip: pick(SELF_BALANCE[tier], `${seed}|balance|${today?.date || ''}`),
     },
     chips: [
-      `#일간_${stem}${me.dayElement}`,
-      `#일지_${me.dayBranch}${me.dayBranchElement}`,
+      `#나_${stem}${me.dayElement}`,
+      `#자리_${me.dayBranch}${me.dayBranchElement}`,
       `#중심_${ELEMENT_LABEL[me.dominant] || me.dominant}`,
       `#부족_${ELEMENT_LABEL[me.lacking] || me.lacking}`,
     ].filter(Boolean),
