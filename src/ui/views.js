@@ -975,6 +975,7 @@ function todayWellbeingHtml(w) {
     <div class="card warm">
       <div class="wrap">
         <span class="chip gold" data-well-today data-element="${d.esc(t.element)}">오늘 들어온 기운 · ${d.esc(t.label)}</span>
+        ${t.branchLabel ? `<span class="chip line" data-well-branch>받쳐주는 기운 · ${d.esc(t.branchLabel)}</span>` : ''}
         <span class="chip line" data-well-relation>${d.esc(t.relation.label)}</span>
         <span class="chip line">${d.esc(t.dateLabel)}</span>
       </div>

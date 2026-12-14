@@ -8341,6 +8341,7 @@
     <div class="card warm">
       <div class="wrap">
         <span class="chip gold" data-well-today data-element="${esc(t2.element)}">\uC624\uB298 \uB4E4\uC5B4\uC628 \uAE30\uC6B4 \xB7 ${esc(t2.label)}</span>
+        ${t2.branchLabel ? `<span class="chip line" data-well-branch>\uBC1B\uCCD0\uC8FC\uB294 \uAE30\uC6B4 \xB7 ${esc(t2.branchLabel)}</span>` : ""}
         <span class="chip line" data-well-relation>${esc(t2.relation.label)}</span>
         <span class="chip line">${esc(t2.dateLabel)}</span>
       </div>
