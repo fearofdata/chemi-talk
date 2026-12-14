@@ -769,6 +769,7 @@ export function renderChemi(app) {
       <div class="wrap">
         <span class="chip gold">${pair.how.badge}</span>
         <button class="chip chip-btn" data-act="open-edit-person" data-id="${b.id}">${d.esc(b.name)} 정보 수정</button>
+        <span class="chip line">${d.esc(d.birthLabel(b.raw))}</span>
       </div>
       <div class="nick">${d.esc(pair.nickname)}</div>
       <div class="tag">${d.esc(pair.tag)}</div>

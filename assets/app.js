@@ -8293,6 +8293,7 @@
       <div class="wrap">
         <span class="chip gold">${pair.how.badge}</span>
         <button class="chip chip-btn" data-act="open-edit-person" data-id="${b2.id}">${esc(b2.name)} \uC815\uBCF4 \uC218\uC815</button>
+        <span class="chip line">${esc(birthLabel(b2.raw))}</span>
       </div>
       <div class="nick">${esc(pair.nickname)}</div>
       <div class="tag">${esc(pair.tag)}</div>
