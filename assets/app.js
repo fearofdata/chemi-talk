@@ -6678,8 +6678,10 @@
   }
   function avoidRepeat(first = "", second = "") {
     if (!first) return second;
-    const keep = String(second).split(/(?<=\.)\s+/).filter((sentence) => !tooSimilar(first, sentence));
-    return [first, ...keep].join(" ").trim();
+    const sentences = String(second).split(".").map((s2) => s2.trim()).filter(Boolean);
+    const keep = sentences.filter((sentence) => !tooSimilar(first, sentence));
+    if (!keep.length) return first;
+    return `${first} ${keep.join(". ")}.`;
   }
   function addDays(date, n2) {
     const d2 = new Date(date.getTime());
