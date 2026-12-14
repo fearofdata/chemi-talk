@@ -4255,16 +4255,6 @@
       label: (b2 == null ? void 0 : b2.name) || "\uC0C1\uB300"
     };
   }
-  function lensOf(pair) {
-    const { arch, pairKey: pairKey2 } = pair;
-    const seed = `${pairKey2}|lens`;
-    return {
-      myLens: pick(arch.lens.myLens, `${seed}|my`),
-      theirLens: pick(arch.lens.theirLens, `${seed}|their`),
-      translated: pick(arch.lens.translated, `${seed}|tr`),
-      experiment: pick(arch.lens.experiment, `${seed}|exp`)
-    };
-  }
   function dailyMatches(me2, people, today) {
     if (!people.length) return { nice: null, worst: null };
     const scored = people.map((p2) => {
@@ -7826,6 +7816,421 @@
     return Boolean(lunar(me2) || Array.isArray(people) && people.some(lunar) || invite && invite.c === "lunar");
   }
 
+  // src/content/relation.js
+  var RELATIONS = ["\uCE5C\uAD6C", "\uB3D9\uB8CC", "\uC5F0\uC778"];
+  var RELATION_META = {
+    \uCE5C\uAD6C: {
+      key: "\uCE5C\uAD6C",
+      label: "\uCE5C\uAD6C",
+      tone: "friend",
+      kicker: "\uCE5C\uAD6C \uC0AC\uC774",
+      coverLabel: "\uCE5C\uAD6C\uB85C \uBCF8 \uCF00\uBBF8",
+      voiceLabel: "\uD3B8\uD558\uAC8C \uC624\uB798 \uAC00\uB294 \uC0AC\uC774",
+      next: "\uB2E4\uB978 \uC0AC\uB78C \uBCF4\uAE30",
+      situations: [
+        { key: "usual", label: "\uD3C9\uC18C" },
+        { key: "fight", label: "\uC2F8\uC6E0\uC744 \uB54C" },
+        { key: "closer", label: "\uCE5C\uD574\uC9C0\uACE0 \uC2F6\uC744 \uB54C" }
+      ]
+    },
+    \uB3D9\uB8CC: {
+      key: "\uB3D9\uB8CC",
+      label: "\uB3D9\uB8CC",
+      tone: "work",
+      kicker: "\uC77C\uB85C \uB9CC\uB09C \uC0AC\uC774",
+      coverLabel: "\uB3D9\uB8CC\uB85C \uBCF8 \uCF00\uBBF8",
+      voiceLabel: "\uC77C\uD560 \uB54C \uB9DE\uCDB0 \uAC00\uB294 \uC0AC\uC774",
+      next: "\uB2E4\uB978 \uC0AC\uB78C \uBCF4\uAE30",
+      situations: [
+        { key: "usual", label: "\uD3C9\uC18C" },
+        { key: "fight", label: "\uBD80\uB52A\uD614\uC744 \uB54C" },
+        { key: "closer", label: "\uAC00\uAE4C\uC6CC\uC9C0\uACE0 \uC2F6\uC744 \uB54C" }
+      ]
+    },
+    \uC5F0\uC778: {
+      key: "\uC5F0\uC778",
+      label: "\uC5F0\uC778",
+      tone: "love",
+      kicker: "\uB9C8\uC74C\uC744 \uB098\uB204\uB294 \uC0AC\uC774",
+      coverLabel: "\uC5F0\uC778\uC73C\uB85C \uBCF8 \uCF00\uBBF8",
+      voiceLabel: "\uB9C8\uC74C\uC774 \uC624\uAC00\uB294 \uC0AC\uC774",
+      next: "\uB2E4\uB978 \uC0AC\uB78C \uBCF4\uAE30",
+      situations: [
+        { key: "usual", label: "\uD3C9\uC18C" },
+        { key: "fight", label: "\uB2E4\uD25C\uC744 \uB54C" },
+        { key: "closer", label: "\uB354 \uAC00\uAE4C\uC6CC\uC9C0\uACE0 \uC2F6\uC744 \uB54C" }
+      ]
+    }
+  };
+  function relationOf(person) {
+    var _a;
+    const r2 = ((_a = person == null ? void 0 : person.raw) == null ? void 0 : _a.relation) || (person == null ? void 0 : person.relation);
+    return RELATIONS.includes(r2) ? r2 : "\uCE5C\uAD6C";
+  }
+  function metaOf(relation) {
+    return RELATION_META[relation] || RELATION_META.\uCE5C\uAD6C;
+  }
+  var WORK_GROUP = {
+    bond: "fit",
+    magnet: "fit",
+    comfy: "fit",
+    mirror: "fit",
+    spark: "pull",
+    pushpull: "pull",
+    rival: "friction",
+    clash: "friction",
+    tension: "friction"
+  };
+  var FRIEND_LABEL = {
+    bond: { nickname: "\uB9D0 \uC548 \uD574\uB3C4 \uD1B5\uD558\uB294 \uB2E8\uC9DD", tag: "\uC228\uB9CC \uC26C\uC5B4\uB3C4 \uD1B5\uD558\uB294" },
+    magnet: { nickname: "\uBD99\uC73C\uBA74 \uB5A8\uC5B4\uC9C0\uAE30 \uC544\uC26C\uC6B4 \uC0AC\uC774", tag: "\uC788\uC73C\uBA74 \uC790\uAFB8 \uCC3E\uAC8C \uB418\uB294" },
+    comfy: { nickname: "\uC624\uB798\uB41C \uC2AC\uB9AC\uD37C \uAC19\uC740 \uC0AC\uC774", tag: "\uD3B8\uD574\uC11C \uC790\uAFB8 \uCC3E\uB294" },
+    mirror: { nickname: "\uAC70\uC6B8 \uAC19\uC740 \uB2E8\uC9DD", tag: "\uCDE8\uD5A5\uC774 \uACB9\uCE58\uB294" },
+    spark: { nickname: "\uB9CC\uB098\uBA74 \uC2DC\uB044\uB7EC\uC6B4 \uC0AC\uC774", tag: "\uBD80\uB52A\uD600\uB3C4 \uC6C3\uAE34" },
+    pushpull: { nickname: "\uBC00\uB2F9 \uD558\uB294 \uB2E8\uC9DD", tag: "\uAC00\uAE4C\uC6E0\uB2E4 \uBA40\uC5B4\uC84C\uB2E4 \uD558\uB294" },
+    rival: { nickname: "\uD2F0\uACA9\uD0DC\uACA9 \uC559\uC219", tag: "\uC790\uADF9 \uC8FC\uB294" },
+    clash: { nickname: "\uC815\uBC18\uB300 \uB2E8\uC9DD", tag: "\uBD80\uB52A\uD788\uB294\uB370 \uB04C\uB9AC\uB294" },
+    tension: { nickname: "\uC5B4\uC0C9\uD55C \uC0AC\uC774", tag: "\uC544\uC9C1 \uC11C\uBA39\uD55C" }
+  };
+  var LOVE_LINE = {
+    bond: "\uB9D0\uD558\uC9C0 \uC54A\uC544\uB3C4 \uC544\uB294 \uAC8C \uD3B8\uD55C\uB370, \uAC00\uB054\uC740 \uB9D0\uB85C \uD655\uC778\uD574 \uC8FC\uB294 \uAC8C \uD544\uC694\uD574\uC694.",
+    magnet: "\uC790\uAFB8 \uBCF4\uACE0 \uC2F6\uC5B4\uC9C0\uB294 \uC0AC\uC774\uC608\uC694. \uADF8 \uB9C8\uC74C\uC744 \uC544\uAEF4\uB450\uC9C0 \uB9D0\uACE0 \uC624\uB298 \uD55C \uBC88 \uAEBC\uB0B4\uBCF4\uC138\uC694.",
+    comfy: "\uD3B8\uD55C \uAC8C \uC624\uB798\uAC00\uB294 \uD798\uC774\uC5D0\uC694. \uB2E4\uB9CC \uD3B8\uD55C \uAC83\uACFC \uB9C8\uC74C\uC774 \uC2DD\uC740 \uAC83\uC740 \uB2EC\uB77C\uC694.",
+    mirror: "\uB2EE\uC544\uC11C \uD3B8\uD55C \uC0AC\uC774\uC608\uC694. \uC11C\uB85C \uB2E4\uB978 \uBD80\uBD84\uC744 \uBB3C\uC5B4\uBCF4\uBA74 \uB300\uD654\uAC00 \uB354 \uAE4A\uC5B4\uC838\uC694.",
+    spark: "\uBD80\uB52A\uD788\uBA74\uC11C\uB3C4 \uC11C\uB85C\uB97C \uB193\uC9C0 \uBABB\uD558\uB294 \uC0AC\uC774\uC608\uC694. \uC138\uAC8C \uB9D0\uD55C \uB0A0\uC5D4 \uBA3C\uC800 \uC190 \uB0B4\uBC00\uC5B4 \uC8FC\uC138\uC694.",
+    pushpull: "\uB2F9\uAE30\uB294 \uD798\uACFC \uBBF8\uB8E8\uB294 \uD798\uC774 \uAC19\uC774 \uC788\uC5B4\uC694. \uC624\uB298\uC740 \uD55C \uC0AC\uB78C\uC774 \uBA3C\uC800 \uB9C8\uC74C\uC744 \uC5F4\uBA74 \uD480\uB824\uC694.",
+    rival: "\uC790\uADF9\uC774 \uD070 \uC0AC\uC774\uC608\uC694. \uC774\uAE30\uB294 \uB9D0\uBCF4\uB2E4 \uC194\uC9C1\uD55C \uB9D0\uC774 \uC624\uB798 \uB0A8\uC544\uC694.",
+    clash: "\uB2E4\uB978 \uB370\uC11C \uB04C\uB9AC\uB294 \uC0AC\uC774\uC608\uC694. \uB9DE\uCD94\uB824 \uD558\uAE30\uBCF4\uB2E4 \uAD81\uAE08\uD574\uD558\uBA74 \uAC00\uAE4C\uC6CC\uC838\uC694.",
+    tension: "\uC544\uC9C1 \uB9C8\uC74C\uC774 \uC870\uC2EC\uC2A4\uB7EC\uC6B4 \uC0AC\uC774\uC608\uC694. \uC624\uB298 \uD55C \uACB9\uB9CC \uAC00\uAE4C\uC6CC\uC838\uB3C4 \uCDA9\uBD84\uD574\uC694."
+  };
+  var WORK_VOICE = {
+    fit: {
+      nickname: "\uC190\uBC1C \uB9DE\uB294 \uD30C\uD2B8\uB108",
+      tag: "\uB9D0\uC774 \uC9E7\uC544\uB3C4 \uD1B5\uD558\uB294",
+      fact: [
+        "\uAC19\uC774 \uC77C\uD558\uBA74 \uC18D\uB3C4\uAC00 \uBD99\uB294 \uC0AC\uC774\uC608\uC694. \uB2E4\uB9CC \uC11C\uB85C \uC54C\uC544\uC11C \uD558\uACA0\uAC70\uB2C8 \uD558\uACE0 \uD655\uC778\uC744 \uAC74\uB108\uB6F0\uBA74 \uADF8\uB0A0 \uBC14\uB85C \uC5B4\uAE0B\uB098\uC694.",
+        "\uC774 \uC0AC\uC774\uB294 \uC2E0\uB8B0\uAC00 \uC774\uBBF8 \uAE54\uB824 \uC788\uC5B4\uC694. \uADF8\uB798\uC11C \uACE0\uB9D9\uB2E4\uB294 \uB9D0\uC744 \uC544\uB07C\uBA74 \uC11C\uC6B4\uD568\uC774 \uC870\uC6A9\uD788 \uC313\uC5EC\uC694.",
+        "\uC5C5\uBB34\uB85C\uB294 \uC798 \uB9DE\uB294\uB370, \uADF8 \uC798 \uB9DE\uC74C\uC774 \uB2F9\uC5F0\uD574\uC9C0\uBA74 \uD55C \uC0AC\uB78C\uB9CC \uACC4\uC18D \uB5A0\uC548\uAC8C \uB3FC\uC694."
+      ],
+      usual: {
+        point: [
+          "\uD68C\uC758 \uC804\uC5D0 \uB208\uB9CC \uB9C8\uC8FC\uCCD0\uB3C4 \uACB0\uB860\uC774 \uC774\uBBF8 \uB9DE\uC544 \uC788\uC744 \uB54C\uAC00 \uC788\uC5B4\uC694. \uADF8\uB798\uC11C \uB9D0\uC774 \uC9E7\uC544\uC838\uC694.",
+          "\uAC19\uC774 \uB9E1\uC740 \uC77C\uC740 \uC124\uBA85\uC744 \uC904\uC5EC\uB3C4 \uC9C4\uD589\uC774 \uB3FC\uC694. \uB300\uC2E0 \uC0C8\uB85C \uC628 \uC0AC\uB78C\uC740 \uB458\uC758 \uB9D0\uC744 \uBABB \uB530\uB77C\uC640\uC694."
+        ],
+        ban: [
+          '"\uADF8\uAC74 \uC81C\uAC00 \uC54C\uC544\uC11C \uD560\uAC8C\uC694"\uB97C \uC11C\uC6B4\uD55C \uD1A4\uC73C\uB85C \uAEBC\uB0B4\uBA74 \uD611\uC5C5\uC774 \uC544\uB2C8\uB77C \uC120 \uAE0B\uAE30\uB85C \uB4E4\uB824\uC694.',
+          "\uB2E4\uB978 \uC0AC\uB78C \uC55E\uC5D0\uC11C \uBC29\uC2DD\uC744 \uC9C0\uC801\uD558\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBC14\uB85C \uAD73\uC5B4\uC694. \uD655\uC778\uC740 \uB458\uC774 \uC788\uC744 \uB54C \uD558\uC138\uC694."
+        ],
+        cheat: [
+          '\uACB0\uB860\uB9CC \uB358\uC9C0\uC9C0 \uB9D0\uACE0 "\uC774\uB807\uAC8C \uAC00\uB824\uB294\uB370 \uC5B4\uB54C\uC694"\uB85C \uBB3C\uC73C\uBA74 \uBC14\uB85C \uBD99\uC5B4\uC694.',
+          "\uACE0\uB9D9\uB2E4\uB294 \uB9D0\uC744 \uD55C \uBC88 \uBD99\uC774\uBA74 \uB2E4\uC74C \uC694\uCCAD\uC774 \uD6E8\uC52C \uD3B8\uD574\uC838\uC694. \uC774 \uC0AC\uC774\uB294 \uC778\uC815\uC774 \uC5F0\uB8CC\uC608\uC694."
+        ],
+        doTogether: [
+          "\uC810\uC2EC\uC744 \uAC19\uC774 \uBA39\uC73C\uBA74\uC11C \uC5C5\uBB34 \uC598\uAE30\uB97C \uC548 \uD558\uB294 \uC2DC\uAC04",
+          "\uC11C\uB85C \uB9C9\uD78C \uBD80\uBD84\uB9CC 30\uBD84 \uAC19\uC774 \uB4E4\uC5EC\uB2E4\uBCF4\uAE30"
+        ]
+      },
+      fight: {
+        point: [
+          "\uC5C5\uBB34\uB85C \uBD80\uB52A\uD788\uBA74 \uAC10\uC815\uC774 \uC544\uB2C8\uB77C \uBC29\uC2DD \uC2F8\uC6C0\uC774 \uB3FC\uC11C, \uC11C\uB85C \uC65C \uADF8\uB7EC\uB294\uC9C0 \uC9C4\uC9DC\uB85C \uBAB0\uB77C\uC694.",
+          "\uC774 \uC0AC\uC774\uB294 \uB9D0\uD22C\uBCF4\uB2E4 \uC21C\uC11C\uC5D0\uC11C \uD2C0\uC5B4\uC838\uC694. \uB204\uAC00 \uBA3C\uC800 \uD655\uC778\uD588\uC5B4\uC57C \uD558\uB294\uC9C0\uC5D0\uC11C \uC2DC\uC791\uB3FC\uC694."
+        ],
+        ban: [
+          '"\uADF8\uAC70 \uC81C\uAC00 \uB9D0\uD588\uC796\uC544\uC694"\uB294 \uAE30\uB85D \uC2F8\uC6C0\uC73C\uB85C \uBC88\uC838\uC694. \uB204\uAC00 \uB9DE\uB294\uC9C0\uBCF4\uB2E4 \uB2E4\uC74C\uC744 \uC815\uD558\uC138\uC694.',
+          '"\uADF8\uB807\uAC8C \uD558\uBA74 \uC548 \uB418\uB294\uB370"\uB9CC \uB0A8\uAE30\uBA74 \uC0C1\uB300\uB294 \uBB58 \uD574\uC57C \uD558\uB294\uC9C0 \uBAA8\uB978 \uCC44 \uAD73\uC5B4\uC694.'
+        ],
+        cheat: [
+          "\uB204\uAC00 \uB9DE\uB294\uC9C0\uBCF4\uB2E4 \uB2E4\uC74C\uC5D0 \uC5B4\uB5BB\uAC8C \uD560\uC9C0\uB97C \uBA3C\uC800 \uC801\uC5B4\uB450\uBA74 \uBC14\uB85C \uD480\uB824\uC694.",
+          "\uC790\uB9AC\uB97C \uC62E\uACA8\uC11C \uC9E7\uAC8C \uB2E4\uC2DC \uB9D0\uD574\uBCF4\uC138\uC694. \uAC19\uC740 \uC790\uB9AC\uC5D0\uC11C \uAE38\uAC8C \uB9D0\uD558\uBA74 \uB610 \uC5B4\uAE0B\uB098\uC694."
+        ],
+        doTogether: ["\uC11C\uB85C \uC798\uBABB\uD55C \uAC83 \uD558\uB098\uC529\uB9CC \uB9D0\uD558\uACE0 \uBC14\uB85C \uB2E4\uC74C \uC77C\uB85C \uB118\uC5B4\uAC00\uAE30"],
+        fightTogether: ["\uADF8 \uC77C\uC744 \uB2E4\uC2DC \uAEBC\uB0B4\uC11C \uACFC\uC815\uC744 \uB418\uC9DA\uB294 \uAC83\uC774\uC694. \uACB0\uB860\uC774 \uB0AC\uC73C\uBA74 \uAC70\uAE30\uC11C \uB36E\uB294 \uAC8C \uC88B\uC544\uC694."]
+      },
+      closer: {
+        point: [
+          "\uC77C\uB85C\uB9CC \uC544\uB294 \uC0AC\uC774\uC5D0\uC11C \uD55C \uACB9 \uAC00\uAE4C\uC6CC\uC9C0\uB824\uBA74 \uC5C5\uBB34 \uBC16 \uC598\uAE30\uAC00 \uD55C \uBC88 \uD544\uC694\uD574\uC694.",
+          "\uC774 \uC0AC\uC774\uB294 \uC798\uD574\uC11C \uAC00\uAE4C\uC6CC\uC9C0\uB294 \uAC8C \uC544\uB2C8\uB77C, \uD3B8\uD558\uAC8C \uBB3C\uC5B4\uBD10\uC11C \uAC00\uAE4C\uC6CC\uC838\uC694."
+        ],
+        ban: ["\uAC11\uC790\uAE30 \uC0AC\uC801\uC778 \uC598\uAE30\uB85C \uAE4A\uAC8C \uB4E4\uC5B4\uAC00\uBA74 \uBD80\uB2F4\uC2A4\uB7EC\uC6CC\uC694. \uD55C \uB9C8\uB514\uC529\uB9CC \uC8FC\uACE0\uBC1B\uC73C\uC138\uC694."],
+        cheat: [
+          '"\uC774\uBC88 \uAC74\uC740 \uAC19\uC774 \uD574\uC11C \uBE68\uB790\uC5B4\uC694"\uCC98\uB7FC \uACB0\uACFC\uB97C \uC778\uC815\uD558\uB294 \uD55C\uB9C8\uB514\uAC00 \uC81C\uC77C \uC798 \uD1B5\uD574\uC694.',
+          '"\uC774\uB7F0 \uAC74 \uC5B4\uB5A4 \uBC29\uC2DD\uC774 \uD3B8\uD574\uC694?"\uB77C\uACE0 \uBB3C\uC73C\uBA74 \uBB38\uC774 \uC5F4\uB824\uC694. \uC774 \uC0AC\uC774\uB294 \uC874\uC911\uC5D0 \uBC18\uC751\uD574\uC694.'
+        ],
+        doTogether: ["\uCEE4\uD53C \uD55C \uC794 \uB4E4\uACE0 10\uBD84\uB9CC \uC774\uC57C\uAE30\uD558\uAE30", "\uB2E4\uC74C \uD504\uB85C\uC81D\uD2B8\uC5D0\uC11C \uD55C \uBC88 \uAC19\uC774 \uB9E1\uC544\uBCF4\uAE30"],
+        fightTogether: ["\uC5C5\uBB34 \uBC16 \uC774\uC57C\uAE30\uB97C \uBA3C\uC800 \uAEBC\uB0B4\uB294 \uAC83\uC774\uC694. \uAC00\uBCBC\uC6B4 \uC8FC\uC81C\uBD80\uD130 \uC2DC\uC791\uD558\uC138\uC694."]
+      },
+      lens: {
+        myLens: [
+          "\uB098\uB294 \uC774 \uC0AC\uB78C\uC774 \uC77C\uC744 \uBE60\uB974\uAC8C \uCC98\uB9AC\uD558\uB294 \uC0AC\uB78C\uC774\uB77C\uACE0\uB9CC \uBD24\uC5B4\uC694. \uADF8\uB798\uC11C \uD655\uC778\uC744 \uAC74\uB108\uB6F0\uC5C8\uC5B4\uC694.",
+          "\uB098\uB294 \uC774 \uC0AC\uB78C\uC774 \uC54C\uC544\uC11C \uD560 \uAC70\uB77C\uACE0 \uC0DD\uAC01\uD588\uC5B4\uC694. \uADF8 \uC0DD\uAC01\uC774 \uC11C\uC6B4\uD568\uC744 \uB9CC\uB4E0 \uAC78 \uBAB0\uB790\uC5B4\uC694."
+        ],
+        theirLens: [
+          "\uC774 \uC0AC\uB78C\uC740 \uB098\uB97C \uAE30\uC900\uC774 \uD655\uC2E4\uD55C \uC0AC\uB78C\uC73C\uB85C \uBD10\uC694. \uADF8\uB798\uC11C \uB9D0\uC744 \uACE0\uB974\uB290\uB77C \uB2F5\uC774 \uB2A6\uC5B4\uC694.",
+          "\uC774 \uC0AC\uB78C\uC740 \uB098\uD55C\uD14C \uB9DE\uCD94\uB290\uB77C \uC790\uAE30 \uC758\uACAC\uC744 \uC904\uC774\uACE0 \uC788\uC5B4\uC694. \uD3B8\uD55C \uAC8C \uC544\uB2C8\uB77C \uCC38\uB294 \uCABD\uC774\uC5D0\uC694."
+        ],
+        translated: [
+          '"\uD655\uC778\uB9CC \uD55C \uBC88 \uD574\uC8FC\uBA74 \uC81C\uAC00 \uB354 \uBE68\uB77C\uC838\uC694."',
+          '"\uC81C\uAC00 \uB193\uCE5C \uBD80\uBD84 \uC788\uC73C\uBA74 \uBC14\uB85C \uB9D0\uD574\uC8FC\uC138\uC694. \uADF8\uAC8C \uD3B8\uD574\uC694."'
+        ],
+        experiment: [
+          "\uC774\uBC88 \uC8FC\uC5D0 \uD55C \uBC88, \uC5C5\uBB34 \uBC16 \uC774\uC57C\uAE30\uB97C \uBA3C\uC800 \uAEBC\uB0B4\uBCF4\uC138\uC694. 10\uBD84\uC774\uBA74 \uCDA9\uBD84\uD574\uC694.",
+          '\uB2E4\uC74C \uC694\uCCAD\uC5D0\uB294 \uAE30\uD55C\uACFC \uD568\uAED8 "\uC5B4\uB824\uC6B4 \uBD80\uBD84"\uC744 \uAC19\uC774 \uBB3C\uC5B4\uBCF4\uC138\uC694. \uC774 \uC0AC\uC774\uB294 \uADF8 \uD55C \uC904\uC5D0\uC11C \uAC00\uAE4C\uC6CC\uC838\uC694.'
+        ]
+      }
+    },
+    friction: {
+      nickname: "\uBD80\uB52A\uD788\uBA70 \uB9DE\uCD94\uB294 \uD30C\uD2B8\uB108",
+      tag: "\uC138\uAC8C \uB9D0\uD558\uBA74 \uC5B4\uAE0B\uB098\uB294",
+      fact: [
+        "\uB450 \uC0AC\uB78C \uB2E4 \uBB3C\uB7EC\uC11C\uC9C0 \uC54A\uB294 \uCABD\uC774\uB77C, \uD55C \uBC88 \uD2C0\uC5B4\uC9C0\uBA74 \uACB0\uB860 \uC5C6\uC774 \uAE38\uC5B4\uC838\uC694. \uB300\uC2E0 \uB05D\uB098\uACE0 \uB098\uBA74 \uC11C\uB85C \uB354 \uC815\uD655\uD574\uC838\uC694.",
+        "\uC774 \uC0AC\uC774\uB294 \uC0AC\uC774\uAC00 \uB098\uBE60\uC11C \uBD80\uB52A\uD788\uB294 \uAC8C \uC544\uB2C8\uB77C, \uAE30\uC900\uC774 \uB2EC\uB77C\uC11C \uBD80\uB52A\uD600\uC694. \uAE30\uC900\uC744 \uB9DE\uCD94\uBA74 \uD798\uC774 \uC138\uC838\uC694.",
+        "\uAC19\uC774 \uC77C\uD558\uBA74 \uAE34\uC7A5\uC774 \uB298 \uC788\uB294 \uB300\uC2E0 \uACB0\uACFC\uBB3C\uC740 \uB2E8\uB2E8\uD574\uC694. \uD3B8\uD558\uAC8C\uB9CC \uAC00\uB824 \uD558\uBA74 \uC624\uD788\uB824 \uD750\uC9C0\uBD80\uC9C0\uB3FC\uC694."
+      ],
+      usual: {
+        point: [
+          "\uAC19\uC740 \uC790\uB8CC\uB97C \uBD10\uB3C4 \uACB0\uB860\uC774 \uB2E4\uB974\uAC8C \uB098\uC640\uC694. \uADF8\uB798\uC11C \uC774\uC57C\uAE30\uAC00 \uAE38\uC5B4\uC9C0\uACE0, \uADF8 \uC548\uC5D0\uC11C \uB2F5\uC774 \uB098\uC640\uC694.",
+          "\uC18D\uB3C4\uAC00 \uB2EC\uB77C\uC11C \uD55C \uC0AC\uB78C\uC740 \uAE30\uB2E4\uB9AC\uACE0 \uD55C \uC0AC\uB78C\uC740 \uC7AC\uCD09\uD574\uC694. \uC774 \uB9AC\uB4EC\uC774 \uACC4\uC18D \uBC18\uBCF5\uB3FC\uC694."
+        ],
+        ban: [
+          '"\uADF8\uAC74 \uC544\uB2C8\uC8E0"\uB85C \uC2DC\uC791\uD558\uBA74 \uADF8 \uB4A4\uC5D0 \uBB50\uB77C\uACE0 \uD574\uB3C4 \uC548 \uB4E4\uB824\uC694. \uBA3C\uC800 \uB9DE\uB294 \uBD80\uBD84\uC744 \uC9DA\uC73C\uC138\uC694.',
+          "\uB9D0\uC774 \uBE68\uB77C\uC9C0\uBA74 \uC0C1\uB300\uB294 \uB0B4\uC6A9\uBCF4\uB2E4 \uD0DC\uB3C4\uB97C \uAE30\uC5B5\uD574\uC694. \uD55C \uBC15\uC790 \uB2A6\uAC8C \uB9D0\uD558\uC138\uC694."
+        ],
+        cheat: [
+          '"\uC5B4\uB514\uAE4C\uC9C0 \uB9DE\uACE0 \uC5B4\uB514\uBD80\uD130 \uB2E4\uB978\uC9C0" \uB098\uB220\uC11C \uB9D0\uD558\uBA74 \uBC14\uB85C \uC815\uB9AC\uB3FC\uC694.',
+          "\uACB0\uB860\uC744 \uC815\uD558\uC9C0 \uC54A\uACE0 \uB05D\uB0B4\uB3C4 \uB3FC\uC694. \uB2E4\uC74C\uC5D0 \uB2E4\uC2DC \uBCFC \uB54C \uD6E8\uC52C \uBE68\uB77C\uC838\uC694."
+        ],
+        doTogether: ["\uC11C\uB85C \uBC18\uB300 \uC785\uC7A5\uC5D0\uC11C \uD55C \uBC88\uC529 \uC124\uBA85\uD574\uBCF4\uAE30", "\uACB0\uB860 \uC5C6\uB294 \uD68C\uC758 \uB300\uC2E0 \uC790\uB8CC\uB9CC \uAC19\uC774 \uD6D1\uAE30"]
+      },
+      fight: {
+        point: [
+          "\uAC10\uC815\uC774 \uC544\uB2C8\uB77C \uC790\uC874\uC2EC\uC5D0\uC11C \uC2DC\uC791\uB3FC\uC694. \uC9C0\uB294 \uB290\uB08C\uC774 \uB4E4\uBA74 \uBB3C\uB7EC\uC11C\uC9C0 \uC54A\uC544\uC694.",
+          "\uD55C \uC0AC\uB78C\uC774 \uC815\uB9AC\uD558\uB824 \uD560 \uB54C \uD55C \uC0AC\uB78C\uC774 \uB2E4\uC2DC \uC5F4\uC5B4\uC11C \uB05D\uC774 \uC548 \uB098\uC694."
+        ],
+        ban: [
+          '"\uADF8\uB807\uAC8C \uD558\uBA74 \uCC45\uC784\uC740 \uB204\uAC00 \uC838\uC694"\uB294 \uB300\uD654\uB97C \uC7AC\uD310\uC73C\uB85C \uBC14\uAFD4\uC694. \uACB0\uB860\uBCF4\uB2E4 \uBC29\uBC95\uC744 \uBB3C\uC73C\uC138\uC694.',
+          '"\uC6D0\uB798 \uADF8\uB807\uC796\uC544\uC694"\uB294 \uC0C1\uB300\uB97C \uADDC\uC815\uD558\uB294 \uB9D0\uC774 \uB3FC\uC694. \uADF8 \uD55C\uB9C8\uB514\uAC00 \uC624\uB798 \uB0A8\uC544\uC694.'
+        ],
+        cheat: [
+          '"\uB0B4\uAC00 \uB193\uCE5C \uAC83 \uD558\uB098\uB9CC \uB9D0\uD574\uC918\uC694"\uB77C\uACE0 \uBB3C\uC73C\uBA74 \uD310\uC774 \uD655 \uD480\uB824\uC694.',
+          "\uB9D0\uC774 \uAE38\uC5B4\uC9C0\uBA74 10\uBD84 \uC26C\uC5C8\uB2E4\uAC00 \uB2E4\uC2DC \uC549\uC73C\uC138\uC694. \uC774 \uC0AC\uC774\uB294 \uC2DC\uAC04\uC744 \uB04A\uC73C\uBA74 \uC815\uB9AC\uAC00 \uB3FC\uC694."
+        ],
+        doTogether: ["\uC2F8\uC6B4 \uC77C\uC740 \uADF8\uB0A0 \uD55C \uBC88\uB9CC \uB9D0\uD558\uACE0 \uB2E4\uC74C \uB0A0\uC740 \uC548 \uAEBC\uB0B4\uAE30"],
+        fightTogether: ["\uB204\uAC00 \uC774\uACBC\uB294\uC9C0 \uC815\uD558\uB824\uB294 \uAC83\uC774\uC694. \uC774 \uC0AC\uC774\uB294 \uADF8\uAC78 \uC815\uD558\uB294 \uC21C\uAC04 \uB354 \uAE38\uC5B4\uC838\uC694."]
+      },
+      closer: {
+        point: [
+          "\uD3B8\uD574\uC9C0\uB824\uBA74 \uD55C \uBC88\uC740 \uC11C\uB85C \uB2E4\uB978 \uC810\uC744 \uC778\uC815\uD558\uB294 \uC790\uB9AC\uAC00 \uD544\uC694\uD574\uC694.",
+          "\uC774 \uC0AC\uC774\uB294 \uC6C3\uC73C\uBA74\uC11C \uB118\uC5B4\uAC00\uB294 \uAC8C \uC81C\uC77C \uBE68\uB77C\uC694. \uC9C4\uC9C0\uD55C \uB300\uD654\uB9CC \uC313\uC73C\uBA74 \uAD73\uC5B4\uC694."
+        ],
+        ban: ["\uB2E4\uB978 \uC0AC\uB78C\uC744 \uC0AC\uC774\uC5D0 \uB450\uACE0 \uBE44\uAD50\uD558\uBA74 \uD55C\uCC38 \uBA40\uC5B4\uC838\uC694. \uB458 \uC0AC\uC774\uC5D0\uC11C\uB9CC \uB9D0\uD558\uC138\uC694."],
+        cheat: [
+          '"\uADF8 \uBC29\uC2DD\uC740 \uC0DD\uAC01 \uBABB \uD588\uC5B4\uC694"\uB77C\uACE0 \uD55C \uBC88 \uC778\uC815\uD558\uBA74 \uADF8 \uB4A4\uB85C \uBB38\uC774 \uC5F4\uB824\uC694.',
+          "\uAC19\uC774 \uC9E7\uAC8C \uBB58 \uD574\uBCF4\uC138\uC694. \uB9D0\uB85C\uB9CC \uB9DE\uCD94\uB824 \uD558\uBA74 \uACC4\uC18D \uC5B4\uAE0B\uB098\uC694."
+        ],
+        doTogether: ["\uC9E7\uAC8C \uAC19\uC774 \uBB58 \uB9CC\uB4E4\uC5B4\uBCF4\uAE30", "\uC810\uC2EC \uBA54\uB274\uB97C \uC11C\uB85C \uACE8\uB77C\uC8FC\uAE30"],
+        fightTogether: ["\uC9C0\uB09C \uC77C\uC744 \uC608\uB85C \uB4DC\uB294 \uAC83\uC774\uC694. \uC624\uB298 \uC77C\uB9CC \uC774\uC57C\uAE30\uD558\uC138\uC694."]
+      },
+      lens: {
+        myLens: [
+          "\uB098\uB294 \uC774 \uC0AC\uB78C\uC774 \uBC00\uC5B4\uBD99\uC774\uB294 \uC0AC\uB78C\uC774\uB77C\uACE0 \uBD24\uC5B4\uC694. \uADF8\uAC8C \uAE30\uC900\uC774 \uB2EC\uB77C\uC11C\uB77C\uB294 \uAC78 \uB098\uC911\uC5D0 \uC54C\uC558\uC5B4\uC694.",
+          "\uB098\uB294 \uC774 \uC0AC\uB78C\uC774 \uC548 \uBB3C\uB7EC\uC120\uB2E4\uACE0 \uC0DD\uAC01\uD588\uC5B4\uC694. \uC0AC\uC2E4\uC740 \uB098\uB3C4 \uC548 \uBB3C\uB7EC\uC11C\uACE0 \uC788\uC5C8\uC5B4\uC694."
+        ],
+        theirLens: [
+          "\uC774 \uC0AC\uB78C\uC740 \uB098\uB97C \uACB0\uB860\uC744 \uBA3C\uC800 \uB0B4\uB294 \uC0AC\uB78C\uC73C\uB85C \uBD10\uC694. \uADF8\uB798\uC11C \uB530\uB77C\uC624\uB290\uB77C \uC9C0\uCE60 \uB54C\uAC00 \uC788\uC5B4\uC694.",
+          "\uC774 \uC0AC\uB78C\uC740 \uB098\uC640 \uB9D0\uC774 \uC548 \uD1B5\uD55C\uB2E4\uACE0 \uB290\uAEF4\uC694. \uD1B5\uD558\uB294 \uBD80\uBD84\uC744 \uD55C \uBC88 \uC9DA\uC5B4\uC8FC\uBA74 \uB2EC\uB77C\uC838\uC694."
+        ],
+        translated: [
+          '"\uB0B4\uAC00 \uC138\uAC8C \uB9D0\uD55C \uAC83 \uAC19\uC544\uC694. \uB2E4\uC2DC \uB9D0\uD574\uBCFC\uAC8C\uC694."',
+          '"\uC5B4\uB514\uC11C \uC5B4\uAE0B\uB09C \uAC74\uC9C0 \uD55C \uAC00\uC9C0\uB9CC \uC9DA\uC5B4\uC8FC\uC138\uC694."'
+        ],
+        experiment: [
+          "\uC774\uBC88 \uC8FC\uC5D0 \uD55C \uBC88, \uBC18\uB300 \uC758\uACAC\uC744 \uBA3C\uC800 \uBB3C\uC5B4\uBCF4\uC138\uC694. \uC774 \uC0AC\uC774\uB294 \uADF8 \uD55C \uBC88\uC5D0 \uD480\uB824\uC694.",
+          "\uB2E4\uC74C \uD68C\uC758\uC5D0\uC11C \uC0C1\uB300 \uB9D0\uC744 \uD55C \uBC88 \uC694\uC57D\uD574\uC11C \uB418\uBB3C\uC5B4\uBCF4\uC138\uC694. \uC624\uD574\uAC00 \uAC70\uAE30\uC11C \uC904\uC5B4\uC694."
+        ]
+      }
+    },
+    pull: {
+      nickname: "\uB2F9\uAE30\uB294 \uD798\uC774 \uC13C \uD30C\uD2B8\uB108",
+      tag: "\uC18D\uB3C4\uAC00 \uB2EC\uB77C \uBD99\uB294",
+      fact: [
+        "\uD55C \uC0AC\uB78C\uC774 \uC55E\uC11C\uAC00\uACE0 \uD55C \uC0AC\uB78C\uC774 \uB530\uB77C\uC624\uB294 \uAD6C\uB3C4\uAC00 \uBC18\uBCF5\uB3FC\uC694. \uADF8\uB798\uC11C \uBC88\uAC08\uC544 \uC55E\uC11C\uBA74 \uD6E8\uC52C \uC624\uB798 \uAC00\uC694.",
+        "\uC774 \uC0AC\uC774\uB294 \uB04C\uB9AC\uB294 \uD798\uC774 \uC138\uC11C \uC2DC\uC791\uC740 \uBE60\uB978\uB370, \uD15C\uD3EC\uAC00 \uB2EC\uB77C \uC911\uAC04\uC5D0 \uD55C \uBC88\uC529 \uBA48\uCDB0\uC694.",
+        "\uAC19\uC774 \uC788\uC73C\uBA74 \uC790\uADF9\uC774 \uCEE4\uC694. \uB300\uC2E0 \uD55C \uC0AC\uB78C\uB9CC \uACC4\uC18D \uB9DE\uCD94\uBA74 \uADF8 \uC0AC\uB78C\uC774 \uBA3C\uC800 \uC9C0\uCCD0\uC694."
+      ],
+      usual: {
+        point: [
+          "\uD55C \uC0AC\uB78C\uC774 \uB9D0\uC744 \uAC78\uBA74 \uD55C \uC0AC\uB78C\uC774 \uBC1B\uC544\uC8FC\uB294 \uAD6C\uB3C4\uAC00 \uACC4\uC18D \uBC18\uBCF5\uB3FC\uC694.",
+          "\uAC19\uC774 \uD558\uBA74 \uB9AC\uB4EC\uC774 \uBD99\uC5B4\uC694. \uD55C \uC0AC\uB78C\uC774 \uC2DC\uC791\uD558\uBA74 \uD55C \uC0AC\uB78C\uC774 \uB9C8\uBB34\uB9AC\uD558\uB294 \uC2DD\uC73C\uB85C \uB098\uB258\uC5B4\uC694."
+        ],
+        ban: [
+          "\uD55C \uC0AC\uB78C\uB9CC \uACC4\uC18D \uB9DE\uCD94\uBA74 \uADF8 \uC0AC\uB78C \uC548\uC5D0\uC11C \uC870\uC6A9\uD788 \uACC4\uC0B0\uC774 \uC2DC\uC791\uB3FC\uC694. \uC911\uAC04\uC5D0 \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uC138\uC694.",
+          '"\uB124\uAC00 \uD558\uB358 \uB300\uB85C \uD574"\uB294 \uBC30\uB824\uAC00 \uC544\uB2C8\uB77C \uD68C\uD53C\uB85C \uB4E4\uB824\uC694.'
+        ],
+        cheat: [
+          '"\uC774\uBC88\uC5D4 \uB124\uAC00 \uBA3C\uC800 \uC815\uD574\uBD10\uC694"\uB77C\uACE0 \uB118\uAE30\uBA74 \uD310\uC774 \uD3B8\uD574\uC838\uC694.',
+          "\uC18D\uB3C4\uB97C \uB9DE\uCD94\uB824 \uD558\uC9C0 \uB9D0\uACE0, \uC5B8\uC81C \uB2E4\uC2DC \uC774\uC57C\uAE30\uD560\uC9C0\uB9CC \uC815\uD574\uB450\uC138\uC694."
+        ],
+        doTogether: ["\uD55C \uC0AC\uB78C\uC774 \uACC4\uD68D\uD558\uACE0 \uD55C \uC0AC\uB78C\uC774 \uB9C8\uBB34\uB9AC\uD558\uB294 \uC77C", "\uC9E7\uAC8C \uAC19\uC774 \uC6C0\uC9C1\uC5EC\uBCF4\uAE30"]
+      },
+      fight: {
+        point: [
+          "\uD55C \uC0AC\uB78C\uC774 \uB2E4\uAC00\uAC00\uBA74 \uD55C \uC0AC\uB78C\uC774 \uBB3C\uB7EC\uB098\uC694. \uD0C0\uC774\uBC0D\uC774 \uACC4\uC18D \uC5C7\uAC08\uB824\uC694.",
+          "\uAC10\uC815\uC774 \uC55E\uC11C\uC11C \uB9D0\uC774 \uBE68\uB77C\uC9C0\uACE0, \uADF8 \uC18D\uB3C4\uB97C \uC11C\uB85C \uBABB \uB530\uB77C\uAC00\uC694."
+        ],
+        ban: [
+          '"\uC9C0\uAE08 \uB9D0\uD560 \uAE30\uBD84 \uC544\uB2C8\uC5D0\uC694"\uB85C \uB05D\uB0B4\uBA74 \uB2E4\uC74C\uC5D0 \uB354 \uCEE4\uC838\uC694. \uC2DC\uAC04\uC744 \uC815\uD574\uC11C \uB2E4\uC2DC \uB9D0\uD558\uC138\uC694.',
+          "\uD55C \uC0AC\uB78C\uB9CC \uC0AC\uACFC\uD558\uBA74 \uB2E4\uC74C\uC5D0\uB3C4 \uAC19\uC740 \uC77C\uC774 \uBC18\uBCF5\uB3FC\uC694."
+        ],
+        cheat: [
+          '"\uB0B4\uAC00 \uBA3C\uC800 \uC815\uB9AC\uD574\uC11C \uB2E4\uC2DC \uB9D0\uD560\uAC8C\uC694"\uB77C\uACE0 \uC2DC\uAC04\uC744 \uC815\uD558\uBA74 \uBC14\uB85C \uD480\uB824\uC694.',
+          "\uC5F0\uB77D\uC744 \uB04A\uC9C0 \uB9D0\uACE0 \uC9E7\uAC8C\uB77C\uB3C4 \uC548\uBD80\uB97C \uB0A8\uAE30\uC138\uC694. \uC774 \uC0AC\uC774\uB294 \uCE68\uBB35\uC774 \uC81C\uC77C \uC138\uAC8C \uB54C\uB824\uC694."
+        ],
+        doTogether: ["\uC2F8\uC6B4 \uB4A4\uC5D0\uB294 \uC9E7\uAC8C \uB9CC\uB098\uC11C \uC5BC\uAD74 \uBCF4\uACE0 \uB9D0\uD558\uAE30"],
+        fightTogether: ["\uC5F0\uB77D\uC744 \uBBF8\uB8E8\uB294 \uAC83\uC774\uC694. \uBBF8\uB8F0\uC218\uB85D \uC0C1\uB300 \uD574\uC11D\uC774 \uB098\uBE60\uC838\uC694."]
+      },
+      closer: {
+        point: [
+          "\uAC00\uAE4C\uC6CC\uC9C0\uB824\uBA74 \uD55C \uC0AC\uB78C\uC774 \uBA3C\uC800 \uB9C8\uC74C\uC744 \uAEBC\uB0B4\uB294 \uC21C\uAC04\uC774 \uD544\uC694\uD574\uC694.",
+          "\uC774 \uC0AC\uC774\uB294 \uAC19\uC774 \uC788\uB294 \uC2DC\uAC04\uBCF4\uB2E4 \uAC19\uC774 \uC815\uD55C \uC57D\uC18D\uC774 \uB354 \uAC00\uAE5D\uAC8C \uB9CC\uB4E4\uC5B4\uC694."
+        ],
+        ban: ["\uBC00\uB2F9\uC73C\uB85C \uD655\uC778\uD558\uB824 \uD558\uBA74 \uC0C1\uB300\uAC00 \uBA3C\uC800 \uC9C0\uCCD0\uC694. \uAD81\uAE08\uD558\uBA74 \uADF8\uB0E5 \uBB3C\uC73C\uC138\uC694."],
+        cheat: [
+          '"\uB2E4\uC74C\uC5D0 \uB610 \uAC19\uC774 \uD574\uC694"\uB77C\uACE0 \uBA3C\uC800 \uB9D0\uD574\uBCF4\uC138\uC694. \uC774 \uC0AC\uC774\uB294 \uADF8 \uD55C\uB9C8\uB514\uB85C \uC774\uC5B4\uC838\uC694.',
+          "\uC0C1\uB300\uAC00 \uC88B\uC544\uD558\uB294 \uAC78 \uD558\uB098 \uAE30\uC5B5\uD574\uB480\uB2E4\uAC00 \uAEBC\uB0B4\uBCF4\uC138\uC694. \uBC18\uC751\uC774 \uD655\uC2E4\uD574\uC694."
+        ],
+        doTogether: ["\uAC19\uC774 \uB2E4\uC74C\uC5D0 \uD560 \uC77C \uD558\uB098 \uC815\uD574\uB450\uAE30", "\uC9E7\uAC8C \uB9CC\uB098\uC11C \uC0B0\uCC45\uD558\uAE30"],
+        fightTogether: ["\uB2E4\uC74C \uC57D\uC18D\uC744 \uD750\uB9AC\uB294 \uAC83\uC774\uC694. \uB0A0\uC9DC\uB97C \uC815\uD558\uBA74 \uAD00\uACC4\uAC00 \uC720\uC9C0\uB3FC\uC694."]
+      },
+      lens: {
+        myLens: [
+          "\uB098\uB294 \uC774 \uC0AC\uB78C\uC774 \uBA3C\uC800 \uB2E4\uAC00\uC640 \uC8FC\uAE38 \uAE30\uB2E4\uB838\uC5B4\uC694. \uADF8 \uC2DC\uAC04\uC774 \uC0C1\uB300\uC5D0\uAC90 \uB2E4\uB974\uAC8C \uBCF4\uC600\uC5B4\uC694.",
+          "\uB098\uB294 \uC774 \uC0AC\uB78C\uC774 \uB9DE\uCDB0\uC8FC\uB294 \uAC8C \uD3B8\uD574\uC11C \uADF8\uB300\uB85C \uBC1B\uC558\uC5B4\uC694. \uADF8\uAC8C \uB2F9\uC5F0\uD574\uC9C0\uBA74 \uC704\uD5D8\uD574\uC694."
+        ],
+        theirLens: [
+          "\uC774 \uC0AC\uB78C\uC740 \uB098\uB97C \uB04C\uACE0 \uAC00\uB294 \uC0AC\uB78C\uC73C\uB85C \uBD10\uC694. \uB530\uB77C\uC624\uB290\uB77C \uC790\uAE30 \uC18D\uB3C4\uB97C \uC783\uC5C8\uC5B4\uC694.",
+          "\uC774 \uC0AC\uB78C\uC740 \uB098\uC640\uC758 \uAC70\uB9AC\uB97C \uC7AC\uACE0 \uC788\uC5B4\uC694. \uD55C \uBC88 \uB354 \uBA3C\uC800 \uB9D0\uC744 \uAC78\uBA74 \uD655\uC2E4\uD788 \uAC00\uAE4C\uC6CC\uC838\uC694."
+        ],
+        translated: [
+          '"\uB098 \uC694\uC998 \uB124 \uC18D\uB3C4 \uBABB \uB530\uB77C\uAC14\uC5B4. \uC870\uAE08\uB9CC \uAE30\uB2E4\uB824\uC918."',
+          '"\uB2E4\uC74C\uC5D4 \uB0B4\uAC00 \uBA3C\uC800 \uB9D0\uD560\uAC8C. \uAE30\uB2E4\uB9AC\uC9C0 \uB9D0\uACE0."'
+        ],
+        experiment: [
+          "\uC774\uBC88 \uC8FC\uC5D0 \uD55C \uBC88, \uC0C1\uB300\uAC00 \uBA3C\uC800 \uC815\uD558\uAC8C \uB118\uACA8\uBCF4\uC138\uC694. \uC774 \uC0AC\uC774\uB294 \uADF8\uAC8C \uC81C\uC77C \uC798 \uBA39\uD600\uC694.",
+          "\uB2E4\uC74C\uC5D0 \uB9CC\uB0A0 \uB0A0\uC744 \uBA3C\uC800 \uC815\uD574\uBCF4\uC138\uC694. \uB04C\uB9AC\uB294 \uD798\uC740 \uC57D\uC18D\uC5D0\uC11C \uC624\uB798\uAC00\uC694."
+        ]
+      }
+    }
+  };
+  var WORK_ROLE = {
+    \uC815\uC778: {
+      line: "\uBC1B\uCCD0\uC8FC\uB294 \uCABD\uC774 \uC0C1\uB300\uB77C\uC11C, \uACB0\uC815\uC740 \uB0B4\uAC00 \uD558\uACE0 \uB9C8\uBB34\uB9AC\uB294 \uC0C1\uB300\uAC00 \uD558\uB294 \uD310\uC774\uC5D0\uC694.",
+      tip: "\uB0B4\uAC00 \uACE0\uB974\uB294 \uC77C\uC744 \uBBF8\uB8E8\uBA74 \uC0C1\uB300\uAC00 \uB300\uC2E0 \uC815\uD558\uB824\uB2E4 \uC9C0\uCCD0\uC694. \uACB0\uC815\uC740 \uB0B4\uAC00 \uBA3C\uC800 \uB05D\uB0B4 \uC8FC\uC138\uC694."
+    },
+    \uD3B8\uC778: {
+      line: "\uBC29\uD5A5\uC744 \uC9DA\uC5B4\uC8FC\uB294 \uCABD\uC774 \uC0C1\uB300\uB77C\uC11C, \uD310\uC740 \uC0C1\uB300 \uB9D0\uC5D0\uC11C \uC2DC\uC791\uB418\uACE0 \uACB0\uC815\uC740 \uB0B4\uAC00 \uB0B4\uB824\uC694.",
+      tip: "\uC870\uC5B8\uC744 \uC9C0\uC801\uC73C\uB85C \uBC1B\uC544\uB4E4\uC774\uBA74 \uC0C1\uB300\uAC00 \uC870\uC6A9\uD788 \uBE60\uC838\uC694. \uBB3C\uC5B4\uBCF8 \uAC83\uB9CC \uB4E4\uC73C\uBA74 \uB3FC\uC694."
+    },
+    \uC2DD\uC2E0: {
+      line: "\uB0B4\uAC00 \uBA3C\uC800 \uC6C0\uC9C1\uC5EC\uC11C \uC0C1\uB300\uB97C \uB04C\uACE0 \uAC00\uB294 \uD310\uC774\uC5D0\uC694. \uC0C1\uB300\uB294 \uB530\uB77C\uC624\uBA74\uC11C \uD310\uC744 \uB113\uD600\uC694.",
+      tip: "\uB0B4 \uC18D\uB3C4\uAC00 \uC804\uBD80\uB294 \uC544\uB2C8\uC5D0\uC694. \uD55C \uBC88\uC529 \uBA48\uCDB0\uC11C \uC0C1\uB300\uAC00 \uBB58 \uD558\uACE0 \uC2F6\uC740\uC9C0 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+    },
+    \uC0C1\uAD00: {
+      line: "\uB0B4\uAC00 \uB9D0\uB85C \uBC29\uD5A5\uC744 \uC7A1\uACE0 \uC0C1\uB300\uAC00 \uADF8\uAC78 \uD0A4\uC6B0\uB294 \uD310\uC774\uC5D0\uC694. \uB300\uD654\uAC00 \uBE60\uB974\uACE0 \uACB0\uB860\uB3C4 \uBE68\uB77C\uC694.",
+      tip: "\uB9D0\uC774 \uC55E\uC11C\uBA74 \uC0C1\uB300\uB294 \uB530\uB77C\uC624\uB2E4 \uC9C0\uCCD0\uC694. \uC138\uAC8C \uB9D0\uD55C \uB0A0\uC5D4 \uD55C \uBC88 \uB354 \uC815\uC911\uD558\uAC8C \uB9D0\uD574 \uC8FC\uC138\uC694."
+    },
+    \uC815\uC7AC: {
+      line: "\uB0B4\uAC00 \uD310\uC744 \uBC8C\uB9AC\uACE0 \uC0C1\uB300\uAC00 \uC2E4\uC18D\uC744 \uCC59\uAE30\uB294 \uD310\uC774\uC5D0\uC694. \uACB0\uC815\uC740 \uB0B4\uAC00 \uBE68\uB9AC, \uB9C8\uBB34\uB9AC\uB294 \uC0C1\uB300\uAC00 \uB2E8\uB2E8\uD558\uAC8C \uD574\uC694.",
+      tip: "\uC0C1\uB300\uAC00 \uD655\uC778\uD558\uB294 \uAC78 \uBABB \uBBFF\uB294 \uAC78\uB85C \uBC1B\uC544\uB4E4\uC774\uBA74 \uC624\uB798 \uBD80\uB52A\uD600\uC694. \uD655\uC778\uC740 \uC131\uACA9\uC774\uC5D0\uC694."
+    },
+    \uD3B8\uC7AC: {
+      line: "\uB0B4\uAC00 \uD06C\uAC8C \uBC8C\uC774\uACE0 \uC0C1\uB300\uAC00 \uB4A4\uB97C \uBC1B\uCE58\uB294 \uD310\uC774\uC5D0\uC694. \uBC8C\uC774\uB294 \uB0B4\uAC00, \uC815\uB9AC\uD558\uB294 \uD798\uC740 \uC0C1\uB300\uAC00 \uC950\uACE0 \uC788\uC5B4\uC694.",
+      tip: "\uBC8C\uC778 \uC77C\uC744 \uC0C1\uB300\uAC00 \uB2E4 \uB5A0\uC548\uC73C\uBA74 \uBD88\uB9CC\uC774 \uC313\uC5EC\uC694. \uAC19\uC774 \uD560 \uC77C\uC740 \uCC98\uC74C\uBD80\uD130 \uB098\uB220 \uB450\uC138\uC694."
+    },
+    \uC815\uAD00: {
+      line: "\uAE30\uC900\uC744 \uC138\uC6B0\uB294 \uCABD\uC774 \uC0C1\uB300\uB77C\uC11C, \uACB0\uC815\uC740 \uC0C1\uB300\uAC00 \uD558\uACE0 \uB9DE\uCD94\uB294 \uAC74 \uB0B4\uAC00 \uD558\uB294 \uD310\uC774\uC5D0\uC694.",
+      tip: "\uC0C1\uB300 \uAE30\uC900\uC5D0 \uB2E4 \uB9DE\uCD94\uB2E4 \uBCF4\uBA74 \uB0B4 \uBAAB\uC774 \uC0AC\uB77C\uC838\uC694. \uC548 \uB9DE\uB294 \uAC74 \uC548 \uB9DE\uB294\uB2E4\uACE0 \uB9D0\uD574 \uC8FC\uC138\uC694."
+    },
+    \uD3B8\uAD00: {
+      line: "\uC0C1\uB300\uAC00 \uBC00\uACE0 \uB4E4\uC5B4\uC624\uACE0 \uB0B4\uAC00 \uC790\uB9AC\uB97C \uC7A1\uC544\uC8FC\uB294 \uD310\uC774\uC5D0\uC694. \uC18D\uB3C4\uB294 \uC0C1\uB300\uAC00, \uADE0\uD615\uC740 \uB0B4\uAC00 \uC950\uACE0 \uC788\uC5B4\uC694.",
+      tip: "\uC0C1\uB300\uAC00 \uC138\uAC8C \uB098\uC62C \uB54C \uAC19\uC774 \uC138\uC9C0\uBA74 \uD310\uC774 \uAE68\uC838\uC694. \uD55C \uBC15\uC790 \uB2A6\uAC8C \uB2F5\uD558\uB294 \uAC8C \uC81C\uC77C \uC138\uC694."
+    },
+    \uBE44\uACAC: {
+      line: "\uBE44\uC2B7\uD55C \uD798\uB07C\uB9AC\uB77C \uC8FC\uB3C4\uAD8C\uC774 \uB0A0\uB9C8\uB2E4 \uBC14\uB00C\uC5B4\uC694. \uC624\uB298\uC740 \uB0B4\uAC00, \uB0B4\uC77C\uC740 \uC0C1\uB300\uAC00 \uBA3C\uC800 \uB098\uC11C\uB294 \uD310\uC774\uC5D0\uC694.",
+      tip: "\uB204\uAC00 \uBA3C\uC800\uB0D0\uB85C \uAE30 \uC2F8\uC6C0\uC744 \uD558\uBA74 \uB458 \uB2E4 \uC9C0\uCCD0\uC694. \uC21C\uC11C\uB97C \uD55C \uBC88 \uC815\uD574\uB450\uBA74 \uD3B8\uD574\uC838\uC694."
+    },
+    \uAC81\uC7AC: {
+      line: "\uBE44\uC2B7\uD55C \uD798\uC774 \uC815\uBA74\uC73C\uB85C \uBD80\uB52A\uD788\uB294 \uD310\uC774\uC5D0\uC694. \uC790\uADF9\uC740 \uD070\uB370, \uD55C \uBC88 \uC5B4\uAE0B\uB098\uBA74 \uB458 \uB2E4 \uC548 \uBB3C\uB7EC\uB098\uC694.",
+      tip: "\uC774\uAE30\uB294 \uB300\uD654\uB97C \uD558\uB824\uB294 \uC21C\uAC04 \uC0AC\uC774\uAC00 \uC0C1\uD574\uC694. \uACB0\uB860 \uB0B4\uAE30 \uC804\uC5D0 \uD55C \uBC88 \uB04A\uB294 \uAC8C \uC88B\uC544\uC694."
+    }
+  };
+  var WORK_MEET = {
+    "\uC0DD:mineToTheirs": {
+      title: "\uB0B4\uAC00 \uC0C1\uB300\uB97C \uBC00\uC5B4\uC8FC\uB294 \uC0AC\uC774",
+      line: "\uB0B4 \uCABD\uC774 \uC0C1\uB300\uB97C \uBC00\uC5B4\uC8FC\uB294 \uC790\uB9AC\uC608\uC694. \uB0B4\uAC00 \uBA3C\uC800 \uCC59\uAE30\uACE0 \uBA3C\uC800 \uB9D0\uC744 \uAC70\uB294 \uCABD\uC774\uACE0, \uC0C1\uB300\uB294 \uADF8\uAC78 \uBC1B\uC544\uC11C \uCEE4\uC694.",
+      tip: "\uCC59\uAE30\uB294 \uCABD\uC774 \uB298 \uB098\uB77C\uC11C, \uBD88\uD3B8\uD55C \uAC78 \uB9D0 \uC548 \uD558\uBA74 \uB098\uB9CC \uC9C0\uCE5C \uCC44\uB85C \uB0A8\uC544\uC694. \uD544\uC694\uD55C \uAC74 \uB9D0\uB85C \uAEBC\uB0B4\uC138\uC694."
+    },
+    "\uC0DD:theirsToMine": {
+      title: "\uC0C1\uB300\uAC00 \uB098\uB97C \uC0B4\uB824\uC8FC\uB294 \uC0AC\uC774",
+      line: "\uC0C1\uB300 \uCABD\uC774 \uB098\uB97C \uC0B4\uB824\uC8FC\uB294 \uC790\uB9AC\uC608\uC694. \uC0C1\uB300\uC640 \uC77C\uD558\uBA74 \uB9C9\uD78C \uAC8C \uD480\uB9AC\uACE0 \uACB0\uC815\uB3C4 \uD3C9\uC18C\uBCF4\uB2E4 \uBE68\uB77C\uC694.",
+      tip: '\uD3B8\uD55C \uAC8C \uB2F9\uC5F0\uD574\uC9C0\uBA74 \uACE0\uB9C8\uC6B4 \uC904\uC744 \uB193\uCCD0\uC694. \uD55C \uBC88\uC529 "\uB355\uBD84\uC5D0 \uD3B8\uD588\uC5B4\uC694"\uB77C\uACE0 \uB9D0\uD574 \uC8FC\uBA74 \uC624\uB798\uAC00\uC694.'
+    },
+    "\uADF9:mineToTheirs": {
+      title: "\uB0B4\uAC00 \uAE30\uC900\uC744 \uC138\uC6B0\uB294 \uC0AC\uC774",
+      line: "\uB0B4 \uCABD\uC774 \uAE30\uC900\uC744 \uC138\uC6B0\uACE0 \uC0C1\uB300\uAC00 \uB9DE\uCD94\uB294 \uC790\uB9AC\uC608\uC694. \uACB0\uC815\uC740 \uBE60\uB978\uB370 \uC0C1\uB300\uAC00 \uC228\uC774 \uCC28\uC694.",
+      tip: "\uB0B4\uAC00 \uC633\uC544\uB3C4 \uC138\uAC8C \uB9D0\uD558\uBA74 \uC0C1\uB300\uB294 \uC9C0\uB294 \uB300\uD654\uB85C \uAE30\uC5B5\uD574\uC694. \uACB0\uB860 \uC804\uC5D0 \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uC138\uC694."
+    },
+    "\uADF9:theirsToMine": {
+      title: "\uC0C1\uB300\uAC00 \uAE30\uC900\uC744 \uC138\uC6B0\uB294 \uC0AC\uC774",
+      line: "\uC0C1\uB300\uAC00 \uAE30\uC900\uC744 \uC138\uC6B0\uACE0 \uB0B4\uAC00 \uB9DE\uCD94\uB294 \uC790\uB9AC\uC608\uC694. \uD3B8\uD55C\uB370 \uAC00\uB054 \uB0B4 \uC790\uB9AC\uAC00 \uC0AC\uB77C\uC838\uC694.",
+      tip: "\uB9DE\uCD94\uB2E4 \uBCF4\uBA74 \uB0B4 \uBAAB\uC774 \uC904\uC5B4\uC694. \uC548 \uB9DE\uB294 \uAC74 \uC548 \uB9DE\uB294\uB2E4\uACE0 \uB9D0\uD574 \uB450\uB294 \uAC8C \uC774 \uC0AC\uC774\uB97C \uC0B4\uB824\uC694."
+    },
+    same: {
+      title: "\uAC19\uC740 \uAE30\uC6B4\uB07C\uB9AC \uB9CC\uB09C \uC0AC\uC774",
+      line: "\uB458 \uB2E4 \uAC19\uC740 \uAE30\uC6B4\uC774\uB77C \uC628\uB3C4\uAC00 \uBE44\uC2B7\uD574\uC694. \uCC98\uC74C\uC5D4 \uD3B8\uD55C\uB370, \uB458 \uB2E4 \uAC19\uC740 \uB370\uC11C \uB9C9\uD788\uBA74 \uADF8\uB0A0\uC740 \uAC19\uC774 \uB9C9\uD600\uC694.",
+      tip: "\uAC19\uC740 \uC57D\uC810\uC774 \uAC19\uC740 \uB0A0 \uD130\uC838\uC694. \uD55C \uC0AC\uB78C\uC774 \uC77C\uBD80\uB7EC \uB2E4\uB978 \uBC29\uC2DD\uC744 \uCC3E\uC544\uAC00\uBA74 \uD6E8\uC52C \uD3B8\uD574\uC838\uC694."
+    }
+  };
+  var WORK_PRAISE = {
+    \uBE44\uAC81: {
+      point: "\uC790\uAE30 \uBC29\uC2DD\uC774 \uD655\uC2E4\uD55C \uC0AC\uB78C\uC774\uB77C, \uAC19\uC774 \uD574\uC900\uB2E4\uB294 \uB9D0\uC5D0 \uD798\uC774 \uB098\uC694.",
+      say: "{b} \uB2D8\uC774\uB791 \uAC19\uC774 \uD558\uBA74 \uC77C\uC774 \uBE68\uB77C\uC694. \uB355\uBD84\uC774\uC5D0\uC694."
+    },
+    \uC2DD\uC0C1: {
+      point: "\uD45C\uD604\uC774 \uB9CE\uC740 \uC0AC\uB78C\uC774\uB77C, \uBC18\uC751\uC744 \uBC1B\uC73C\uBA74 \uBC14\uB85C \uAE30\uC6B4\uC774 \uC62C\uB77C\uC640\uC694.",
+      say: "{b} \uB2D8\uC774 \uC124\uBA85\uD574\uC8FC\uBA74 \uC774\uD574\uAC00 \uBE68\uB77C\uC694. \uAC10\uC0AC\uD574\uC694."
+    },
+    \uC7AC\uC131: {
+      point: "\uC2E4\uC18D\uC744 \uCC59\uAE30\uB294 \uC0AC\uB78C\uC774\uB77C, \uC4F8\uBAA8\uB97C \uC54C\uC544\uBD10 \uC8FC\uB294 \uB9D0\uC5D0 \uD798\uC774 \uB098\uC694.",
+      say: "{b} \uB2D8\uC774 \uC815\uB9AC\uD574\uC8FC\uBA74 \uC77C\uC774 \uAE54\uB054\uD574\uC838\uC694. \uD070 \uB3C4\uC6C0\uC774\uC5D0\uC694."
+    },
+    \uAD00\uC131: {
+      point: "\uAE30\uC900\uC774 \uD655\uC2E4\uD55C \uC0AC\uB78C\uC774\uB77C, \uC2E0\uB8B0\uB97C \uB9D0\uB85C \uBC1B\uC73C\uBA74 \uC624\uB798 \uAE30\uC5B5\uD574\uC694.",
+      say: "{b} \uB2D8\uC740 \uB9D0\uD55C \uB300\uB85C \uD574\uC8FC\uC154\uC11C \uBBFF\uC5B4\uC694."
+    },
+    \uC778\uC131: {
+      point: "\uC0DD\uAC01\uC774 \uAE4A\uC740 \uC0AC\uB78C\uC774\uB77C, \uC54C\uC544\uBD10 \uC8FC\uB294 \uB9D0\uC774 \uC870\uC6A9\uD788 \uC624\uB798 \uB0A8\uC544\uC694.",
+      say: "{b} \uB2D8\uC774 \uC9DA\uC5B4\uC900 \uB355\uC5D0 \uB193\uCE5C \uAC78 \uC7A1\uC558\uC5B4\uC694."
+    }
+  };
+  var FRIEND_FIX = [
+    [/이미 오래된 커플 같은데/, "\uC774\uBBF8 \uC624\uB798\uB41C \uB2E8\uC9DD \uAC19\uC740\uB370"],
+    [/\\"그냥 보고 싶었어요\\"/g, '"\uADF8\uB0E5 \uB9CC\uB098\uACE0 \uC2F6\uC5C8\uC5B4\uC694"'],
+    [/\\"아까 그 말 때문에 잠이 안 왔어요\\"/g, '"\uC544\uAE4C \uADF8 \uB9D0 \uB54C\uBB38\uC5D0 \uACC4\uC18D \uC0DD\uAC01\uB0AC\uC5B4\uC694"'],
+    [/편한 게 설렘을 대신하지는 않아요/, "\uD3B8\uD55C \uAC8C \uC7AC\uBBF8\uB97C \uB300\uC2E0\uD558\uC9C0\uB294 \uC54A\uC544\uC694"],
+    [/설렘 온도차/, "\uC628\uB3C4\uCC28 \uC788\uB294 \uC0AC\uC774"],
+    [/둘은 확 끌리는데/, "\uB458\uC740 \uD655 \uBD99\uB294\uB370"],
+    [/둘은 확실히 끌리는데/, "\uB458\uC740 \uD655\uC2E4\uD788 \uC138\uAC8C \uBD80\uB52A\uD788\uB294\uB370"],
+    [/끌리는 건 확실한데/, "\uB9DE\uB294 \uAC74 \uD655\uC2E4\uD55C\uB370"],
+    [/끌리는데 부딪히는/, "\uBD80\uB52A\uD788\uBA74\uC11C \uBD99\uB294"]
+  ];
+  function friendTone(text) {
+    let out = String(text || "");
+    FRIEND_FIX.forEach(([re2, to]) => {
+      out = out.replace(re2, to);
+    });
+    return out;
+  }
+
   // src/ui/dom.js
   var $2 = (sel, root = document) => root.querySelector(sel);
   function esc(str = "") {
@@ -7841,10 +8246,6 @@
   function initials(name = "") {
     const s2 = String(name).trim();
     return Array.from(s2)[0] || "\xB7";
-  }
-  var pad22 = (n2) => String(n2).padStart(2, "0");
-  function volume(date = /* @__PURE__ */ new Date()) {
-    return `VOL.${pad22(date.getMonth() + 1)}`;
   }
   var toastTimer = null;
   function toast(msg, opts = {}) {
@@ -7965,6 +8366,7 @@
     \u5F7C: ["\uD53C", "\uC800\uCABD"],
     \u8655: ["\uCC98", "\uC790\uB9AC"],
     \u8EAB: ["\uC2E0", "\uBAB8"],
+    \u990A: ["\uC591", "\uAE30\uB984"],
     \u904B: ["\uC6B4", "\uD750\uB984"],
     \u4ECA: ["\uAE08", "\uC9C0\uAE08"],
     /* 케미 결 9종 */
@@ -8010,65 +8412,26 @@
   }
 
   // src/ui/feed.js
-  var pad23 = (n2) => String(n2).padStart(2, "0");
+  var pad22 = (n2) => String(n2).padStart(2, "0");
   var MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   function issueStamp(date = /* @__PURE__ */ new Date()) {
     return `${MON[date.getMonth()]} ${date.getFullYear()}`;
   }
   var TABS = [
-    { key: "today", label: "\uC624\uB298" },
-    { key: "me", label: "\uB0B4 \uC0AC\uC8FC" },
-    { key: "calendar", label: "\uB2EC\uB825" },
-    { key: "chemi", label: "\uCF00\uBBF8" }
+    { key: "people", label: "\uB0B4 \uC0AC\uB78C\uB4E4" },
+    { key: "chemi", label: "\uCF00\uBBF8 \uD1A0\uD06C" },
+    { key: "me", label: "\uB098" }
   ];
-  function topbar(app2, opts = {}) {
-    const dark = app2.ui.theme === "dark";
-    const index = opts.index || 1;
-    const total = opts.total || 1;
-    const meta = opts.meta || `${pad23(index)} / ${pad23(total)}`;
-    return `<header class="topbar">
-    <div class="topbar-brand">
-      ${opts.back ? `<button class="mini tback" data-act="${opts.backAct || "close-pair"}">${esc(opts.back)}</button>` : ""}
-      <span class="mark" aria-hidden="true"></span><button class="brand" data-act="home" aria-label="\uC0AC\uC8FC\uCF00\uBBF8 \uBA54\uC778\uC73C\uB85C">SAJU-CHEMI</button>
-    </div>
-    <div class="topbar-meta">
-      <span class="issue">${issueStamp(app2.todayDate)}</span>
-      <span class="dot" aria-hidden="true">\xB7</span>
-      <span class="pind" id="page-ind" data-total="${pad23(total)}">${meta}</span>
-      <button class="tog" data-act="theme" aria-pressed="${dark}" aria-label="${dark ? "\uB0AE \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30" : "\uBC24 \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30"}">${dark ? "DAY" : "NIGHT"}</button>
-    </div>
-  </header>`;
-  }
-  function tabbar(active) {
-    return `<nav class="tabbar" aria-label="\uC8FC\uC694 \uD654\uBA74">
-    ${TABS.map((t2) => `<button data-act="tab" data-tab="${t2.key}" class="tab ${active === t2.key ? "on" : ""}" aria-current="${active === t2.key ? "page" : "false"}">${t2.label}</button>`).join("")}
-  </nav>`;
-  }
-  function feedShell(app2, tab, pages, opts = {}) {
-    var _a;
-    return `${topbar(app2, { total: pages.length, ...opts })}
-  <main class="feed" data-feed="${tab}" aria-label="${((_a = TABS.find((t2) => t2.key === tab)) == null ? void 0 : _a.label) || ""}">
-    ${pages.join("")}
-  </main>
-  ${tabbar(tab)}`;
-  }
-  function page(o2) {
-    const rich = Boolean(o2.body);
-    return `<section class="page ${rich ? "rich" : ""} ${o2.cls || ""}" data-idx="${o2.no}" data-page-no="${pad23(o2.no)}">
-    <div class="page-kick">
-      <span class="no">${pad23(o2.no)}</span>
-      <span class="lab">${esc(o2.label)}</span>
-      ${o2.action ? `<span class="kick-tools">${o2.action}</span>` : ""}
-    </div>
-    <div class="visual">${o2.visual || ""}</div>
-    <div class="copy">
-      ${o2.head ? `<h1 class="hl">${o2.head}</h1>` : ""}
-      ${o2.desc ? `<p class="desc">${o2.desc}</p>` : ""}
-      ${o2.note ? `<p class="ide">${o2.note}</p>` : ""}
-      ${o2.foot ? `<div class="foot">${o2.foot}</div>` : ""}
-    </div>
-    ${rich ? `<div class="rbody" data-rbody>${o2.body}</div>` : ""}
-  </section>`;
+  function safe(text) {
+    let s2 = String(text == null ? "" : text);
+    s2 = s2.replace(/\b(undefined|null|NaN)\b/g, "");
+    s2 = s2.replace(/\{\w+\}/g, "");
+    s2 = s2.replace(/["']\s*["']/g, "");
+    const dq = (s2.match(/"/g) || []).length;
+    if (dq % 2 === 1) s2 = s2.slice(0, s2.lastIndexOf('"'));
+    const sq = (s2.match(/'/g) || []).length;
+    if (sq % 2 === 1) s2 = s2.slice(0, s2.lastIndexOf("'"));
+    return s2.replace(/\s{2,}/g, " ").trim();
   }
   function sentences(text) {
     const s2 = String(text || "").replace(/\s+/g, " ").trim();
@@ -8086,7 +8449,7 @@
     return out;
   }
   function clip(text, max = 46) {
-    const list = sentences(text);
+    const list = sentences(safe(text));
     if (!list.length) return "";
     const s2 = list[0];
     if (s2.length <= max) return s2;
@@ -8094,15 +8457,11 @@
     const sp = cut.lastIndexOf(" ");
     if (sp > max * 0.6) cut = cut.slice(0, sp);
     const open = Math.max(cut.lastIndexOf('"'), cut.lastIndexOf("\u201C"));
-    if (open > 0) {
-      const after = cut.slice(open + 1);
-      const closed = /["”]/.test(after) || /["”]$/.test(cut);
-      if (!closed) cut = cut.slice(0, open);
-    }
+    if (open > 0 && !/["”]/.test(cut.slice(open + 1))) cut = cut.slice(0, open);
     return `${cut.replace(/[,.·\s]+$/, "")}\u2026`;
   }
   function clip2(text, max = 60) {
-    const list = sentences(text);
+    const list = sentences(safe(text));
     if (!list.length) return "";
     const joined = list.slice(0, 2).join(" ");
     return joined.length <= max ? joined : clip(text, max);
@@ -8116,125 +8475,281 @@
       a2 += 12;
       if (b2 < 12) b2 += 12;
     }
-    return { a: a2, b: b2, start: `${pad23(a2)}:00`, end: `${pad23(b2)}:00` };
+    return { a: a2, b: b2, start: `${pad22(a2)}:00`, end: `${pad22(b2)}:00` };
   }
   var EL_HANJA = { \uBAA9: "\u6728", \uD654: "\u706B", \uD1A0: "\u571F", \uAE08: "\u91D1", \uC218: "\u6C34" };
+  var ELEMENT_LABEL_PAIR = (x2, y2) => [x2, y2].filter(Boolean).join(" \xB7 ");
+  var EL_COLOR = { \uBAA9: "var(--el-mok)", \uD654: "var(--el-hwa)", \uD1A0: "var(--el-to)", \uAE08: "var(--el-geum)", \uC218: "var(--el-su)" };
+  var EL_SOFT = { \uBAA9: "var(--el-mok-soft)", \uD654: "var(--el-hwa-soft)", \uD1A0: "var(--el-to-soft)", \uAE08: "var(--el-geum-soft)", \uC218: "var(--el-su-soft)" };
+  var colorHex = (el) => EL_COLOR[el] || "var(--ink)";
+  var colorSoft = (el) => EL_SOFT[el] || "var(--surface)";
   function hjNote(text, cls = "") {
     const n2 = hanjaNote(text);
     if (!n2) return "";
     return `<div class="hjnote ${cls}"><span class="hjread">(${esc(n2.read)})</span><span class="hjmean">${esc(n2.mean)}</span></div>`;
   }
-  function vFrame(inner, cls = "") {
-    return `<div class="vframe ${cls ? `v-${cls}` : ""}"><div class="visual-inner">${inner}</div></div>`;
+  var normText = (s2) => String(s2 || "").replace(/[\s.,!?~·"'“”‘’]/g, "");
+  function h32(str) {
+    let h2 = 2166136261;
+    for (let i2 = 0; i2 < str.length; i2 += 1) {
+      h2 ^= str.charCodeAt(i2);
+      h2 = Math.imul(h2, 16777619);
+    }
+    return Math.abs(h2);
   }
-  function vHanja(o2) {
-    const two = Array.from(o2.glyph || "").length > 1;
-    return vFrame(`
-    <div class="vglyph ${two ? "vtwo" : ""}" ${o2.color ? `style="color:${o2.color}"` : ""}>${esc(o2.glyph || "")}</div>
+  function makeLedger() {
+    const seen = /* @__PURE__ */ new Set();
+    return {
+      seen,
+      has: (t2) => seen.has(normText(t2)),
+      add: (t2) => {
+        if (t2) seen.add(normText(t2));
+      },
+      /** 풀에서 아직 안 쓴 문장을 고른다. 다 썼으면 그중 가장 안 쓴 걸 돌려준다 */
+      pick(pool, seed = "") {
+        const arr = (pool || []).filter((x2) => x2);
+        if (!arr.length) return "";
+        const start = h32(String(seed)) % arr.length;
+        for (let k2 = 0; k2 < arr.length; k2 += 1) {
+          const cand = arr[(start + k2) % arr.length];
+          if (!seen.has(normText(cand))) {
+            seen.add(normText(cand));
+            return cand;
+          }
+        }
+        return arr[start];
+      },
+      pickMany(pool, n2, seed = "") {
+        const out = [];
+        for (let i2 = 0; i2 < n2; i2 += 1) {
+          const v2 = this.pick(pool, `${seed}|${i2}`);
+          if (v2 && !out.includes(v2)) out.push(v2);
+        }
+        return out;
+      }
+    };
+  }
+  function topbar(app2, opts = {}) {
+    const dark = app2.ui.theme === "dark";
+    const total = pad22(opts.total || 1);
+    const index = pad22(opts.index || 1);
+    const meta = opts.meta || `${index} / ${total}`;
+    return `<header class="topbar">
+    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span><span class="brand">SAJU-CHEMI</span></div>
+    <div class="topbar-meta">
+      <span class="issue">${issueStamp(app2.todayDate)}</span>
+      <span class="dot" aria-hidden="true">\xB7</span>
+      <span class="pind" id="page-ind" data-total="${total}">${meta}</span>
+      <button class="tog" data-act="theme" aria-pressed="${dark}" aria-label="${dark ? "\uB0AE \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30" : "\uBC24 \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30"}">${dark ? "DAY" : "NIGHT"}</button>
+    </div>
+  </header>`;
+  }
+  function tabbar(active) {
+    return `<nav class="tabbar" aria-label="\uC8FC\uC694 \uD654\uBA74">
+    ${TABS.map((t2) => `<button data-act="tab" data-tab="${t2.key}" class="tab ${active === t2.key ? "on" : ""}" aria-current="${active === t2.key ? "page" : "false"}">${t2.label}</button>`).join("")}
+  </nav>`;
+  }
+  function feedShell(app2, tab, pages, opts = {}) {
+    var _a;
+    const label = ((_a = TABS.find((t2) => t2.key === tab)) == null ? void 0 : _a.label) || "";
+    return `${topbar(app2, { total: pages.length, ...opts })}
+  <main class="feed" data-feed="${tab}" aria-label="${label}">
+    ${pages.join("")}
+  </main>
+  ${tabbar(tab)}`;
+  }
+  function page(o2) {
+    const first = o2.first ? "is-active" : "";
+    const vis = o2.visualSize ? `vis-${o2.visualSize}` : "";
+    return `<section class="page ${o2.cls || ""} ${vis} ${first}" data-idx="${o2.no}" data-page-no="${pad22(o2.no)}" data-label="${esc(o2.label || "")}">
+    <div class="p-kick">
+      <span class="p-no">${pad22(o2.no)}</span>
+      <span class="p-lab">${esc(o2.label || "")}</span>
+      ${o2.action ? `<span class="p-tools">${o2.action}</span>` : ""}
+    </div>
+    <div class="p-visual">${o2.visual || ""}</div>
+    <div class="p-copy">
+      ${o2.head ? `<h1 class="p-h">${o2.head}</h1>` : ""}
+      ${o2.desc ? `<p class="p-d">${o2.desc}</p>` : ""}
+    </div>
+    ${o2.body ? `<div class="p-body ${o2.bodyFill ? "fill" : ""}">${o2.body}</div>` : ""}
+    ${o2.foot ? `<div class="p-foot">${o2.foot}</div>` : ""}
+  </section>`;
+  }
+  function vField(inner, opts = {}) {
+    const bars = (opts.bars || []).map((b2) => `<i style="--c:${b2.color};--w:${Math.max(6, b2.pct || b2.n * 20)}">${b2.e ? `<b>${esc(EL_HANJA[b2.e] || "")}</b>` : ""}</i>`).join("");
+    return `<div class="vfield ${opts.cls || ""}">
+    ${bars ? `<div class="vfield-bands" aria-hidden="true">${bars}</div>` : ""}
+    <div class="vfield-inner">${inner}</div>
+  </div>`;
+  }
+  function vTodayScore(o2) {
+    return vField(`
+    <div class="vscore" data-count="${o2.score}">${o2.score}<i>\uC810</i></div>
+    <div class="vband">${esc(o2.tierWord || "")} \xB7 ${esc(o2.bandLabel || "\uC624\uB298 \uC9C0\uC218")}</div>
+    <div class="vline" aria-hidden="true"></div>
+    <div class="vdate">${esc(o2.dateLabel || "")}</div>
+    <div class="vmeta">${esc(o2.iljinLabel || "")}${o2.elementLabel ? ` \xB7 ${esc(o2.elementLabel)}` : ""}</div>
+    ${o2.bars ? `<div class="velg">${o2.bars.map((b2) => `<span class="${b2.n === 0 ? "none" : ""}"><i style="background:${b2.color}"></i>${esc(EL_HANJA[b2.e] || "")}<em>${b2.pct}%</em></span>`).join("")}</div>` : ""}
+  `, { bars: o2.bars, cls: "v-today" });
+  }
+  function vClock(o2) {
+    const range = timeRange(o2.label) || { start: "20:00", end: "22:00", a: 20, b: 22 };
+    const ticks = Array.from({ length: 24 }, (_2, h2) => `<i class="${h2 >= range.a && h2 < range.b ? "on" : ""}">${h2 % 6 === 0 ? `<b>${h2}</b>` : ""}</i>`).join("");
+    return `<div class="vclock">
+    <div class="vc-top"><span class="ven">GOLDEN HOURS</span><span class="vc-lab">${esc(o2.label || "")}</span></div>
+    <div class="vc-mid">
+      <div class="vc-range"><b>${esc(range.start)}</b><span>\u2014</span><b>${esc(range.end)}</b></div>
+      <div class="vc-scale">${ticks}</div>
+    </div>
+    <div class="vc-foot">${esc(o2.sub || "\uC774 \uB450 \uC2DC\uAC04\uC774 \uC81C\uC77C \uC798 \uD480\uB824\uC694")}</div>
+  </div>`;
+  }
+  function vPoster(o2) {
+    return `<div class="vposter">
+    <div class="vp-top">
+      <span class="vp-big ${Array.from(o2.big || "").length > 1 ? "two" : ""}">${esc(o2.big || "")}</span>
+      ${o2.en ? `<span class="ven">${esc(o2.en)}</span>` : ""}
+    </div>
+    ${o2.title ? `<div class="vp-title">${esc(o2.title)}</div>` : ""}
+    <div class="vp-rows">${(o2.rows || []).map((r2) => r2.k ? `<div class="vp-row"><span class="vp-k">${esc(r2.k)}</span><span class="vp-v">${esc(r2.v)}</span></div>` : `<div class="vp-row"><span class="vp-v alone">${esc(r2.v)}</span></div>`).join("")}</div>
+    ${o2.sub ? `<p class="vp-sub">${esc(o2.sub)}</p>` : ""}
+    ${o2.bands ? `<div class="vp-spine" aria-hidden="true">${o2.bands.map((c2) => `<i style="background:${c2}"></i>`).join("")}</div>` : ""}
+  </div>`;
+  }
+  function vMoves(rows, sub) {
+    return `<div class="vmoves">
+    ${rows.map((r2) => `<div class="vm-row"><span class="vm-no">${esc(r2.no)}</span><span class="vm-k">${esc(r2.k)}</span><span class="vm-s">${esc(r2.s || "")}</span></div>`).join("")}
+    ${sub ? `<p class="vm-sub">${esc(sub)}</p>` : ""}
+  </div>`;
+  }
+  function vNum(o2) {
+    return vField(`
+    <div class="vnum ${o2.small ? "sm" : ""}" ${typeof o2.num === "number" ? `data-count="${o2.num}"` : ""}>${esc(String(o2.num))}${o2.unit ? `<i>${esc(o2.unit)}</i>` : ""}</div>
+    ${o2.en ? `<div class="ven">${esc(o2.en)}</div>` : ""}
+    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
+  `, { bars: o2.bars, cls: `v-num ${o2.cls || ""}` });
+  }
+  function vGlyph(o2) {
+    return vField(`
+    <div class="vglyph ${Array.from(o2.glyph || "").length > 1 ? "two" : ""}" ${o2.color ? `style="color:${o2.color}"` : ""}>${esc(o2.glyph || "")}</div>
     ${hjNote(o2.glyph || "")}
     ${o2.en ? `<div class="ven">${esc(o2.en)}</div>` : ""}
     ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
-  `, o2.cls || "glyph");
+  `, { bars: o2.bars, cls: `v-glyph ${o2.cls || ""}` });
   }
-  function vBand(o2) {
-    return vFrame(`
-    <div class="vband-mainbox">
-      <div class="vband-main ${o2.size || ""}">${esc(o2.big || "")}</div>
-      ${hjNote(o2.big || "")}
+  function vDuo(o2) {
+    return `<div class="vduo">
+    <div class="vduo-half left" style="--c:${o2.colorA};--s:${o2.softA}">
+      <span class="vduo-who">\uB098</span>
+      <span class="vduo-name">${esc(o2.a)}</span>
+      <span class="vduo-el">${esc(o2.elA)}</span>
     </div>
-    <div class="vband-side">
-      ${o2.en ? `<div class="ven">${esc(o2.en)}</div>` : ""}
-      ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
+    <div class="vduo-half right" style="--c:${o2.colorB};--s:${o2.softB}">
+      <span class="vduo-who">${esc(o2.relLabel || "\uC0C1\uB300")}</span>
+      <span class="vduo-name">${esc(o2.b)}</span>
+      <span class="vduo-el">${esc(o2.elB)}</span>
     </div>
-  `, "band");
+    <div class="vduo-core">
+      <div class="vduo-score" data-count="${o2.score}">${o2.score}<i>\uC810</i></div>
+      <div class="vduo-band">${esc(o2.band || "")}</div>
+      <div class="vduo-title">${esc(o2.title || "")}</div>
+      <div class="vduo-line">${esc(o2.line || "")}</div>
+      <div class="vduo-date">${esc(o2.dateLabel || "")}</div>
+    </div>
+  </div>`;
   }
-  function vToday(o2) {
-    return vFrame(`
-    <div class="vnum sm">${esc(String(o2.num))}</div>
-    <div class="vdiv" aria-hidden="true"></div>
-    <div class="vglyph small">${esc(o2.glyph || "")}</div>
-    ${hjNote(o2.glyph || "")}
-    <div class="ven">${esc(o2.en || "")}</div>
-    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
-  `, "today");
-  }
-  function vDay(o2) {
-    return vFrame(`
-    <div class="vday-main">
-      <div class="vnum sm">${esc(String(o2.num))}<i>\uC810</i></div>
-      <div class="ven">${esc(o2.en || "")}</div>
-      <div class="vsub">${esc(o2.sub || "")}</div>
+  function vBars(o2) {
+    const bars = o2.bars || [];
+    return `<div class="vbars ${o2.cls || ""}">
+    <div class="vbars-track">
+      ${bars.map((b2) => `<div class="vbar-col">
+        <span class="vbar-n">${b2.n}</span>
+        <span class="vbar ${b2.n === 0 ? "none" : ""}" style="--h:${Math.max(6, Math.min(100, b2.pct || b2.n * 20))}%;--c:${b2.color}"></span>
+      </div>`).join("")}
     </div>
-    <div class="vday-hanja">
-      <div class="vglyph small">${esc(o2.glyph || "")}</div>
-      ${hjNote(o2.glyph || "")}
+    <div class="vbars-lab">
+      ${bars.map((b2) => `<span class="vbl ${b2.n === 0 ? "none" : ""}"><i style="background:${b2.color}"></i>${esc(EL_HANJA[b2.e] || "")}<em>${esc(b2.label)}</em></span>`).join("")}
     </div>
-  `, "day");
+  </div>`;
   }
-  function vPillars(pillars, hasHour, opts = {}) {
-    const order = ["year", "month", "day", "hour"];
+  function vPillars(pillars, hasHour) {
+    const order = ["hour", "day", "month", "year"].filter((k2) => k2 !== "hour" || hasHour);
     const byKey = Object.fromEntries(pillars.map((p2) => [p2.key, p2]));
-    const cols = order.filter((k2) => k2 !== "hour" || hasHour);
-    const head = cols.map((k2) => `<th scope="col">${byKey[k2] ? esc(byKey[k2].label.replace("\uC8FC", "")) : "\uC2DC"}</th>`).join("");
-    const cell = (k2, field, cls) => {
+    const head = order.map((k2) => {
+      const p2 = byKey[k2];
+      return `<div class="vpillar-head ${k2 === "day" ? "is-day" : ""}">${p2 ? esc(p2.label.replace("\uC8FC", "")) : "\uC2DC"}</div>`;
+    }).join("");
+    const body = order.map((k2) => {
       const p2 = byKey[k2];
       if (!p2) {
-        return `<td class="${cls}"><button class="ptd empty" data-act="pillar-sheet" data-key="hour" aria-label="\uC2DC\uC8FC \uC790\uB9AC \uD480\uC774"><span class="pglyph">?</span><span class="phg">\uC2DC\uAC04 \uBAA8\uB984</span></button></td>`;
+        return `<div class="vpillar is-empty ${k2 === "day" ? "is-day" : ""}">
+        <span class="vp-hj">?</span><span class="vp-hg">\uC2DC\uAC04 \uBAA8\uB984</span>
+      </div>`;
       }
-      const hanja = field === "stem" ? p2.stemHanja : p2.branchHanja;
-      const hangul = field === "stem" ? p2.stem : p2.branch;
-      const color = field === "stem" ? p2.stemElement : p2.branchElement;
-      const note = hanjaNote(hanja);
-      return `<td class="${cls}"><button class="ptd" data-act="pillar-sheet" data-key="${k2}" aria-label="${esc(p2.label)} ${esc(hangul)} \uC790\uB9AC \uD480\uC774">
-      <span class="pglyph" style="color:${esc(colorHex(color))}">${esc(hanja)}</span>
-      <span class="phg">(${esc(hangul)})</span>
-      ${note ? `<span class="pmean">${esc(note.mean)}</span>` : ""}
-    </button></td>`;
-    };
-    const table = `<table class="vtable vpillars">
-      <thead><tr><th scope="col" class="corner">\uC790\uB9AC</th>${head}</tr></thead>
-      <tbody>
-        <tr><th scope="row">\uC704</th>${cols.map((k2) => cell(k2, "stem", "r1")).join("")}</tr>
-        <tr><th scope="row">\uC544\uB798</th>${cols.map((k2) => cell(k2, "branch", "r2")).join("")}</tr>
-      </tbody>
-    </table>`;
-    if (opts.bare) return table;
-    return vFrame(table, "table");
+      return `<div class="vpillar ${k2 === "day" ? "is-day" : ""}">
+      <span class="vp-bar" style="background:${colorHex(p2.stemElement)}"></span>
+      <span class="vp-hj" style="color:${colorHex(p2.stemElement)}">${esc(p2.stemHanja)}</span>
+      <span class="vp-hg">(${esc(p2.stem)})</span>
+      <span class="vp-sep" aria-hidden="true"></span>
+      <span class="vp-hj" style="color:${colorHex(p2.branchElement)}">${esc(p2.branchHanja)}</span>
+      <span class="vp-hg">(${esc(p2.branch)})</span>
+      <span class="vp-el">${ELEMENT_LABEL_PAIR(p2.stemElement, p2.branchElement)}</span>
+      ${k2 === "day" ? '<span class="vp-me">\uB098</span>' : ""}
+    </div>`;
+    }).join("");
+    return `<div class="vpillars">
+    <div class="vpillar-row head">${head}</div>
+    <div class="vpillar-row">${body}</div>
+    <p class="vp-note">${hasHour ? "\uD0DC\uC5B4\uB09C \uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC740 \uB124 \uAE30\uB465" : "\uC2DC\uAC04\uC744 \uBAA8\uB974\uBA74 \uC138 \uAE30\uB465\uC73C\uB85C \uBD10\uC694"} \xB7 \uBE68\uAC04 \uCE78\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uC77C\uC8FC\uC608\uC694</p>
+  </div>`;
   }
-  var COLOR = { \uBAA9: "var(--el-mok)", \uD654: "var(--el-hwa)", \uD1A0: "var(--el-to)", \uAE08: "var(--el-geum)", \uC218: "var(--el-su)" };
-  function colorHex(el) {
-    return COLOR[el] || "var(--ink)";
-  }
-  function vCalendar(cal, sel) {
-    const rows = cal.rows.map((row) => `<tr>${row.map((c2) => {
-      if (c2.blank) return '<td class="vblank"></td>';
+  function vMonth(cal, sel) {
+    const rows = cal.rows.map((row) => `<div class="vcal-row">${row.map((c2) => {
+      if (c2.blank) return '<span class="vcal-cell blank" aria-hidden="true"></span>';
       const on = sel && sel.date === c2.date;
-      const cls = ["vday", c2.level === "good" ? "good" : "", c2.level === "bad" || c2.level === "caution" ? "care" : "", c2.isToday ? "today" : "", on ? "sel" : ""].filter(Boolean).join(" ");
-      return `<td><button class="${cls}" data-act="day" data-date="${c2.date}" aria-label="${c2.day}\uC77C ${esc(c2.iljin || "")}" aria-pressed="${Boolean(on)}">
-      <span class="vday-n">${c2.day}</span><span class="vday-dot"></span>
-    </button></td>`;
-    }).join("")}</tr>`).join("");
-    return vFrame(`
-    <table class="vtable vcal">
-      <caption>${esc(cal.label)}</caption>
-      <thead><tr>${cal.head.map((h2, i2) => `<th scope="col" class="${i2 === 0 ? "sun" : i2 === 6 ? "sat" : ""}">${esc(h2)}</th>`).join("")}</tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  `, "table");
-  }
-  function vCover(o2) {
-    return vFrame(`
-    <div class="vcovscore">${esc(String(o2.score))}<i>\uC810</i></div>
-    <div class="ven">SAJU-CHEMI \xB7 ${esc(o2.band)}</div>
-    <div class="vduo">
-      <span>${esc(o2.a)}</span><b aria-hidden="true">\xD7</b><span>${esc(o2.b)}</span>
+      const cls = [
+        "vcal-cell",
+        c2.level === "good" ? "good" : "",
+        c2.level === "bad" ? "care" : "",
+        c2.level === "caution" ? "warn" : "",
+        c2.isToday ? "today" : "",
+        on ? "sel" : ""
+      ].filter(Boolean).join(" ");
+      return `<button class="${cls}" data-act="day" data-date="${c2.date}" aria-pressed="${Boolean(on)}" aria-label="${c2.day}\uC77C ${esc(c2.iljin || "")}">
+      <span class="vcal-n">${c2.day}</span>
+      ${c2.isToday ? '<span class="vcal-today">\uC624\uB298</span>' : ""}
+    </button>`;
+    }).join("")}</div>`).join("");
+    const legend = `<div class="vcal-legend">
+    <span class="lg good"><i></i>\uC88B\uC740 \uB0A0</span>
+    <span class="lg care"><i></i>\uC870\uC2EC\uD560 \uB0A0</span>
+    <span class="lg today"><i></i>\uC624\uB298</span>
+    <span class="lg sel"><i></i>\uACE0\uB978 \uB0A0</span>
+  </div>`;
+    return `<div class="vmonth">
+    <div class="vmonth-head">
+      <span class="vm-title">${esc(cal.label)}</span>
+      <span class="vm-sub">\uC88B\uC740 \uB0A0 ${cal.good}\uC77C \xB7 \uC870\uC2EC\uD560 \uB0A0 ${cal.caution}\uC77C</span>
     </div>
-    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
-  `, "cover");
+    <div class="vcal-head">${cal.head.map((h2, i2) => `<span class="${i2 === 0 ? "sun" : i2 === 6 ? "sat" : ""}">${esc(h2)}</span>`).join("")}</div>
+    <div class="vcal-body">${rows}</div>
+    ${legend}
+  </div>`;
+  }
+  function vFlow(o2) {
+    return `<div class="vflow">
+    ${(o2.rows || []).map((r2, i2) => `<div class="vflow-row ${i2 === 0 ? "now" : ""}">
+      <span class="vf-k">${esc(r2.k)}</span>
+      <span class="vf-g">${esc(r2.glyph || "")}</span>
+      <span class="vf-t">${esc(r2.title || "")}</span>
+    </div>`).join("")}
+    ${o2.sub ? `<p class="vf-sub">${esc(o2.sub)}</p>` : ""}
+  </div>`;
   }
 
   // src/core/parseInput.js
-  var pad24 = (n2) => String(n2).padStart(2, "0");
+  var pad23 = (n2) => String(n2).padStart(2, "0");
   function birthText(birth = "") {
     const digits = String(birth).replace(/\D/g, "");
     if (digits.length !== 8) return "";
@@ -8257,7 +8772,7 @@
     if (!(d2 >= 1 && d2 <= 31)) return "";
     const dt = new Date(y2, m2 - 1, d2);
     if (dt.getFullYear() !== y2 || dt.getMonth() !== m2 - 1 || dt.getDate() !== d2) return "";
-    return `${y2}-${pad24(m2)}-${pad24(d2)}`;
+    return `${y2}-${pad23(m2)}-${pad23(d2)}`;
   }
   function timeText(time = "") {
     return /^\d{2}:\d{2}$/.test(String(time)) ? String(time) : "";
@@ -8268,9 +8783,9 @@
     const h2 = Number(t2.slice(0, 2));
     const m2 = t2.slice(3, 5);
     if (h2 === 0) return { ampm: "AM", text: `12:${m2}` };
-    if (h2 < 12) return { ampm: "AM", text: `${pad24(h2)}:${m2}` };
+    if (h2 < 12) return { ampm: "AM", text: `${pad23(h2)}:${m2}` };
     if (h2 === 12) return { ampm: "PM", text: `12:${m2}` };
-    return { ampm: "PM", text: `${pad24(h2 - 12)}:${m2}` };
+    return { ampm: "PM", text: `${pad23(h2 - 12)}:${m2}` };
   }
   function parseTime(raw = "", ampm = "AM") {
     const text = String(raw).trim();
@@ -8299,62 +8814,42 @@
     }
     if (hh === 24 && mm > 0) return "";
     if (hh === 24) hh = 0;
-    return `${pad24(hh)}:${pad24(mm)}`;
+    return `${pad23(hh)}:${pad23(mm)}`;
   }
 
   // src/ui/views.js
-  var RELS = ["\uCE5C\uAD6C", "\uB3D9\uB8CC"];
   var hanjaOfStem = (stem) => (STEM_IMAGE[stem] || {}).hanja || "";
   var hanjaOfBranch = (branch) => (BRANCH_IMAGE[branch] || {}).hanja || "";
   var elLabel2 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
+  var es = (t2) => esc(safe(t2));
+  var decMark = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   function josa(name, withJong, withoutJong) {
     const ch = Array.from(String(name || "")).pop() || "";
     const code = ch.charCodeAt(0);
     const has = code >= 44032 && code <= 55203 ? (code - 44032) % 28 !== 0 : false;
     return `${name}${has ? withJong : withoutJong}`;
   }
-  function themeMeta(app2, meta, opts = {}) {
-    return topbar(app2, { meta, ...opts });
-  }
-  function renderLanding(app2) {
-    var _a;
-    const hasMe = Boolean((_a = app2.state.me) == null ? void 0 : _a.birth);
-    const rows = [
-      { no: "01", k: "\uC624\uB298", v: "\uC624\uB298 \uB4E4\uC5B4\uC628 \uAE30\uC6B4\uC73C\uB85C \uD558\uB8E8 \uD55C \uC904, \uD53C\uD560 \uC2E4\uC218, \uBA39\uD788\uB294 \uD55C \uC218" },
-      { no: "02", k: "\uB0B4 \uC0AC\uC8FC", v: "\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uACB0\uBD80\uD130 \uC9C0\uAE08 \uC9C0\uB098\uACE0 \uC788\uB294 \uACC4\uC808\uAE4C\uC9C0" },
-      { no: "03", k: "\uCF00\uBBF8", v: "\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0" }
-    ].map((r2) => `<div class="land-row">
-      <span class="land-no">${r2.no}</span>
-      <div class="land-row-t"><b>${r2.k}</b><span>${r2.v}</span></div>
-    </div>`).join("");
-    return `${themeMeta(app2, "\uBA54\uC778")}
-  <main class="docpage landing" data-page="landing">
-    <section class="land-hero">
-      <div class="kick"><span>VOL.${pad23(app2.todayDate.getMonth() + 1)}</span><span class="kick-sep"></span><span>\uC0AC\uC8FC \xB7 \uCF00\uBBF8</span></div>
-      <div class="land-mark" aria-hidden="true"></div>
-      <h1 class="land-h">\uC0AC\uC8FC\uCF00\uBBF8</h1>
-      <p class="land-en">SAJU CHEMI</p>
-      <p class="land-hanja">\u56DB\u67F1</p>
-      ${hjNote("\u56DB\u67F1", "left")}
-      <p class="land-lead">\uC0DD\uC77C \uD558\uB098\uB85C \uC624\uB298\uC758 \uD750\uB984\uACFC \uC0AC\uB78C \uC0AC\uC774\uB97C \uC77D\uC5B4\uC694. \uAC00\uC785 \uC5C6\uC774, \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
-    </section>
-    <div class="land-acts">
-      <button class="btn primary" data-act="start">${hasMe ? "\uC624\uB298 \uBCF4\uAE30" : "\uC0DD\uC77C \uB123\uACE0 \uC2DC\uC791\uD558\uAE30"}</button>
-      <div class="land-two">
-        <button class="btn ghost" data-act="go-me">\uB0B4 \uC0AC\uC8FC</button>
-        <button class="btn ghost" data-act="go-chemi">\uC0AC\uB78C\uACFC\uC758 \uCF00\uBBF8</button>
-      </div>
-    </div>
-    <div class="land-rows">${rows}</div>
-  </main>
-  ${tabbar("home")}`;
-  }
+  var themeMeta = (app2, meta, opts = {}) => topbar(app2, { meta, ...opts });
+  var BB = (label, lines, cls = "") => `<div class="bb ${cls}">
+  ${label ? `<div class="bb-k">${es(label)}</div>` : ""}
+  ${(lines || []).filter(Boolean).map((l2) => `<p class="bb-l">${l2}</p>`).join("")}
+</div>`;
+  var ROWS = (items) => `<div class="brows">${items.filter((x2) => x2 && x2.v).map((x2) => `<div class="brow">
+  <span class="br-k">${es(x2.k)}</span><span class="br-v">${es(x2.v)}</span>
+</div>`).join("")}</div>`;
+  var KEYLINE = (k2, v2) => `<p class="bb-l"><span class="k">${es(k2)}</span>${es(v2)}</p>`;
   function genderSeg(prefix, value = "F") {
     return `<div class="seg" data-seg="${prefix}">
     <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${value === "F" ? "on" : ""}">\uC5EC\uC131</button>
     <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${value === "M" ? "on" : ""}">\uB0A8\uC131</button>
   </div>
   <input type="hidden" id="${prefix}-gender" value="${value}"/>`;
+  }
+  function relationSeg(prefix, value = "\uCE5C\uAD6C") {
+    return `<div class="seg" data-rel-seg="${prefix}">
+    ${RELATIONS.map((r2) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r2}" class="${value === r2 ? "on" : ""}">${r2}</button>`).join("")}
+  </div>
+  <input type="hidden" id="${prefix}-relation" value="${value}"/>`;
   }
   function timeField(prefix, value = "") {
     const t2 = timeParts(value);
@@ -8371,7 +8866,7 @@
       <button type="button" class="btn ghost sm tgl" data-act="time-none" data-target="${prefix}">\uC2DC\uAC04 \uBAA8\uB984</button>
     </div>
     <input type="hidden" id="${prefix}-ampm" value="${t2.ampm}"/>
-    <p class="input-guide">0930\uC774\uB098 9:30\uCC98\uB7FC \uB123\uC73C\uBA74 \uB3FC\uC694. \uC624\uC804\xB7\uC624\uD6C4\uC640 \uB9DE\uCDB0 24\uC2DC\uAC04\uC73C\uB85C \uC815\uB9AC\uD574\uC694.</p>`;
+    <p class="input-guide">0930\uC774\uB098 9:30\uCC98\uB7FC \uB123\uC73C\uBA74 \uB3FC\uC694.</p>`;
   }
   function birthField(prefix, p2 = {}) {
     const cal = p2.cal === "lunar" ? "lunar" : "solar";
@@ -8398,43 +8893,60 @@
       <p class="birth-note ${note ? "" : "hidden"}" id="${prefix}-cal-note" data-cal-note>${esc(note)}</p>
     </div>`;
   }
+  var STEP_LABELS = ["\uAE30\uBCF8 \uC815\uBCF4", "\uC0DD\uB144\uC6D4\uC77C", "\uC2DC\uAC04"];
+  function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = false, extra = "", alwaysSubmit = false, attrs = "" }) {
+    const s2 = Math.min(3, Math.max(1, Number(step) || 1));
+    const showSubmit = alwaysSubmit || s2 === 3;
+    return `<form id="${id}" autocomplete="off" data-step="${s2}" data-always-submit="${alwaysSubmit ? "1" : "0"}" ${attrs}>
+    <div class="fsteps" data-fsteps>
+      ${STEP_LABELS.map((lab, i2) => `<span class="fstep-pill ${s2 === i2 + 1 ? "on" : ""} ${s2 > i2 + 1 ? "done" : ""}" data-step-pill="${i2 + 1}">
+        <b>${pad22(i2 + 1)}</b>${lab}</span>`).join("")}
+    </div>
+    <div class="fstep" data-fstep="1">
+      <div class="field">
+        <div class="label">\uC774\uB984 / \uBCC4\uBA85 <span class="opt">\uACB0\uACFC\uC5D0 \uC774 \uC774\uB984\uC73C\uB85C \uB098\uC634</span></div>
+        <div class="inputwrap">
+          <input class="input" id="${prefix}-name" placeholder="${withRelation ? "\uC608: \uAE40\uB300\uB9AC" : "\uB098"}" value="${esc(person.name || (withRelation ? "" : "\uB098"))}" maxlength="16"/>
+          <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
+        </div>
+      </div>
+      ${withRelation ? `<div class="field"><div class="label">\uAD00\uACC4 <span class="opt">\uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</span></div>${relationSeg(prefix, person.relation || "\uCE5C\uAD6C")}</div>` : ""}
+      <div class="field"><div class="label">\uC131\uBCC4</div>${genderSeg(prefix, person.gender || "F")}</div>
+      ${extra}
+    </div>
+    <div class="fstep" data-fstep="2" ${s2 === 2 ? "" : "hidden"}>
+      ${birthField(prefix, person)}
+    </div>
+    <div class="fstep" data-fstep="3" ${s2 === 3 ? "" : "hidden"}>
+      <div class="field">${timeField(prefix, person.time || "")}</div>
+      <p class="fstep-note">\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694. \uBAB0\uB77C\uB3C4 \uC9C0\uAE08 \uACB0\uACFC\uB294 \uB098\uC640\uC694.</p>
+    </div>
+    <div class="fstep-nav">
+      <button type="button" class="btn ghost" data-act="step-back" ${s2 === 1 ? "disabled" : ""}>\uC774\uC804</button>
+      <button type="button" class="btn primary" data-act="step-next" ${s2 === 3 ? "hidden" : ""}>\uB2E4\uC74C</button>
+      <button type="submit" class="btn primary" ${showSubmit ? "" : "hidden"}>${es(submitLabel)}</button>
+    </div>
+  </form>`;
+  }
   function renderOnboarding(app2) {
     const me2 = app2.state.me || {};
-    return `${themeMeta(app2, "\uCC3D\uAC04\uD638", { back: "\uD648", backAct: "home" })}
+    return `${themeMeta(app2, "\uC2DC\uC791")}
   <main class="docpage onboard" data-page="onboarding">
     <section class="doc-cover">
-      <div class="kick"><span>VOL.${pad23(app2.todayDate.getMonth() + 1)}</span><span class="kick-sep"></span><span>\uCC3D\uAC04\uD638 \xB7 \uB0B4 \uC0AC\uC8FC</span></div>
+      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uC0DD\uC77C \uD558\uB098\uB85C</span></div>
       <h1 class="doc-h">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br/>\uB0B4 \uC0AC\uC8FC\uAC00 \uD1B5\uC9F8\uB85C \uC5F4\uB824\uC694</h1>
       <p class="doc-lead">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, \uC0AC\uB78C\uACFC\uC758 \uCF00\uBBF8\uAE4C\uC9C0. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
     </section>
-
-    <form id="form-start" autocomplete="off">
-      <div class="form">
-        <div class="field">
-          <div class="label">\uB0B4 \uBCC4\uBA85 <span class="opt">\uACB0\uACFC\uC5D0 \uC774 \uC774\uB984\uC73C\uB85C \uB098\uC634</span></div>
-          <div class="inputwrap">
-            <input class="input" id="me-name" placeholder="\uB098" value="${esc(me2.name || "\uB098")}" maxlength="12"/>
-            <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
-          </div>
-        </div>
-        ${birthField("me", me2)}
-        <div class="field">${timeField("me", me2.time || "")}</div>
-        <div class="field">
-          <div class="label">\uC131\uBCC4</div>
-          ${genderSeg("me", me2.gender || "F")}
-        </div>
-      </div>
-      <div class="mt16"><button type="submit" class="btn primary">\uB0B4 \uC0AC\uC8FC \uC5F4\uAE30</button></div>
-      <p class="colophon">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC624\uB298 \uD55C \uC904\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, \uCF00\uBBF8\uAE4C\uC9C0 \uBC14\uB85C \uC5F4\uB824\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
-    </form>
+    ${stepForm({ id: "form-start", prefix: "me", person: me2, submitLabel: "\uB0B4 \uC0AC\uC8FC \uC5F4\uAE30", step: app2.ui.formStep || 1 })}
+    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
   </main>
-  ${tabbar("today")}`;
+  ${tabbar("me")}`;
   }
   function tenGodPanelHtml(sd, key) {
     const p2 = sd && sd.panels ? sd.panels[key] : null;
     if (!p2) return "";
-    const head = `<div class="tghead"><span class="tgpill">${esc(p2.label)}</span><span class="tgstage">${esc(p2.stageText)}</span></div>
-    <p class="tglead">${esc(p2.lead)}</p>`;
+    const head = `<div class="tghead"><span class="tgpill">${es(p2.label)}</span><span class="tgstage">${es(p2.stageText)}</span></div>
+    <p class="tglead">${es(p2.lead)}</p>`;
     if (p2.empty) {
       return `<div class="tengod" data-tengod-panel data-pillar="${p2.key}">
       ${head}
@@ -8445,39 +8957,40 @@
     </div>`;
     }
     const rows = p2.rows.map((r2) => `<div class="tgrow">
-      <div class="tgtag">${esc(r2.tag)}</div>
-      <div class="tgtop"><span class="tgname">${esc(r2.name)}</span><span class="tgplain">${esc(r2.plain)}</span></div>
-      <p class="tgdesc">${esc(r2.desc)}</p>
-      <p class="tgread">${esc(r2.read)}</p>
+      <div class="tgtag">${es(r2.tag)}</div>
+      <div class="tgtop"><span class="tgname">${es(r2.name)}</span><span class="tgplain">${es(r2.plain)}</span></div>
+      <p class="tgdesc">${es(r2.desc)}</p>
+      <p class="tgread">${es(r2.read)}</p>
     </div>`).join("");
-    const stageBox = p2.stage ? `<div class="tgbox">
-      <div class="tgbox-t">\uC774 \uC790\uB9AC\uC758 \uC5D0\uB108\uC9C0 \uB2E8\uACC4 \xB7 ${esc(p2.stage)}</div>
-      <p>${esc(p2.stagePlain)}</p>
-    </div>` : "";
-    const hidden = p2.hidden && p2.hidden.length ? `<div class="tgbox">
-      <div class="tgbox-t">\uC228\uC5B4 \uC788\uB294 \uBCF8\uC2EC \xB7 \uC9C0\uC7A5\uAC04</div>
-      ${p2.hidden.map((h2) => `<div class="tgh">
-        <div class="tghk">${esc(h2.tag)}</div>
-        <div class="tghm"><b>${esc(h2.stem)}</b>${h2.element ? `<i>${esc(h2.element)}</i>` : ""}<span>${esc(h2.god)}${h2.group ? ` \xB7 ${esc(h2.group)}` : ""}</span></div>
-      </div>`).join("")}
-    </div>` : "";
-    return `<div class="tengod" data-tengod-panel data-pillar="${p2.key}">
-    ${head}
-    <div class="tgrows">${rows}</div>
-    ${stageBox}
-    ${hidden}
-    <p class="tgfoot">\uAC19\uC740 \uC774\uB984\uC774\uB77C\uB3C4 \uC5B4\uB290 \uAE30\uB465\uC5D0 \uC549\uC558\uB290\uB0D0\uC5D0 \uB530\uB77C \uC4F0\uC784\uC774 \uB2EC\uB77C\uC838\uC694. \uC704 \uAE00\uC790\uB294 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098\uB294 \uCABD, \uC544\uB798 \uAE00\uC790\uB294 \uC0DD\uD65C\uC5D0\uC11C \uC2E4\uC81C\uB85C \uC4F0\uC774\uB294 \uCABD\uC73C\uB85C \uC77D\uC73C\uBA74 \uC26C\uC6CC\uC694.</p>
-  </div>`;
+    return `<div class="tengod" data-tengod-panel data-pillar="${p2.key}">${head}<div class="tgrows">${rows}</div></div>`;
   }
-  var itemOf = (h2, chKey, itKey) => {
-    var _a, _b, _c;
-    return ((_c = (_b = (_a = h2 == null ? void 0 : h2.chapters) == null ? void 0 : _a.find((c2) => c2.key === chKey)) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === itKey)) || null;
-  };
-  function sec(label, inner) {
-    return `<div class="rsec">${label ? `<div class="rlab">${label}</div>` : ""}${inner}</div>`;
+  function pageTodayCover(app2, h2, sd) {
+    var _a;
+    const ij = app2.today || {};
+    const glyph = `${hanjaOfStem(ij.stem)}${hanjaOfBranch(ij.branch)}`;
+    return page({
+      no: 1,
+      label: "\uC624\uB298",
+      first: true,
+      cls: "cover-today",
+      visual: vTodayScore({
+        score: h2.score,
+        tierWord: h2.tierWord,
+        bandLabel: "\uC624\uB298 \uC9C0\uC218",
+        dateLabel: h2.dateLabel,
+        iljinLabel: `${h2.iljinLabel} \xB7 ${glyph}`,
+        elementLabel: h2.elementLabel,
+        bars: sd == null ? void 0 : sd.bars
+      }),
+      head: es(clip2(h2.summary.headline || `${h2.tierWord} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0\uC774\uC5D0\uC694.`, 46)),
+      desc: es(clip(h2.summary.line, 64)),
+      body: `<div class="chips">
+      <span class="chip ac">${decMark(h2.summary.decision.code)} ${es(h2.summary.decision.label)}</span>
+      <span class="chip">${es(h2.golden)}</span>
+    </div>`,
+      foot: `<span class="foot-note">${es(((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098")} \xB7 ${es(h2.dateLabel)} \xB7 ${es(h2.iljinLabel)}</span>`
+    });
   }
-  var rl = (text) => text ? `<p class="rline">${text}</p>` : "";
-  var es = esc;
   var TODAY_CAUSE = {
     in: "\uBC1B\uB294 \uCABD\uC73C\uB85C \uAE30\uC6B4\uC774 \uC5F4\uB9B0 \uB0A0\uC774\uB77C, \uAC70\uC808\uC744 \uC798 \uBABB \uD558\uACE0 \uB2E4 \uBC1B\uC544\uBC84\uB824\uC694.",
     out: "\uB0B4 \uD798\uC774 \uBC16\uC73C\uB85C \uB098\uAC00\uB294 \uB0A0\uC774\uB77C, \uCC59\uACA8\uC8FC\uB2E4\uAC00 \uC815\uC791 \uB0B4 \uBAAB\uC774 \uBE44\uC5B4\uC694.",
@@ -8485,209 +8998,297 @@
     press: "\uB204\uB974\uB294 \uAE30\uC6B4\uC774 \uB4E4\uC5B4\uC640\uC11C, \uC608\uBBFC\uD55C \uC9C0\uC810\uC774 \uBA3C\uC800 \uD280\uC5B4\uB098\uC640\uC694.",
     push: "\uB0B4\uAC00 \uBC00\uC5B4\uC57C \uD558\uB294 \uB0A0\uC774\uB77C, \uB9D0\uC774 \uC138\uAC8C \uB098\uAC00\uAE30 \uC26C\uC6CC\uC694."
   };
-  function meTodayPage(app2, h2) {
-    const ij = app2.today || {};
-    const glyph = `${hanjaOfStem(ij.stem)}${hanjaOfBranch(ij.branch)}`;
-    return page({
-      no: 1,
-      label: "\uC624\uB298 \uD55C \uC904",
-      visual: vToday({
-        num: h2.score,
-        glyph,
-        en: "PROLOGUE",
-        sub: `${h2.dateLabel} \xB7 ${h2.iljinLabel} \xB7 ${h2.elementLabel}`
-      }),
-      head: esc(clip2(h2.summary.headline || `${h2.tierWord} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0\uC774\uC5D0\uC694.`, 46)),
-      desc: esc(clip(h2.summary.line, 52))
-    });
-  }
-  function meMistakePage(app2, h2) {
-    const work = itemOf(h2, "work", "distract");
-    const words = itemOf(h2, "people", "words");
-    const handle = itemOf(h2, "people", "handle");
+  function pageTodayMistake(app2, h2) {
+    const item = (ch, key) => {
+      var _a, _b, _c;
+      return (_c = (_b = (_a = h2.chapters) == null ? void 0 : _a.find((c2) => c2.key === ch)) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === key);
+    };
+    const distract = item("work", "distract");
+    const words = item("people", "words");
     const dcs = h2.summary.decision;
-    const body = [
-      sec("WHY NOW", [
-        rl(es(TODAY_CAUSE[h2.key] || "")),
-        rl(`\uADF8\uB798\uC11C \uC624\uB298\uC740 <strong>${es(h2.summary.mistake)}</strong>, \uC774 \uD55C \uAC00\uC9C0\uAC00 \uBA3C\uC800 \uD280\uC5B4\uB098\uC640\uC694.`),
-        rl(`<span class="k">\uC624\uB298 \uACB0\uC815</span>${es(dcs.code)} ${es(dcs.label)} \uCABD\uC73C\uB85C \uC7A1\uC73C\uC138\uC694.`)
-      ].join("")),
-      sec("\uC0C8\uB294 \uC9C0\uC810", [
-        work ? `<div class="aitem"><p class="aitem-t">${es(work.title)}</p><p class="aitem-b">${es(work.body)}</p></div>` : "",
-        words ? `<div class="aitem"><p class="aitem-t">${es(words.title)}</p><p class="aitem-b">${es(words.body)}</p></div>` : ""
-      ].join("")),
-      handle ? sec("\uB9C9\uB294 \uBC95", `<p class="aitem-t">${es(handle.title)}</p><p class="aitem-b">${es(handle.body)}</p>`) : ""
-    ].join("");
     return page({
       no: 2,
       label: "\uD53C\uD560 \uC2E4\uC218",
-      visual: vBand({ big: "\u5FCC", en: "CONFLICT \xB7 AVOID TODAY", sub: `${dcs.code} ${dcs.label} \xB7 ${h2.tierWord}` }),
-      head: esc(clip(h2.summary.mistake, 46)),
-      desc: esc(clip(dcs.why, 52)),
-      body
+      visual: vGlyph({ glyph: "\u5FCC", en: "AVOID TODAY", sub: `${dcs.code} ${dcs.label} \xB7 ${h2.tierWord}`, bars: [{ n: 1, pct: 70, color: "var(--el-hwa)" }, { n: 1, pct: 30, color: "var(--el-to)" }] }),
+      head: es(clip(h2.summary.mistake, 46)),
+      desc: es(clip(dcs.why, 64)),
+      body: [
+        BB("\uC65C \uC624\uB298\uC778\uAC00", [`<span class="k">\uC624\uB298 \uAE30\uC6B4</span>${es(TODAY_CAUSE[h2.key] || "")}`]),
+        `<div class="chips"><span class="chip">${es(dcs.code === "X" ? "\xD7" : dcs.code === "O" ? "\u25CB" : dcs.code)} ${es(dcs.label)}</span></div>`
+      ].join("")
     });
   }
-  function meMovePage(app2, h2) {
-    const range = timeRange(h2.golden) || { start: "20:00", end: "22:00" };
-    const golden = itemOf(h2, "day", "golden");
-    const worktime = itemOf(h2, "work", "worktime");
-    const talk = itemOf(h2, "people", "talk");
-    const tomorrow = itemOf(h2, "day", "tomorrow");
-    const body = [
-      sec("WHEN \xB7 \uC774\uB54C\uAC00 \uC81C\uC77C \uC798 \uD480\uB824\uC694", [
-        rl(`<span class="k">${es(h2.golden)}</span>${es((golden == null ? void 0 : golden.body) || "")}`)
-      ].join("")),
-      worktime ? sec("HOW \xB7 \uC77C\uC740 \uC774\uB807\uAC8C", rl(es(worktime.body))) : "",
-      talk ? sec("SAY IT LIKE THIS", rl(es(talk.body))) : "",
-      tomorrow ? sec("TOMORROW", [
-        rl(`<span class="k">${es(tomorrow.chip || "\uB0B4\uC77C")}</span>`),
-        rl(es(tomorrow.body))
-      ].join("")) : ""
-    ].join("");
+  function pageTodayMove(app2, h2) {
+    const item = (ch, key) => {
+      var _a, _b, _c;
+      return (_c = (_b = (_a = h2.chapters) == null ? void 0 : _a.find((c2) => c2.key === ch)) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === key);
+    };
+    const golden = item("day", "golden");
     return page({
       no: 3,
       label: "\uBA39\uD788\uB294 \uD55C \uC218",
-      visual: vBand({ big: range.start, size: "clock", en: "TURN \xB7 GOLDEN HOURS", sub: h2.golden }),
-      head: esc(clip(h2.summary.move, 46)),
-      desc: esc(clip(`\uAC00\uC7A5 \uC798 \uD480\uB9AC\uB294 \uB54C\uB294 ${h2.golden}\uC608\uC694.`, 46)),
-      body
+      visual: vClock({ label: h2.golden }),
+      head: es(clip(h2.summary.move, 46)),
+      desc: es(clip(golden == null ? void 0 : golden.body, 64))
     });
   }
-  function meAmuletPage(app2, h2) {
+  function pageBodyOne(app2, w2, sd) {
+    var _a, _b, _c, _d, _e2, _f, _g;
+    if (!w2) return page({ no: 4, label: "\uC624\uB298 \uBAB8", visual: vGlyph({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
+    const tags = [
+      { k: "\uCCB4\uC9C8", v: w2.label },
+      { k: "\uC624\uB298", v: ((_a = w2.today) == null ? void 0 : _a.label) || "" },
+      { k: "\uBC1B\uCCD0\uC8FC\uB294 \uAE30\uC6B4", v: elLabel2(((_b = sd == null ? void 0 : sd.yongsin) == null ? void 0 : _b.element) || w2.element) }
+    ].filter((t2) => t2.v);
     return page({
-      no: 6,
-      label: "\uD55C \uC904 \uBD80\uC801",
-      visual: vHanja({ glyph: "\u7B26", en: "CLOSURE \xB7 TALISMAN" }),
-      head: esc(clip(h2.amulet, 46)),
-      desc: esc(clip("\uD558\uB8E8 \uD55C \uBC88, \uBB38\uB4DD \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694.", 52)),
-      foot: '<button class="btn ghost sm" data-act="open-today-share">\uBD80\uC801 \uCE74\uB4DC\uB85C \uC800\uC7A5</button>'
+      no: 4,
+      label: "\uC624\uB298 \uBAB8",
+      visual: vField(`
+      <div class="vglyph mid" style="color:${w2.color || "var(--ink)"}">${es(EL_HANJA[w2.element] || "\u8EAB")}</div>
+      ${hjNote(EL_HANJA[w2.element] || "")}
+      <div class="vsub">${es(w2.label)} \uCCB4\uC9C8 \xB7 ${es(((_d = (_c = w2.today) == null ? void 0 : _c.condition) == null ? void 0 : _d.label) || "")}</div>
+      <div class="velg in">${tags.map((t2) => `<span>${es(t2.k)}<em>${es(t2.v)}</em></span>`).join("")}</div>
+    `, { bars: sd == null ? void 0 : sd.bars, cls: "v-body" }),
+      head: es(clip((_f = (_e2 = w2.today) == null ? void 0 : _e2.condition) == null ? void 0 : _f.line, 46)),
+      desc: es(clip((_g = w2.strength) == null ? void 0 : _g.line, 64)),
+      body: ROWS((w2.meals || []).slice(0, 3).map((m2) => ({ k: m2.when, v: clip(m2.menu, 30) }))),
+      foot: `<span class="foot-note">\uD55C \uC811\uC2DC\uB294 \uC624\uB298 \uAE30\uC6B4\uC5D0 \uB9DE\uCDB0 \uACE8\uB790\uC5B4\uC694.</span>`
     });
   }
-  function meIljuPage(app2, sd, r2) {
+  function pageBodyTwo(app2, w2) {
+    var _a, _b, _c, _d, _e2, _f, _g;
+    if (!w2) return page({ no: 5, label: "\uC624\uB298 \uBAB8", visual: vGlyph({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
+    const avoid = (w2.avoid || []).slice(0, 3).join(" \xB7 ");
+    return page({
+      no: 5,
+      label: "\uC624\uB298 \uBAB8",
+      cls: "invert",
+      visual: vGlyph({ glyph: "\u990A", en: "CARE", sub: `${w2.label} \uCCB4\uC9C8 \xB7 \uC624\uB298 ${((_a = w2.today) == null ? void 0 : _a.label) || ""}`, bars: [{ n: 1, pct: 50, color: colorHex(((_b = w2.today) == null ? void 0 : _b.element) || w2.element) }, { n: 1, pct: 50, color: colorHex(((_c = w2.today) == null ? void 0 : _c.branchElement) || w2.element) }] }),
+      head: es(clip(((_e2 = (_d = w2.today) == null ? void 0 : _d.relation) == null ? void 0 : _e2.line) || ((_g = (_f = w2.today) == null ? void 0 : _f.condition) == null ? void 0 : _g.line), 46)),
+      desc: es(clip((w2.activity || []).join(" \xB7 "), 64)),
+      body: [
+        ROWS([
+          { k: "\uC6C0\uC9C1\uC784", v: clip(w2.workout || (w2.activity || [])[0] || "", 46) },
+          { k: "\uB9AC\uB4EC", v: clip(w2.rhythm, 46) },
+          { k: "\uB35C\uC5B4\uB0BC \uAC83", v: clip(avoid || w2.eat, 46) },
+          { k: "\uC7A0", v: clip(w2.sleep, 46) }
+        ])
+      ].join("")
+    });
+  }
+  function pageOrigin(app2, sd, r2) {
     var _a, _b, _c, _d;
     const day = sd.pillars.find((p2) => p2.isDay);
     const glyph = day ? `${day.stemHanja}${day.branchHanja}` : "";
-    const actions = `<button class="mini" data-act="open-edit-me">\uC218\uC815</button><button class="mini" data-act="ilju-detail">\uC790\uC138\uD788</button>`;
+    const actions = `<button class="mini" data-act="open-edit-me">\uB0B4 \uC815\uBCF4</button><button class="mini" data-act="ilju-detail">\uC790\uC138\uD788</button>`;
     return page({
-      no: 1,
-      label: "\uC77C\uC8FC \uCEE4\uBC84",
+      no: 6,
+      label: "\uB0B4 \uC6D0\uAD6D",
       action: actions,
-      visual: iljuVisual(glyph, day, sd),
-      head: esc(clip2(r2.character.nickname, 30)),
-      desc: esc(clip(r2.character.fact, 52)),
-      note: esc(((_d = (_c = (_b = (_a = sd.panels) == null ? void 0 : _a.day) == null ? void 0 : _b.rows) == null ? void 0 : _c[0]) == null ? void 0 : _d.read) || "")
+      visual: vPillars(sd.pillars, sd.hasHour),
+      head: es(clip2(`${r2.character.nickname} \xB7 ${sd.geukguk.name}`, 34)),
+      desc: es(clip(`${r2.character.tag} \xB7 ${sd.strength.plain}`, 64)),
+      body: [
+        BB("\uC77C\uC8FC \uD55C \uC904", [`${es(glyph)} ${es(day ? `${day.stem}${day.branch}` : "")} \u2014 ${es(clip(((_d = (_c = (_b = (_a = sd.panels) == null ? void 0 : _a.day) == null ? void 0 : _b.rows) == null ? void 0 : _c[0]) == null ? void 0 : _d.read) || sd.dayPoint, 68))}`])
+      ].join(""),
+      foot: `<span class="foot-note">${es(r2.name)} \xB7 ${es(birthLabel(app2.state.me))} \uAE30\uC900</span>`
     });
   }
-  function iljuVisual(glyph, day, sd) {
-    return vHanja({
-      glyph,
-      en: "DAY PILLAR",
-      sub: day ? `${day.stem}${day.branch} \xB7 ${sd.dayPoint} \xB7 ${elLabel2(sd.dayElement)} \uAE30\uC6B4` : "",
-      cls: "glyph"
-    });
-  }
-  function mePillarsPage(app2, sd) {
-    var _a, _b, _c;
+  function pagePillars(app2, sd) {
+    var _a, _b, _c, _d;
     const story = sd.story;
     const order = ["year", "month", "day", "hour"];
-    const salOf = (key) => {
-      var _a2, _b2;
-      const g2 = (_b2 = (_a2 = sd.sinsalStory) == null ? void 0 : _a2.groups) == null ? void 0 : _b2.find((x2) => x2.key === key);
-      const list = g2 ? [...g2.core, ...g2.secondary].slice(0, 3) : [];
-      return list.length ? `<span class="pil-sal">${list.map((s2) => `<span class="${s2.good ? "" : "hard"}">${es(s2.name)}</span>`).join("")}</span>` : "";
-    };
-    const blocks = order.map((key) => {
+    const cards = order.map((key) => {
       var _a2;
       const p2 = (_a2 = story == null ? void 0 : story.pillars) == null ? void 0 : _a2.find((x2) => x2.key === key);
       if (!p2) return "";
-      return `<button class="pil" data-act="pillar-sheet" data-key="${key}">
-      <span class="pil-top"><span class="pil-key">${es(p2.label)}</span><span class="pil-name">${es(p2.field)}</span><span class="pil-stage">${es(p2.stageLabel || p2.stage || "")}</span></span>
-      <span class="pil-h">${es(p2.headline)}</span>
-      <span class="pil-b">${es(p2.body)}</span>
-      ${salOf(key)}
-    </button>`;
+      return `<div class="pcard ${key === "day" ? "is-day" : ""}">
+      <div class="pc-top"><span class="pc-key">${es(p2.label)}</span><span class="pc-field">${es(p2.field)}</span><span class="pc-stage">${es(p2.stageLabel || p2.stage || "")}</span></div>
+      <p class="pc-h">${es(clip(p2.headline, 34))}</p>
+    </div>`;
     }).join("");
-    const rest = (((_a = story == null ? void 0 : story.summary) == null ? void 0 : _a.paragraphs) || []).slice(1);
-    const body = [
-      `<div class="rsec"><div class="rlab">ORIGIN \xB7 \uC6D0\uAD6D \uB124 \uAE30\uB465</div>${vPillars(sd.pillars, sd.hasHour, { bare: true })}</div>`,
-      `<div class="rsec"><div class="rlab">LIFE LINE \xB7 \uCD08\uB144\uC5D0\uC11C \uB9D0\uB144\uC73C\uB85C</div>${blocks}</div>`,
-      rest.length ? sec("ONE PERSON", rest.map((t2) => rl(es(t2))).join("")) : "",
-      `<p class="rfoot">\uAE30\uB465\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC758 \uB73B\uD480\uC774\uC640 \uC2E0\uC0B4 \uD574\uC11D\uC774 \uC5F4\uB824\uC694.</p>`
-    ].join("");
     return page({
-      no: 2,
+      no: 7,
       label: "\uB124 \uAE30\uB465 \uC774\uC57C\uAE30",
-      visual: vBand({
-        big: "\u56DB\u67F1",
-        en: "ORIGIN",
-        sub: `\uC5F0\uC8FC \u2192 \uC6D4\uC8FC \u2192 \uC77C\uC8FC${sd.hasHour ? " \u2192 \uC2DC\uC8FC" : ""} \xB7 ${sd.hasHour ? "\uB124 \uC790\uB9AC" : "\uC138 \uC790\uB9AC"}`
-      }),
-      head: esc(clip2(`${sd.geukguk.name} \xB7 ${sd.strength.plain}`, 34)),
-      desc: esc(clip(((_c = (_b = story == null ? void 0 : story.summary) == null ? void 0 : _b.paragraphs) == null ? void 0 : _c[0]) || sd.dayPoint, 60)),
-      body
+      visual: vGlyph({ glyph: "\u56DB\u67F1", en: "FOUR PILLARS", sub: sd.hasHour ? "\uC5F0 \xB7 \uC6D4 \xB7 \uC77C \xB7 \uC2DC \uB124 \uC790\uB9AC" : "\uC5F0 \xB7 \uC6D4 \xB7 \uC77C \uC138 \uC790\uB9AC" }),
+      head: es(clip2(((_b = (_a = story == null ? void 0 : story.pillars) == null ? void 0 : _a.find((x2) => x2.key === "day")) == null ? void 0 : _b.headline) || sd.dayPoint, 40)),
+      desc: es(clip(((_d = (_c = story == null ? void 0 : story.summary) == null ? void 0 : _c.paragraphs) == null ? void 0 : _d[0]) || sd.dayPoint, 64)),
+      body: `<div class="pcards">${cards}</div>`
     });
   }
-  function meElementsPage(app2, sd) {
-    var _a, _b;
-    const over = ((_a = ELEMENT_TRAIT[sd.strong.e]) == null ? void 0 : _a.overLife) || {};
-    const lack = ((_b = ELEMENT_TRAIT[sd.weak.e]) == null ? void 0 : _b.lackLife) || {};
-    const rows = sd.bars.map((b2) => `<div class="eline ${b2.n === 0 ? "none" : ""}">
-      <span class="h">${es(EL_HANJA[b2.e] || "")}</span><span class="nm">${es(b2.label)}</span>
-      <span class="track"><i style="width:${Math.max(0, Math.min(100, b2.pct))}%;background:${b2.color}"></i></span>
-      <span class="n">${b2.n} \xB7 ${b2.pct}%</span>
-    </div>`).join("");
-    const body = [
-      sec("FIVE ELEMENTS", rows),
-      sec("OVER", [
-        rl(`<strong>${es(sd.strong.label)}</strong>\uC774 \uB118\uCCD0\uC694. ${es(sd.strong.text)}`),
-        rl(es(over.personality || "")),
-        rl(es(over.work || ""))
-      ].join("")),
-      sec("UNDER", [
-        rl(`<strong>${es(sd.weak.label)}</strong>\uC774 \uBE44\uC5B4 \uC788\uC5B4\uC694. ${es(sd.weak.text)}`),
-        rl(es(lack.personality || "")),
-        rl(es(lack.work || ""))
-      ].join("")),
-      sec("YONGSIN \xB7 \uB098\uB97C \uC0B4\uB9AC\uB294 \uAE30\uC6B4", [
-        rl(`<strong>${es(sd.yongsin.label)}</strong>`),
-        rl(es(sd.yongsin.why)),
-        `<div class="rtags">${(sd.yongsin.how || []).map((t2) => `<span class="rtag">${es(t2)}</span>`).join("")}</div>`
-      ].join(""))
-    ].join("");
+  function pageElements(app2, sd) {
     return page({
-      no: 3,
+      no: 8,
       label: "\uC624\uD589\uACFC \uAE30\uC6B4",
-      visual: vBand({ big: EL_HANJA[sd.strong.e] || "\u4E94", en: "ANATOMY", sub: `\uAC15\uD55C ${sd.strong.label} \xB7 \uBE48 ${sd.weak.label}` }),
-      head: esc(clip2(`\uAC15\uD55C \uCABD\uC740 ${sd.strong.label}, \uBE44\uC5B4 \uC788\uB294 \uCABD\uC740 ${sd.weak.label}`, 34)),
-      desc: esc(clip(sd.weak.text, 60)),
-      body
+      visual: vBars({ bars: sd.bars }),
+      head: es(clip2(`\uAC15\uD55C \uCABD\uC740 ${sd.strong.label}, \uBE44\uC5B4 \uC788\uB294 \uCABD\uC740 ${sd.weak.label}`, 34)),
+      desc: es(clip(sd.weak.text, 64)),
+      body: [
+        ROWS([
+          { k: "\uB118\uCE58\uB294 \uAE30\uC6B4", v: `${sd.strong.label} \u2014 ${clip(sd.strong.text, 40)}` },
+          { k: "\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4", v: `${sd.weak.label} \u2014 ${clip(sd.weak.text, 40)}` },
+          { k: "\uC0B4\uB9AC\uB294 \uAE30\uC6B4", v: `${clip(sd.yongsin.label, 20)} \u2014 ${(sd.yongsin.how || []).slice(0, 2).join(", ")}` }
+        ])
+      ].join(""),
+      foot: `<span class="foot-note">${es(sd.geukguk.name)} \xB7 ${es(sd.strength.label)}</span>`
     });
   }
-  function calendarPage(app2) {
+  function pageCalendar(app2) {
     const cal = app2.calendar;
     const sel = app2.calendarDay;
     const actions = `<button class="mini" data-act="month-prev" aria-label="\uC774\uC804 \uB2EC">\u2039</button><button class="mini" data-act="month-next" aria-label="\uB2E4\uC74C \uB2EC">\u203A</button><button class="mini" data-act="year-sheet">12\uB2EC</button>`;
     if (!cal || !sel) {
-      return page({
-        no: 1,
-        label: "\uB2EC\uB825",
-        action: actions,
-        visual: vFrame('<div class="vsub">\uC774\uBC88 \uB2EC \uB2EC\uB825\uC744 \uC900\uBE44\uD558\uACE0 \uC788\uC5B4\uC694</div>'),
-        head: "\uB2EC\uB825",
-        desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694."
-      });
+      return page({ no: 9, label: "\uB2EC\uB825", action: actions, visual: vGlyph({ glyph: "\u6708", en: "CALENDAR" }), head: "\uB2EC\uB825", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694." });
     }
-    const sign = `<span class="chip gold" data-cal-score>\uC9C0\uC218 ${sel.score}</span><span class="chip" data-cal-decision>${esc(sel.decision.code)} ${esc(sel.decision.label)}</span><span class="chip" data-cal-level>${esc(sel.levelWord)}</span>`;
     return page({
-      no: 1,
+      no: 9,
       label: "\uB2EC\uB825",
       cls: "cal",
       action: actions,
-      visual: vCalendar(cal, sel),
-      head: esc(`${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.iljinLabel}`),
-      desc: esc(clip(`${sel.levelWord} \xB7 ${sel.line}`, 52)),
-      foot: sign
+      visual: vMonth(cal, sel),
+      head: es(`${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.iljinLabel}`),
+      desc: es(clip(`${sel.levelWord} \xB7 ${sel.line}`, 64)),
+      body: `<div class="chips">
+      <span class="chip ac">\uC9C0\uC218 ${sel.score}</span>
+      <span class="chip">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
+      <span class="chip">${es(sel.levelWord)}</span>
+    </div>`,
+      foot: `<span class="foot-note">\uC88B\uC740 \uB0A0\uC740 \uAE08\uC0C9, \uC870\uC2EC\uD560 \uB0A0\uC740 \uBE68\uAC04\uC0C9 \uCE78\uC774\uC5D0\uC694. \uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0\uB85C \uBC14\uB00C\uC5B4\uC694.</span>`
     });
+  }
+  function pageFlow(app2, sd) {
+    var _a, _b;
+    const cur = (_a = sd.daeun) == null ? void 0 : _a.current;
+    const next = (_b = sd.daeun) == null ? void 0 : _b.next;
+    const year = sd.year || {};
+    const month = sd.month || {};
+    const glyphOf = (o2) => o2 ? `${hanjaOfStem(o2.stem)}${hanjaOfBranch(o2.branch)}` : "";
+    return page({
+      no: 10,
+      label: "\uC9C0\uAE08\uACFC \uC55E\uC73C\uB85C",
+      visual: vFlow({
+        rows: [
+          { k: "\uC9C0\uAE08", glyph: glyphOf(cur), title: cur ? `${cur.ganzhi} \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4` : "\uC9C0\uAE08 \uD750\uB984" },
+          { k: "\uC62C\uD574", glyph: "", title: `${year.label || ""} ${year.stemGod || ""}`.trim() },
+          { k: "\uC774\uB2EC", glyph: "", title: `${month.label || ""} ${month.stemGod || ""}`.trim() }
+        ],
+        sub: cur ? `${cur.stemGod} \xB7 ${cur.startAge}\uC0B4\uBD80\uD130 \uC774\uC5B4\uC9C4 \uC790\uB9AC` : ""
+      }),
+      head: es(clip2(cur ? `\uC9C0\uAE08\uC740 ${cur.stemGod} \uD750\uB984` : `${year.label || "\uC62C\uD574"}\uC758 \uACB0`, 30)),
+      desc: es(clip((cur == null ? void 0 : cur.tip) || year.head || "", 64)),
+      body: [
+        ROWS([
+          { k: "\uC62C\uD574", v: clip(year.body || year.head || "", 46) },
+          { k: "\uC774\uB2EC", v: clip(month.body || month.head || "", 46) },
+          next ? { k: "\uB2E4\uC74C", v: `${next.ganzhi} \xB7 ${next.stemGod} \xB7 ${next.startAge}\uC0B4\uBD80\uD130` } : null
+        ])
+      ].join("")
+    });
+  }
+  var RX_DESC = [
+    "\uC624\uB298 \uD558\uB8E8\uB294 \uC774 \uB124 \uAC00\uC9C0\uB85C \uC815\uB9AC\uD588\uC5B4\uC694.",
+    "\uC77C\uACFC \uB3C8\uC740 \uC774\uB807\uAC8C \uCC59\uAE30\uBA74 \uB3FC\uC694.",
+    "\uC0AC\uB78C\uC744 \uB9CC\uB0A0 \uB54C \uC774 \uC5EC\uC12F \uAC00\uC9C0\uB9CC \uAE30\uC5B5\uD558\uC138\uC694.",
+    "\uC790\uAE30 \uC804\uC5D0 \uC774 \uD558\uB098\uB9CC \uCC59\uAE30\uBA74 \uB3FC\uC694."
+  ];
+  var RX_WORD = {
+    week: "\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298",
+    time: "\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24",
+    golden: "\uACE8\uB4E0\uD0C0\uC784",
+    tomorrow: "\uB0B4\uC77C",
+    worktime: "\uC77C\xB7\uACB0\uC815 \uD0C0\uC774\uBC0D",
+    money: "\uC9C0\uAC11 \uC870\uC2EC",
+    focus: "\uC9D1\uC911 \uC790\uB9AC",
+    distract: "\uC0C8\uB294 \uD3EC\uC778\uD2B8",
+    gap: "\uAC89\uACFC \uC18D",
+    talk: "\uD1A1 \uB9D0\uD22C",
+    "people-match": "\uC798 \uBD99\uB294 \uC0AC\uB78C",
+    attract: "\uB04C\uB9AC\uB294 \uCABD \xB7 \uB3C4\uC6C0",
+    handle: "\uB118\uAE30\uB294 \uBC95",
+    words: "\uC785 \uBC16\uC5D0 \uB0BC \uB9D0",
+    chance: "\uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C",
+    checks: "\uC791\uAC8C \uD574\uCE58\uC6B8 \uAC83",
+    empty: "\uBE44\uC6B8 \uAC83",
+    bite: "\uD55C \uC785 \xB7 \uC18C\uD488",
+    amulet: "\uBD80\uC801",
+    night: "\uD138\uACE0 \uAC08 \uC0DD\uAC01"
+  };
+  function pagePrescription(app2, h2, idx, sd) {
+    const ch = (h2.chapters || [])[idx];
+    if (!ch) return "";
+    const items = ch.items.filter((it2) => it2.key !== "amulet");
+    const rows = items.map((it2) => {
+      if (it2.checks) {
+        return `<div class="rx">
+        <p class="rx-t">${es(it2.title)}</p>
+        ${it2.checks.map((c2) => {
+          var _a;
+          const on = Boolean((_a = app2.checks) == null ? void 0 : _a[c2.id]);
+          return `<button class="chk ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on ? "true" : "false"}">
+          <span class="box" aria-hidden="true"></span><span class="tx">${es(c2.text)}</span></button>`;
+        }).join("")}
+      </div>`;
+      }
+      const bodyText = it2.key === "golden" ? "" : it2.body;
+      const lines = it2.rows ? it2.rows.map((r2) => `<p class="rx-b"><span class="k">${es(r2.k)}</span>${es(clip(r2.v, 40))}</p>`).join("") : bodyText ? `<p class="rx-b">${es(clip(bodyText, 74))}</p>` : "";
+      const links = (it2.links || []).map((l2) => `<p class="rx-b"><span class="k">${es(l2.name)} ${l2.score}\uC810</span>${es(clip(l2.line, 36))}</p>`).join("");
+      const chips = (it2.chips || []).map((c2) => `<span class="achip">${es(c2.k)} ${es(c2.v)}</span>`).join("");
+      return `<div class="rx"><p class="rx-t">${es(it2.title)}</p>${lines}${links}${chips ? `<div class="rx-chips">${chips}</div>` : ""}${it2.chip ? `<div class="rx-chips"><span class="achip">${es(it2.chip)}</span></div>` : ""}</div>`;
+    }).join("");
+    return page({
+      no: 10 + idx + 1,
+      label: `\uC624\uB298\uC758 \uCC98\uBC29 ${pad22(idx + 1)}`,
+      visual: vPoster({
+        big: pad22(idx + 1),
+        en: "PRESCRIPTION",
+        rows: items.map((it2) => ({ v: RX_WORD[it2.key] || it2.title })),
+        sub: h2.dateLabel,
+        bands: sd.bars.map((b2) => b2.color)
+      }),
+      head: es(ch.title),
+      desc: es(RX_DESC[idx] || ""),
+      body: `<div class="rx-list">${rows}</div>`
+    });
+  }
+  function pageClosing(app2, h2, sd) {
+    return page({
+      no: 10 + (h2.chapters || []).length + 1,
+      label: "\uD55C \uC904 \uBD80\uC801",
+      cls: "invert",
+      visual: vGlyph({ glyph: "\u7B26", en: "TALISMAN", sub: `${h2.dateLabel} \xB7 \uC624\uB298 ${h2.score}\uC810` }),
+      head: es(clip(h2.amulet, 46)),
+      desc: es("\uD558\uB8E8 \uD55C \uBC88, \uBB38\uB4DD \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694."),
+      body: BB("\uC624\uB298 \uC815\uB9AC", [`${decMark(h2.summary.decision.code)} ${es(h2.summary.decision.label)} \uCABD\uC73C\uB85C \uD558\uB8E8\uB97C \uC7A1\uC558\uC5B4\uC694.`]),
+      foot: `<div class="ctas">
+      <button class="btn ghost" data-act="open-today-share">\uC624\uB298 \uBD80\uC801 \uC800\uC7A5</button>
+      <button class="btn ghost" data-act="open-self-share">\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC</button>
+    </div>`
+    });
+  }
+  function renderMe(app2) {
+    const h2 = app2.todayHub;
+    const sd = app2.sajuDetail;
+    const r2 = app2.self;
+    if (!app2.me || !h2 || !sd || !r2) return renderOnboarding(app2);
+    const L2 = makeLedger();
+    const pages = [
+      pageTodayCover(app2, h2, sd),
+      pageTodayMistake(app2, h2),
+      pageTodayMove(app2, h2),
+      pageBodyOne(app2, app2.dailyWellbeing, sd),
+      pageBodyTwo(app2, app2.dailyWellbeing),
+      pageOrigin(app2, sd, r2),
+      pagePillars(app2, sd),
+      pageElements(app2, sd),
+      pageCalendar(app2),
+      pageFlow(app2, sd),
+      pagePrescription(app2, h2, 0, sd),
+      pagePrescription(app2, h2, 1, sd),
+      pagePrescription(app2, h2, 2, sd),
+      pagePrescription(app2, h2, 3, sd),
+      pageClosing(app2, h2, sd)
+    ].filter(Boolean);
+    return feedShell(app2, "me", pages);
   }
   function yearSheetHtml(app2) {
     var _a, _b;
@@ -8697,163 +9298,9 @@
     return `<h2>${y2}\uB144 12\uB2EC</h2>
     <p class="sub">\uB2EC\uB9C8\uB2E4 \uD750\uB984\uB9CC \uC9DA\uC5C8\uC5B4\uC694. \uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uB2EC\uB825\uC73C\uB85C \uAC00\uC694.</p>
     <div class="ychips">
-      ${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="jump-month" data-month="${c2.month}"><b>${c2.month}\uC6D4</b><span>${esc(c2.word)}</span><span>${esc(c2.pillar)} \xB7 ${esc(c2.stemGod)}</span></button>`).join("")}
+      ${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="jump-month" data-month="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es(c2.word)}</span><span>${es(c2.pillar)} \xB7 ${es(c2.stemGod)}</span></button>`).join("")}
     </div>
     <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>`;
-  }
-  function meDaeunPage(app2, sd) {
-    var _a, _b, _c, _d;
-    const cur = (_a = sd.daeun) == null ? void 0 : _a.current;
-    const next = (_b = sd.daeun) == null ? void 0 : _b.next;
-    const year = sd.year || {};
-    const month = sd.month || {};
-    const w2 = app2.wellbeing;
-    const areaBlocks = (sd.areas || []).slice(0, 3).map((a2) => sec(`AREA \xB7 ${a2.title}`, [
-      `<p class="aitem-t">${es(a2.head)}</p>`,
-      rl(es(a2.body)),
-      rl(es(a2.tip))
-    ].join(""))).join("");
-    const health = w2 ? sec("AREA \xB7 \uAC74\uAC15", [
-      `<p class="aitem-t">${es(w2.label)} \uCCB4\uC9C8 \xB7 ${es(w2.strength.label)}</p>`,
-      rl(es(w2.strength.line)),
-      rl(es(w2.today.condition.line)),
-      rl(es(w2.body))
-    ].join("")) : "";
-    const body = [
-      sec("SEASON \xB7 \uC9C0\uAE08 \uC9C0\uB098\uACE0 \uC788\uB294 \uACC4\uC808", [
-        cur ? `<p class="aitem-t">${es(cur.ganzhi)} \xB7 ${es(cur.stemGod)} \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4</p>${rl(es(cur.tip))}` : "",
-        `<p class="aitem-t">${es(year.label || "\uC62C\uD574")} \xB7 ${es(year.stemGod || "")}</p>${rl(es(year.body || year.head || ""))}`,
-        `<p class="aitem-t">${es(month.label || "\uC774\uBC88 \uB2EC")} \xB7 ${es(month.stemGod || "")}</p>${rl(es(month.body || month.head || ""))}`,
-        next ? rl(`<span class="k">\uB2E4\uC74C \uACC4\uC808</span>${es(next.ganzhi)} \xB7 ${es(next.stemGod)} \xB7 ${next.startAge}\uC0B4\uBD80\uD130`) : ""
-      ].join("")),
-      areaBlocks,
-      health
-    ].join("");
-    const glyph = cur ? `${hanjaOfStem(cur.stem)}${hanjaOfBranch(cur.branch)}` : `${hanjaOfStem(((_c = app2.today) == null ? void 0 : _c.stem) || "")}${hanjaOfBranch(((_d = app2.today) == null ? void 0 : _d.branch) || "")}`;
-    return page({
-      no: 4,
-      label: "\uC9C0\uAE08\uACFC \uC55E\uC73C\uB85C",
-      visual: vBand({
-        big: glyph || "\u904B",
-        en: "CHAPTER \xB7 DAEUN",
-        sub: cur ? `${cur.startAge}\u2013${cur.endAge}\uC0B4 \xB7 ${year.label || ""} ${year.stemGod || ""} \uAE30\uC6B4`.trim() : `${year.label || "\uC62C\uD574"} \uD750\uB984`
-      }),
-      head: esc(clip2(cur ? `\uC9C0\uAE08\uC740 ${cur.ganzhi} \xB7 ${cur.stemGod} \uD750\uB984` : `${year.label || "\uC62C\uD574"}\uC758 \uACB0`, 34)),
-      desc: esc(clip(cur && cur.tip || year.head || "", 60)),
-      body
-    });
-  }
-  function meBodyPage(app2, w2, sd) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h;
-    if (!w2) {
-      return page({ no: 4, label: "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30", visual: vHanja({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
-    }
-    const avoid = (w2.avoid || []).slice(0, 3).join(" \xB7 ");
-    const tags = [
-      { k: "\uCCB4\uC9C8", v: w2.label },
-      { k: "\uC624\uB298 \uB4E4\uC5B4\uC628 \uAE30\uC6B4", v: w2.today.label || "" },
-      { k: "\uBC1B\uCCD0\uC8FC\uB294 \uAE30\uC6B4", v: elLabel2(((_a = sd == null ? void 0 : sd.yongsin) == null ? void 0 : _a.element) || w2.element) }
-    ].filter((t2, i2, arr) => t2.v && arr.findIndex((x2) => x2.v === t2.v) === i2);
-    const meals = (w2.meals || []).map((m2) => `<div class="aitem"><span class="aitem-k">${es(m2.when)}</span><p class="aitem-b">${es(m2.menu)}</p></div>`).join("");
-    const body = [
-      sec("TODAY \xB7 \uBAB8\uC758 \uCEE8\uB514\uC158", [
-        rl(`<strong>${es(w2.today.condition.label)}</strong> \u2014 ${es(w2.today.condition.line)}`),
-        rl(es(w2.strength.line)),
-        `<div class="rtags">${tags.map((t2) => `<span class="rtag">${es(t2.k)} \xB7 ${es(t2.v)}</span>`).join("")}</div>`
-      ].join("")),
-      meals ? sec("EAT \xB7 \uC624\uB298 \uD55C \uC811\uC2DC", meals) : "",
-      sec("MOVE \xB7 \uC6C0\uC9C1\uC784", [
-        rl(es((w2.activity || []).join(" \xB7 "))),
-        rl(es(w2.workout || "")),
-        rl(es(w2.rhythm || ""))
-      ].join("")),
-      sec("LEAVE \xB7 \uC624\uB298 \uB35C\uC5B4\uB0BC \uAC83", rl(es(avoid || w2.eat || ""))),
-      sec("SLEEP \xB7 \uC7A0", rl(es(w2.sleep || "")))
-    ].join("");
-    return page({
-      no: 4,
-      label: "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30",
-      visual: vBand({ big: EL_HANJA[w2.element] || "\u8EAB", en: "BODY", sub: `${w2.label} \uCCB4\uC9C8 \xB7 ${w2.today.label}` }),
-      head: esc(clip(((_b = w2.today) == null ? void 0 : _b.line) || ((_d = (_c = w2.today) == null ? void 0 : _c.condition) == null ? void 0 : _d.line), 46)),
-      desc: esc(clip(((_f = (_e2 = w2.today) == null ? void 0 : _e2.relation) == null ? void 0 : _f.line) || ((_h = (_g = w2.today) == null ? void 0 : _g.condition) == null ? void 0 : _h.line), 52)),
-      body
-    });
-  }
-  function prescriptionItemHtml(app2, it2) {
-    if (it2.checks) {
-      const rows2 = it2.checks.map((c2) => {
-        var _a;
-        const on = Boolean((_a = app2.checks) == null ? void 0 : _a[c2.id]);
-        return `<button class="chk ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on ? "true" : "false"}">
-        <span class="box" aria-hidden="true"></span><span class="tx">${es(c2.text)}</span></button>`;
-      }).join("");
-      return `<div class="aitem"><p class="aitem-t">${es(it2.title)}</p>${rows2}</div>`;
-    }
-    const rows = (it2.rows || []).map((r2) => `<p class="aitem-b"><span class="k">${es(r2.k)}</span>${es(r2.v)}</p>`).join("");
-    const links = (it2.links || []).map((l2) => `<p class="aitem-b"><span class="k">${es(l2.name)} ${l2.score}\uC810</span>${es(l2.line)}</p>`).join("");
-    const chips = (it2.chips || []).map((c2) => `<span class="achip">${es(c2.k)} ${es(c2.v)}</span>`).join("");
-    return `<div class="aitem">
-    <p class="aitem-t">${es(it2.title)}</p>
-    ${it2.body ? `<p class="aitem-b">${es(it2.body)}</p>` : ""}
-    ${rows}${links}
-    ${chips ? `<div>${chips}</div>` : ""}
-    ${it2.chip ? `<div><span class="achip">${es(it2.chip)}</span></div>` : ""}
-  </div>`;
-  }
-  function mePrescriptionPage(app2, h2) {
-    var _a;
-    const chapters = h2.chapters || [];
-    const total = chapters.reduce((n2, c2) => n2 + c2.items.length, 0);
-    const open = (_a = app2.ui.chapOpen) != null ? _a : null;
-    const acc = chapters.map((c2, i2) => {
-      const on = open === c2.key;
-      return `<div class="acc-item ${on ? "open" : ""}" data-chap="${c2.key}">
-      <button class="acc-head" data-act="chapter" data-key="${c2.key}" aria-expanded="${on ? "true" : "false"}">
-        <span class="no">CAP ${pad23(i2 + 1)}</span>
-        <span class="t">${es(c2.title)}</span>
-        <span class="n">${c2.items.length}\uD56D\uBAA9</span>
-        <span class="pm">${on ? "\u2013" : "+"}</span>
-      </button>
-      <div class="acc-body" ${on ? "" : "hidden"}>${c2.items.map((it2) => prescriptionItemHtml(app2, it2)).join("")}</div>
-    </div>`;
-    }).join("");
-    return page({
-      no: 5,
-      label: "\uC624\uB298\uC758 \uCC98\uBC29",
-      visual: vBand({ big: String(total), size: "num", en: "PRESCRIPTION", sub: "\uC77C \xB7 \uC7AC\uBB3C \xB7 \uAD00\uACC4 \xB7 \uB9C8\uC74C" }),
-      head: esc(clip2("\uC2A4\uBB34 \uAC1C \uC911\uC5D0 \uD558\uB098\uB9CC \uACE8\uB77C\uB3C4 \uC624\uB298\uC740 \uCDA9\uBD84\uD574\uC694", 34)),
-      desc: esc(clip("\uD544\uC694\uD55C \uCC55\uD130\uB9CC \uD3BC\uCCD0 \uC77D\uACE0, \uD574\uCE58\uC6B4 \uAC74 \uB20C\uB7EC\uC11C \uCCB4\uD06C\uD574 \uB450\uC138\uC694.", 52)),
-      body: `<div class="acc">${acc}</div><p class="rfoot">\uCCB4\uD06C\uD55C \uAC74 \uC624\uB298 \uD558\uB8E8\uB9CC \uB0A8\uC544\uC694. \uB0B4\uC77C\uC774\uBA74 \uC0C8\uB85C \uC2DC\uC791\uD574\uC694.</p>`
-    });
-  }
-  function renderToday(app2) {
-    const h2 = app2.todayHub;
-    if (!app2.me || !h2) return renderOnboarding(app2);
-    const pages = [
-      meTodayPage(app2, h2),
-      meMistakePage(app2, h2),
-      meMovePage(app2, h2),
-      meBodyPage(app2, app2.dailyWellbeing, app2.sajuDetail),
-      mePrescriptionPage(app2, h2),
-      meAmuletPage(app2, h2)
-    ];
-    return feedShell(app2, "today", pages);
-  }
-  function renderMe(app2) {
-    const sd = app2.sajuDetail;
-    const r2 = app2.self;
-    if (!app2.me || !sd || !r2) return renderOnboarding(app2);
-    const pages = [
-      meIljuPage(app2, sd, r2),
-      mePillarsPage(app2, sd),
-      meElementsPage(app2, sd),
-      meDaeunPage(app2, sd)
-    ];
-    return feedShell(app2, "me", pages);
-  }
-  function renderCalendar(app2) {
-    if (!app2.me) return renderOnboarding(app2);
-    return feedShell(app2, "calendar", [calendarPage(app2)]);
   }
   var FIT_GLYPH = {
     bond: { g: "\u7D50", en: "TIED CLOSE" },
@@ -8877,205 +9324,246 @@
     clash: { g: "\u7570", en: "DIFFERENT" },
     tension: { g: "\u7DCA", en: "TIGHT" }
   };
+  function voiceOf(pair, relation, L2) {
+    const arch = pair.arch;
+    const seed = pair.pairKey;
+    if (relation === "\uB3D9\uB8CC") {
+      const g2 = WORK_VOICE[WORK_GROUP[pair.archKey] || "fit"];
+      return {
+        nickname: g2.nickname,
+        tag: g2.tag,
+        fact: L2.pick(g2.fact, `${seed}|wfact`),
+        lens: {
+          myLens: L2.pick(g2.lens.myLens, `${seed}|wmy`),
+          theirLens: L2.pick(g2.lens.theirLens, `${seed}|wtheir`),
+          translated: L2.pick(g2.lens.translated, `${seed}|wtr`),
+          experiment: L2.pick(g2.lens.experiment, `${seed}|wexp`)
+        },
+        sit: (key) => g2[key] || g2.usual
+      };
+    }
+    const fix = relation === "\uCE5C\uAD6C" ? friendTone : (t2) => t2;
+    const label = relation === "\uCE5C\uAD6C" ? FRIEND_LABEL[pair.archKey] : null;
+    return {
+      nickname: label ? label.nickname : arch.nickname,
+      tag: label ? label.tag : arch.tag,
+      fact: fix(L2.pick(arch.factBomb, `${seed}|fact`)),
+      lens: {
+        myLens: fix(L2.pick(arch.lens.myLens, `${seed}|my`)),
+        theirLens: fix(L2.pick(arch.lens.theirLens, `${seed}|their`)),
+        translated: fix(L2.pick(arch.lens.translated, `${seed}|tr`)),
+        experiment: fix(L2.pick(arch.lens.experiment, `${seed}|exp`))
+      },
+      sit: (key) => arch[key] || arch.usual
+    };
+  }
+  function sitTabs(meta, current) {
+    const list = meta.situations || SITUATIONS;
+    return `<div class="sit" role="tablist" aria-label="\uC0C1\uD669 \uACE0\uB974\uAE30">
+    ${list.map((s2) => `<button data-act="situation" data-key="${s2.key}" class="${current === s2.key ? "on" : ""}" role="tab" aria-selected="${current === s2.key}">${es(s2.label)}</button>`).join("")}
+  </div>`;
+  }
   function renderPairFeed(app2) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c;
     const pair = app2.pair;
     const { a: a2, b: b2 } = pair;
+    const rel = relationOf(b2);
+    const meta = metaOf(rel);
+    const L2 = makeLedger();
+    const voice = voiceOf(pair, rel, L2);
     const sit = app2.ui.situation || "usual";
-    const talk = talkOf(pair, sit);
-    const fight = talkOf(pair, "fight");
-    const closer = talkOf(pair, "closer");
-    const lens = lensOf(pair);
-    const fit = FIT_GLYPH[pair.archKey] || { g: "\u901F", en: "SAME SPEED" };
-    const clash = CLASH_GLYPH[pair.archKey] || { g: "\u7570", en: "DIFFERENT" };
+    const sitPool = voice.sit(sit) || voice.sit("usual");
+    const fightPool = voice.sit("fight");
+    const closerPool = voice.sit("closer");
+    const fightPoint = L2.pick(fightPool.point, `${pair.pairKey}|fight|p`);
+    const point = L2.pick(sitPool.point, `${pair.pairKey}|${sit}|p`);
+    const bans = L2.pickMany(sitPool.ban, 2, `${pair.pairKey}|${sit}|ban`);
+    const cheats = L2.pickMany(sitPool.cheat, 2, `${pair.pairKey}|${sit}|cheat`);
+    const together = L2.pick(sitPool.doTogether, `${pair.pairKey}|${sit}|do`);
+    const fightBans = L2.pickMany(fightPool.ban, 2, `${pair.pairKey}|fight|ban`);
+    const fightCheats = L2.pickMany(fightPool.cheat, 2, `${pair.pairKey}|fight|cheat`);
+    const fightAfter = L2.pick(fightPool.doTogether || fightPool.fightTogether, `${pair.pairKey}|fight|after`);
+    const closerPoint = L2.pick(closerPool.point, `${pair.pairKey}|closer|p`);
+    const closerCheats = L2.pickMany(closerPool.cheat, 2, `${pair.pairKey}|closer|cheat`);
+    const role = powerDynamic(a2, b2);
+    const roleLine = rel === "\uB3D9\uB8CC" ? WORK_ROLE[role.god] || WORK_ROLE.\uBE44\uACAC : role;
+    const origin = originOf(a2, b2);
+    const meet = rel === "\uB3D9\uB8CC" ? WORK_MEET[origin.elementKey] || WORK_MEET.same : origin.meet;
     const golden = ((_a = app2.todayHub) == null ? void 0 : _a.golden) || "";
     const mode = app2.ui.pairMode === "life" ? "life" : "work";
-    const role = powerDynamic(a2, b2);
-    const origin = originOf(a2, b2);
     const day = todayPairView(pair, app2.today, golden);
     const rem = remedyOf(pair, day.verdict);
-    const bTrait = ELEMENT_TRAIT[b2.dominant || b2.dayElement] || ELEMENT_TRAIT.\uBAA9;
-    const bGod = GOD_GROUP_LABEL[b2.godDominant] || GOD_GROUP_LABEL.\uBE44\uAC81;
-    const sitTabs = `<div class="sit" role="tablist" aria-label="\uC0C1\uD669 \uACE0\uB974\uAE30">
-    ${SITUATIONS.map((s2) => `<button data-act="situation" data-key="${s2.key}" class="${sit === s2.key ? "on" : ""}" role="tab" aria-selected="${sit === s2.key}">${es(s2.label)}</button>`).join("")}
+    const fit = FIT_GLYPH[pair.archKey] || { g: "\u901F", en: "SAME SPEED" };
+    const clash = CLASH_GLYPH[pair.archKey] || { g: "\u7570", en: "DIFFERENT" };
+    const praise = rel === "\uB3D9\uB8CC" ? WORK_PRAISE[b2.godDominant] || WORK_PRAISE.\uBE44\uAC81 : rem.praise;
+    const praiseLine = String(praise.say || "").replace(/\{b\}/g, b2.name);
+    const loveLine = rel === "\uC5F0\uC778" ? LOVE_LINE[pair.archKey] || "" : "";
+    const rail = `<div class="prail" role="list" aria-label="\uC0AC\uB78C \uBC14\uAFB8\uAE30">
+    ${app2.people.map((p2) => `<button class="prail-item ${p2.id === b2.id ? "on" : ""}" data-act="open-person" data-id="${p2.id}" role="listitem">${es(p2.name)}</button>`).join("")}
+    <button class="prail-item add" data-act="close-pair">\uBAA9\uB85D</button>
   </div>`;
-    const syncBody = [
-      `<div class="rsec" style="padding-top:8px">${sitTabs}</div>`,
-      sec("TOGETHER \xB7 \uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", rl(es(talk.doTogether))),
-      sec("SAY IT LIKE THIS \xB7 \uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694", (talk.cheats || []).map((t2) => rl(es(t2))).join("")),
-      sec("HOLD \xB7 \uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", (talk.bans || []).slice(0, 1).map((t2) => rl(es(t2))).join("")),
-      sec("FACT \xB7 \uC774 \uC0AC\uC774 \uD55C \uAC00\uC9C0", rl(es(pair.factBomb)))
-    ].join("");
-    const frictionBody = [
-      sec("BAN \xB7 \uC774 \uB9D0\uC740 \uAE08\uC9C0", (fight.bans || []).map((t2) => rl(es(t2))).join("")),
-      sec("TUNE \xB7 \uC870\uC728\uBC95", (fight.cheats || []).map((t2) => rl(es(t2))).join("")),
-      sec("AFTER \xB7 \uC2F8\uC6B4 \uB2E4\uC74C \uB0A0", rl(es(fight.doTogether)))
-    ].join("");
     const modeTabs = `<div class="mtabs" role="tablist" aria-label="\uBCF4\uB294 \uBC29\uC2DD">
     ${[["work", "\uC77C\uD560 \uB54C"], ["life", "\uC0AC\uC11D\uC5D0\uC11C"]].map(([k2, l2]) => `<button data-act="pair-mode" data-key="${k2}" class="${mode === k2 ? "on" : ""}" role="tab" aria-selected="${mode === k2}">${l2}</button>`).join("")}
   </div>`;
+    const workA = origin.work.a.split(a2.name).join("").trim();
+    const workB = origin.work.b.split(b2.name).join("").trim();
+    const sameWork = workA === workB;
     const modeBody = mode === "work" ? [
-      rl(es(origin.work.a)),
-      rl(es(origin.work.b)),
-      rl(`<span class="k">\uBD80\uB52A\uD788\uB294 \uC9C0\uC810</span>${es(origin.work.diff)}`)
+      sameWork ? `<p class="bb-l">${es(a2.name)}\xB7${es(b2.name)} \uB458 \uB2E4 ${es(clip(workA, 46))}</p>` : `<p class="bb-l">${es(clip(origin.work.a, 58))}</p><p class="bb-l">${es(clip(origin.work.b, 58))}</p>`,
+      KEYLINE("\uBD80\uB52A\uD788\uB294 \uC9C0\uC810", clip(origin.work.diff, 42))
     ].join("") : [
-      rl(es(origin.life.a)),
-      rl(es(origin.life.b)),
-      rl(es(origin.life.talkA)),
-      rl(es(origin.life.talkB)),
-      rl(`<span class="k">\uC11C\uC6B4\uD55C \uB0A0</span>${es(origin.life.diff)}`),
-      rl(`<span class="k">\uD3B8\uD574\uC9C0\uB294 \uBC95</span>${es(origin.life.comfort)}`)
-    ].join("");
-    const originBody = [
-      sec("HOW WE MEET \xB7 \uAE30\uC6B4 \uAD00\uACC4", [
-        rl(es(origin.meet.line)),
-        rl(`<span class="k">\uC774 \uC0AC\uC774\uC758 \uC694\uB839</span>${es(origin.meet.tip)}`)
-      ].join("")),
-      sec("FIT \xB7 \uC5B4\uB5BB\uAC8C \uB9DE\uB294\uAC00", [
-        ...origin.fill.map((t2) => rl(es(t2))),
-        ...origin.joins.map((t2) => rl(es(t2)))
-      ].join("")),
-      sec("MODE \xB7 \uC5B4\uB5BB\uAC8C \uB2E4\uB978\uAC00", `${modeTabs}${modeBody}`)
-    ].join("");
-    const todayBody = [
-      sec("THEIR DAY \xB7 \uC0C1\uB300\uC758 \uC624\uB298", [
-        rl(es(day.state.line)),
-        rl(`<span class="k">\uBA3C\uC800 \uD560 \uAC83</span>${es(day.state.tip)}`)
-      ].join("")),
-      sec("BETWEEN \xB7 \uC624\uB298 \uB458 \uC0AC\uC774", [
-        rl(es(day.between.bonds)),
-        rl(es(day.between.advice))
-      ].join("")),
-      sec("TALK \xB7 \uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", [
-        rl(`<strong>${es(day.talk.topic)}</strong>`),
-        rl(es(day.talk.mood))
-      ].join("")),
-      sec("HOURS \xB7 \uACE8\uB4E0\uD0C0\uC784\uACFC \uC790\uB9AC", [
-        golden ? rl(`<span class="k">${es(golden)}</span>${es(b2.name)}\uC5D0\uAC8C \uB9D0 \uAC70\uB294 \uAC74 \uC774\uB54C\uAC00 \uC81C\uC77C \uD3B8\uD574\uC694.`) : "",
-        rl(`<span class="k">\uC5B4\uB514\uC11C</span>${es(day.talk.place)}`)
-      ].join(""))
-    ].join("");
-    const lensBody = [
-      sec("MY LENS \xB7 \uB0B4\uAC00 \uBCF4\uB294 \uC0C1\uB300", [
-        rl(es(lens.myLens)),
-        rl(`<span class="k">\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74</span>${es(lens.translated)}`)
-      ].join("")),
-      sec(`THEIR LENS \xB7 ${josa(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uB098`, [
-        rl(es(lens.theirLens)),
-        rl(`<strong>${es(elLabel2(b2.dayElement))} \uAE30\uC6B4 \xB7 ${es(bGod.label)} \uCABD</strong>\uC774 \uAC15\uD55C \uC0AC\uB78C\uC774\uC5D0\uC694. ${es(bTrait.overLife.personality)}`),
-        rl(`<span class="k">\uB2E4\uAC00\uAC00\uB294 \uBC29\uC2DD</span>${es((closer.cheats || [])[1] || (closer.cheats || [])[0] || "")}`)
-      ].join("")),
-      sec("TRY \xB7 \uC774\uBC88 \uC8FC\uC5D0 \uD574\uBCFC \uAC83", rl(es(lens.experiment)))
-    ].join("");
-    const remedyBody = [
-      `<div class="aitem">
-      <p class="aitem-k">\uCC98\uBC29 01 \xB7 \uC9C0\uB8B0</p>
-      <p class="aitem-t">\uC774 \uC0AC\uB78C \uC55E\uC5D0\uC11C \uAEBC\uB0B4\uBA74 \uC548 \uB418\uB294 \uB9D0</p>
-      ${rem.mines.map((t2) => `<p class="aitem-b">${es(t2)}</p>`).join("")}
-    </div>`,
-      `<div class="aitem">
-      <p class="aitem-k">\uCC98\uBC29 02 \xB7 \uCCAB \uB9C8\uB514</p>
-      <p class="aitem-t">\uC624\uB298 \uBC14\uB85C \uB358\uC9C8 \uD55C\uB9C8\uB514</p>
-      <div class="say"><p>${es(rem.opener)}</p><button class="mini" data-act="copy-first" data-text="${es(rem.opener)}">\uBCF5\uC0AC</button></div>
-      <p class="aitem-b">\uADF8\uB300\uB85C \uBCF4\uB0B4\uB3C4 \uB418\uACE0, \uB05D\uC5D0 \uD55C\uB9C8\uB514\uB9CC \uBD99\uC5EC\uB3C4 \uC88B\uC544\uC694.</p>
-    </div>`,
-      `<div class="aitem">
-      <p class="aitem-k">\uCC98\uBC29 03 \xB7 \uD55C \uBC29</p>
-      <p class="aitem-t">\uAE30\uBD84 \uD480\uB9AC\uB294 \uD55C \uBC29</p>
-      <p class="aitem-b">${es(rem.praise.point)}</p>
-      <div class="say"><p>${es(rem.praise.say)}</p></div>
-    </div>`,
-      `<div class="aitem">
-      <p class="aitem-k">\uCC98\uBC29 04 \xB7 \uC790\uB9AC</p>
-      <p class="aitem-t">\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC790\uB9AC\uC640 \uD53C\uD560 \uC57D\uC18D</p>
-      <p class="aitem-b"><span class="k">\uC790\uB9AC</span>${es(rem.place)}</p>
-      <p class="aitem-b"><span class="k">\uD53C\uD560 \uAC83</span>${es(rem.avoid)}</p>
-    </div>`
+      `<p class="bb-l">${es(clip(origin.life.a, 52))}</p>`,
+      `<p class="bb-l">${es(clip(origin.life.b, 52))}</p>`,
+      KEYLINE("\uC11C\uC6B4\uD55C \uB0A0", clip(origin.life.diff, 44)),
+      KEYLINE("\uD3B8\uD574\uC9C0\uB294 \uBC95", clip(origin.life.comfort, 40))
     ].join("");
     const pages = [
       page({
         no: 1,
         label: "\uCF00\uBBF8 \uCEE4\uBC84",
-        action: '<button class="mini" data-act="copy-chemi">\uBCF5\uC0AC</button><button class="mini" data-act="open-share">\uD45C\uC9C0\uB85C \uC800\uC7A5</button>',
-        visual: vCover({
+        first: true,
+        action: `<button class="mini" data-act="open-share">\uD45C\uC9C0 \uC800\uC7A5</button>`,
+        visual: vDuo({
           score: pair.score,
-          band: pair.band.label,
+          band: `${pair.band.label} \xB7 \uC624\uB298 ${pair.todayScore}\uC810`,
+          title: voice.nickname,
+          line: meta.voiceLabel,
           a: a2.name,
           b: b2.name,
-          sub: `\uC624\uB298 \uCF00\uBBF8 ${pair.todayScore}\uC810 \xB7 ${birthLabel(b2.raw)}`
+          elA: elLabel2(a2.dayElement),
+          elB: elLabel2(b2.dayElement),
+          relLabel: meta.kicker,
+          colorA: colorHex(a2.dayElement),
+          softA: colorSoft(a2.dayElement),
+          colorB: colorHex(b2.dayElement),
+          softB: colorSoft(b2.dayElement),
+          dateLabel: todayLabel(app2.todayDate)
         }),
-        head: esc(clip2(pair.nickname, 28)),
-        desc: esc(clip(pair.band.line, 52)),
-        foot: `<div class="pol">
-        <span class="pol-k">\uAD00\uACC4 \uC8FC\uB3C4\uAD8C</span>
-        <div class="pol-row">
-          <span class="pol-chip">\uB098 \xB7 ${es(role.me)}</span>
-          <span class="pol-x" aria-hidden="true">\xD7</span>
-          <span class="pol-chip alt">${es(b2.name)} \xB7 ${es(role.other)}</span>
-        </div>
-        <p class="pol-line">${es(role.line)}</p>
+        head: es(clip(pair.band.line, 46)),
+        desc: es(clip(`${voice.tag} \xB7 ${pair.how.label}`, 60)),
+        body: [
+          rail,
+          BB("\uAD00\uACC4 \uC8FC\uB3C4\uAD8C", [
+            `<p class="bb-l"><span class="k">\uB098 \xB7 ${es(roleLine.me)}</span>${es(pair.b.name)} \xB7 ${es(roleLine.other)}</p>`,
+            `<p class="bb-l">${es(clip(roleLine.line, 56))}</p>`
+          ])
+        ].join(""),
+        foot: `<div class="ctas">
+        <button class="btn primary" data-act="open-share">\uD45C\uC9C0 \uC800\uC7A5</button>
+        <button class="btn ghost" data-act="copy-chemi">\uC694\uC57D \uBCF5\uC0AC</button>
       </div>`
       }),
       page({
         no: 2,
         label: "\uC0AC\uC8FC\uB85C \uBCF8 \uB450 \uC0AC\uB78C",
-        visual: vBand({
-          big: `${EL_HANJA[a2.dayElement] || ""}${EL_HANJA[b2.dayElement] || ""}`,
-          en: "ORIGIN \xB7 TWO CHARTS",
-          sub: `${elLabel2(a2.dayElement)} \xD7 ${elLabel2(b2.dayElement)} \xB7 ${origin.meet.title}`
-        }),
-        head: esc(clip2(origin.meet.title, 30)),
-        desc: esc(clip("\uAE30\uC6B4\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uBD80\uD130, \uC77C\uD560 \uB54C\uC640 \uC0AC\uC11D\uC5D0\uC11C\uC758 \uCC28\uC774\uAE4C\uC9C0 \uC9DA\uC5C8\uC5B4\uC694.", 52)),
-        body: originBody
+        visual: vGlyph({ glyph: `${EL_HANJA[a2.dayElement] || ""}${EL_HANJA[b2.dayElement] || ""}`, en: "TWO CHARTS", sub: `${elLabel2(a2.dayElement)} \xD7 ${elLabel2(b2.dayElement)}`, bars: [{ n: 1, pct: 50, color: colorHex(a2.dayElement) }, { n: 1, pct: 50, color: colorHex(b2.dayElement) }] }),
+        head: es(clip2(meet.title, 30)),
+        desc: es(clip(meet.line, 64)),
+        body: [
+          BB("\uC774 \uC0AC\uC774\uC758 \uC694\uB839", [`<p class="bb-l">${es(clip(meet.tip, 62))}</p>`]),
+          BB("\uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC", origin.fill.slice(0, 2).map((t2) => `<p class="bb-l">${es(clip(t2, 58))}</p>`)),
+          BB("\uC774 \uC0AC\uC774 \uD55C \uAC00\uC9C0", [`<p class="bb-l">${es(clip(voice.fact, 62))}</p>`]),
+          BB("MODE", [`${modeTabs}<div class="mode-body">${modeBody}</div>`])
+        ].join("")
       }),
       page({
         no: 3,
         label: "\uC624\uB298 \uB458\uC758 \uCF00\uBBF8",
         cls: "invert",
-        visual: vDay({
-          num: pair.todayScore,
-          glyph: `${hanjaOfStem(((_b = app2.today) == null ? void 0 : _b.stem) || "")}${hanjaOfBranch(((_c = app2.today) == null ? void 0 : _c.branch) || "")}`,
-          en: "TODAY \xB7 PAIR",
-          sub: `${((_d = app2.todayHub) == null ? void 0 : _d.dateLabel) || todayLabel(app2.todayDate)} \xB7 ${pair.todayBand.label}`
-        }),
-        head: esc(clip2(day.between.head, 30)),
-        desc: esc(clip("\uC0C1\uB300 \uCEE8\uB514\uC158\uACFC \uC624\uB298 \uB458 \uC0AC\uC774, \uB300\uD654 \uC8FC\uC81C\uAE4C\uC9C0 \uB9E4\uC77C \uC0C8\uB85C \uB098\uC640\uC694.", 52)),
-        body: todayBody
+        visual: vNum({ num: pair.todayScore, unit: "\uC810", en: "TODAY", sub: `${((_b = app2.todayHub) == null ? void 0 : _b.dateLabel) || todayLabel(app2.todayDate)} \xB7 ${pair.todayBand.label}` }),
+        head: es(clip(day.between.head, 34)),
+        desc: es(clip(day.state.line, 64)),
+        body: [
+          ROWS([
+            { k: "\uB458 \uC0AC\uC774", v: clip(day.between.bonds, 42) },
+            { k: "\uC624\uB298 \uD560 \uAC83", v: clip(day.state.tip, 42) },
+            { k: "\uB300\uD654 \uC8FC\uC81C", v: clip(day.talk.topic, 40) },
+            { k: golden ? "\uACE8\uB4E0\uD0C0\uC784" : "\uC790\uB9AC", v: golden || clip(day.talk.place, 40) }
+          ])
+        ].join("")
       }),
       page({
         no: 4,
         label: "\uC798 \uB9DE\uB294 \uAC83",
-        visual: vBand({ big: fit.g, en: `SYNC \xB7 ${fit.en}`, sub: `${pair.nickname} \xB7 ${talk.situation.label}` }),
-        head: esc(clip(talk.point, 46)),
-        desc: esc(clip("\uC0C1\uD669\uC744 \uBC14\uAFB8\uBA74 \uAC19\uC740 \uC0AC\uC774\uB3C4 \uB2E4\uB974\uAC8C \uC77D\uD600\uC694.", 52)),
-        body: syncBody
+        visual: vPoster({
+          big: fit.g,
+          en: `SYNC \xB7 ${fit.en}`,
+          title: `${((_c = (meta.situations || SITUATIONS).find((s2) => s2.key === sit)) == null ? void 0 : _c.label) || ""}\uC5D0 \uB9DE\uB294 \uACB0`,
+          rows: [
+            { k: "\uAD00\uACC4", v: meta.kicker },
+            { k: "\uC624\uB298", v: `${pair.todayScore}\uC810 \xB7 ${pair.todayBand.label}` }
+          ],
+          sub: pair.how.label,
+          bands: [colorHex(a2.dayElement), colorHex(b2.dayElement)]
+        }),
+        head: es(clip(point, 46)),
+        desc: es(clip(closerPoint, 64)),
+        body: [
+          sitTabs(meta, sit),
+          BB("\uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", [`<p class="bb-l">${es(clip(together, 62))}</p>`]),
+          BB("\uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694", cheats.map((t2) => `<p class="bb-l">${es(clip(t2, 56))}</p>`)),
+          sit === "fight" ? "" : BB("\uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", bans.slice(0, 1).map((t2) => `<p class="bb-l">${es(clip(t2, 56))}</p>`))
+        ].join("")
       }),
       page({
         no: 5,
         label: "\uBD80\uB52A\uD788\uB294 \uAC83",
-        visual: vBand({ big: clash.g, en: `FRICTION \xB7 ${clash.en}`, sub: "\uBD80\uB52A\uD788\uB294 \uC9C0\uC810\uACFC \uC870\uC728\uBC95" }),
-        head: esc(clip(fight.fightTogether, 46)),
-        desc: esc(clip(fight.point, 52)),
-        body: frictionBody
+        visual: vPoster({
+          big: clash.g,
+          en: `FRICTION \xB7 ${clash.en}`,
+          title: "\uBD80\uB52A\uD788\uB294 \uC9C0\uC810\uACFC \uC870\uC728\uBC95",
+          rows: [
+            { k: "\uAD00\uACC4", v: meta.kicker },
+            { k: "\uCD1D\uC810", v: `${pair.score}\uC810 \xB7 ${pair.band.label}` }
+          ],
+          bands: [colorHex(a2.dayElement), colorHex(b2.dayElement)]
+        }),
+        head: es(clip(fightPoint, 46)),
+        desc: es(clip(day.between.advice, 64)),
+        body: [
+          BB("\uC774 \uB9D0\uC740 \uAE08\uC9C0", fightBans.map((t2) => `<p class="bb-l">${es(clip(t2, 56))}</p>`)),
+          BB("\uC870\uC728\uBC95", fightCheats.map((t2) => `<p class="bb-l">${es(clip(t2, 56))}</p>`)),
+          BB("\uC815\uB9AC\uD55C \uB2E4\uC74C", [`<p class="bb-l">${es(clip(fightAfter, 60))}</p>`])
+        ].join("")
       }),
       page({
         no: 6,
         label: "\uC11C\uB85C\uB97C \uBCF4\uB294 \uC2DC\uC120",
-        visual: vBand({ big: "\u773C", en: "BOTH LENSES", sub: `\uB0B4\uAC00 \uBCF4\uB294 ${b2.name} \xB7 ${josa(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uB098` }),
-        head: esc(clip(lens.myLens, 46)),
-        desc: esc(clip(`${b2.name} \uCABD\uC5D0\uC11C \uBCF4\uBA74 \uAC19\uC740 \uC7A5\uBA74\uC774 \uC774\uB807\uAC8C \uBCF4\uC5EC\uC694.`, 52)),
-        body: lensBody
+        visual: vGlyph({ glyph: "\u773C", en: "BOTH LENSES", sub: `\uB0B4\uAC00 \uBCF4\uB294 ${b2.name} \xB7 ${josa(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uB098` }),
+        head: es(clip(voice.lens.myLens, 46)),
+        desc: es("\uAC19\uC740 \uC7A5\uBA74\uC744 \uC800\uCABD\uC5D0\uC11C \uBCF4\uBA74 \uC774\uB807\uAC8C \uBCF4\uC5EC\uC694."),
+        body: [
+          BB(`\uADF8 \uC0AC\uB78C \uB208\uC5D0 \uBE44\uCE5C \uB098`, [`<p class="bb-l">${es(clip(voice.lens.theirLens, 64))}</p>`]),
+          BB("\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74", [`<p class="bb-l">${es(clip(voice.lens.translated, 54))}</p>`]),
+          BB("\uC774\uBC88 \uC8FC\uC5D0 \uD574\uBCFC \uAC83", [`<p class="bb-l">${es(clip(voice.lens.experiment, 62))}</p>`]),
+          loveLine ? BB("\uB9C8\uC74C \uD55C \uC904", [`<p class="bb-l">${es(clip(loveLine, 60))}</p>`]) : ""
+        ].join("")
       }),
       page({
         no: 7,
         label: "\uC2E4\uC804 \uCC98\uBC29",
-        visual: vBand({ big: "\u8655", en: "ACTION \xB7 FOUR MOVES", sub: "\uC9C0\uB8B0 \xB7 \uCCAB \uB9C8\uB514 \xB7 \uD55C \uBC29 \xB7 \uC790\uB9AC" }),
-        head: esc(clip(closer.point, 46)),
-        desc: esc(clip("\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0\uB9CC \uD55C \uC7A5\uC5D0 \uBAA8\uC558\uC5B4\uC694.", 52)),
-        body: remedyBody
+        visual: vMoves([
+          { no: "01", k: "\uC9C0\uB8B0", s: "\uAEBC\uB0B4\uBA74 \uC548 \uB418\uB294 \uB9D0" },
+          { no: "02", k: "\uCCAB \uB9C8\uB514", s: "\uC624\uB298 \uBC14\uB85C \uB358\uC9C8 \uD55C\uB9C8\uB514" },
+          { no: "03", k: "\uD55C \uBC29", s: "\uAE30\uBD84 \uD480\uB9AC\uB294 \uB9D0" },
+          { no: "04", k: "\uC790\uB9AC", s: "\uC5B4\uC6B8\uB9AC\uB294 \uACF3\xB7\uD53C\uD560 \uC57D\uC18D" }
+        ], "\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0\uB9CC"),
+        head: es(clip(closerCheats[0] || closerPoint, 46)),
+        desc: es(clip("\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0\uB9CC \uD55C \uC7A5\uC5D0 \uBAA8\uC558\uC5B4\uC694.", 40)),
+        body: [
+          `<div class="rx"><p class="rx-k">01 \uC9C0\uB8B0</p><p class="rx-b">${es(clip(day.between.avoid, 62))}</p></div>`,
+          `<div class="rx"><p class="rx-k">02 \uCCAB \uB9C8\uB514</p><div class="say"><p>${es(rem.opener)}</p><button class="mini" data-act="copy-first" data-text="${es(rem.opener)}">\uBCF5\uC0AC</button></div></div>`,
+          `<div class="rx"><p class="rx-k">03 \uD55C \uBC29</p><p class="rx-b">${es(clip(praiseLine, 62))}</p></div>`,
+          `<div class="rx"><p class="rx-k">04 \uC790\uB9AC</p><p class="rx-b">${es(clip(rem.place, 62))}</p></div>`
+        ].join(""),
+        foot: `<div class="ctas three">
+        <button class="btn primary" data-act="open-share">\uD45C\uC9C0 \uC800\uC7A5</button>
+        <button class="btn ghost" data-act="copy-chemi">\uACF5\uC720</button>
+        <button class="btn ghost" data-act="next-person">\uB2E4\uC74C \uC0AC\uB78C</button>
+      </div>`
       })
     ];
-    return feedShell(app2, "chemi", pages, { back: "\uBAA9\uB85D" });
+    return feedShell(app2, "chemi", pages, { total: pages.length });
   }
   function renderChemi(app2) {
     if (app2.pair && app2.ui.pairOpen) return renderPairFeed(app2);
@@ -9084,37 +9572,34 @@
   function relOf(p2) {
     var _a;
     const r2 = ((_a = p2 == null ? void 0 : p2.raw) == null ? void 0 : _a.relation) || (p2 == null ? void 0 : p2.relation);
-    return RELS.includes(r2) ? r2 : "\uCE5C\uAD6C";
+    return RELATIONS.includes(r2) ? r2 : "\uCE5C\uAD6C";
   }
   function catCard(app2, p2, i2) {
     var _a, _b;
     const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p2.id]) == null ? void 0 : _b.score;
     const selecting = Boolean(app2.ui.selectMode);
     const on = selecting && (app2.ui.selected || []).includes(p2.id);
-    return `<button class="citem ${on ? "on" : ""}" data-act="${selecting ? "select" : "open-person"}" data-id="${p2.id}" aria-pressed="${on}">
-    <span class="citem-no">No.${pad23(i2 + 1)}</span>
-    <span class="citem-ini" aria-hidden="true">${esc(initials(p2.name))}</span>
-    <span class="citem-name">${esc(p2.name)}${p2.preset ? '<i class="pc-tag">\uC608\uC2DC</i>' : ""}</span>
-    <span class="citem-meta">${relOf(p2)} \xB7 ${esc(birthLabel(p2.raw))}</span>
-    <span class="citem-foot">
-      <span class="citem-el"><i style="background:${elColor(p2.dayElement)}"></i>${esc(elLabel2(p2.dayElement))}</span>
-      ${selecting ? `<span class="hbox ${on ? "on" : ""}" aria-hidden="true"></span>` : score != null ? `<span class="citem-score">${score}<i>\uC810</i></span>` : "<span></span>"}
-    </span>
-  </button>`;
-  }
-  function elColor(e2) {
-    return { \uBAA9: "var(--el-mok)", \uD654: "var(--el-hwa)", \uD1A0: "var(--el-to)", \uAE08: "var(--el-geum)", \uC218: "var(--el-su)" }[e2] || "var(--ink-3)";
+    return `<div class="citem ${on ? "on" : ""}" data-name="${esc(p2.name)}">
+    <button class="citem-main" data-act="${selecting ? "select" : "open-person"}" data-id="${p2.id}" aria-pressed="${on}">
+      <span class="citem-no">No.${pad22(i2 + 1)}</span>
+      <span class="citem-ini" aria-hidden="true">${esc(initials(p2.name))}</span>
+      <span class="citem-name">${esc(p2.name)}${p2.preset ? '<i class="pc-tag">\uC608\uC2DC</i>' : ""}</span>
+      <span class="citem-meta">${relOf(p2)} \xB7 ${esc(birthLabel(p2.raw))}</span>
+      <span class="citem-foot">
+        <span class="citem-el"><i style="background:${colorHex(p2.dayElement)}"></i>${esc(elLabel2(p2.dayElement))}</span>
+        ${selecting ? `<span class="hbox ${on ? "on" : ""}" aria-hidden="true"></span>` : score != null ? `<span class="citem-score">${score}<i>\uC810</i></span>` : "<span></span>"}
+      </span>
+    </button>
+    ${selecting ? "" : `<button class="citem-cover" data-act="save-cover" data-id="${p2.id}" aria-label="${esc(p2.name)} \uCF00\uBBF8 \uD45C\uC9C0 \uC800\uC7A5">\uD45C\uC9C0</button>`}
+  </div>`;
   }
   function renderPeople(app2) {
-    var _a, _b, _c, _d, _e2, _f;
     const all = app2.people;
     const rel = app2.ui.rel || "all";
     const list = all.filter((p2) => rel === "all" || relOf(p2) === rel);
-    const invite = inviteUrl({ n: ((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098", b: (_b = app2.state.me) == null ? void 0 : _b.birth, t: ((_c = app2.state.me) == null ? void 0 : _c.time) || "", g: ((_d = app2.state.me) == null ? void 0 : _d.gender) || "F", c: ((_e2 = app2.state.me) == null ? void 0 : _e2.cal) || "solar", l: ((_f = app2.state.me) == null ? void 0 : _f.leap) ? 1 : 0 });
-    const filter = `<div class="filters">
+    const filters = `<div class="filters">
     <button class="fl ${rel === "all" ? "on" : ""}" data-act="rel" data-rel="all">\uC804\uCCB4</button>
-    ${RELS.map((r2) => `<button class="fl ${rel === r2 ? "on" : ""}" data-act="rel" data-rel="${r2}">${r2}</button>`).join("")}
-    <span class="fl-count">${list.length} / ${all.length}</span>
+    ${RELATIONS.map((r2) => `<button class="fl ${rel === r2 ? "on" : ""}" data-act="rel" data-rel="${r2}">${r2}</button>`).join("")}
   </div>`;
     const grid = all.length ? `<div class="cgrid">
     ${list.map((p2) => catCard(app2, p2, all.indexOf(p2))).join("")}
@@ -9138,22 +9623,22 @@
       ${SAMPLE_PEOPLE.map((s2) => `<button class="mini" data-act="add-sample" data-key="${s2.key}">${esc(s2.name)} \xB7 ${esc(s2.role)}</button>`).join("")}
     </div>
   </div>`;
-    return `${themeMeta(app2, all.length ? `${all.length}\uBA85` : "\uCF00\uBBF8 \uBAA9\uB85D")}
+    return `${themeMeta(app2, "\uB0B4 \uC0AC\uB78C\uB4E4")}
   <main class="docpage people" data-page="people">
     <section class="doc-cover">
-      <div class="kick"><span>${volume(app2.todayDate)}</span><span class="kick-sep"></span><span>\uCF00\uBBF8 \uBAA9\uB85D \xB7 ${all.length}\uBA85</span></div>
+      <div class="kick"><span>\uB0B4 \uC0AC\uB78C\uB4E4</span><span class="kick-sep"></span><span>\uC0DD\uC77C\uB9CC \uC54C\uBA74</span></div>
       <h1 class="doc-h">\uC0AC\uB78C\uB9C8\uB2E4,<br/>\uCF00\uBBF8\uB294 \uB2E4\uB974\uB2C8\uAE4C</h1>
       <p class="doc-lead">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uC77C\uACF1 \uC7A5\uC73C\uB85C \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694.</p>
     </section>
-    ${filter}
+    ${filters}
     ${grid}
-    <div class="ppl-tools">
+    ${all.length >= 2 ? `<div class="ppl-tools">
       ${app2.ui.selectMode ? '<button class="btn ghost sm" data-act="toggle-select">\uC120\uD0DD \uADF8\uB9CC\uB450\uAE30</button>' : '<button class="btn ghost sm" data-act="toggle-select">\uC5EC\uB7EC \uBA85 \uBE44\uAD50\uD558\uAE30</button>'}
       <button class="btn ghost sm" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
-    </div>
+    </div>` : ""}
     ${app2.ui.selectMode ? `<div class="compare-bar">
       <span>${app2.ui.selected.length}\uBA85 \uC120\uD0DD</span>
-      <button class="btn primary sm" data-act="open-group" ${app2.ui.selected.length >= 2 ? "" : "disabled"}>${app2.ui.selected.length >= 3 ? `\uBAA8\uC784 \uCF00\uBBF8 (${app2.ui.selected.length + 1}\uBA85)` : "\uB458 \uC0AC\uC774 \uCF00\uBBF8"}</button>
+      <button class="btn primary sm" data-act="open-group" ${app2.ui.selected.length >= 2 ? "" : "disabled"}>${app2.ui.selected.length >= 3 ? "\uBAA8\uC784 \uCF00\uBBF8 \uBCF4\uAE30" : "\uB458 \uC0AC\uC774 \uCF00\uBBF8"}</button>
     </div>` : ""}
     <p class="colophon">\uC0DD\uC77C\uB85C \uC6D0\uAD6D\uC744 \uC138\uC6B0\uACE0, \uB450 \uC0AC\uB78C\uC758 \uAE30\uC6B4\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uBD24\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
   </main>
@@ -9165,27 +9650,18 @@
     const done = app2.invitePair;
     if (done) {
       const { pair } = done;
-      const talk = talkOf(pair, "usual");
       return `${themeMeta(app2, "\uCD08\uB300\uC7A5")}
     <main class="docpage" data-page="invite-result">
       <section class="doc-cover">
-        <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uCF00\uBBF8 \uCD08\uB300\uC7A5 \xB7 ${esc(pair.how.badge)}</span></div>
-        <h1 class="doc-h">${esc(pair.nickname)}</h1>
-        <p class="doc-lead">${esc(pair.a.name)} \xD7 ${esc(pair.b.name)} \xB7 ${pair.score}\uC810 \xB7 ${esc(pair.band.label)}</p>
+        <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uCF00\uBBF8 \uCD08\uB300\uC7A5</span></div>
+        <h1 class="doc-h">${es(pair.nickname)}</h1>
+        <p class="doc-lead">${es(pair.a.name)} \xD7 ${es(pair.b.name)} \xB7 ${pair.score}\uC810 \xB7 ${es(pair.band.label)}</p>
       </section>
       <div class="talk">
         <h3>\uB458\uC774 \uB9CC\uB098\uBA74</h3>
-        <p>${esc(talk.point)}</p>
+        <p>${es(clip(pair.band.line, 70))}</p>
       </div>
-      <div class="talk">
-        <h3>\uC774 \uB9D0\uC740 \uC870\uC2EC\uD558\uBA74 \uC88B\uC544\uC694</h3>
-        ${talk.bans.slice(0, 2).map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
-      </div>
-      <div class="talk">
-        <h3>\uB9C8\uC74C\uC744 \uC5EC\uB294 \uC5F4\uC1E0</h3>
-        ${talk.cheats.slice(0, 2).map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
-      </div>
-      <div class="stack mt16">
+      <div class="stack mt24">
         <button class="btn primary" data-act="invite-save">\uCF00\uBBF8 \uBAA9\uB85D\uC5D0 \uC800\uC7A5\uD558\uACE0 \uC804\uCCB4 \uBCF4\uAE30</button>
         <button class="btn ghost" data-act="invite-restart">\uB2E4\uB978 \uC0AC\uB78C\uC73C\uB85C \uB2E4\uC2DC \uBCF4\uAE30</button>
       </div>
@@ -9195,8 +9671,8 @@
     return `${themeMeta(app2, "\uCD08\uB300\uC7A5")}
   <main class="docpage" data-page="invite">
     <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uCF00\uBBF8 \uCD08\uB300\uC7A5 \xB7 \uAC00\uC785 \uC5C6\uC774 \uBC14\uB85C</span></div>
-      <h1 class="doc-h">${esc(inv.n)}\uB2D8\uC774<br/>\uCF00\uBBF8 \uCD08\uB300\uC7A5\uC744 \uBCF4\uB0C8\uC5B4\uC694</h1>
+      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uAC00\uC785 \uC5C6\uC774 \uBC14\uB85C</span></div>
+      <h1 class="doc-h">${es(inv.n)}\uB2D8\uC774<br/>\uCF00\uBBF8 \uCD08\uB300\uC7A5\uC744 \uBCF4\uB0C8\uC5B4\uC694</h1>
       <p class="doc-lead">\uB0B4 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uB098\uC640\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
     </section>
     <form id="form-invite" autocomplete="off" class="mt24">
@@ -9214,6 +9690,27 @@
     </form>
     <p class="colophon">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
   </main>`;
+  }
+  function stepFormHtml(o2) {
+    return stepForm(o2);
+  }
+  function shareVoiceFor(pair) {
+    const rel = relationOf(pair.b);
+    const meta = metaOf(rel);
+    const L2 = makeLedger();
+    const v2 = voiceOf(pair, rel, L2);
+    const sit = v2.sit("usual") || {};
+    const rawBan = L2.pick(sit.ban, `${pair.pairKey}|share|ban`) || "";
+    const ban = rel === "\uCE5C\uAD6C" ? friendTone(rawBan) : rawBan;
+    return {
+      relation: rel,
+      kicker: meta.kicker,
+      coverLabel: meta.coverLabel,
+      nickname: v2.nickname,
+      tag: v2.tag,
+      fact: v2.fact,
+      ban
+    };
   }
 
   // src/ui/share.js
@@ -9573,9 +10070,9 @@
       selectedDate: null,
       rel: "all",
       pairOpen: false,
-      chapOpen: "day"
+      formStep: 1
     },
-    tab: "today",
+    tab: "me",
     checks: loadChecks(),
     checkDate: isoOf2(/* @__PURE__ */ new Date()),
     todayDataUrl: null,
@@ -9695,22 +10192,16 @@
   }
   function currentView() {
     if (app.invite) return renderInvite(app);
-    if (!app.me) {
-      if (app.tab === "home") return renderLanding(app);
-      return renderOnboarding(app);
-    }
-    if (app.tab === "home") return renderLanding(app);
-    if (app.tab === "onboard") return renderOnboarding(app);
-    if (app.tab === "me") return renderMe(app);
-    if (app.tab === "calendar") return renderCalendar(app);
+    if (!app.me) return renderOnboarding(app);
+    if (app.tab === "people") return renderPeople(app);
     if (app.tab === "chemi") return renderChemi(app);
-    return renderToday(app);
+    return renderMe(app);
   }
-  var pad25 = (n2) => String(n2).padStart(2, "0");
+  var pad24 = (n2) => String(n2).padStart(2, "0");
   var feedObserver = null;
   function setIndicator(n2, total) {
     const ind = document.getElementById("page-ind");
-    if (ind) ind.textContent = `${pad25(n2)} / ${pad25(total)}`;
+    if (ind) ind.textContent = `${pad24(n2)} / ${pad24(total)}`;
   }
   function syncTopbar(page2) {
     const on = Boolean(page2 && page2.classList.contains("invert"));
@@ -9719,62 +10210,52 @@
     const tabs = document.querySelector(".tabbar");
     if (tabs) tabs.classList.toggle("invert", on);
   }
-  function markRichBody(box) {
-    box.classList.toggle("has-more", box.scrollHeight - box.scrollTop - box.clientHeight > 4);
-  }
-  function mountRichBodies() {
-    document.querySelectorAll(".rbody").forEach((box) => {
-      markRichBody(box);
-      if (box.dataset.bound === "1") return;
-      box.dataset.bound = "1";
-      box.addEventListener("scroll", () => markRichBody(box), { passive: true });
+  function animatePage(pageEl) {
+    if (!pageEl) return;
+    const reduce = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    pageEl.querySelectorAll("[data-count]").forEach((el) => {
+      if (el.dataset.done === "1") return;
+      el.dataset.done = "1";
+      const target = Number(el.dataset.count);
+      const textNode = el.childNodes[0];
+      if (!Number.isFinite(target) || !textNode || textNode.nodeType !== 3) return;
+      if (reduce) {
+        textNode.nodeValue = String(target);
+        return;
+      }
+      const t0 = performance.now();
+      const tick = (t2) => {
+        const p2 = Math.min(1, (t2 - t0) / 540);
+        const e2 = 1 - Math.pow(1 - p2, 3);
+        textNode.nodeValue = String(Math.round(target * e2));
+        if (p2 < 1) requestAnimationFrame(tick);
+        else textNode.nodeValue = String(target);
+      };
+      requestAnimationFrame(tick);
     });
   }
-  function parallax(feed, pages) {
-    const h2 = feed.clientHeight || 1;
-    pages.forEach((p2) => {
-      var _a;
-      const inner = p2.querySelector(".visual-inner");
-      if (!inner) return;
-      const r2 = p2.getBoundingClientRect();
-      const progress = (r2.top + r2.height / 2 - h2 / 2) / h2;
-      const amp = (((_a = inner.parentElement) == null ? void 0 : _a.clientHeight) || 0) * 0.12;
-      inner.style.transform = `translate3d(0, ${(-progress * amp).toFixed(1)}px, 0)`;
-    });
+  function activatePage(pageEl, pages) {
+    if (!pageEl) return;
+    pages.forEach((p2) => p2.classList.toggle("is-active", p2 === pageEl));
+    setIndicator(Number(pageEl.dataset.idx) || 1, pages.length);
+    syncTopbar(pageEl);
+    animatePage(pageEl);
   }
   function mountFeed() {
     const feed = document.querySelector(".feed");
     if (!feed) return;
     const pages = Array.from(feed.querySelectorAll(".page"));
     if (!pages.length) return;
-    pages[0].classList.add("is-active");
-    setIndicator(1, pages.length);
-    syncTopbar(pages[0]);
-    mountRichBodies();
-    const reduce = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    activatePage(pages[0], pages);
     if (feedObserver) feedObserver.disconnect();
     if ("IntersectionObserver" in window) {
       feedObserver = new IntersectionObserver((entries) => {
         entries.forEach((e2) => {
-          if (!e2.isIntersecting || e2.intersectionRatio < 0.6) return;
-          pages.forEach((p2) => p2.classList.toggle("is-active", p2 === e2.target));
-          setIndicator(Number(e2.target.dataset.idx) || 1, pages.length);
-          syncTopbar(e2.target);
+          if (!e2.isIntersecting || e2.intersectionRatio < 0.55) return;
+          activatePage(e2.target, pages);
         });
-      }, { root: feed, threshold: [0.6] });
+      }, { root: feed, threshold: [0.55] });
       pages.forEach((p2) => feedObserver.observe(p2));
-    }
-    if (!reduce) {
-      let ticking = false;
-      feed.addEventListener("scroll", () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-          ticking = false;
-          parallax(feed, pages);
-        });
-      }, { passive: true });
-      parallax(feed, pages);
     }
   }
   function render(opts = {}) {
@@ -9879,43 +10360,59 @@
     document.getElementById("sheet-root").innerHTML = "";
     document.body.style.overflow = "";
   }
-  function personFormHtml(prefix, p2 = {}) {
-    return `
-    <div class="field" data-input-field>
-      <div class="label">\uC774\uB984 / \uBCC4\uBA85</div>
-      <div class="inputwrap">
-        <input class="input" id="${prefix}-name" placeholder="\uC608: \uAE40\uB300\uB9AC, \uC5C4\uB9C8, \uBBFC\uC9C0" value="${esc(p2.name || "")}" maxlength="16"/>
-        <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
-      </div>
-    </div>
-    ${birthField(prefix, p2)}
-    <div class="field">${timeField(prefix, p2.time || "")}</div>
-    <div class="field">
-      <div class="label">\uC131\uBCC4</div>
-      <div class="seg" data-seg="${prefix}">
-        <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${(p2.gender || "F") === "F" ? "on" : ""}">\uC5EC\uC131</button>
-        <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${(p2.gender || "F") === "M" ? "on" : ""}">\uB0A8\uC131</button>
-      </div>
-      <input type="hidden" id="${prefix}-gender" value="${p2.gender || "F"}"/>
-    </div>
-    <div class="field">
-      <div class="label">\uAD00\uACC4 <span class="opt">\uCE74\uD0C8\uB85C\uADF8 \uBD84\uB958</span></div>
-      <div class="seg" data-rel-seg="${prefix}">
-        <button type="button" data-act="relation" data-target="${prefix}" data-value="\uCE5C\uAD6C" class="${(p2.relation || "\uCE5C\uAD6C") === "\uCE5C\uAD6C" ? "on" : ""}">\uCE5C\uAD6C</button>
-        <button type="button" data-act="relation" data-target="${prefix}" data-value="\uB3D9\uB8CC" class="${p2.relation === "\uB3D9\uB8CC" ? "on" : ""}">\uB3D9\uB8CC</button>
-      </div>
-      <input type="hidden" id="${prefix}-relation" value="${p2.relation || "\uCE5C\uAD6C"}"/>
-    </div>`;
+  var FORM_PREFIX = { "form-start": "me", "form-add-person": "np", "form-edit-person": "ep", "form-edit-me": "em" };
+  function setFormStep(form, n2) {
+    if (!form) return;
+    const step = Math.min(3, Math.max(1, Number(n2) || 1));
+    form.dataset.step = String(step);
+    form.querySelectorAll("[data-fstep]").forEach((el) => {
+      el.hidden = Number(el.dataset.fstep) !== step;
+    });
+    form.querySelectorAll("[data-step-pill]").forEach((el) => {
+      const i2 = Number(el.dataset.stepPill);
+      el.classList.toggle("on", i2 === step);
+      el.classList.toggle("done", i2 < step);
+    });
+    const back = form.querySelector('[data-act="step-back"]');
+    const next = form.querySelector('[data-act="step-next"]');
+    const sub = form.querySelector('[type="submit"]');
+    const always = form.dataset.alwaysSubmit === "1";
+    if (back) back.disabled = step === 1;
+    if (next) next.hidden = step === 3;
+    if (sub) sub.hidden = !(always || step === 3);
+    app.ui.formStep = step;
+    const focusEl = form.querySelector(`[data-fstep="${step}"] input:not([type="hidden"]):not(:disabled)`);
+    if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), 40);
+  }
+  function stepNext(form) {
+    var _a;
+    const step = Number(form.dataset.step) || 1;
+    const prefix = FORM_PREFIX[form.id];
+    if (!prefix) return;
+    if (step === 1) {
+      const nameEl = document.getElementById(`${prefix}-name`);
+      const name = ((nameEl == null ? void 0 : nameEl.value) || "").trim();
+      if (form.id === "form-add-person" && !name) {
+        toast("\uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694");
+        return;
+      }
+    }
+    if (step === 2) {
+      const raw = ((_a = document.getElementById(`${prefix}-birth`)) == null ? void 0 : _a.value) || "";
+      const birth = parseBirth(raw);
+      if (!birth) {
+        toast(raw ? "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694 (\uC608: 19920514)" : "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB123\uC5B4\uC8FC\uC138\uC694");
+        return;
+      }
+    }
+    setFormStep(form, step + 1);
   }
   function sheetAddPerson() {
     const invite = inviteLinkForMe();
     openSheet(`
     <h2>\uC0C1\uB300 \uCD94\uAC00</h2>
-    <p class="sub">\uC0DD\uC77C\uB9CC \uB123\uC5B4\uB3C4 \uB3FC\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
-    <form id="form-add-person" autocomplete="off">
-      ${personFormHtml("np")}
-      <button type="submit" class="btn primary mt16">\uC800\uC7A5\uD558\uACE0 \uCF00\uBBF8 \uBCF4\uAE30</button>
-    </form>
+    <p class="sub">\uC774\uB984 \u2192 \uC0DD\uB144\uC6D4\uC77C \u2192 \uC2DC\uAC04 \uC21C\uC11C\uB85C \uB123\uC73C\uBA74 \uB3FC\uC694.</p>
+    ${stepFormHtml({ id: "form-add-person", prefix: "np", person: {}, submitLabel: "\uC800\uC7A5\uD558\uACE0 \uCF00\uBBF8 \uBCF4\uAE30", step: 1, withRelation: true })}
     <div class="divider"></div>
     <p class="small muted" style="margin:0 0 10px">\uC0C1\uB300 \uC0DD\uC77C\uC744 \uBAA8\uB974\uBA74? \uB0B4 \uCD08\uB300 \uB9C1\uD06C\uB97C \uBCF4\uB0B4\uBA74 \uC0C1\uB300\uAC00 \uC9C1\uC811 \uB123\uC5B4\uC694.</p>
     <button class="btn ghost" data-act="copy-invite" data-url="${esc(invite)}">\uCD08\uB300 \uB9C1\uD06C \uBCF5\uC0AC</button>
@@ -9925,13 +10422,11 @@
     openSheet(`
     <h2>\uC815\uBCF4 \uC218\uC815</h2>
     <p class="sub">${esc(person.name)}</p>
-    <form id="form-edit-person" data-id="${person.id}" autocomplete="off">
-      ${personFormHtml("ep", person)}
-      <div class="row mt16">
-        <button type="button" class="btn ghost" data-act="remove-person" data-id="${person.id}" style="flex:0 0 96px">\uC0AD\uC81C</button>
-        <button type="submit" class="btn primary">\uC800\uC7A5</button>
-      </div>
-    </form>
+    ${stepFormHtml({ id: "form-edit-person", prefix: "ep", person, submitLabel: "\uC800\uC7A5", step: 1, withRelation: true, alwaysSubmit: true, attrs: `data-id="${person.id}"` })}
+    <div class="row mt16">
+      <button type="button" class="btn ghost" data-act="remove-person" data-id="${person.id}" style="flex:0 0 96px">\uC0AD\uC81C</button>
+      <button type="button" class="btn ghost" data-act="close-sheet">\uB2EB\uAE30</button>
+    </div>
   `);
   }
   function sheetEditMe(opts = {}) {
@@ -9939,25 +10434,22 @@
     openSheet(`
     <h2>\uB0B4 \uC815\uBCF4 \uC218\uC815</h2>
     <p class="sub">\uBC14\uAFB8\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uCF00\uBBF8\uAE4C\uC9C0 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694.</p>
-    <form id="form-edit-me" autocomplete="off">
-      ${personFormHtml("em", { name: me2.name || "\uB098", ...me2 })}
-      <div class="row mt16">
-        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">\uB2EB\uAE30</button>
-        <button type="submit" class="btn primary">\uC800\uC7A5</button>
-      </div>
-    </form>
+    ${stepFormHtml({ id: "form-edit-me", prefix: "em", person: { name: me2.name || "\uB098", ...me2 }, submitLabel: "\uC800\uC7A5", step: 1, alwaysSubmit: true })}
+    <button type="button" class="btn ghost mt8" data-act="close-sheet">\uB2EB\uAE30</button>
   `);
     if (opts.focusTime) {
+      const form = document.getElementById("form-edit-me");
+      setFormStep(form, 3);
       const input = document.getElementById("em-time");
-      const toggle = document.querySelector('[data-act="time-none"][data-target="em"]');
       if (input) {
         input.disabled = false;
         input.style.color = "";
+        const toggle = document.querySelector('[data-act="time-none"][data-target="em"]');
         if (toggle) toggle.textContent = "\uC2DC\uAC04 \uBAA8\uB984";
         setTimeout(() => {
           input.scrollIntoView({ block: "center", behavior: "smooth" });
           input.focus({ preventScroll: true });
-        }, 120);
+        }, 140);
       }
     }
   }
@@ -9991,15 +10483,12 @@
     <p class="colophon" style="margin-top:14px">\uB9C1\uD06C\uC5D0\uB294 \uB0B4\uAC00 \uB123\uC740 \uC774\uB984\xB7\uC0DD\uC77C\xB7\uCD9C\uC0DD\uC2DC\uAC04\xB7\uC131\uBCC4\uB9CC \uB2F4\uACA8\uC694. \uACC4\uC815 \uC815\uBCF4\uB294 \uC5C6\uC5B4\uC694.</p>
   `);
   }
-  function sheetShare() {
-    var _a;
-    const pair = app.pair;
+  function sheetShare(pair = app.pair) {
     if (!pair) return;
-    const sit = app.ui.situation;
-    const talk = talkOf(pair, sit);
+    const v2 = shareVoiceFor(pair);
     openSheet(`
     <h2>\uCF00\uBBF8 \uD45C\uC9C0</h2>
-    <p class="sub">\uCEE4\uBC84 \uD55C \uC7A5\uC774 \uADF8\uB300\uB85C \uCE74\uD1A1\xB7\uC778\uC2A4\uD0C0\uC5D0 \uC62C\uB77C\uAC00\uB294 4:5 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uB3FC\uC694</p>
+    <p class="sub">\uD55C \uC7A5\uC5D0 \uC810\uC218\xB7\uB450 \uC774\uB984\xB7\uAD00\uACC4\xB7\uB0A0\uC9DC\xB7\uD55C \uC904\uC774 \uB2E4 \uB4E4\uC5B4\uAC00\uC694. 4:5 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uB3FC\uC694.</p>
     <form id="form-share" style="position:relative;margin:0">
       <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
@@ -10008,23 +10497,28 @@
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">\uC800\uC7A5\uC774 \uC548 \uB418\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5</button>
     </form>
-    <p class="foot-note">\uC9C0\uAE08 \uACE0\uB978 \uC0C1\uD669(${(_a = SITUATIONS.find((s2) => s2.key === sit)) == null ? void 0 : _a.label})\uC758 \uD55C\uB9C8\uB514\uAC00 \uD568\uAED8 \uB4E4\uC5B4\uAC00\uC694.</p>
+    <p class="foot-note">${esc(v2.kicker)} \xB7 ${esc(pair.how.label)}</p>
   `);
     const canvas = document.getElementById("share-canvas");
     drawShareCard(canvas, {
       nameA: pair.a.name,
       nameB: pair.b.name,
-      nickname: pair.nickname,
-      tag: pair.tag,
+      nickname: v2.nickname,
+      tag: v2.tag,
       score: pair.score,
       bandLabel: pair.band.label,
       bandLine: pair.band.line,
-      fact: pair.factBomb,
-      ban: talk.bans[0] || "",
-      label: pair.how.badge,
+      fact: v2.fact,
+      ban: v2.ban,
+      label: `${v2.coverLabel} \xB7 ${pair.how.label}`,
       dateLabel: todayLabel(app.todayDate)
     });
     app.shareDataUrl = canvas.toDataURL("image/png");
+  }
+  function sheetSaveCover(id) {
+    const person = app.people.find((p2) => p2.id === id);
+    if (!person || !app.me) return;
+    sheetShare(analyzePair(app.me, person, app.today));
   }
   function sheetSelfShare() {
     const sd = app.sajuDetail;
@@ -10126,7 +10620,7 @@
     save();
     app.ui.situation = "usual";
     toast(`${app.state.me.name} \uC800\uC7A5\uB428 \u2014 \uC624\uB298 \uD55C \uC904\uBD80\uD130 \uBCFC\uAC8C\uC694`);
-    go("today");
+    go("me");
   }
   async function copyChemiSummary() {
     const pair = app.pair;
@@ -10164,22 +10658,18 @@ ${pair.band.line}
     render();
   }
   document.addEventListener("click", async (ev) => {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j;
     const el = ev.target.closest("[data-act]");
     if (!el) return;
     const act = el.dataset.act;
     if (act === "tab") {
-      if (el.dataset.tab === "chemi") app.ui.pairOpen = false;
-      go(el.dataset.tab);
-      return;
-    }
-    if (act === "home") {
-      app.ui.pairOpen = false;
-      go("home");
+      const target = el.dataset.tab;
+      if (target === "chemi" && app.tab === "chemi" && app.ui.pairOpen) app.ui.pairOpen = false;
+      go(target);
       return;
     }
     if (act === "start") {
-      go(app.me ? "today" : "onboard");
+      go(app.me ? "me" : "onboard");
       return;
     }
     if (act === "go-me") {
@@ -10192,6 +10682,31 @@ ${pair.band.line}
     }
     if (act === "close-pair") {
       app.ui.pairOpen = false;
+      render();
+      return;
+    }
+    if (act === "step-next") {
+      stepNext(el.closest("form"));
+      return;
+    }
+    if (act === "step-back") {
+      const form = el.closest("form");
+      setFormStep(form, (Number(form == null ? void 0 : form.dataset.step) || 1) - 1);
+      return;
+    }
+    if (act === "save-cover") {
+      sheetSaveCover(el.dataset.id);
+      return;
+    }
+    if (act === "next-person") {
+      const cur = (_a = app.state.lastPair) == null ? void 0 : _a.bId;
+      const idx = app.people.findIndex((p2) => p2.id === cur);
+      if (app.people.length > 1) {
+        const next = app.people[(idx + 1 + app.people.length) % app.people.length];
+        app.state.lastPair = { aId: "me", bId: next.id };
+        app.ui.pairOpen = true;
+        save();
+      }
       render();
       return;
     }
@@ -10214,8 +10729,8 @@ ${pair.band.line}
       const sd = app.sajuDetail;
       if (!sd) return;
       app.ui.pillar = key;
-      const p2 = (_a = sd.panels) == null ? void 0 : _a[key];
-      const salGroup = (_c = (_b = sd.sinsalStory) == null ? void 0 : _b.groups) == null ? void 0 : _c.find((g2) => g2.key === key);
+      const p2 = (_b = sd.panels) == null ? void 0 : _b[key];
+      const salGroup = (_d = (_c = sd.sinsalStory) == null ? void 0 : _c.groups) == null ? void 0 : _d.find((g2) => g2.key === key);
       const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
       const salBlock = salList.length ? `<div class="divider"></div>
       <div class="tgbox">
@@ -10340,7 +10855,7 @@ ${pair.band.line}
     }
     if (act === "jump-month") {
       const m2 = Number(el.dataset.month);
-      app.ui.month = { y: (_e2 = (_d = app.ui.month) == null ? void 0 : _d.y) != null ? _e2 : app.todayDate.getFullYear(), m: m2 };
+      app.ui.month = { y: (_f = (_e2 = app.ui.month) == null ? void 0 : _e2.y) != null ? _f : app.todayDate.getFullYear(), m: m2 };
       const first = new Date(app.ui.month.y, m2 - 1, 1);
       app.ui.selectedDate = isoOf2(first);
       closeSheet();
@@ -10422,25 +10937,6 @@ ${pair.band.line}
       toast(ok === false ? "\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694" : "\uCCAB \uB9C8\uB514\uB97C \uBCF5\uC0AC\uD588\uC5B4\uC694");
       return;
     }
-    if (act === "chapter") {
-      const key = el.dataset.key;
-      app.ui.chapOpen = app.ui.chapOpen === key ? null : key;
-      const list = el.closest(".acc");
-      if (!list) return;
-      list.querySelectorAll("[data-chap]").forEach((node) => {
-        const on = node.dataset.chap === app.ui.chapOpen;
-        node.classList.toggle("open", on);
-        const head = node.querySelector(".acc-head");
-        if (head) head.setAttribute("aria-expanded", on ? "true" : "false");
-        const pm = node.querySelector(".pm");
-        if (pm) pm.textContent = on ? "\u2013" : "+";
-        const body = node.querySelector(".acc-body");
-        if (body) body.hidden = !on;
-      });
-      const rich = el.closest(".rbody");
-      if (rich) markRichBody(rich);
-      return;
-    }
     if (act === "pillar") {
       const key = el.dataset.key;
       const sd = app.sajuDetail;
@@ -10482,7 +10978,7 @@ ${pair.band.line}
     }
     if (act === "toggle-acc") {
       app.ui.accOpen = !app.ui.accOpen;
-      (_f = document.querySelector(".acc")) == null ? void 0 : _f.classList.toggle("open", app.ui.accOpen);
+      (_g = document.querySelector(".acc")) == null ? void 0 : _g.classList.toggle("open", app.ui.accOpen);
       return;
     }
     if (act === "open-today-share") {
@@ -10502,7 +10998,7 @@ ${pair.band.line}
         const total = wrap.querySelectorAll('[data-act="check-item"]').length;
         const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
         count.textContent = `${now}/${total}`;
-        const chapTag = (_g = el.closest("[data-hub-chapter]")) == null ? void 0 : _g.querySelector("[data-chap-check]");
+        const chapTag = (_h = el.closest("[data-hub-chapter]")) == null ? void 0 : _h.querySelector("[data-chap-check]");
         if (chapTag) chapTag.textContent = ` \xB7 \uCCB4\uD06C ${now}/${total}`;
       }
       return;
@@ -10547,7 +11043,7 @@ ${pair.band.line}
     if (act === "remove-person") {
       const id = el.dataset.id;
       app.state.people = app.state.people.filter((p2) => p2.id !== id);
-      if (((_h = app.state.lastPair) == null ? void 0 : _h.bId) === id) {
+      if (((_i = app.state.lastPair) == null ? void 0 : _i.bId) === id) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
       save();
@@ -10574,7 +11070,7 @@ ${pair.band.line}
       return;
     }
     if (act === "invite-save") {
-      if (!app.state.me && ((_i = app.inviteSaved) == null ? void 0 : _i.me)) app.state.me = app.inviteSaved.me;
+      if (!app.state.me && ((_j = app.inviteSaved) == null ? void 0 : _j.me)) app.state.me = app.inviteSaved.me;
       const inv = app.invite;
       if (inv && !app.state.people.some((p2) => p2.birth === inv.b && p2.name === inv.n)) {
         const person = {
@@ -10737,7 +11233,7 @@ ${pair.band.line}
       app.tab = "invite";
     } else {
       derive();
-      app.tab = "home";
+      app.tab = "me";
     }
     if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
     render();
@@ -10785,18 +11281,42 @@ ${pair.band.line}
     calendarDay: () => app.calendarDay,
     pages: () => Array.from(document.querySelectorAll(".page")).map((p2) => {
       var _a, _b;
-      return { no: p2.dataset.idx, active: p2.classList.contains("is-active"), head: ((_a = p2.querySelector(".hl")) == null ? void 0 : _a.textContent) || "", desc: ((_b = p2.querySelector(".desc")) == null ? void 0 : _b.textContent) || "" };
+      return {
+        no: p2.dataset.idx,
+        active: p2.classList.contains("is-active"),
+        label: p2.dataset.label || "",
+        head: ((_a = p2.querySelector(".p-h")) == null ? void 0 : _a.textContent) || "",
+        desc: ((_b = p2.querySelector(".p-d")) == null ? void 0 : _b.textContent) || ""
+      };
     }),
     feedTab: () => app.tab,
     bestPartner: () => app.bestPartner,
     goto: (t2) => go(t2),
+    openPerson: (id) => {
+      app.state.lastPair = { aId: "me", bId: id };
+      app.ui.pairOpen = true;
+      save();
+      go("chemi");
+    },
+    shareFor: (id) => {
+      sheetSaveCover(id);
+      return app.shareDataUrl;
+    },
+    relate: (id, relation) => {
+      const p2 = app.state.people.find((x2) => x2.id === id);
+      if (!p2) return null;
+      p2.relation = relation;
+      save();
+      render();
+      return p2.relation;
+    },
     /* 검증용 — 음력 입력이 양력으로 어떻게 바뀌는지 */
     solarOf: (p2) => solarOf(p2),
     lunarNote: (p2) => lunarNote(p2),
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "9.0.0",
+    version: "10.0.0",
     pairOpen: () => app.ui.pairOpen
   };
 })();

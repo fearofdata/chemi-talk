@@ -1,7 +1,9 @@
 /**
  * 풀스크린 피드 지면 — 세로 스냅 · 한 화면 한 콘텐츠
- * 인스타 릴스처럼 스크롤하면 비주얼이 올라오며 다음 지면으로 넘어간다.
- * 상단 제호·하단 탭바는 고정, 지면은 100dvh 한 장.
+ * 탭 3개: 내 사람들 · 케미 토크 · 나
+ * 원칙: 지면 한 장은 100dvh 안에서 끝난다(안쪽 스크롤 없음).
+ *       비주얼이 남는 높이를 흡수해 지면 아래가 비지 않는다.
+ *       숫자·막대는 지면이 열릴 때 한 번 올라온다.
  */
 import * as d from './dom.js';
 import { hanjaNote } from '../content/hanja.js';
@@ -10,78 +12,32 @@ export const pad2 = (n) => String(n).padStart(2, '0');
 
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-/** 상단 오른쪽 호수 표기 — DEC 2026 */
 export function issueStamp(date = new Date()) {
   return `${MON[date.getMonth()]} ${date.getFullYear()}`;
 }
 
 export const TABS = [
-  { key: 'today', label: '오늘' },
-  { key: 'me', label: '내 사주' },
-  { key: 'calendar', label: '달력' },
-  { key: 'chemi', label: '케미' },
+  { key: 'people', label: '내 사람들' },
+  { key: 'chemi', label: '케미 토크' },
+  { key: 'me', label: '나' },
 ];
 
-/** 상단 고정 헤더 — 왼쪽 ■ SAJU-CHEMI, 오른쪽 날짜 · 페이지 인디케이터 · 야간 토글 */
-export function topbar(app, opts = {}) {
-  const dark = app.ui.theme === 'dark';
-  const index = opts.index || 1;
-  const total = opts.total || 1;
-  const meta = opts.meta || `${pad2(index)} / ${pad2(total)}`;
-  return `<header class="topbar">
-    <div class="topbar-brand">
-      ${opts.back ? `<button class="mini tback" data-act="${opts.backAct || 'close-pair'}">${d.esc(opts.back)}</button>` : ''}
-      <span class="mark" aria-hidden="true"></span><button class="brand" data-act="home" aria-label="사주케미 메인으로">SAJU-CHEMI</button>
-    </div>
-    <div class="topbar-meta">
-      <span class="issue">${issueStamp(app.todayDate)}</span>
-      <span class="dot" aria-hidden="true">·</span>
-      <span class="pind" id="page-ind" data-total="${pad2(total)}">${meta}</span>
-      <button class="tog" data-act="theme" aria-pressed="${dark}" aria-label="${dark ? '낮 지면으로 보기' : '밤 지면으로 보기'}">${dark ? 'DAY' : 'NIGHT'}</button>
-    </div>
-  </header>`;
+/** ── 글 다듬기 ───────────────────────────────────────────── */
+
+/** 빈칸 템플릿·깨진 따옴표를 화면에 내보내지 않는다 */
+export function safe(text) {
+  let s = String(text == null ? '' : text);
+  s = s.replace(/\b(undefined|null|NaN)\b/g, '');
+  s = s.replace(/\{\w+\}/g, '');
+  s = s.replace(/["']\s*["']/g, '');
+  /* 따옴표가 홀수면 마지막에 열린 따옴표 앞에서 자른다 */
+  const dq = (s.match(/"/g) || []).length;
+  if (dq % 2 === 1) s = s.slice(0, s.lastIndexOf('"'));
+  const sq = (s.match(/'/g) || []).length;
+  if (sq % 2 === 1) s = s.slice(0, s.lastIndexOf("'"));
+  return s.replace(/\s{2,}/g, ' ').trim();
 }
 
-/** 하단 고정 탭바 — 아이콘 없이 텍스트만 */
-export function tabbar(active) {
-  return `<nav class="tabbar" aria-label="주요 화면">
-    ${TABS.map((t) => `<button data-act="tab" data-tab="${t.key}" class="tab ${active === t.key ? 'on' : ''}" aria-current="${active === t.key ? 'page' : 'false'}">${t.label}</button>`).join('')}
-  </nav>`;
-}
-
-/** 피드 화면 전체 틀 */
-export function feedShell(app, tab, pages, opts = {}) {
-  return `${topbar(app, { total: pages.length, ...opts })}
-  <main class="feed" data-feed="${tab}" aria-label="${TABS.find((t) => t.key === tab)?.label || ''}">
-    ${pages.join('')}
-  </main>
-  ${tabbar(tab)}`;
-}
-
-/** 지면 한 장 — 키커(번호·라벨) · 비주얼 · 헤드라인 · 설명(2줄 이내)
- *  body 를 넣으면 '리치 지면': 포스터는 위에 고정, 아래 본문만 자기 높이에서 스크롤된다. */
-export function page(o) {
-  const rich = Boolean(o.body);
-  return `<section class="page ${rich ? 'rich' : ''} ${o.cls || ''}" data-idx="${o.no}" data-page-no="${pad2(o.no)}">
-    <div class="page-kick">
-      <span class="no">${pad2(o.no)}</span>
-      <span class="lab">${d.esc(o.label)}</span>
-      ${o.action ? `<span class="kick-tools">${o.action}</span>` : ''}
-    </div>
-    <div class="visual">${o.visual || ''}</div>
-    <div class="copy">
-      ${o.head ? `<h1 class="hl">${o.head}</h1>` : ''}
-      ${o.desc ? `<p class="desc">${o.desc}</p>` : ''}
-      ${o.note ? `<p class="ide">${o.note}</p>` : ''}
-      ${o.foot ? `<div class="foot">${o.foot}</div>` : ''}
-    </div>
-    ${rich ? `<div class="rbody" data-rbody>${o.body}</div>` : ''}
-  </section>`;
-}
-
-/* ---------------- 글 다듬기 ---------------- */
-
-/** 문장 단위로 자른다 (lookbehind 없이 — iOS 16.4 미만 대응) */
 function sentences(text) {
   const s = String(text || '').replace(/\s+/g, ' ').trim();
   if (!s) return [];
@@ -98,10 +54,9 @@ function sentences(text) {
   return out;
 }
 
-/** 한 문장으로 줄이고 길면 단어 경계에서 자른다 — 설명 2줄 유지용.
- *  따옴표 안에서 끊기면 따옴표 앞까지만 남긴다(문장이 부러져 보이지 않게). */
+/** 한 문장으로 줄이고 길면 단어 경계에서 자른다 · 따옴표 중간에서 끊지 않는다 */
 export function clip(text, max = 46) {
-  const list = sentences(text);
+  const list = sentences(safe(text));
   if (!list.length) return '';
   const s = list[0];
   if (s.length <= max) return s;
@@ -109,23 +64,29 @@ export function clip(text, max = 46) {
   const sp = cut.lastIndexOf(' ');
   if (sp > max * 0.6) cut = cut.slice(0, sp);
   const open = Math.max(cut.lastIndexOf('"'), cut.lastIndexOf('“'));
-  if (open > 0) {
-    const after = cut.slice(open + 1);
-    const closed = /["”]/.test(after) || /["”]$/.test(cut);
-    if (!closed) cut = cut.slice(0, open);
-  }
+  if (open > 0 && !/["”]/.test(cut.slice(open + 1))) cut = cut.slice(0, open);
   return `${cut.replace(/[,.·\s]+$/, '')}…`;
 }
 
-/** 두 문장까지 — 헤드라인이 문장 하나로 안 끝날 때 */
 export function clip2(text, max = 60) {
-  const list = sentences(text);
+  const list = sentences(safe(text));
   if (!list.length) return '';
   const joined = list.slice(0, 2).join(' ');
   return joined.length <= max ? joined : clip(text, max);
 }
 
-/** '밤 8시~10시' → { start: '20:00', end: '22:00' } */
+/** 문장을 max자 안에서 n개까지 — 카드 본문용 */
+export function clipLines(text, max = 46, n = 1) {
+  const list = sentences(safe(text));
+  const out = [];
+  let budget = max * n;
+  for (const s of list) {
+    if (budget <= 0) break;
+    if (s.length <= budget) { out.push(s); budget -= s.length; } else { out.push(clip(s, Math.max(20, budget))); budget = 0; }
+  }
+  return out;
+}
+
 export function timeRange(text) {
   const nums = (String(text).match(/\d+/g) || []).map(Number);
   if (nums.length < 2) return null;
@@ -139,185 +100,313 @@ export function timeRange(text) {
 }
 
 export const EL_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
+const ELEMENT_LABEL_PAIR = (x, y) => [x, y].filter(Boolean).join(' · ');
+const EL_COLOR = { 목: 'var(--el-mok)', 화: 'var(--el-hwa)', 토: 'var(--el-to)', 금: 'var(--el-geum)', 수: 'var(--el-su)' };
+const EL_SOFT = { 목: 'var(--el-mok-soft)', 화: 'var(--el-hwa-soft)', 토: 'var(--el-to-soft)', 금: 'var(--el-geum-soft)', 수: 'var(--el-su-soft)' };
+export const colorHex = (el) => EL_COLOR[el] || 'var(--ink)';
+export const colorSoft = (el) => EL_SOFT[el] || 'var(--surface)';
 
-/** 한자 아래에 붙는 (발음) + 짧은 해석 — 한자가 덩그러니 나오지 않게 */
 export function hjNote(text, cls = '') {
   const n = hanjaNote(text);
   if (!n) return '';
   return `<div class="hjnote ${cls}"><span class="hjread">(${d.esc(n.read)})</span><span class="hjmean">${d.esc(n.mean)}</span></div>`;
 }
 
-/* ---------------- 비주얼 ---------------- */
+/* ── 중복 문장 막기 — 한 번 쓴 문장은 다음 지면에서 다시 쓰지 않는다 ── */
+const normText = (s) => String(s || '').replace(/[\s.,!?~·"'“”‘’]/g, '');
 
-/** 비주얼 액자 — 옅은 지면 + 1px 테두리 안에 그래픽 한 덩이 */
-export function vFrame(inner, cls = '') {
-  return `<div class="vframe ${cls ? `v-${cls}` : ''}"><div class="visual-inner">${inner}</div></div>`;
+function h32(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
 }
 
-/** 거대한 한자 1~2자 + 영문 서브라벨 */
-export function vHanja(o) {
-  const two = Array.from(o.glyph || '').length > 1;
-  return vFrame(`
-    <div class="vglyph ${two ? 'vtwo' : ''}" ${o.color ? `style="color:${o.color}"` : ''}>${d.esc(o.glyph || '')}</div>
-    ${hjNote(o.glyph || '')}
-    ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
-    ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
-  `, o.cls || 'glyph');
+export function makeLedger() {
+  const seen = new Set();
+  return {
+    seen,
+    has: (t) => seen.has(normText(t)),
+    add: (t) => { if (t) seen.add(normText(t)); },
+    /** 풀에서 아직 안 쓴 문장을 고른다. 다 썼으면 그중 가장 안 쓴 걸 돌려준다 */
+    pick(pool, seed = '') {
+      const arr = (pool || []).filter((x) => x);
+      if (!arr.length) return '';
+      const start = h32(String(seed)) % arr.length;
+      for (let k = 0; k < arr.length; k += 1) {
+        const cand = arr[(start + k) % arr.length];
+        if (!seen.has(normText(cand))) { seen.add(normText(cand)); return cand; }
+      }
+      return arr[start];
+    },
+    pickMany(pool, n, seed = '') {
+      const out = [];
+      for (let i = 0; i < n; i += 1) {
+        const v = this.pick(pool, `${seed}|${i}`);
+        if (v && !out.includes(v)) out.push(v);
+      }
+      return out;
+    },
+  };
 }
 
-/** 리치 지면용 가로 포스터 — 왼쪽 큰 글자/숫자, 오른쪽 영문·설명 */
-export function vBand(o) {
-  return vFrame(`
-    <div class="vband-mainbox">
-      <div class="vband-main ${o.size || ''}">${d.esc(o.big || '')}</div>
-      ${hjNote(o.big || '')}
+/* ── 상단·하단 고정 틀 ───────────────────────────────────── */
+
+export function topbar(app, opts = {}) {
+  const dark = app.ui.theme === 'dark';
+  const total = pad2(opts.total || 1);
+  const index = pad2(opts.index || 1);
+  const meta = opts.meta || `${index} / ${total}`;
+  return `<header class="topbar">
+    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span><span class="brand">SAJU-CHEMI</span></div>
+    <div class="topbar-meta">
+      <span class="issue">${issueStamp(app.todayDate)}</span>
+      <span class="dot" aria-hidden="true">·</span>
+      <span class="pind" id="page-ind" data-total="${total}">${meta}</span>
+      <button class="tog" data-act="theme" aria-pressed="${dark}" aria-label="${dark ? '낮 지면으로 보기' : '밤 지면으로 보기'}">${dark ? 'DAY' : 'NIGHT'}</button>
     </div>
-    <div class="vband-side">
-      ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
-      ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
-    </div>
-  `, 'band');
+  </header>`;
 }
 
-/** 거대한 숫자 (지수·점수) */
+export function tabbar(active) {
+  return `<nav class="tabbar" aria-label="주요 화면">
+    ${TABS.map((t) => `<button data-act="tab" data-tab="${t.key}" class="tab ${active === t.key ? 'on' : ''}" aria-current="${active === t.key ? 'page' : 'false'}">${t.label}</button>`).join('')}
+  </nav>`;
+}
+
+export function feedShell(app, tab, pages, opts = {}) {
+  const label = TABS.find((t) => t.key === tab)?.label || '';
+  return `${topbar(app, { total: pages.length, ...opts })}
+  <main class="feed" data-feed="${tab}" aria-label="${label}">
+    ${pages.join('')}
+  </main>
+  ${tabbar(tab)}`;
+}
+
+/** 지면 한 장 — kick · 비주얼 · 헤드라인/설명 · 본문 · 발 */
+export function page(o) {
+  const first = o.first ? 'is-active' : '';
+  const vis = o.visualSize ? `vis-${o.visualSize}` : '';
+  return `<section class="page ${o.cls || ''} ${vis} ${first}" data-idx="${o.no}" data-page-no="${pad2(o.no)}" data-label="${d.esc(o.label || '')}">
+    <div class="p-kick">
+      <span class="p-no">${pad2(o.no)}</span>
+      <span class="p-lab">${d.esc(o.label || '')}</span>
+      ${o.action ? `<span class="p-tools">${o.action}</span>` : ''}
+    </div>
+    <div class="p-visual">${o.visual || ''}</div>
+    <div class="p-copy">
+      ${o.head ? `<h1 class="p-h">${o.head}</h1>` : ''}
+      ${o.desc ? `<p class="p-d">${o.desc}</p>` : ''}
+    </div>
+    ${o.body ? `<div class="p-body ${o.bodyFill ? 'fill' : ''}">${o.body}</div>` : ''}
+    ${o.foot ? `<div class="p-foot">${o.foot}</div>` : ''}
+  </section>`;
+}
+
+/* ── 비주얼 ──────────────────────────────────────────────── */
+
+/** 오행 색면 — 다섯 칸을 비율만큼. 안쪽에 큰 글자를 얹는다 */
+export function vField(inner, opts = {}) {
+  const bars = (opts.bars || []).map((b) => `<i style="--c:${b.color};--w:${Math.max(6, b.pct || b.n * 20)}">${b.e ? `<b>${d.esc(EL_HANJA[b.e] || '')}</b>` : ''}</i>`).join('');
+  return `<div class="vfield ${opts.cls || ''}">
+    ${bars ? `<div class="vfield-bands" aria-hidden="true">${bars}</div>` : ''}
+    <div class="vfield-inner">${inner}</div>
+  </div>`;
+}
+
+/** 오늘 표지 — 지수 + 날짜 + 일진 + 오행 색면 + 오행 비율 */
+export function vTodayScore(o) {
+  return vField(`
+    <div class="vscore" data-count="${o.score}">${o.score}<i>점</i></div>
+    <div class="vband">${d.esc(o.tierWord || '')} · ${d.esc(o.bandLabel || '오늘 지수')}</div>
+    <div class="vline" aria-hidden="true"></div>
+    <div class="vdate">${d.esc(o.dateLabel || '')}</div>
+    <div class="vmeta">${d.esc(o.iljinLabel || '')}${o.elementLabel ? ` · ${d.esc(o.elementLabel)}` : ''}</div>
+    ${o.bars ? `<div class="velg">${o.bars.map((b) => `<span class="${b.n === 0 ? 'none' : ''}"><i style="background:${b.color}"></i>${d.esc(EL_HANJA[b.e] || '')}<em>${b.pct}%</em></span>`).join('')}</div>` : ''}
+  `, { bars: o.bars, cls: 'v-today' });
+}
+
+/** 골든타임 — 시작·끝 + 24시간 눈금 */
+export function vClock(o) {
+  const range = timeRange(o.label) || { start: '20:00', end: '22:00', a: 20, b: 22 };
+  const ticks = Array.from({ length: 24 }, (_, h) => `<i class="${h >= range.a && h < range.b ? 'on' : ''}">${h % 6 === 0 ? `<b>${h}</b>` : ''}</i>`).join('');
+  return `<div class="vclock">
+    <div class="vc-top"><span class="ven">GOLDEN HOURS</span><span class="vc-lab">${d.esc(o.label || '')}</span></div>
+    <div class="vc-mid">
+      <div class="vc-range"><b>${d.esc(range.start)}</b><span>—</span><b>${d.esc(range.end)}</b></div>
+      <div class="vc-scale">${ticks}</div>
+    </div>
+    <div class="vc-foot">${d.esc(o.sub || '이 두 시간이 제일 잘 풀려요')}</div>
+  </div>`;
+}
+
+/** 포스터 — 큰 글자 + 제목 + 짧은 항목 줄. 남는 높이를 스스로 채운다 */
+export function vPoster(o) {
+  return `<div class="vposter">
+    <div class="vp-top">
+      <span class="vp-big ${Array.from(o.big || '').length > 1 ? 'two' : ''}">${d.esc(o.big || '')}</span>
+      ${o.en ? `<span class="ven">${d.esc(o.en)}</span>` : ''}
+    </div>
+    ${o.title ? `<div class="vp-title">${d.esc(o.title)}</div>` : ''}
+    <div class="vp-rows">${(o.rows || []).map((r) => (r.k
+    ? `<div class="vp-row"><span class="vp-k">${d.esc(r.k)}</span><span class="vp-v">${d.esc(r.v)}</span></div>`
+    : `<div class="vp-row"><span class="vp-v alone">${d.esc(r.v)}</span></div>`)).join('')}</div>
+    ${o.sub ? `<p class="vp-sub">${d.esc(o.sub)}</p>` : ''}
+    ${o.bands ? `<div class="vp-spine" aria-hidden="true">${o.bands.map((c) => `<i style="background:${c}"></i>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+/** 네 가지 수 — 지뢰 · 첫 마디 · 한 방 · 자리 */
+export function vMoves(rows, sub) {
+  return `<div class="vmoves">
+    ${rows.map((r) => `<div class="vm-row"><span class="vm-no">${d.esc(r.no)}</span><span class="vm-k">${d.esc(r.k)}</span><span class="vm-s">${d.esc(r.s || '')}</span></div>`).join('')}
+    ${sub ? `<p class="vm-sub">${d.esc(sub)}</p>` : ''}
+  </div>`;
+}
 export function vNum(o) {
-  return vFrame(`
-    <div class="vnum">${d.esc(String(o.num))}</div>
+  return vField(`
+    <div class="vnum ${o.small ? 'sm' : ''}" ${typeof o.num === 'number' ? `data-count="${o.num}"` : ''}>${d.esc(String(o.num))}${o.unit ? `<i>${d.esc(o.unit)}</i>` : ''}</div>
     ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
     ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
-  `, o.cls || 'num');
+  `, { bars: o.bars, cls: `v-num ${o.cls || ''}` });
 }
 
-/** 지수 + 일진 한자를 한 액자에 */
-export function vToday(o) {
-  return vFrame(`
-    <div class="vnum sm">${d.esc(String(o.num))}</div>
-    <div class="vdiv" aria-hidden="true"></div>
-    <div class="vglyph small">${d.esc(o.glyph || '')}</div>
+/** 큰 한자 하나 + 발음·해석 */
+export function vGlyph(o) {
+  return vField(`
+    <div class="vglyph ${Array.from(o.glyph || '').length > 1 ? 'two' : ''}" ${o.color ? `style="color:${o.color}"` : ''}>${d.esc(o.glyph || '')}</div>
     ${hjNote(o.glyph || '')}
-    <div class="ven">${d.esc(o.en || '')}</div>
+    ${o.en ? `<div class="ven">${d.esc(o.en)}</div>` : ''}
     ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
-  `, 'today');
+  `, { bars: o.bars, cls: `v-glyph ${o.cls || ''}` });
 }
 
-/** 오늘의 둘 — 점수와 오늘 일진 한자를 한 줄에 (리치 지면 포스터 높이에 맞춘 압축형) */
-export function vDay(o) {
-  return vFrame(`
-    <div class="vday-main">
-      <div class="vnum sm">${d.esc(String(o.num))}<i>점</i></div>
-      <div class="ven">${d.esc(o.en || '')}</div>
-      <div class="vsub">${d.esc(o.sub || '')}</div>
+/** 두 사람 대비 — 왼쪽 내 기운 색, 오른쪽 상대 기운 색 */
+export function vDuo(o) {
+  return `<div class="vduo">
+    <div class="vduo-half left" style="--c:${o.colorA};--s:${o.softA}">
+      <span class="vduo-who">나</span>
+      <span class="vduo-name">${d.esc(o.a)}</span>
+      <span class="vduo-el">${d.esc(o.elA)}</span>
     </div>
-    <div class="vday-hanja">
-      <div class="vglyph small">${d.esc(o.glyph || '')}</div>
-      ${hjNote(o.glyph || '')}
+    <div class="vduo-half right" style="--c:${o.colorB};--s:${o.softB}">
+      <span class="vduo-who">${d.esc(o.relLabel || '상대')}</span>
+      <span class="vduo-name">${d.esc(o.b)}</span>
+      <span class="vduo-el">${d.esc(o.elB)}</span>
     </div>
-  `, 'day');
-}
-
-/** 거대한 시간 숫자 */
-export function vTime(o) {
-  return vFrame(`
-    <div class="vclock">${d.esc(o.start)}</div>
-    <div class="ven">${d.esc(o.en || 'GOLDEN HOURS')}</div>
-    ${o.range ? `<div class="vsub">${d.esc(o.range)}</div>` : ''}
-  `, 'clock');
-}
-
-/** 오행 5색 색면 — 세로 막대를 비율만큼 */
-export function vElements(bars) {
-  return vFrame(`
-    <div class="vbars">
-      ${bars.map((b) => `<span class="vbar" style="--h:${Math.max(8, Math.min(100, b.n * 22))}%;--c:${b.color}">
-        <b>${b.n}</b>
-      </span>`).join('')}
+    <div class="vduo-core">
+      <div class="vduo-score" data-count="${o.score}">${o.score}<i>점</i></div>
+      <div class="vduo-band">${d.esc(o.band || '')}</div>
+      <div class="vduo-title">${d.esc(o.title || '')}</div>
+      <div class="vduo-line">${d.esc(o.line || '')}</div>
+      <div class="vduo-date">${d.esc(o.dateLabel || '')}</div>
     </div>
-    <div class="vlabels">
-      ${bars.map((b) => `<span class="vlabel ${b.n === 0 ? 'none' : ''}"><i style="background:${b.color}"></i>${d.esc(EL_HANJA[b.e] || '')}<em>${d.esc(b.label)}</em></span>`).join('')}
+  </div>`;
+}
+
+/** 오행 분포 — 세로 막대 5개 */
+export function vBars(o) {
+  const bars = o.bars || [];
+  return `<div class="vbars ${o.cls || ''}">
+    <div class="vbars-track">
+      ${bars.map((b) => `<div class="vbar-col">
+        <span class="vbar-n">${b.n}</span>
+        <span class="vbar ${b.n === 0 ? 'none' : ''}" style="--h:${Math.max(6, Math.min(100, b.pct || b.n * 20))}%;--c:${b.color}"></span>
+      </div>`).join('')}
     </div>
-  `, 'elements');
+    <div class="vbars-lab">
+      ${bars.map((b) => `<span class="vbl ${b.n === 0 ? 'none' : ''}"><i style="background:${b.color}"></i>${d.esc(EL_HANJA[b.e] || '')}<em>${d.esc(b.label)}</em></span>`).join('')}
+    </div>
+  </div>`;
 }
 
-/** 큰 질문 문장 — 검은 지면 반전 */
-export function vQuestion(text) {
-  return `<div class="visual-inner vquestion-wrap"><h1 class="vquestion">${d.esc(text)}</h1></div>`;
-}
-
-/** 원국 네 기둥 표 — 이 지면의 표 하나. bare 면 액자 없이 본문 안에 바로 놓는다. */
-export function vPillars(pillars, hasHour, opts = {}) {
-  const order = ['year', 'month', 'day', 'hour'];
+/** 원국 네 기둥 — 일주(나)에 빨간 1px 테두리 + 연한 바탕 */
+export function vPillars(pillars, hasHour) {
+  const order = ['hour', 'day', 'month', 'year'].filter((k) => k !== 'hour' || hasHour);
   const byKey = Object.fromEntries(pillars.map((p) => [p.key, p]));
-  const cols = order.filter((k) => k !== 'hour' || hasHour);
-  const head = cols.map((k) => `<th scope="col">${byKey[k] ? d.esc(byKey[k].label.replace('주', '')) : '시'}</th>`).join('');
-  const cell = (k, field, cls) => {
+  const head = order.map((k) => {
+    const p = byKey[k];
+    return `<div class="vpillar-head ${k === 'day' ? 'is-day' : ''}">${p ? d.esc(p.label.replace('주', '')) : '시'}</div>`;
+  }).join('');
+  const body = order.map((k) => {
     const p = byKey[k];
     if (!p) {
-      return `<td class="${cls}"><button class="ptd empty" data-act="pillar-sheet" data-key="hour" aria-label="시주 자리 풀이"><span class="pglyph">?</span><span class="phg">시간 모름</span></button></td>`;
+      return `<div class="vpillar is-empty ${k === 'day' ? 'is-day' : ''}">
+        <span class="vp-hj">?</span><span class="vp-hg">시간 모름</span>
+      </div>`;
     }
-    const hanja = field === 'stem' ? p.stemHanja : p.branchHanja;
-    const hangul = field === 'stem' ? p.stem : p.branch;
-    const color = field === 'stem' ? p.stemElement : p.branchElement;
-    const note = hanjaNote(hanja);
-    return `<td class="${cls}"><button class="ptd" data-act="pillar-sheet" data-key="${k}" aria-label="${d.esc(p.label)} ${d.esc(hangul)} 자리 풀이">
-      <span class="pglyph" style="color:${d.esc(colorHex(color))}">${d.esc(hanja)}</span>
-      <span class="phg">(${d.esc(hangul)})</span>
-      ${note ? `<span class="pmean">${d.esc(note.mean)}</span>` : ''}
-    </button></td>`;
-  };
-  const table = `<table class="vtable vpillars">
-      <thead><tr><th scope="col" class="corner">자리</th>${head}</tr></thead>
-      <tbody>
-        <tr><th scope="row">위</th>${cols.map((k) => cell(k, 'stem', 'r1')).join('')}</tr>
-        <tr><th scope="row">아래</th>${cols.map((k) => cell(k, 'branch', 'r2')).join('')}</tr>
-      </tbody>
-    </table>`;
-  if (opts.bare) return table;
-  return vFrame(table, 'table');
+    return `<div class="vpillar ${k === 'day' ? 'is-day' : ''}">
+      <span class="vp-bar" style="background:${colorHex(p.stemElement)}"></span>
+      <span class="vp-hj" style="color:${colorHex(p.stemElement)}">${d.esc(p.stemHanja)}</span>
+      <span class="vp-hg">(${d.esc(p.stem)})</span>
+      <span class="vp-sep" aria-hidden="true"></span>
+      <span class="vp-hj" style="color:${colorHex(p.branchElement)}">${d.esc(p.branchHanja)}</span>
+      <span class="vp-hg">(${d.esc(p.branch)})</span>
+      <span class="vp-el">${ELEMENT_LABEL_PAIR(p.stemElement, p.branchElement)}</span>
+      ${k === 'day' ? '<span class="vp-me">나</span>' : ''}
+    </div>`;
+  }).join('');
+  return `<div class="vpillars">
+    <div class="vpillar-row head">${head}</div>
+    <div class="vpillar-row">${body}</div>
+    <p class="vp-note">${hasHour ? '태어난 시간까지 넣은 네 기둥' : '시간을 모르면 세 기둥으로 봐요'} · 빨간 칸이 나를 뜻하는 일주예요</p>
+  </div>`;
 }
 
-const COLOR = { 목: 'var(--el-mok)', 화: 'var(--el-hwa)', 토: 'var(--el-to)', 금: 'var(--el-geum)', 수: 'var(--el-su)' };
-export function colorHex(el) {
-  return COLOR[el] || 'var(--ink)';
-}
-
-/** 월간 격자 달력 — 1px 헤어라인 표 하나 */
-export function vCalendar(cal, sel) {
-  const rows = cal.rows.map((row) => `<tr>${row.map((c) => {
-    if (c.blank) return '<td class="vblank"></td>';
+/** 월간 달력 — 좋은 날 금색 · 조심할 날 빨간색 · 오늘/고른 날 구분 */
+export function vMonth(cal, sel) {
+  const rows = cal.rows.map((row) => `<div class="vcal-row">${row.map((c) => {
+    if (c.blank) return '<span class="vcal-cell blank" aria-hidden="true"></span>';
     const on = sel && sel.date === c.date;
-    const cls = ['vday', c.level === 'good' ? 'good' : '', (c.level === 'bad' || c.level === 'caution') ? 'care' : '', c.isToday ? 'today' : '', on ? 'sel' : ''].filter(Boolean).join(' ');
-    return `<td><button class="${cls}" data-act="day" data-date="${c.date}" aria-label="${c.day}일 ${d.esc(c.iljin || '')}" aria-pressed="${Boolean(on)}">
-      <span class="vday-n">${c.day}</span><span class="vday-dot"></span>
-    </button></td>`;
-  }).join('')}</tr>`).join('');
-  return vFrame(`
-    <table class="vtable vcal">
-      <caption>${d.esc(cal.label)}</caption>
-      <thead><tr>${cal.head.map((h, i) => `<th scope="col" class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d.esc(h)}</th>`).join('')}</tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  `, 'table');
-}
-
-/** 대운·올해 — 거대한 타이포 한 덩이 */
-export function vFlow(o) {
-  return vFrame(`
-    ${o.glyph ? `<div class="vglyph vtwo" ${o.color ? `style="color:${o.color}"` : ''}>${d.esc(o.glyph)}</div>` : ''}
-    ${o.glyph ? hjNote(o.glyph) : ''}
-    <div class="vyear">${d.esc(o.year)}</div>
-    <div class="ven">${d.esc(o.en || '')}</div>
-    ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
-  `, 'flow');
-}
-
-/** 케미 표지 — 점수 + 두 이름 */
-export function vCover(o) {
-  return vFrame(`
-    <div class="vcovscore">${d.esc(String(o.score))}<i>점</i></div>
-    <div class="ven">SAJU-CHEMI · ${d.esc(o.band)}</div>
-    <div class="vduo">
-      <span>${d.esc(o.a)}</span><b aria-hidden="true">×</b><span>${d.esc(o.b)}</span>
+    const cls = [
+      'vcal-cell',
+      c.level === 'good' ? 'good' : '',
+      c.level === 'bad' ? 'care' : '',
+      c.level === 'caution' ? 'warn' : '',
+      c.isToday ? 'today' : '',
+      on ? 'sel' : '',
+    ].filter(Boolean).join(' ');
+    return `<button class="${cls}" data-act="day" data-date="${c.date}" aria-pressed="${Boolean(on)}" aria-label="${c.day}일 ${d.esc(c.iljin || '')}">
+      <span class="vcal-n">${c.day}</span>
+      ${c.isToday ? '<span class="vcal-today">오늘</span>' : ''}
+    </button>`;
+  }).join('')}</div>`).join('');
+  const legend = `<div class="vcal-legend">
+    <span class="lg good"><i></i>좋은 날</span>
+    <span class="lg care"><i></i>조심할 날</span>
+    <span class="lg today"><i></i>오늘</span>
+    <span class="lg sel"><i></i>고른 날</span>
+  </div>`;
+  return `<div class="vmonth">
+    <div class="vmonth-head">
+      <span class="vm-title">${d.esc(cal.label)}</span>
+      <span class="vm-sub">좋은 날 ${cal.good}일 · 조심할 날 ${cal.caution}일</span>
     </div>
-    ${o.sub ? `<div class="vsub">${d.esc(o.sub)}</div>` : ''}
-  `, 'cover');
+    <div class="vcal-head">${cal.head.map((h, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d.esc(h)}</span>`).join('')}</div>
+    <div class="vcal-body">${rows}</div>
+    ${legend}
+  </div>`;
+}
+
+/** 일할 때 / 사석에서 — 두 색면 대비 */
+export function vSplit(o) {
+  return `<div class="vsplit">
+    <div class="vsplit-half" style="--c:${o.leftColor || 'var(--el-mok)'};--s:${o.leftSoft || 'var(--surface)'}"><span>${d.esc(o.left)}</span></div>
+    <div class="vsplit-half" style="--c:${o.rightColor || 'var(--el-hwa)'};--s:${o.rightSoft || 'var(--surface)'}"><span>${d.esc(o.right)}</span></div>
+    <div class="vsplit-core"><b>${d.esc(o.big || '')}</b><span>${d.esc(o.sub || '')}</span></div>
+  </div>`;
+}
+
+/** 흐름 — 지금 계절 · 올해 · 이달을 세 줄 큰 글자로 */
+export function vFlow(o) {
+  return `<div class="vflow">
+    ${(o.rows || []).map((r, i) => `<div class="vflow-row ${i === 0 ? 'now' : ''}">
+      <span class="vf-k">${d.esc(r.k)}</span>
+      <span class="vf-g">${d.esc(r.glyph || '')}</span>
+      <span class="vf-t">${d.esc(r.title || '')}</span>
+    </div>`).join('')}
+    ${o.sub ? `<p class="vf-sub">${d.esc(o.sub)}</p>` : ''}
+  </div>`;
 }

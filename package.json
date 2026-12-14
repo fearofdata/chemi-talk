@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "9.0.0",
-  "description": "CHEMI — 매거진 지면 풀스크린 피드 · 기-승-전-결 케미 7쪽(사주로 본 두 사람 · 매일 바뀌는 오늘 케미 · 실전 처방 4종) · 4탭(오늘/내 사주/달력/케미), 운영 LLM 0원",
+  "version": "10.0.0",
+  "description": "CHEMI — 3탭(내 사람들·케미 토크·나) 풀스크린 스냅 피드 · 지면 한 장 = 100dvh · 관계별 말투(동료·친구·연인) · 일주 하이라이트 · 금색/빨간 달력 · 운영 LLM 0원",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs",
     "verify": "python3 scripts/verify_app.py"
   },
   "dependencies": {

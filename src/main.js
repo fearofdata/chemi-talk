@@ -8,8 +8,8 @@ import { buildTodayHub } from './core/todayHub.js';
 import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
-  renderOnboarding, renderChemi, renderMe, renderToday, renderCalendar,
-  renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, renderLanding,
+  renderOnboarding, renderChemi, renderMe, renderPeople,
+  renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
 } from './ui/views.js';
 import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
@@ -86,9 +86,9 @@ const app = {
     selectedDate: null,
     rel: 'all',
     pairOpen: false,
-    chapOpen: 'day',
+    formStep: 1,
   },
-  tab: 'today',
+  tab: 'me',
   checks: loadChecks(),
   checkDate: isoOf(new Date()),
   todayDataUrl: null,
@@ -220,16 +220,10 @@ function derive() {
 
 function currentView() {
   if (app.invite) return renderInvite(app);
-  if (!app.me) {
-    if (app.tab === 'home') return renderLanding(app);
-    return renderOnboarding(app);
-  }
-  if (app.tab === 'home') return renderLanding(app);
-  if (app.tab === 'onboard') return renderOnboarding(app);
-  if (app.tab === 'me') return renderMe(app);
-  if (app.tab === 'calendar') return renderCalendar(app);
+  if (!app.me) return renderOnboarding(app);
+  if (app.tab === 'people') return renderPeople(app);
   if (app.tab === 'chemi') return renderChemi(app);
-  return renderToday(app);
+  return renderMe(app);
 }
 
 /* ---------------- 풀스크린 피드 모션 ---------------- */
@@ -250,30 +244,35 @@ function syncTopbar(page) {
   if (tabs) tabs.classList.toggle('invert', on);
 }
 
-/* 리치 지면 본문 — 더 읽을 게 남았을 때만 지면 아래에 얇은 빨간 선 */
-function markRichBody(box) {
-  box.classList.toggle('has-more', box.scrollHeight - box.scrollTop - box.clientHeight > 4);
-}
-
-function mountRichBodies() {
-  document.querySelectorAll('.rbody').forEach((box) => {
-    markRichBody(box);
-    if (box.dataset.bound === '1') return;
-    box.dataset.bound = '1';
-    box.addEventListener('scroll', () => markRichBody(box), { passive: true });
+/* 지면이 열릴 때 숫자가 0에서 올라온다 */
+function animatePage(pageEl) {
+  if (!pageEl) return;
+  const reduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  pageEl.querySelectorAll('[data-count]').forEach((el) => {
+    if (el.dataset.done === '1') return;
+    el.dataset.done = '1';
+    const target = Number(el.dataset.count);
+    const textNode = el.childNodes[0];
+    if (!Number.isFinite(target) || !textNode || textNode.nodeType !== 3) return;
+    if (reduce) { textNode.nodeValue = String(target); return; }
+    const t0 = performance.now();
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / 540);
+      const e = 1 - Math.pow(1 - p, 3);
+      textNode.nodeValue = String(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(tick);
+      else textNode.nodeValue = String(target);
+    };
+    requestAnimationFrame(tick);
   });
 }
 
-function parallax(feed, pages) {
-  const h = feed.clientHeight || 1;
-  pages.forEach((p) => {
-    const inner = p.querySelector('.visual-inner');
-    if (!inner) return;
-    const r = p.getBoundingClientRect();
-    const progress = (r.top + r.height / 2 - h / 2) / h;
-    const amp = (inner.parentElement?.clientHeight || 0) * 0.12;
-    inner.style.transform = `translate3d(0, ${(-progress * amp).toFixed(1)}px, 0)`;
-  });
+function activatePage(pageEl, pages) {
+  if (!pageEl) return;
+  pages.forEach((p) => p.classList.toggle('is-active', p === pageEl));
+  setIndicator(Number(pageEl.dataset.idx) || 1, pages.length);
+  syncTopbar(pageEl);
+  animatePage(pageEl);
 }
 
 function mountFeed() {
@@ -281,37 +280,17 @@ function mountFeed() {
   if (!feed) return;
   const pages = Array.from(feed.querySelectorAll('.page'));
   if (!pages.length) return;
-  pages[0].classList.add('is-active');
-  setIndicator(1, pages.length);
-  syncTopbar(pages[0]);
-  mountRichBodies();
-
-  const reduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  activatePage(pages[0], pages);
 
   if (feedObserver) feedObserver.disconnect();
   if ('IntersectionObserver' in window) {
     feedObserver = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
-        if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
-        pages.forEach((p) => p.classList.toggle('is-active', p === e.target));
-        setIndicator(Number(e.target.dataset.idx) || 1, pages.length);
-        syncTopbar(e.target);
+        if (!e.isIntersecting || e.intersectionRatio < 0.55) return;
+        activatePage(e.target, pages);
       });
-    }, { root: feed, threshold: [0.6] });
+    }, { root: feed, threshold: [0.55] });
     pages.forEach((p) => feedObserver.observe(p));
-  }
-
-  if (!reduce) {
-    let ticking = false;
-    feed.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        parallax(feed, pages);
-      });
-    }, { passive: true });
-    parallax(feed, pages);
   }
 }
 
@@ -429,44 +408,54 @@ function closeSheet() {
   document.body.style.overflow = '';
 }
 
-function personFormHtml(prefix, p = {}) {
-  return `
-    <div class="field" data-input-field>
-      <div class="label">이름 / 별명</div>
-      <div class="inputwrap">
-        <input class="input" id="${prefix}-name" placeholder="예: 김대리, 엄마, 민지" value="${d.esc(p.name || '')}" maxlength="16"/>
-        <span class="input-hint">여기에 입력</span>
-      </div>
-    </div>
-    ${birthField(prefix, p)}
-    <div class="field">${timeField(prefix, p.time || '')}</div>
-    <div class="field">
-      <div class="label">성별</div>
-      <div class="seg" data-seg="${prefix}">
-        <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${(p.gender || 'F') === 'F' ? 'on' : ''}">여성</button>
-        <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${(p.gender || 'F') === 'M' ? 'on' : ''}">남성</button>
-      </div>
-      <input type="hidden" id="${prefix}-gender" value="${p.gender || 'F'}"/>
-    </div>
-    <div class="field">
-      <div class="label">관계 <span class="opt">카탈로그 분류</span></div>
-      <div class="seg" data-rel-seg="${prefix}">
-        <button type="button" data-act="relation" data-target="${prefix}" data-value="친구" class="${(p.relation || '친구') === '친구' ? 'on' : ''}">친구</button>
-        <button type="button" data-act="relation" data-target="${prefix}" data-value="동료" class="${p.relation === '동료' ? 'on' : ''}">동료</button>
-      </div>
-      <input type="hidden" id="${prefix}-relation" value="${p.relation || '친구'}"/>
-    </div>`;
+/* ── 입력 3단계 — 한 번에 다 보여주지 않고 한 칸씩 ── */
+const FORM_PREFIX = { 'form-start': 'me', 'form-add-person': 'np', 'form-edit-person': 'ep', 'form-edit-me': 'em' };
+
+function setFormStep(form, n) {
+  if (!form) return;
+  const step = Math.min(3, Math.max(1, Number(n) || 1));
+  form.dataset.step = String(step);
+  form.querySelectorAll('[data-fstep]').forEach((el) => { el.hidden = Number(el.dataset.fstep) !== step; });
+  form.querySelectorAll('[data-step-pill]').forEach((el) => {
+    const i = Number(el.dataset.stepPill);
+    el.classList.toggle('on', i === step);
+    el.classList.toggle('done', i < step);
+  });
+  const back = form.querySelector('[data-act="step-back"]');
+  const next = form.querySelector('[data-act="step-next"]');
+  const sub = form.querySelector('[type="submit"]');
+  const always = form.dataset.alwaysSubmit === '1';
+  if (back) back.disabled = step === 1;
+  if (next) next.hidden = step === 3;
+  if (sub) sub.hidden = !(always || step === 3);
+  app.ui.formStep = step;
+  const focusEl = form.querySelector(`[data-fstep="${step}"] input:not([type="hidden"]):not(:disabled)`);
+  if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), 40);
+}
+
+function stepNext(form) {
+  const step = Number(form.dataset.step) || 1;
+  const prefix = FORM_PREFIX[form.id];
+  if (!prefix) return;
+  if (step === 1) {
+    const nameEl = document.getElementById(`${prefix}-name`);
+    const name = (nameEl?.value || '').trim();
+    if (form.id === 'form-add-person' && !name) { d.toast('이름(별명)을 넣어주세요'); return; }
+  }
+  if (step === 2) {
+    const raw = document.getElementById(`${prefix}-birth`)?.value || '';
+    const birth = parseBirth(raw);
+    if (!birth) { d.toast(raw ? '생년월일을 다시 확인해 주세요 (예: 19920514)' : '생년월일을 넣어주세요'); return; }
+  }
+  setFormStep(form, step + 1);
 }
 
 function sheetAddPerson() {
   const invite = inviteLinkForMe();
   openSheet(`
     <h2>상대 추가</h2>
-    <p class="sub">생일만 넣어도 돼요. 시간은 몰라도 돼요.</p>
-    <form id="form-add-person" autocomplete="off">
-      ${personFormHtml('np')}
-      <button type="submit" class="btn primary mt16">저장하고 케미 보기</button>
-    </form>
+    <p class="sub">이름 → 생년월일 → 시간 순서로 넣으면 돼요.</p>
+    ${stepFormHtml({ id: 'form-add-person', prefix: 'np', person: {}, submitLabel: '저장하고 케미 보기', step: 1, withRelation: true })}
     <div class="divider"></div>
     <p class="small muted" style="margin:0 0 10px">상대 생일을 모르면? 내 초대 링크를 보내면 상대가 직접 넣어요.</p>
     <button class="btn ghost" data-act="copy-invite" data-url="${d.esc(invite)}">초대 링크 복사</button>
@@ -477,13 +466,11 @@ function sheetEditPerson(person) {
   openSheet(`
     <h2>정보 수정</h2>
     <p class="sub">${d.esc(person.name)}</p>
-    <form id="form-edit-person" data-id="${person.id}" autocomplete="off">
-      ${personFormHtml('ep', person)}
-      <div class="row mt16">
-        <button type="button" class="btn ghost" data-act="remove-person" data-id="${person.id}" style="flex:0 0 96px">삭제</button>
-        <button type="submit" class="btn primary">저장</button>
-      </div>
-    </form>
+    ${stepFormHtml({ id: 'form-edit-person', prefix: 'ep', person, submitLabel: '저장', step: 1, withRelation: true, alwaysSubmit: true, attrs: `data-id="${person.id}"` })}
+    <div class="row mt16">
+      <button type="button" class="btn ghost" data-act="remove-person" data-id="${person.id}" style="flex:0 0 96px">삭제</button>
+      <button type="button" class="btn ghost" data-act="close-sheet">닫기</button>
+    </div>
   `);
 }
 
@@ -492,26 +479,20 @@ function sheetEditMe(opts = {}) {
   openSheet(`
     <h2>내 정보 수정</h2>
     <p class="sub">바꾸면 오늘 운세부터 케미까지 다시 계산돼요.</p>
-    <form id="form-edit-me" autocomplete="off">
-      ${personFormHtml('em', { name: me.name || '나', ...me })}
-      <div class="row mt16">
-        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
-        <button type="submit" class="btn primary">저장</button>
-      </div>
-    </form>
+    ${stepFormHtml({ id: 'form-edit-me', prefix: 'em', person: { name: me.name || '나', ...me }, submitLabel: '저장', step: 1, alwaysSubmit: true })}
+    <button type="button" class="btn ghost mt8" data-act="close-sheet">닫기</button>
   `);
-  /* 출생시간을 넣으러 왔을 때 — 그 칸으로 바로 이동하고 커서를 둔다 */
+  /* 출생시간을 넣으러 왔을 때 — 시간 칸으로 바로 */
   if (opts.focusTime) {
+    const form = document.getElementById('form-edit-me');
+    setFormStep(form, 3);
     const input = document.getElementById('em-time');
-    const toggle = document.querySelector('[data-act="time-none"][data-target="em"]');
     if (input) {
       input.disabled = false;
       input.style.color = '';
+      const toggle = document.querySelector('[data-act="time-none"][data-target="em"]');
       if (toggle) toggle.textContent = '시간 모름';
-      setTimeout(() => {
-        input.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        input.focus({ preventScroll: true });
-      }, 120);
+      setTimeout(() => { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); input.focus({ preventScroll: true }); }, 140);
     }
   }
 }
@@ -545,14 +526,12 @@ function sheetInvite(url, title = '케미 초대장') {  openSheet(`
   `);
 }
 
-function sheetShare() {
-  const pair = app.pair;
+function sheetShare(pair = app.pair) {
   if (!pair) return;
-  const sit = app.ui.situation;
-  const talk = talkOf(pair, sit);
+  const v = shareVoiceFor(pair);
   openSheet(`
     <h2>케미 표지</h2>
-    <p class="sub">커버 한 장이 그대로 카톡·인스타에 올라가는 4:5 이미지로 저장돼요</p>
+    <p class="sub">한 장에 점수·두 이름·관계·날짜·한 줄이 다 들어가요. 4:5 이미지로 저장돼요.</p>
     <form id="form-share" style="position:relative;margin:0">
       <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
@@ -561,23 +540,30 @@ function sheetShare() {
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
-    <p class="foot-note">지금 고른 상황(${SITUATIONS.find((s) => s.key === sit)?.label})의 한마디가 함께 들어가요.</p>
+    <p class="foot-note">${d.esc(v.kicker)} · ${d.esc(pair.how.label)}</p>
   `);
   const canvas = document.getElementById('share-canvas');
   drawShareCard(canvas, {
     nameA: pair.a.name,
     nameB: pair.b.name,
-    nickname: pair.nickname,
-    tag: pair.tag,
+    nickname: v.nickname,
+    tag: v.tag,
     score: pair.score,
     bandLabel: pair.band.label,
     bandLine: pair.band.line,
-    fact: pair.factBomb,
-    ban: talk.bans[0] || '',
-    label: pair.how.badge,
+    fact: v.fact,
+    ban: v.ban,
+    label: `${v.coverLabel} · ${pair.how.label}`,
     dateLabel: d.todayLabel(app.todayDate),
   });
   app.shareDataUrl = canvas.toDataURL('image/png');
+}
+
+/* 목록 카드에서 바로 표지 저장 — 그 사람 케미로 연다 */
+function sheetSaveCover(id) {
+  const person = app.people.find((p) => p.id === id);
+  if (!person || !app.me) return;
+  sheetShare(analyzePair(app.me, person, app.today));
 }
 
 function sheetSelfShare() {
@@ -680,7 +666,7 @@ async function startFromOnboarding() {
   save();
   app.ui.situation = 'usual';
   d.toast(`${app.state.me.name} 저장됨 — 오늘 한 줄부터 볼게요`);
-  go('today');
+  go('me');
 }
 
 /* 커버에서 카톡·인스타로 바로 던지는 2인 케미 한 줄 + 초대 링크 */
@@ -729,16 +715,35 @@ document.addEventListener('click', async (ev) => {
   const act = el.dataset.act;
 
   if (act === 'tab') {
-    /* 케미 탭을 다시 누르면 케미 피드에서 목록으로 돌아간다 */
-    if (el.dataset.tab === 'chemi') app.ui.pairOpen = false;
-    go(el.dataset.tab);
+    const target = el.dataset.tab;
+    /* 같은 케미 탭을 다시 누르면 케미 피드에서 목록으로 돌아간다 */
+    if (target === 'chemi' && app.tab === 'chemi' && app.ui.pairOpen) app.ui.pairOpen = false;
+    go(target);
     return;
   }
-  if (act === 'home') { app.ui.pairOpen = false; go('home'); return; }
-  if (act === 'start') { go(app.me ? 'today' : 'onboard'); return; }
+  if (act === 'start') { go(app.me ? 'me' : 'onboard'); return; }
   if (act === 'go-me') { go('me'); return; }
   if (act === 'go-chemi') { go('chemi'); return; }
   if (act === 'close-pair') { app.ui.pairOpen = false; render(); return; }
+  if (act === 'step-next') { stepNext(el.closest('form')); return; }
+  if (act === 'step-back') {
+    const form = el.closest('form');
+    setFormStep(form, (Number(form?.dataset.step) || 1) - 1);
+    return;
+  }
+  if (act === 'save-cover') { sheetSaveCover(el.dataset.id); return; }
+  if (act === 'next-person') {
+    const cur = app.state.lastPair?.bId;
+    const idx = app.people.findIndex((p) => p.id === cur);
+    if (app.people.length > 1) {
+      const next = app.people[(idx + 1 + app.people.length) % app.people.length];
+      app.state.lastPair = { aId: 'me', bId: next.id };
+      app.ui.pairOpen = true;
+      save();
+    }
+    render();
+    return;
+  }
   if (act === 'theme') { toggleTheme(); return; }
   if (act === 'back') { app.ui.selectMode = false; go('chemi'); return; }
 
@@ -961,26 +966,6 @@ document.addEventListener('click', async (ev) => {
     if (!text) return;
     const ok = await d.copyText(text);
     d.toast(ok === false ? '복사가 안 됐어요 · 길게 눌러 복사해 주세요' : '첫 마디를 복사했어요');
-    return;
-  }
-
-  if (act === 'chapter') {
-    const key = el.dataset.key;
-    app.ui.chapOpen = app.ui.chapOpen === key ? null : key;
-    const list = el.closest('.acc');
-    if (!list) return;
-    list.querySelectorAll('[data-chap]').forEach((node) => {
-      const on = node.dataset.chap === app.ui.chapOpen;
-      node.classList.toggle('open', on);
-      const head = node.querySelector('.acc-head');
-      if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
-      const pm = node.querySelector('.pm');
-      if (pm) pm.textContent = on ? '–' : '+';
-      const body = node.querySelector('.acc-body');
-      if (body) body.hidden = !on;
-    });
-    const rich = el.closest('.rbody');
-    if (rich) markRichBody(rich);
     return;
   }
 
@@ -1241,8 +1226,8 @@ document.addEventListener('input', (ev) => {
     app.tab = 'invite';
   } else {
     derive();
-    /* 앱을 열면 늘 메인(사주케미) 표지부터 — 여기서 오늘·내 사주·케미로 들어간다 */
-    app.tab = 'home';
+    /* 앱을 열면 내 탭(오늘)부터 — 오늘 한 줄이 가장 위에 온다 */
+    app.tab = 'me';
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
   render();
@@ -1273,14 +1258,30 @@ window.__chemi = {
   },
   calendarData: () => app.calendar,
   calendarDay: () => app.calendarDay,
-  pages: () => Array.from(document.querySelectorAll('.page')).map((p) => ({ no: p.dataset.idx, active: p.classList.contains('is-active'), head: p.querySelector('.hl')?.textContent || '', desc: p.querySelector('.desc')?.textContent || '' })),
+  pages: () => Array.from(document.querySelectorAll('.page')).map((p) => ({
+    no: p.dataset.idx,
+    active: p.classList.contains('is-active'),
+    label: p.dataset.label || '',
+    head: p.querySelector('.p-h')?.textContent || '',
+    desc: p.querySelector('.p-d')?.textContent || '',
+  })),
   feedTab: () => app.tab,
   bestPartner: () => app.bestPartner,
   goto: (t) => go(t),
+  openPerson: (id) => { app.state.lastPair = { aId: 'me', bId: id }; app.ui.pairOpen = true; save(); go('chemi'); },
+  shareFor: (id) => { sheetSaveCover(id); return app.shareDataUrl; },
+  relate: (id, relation) => {
+    const p = app.state.people.find((x) => x.id === id);
+    if (!p) return null;
+    p.relation = relation;
+    save();
+    render();
+    return p.relation;
+  },
   /* 검증용 — 음력 입력이 양력으로 어떻게 바뀌는지 */
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '9.0.0',
+  version: '10.0.0',
   pairOpen: () => app.ui.pairOpen,
 };
