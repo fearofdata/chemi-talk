@@ -17,9 +17,10 @@ export function issueStamp(date = new Date()) {
 }
 
 export const TABS = [
-  { key: 'people', label: '내 사람들' },
-  { key: 'chemi', label: '케미 토크' },
-  { key: 'me', label: '나' },
+  { key: 'today', label: '오늘' },
+  { key: 'me', label: '내 사주' },
+  { key: 'chemi', label: '케미' },
+  { key: 'calendar', label: '달력' },
 ];
 
 /** ── 글 다듬기 ───────────────────────────────────────────── */
@@ -170,8 +171,12 @@ export function topbar(app, opts = {}) {
   const total = pad2(opts.total || 1);
   const index = pad2(opts.index || 1);
   const meta = opts.meta || `${index} / ${total}`;
+  /* 누구 사주를 보고 있는지 늘 보이게 — 이름을 누르면 바로 수정 */
+  const who = opts.who
+    ? `<button class="who" data-act="who-me" aria-label="${d.esc(opts.who)} · 내 정보 수정"><span class="who-n">${d.esc(opts.who)}</span><span class="who-e">수정</span></button>`
+    : '<span class="brand">SAJU-CHEMI</span>';
   return `<header class="topbar">
-    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span><span class="brand">SAJU-CHEMI</span></div>
+    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span>${who}</div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app.todayDate)}</span>
       <span class="dot" aria-hidden="true">·</span>
@@ -182,8 +187,8 @@ export function topbar(app, opts = {}) {
 }
 
 export function tabbar(active) {
-  return `<nav class="tabbar" aria-label="주요 화면">
-    ${TABS.map((t) => `<button data-act="tab" data-tab="${t.key}" class="tab ${active === t.key ? 'on' : ''}" aria-current="${active === t.key ? 'page' : 'false'}">${t.label}</button>`).join('')}
+  return `<nav class="tabbar" aria-label="주요 화면" data-active="${active}">
+    ${TABS.map((t) => `<button data-act="tab" data-tab="${t.key}" class="tab ${active === t.key ? 'on is-active' : ''}" aria-current="${active === t.key ? 'page' : 'false'}">${t.label}</button>`).join('')}
   </nav>`;
 }
 
@@ -368,8 +373,18 @@ export function vPillars(pillars, hasHour) {
   </div>`;
 }
 
-/** 월간 달력 — 좋은 날 금색 · 조심할 날 빨간색 · 오늘/고른 날 구분 */
-export function vMonth(cal, sel) {
+/** 달력 범례 — 격자보다 위에 두어 색을 먼저 읽게 한다 */
+export function legendHtml() {
+  return `<div class="vcal-legend">
+    <span class="lg good"><i></i>좋은 날</span>
+    <span class="lg care"><i></i>조심할 날</span>
+    <span class="lg today"><i></i>오늘</span>
+    <span class="lg sel"><i></i>고른 날</span>
+  </div>`;
+}
+
+/** 한 달 격자 — 날짜 칸 하나하나가 누를 수 있는 버튼 */
+export function monthGrid(cal, sel, opts = {}) {
   const rows = cal.rows.map((row) => `<div class="vcal-row">${row.map((c) => {
     if (c.blank) return '<span class="vcal-cell blank" aria-hidden="true"></span>';
     const on = sel && sel.date === c.date;
@@ -386,20 +401,19 @@ export function vMonth(cal, sel) {
       ${c.isToday ? '<span class="vcal-today">오늘</span>' : ''}
     </button>`;
   }).join('')}</div>`).join('');
-  const legend = `<div class="vcal-legend">
-    <span class="lg good"><i></i>좋은 날</span>
-    <span class="lg care"><i></i>조심할 날</span>
-    <span class="lg today"><i></i>오늘</span>
-    <span class="lg sel"><i></i>고른 날</span>
-  </div>`;
-  return `<div class="vmonth">
+  return `<div class="vcal-head">${cal.head.map((h, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d.esc(h)}</span>`).join('')}</div>
+    <div class="vcal-body ${opts.cls || ''}">${rows}</div>`;
+}
+
+/** 월간 달력 — 좋은 날 금색 · 조심할 날 빨간색 · 오늘/고른 날 구분 */
+export function vMonth(cal, sel, opts = {}) {
+  return `<div class="vmonth ${opts.cls || ''}">
     <div class="vmonth-head">
       <span class="vm-title">${d.esc(cal.label)}</span>
       <span class="vm-sub">좋은 날 ${cal.good}일 · 조심할 날 ${cal.caution}일</span>
     </div>
-    <div class="vcal-head">${cal.head.map((h, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d.esc(h)}</span>`).join('')}</div>
-    <div class="vcal-body">${rows}</div>
-    ${legend}
+    ${legendHtml()}
+    ${monthGrid(cal, sel, opts)}
   </div>`;
 }
 

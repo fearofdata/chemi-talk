@@ -16,7 +16,7 @@ import {
 import {
   page, vField, vTodayScore, vNum, vGlyph, vDuo, vBars, vPillars, vMonth, vSplit, vFlow, vClock, vMoves, vPoster,
   feedShell, topbar, tabbar, clip, clip2, clipLines, safe, makeLedger, pad2, colorHex, colorSoft, hjNote,
-  EL_HANJA,
+  EL_HANJA, legendHtml, monthGrid,
 } from './feed.js';
 import { birthText, timeParts } from '../core/parseInput.js';
 import * as d from './dom.js';
@@ -76,7 +76,8 @@ export function renderLanding(app) {
 }
 
 /* ---------------- 입력 (3단계) ---------------- */
-function genderSeg(prefix, value = 'F') {
+/* 관계·성별은 미리 골라두지 않는다 — 잘못 저장되는 걸 막으려면 직접 고르게 */
+function genderSeg(prefix, value = '') {
   return `<div class="seg" data-seg="${prefix}">
     <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${value === 'F' ? 'on' : ''}">여성</button>
     <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${value === 'M' ? 'on' : ''}">남성</button>
@@ -84,7 +85,7 @@ function genderSeg(prefix, value = 'F') {
   <input type="hidden" id="${prefix}-gender" value="${value}"/>`;
 }
 
-function relationSeg(prefix, value = '친구') {
+function relationSeg(prefix, value = '') {
   return `<div class="seg" data-rel-seg="${prefix}">
     ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${value === r ? 'on' : ''}">${r}</button>`).join('')}
   </div>
@@ -138,10 +139,9 @@ export function birthField(prefix, p = {}) {
 const STEP_LABELS = ['기본 정보', '생년월일', '시간'];
 
 /** 3단계 입력 틀 — 한 번에 다 보여주지 않고 한 단계씩 */
-function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = false, extra = '', alwaysSubmit = false, attrs = '' }) {
+function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = false, extra = '', attrs = '' }) {
   const s = Math.min(3, Math.max(1, Number(step) || 1));
-  const showSubmit = alwaysSubmit || s === 3;
-  return `<form id="${id}" autocomplete="off" data-step="${s}" data-always-submit="${alwaysSubmit ? '1' : '0'}" ${attrs}>
+  return `<form id="${id}" autocomplete="off" data-step="${s}" ${attrs}>
     <div class="fsteps" data-fsteps>
       ${STEP_LABELS.map((lab, i) => `<span class="fstep-pill ${s === i + 1 ? 'on' : ''} ${s > i + 1 ? 'done' : ''}" data-step-pill="${i + 1}">
         <b>${pad2(i + 1)}</b>${lab}</span>`).join('')}
@@ -154,8 +154,8 @@ function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = fa
           <span class="input-hint">여기에 입력</span>
         </div>
       </div>
-      ${withRelation ? `<div class="field"><div class="label">관계 <span class="opt">말투가 여기서 갈려요</span></div>${relationSeg(prefix, person.relation || '친구')}</div>` : ''}
-      <div class="field"><div class="label">성별</div>${genderSeg(prefix, person.gender || 'F')}</div>
+      ${withRelation ? `<div class="field"><div class="label">관계 <span class="opt">필수 · 말투가 여기서 갈려요</span></div>${relationSeg(prefix, person.relation || '')}</div>` : ''}
+      <div class="field"><div class="label">성별 <span class="opt">필수 · 대운·인연 해석에 쓰여요</span></div>${genderSeg(prefix, person.gender || '')}</div>
       ${extra}
     </div>
     <div class="fstep" data-fstep="2" ${s === 2 ? '' : 'hidden'}>
@@ -168,7 +168,7 @@ function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = fa
     <div class="fstep-nav">
       <button type="button" class="btn ghost" data-act="step-back" ${s === 1 ? 'disabled' : ''}>이전</button>
       <button type="button" class="btn primary" data-act="step-next" ${s === 3 ? 'hidden' : ''}>다음</button>
-      <button type="submit" class="btn primary" ${showSubmit ? '' : 'hidden'}>${es(submitLabel)}</button>
+      <button type="submit" class="btn primary" ${s === 3 ? '' : 'hidden'}>${es(submitLabel)}</button>
     </div>
   </form>`;
 }
@@ -183,9 +183,9 @@ export function renderOnboarding(app) {
       <p class="doc-lead">오늘 운세부터 내 사주 판, 사람과의 케미까지. 가입 없이 이 기기에만 저장돼요.</p>
     </section>
     ${stepForm({ id: 'form-start', prefix: 'me', person: me, submitLabel: '내 사주 열기', step: app.ui.formStep || 1 })}
-    <p class="colophon">내 정보는 이 기기에만 저장돼요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
+    <p class="colophon">내 정보는 이 기기에만 저장돼요. 지금 넣는 건 나 하나 — 사람 케미는 '케미' 탭에서 따로 넣어요.</p>
   </main>
-  ${tabbar('me')}`;
+  ${tabbar('today')}`;
 }
 
 /* ---------------- 공통 조각 ---------------- */
@@ -270,22 +270,29 @@ function pageTodayMistake(app, h) {
 function pageTodayMove(app, h) {
   const item = (ch, key) => h.chapters?.find((c) => c.key === ch)?.items?.find((i) => i.key === key);
   const golden = item('day', 'golden');
+  const time = item('day', 'time');
   return page({
     no: 3,
     label: '먹히는 한 수',
     visual: vClock({ label: h.golden }),
     head: es(clip(h.summary.move, 46)),
     desc: es(clip(golden?.body, 64)),
+    body: [
+      time ? ROWS((time.rows || []).map((r) => ({ k: r.k, v: clip(r.v, 40) }))) : '',
+      `<div class="chips"><span class="chip ac">${es(h.golden)}</span>${golden?.chip ? `<span class="chip">${es(golden.chip)}</span>` : ''}</div>`,
+    ].join(''),
   });
 }
 
-function pageBodyOne(app, w, sd) {
+/** 오늘 몸 — 체질 · 컨디션 · 세 끼 · 움직임을 한 장에 */
+function pageBodyDay(app, w, sd) {
   if (!w) return page({ no: 4, label: '오늘 몸', visual: vGlyph({ glyph: '身', en: 'BODY' }), head: '오늘 몸을 먼저 챙겨요', desc: '생일을 넣으면 체질에 맞춰 하루를 짚어줘요.' });
   const tags = [
     { k: '체질', v: w.label },
     { k: '오늘', v: w.today?.label || '' },
     { k: '받쳐주는 기운', v: elLabel(sd?.yongsin?.element || w.element) },
   ].filter((t) => t.v);
+  const avoid = (w.avoid || []).slice(0, 2).join(' · ');
   return page({
     no: 4,
     label: '오늘 몸',
@@ -296,47 +303,51 @@ function pageBodyOne(app, w, sd) {
       <div class="velg in">${tags.map((t) => `<span>${es(t.k)}<em>${es(t.v)}</em></span>`).join('')}</div>
     `, { bars: sd?.bars, cls: 'v-body' }),
     head: es(clip(w.today?.condition?.line, 46)),
-    desc: es(clip(w.strength?.line, 64)),
-    body: ROWS((w.meals || []).slice(0, 3).map((m) => ({ k: m.when, v: clip(m.menu, 30) }))),
+    desc: es(clip((w.activity || []).join(' · '), 64)),
+    body: ROWS([
+      ...(w.meals || []).slice(0, 3).map((m) => ({ k: m.when, v: clip(m.menu, 30) })),
+      { k: '움직임', v: clip(w.workout || (w.activity || [])[0] || '', 42) },
+      { k: '덜어낼 것', v: clip(avoid || w.eat, 42) },
+    ]),
     foot: `<span class="foot-note">한 접시는 오늘 기운에 맞춰 골랐어요.</span>`,
   });
 }
 
-function pageBodyTwo(app, w) {
-  if (!w) return page({ no: 5, label: '오늘 몸', visual: vGlyph({ glyph: '身', en: 'BODY' }), head: '오늘 몸을 먼저 챙겨요', desc: '생일을 넣으면 체질에 맞춰 하루를 짚어줘요.' });
-  const avoid = (w.avoid || []).slice(0, 3).join(' · ');
+/** ① 일주 정체성 — 쉬운 한국어 한 줄이 먼저, 한자·용어는 그 아래 */
+function pageIdentity(app, sd, r) {
+  const day = sd.pillars.find((p) => p.isDay);
+  const row = sd.panels?.day?.rows?.[0];
+  const glyph = day ? `${day.stemHanja}${day.branchHanja}` : '';
+  const plain = row?.plain || (day ? `${day.stem}${day.branch} 일주` : '내 일주');
+  const tech = [glyph ? `${glyph} (${day.stem}${day.branch})` : '', sd.geukguk.name, sd.strength.plain].filter(Boolean).join(' · ');
   return page({
-    no: 5,
-    label: '오늘 몸',
-    cls: 'invert',
-    visual: vGlyph({ glyph: '養', en: 'CARE', sub: `${w.label} 체질 · 오늘 ${w.today?.label || ''}`, bars: [{ n: 1, pct: 50, color: colorHex(w.today?.element || w.element) }, { n: 1, pct: 50, color: colorHex(w.today?.branchElement || w.element) }] }),
-    head: es(clip(w.today?.relation?.line || w.today?.condition?.line, 46)),
-    desc: es(clip((w.activity || []).join(' · '), 64)),
-    body: [
-      ROWS([
-        { k: '움직임', v: clip(w.workout || (w.activity || [])[0] || '', 46) },
-        { k: '리듬', v: clip(w.rhythm, 46) },
-        { k: '덜어낼 것', v: clip(avoid || w.eat, 46) },
-        { k: '잠', v: clip(w.sleep, 46) },
-      ]),
-    ].join(''),
+    no: 1,
+    label: '일주 정체성',
+    first: true,
+    action: `<button class="mini" data-act="ilju-detail">일주 자세히</button>`,
+    visual: vField(`
+      <div class="vplain">${es(plain)}</div>
+      <div class="vline" aria-hidden="true"></div>
+      <div class="vsub">${es(tech)}</div>
+    `, { bars: sd.bars, cls: 'v-identity' }),
+    head: es(clip(row?.read || sd.dayPoint, 54)),
+    desc: es(clip(`${r.character.nickname} · ${r.character.tag}`, 60)),
+    body: BB('한자로는', [`<span class="k">${es(glyph)}</span>(${es(day ? `${day.stem}${day.branch}` : '')}) — ${es(clip(sd.story?.pillars?.find((x) => x.key === 'day')?.headline || sd.dayPoint, 44))}`]),
+    foot: `<span class="foot-note">${es(r.name)} · ${es(d.birthLabel(app.state.me))} 기준</span>`,
   });
 }
 
-function pageOrigin(app, sd, r) {
+/** ② 원국표 — 일주 하이라이트 + 네 기둥 */
+function pageWonguk(app, sd, r) {
   const day = sd.pillars.find((p) => p.isDay);
-  const glyph = day ? `${day.stemHanja}${day.branchHanja}` : '';
-  const actions = `<button class="mini" data-act="open-edit-me">내 정보</button><button class="mini" data-act="ilju-detail">자세히</button>`;
   return page({
-    no: 6,
-    label: '내 원국',
-    action: actions,
+    no: 2,
+    label: '원국표',
+    action: `<button class="mini" data-act="ilju-detail">기둥 풀이</button>`,
     visual: vPillars(sd.pillars, sd.hasHour),
-    head: es(clip2(`${r.character.nickname} · ${sd.geukguk.name}`, 34)),
-    desc: es(clip(`${r.character.tag} · ${sd.strength.plain}`, 64)),
-    body: [
-      BB('일주 한 줄', [`${es(glyph)} ${es(day ? `${day.stem}${day.branch}` : '')} — ${es(clip(sd.panels?.day?.rows?.[0]?.read || sd.dayPoint, 68))}`]),
-    ].join(''),
+    head: es(clip2(`태어난 네 기둥 — 나는 ${day ? `${day.stem}${day.branch}` : ''} 일주`, 34)),
+    desc: es('빨간 칸이 나를 뜻해요. 칸을 누르면 그 자리 풀이가 열려요.'),
+    body: BB('일주 한 줄', [`<p class="bb-l">${es(clip(sd.panels?.day?.rows?.[0]?.read || sd.dayPoint, 66))}</p>`]),
     foot: `<span class="foot-note">${es(r.name)} · ${es(d.birthLabel(app.state.me))} 기준</span>`,
   });
 }
@@ -353,7 +364,7 @@ function pagePillars(app, sd) {
     </div>`;
   }).join('');
   return page({
-    no: 7,
+    no: 3,
     label: '네 기둥 이야기',
     visual: vGlyph({ glyph: '四柱', en: 'FOUR PILLARS', sub: sd.hasHour ? '연 · 월 · 일 · 시 네 자리' : '연 · 월 · 일 세 자리' }),
     head: es(clip2(story?.pillars?.find((x) => x.key === 'day')?.headline || sd.dayPoint, 40)),
@@ -362,45 +373,49 @@ function pagePillars(app, sd) {
   });
 }
 
-function pageElements(app, sd) {
+/** ④ 오행 · 십성 · 살리는 기운 — 기운 구조를 한 장에 */
+function pageEnergy(app, sd) {
+  const top = [...sd.godBars].sort((a, b) => b.n - a.n)[0];
+  const rel = (sd.relations || []).slice(0, 2).map((r) => r.text).join(' · ');
   return page({
-    no: 8,
-    label: '오행과 기운',
+    no: 4,
+    label: '기운 구조',
     visual: vBars({ bars: sd.bars }),
-    head: es(clip2(`강한 쪽은 ${sd.strong.label}, 비어 있는 쪽은 ${sd.weak.label}`, 34)),
+    head: es(clip2(`넘치는 쪽은 ${sd.strong.label}, 비어 있는 쪽은 ${sd.weak.label}`, 34)),
     desc: es(clip(sd.weak.text, 64)),
-    body: [
-      ROWS([
-        { k: '넘치는 기운', v: `${sd.strong.label} — ${clip(sd.strong.text, 40)}` },
-        { k: '비어 있는 기운', v: `${sd.weak.label} — ${clip(sd.weak.text, 40)}` },
-        { k: '살리는 기운', v: `${clip(sd.yongsin.label, 20)} — ${(sd.yongsin.how || []).slice(0, 2).join(', ')}` },
-      ]),
-    ].join(''),
-    foot: `<span class="foot-note">${es(sd.geukguk.name)} · ${es(sd.strength.label)}</span>`,
+    body: ROWS([
+      { k: '넘치는 기운', v: `${sd.strong.label} — ${clip(sd.strong.text, 34)}` },
+      { k: '비어 있는 기운', v: `${sd.weak.label} — ${clip(sd.weak.text, 34)}` },
+      { k: '살리는 기운', v: `${clip(sd.yongsin.label, 18)} — ${(sd.yongsin.how || []).slice(0, 2).join(', ')}` },
+      { k: '성격 기운', v: `${sd.godTopLabel} ${top ? top.pct : 0}% — ${top ? top.label : ''}` },
+      rel ? { k: '기둥 사이', v: clip(rel, 40) } : null,
+    ]),
+    foot: `<span class="foot-note">${es(sd.geukguk.name)} · ${es(sd.strength.plain)}</span>`,
   });
 }
 
-function pageCalendar(app) {
-  const cal = app.calendar;
-  const sel = app.calendarDay;
-  const actions = `<button class="mini" data-act="month-prev" aria-label="이전 달">‹</button><button class="mini" data-act="month-next" aria-label="다음 달">›</button><button class="mini" data-act="year-sheet">12달</button>`;
-  if (!cal || !sel) {
-    return page({ no: 9, label: '달력', action: actions, visual: vGlyph({ glyph: '月', en: 'CALENDAR' }), head: '달력', desc: '생일을 넣으면 하루하루 흐름이 열려요.' });
-  }
+/** ⑤⑥ 실전 영역 — 일·재물 / 연애·사람 */
+function pageAreas(app, sd, opts) {
+  const list = (opts.keys || []).map((k) => sd.areas.find((a) => a.key === k)).filter(Boolean);
+  if (!list.length) return '';
+  const lead = list[0];
+  const next = list[1];
   return page({
-    no: 9,
-    label: '달력',
-    cls: 'cal',
-    action: actions,
-    visual: vMonth(cal, sel),
-    head: es(`${sel.month}월 ${sel.day}일 · ${sel.iljinLabel}`),
-    desc: es(clip(`${sel.levelWord} · ${sel.line}`, 64)),
-    body: `<div class="chips">
-      <span class="chip ac">지수 ${sel.score}</span>
-      <span class="chip">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
-      <span class="chip">${es(sel.levelWord)}</span>
-    </div>`,
-    foot: `<span class="foot-note">좋은 날은 금색, 조심할 날은 빨간색 칸이에요. 날짜를 누르면 그날로 바뀌어요.</span>`,
+    no: opts.no,
+    label: opts.label,
+    visual: vPoster({
+      big: opts.glyph,
+      en: opts.en,
+      title: list.map((a) => a.title).join(' · '),
+      rows: list.map((a) => ({ k: a.title.split(' ')[0], v: clip(a.head, 30) })),
+      sub: '지금 판에서 이렇게 쓰면 돼요',
+    }),
+    head: es(clip(lead.head, 46)),
+    desc: es(clip(lead.body, 64)),
+    body: [
+      BB(lead.title, [`<p class="bb-l">${es(clip(lead.tip, 66))}</p>`]),
+      next ? BB(next.title, [`<p class="bb-l">${es(clip(next.head, 54))}</p>`, `<p class="bb-l">${es(clip(next.tip, 62))}</p>`]) : '',
+    ].join(''),
   });
 }
 
@@ -411,7 +426,7 @@ function pageFlow(app, sd) {
   const month = sd.month || {};
   const glyphOf = (o) => (o ? `${hanjaOfStem(o.stem)}${hanjaOfBranch(o.branch)}` : '');
   return page({
-    no: 10,
+    no: 7,
     label: '지금과 앞으로',
     visual: vFlow({
       rows: [
@@ -430,104 +445,158 @@ function pageFlow(app, sd) {
         next ? { k: '다음', v: `${next.ganzhi} · ${next.stemGod} · ${next.startAge}살부터` } : null,
       ]),
     ].join(''),
-  });
-}
-
-/** 처방 항목 키 → 포스터에 쓸 짧은 이름 */
-const RX_DESC = [
-  '오늘 하루는 이 네 가지로 정리했어요.',
-  '일과 돈은 이렇게 챙기면 돼요.',
-  '사람을 만날 때 이 여섯 가지만 기억하세요.',
-  '자기 전에 이 하나만 챙기면 돼요.',
-];
-
-const RX_WORD = {
-  week: '이번 주에서 오늘', time: '오전 · 오후 · 밤', golden: '골든타임', tomorrow: '내일',
-  worktime: '일·결정 타이밍', money: '지갑 조심', focus: '집중 자리', distract: '새는 포인트',
-  gap: '겉과 속', talk: '톡 말투', 'people-match': '잘 붙는 사람', attract: '끌리는 쪽 · 도움', handle: '넘기는 법', words: '입 밖에 낼 말',
-  chance: '들어오는 기회', checks: '작게 해치울 것', empty: '비울 것', bite: '한 입 · 소품', amulet: '부적', night: '털고 갈 생각',
-};
-
-/** 20개 처방 — 4챕터를 한 장씩 */
-function pagePrescription(app, h, idx, sd) {
-  const ch = (h.chapters || [])[idx];
-  if (!ch) return '';
-  const items = ch.items.filter((it) => it.key !== 'amulet');
-  const rows = items.map((it) => {
-    if (it.checks) {
-      return `<div class="rx">
-        <p class="rx-t">${es(it.title)}</p>
-        ${it.checks.map((c) => {
-    const on = Boolean(app.checks?.[c.id]);
-    return `<button class="chk ${on ? 'on' : ''}" data-act="check-item" data-check="${c.id}" aria-pressed="${on ? 'true' : 'false'}">
-          <span class="box" aria-hidden="true"></span><span class="tx">${es(c.text)}</span></button>`;
-  }).join('')}
-      </div>`;
-    }
-    const bodyText = it.key === 'golden' ? '' : it.body;
-    const lines = it.rows
-      ? it.rows.map((r) => `<p class="rx-b"><span class="k">${es(r.k)}</span>${es(clip(r.v, 40))}</p>`).join('')
-      : (bodyText ? `<p class="rx-b">${es(clip(bodyText, 74))}</p>` : '');
-    const links = (it.links || []).map((l) => `<p class="rx-b"><span class="k">${es(l.name)} ${l.score}점</span>${es(clip(l.line, 36))}</p>`).join('');
-    const chips = (it.chips || []).map((c) => `<span class="achip">${es(c.k)} ${es(c.v)}</span>`).join('');
-    return `<div class="rx"><p class="rx-t">${es(it.title)}</p>${lines}${links}${chips ? `<div class="rx-chips">${chips}</div>` : ''}${it.chip ? `<div class="rx-chips"><span class="achip">${es(it.chip)}</span></div>` : ''}</div>`;
-  }).join('');
-  return page({
-    no: 10 + idx + 1,
-    label: `오늘의 처방 ${pad2(idx + 1)}`,
-    visual: vPoster({
-      big: pad2(idx + 1),
-      en: 'PRESCRIPTION',
-      rows: items.map((it) => ({ v: RX_WORD[it.key] || it.title })),
-      sub: h.dateLabel,
-      bands: sd.bars.map((b) => b.color),
-    }),
-    head: es(ch.title),
-    desc: es(RX_DESC[idx] || ''),
-    body: `<div class="rx-list">${rows}</div>`,
-  });
-}
-
-function pageClosing(app, h, sd) {
-  return page({
-    no: 10 + (h.chapters || []).length + 1,
-    label: '한 줄 부적',
-    cls: 'invert',
-    visual: vGlyph({ glyph: '符', en: 'TALISMAN', sub: `${h.dateLabel} · 오늘 ${h.score}점` }),
-    head: es(clip(h.amulet, 46)),
-    desc: es('하루 한 번, 문득 떠올려 보세요.'),
-    body: BB('오늘 정리', [`${decMark(h.summary.decision.code)} ${es(h.summary.decision.label)} 쪽으로 하루를 잡았어요.`]),
     foot: `<div class="ctas">
-      <button class="btn ghost" data-act="open-today-share">오늘 부적 저장</button>
-      <button class="btn ghost" data-act="open-self-share">내 사주 카드</button>
+      <button class="btn primary" data-act="go-chemi">케미 보러 가기</button>
+      <button class="btn ghost" data-act="open-self-share">내 사주 카드 저장</button>
     </div>`,
   });
 }
 
+/** 처방 한 줄 — 오늘의 처방 시트에서도 같은 조각을 쓴다 */
+function rxItemHtml(app, it) {
+  if (it.checks) {
+    return `<div class="rx">
+      <p class="rx-t">${es(it.title)}</p>
+      ${it.checks.map((c) => {
+    const on = Boolean(app.checks?.[c.id]);
+    return `<button class="chk ${on ? 'on' : ''}" data-act="check-item" data-check="${c.id}" aria-pressed="${on ? 'true' : 'false'}">
+        <span class="box" aria-hidden="true"></span><span class="tx">${es(c.text)}</span></button>`;
+  }).join('')}
+    </div>`;
+  }
+  const bodyText = it.key === 'golden' ? '' : it.body;
+  const lines = it.rows
+    ? it.rows.map((r) => `<p class="rx-b"><span class="k">${es(r.k)}</span>${es(clip(r.v, 54))}</p>`).join('')
+    : (bodyText ? `<p class="rx-b">${es(clip(bodyText, 96))}</p>` : '');
+  const links = (it.links || []).map((l) => `<p class="rx-b"><span class="k">${es(l.name)} ${l.score}점</span>${es(clip(l.line, 44))}</p>`).join('');
+  const chips = (it.chips || []).map((c) => `<span class="achip">${es(c.k)} ${es(c.v)}</span>`).join('');
+  return `<div class="rx"><p class="rx-t">${es(it.title)}</p>${lines}${links}${chips ? `<div class="rx-chips">${chips}</div>` : ''}${it.chip ? `<div class="rx-chips"><span class="achip">${es(it.chip)}</span></div>` : ''}</div>`;
+}
+
+/** 오늘의 처방 — 네 챕터를 시트 한 장에 모은다 (체크도 여기서) */
+export function prescriptionSheetHtml(app) {
+  const h = app.todayHub;
+  if (!h) return '';
+  return `<h2>오늘의 처방</h2>
+    <p class="sub">오늘 하루에만 쓰는 것들이에요. 해치운 건 눌러서 체크해두세요.</p>
+    ${(h.chapters || []).map((ch) => `<div class="rxg">
+      <p class="rxg-k">${es(ch.title)}</p>
+      ${(ch.items || []).map((it) => rxItemHtml(app, it)).join('')}
+    </div>`).join('')}`;
+}
+
+const CH_SHORT = [
+  { no: '01', k: '하루', s: '기분 · 시간' },
+  { no: '02', k: '일·돈', s: '타이밍 · 지갑' },
+  { no: '03', k: '사람', s: '말투 · 자리' },
+  { no: '04', k: '밤', s: '털고 갈 것' },
+];
+
+/** ⑤ 한 줄 부적 — 오늘 쓸 네 가지 요약 + 다음 행동 */
+function pageTodayClosing(app, h, sd) {
+  const chapters = h.chapters || [];
+  const rows = chapters.map((ch) => {
+    const first = (ch.items || []).find((i) => i.key !== 'amulet' && (i.body || i.rows));
+    const line = first?.body || (first?.rows || []).map((r) => r.v).join(' · ') || '';
+    return `<div class="rx"><p class="rx-t">${es(ch.title)}</p><p class="rx-b">${es(clip(line, 46))}</p></div>`;
+  }).join('');
+  return page({
+    no: 5,
+    label: '한 줄 부적',
+    cls: 'invert tight',
+    visual: vPoster({
+      big: '符',
+      en: 'TALISMAN · TODAY',
+      title: '오늘 쓸 네 가지',
+      rows: CH_SHORT.map((c) => ({ k: c.no, v: `${c.k} · ${c.s}` })),
+      sub: `${h.dateLabel} · ${h.score}점`,
+      bands: (sd?.bars || []).map((b) => b.color),
+    }),
+    head: es(clip(h.amulet, 46)),
+    desc: es('하루 한 번 떠올려 보세요. 오늘 쓸 네 가지는 아래에 있어요.'),
+    body: rows,
+    foot: `<div class="ctas">
+      <button class="btn ghost" data-act="open-prescription">처방 전체 보기</button>
+      <button class="btn primary" data-act="go-chemi">케미 보러 가기</button>
+    </div>`,
+  });
+}
+
+/** ── '오늘' 탭 — 다섯 장 ── */
+export function renderToday(app) {
+  const h = app.todayHub;
+  const sd = app.sajuDetail;
+  if (!app.me || !h || !sd) return renderOnboarding(app);
+  const who = `${app.state.me.name} 님의 사주`;
+  const pages = [
+    pageTodayCover(app, h, sd),
+    pageTodayMistake(app, h),
+    pageTodayMove(app, h),
+    pageBodyDay(app, app.dailyWellbeing, sd),
+    pageTodayClosing(app, h, sd),
+  ].filter(Boolean);
+  return feedShell(app, 'today', pages, { who });
+}
+
+/** ── '내 사주' 탭 — 일주 정체성 → 원국 → 네 기둥 → 기운 → 실전 → 앞으로 ── */
 export function renderMe(app) {
   const h = app.todayHub;
   const sd = app.sajuDetail;
   const r = app.self;
   if (!app.me || !h || !sd || !r) return renderOnboarding(app);
-  const L = makeLedger();
+  const who = `${app.state.me.name} 님의 사주`;
   const pages = [
-    pageTodayCover(app, h, sd),
-    pageTodayMistake(app, h),
-    pageTodayMove(app, h),
-    pageBodyOne(app, app.dailyWellbeing, sd),
-    pageBodyTwo(app, app.dailyWellbeing),
-    pageOrigin(app, sd, r),
+    pageIdentity(app, sd, r),
+    pageWonguk(app, sd, r),
     pagePillars(app, sd),
-    pageElements(app, sd),
-    pageCalendar(app),
+    pageEnergy(app, sd),
+    pageAreas(app, sd, { no: 5, label: '일과 돈', glyph: '職', en: 'WORK · MONEY', keys: ['work', 'money'] }),
+    pageAreas(app, sd, { no: 6, label: '연애와 사람', glyph: '緣', en: 'LOVE · PEOPLE', keys: ['love', 'people'] }),
     pageFlow(app, sd),
-    pagePrescription(app, h, 0, sd),
-    pagePrescription(app, h, 1, sd),
-    pagePrescription(app, h, 2, sd),
-    pagePrescription(app, h, 3, sd),
-    pageClosing(app, h, sd),
   ].filter(Boolean);
-  return feedShell(app, 'me', pages);
+  return feedShell(app, 'me', pages, { who });
+}
+
+/** ── '달력' 탭 — 한 달 격자 + 고른 날 상세 ── */
+export function dayCardHtml(app, sel) {
+  if (!sel) return '';
+  return `<div class="cd-top"><span class="cd-date">${sel.month}월 ${sel.day}일</span><span class="cd-iljin">${es(sel.iljinLabel)}</span></div>
+    <div class="cd-score">${sel.score}<i>점</i><span class="cd-word">${es(sel.levelWord)}</span></div>
+    <p class="cd-line">${es(clip(sel.line, 80))}</p>
+    <div class="chips">
+      <span class="chip ac">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
+      <span class="chip">${es(clip(sel.relLine, 28))}</span>
+    </div>`;
+}
+
+export function renderCalendar(app) {
+  if (!app.me) return renderOnboarding(app);
+  const cal = app.calendar;
+  const sel = app.calendarDay;
+  const who = `${app.state.me.name} 님의 사주`;
+  const nav = `<div class="cal-nav">
+    <button class="mini" data-act="month-prev" aria-label="이전 달">‹</button>
+    <button class="mini" data-act="month-next" aria-label="다음 달">›</button>
+    <button class="mini" data-act="year-sheet">12달</button>
+  </div>`;
+  return `${themeMeta(app, '달력', { who })}
+  <main class="docpage calpage" data-page="calendar">
+    <section class="cal-top">
+      <div class="cal-title">
+        <div class="kick"><span>달력</span><span class="kick-sep"></span><span>좋은 날 · 조심할 날</span></div>
+        <h1 class="doc-h">${cal ? es(cal.label) : '달력'}</h1>
+      </div>
+      ${nav}
+    </section>
+    ${cal ? `<p class="doc-lead">${es(cal.monthLine)}</p>
+      ${legendHtml()}
+      <div class="calgrid">${monthGrid(cal, sel, { cls: 'compact' })}</div>
+      <div class="cal-day" id="cal-day" aria-live="polite">${dayCardHtml(app, sel)}</div>
+      <p class="foot-note">날짜를 누르면 그날 하루가 바로 아래에 열려요. 좋은 날은 금색, 조심할 날은 빨간색 칸이에요.</p>`
+      : '<p class="sub">생일을 넣으면 하루하루 흐름이 열려요.</p>'}
+    <p class="colophon">일진과 내 원국이 만나는 방식으로 봤어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
+  </main>
+  ${tabbar('calendar')}`;
 }
 
 /* ---------------- 달력 12달 시트 ---------------- */
@@ -651,7 +720,8 @@ export function renderPairFeed(app) {
 
   const rail = `<div class="prail" role="list" aria-label="사람 바꾸기">
     ${app.people.map((p) => `<button class="prail-item ${p.id === b.id ? 'on' : ''}" data-act="open-person" data-id="${p.id}" role="listitem">${es(p.name)}</button>`).join('')}
-    <button class="prail-item add" data-act="close-pair">목록</button>
+    <button class="prail-item add" data-act="open-add">+ 새 사람</button>
+    <button class="prail-item add" data-act="close-pair">‹ 목록</button>
   </div>`;
 
   const modeTabs = `<div class="mtabs" role="tablist" aria-label="보는 방식">
@@ -680,7 +750,7 @@ export function renderPairFeed(app) {
       no: 1,
       label: '케미 커버',
       first: true,
-      action: `<button class="mini" data-act="open-edit-person" data-id="${b.id}">정보</button><button class="mini" data-act="open-share">표지</button>`,
+      action: `<button class="mini" data-act="close-pair" aria-label="내 사람들 목록으로">‹ 목록</button><button class="mini" data-act="open-edit-person" data-id="${b.id}">상대 정보 수정</button><button class="mini" data-act="open-share">포스터</button>`,
       visual: vDuo({
         score: pair.score,
         band: `${pair.band.label} · 오늘 ${pair.todayScore}점`,
@@ -707,8 +777,8 @@ export function renderPairFeed(app) {
         ]),
       ].join(''),
       foot: `<div class="ctas">
-        <button class="btn primary" data-act="open-share">표지 저장</button>
-        <button class="btn ghost" data-act="copy-chemi">요약 복사</button>
+        <button class="btn primary" data-act="open-share">포스터 이미지 저장</button>
+        <button class="btn ghost" data-act="copy-chemi">케미 요약 복사</button>
       </div>`,
     }),
     page({
@@ -814,14 +884,19 @@ export function renderPairFeed(app) {
         `<div class="rx"><p class="rx-k">03 한 방</p><p class="rx-b">${es(clip(praiseLine, 62))}</p></div>`,
         `<div class="rx"><p class="rx-k">04 자리</p><p class="rx-b">${es(clip(rem.place, 62))}</p></div>`,
       ].join(''),
-      foot: `<div class="ctas three">
-        <button class="btn primary" data-act="open-share">표지 저장</button>
-        <button class="btn ghost" data-act="copy-chemi">공유</button>
-        <button class="btn ghost" data-act="next-person">다음 사람</button>
+      foot: `<div class="ctas">
+        <button class="btn primary" data-act="open-share">포스터 이미지 저장</button>
+        <button class="btn ghost" data-act="copy-chemi">케미 요약 복사</button>
+      </div>
+      <div class="p-subcta">
+        ${app.people.length > 1 ? '<button class="mini" data-act="compare-others">다른 사람과 비교</button><button class="mini" data-act="next-person">다음 사람</button>' : ''}
+        <button class="mini" data-act="open-add">+ 새 사람 등록</button>
+        <button class="mini" data-act="open-invite">초대장 보내기</button>
       </div>`,
     }),
   ];
-  return feedShell(app, 'chemi', pages, { total: pages.length });
+  const who = `${a.name} 님의 사주`;
+  return feedShell(app, 'chemi', pages, { total: pages.length, who });
 }
 
 export function renderChemi(app) {
@@ -858,10 +933,21 @@ export function renderPeople(app) {
   const all = app.people;
   const rel = app.ui.rel || 'all';
   const list = all.filter((p) => rel === 'all' || relOf(p) === rel);
+  const who = `${app.state.me?.name || '나'} 님의 사주`;
   const filters = `<div class="filters">
-    <button class="fl ${rel === 'all' ? 'on' : ''}" data-act="rel" data-rel="all">전체</button>
+    <button class="fl ${rel === 'all' ? 'on' : ''}" data-act="rel" data-rel="all">전체 ${all.length}</button>
     ${RELATIONS.map((r) => `<button class="fl ${rel === r ? 'on' : ''}" data-act="rel" data-rel="${r}">${r}</button>`).join('')}
   </div>`;
+
+  /* 걸러낸 목록이 비었을 때 — 뚫린 화면 대신 이유와 다음 행동 */
+  const filterEmpty = all.length && !list.length ? `<div class="empty-filter">
+    <b>${rel}으로 등록된 사람이 없어요</b>
+    <p>+ 를 눌러 ${rel}을 추가하면 바로 케미가 열려요.</p>
+    <div class="cta-row">
+      <button class="btn primary" data-act="open-add">${rel} 추가</button>
+      <button class="btn ghost" data-act="rel" data-rel="all">전체 보기</button>
+    </div>
+  </div>` : '';
 
   const grid = all.length ? `<div class="cgrid">
     ${list.map((p) => catCard(app, p, all.indexOf(p))).join('')}
@@ -871,30 +957,47 @@ export function renderPeople(app) {
       <span class="citem-name">새 사람</span>
       <span class="citem-meta">생일만 알면 돼요</span>
     </button>
-  </div>` : `<div class="empty-box">
-    <b>아직 등록된 사람이 없어요</b>
-    <p>첫 사람을 올려보세요. 상대 생일만 알면 바로 케미가 나와요.</p>
+  </div>` : '';
+
+  /* 사람이 적을 때 빈 자리를 안내로 채운다 */
+  const guide = all.length < 4 ? `<div class="ppl-guide">
+    <b>함께 일하는 동료나 친구의 생일을 넣어보세요</b>
+    <p>생일만 알면 그 사람과 내 사주가 어디서 맞고 어디서 부딪히는지 일곱 장으로 펼쳐 볼 수 있어요.</p>
     <div class="cta-row">
-      <button class="btn primary" data-act="open-add">상대 추가</button>
-      <button class="btn ghost" data-act="open-invite">초대 링크</button>
+      <button class="btn primary" data-act="open-add">사람 추가</button>
+      <button class="btn ghost" data-act="open-invite">초대 링크 보내기</button>
     </div>
-  </div>
-  <div class="sample-box">
+  </div>` : '';
+
+  const samples = `<div class="sample-box">
     <div class="sample-head"><b>예시로 먼저 볼까요</b><span>누르면 예시 사람이 올라가고 케미가 바로 열려요</span></div>
     <div class="cta-row">
       ${SAMPLE_PEOPLE.map((s) => `<button class="mini" data-act="add-sample" data-key="${s.key}">${d.esc(s.name)} · ${d.esc(s.role)}</button>`).join('')}
     </div>
   </div>`;
 
-  return `${themeMeta(app, '내 사람들')}
+  const empty = !all.length ? `<div class="empty-box">
+    <b>아직 등록된 사람이 없어요</b>
+    <p>첫 사람을 올려보세요. 상대 생일만 알면 바로 케미가 나와요.</p>
+    <div class="cta-row">
+      <button class="btn primary" data-act="open-add">상대 추가</button>
+      <button class="btn ghost" data-act="open-invite">초대 링크</button>
+    </div>
+  </div>` : '';
+
+  return `${themeMeta(app, '내 사람들', { who })}
   <main class="docpage people" data-page="people">
     <section class="doc-cover">
       <div class="kick"><span>내 사람들</span><span class="kick-sep"></span><span>생일만 알면</span></div>
       <h1 class="doc-h">사람마다,<br/>케미는 다르니까</h1>
-      <p class="doc-lead">생일만 알면 그 사람과 내 사주가 어디서 맞고 어디서 부딪히는지 일곱 장으로 펼쳐 볼 수 있어요.</p>
+      <p class="doc-lead">${all.length ? `${all.length}명과 케미를 봤어요. 카드를 누르면 일곱 장이 열립니다.` : '생일만 알면 그 사람과 내 사주가 어디서 맞고 어디서 부딪히는지 일곱 장으로 펼쳐 볼 수 있어요.'}</p>
     </section>
     ${filters}
+    ${filterEmpty}
     ${grid}
+    ${guide}
+    ${samples}
+    ${empty}
     ${all.length >= 2 ? `<div class="ppl-tools">
       ${app.ui.selectMode ? '<button class="btn ghost sm" data-act="toggle-select">선택 그만두기</button>' : '<button class="btn ghost sm" data-act="toggle-select">여러 명 비교하기</button>'}
       <button class="btn ghost sm" data-act="open-invite">초대 링크</button>
@@ -953,7 +1056,7 @@ export function renderInvite(app) {
           </div></div>
         ${birthField('iv', {})}
         <div class="field">${timeField('iv', '')}</div>
-        <div class="field"><div class="label">성별</div>${genderSeg('iv', 'F')}</div>
+        <div class="field"><div class="label">성별 <span class="opt">필수</span></div>${genderSeg('iv', '')}</div>
       </div>
       <button type="submit" class="btn primary mt16">케미 열기</button>
     </form>

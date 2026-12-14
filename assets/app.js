@@ -8369,6 +8369,8 @@
     \u990A: ["\uC591", "\uAE30\uB984"],
     \u904B: ["\uC6B4", "\uD750\uB984"],
     \u4ECA: ["\uAE08", "\uC9C0\uAE08"],
+    \u8077: ["\uC9C1", "\uC77C\uC790\uB9AC"],
+    \u7DE3: ["\uC5F0", "\uC778\uC5F0"],
     /* 케미 결 9종 */
     \u7D50: ["\uACB0", "\uB9FA\uC5B4\uC9D0"],
     \u5F15: ["\uC778", "\uB04C\uC5B4\uB2F9\uAE40"],
@@ -8418,9 +8420,10 @@
     return `${MON[date.getMonth()]} ${date.getFullYear()}`;
   }
   var TABS = [
-    { key: "people", label: "\uB0B4 \uC0AC\uB78C\uB4E4" },
-    { key: "chemi", label: "\uCF00\uBBF8 \uD1A0\uD06C" },
-    { key: "me", label: "\uB098" }
+    { key: "today", label: "\uC624\uB298" },
+    { key: "me", label: "\uB0B4 \uC0AC\uC8FC" },
+    { key: "chemi", label: "\uCF00\uBBF8" },
+    { key: "calendar", label: "\uB2EC\uB825" }
   ];
   function dropStrayQuote(s2, q2) {
     let open = false;
@@ -8545,8 +8548,9 @@
     const total = pad22(opts.total || 1);
     const index = pad22(opts.index || 1);
     const meta = opts.meta || `${index} / ${total}`;
+    const who = opts.who ? `<button class="who" data-act="who-me" aria-label="${esc(opts.who)} \xB7 \uB0B4 \uC815\uBCF4 \uC218\uC815"><span class="who-n">${esc(opts.who)}</span><span class="who-e">\uC218\uC815</span></button>` : '<span class="brand">SAJU-CHEMI</span>';
     return `<header class="topbar">
-    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span><span class="brand">SAJU-CHEMI</span></div>
+    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span>${who}</div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app2.todayDate)}</span>
       <span class="dot" aria-hidden="true">\xB7</span>
@@ -8556,8 +8560,8 @@
   </header>`;
   }
   function tabbar(active) {
-    return `<nav class="tabbar" aria-label="\uC8FC\uC694 \uD654\uBA74">
-    ${TABS.map((t2) => `<button data-act="tab" data-tab="${t2.key}" class="tab ${active === t2.key ? "on" : ""}" aria-current="${active === t2.key ? "page" : "false"}">${t2.label}</button>`).join("")}
+    return `<nav class="tabbar" aria-label="\uC8FC\uC694 \uD654\uBA74" data-active="${active}">
+    ${TABS.map((t2) => `<button data-act="tab" data-tab="${t2.key}" class="tab ${active === t2.key ? "on is-active" : ""}" aria-current="${active === t2.key ? "page" : "false"}">${t2.label}</button>`).join("")}
   </nav>`;
   }
   function feedShell(app2, tab, pages, opts = {}) {
@@ -8717,7 +8721,15 @@
     <p class="vp-note">${hasHour ? "\uD0DC\uC5B4\uB09C \uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC740 \uB124 \uAE30\uB465" : "\uC2DC\uAC04\uC744 \uBAA8\uB974\uBA74 \uC138 \uAE30\uB465\uC73C\uB85C \uBD10\uC694"} \xB7 \uBE68\uAC04 \uCE78\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uC77C\uC8FC\uC608\uC694</p>
   </div>`;
   }
-  function vMonth(cal, sel) {
+  function legendHtml() {
+    return `<div class="vcal-legend">
+    <span class="lg good"><i></i>\uC88B\uC740 \uB0A0</span>
+    <span class="lg care"><i></i>\uC870\uC2EC\uD560 \uB0A0</span>
+    <span class="lg today"><i></i>\uC624\uB298</span>
+    <span class="lg sel"><i></i>\uACE0\uB978 \uB0A0</span>
+  </div>`;
+  }
+  function monthGrid(cal, sel, opts = {}) {
     const rows = cal.rows.map((row) => `<div class="vcal-row">${row.map((c2) => {
       if (c2.blank) return '<span class="vcal-cell blank" aria-hidden="true"></span>';
       const on = sel && sel.date === c2.date;
@@ -8734,21 +8746,8 @@
       ${c2.isToday ? '<span class="vcal-today">\uC624\uB298</span>' : ""}
     </button>`;
     }).join("")}</div>`).join("");
-    const legend = `<div class="vcal-legend">
-    <span class="lg good"><i></i>\uC88B\uC740 \uB0A0</span>
-    <span class="lg care"><i></i>\uC870\uC2EC\uD560 \uB0A0</span>
-    <span class="lg today"><i></i>\uC624\uB298</span>
-    <span class="lg sel"><i></i>\uACE0\uB978 \uB0A0</span>
-  </div>`;
-    return `<div class="vmonth">
-    <div class="vmonth-head">
-      <span class="vm-title">${esc(cal.label)}</span>
-      <span class="vm-sub">\uC88B\uC740 \uB0A0 ${cal.good}\uC77C \xB7 \uC870\uC2EC\uD560 \uB0A0 ${cal.caution}\uC77C</span>
-    </div>
-    <div class="vcal-head">${cal.head.map((h2, i2) => `<span class="${i2 === 0 ? "sun" : i2 === 6 ? "sat" : ""}">${esc(h2)}</span>`).join("")}</div>
-    <div class="vcal-body">${rows}</div>
-    ${legend}
-  </div>`;
+    return `<div class="vcal-head">${cal.head.map((h2, i2) => `<span class="${i2 === 0 ? "sun" : i2 === 6 ? "sat" : ""}">${esc(h2)}</span>`).join("")}</div>
+    <div class="vcal-body ${opts.cls || ""}">${rows}</div>`;
   }
   function vFlow(o2) {
     return `<div class="vflow">
@@ -8858,14 +8857,14 @@
   <span class="br-k">${es(x2.k)}</span><span class="br-v">${es(x2.v)}</span>
 </div>`).join("")}</div>`;
   var KEYLINE = (k2, v2) => `<p class="bb-l"><span class="k">${es(k2)}</span>${es(v2)}</p>`;
-  function genderSeg(prefix, value = "F") {
+  function genderSeg(prefix, value = "") {
     return `<div class="seg" data-seg="${prefix}">
     <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${value === "F" ? "on" : ""}">\uC5EC\uC131</button>
     <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${value === "M" ? "on" : ""}">\uB0A8\uC131</button>
   </div>
   <input type="hidden" id="${prefix}-gender" value="${value}"/>`;
   }
-  function relationSeg(prefix, value = "\uCE5C\uAD6C") {
+  function relationSeg(prefix, value = "") {
     return `<div class="seg" data-rel-seg="${prefix}">
     ${RELATIONS.map((r2) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r2}" class="${value === r2 ? "on" : ""}">${r2}</button>`).join("")}
   </div>
@@ -8914,10 +8913,9 @@
     </div>`;
   }
   var STEP_LABELS = ["\uAE30\uBCF8 \uC815\uBCF4", "\uC0DD\uB144\uC6D4\uC77C", "\uC2DC\uAC04"];
-  function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = false, extra = "", alwaysSubmit = false, attrs = "" }) {
+  function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = false, extra = "", attrs = "" }) {
     const s2 = Math.min(3, Math.max(1, Number(step) || 1));
-    const showSubmit = alwaysSubmit || s2 === 3;
-    return `<form id="${id}" autocomplete="off" data-step="${s2}" data-always-submit="${alwaysSubmit ? "1" : "0"}" ${attrs}>
+    return `<form id="${id}" autocomplete="off" data-step="${s2}" ${attrs}>
     <div class="fsteps" data-fsteps>
       ${STEP_LABELS.map((lab, i2) => `<span class="fstep-pill ${s2 === i2 + 1 ? "on" : ""} ${s2 > i2 + 1 ? "done" : ""}" data-step-pill="${i2 + 1}">
         <b>${pad22(i2 + 1)}</b>${lab}</span>`).join("")}
@@ -8930,8 +8928,8 @@
           <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
         </div>
       </div>
-      ${withRelation ? `<div class="field"><div class="label">\uAD00\uACC4 <span class="opt">\uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</span></div>${relationSeg(prefix, person.relation || "\uCE5C\uAD6C")}</div>` : ""}
-      <div class="field"><div class="label">\uC131\uBCC4</div>${genderSeg(prefix, person.gender || "F")}</div>
+      ${withRelation ? `<div class="field"><div class="label">\uAD00\uACC4 <span class="opt">\uD544\uC218 \xB7 \uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</span></div>${relationSeg(prefix, person.relation || "")}</div>` : ""}
+      <div class="field"><div class="label">\uC131\uBCC4 <span class="opt">\uD544\uC218 \xB7 \uB300\uC6B4\xB7\uC778\uC5F0 \uD574\uC11D\uC5D0 \uC4F0\uC5EC\uC694</span></div>${genderSeg(prefix, person.gender || "")}</div>
       ${extra}
     </div>
     <div class="fstep" data-fstep="2" ${s2 === 2 ? "" : "hidden"}>
@@ -8944,7 +8942,7 @@
     <div class="fstep-nav">
       <button type="button" class="btn ghost" data-act="step-back" ${s2 === 1 ? "disabled" : ""}>\uC774\uC804</button>
       <button type="button" class="btn primary" data-act="step-next" ${s2 === 3 ? "hidden" : ""}>\uB2E4\uC74C</button>
-      <button type="submit" class="btn primary" ${showSubmit ? "" : "hidden"}>${es(submitLabel)}</button>
+      <button type="submit" class="btn primary" ${s2 === 3 ? "" : "hidden"}>${es(submitLabel)}</button>
     </div>
   </form>`;
   }
@@ -8958,9 +8956,9 @@
       <p class="doc-lead">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, \uC0AC\uB78C\uACFC\uC758 \uCF00\uBBF8\uAE4C\uC9C0. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
     </section>
     ${stepForm({ id: "form-start", prefix: "me", person: me2, submitLabel: "\uB0B4 \uC0AC\uC8FC \uC5F4\uAE30", step: app2.ui.formStep || 1 })}
-    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
+    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uC9C0\uAE08 \uB123\uB294 \uAC74 \uB098 \uD558\uB098 \u2014 \uC0AC\uB78C \uCF00\uBBF8\uB294 '\uCF00\uBBF8' \uD0ED\uC5D0\uC11C \uB530\uB85C \uB123\uC5B4\uC694.</p>
   </main>
-  ${tabbar("me")}`;
+  ${tabbar("today")}`;
   }
   function tenGodPanelHtml(sd, key) {
     const p2 = sd && sd.panels ? sd.panels[key] : null;
@@ -9045,22 +9043,28 @@
       return (_c = (_b = (_a = h2.chapters) == null ? void 0 : _a.find((c2) => c2.key === ch)) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === key);
     };
     const golden = item("day", "golden");
+    const time = item("day", "time");
     return page({
       no: 3,
       label: "\uBA39\uD788\uB294 \uD55C \uC218",
       visual: vClock({ label: h2.golden }),
       head: es(clip(h2.summary.move, 46)),
-      desc: es(clip(golden == null ? void 0 : golden.body, 64))
+      desc: es(clip(golden == null ? void 0 : golden.body, 64)),
+      body: [
+        time ? ROWS((time.rows || []).map((r2) => ({ k: r2.k, v: clip(r2.v, 40) }))) : "",
+        `<div class="chips"><span class="chip ac">${es(h2.golden)}</span>${(golden == null ? void 0 : golden.chip) ? `<span class="chip">${es(golden.chip)}</span>` : ""}</div>`
+      ].join("")
     });
   }
-  function pageBodyOne(app2, w2, sd) {
-    var _a, _b, _c, _d, _e2, _f, _g;
+  function pageBodyDay(app2, w2, sd) {
+    var _a, _b, _c, _d, _e2, _f;
     if (!w2) return page({ no: 4, label: "\uC624\uB298 \uBAB8", visual: vGlyph({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
     const tags = [
       { k: "\uCCB4\uC9C8", v: w2.label },
       { k: "\uC624\uB298", v: ((_a = w2.today) == null ? void 0 : _a.label) || "" },
       { k: "\uBC1B\uCCD0\uC8FC\uB294 \uAE30\uC6B4", v: elLabel2(((_b = sd == null ? void 0 : sd.yongsin) == null ? void 0 : _b.element) || w2.element) }
     ].filter((t2) => t2.v);
+    const avoid = (w2.avoid || []).slice(0, 2).join(" \xB7 ");
     return page({
       no: 4,
       label: "\uC624\uB298 \uBAB8",
@@ -9071,47 +9075,49 @@
       <div class="velg in">${tags.map((t2) => `<span>${es(t2.k)}<em>${es(t2.v)}</em></span>`).join("")}</div>
     `, { bars: sd == null ? void 0 : sd.bars, cls: "v-body" }),
       head: es(clip((_f = (_e2 = w2.today) == null ? void 0 : _e2.condition) == null ? void 0 : _f.line, 46)),
-      desc: es(clip((_g = w2.strength) == null ? void 0 : _g.line, 64)),
-      body: ROWS((w2.meals || []).slice(0, 3).map((m2) => ({ k: m2.when, v: clip(m2.menu, 30) }))),
+      desc: es(clip((w2.activity || []).join(" \xB7 "), 64)),
+      body: ROWS([
+        ...(w2.meals || []).slice(0, 3).map((m2) => ({ k: m2.when, v: clip(m2.menu, 30) })),
+        { k: "\uC6C0\uC9C1\uC784", v: clip(w2.workout || (w2.activity || [])[0] || "", 42) },
+        { k: "\uB35C\uC5B4\uB0BC \uAC83", v: clip(avoid || w2.eat, 42) }
+      ]),
       foot: `<span class="foot-note">\uD55C \uC811\uC2DC\uB294 \uC624\uB298 \uAE30\uC6B4\uC5D0 \uB9DE\uCDB0 \uACE8\uB790\uC5B4\uC694.</span>`
     });
   }
-  function pageBodyTwo(app2, w2) {
-    var _a, _b, _c, _d, _e2, _f, _g;
-    if (!w2) return page({ no: 5, label: "\uC624\uB298 \uBAB8", visual: vGlyph({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
-    const avoid = (w2.avoid || []).slice(0, 3).join(" \xB7 ");
+  function pageIdentity(app2, sd, r2) {
+    var _a, _b, _c, _d, _e2, _f;
+    const day = sd.pillars.find((p2) => p2.isDay);
+    const row = (_c = (_b = (_a = sd.panels) == null ? void 0 : _a.day) == null ? void 0 : _b.rows) == null ? void 0 : _c[0];
+    const glyph = day ? `${day.stemHanja}${day.branchHanja}` : "";
+    const plain = (row == null ? void 0 : row.plain) || (day ? `${day.stem}${day.branch} \uC77C\uC8FC` : "\uB0B4 \uC77C\uC8FC");
+    const tech = [glyph ? `${glyph} (${day.stem}${day.branch})` : "", sd.geukguk.name, sd.strength.plain].filter(Boolean).join(" \xB7 ");
     return page({
-      no: 5,
-      label: "\uC624\uB298 \uBAB8",
-      cls: "invert",
-      visual: vGlyph({ glyph: "\u990A", en: "CARE", sub: `${w2.label} \uCCB4\uC9C8 \xB7 \uC624\uB298 ${((_a = w2.today) == null ? void 0 : _a.label) || ""}`, bars: [{ n: 1, pct: 50, color: colorHex(((_b = w2.today) == null ? void 0 : _b.element) || w2.element) }, { n: 1, pct: 50, color: colorHex(((_c = w2.today) == null ? void 0 : _c.branchElement) || w2.element) }] }),
-      head: es(clip(((_e2 = (_d = w2.today) == null ? void 0 : _d.relation) == null ? void 0 : _e2.line) || ((_g = (_f = w2.today) == null ? void 0 : _f.condition) == null ? void 0 : _g.line), 46)),
-      desc: es(clip((w2.activity || []).join(" \xB7 "), 64)),
-      body: [
-        ROWS([
-          { k: "\uC6C0\uC9C1\uC784", v: clip(w2.workout || (w2.activity || [])[0] || "", 46) },
-          { k: "\uB9AC\uB4EC", v: clip(w2.rhythm, 46) },
-          { k: "\uB35C\uC5B4\uB0BC \uAC83", v: clip(avoid || w2.eat, 46) },
-          { k: "\uC7A0", v: clip(w2.sleep, 46) }
-        ])
-      ].join("")
+      no: 1,
+      label: "\uC77C\uC8FC \uC815\uCCB4\uC131",
+      first: true,
+      action: `<button class="mini" data-act="ilju-detail">\uC77C\uC8FC \uC790\uC138\uD788</button>`,
+      visual: vField(`
+      <div class="vplain">${es(plain)}</div>
+      <div class="vline" aria-hidden="true"></div>
+      <div class="vsub">${es(tech)}</div>
+    `, { bars: sd.bars, cls: "v-identity" }),
+      head: es(clip((row == null ? void 0 : row.read) || sd.dayPoint, 54)),
+      desc: es(clip(`${r2.character.nickname} \xB7 ${r2.character.tag}`, 60)),
+      body: BB("\uD55C\uC790\uB85C\uB294", [`<span class="k">${es(glyph)}</span>(${es(day ? `${day.stem}${day.branch}` : "")}) \u2014 ${es(clip(((_f = (_e2 = (_d = sd.story) == null ? void 0 : _d.pillars) == null ? void 0 : _e2.find((x2) => x2.key === "day")) == null ? void 0 : _f.headline) || sd.dayPoint, 44))}`]),
+      foot: `<span class="foot-note">${es(r2.name)} \xB7 ${es(birthLabel(app2.state.me))} \uAE30\uC900</span>`
     });
   }
-  function pageOrigin(app2, sd, r2) {
+  function pageWonguk(app2, sd, r2) {
     var _a, _b, _c, _d;
     const day = sd.pillars.find((p2) => p2.isDay);
-    const glyph = day ? `${day.stemHanja}${day.branchHanja}` : "";
-    const actions = `<button class="mini" data-act="open-edit-me">\uB0B4 \uC815\uBCF4</button><button class="mini" data-act="ilju-detail">\uC790\uC138\uD788</button>`;
     return page({
-      no: 6,
-      label: "\uB0B4 \uC6D0\uAD6D",
-      action: actions,
+      no: 2,
+      label: "\uC6D0\uAD6D\uD45C",
+      action: `<button class="mini" data-act="ilju-detail">\uAE30\uB465 \uD480\uC774</button>`,
       visual: vPillars(sd.pillars, sd.hasHour),
-      head: es(clip2(`${r2.character.nickname} \xB7 ${sd.geukguk.name}`, 34)),
-      desc: es(clip(`${r2.character.tag} \xB7 ${sd.strength.plain}`, 64)),
-      body: [
-        BB("\uC77C\uC8FC \uD55C \uC904", [`${es(glyph)} ${es(day ? `${day.stem}${day.branch}` : "")} \u2014 ${es(clip(((_d = (_c = (_b = (_a = sd.panels) == null ? void 0 : _a.day) == null ? void 0 : _b.rows) == null ? void 0 : _c[0]) == null ? void 0 : _d.read) || sd.dayPoint, 68))}`])
-      ].join(""),
+      head: es(clip2(`\uD0DC\uC5B4\uB09C \uB124 \uAE30\uB465 \u2014 \uB098\uB294 ${day ? `${day.stem}${day.branch}` : ""} \uC77C\uC8FC`, 34)),
+      desc: es("\uBE68\uAC04 \uCE78\uC774 \uB098\uB97C \uB73B\uD574\uC694. \uCE78\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC \uD480\uC774\uAC00 \uC5F4\uB824\uC694."),
+      body: BB("\uC77C\uC8FC \uD55C \uC904", [`<p class="bb-l">${es(clip(((_d = (_c = (_b = (_a = sd.panels) == null ? void 0 : _a.day) == null ? void 0 : _b.rows) == null ? void 0 : _c[0]) == null ? void 0 : _d.read) || sd.dayPoint, 66))}</p>`]),
       foot: `<span class="foot-note">${es(r2.name)} \xB7 ${es(birthLabel(app2.state.me))} \uAE30\uC900</span>`
     });
   }
@@ -9129,7 +9135,7 @@
     </div>`;
     }).join("");
     return page({
-      no: 7,
+      no: 3,
       label: "\uB124 \uAE30\uB465 \uC774\uC57C\uAE30",
       visual: vGlyph({ glyph: "\u56DB\u67F1", en: "FOUR PILLARS", sub: sd.hasHour ? "\uC5F0 \xB7 \uC6D4 \xB7 \uC77C \xB7 \uC2DC \uB124 \uC790\uB9AC" : "\uC5F0 \xB7 \uC6D4 \xB7 \uC77C \uC138 \uC790\uB9AC" }),
       head: es(clip2(((_b = (_a = story == null ? void 0 : story.pillars) == null ? void 0 : _a.find((x2) => x2.key === "day")) == null ? void 0 : _b.headline) || sd.dayPoint, 40)),
@@ -9137,44 +9143,46 @@
       body: `<div class="pcards">${cards}</div>`
     });
   }
-  function pageElements(app2, sd) {
+  function pageEnergy(app2, sd) {
+    const top = [...sd.godBars].sort((a2, b2) => b2.n - a2.n)[0];
+    const rel = (sd.relations || []).slice(0, 2).map((r2) => r2.text).join(" \xB7 ");
     return page({
-      no: 8,
-      label: "\uC624\uD589\uACFC \uAE30\uC6B4",
+      no: 4,
+      label: "\uAE30\uC6B4 \uAD6C\uC870",
       visual: vBars({ bars: sd.bars }),
-      head: es(clip2(`\uAC15\uD55C \uCABD\uC740 ${sd.strong.label}, \uBE44\uC5B4 \uC788\uB294 \uCABD\uC740 ${sd.weak.label}`, 34)),
+      head: es(clip2(`\uB118\uCE58\uB294 \uCABD\uC740 ${sd.strong.label}, \uBE44\uC5B4 \uC788\uB294 \uCABD\uC740 ${sd.weak.label}`, 34)),
       desc: es(clip(sd.weak.text, 64)),
-      body: [
-        ROWS([
-          { k: "\uB118\uCE58\uB294 \uAE30\uC6B4", v: `${sd.strong.label} \u2014 ${clip(sd.strong.text, 40)}` },
-          { k: "\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4", v: `${sd.weak.label} \u2014 ${clip(sd.weak.text, 40)}` },
-          { k: "\uC0B4\uB9AC\uB294 \uAE30\uC6B4", v: `${clip(sd.yongsin.label, 20)} \u2014 ${(sd.yongsin.how || []).slice(0, 2).join(", ")}` }
-        ])
-      ].join(""),
-      foot: `<span class="foot-note">${es(sd.geukguk.name)} \xB7 ${es(sd.strength.label)}</span>`
+      body: ROWS([
+        { k: "\uB118\uCE58\uB294 \uAE30\uC6B4", v: `${sd.strong.label} \u2014 ${clip(sd.strong.text, 34)}` },
+        { k: "\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4", v: `${sd.weak.label} \u2014 ${clip(sd.weak.text, 34)}` },
+        { k: "\uC0B4\uB9AC\uB294 \uAE30\uC6B4", v: `${clip(sd.yongsin.label, 18)} \u2014 ${(sd.yongsin.how || []).slice(0, 2).join(", ")}` },
+        { k: "\uC131\uACA9 \uAE30\uC6B4", v: `${sd.godTopLabel} ${top ? top.pct : 0}% \u2014 ${top ? top.label : ""}` },
+        rel ? { k: "\uAE30\uB465 \uC0AC\uC774", v: clip(rel, 40) } : null
+      ]),
+      foot: `<span class="foot-note">${es(sd.geukguk.name)} \xB7 ${es(sd.strength.plain)}</span>`
     });
   }
-  function pageCalendar(app2) {
-    const cal = app2.calendar;
-    const sel = app2.calendarDay;
-    const actions = `<button class="mini" data-act="month-prev" aria-label="\uC774\uC804 \uB2EC">\u2039</button><button class="mini" data-act="month-next" aria-label="\uB2E4\uC74C \uB2EC">\u203A</button><button class="mini" data-act="year-sheet">12\uB2EC</button>`;
-    if (!cal || !sel) {
-      return page({ no: 9, label: "\uB2EC\uB825", action: actions, visual: vGlyph({ glyph: "\u6708", en: "CALENDAR" }), head: "\uB2EC\uB825", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694." });
-    }
+  function pageAreas(app2, sd, opts) {
+    const list = (opts.keys || []).map((k2) => sd.areas.find((a2) => a2.key === k2)).filter(Boolean);
+    if (!list.length) return "";
+    const lead = list[0];
+    const next = list[1];
     return page({
-      no: 9,
-      label: "\uB2EC\uB825",
-      cls: "cal",
-      action: actions,
-      visual: vMonth(cal, sel),
-      head: es(`${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.iljinLabel}`),
-      desc: es(clip(`${sel.levelWord} \xB7 ${sel.line}`, 64)),
-      body: `<div class="chips">
-      <span class="chip ac">\uC9C0\uC218 ${sel.score}</span>
-      <span class="chip">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
-      <span class="chip">${es(sel.levelWord)}</span>
-    </div>`,
-      foot: `<span class="foot-note">\uC88B\uC740 \uB0A0\uC740 \uAE08\uC0C9, \uC870\uC2EC\uD560 \uB0A0\uC740 \uBE68\uAC04\uC0C9 \uCE78\uC774\uC5D0\uC694. \uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0\uB85C \uBC14\uB00C\uC5B4\uC694.</span>`
+      no: opts.no,
+      label: opts.label,
+      visual: vPoster({
+        big: opts.glyph,
+        en: opts.en,
+        title: list.map((a2) => a2.title).join(" \xB7 "),
+        rows: list.map((a2) => ({ k: a2.title.split(" ")[0], v: clip(a2.head, 30) })),
+        sub: "\uC9C0\uAE08 \uD310\uC5D0\uC11C \uC774\uB807\uAC8C \uC4F0\uBA74 \uB3FC\uC694"
+      }),
+      head: es(clip(lead.head, 46)),
+      desc: es(clip(lead.body, 64)),
+      body: [
+        BB(lead.title, [`<p class="bb-l">${es(clip(lead.tip, 66))}</p>`]),
+        next ? BB(next.title, [`<p class="bb-l">${es(clip(next.head, 54))}</p>`, `<p class="bb-l">${es(clip(next.tip, 62))}</p>`]) : ""
+      ].join("")
     });
   }
   function pageFlow(app2, sd) {
@@ -9185,7 +9193,7 @@
     const month = sd.month || {};
     const glyphOf = (o2) => o2 ? `${hanjaOfStem(o2.stem)}${hanjaOfBranch(o2.branch)}` : "";
     return page({
-      no: 10,
+      no: 7,
       label: "\uC9C0\uAE08\uACFC \uC55E\uC73C\uB85C",
       visual: vFlow({
         rows: [
@@ -9203,113 +9211,143 @@
           { k: "\uC774\uB2EC", v: clip(month.body || month.head || "", 46) },
           next ? { k: "\uB2E4\uC74C", v: `${next.ganzhi} \xB7 ${next.stemGod} \xB7 ${next.startAge}\uC0B4\uBD80\uD130` } : null
         ])
-      ].join("")
-    });
-  }
-  var RX_DESC = [
-    "\uC624\uB298 \uD558\uB8E8\uB294 \uC774 \uB124 \uAC00\uC9C0\uB85C \uC815\uB9AC\uD588\uC5B4\uC694.",
-    "\uC77C\uACFC \uB3C8\uC740 \uC774\uB807\uAC8C \uCC59\uAE30\uBA74 \uB3FC\uC694.",
-    "\uC0AC\uB78C\uC744 \uB9CC\uB0A0 \uB54C \uC774 \uC5EC\uC12F \uAC00\uC9C0\uB9CC \uAE30\uC5B5\uD558\uC138\uC694.",
-    "\uC790\uAE30 \uC804\uC5D0 \uC774 \uD558\uB098\uB9CC \uCC59\uAE30\uBA74 \uB3FC\uC694."
-  ];
-  var RX_WORD = {
-    week: "\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298",
-    time: "\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24",
-    golden: "\uACE8\uB4E0\uD0C0\uC784",
-    tomorrow: "\uB0B4\uC77C",
-    worktime: "\uC77C\xB7\uACB0\uC815 \uD0C0\uC774\uBC0D",
-    money: "\uC9C0\uAC11 \uC870\uC2EC",
-    focus: "\uC9D1\uC911 \uC790\uB9AC",
-    distract: "\uC0C8\uB294 \uD3EC\uC778\uD2B8",
-    gap: "\uAC89\uACFC \uC18D",
-    talk: "\uD1A1 \uB9D0\uD22C",
-    "people-match": "\uC798 \uBD99\uB294 \uC0AC\uB78C",
-    attract: "\uB04C\uB9AC\uB294 \uCABD \xB7 \uB3C4\uC6C0",
-    handle: "\uB118\uAE30\uB294 \uBC95",
-    words: "\uC785 \uBC16\uC5D0 \uB0BC \uB9D0",
-    chance: "\uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C",
-    checks: "\uC791\uAC8C \uD574\uCE58\uC6B8 \uAC83",
-    empty: "\uBE44\uC6B8 \uAC83",
-    bite: "\uD55C \uC785 \xB7 \uC18C\uD488",
-    amulet: "\uBD80\uC801",
-    night: "\uD138\uACE0 \uAC08 \uC0DD\uAC01"
-  };
-  function pagePrescription(app2, h2, idx, sd) {
-    const ch = (h2.chapters || [])[idx];
-    if (!ch) return "";
-    const items = ch.items.filter((it2) => it2.key !== "amulet");
-    const rows = items.map((it2) => {
-      if (it2.checks) {
-        return `<div class="rx">
-        <p class="rx-t">${es(it2.title)}</p>
-        ${it2.checks.map((c2) => {
-          var _a;
-          const on = Boolean((_a = app2.checks) == null ? void 0 : _a[c2.id]);
-          return `<button class="chk ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on ? "true" : "false"}">
-          <span class="box" aria-hidden="true"></span><span class="tx">${es(c2.text)}</span></button>`;
-        }).join("")}
-      </div>`;
-      }
-      const bodyText = it2.key === "golden" ? "" : it2.body;
-      const lines = it2.rows ? it2.rows.map((r2) => `<p class="rx-b"><span class="k">${es(r2.k)}</span>${es(clip(r2.v, 40))}</p>`).join("") : bodyText ? `<p class="rx-b">${es(clip(bodyText, 74))}</p>` : "";
-      const links = (it2.links || []).map((l2) => `<p class="rx-b"><span class="k">${es(l2.name)} ${l2.score}\uC810</span>${es(clip(l2.line, 36))}</p>`).join("");
-      const chips = (it2.chips || []).map((c2) => `<span class="achip">${es(c2.k)} ${es(c2.v)}</span>`).join("");
-      return `<div class="rx"><p class="rx-t">${es(it2.title)}</p>${lines}${links}${chips ? `<div class="rx-chips">${chips}</div>` : ""}${it2.chip ? `<div class="rx-chips"><span class="achip">${es(it2.chip)}</span></div>` : ""}</div>`;
-    }).join("");
-    return page({
-      no: 10 + idx + 1,
-      label: `\uC624\uB298\uC758 \uCC98\uBC29 ${pad22(idx + 1)}`,
-      visual: vPoster({
-        big: pad22(idx + 1),
-        en: "PRESCRIPTION",
-        rows: items.map((it2) => ({ v: RX_WORD[it2.key] || it2.title })),
-        sub: h2.dateLabel,
-        bands: sd.bars.map((b2) => b2.color)
-      }),
-      head: es(ch.title),
-      desc: es(RX_DESC[idx] || ""),
-      body: `<div class="rx-list">${rows}</div>`
-    });
-  }
-  function pageClosing(app2, h2, sd) {
-    return page({
-      no: 10 + (h2.chapters || []).length + 1,
-      label: "\uD55C \uC904 \uBD80\uC801",
-      cls: "invert",
-      visual: vGlyph({ glyph: "\u7B26", en: "TALISMAN", sub: `${h2.dateLabel} \xB7 \uC624\uB298 ${h2.score}\uC810` }),
-      head: es(clip(h2.amulet, 46)),
-      desc: es("\uD558\uB8E8 \uD55C \uBC88, \uBB38\uB4DD \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694."),
-      body: BB("\uC624\uB298 \uC815\uB9AC", [`${decMark(h2.summary.decision.code)} ${es(h2.summary.decision.label)} \uCABD\uC73C\uB85C \uD558\uB8E8\uB97C \uC7A1\uC558\uC5B4\uC694.`]),
+      ].join(""),
       foot: `<div class="ctas">
-      <button class="btn ghost" data-act="open-today-share">\uC624\uB298 \uBD80\uC801 \uC800\uC7A5</button>
-      <button class="btn ghost" data-act="open-self-share">\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC</button>
+      <button class="btn primary" data-act="go-chemi">\uCF00\uBBF8 \uBCF4\uB7EC \uAC00\uAE30</button>
+      <button class="btn ghost" data-act="open-self-share">\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC \uC800\uC7A5</button>
     </div>`
     });
+  }
+  function rxItemHtml(app2, it2) {
+    if (it2.checks) {
+      return `<div class="rx">
+      <p class="rx-t">${es(it2.title)}</p>
+      ${it2.checks.map((c2) => {
+        var _a;
+        const on = Boolean((_a = app2.checks) == null ? void 0 : _a[c2.id]);
+        return `<button class="chk ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on ? "true" : "false"}">
+        <span class="box" aria-hidden="true"></span><span class="tx">${es(c2.text)}</span></button>`;
+      }).join("")}
+    </div>`;
+    }
+    const bodyText = it2.key === "golden" ? "" : it2.body;
+    const lines = it2.rows ? it2.rows.map((r2) => `<p class="rx-b"><span class="k">${es(r2.k)}</span>${es(clip(r2.v, 54))}</p>`).join("") : bodyText ? `<p class="rx-b">${es(clip(bodyText, 96))}</p>` : "";
+    const links = (it2.links || []).map((l2) => `<p class="rx-b"><span class="k">${es(l2.name)} ${l2.score}\uC810</span>${es(clip(l2.line, 44))}</p>`).join("");
+    const chips = (it2.chips || []).map((c2) => `<span class="achip">${es(c2.k)} ${es(c2.v)}</span>`).join("");
+    return `<div class="rx"><p class="rx-t">${es(it2.title)}</p>${lines}${links}${chips ? `<div class="rx-chips">${chips}</div>` : ""}${it2.chip ? `<div class="rx-chips"><span class="achip">${es(it2.chip)}</span></div>` : ""}</div>`;
+  }
+  function prescriptionSheetHtml(app2) {
+    const h2 = app2.todayHub;
+    if (!h2) return "";
+    return `<h2>\uC624\uB298\uC758 \uCC98\uBC29</h2>
+    <p class="sub">\uC624\uB298 \uD558\uB8E8\uC5D0\uB9CC \uC4F0\uB294 \uAC83\uB4E4\uC774\uC5D0\uC694. \uD574\uCE58\uC6B4 \uAC74 \uB20C\uB7EC\uC11C \uCCB4\uD06C\uD574\uB450\uC138\uC694.</p>
+    ${(h2.chapters || []).map((ch) => `<div class="rxg">
+      <p class="rxg-k">${es(ch.title)}</p>
+      ${(ch.items || []).map((it2) => rxItemHtml(app2, it2)).join("")}
+    </div>`).join("")}`;
+  }
+  var CH_SHORT = [
+    { no: "01", k: "\uD558\uB8E8", s: "\uAE30\uBD84 \xB7 \uC2DC\uAC04" },
+    { no: "02", k: "\uC77C\xB7\uB3C8", s: "\uD0C0\uC774\uBC0D \xB7 \uC9C0\uAC11" },
+    { no: "03", k: "\uC0AC\uB78C", s: "\uB9D0\uD22C \xB7 \uC790\uB9AC" },
+    { no: "04", k: "\uBC24", s: "\uD138\uACE0 \uAC08 \uAC83" }
+  ];
+  function pageTodayClosing(app2, h2, sd) {
+    const chapters = h2.chapters || [];
+    const rows = chapters.map((ch) => {
+      const first = (ch.items || []).find((i2) => i2.key !== "amulet" && (i2.body || i2.rows));
+      const line = (first == null ? void 0 : first.body) || ((first == null ? void 0 : first.rows) || []).map((r2) => r2.v).join(" \xB7 ") || "";
+      return `<div class="rx"><p class="rx-t">${es(ch.title)}</p><p class="rx-b">${es(clip(line, 46))}</p></div>`;
+    }).join("");
+    return page({
+      no: 5,
+      label: "\uD55C \uC904 \uBD80\uC801",
+      cls: "invert tight",
+      visual: vPoster({
+        big: "\u7B26",
+        en: "TALISMAN \xB7 TODAY",
+        title: "\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0",
+        rows: CH_SHORT.map((c2) => ({ k: c2.no, v: `${c2.k} \xB7 ${c2.s}` })),
+        sub: `${h2.dateLabel} \xB7 ${h2.score}\uC810`,
+        bands: ((sd == null ? void 0 : sd.bars) || []).map((b2) => b2.color)
+      }),
+      head: es(clip(h2.amulet, 46)),
+      desc: es("\uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694. \uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0\uB294 \uC544\uB798\uC5D0 \uC788\uC5B4\uC694."),
+      body: rows,
+      foot: `<div class="ctas">
+      <button class="btn ghost" data-act="open-prescription">\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30</button>
+      <button class="btn primary" data-act="go-chemi">\uCF00\uBBF8 \uBCF4\uB7EC \uAC00\uAE30</button>
+    </div>`
+    });
+  }
+  function renderToday(app2) {
+    const h2 = app2.todayHub;
+    const sd = app2.sajuDetail;
+    if (!app2.me || !h2 || !sd) return renderOnboarding(app2);
+    const who = `${app2.state.me.name} \uB2D8\uC758 \uC0AC\uC8FC`;
+    const pages = [
+      pageTodayCover(app2, h2, sd),
+      pageTodayMistake(app2, h2),
+      pageTodayMove(app2, h2),
+      pageBodyDay(app2, app2.dailyWellbeing, sd),
+      pageTodayClosing(app2, h2, sd)
+    ].filter(Boolean);
+    return feedShell(app2, "today", pages, { who });
   }
   function renderMe(app2) {
     const h2 = app2.todayHub;
     const sd = app2.sajuDetail;
     const r2 = app2.self;
     if (!app2.me || !h2 || !sd || !r2) return renderOnboarding(app2);
-    const L2 = makeLedger();
+    const who = `${app2.state.me.name} \uB2D8\uC758 \uC0AC\uC8FC`;
     const pages = [
-      pageTodayCover(app2, h2, sd),
-      pageTodayMistake(app2, h2),
-      pageTodayMove(app2, h2),
-      pageBodyOne(app2, app2.dailyWellbeing, sd),
-      pageBodyTwo(app2, app2.dailyWellbeing),
-      pageOrigin(app2, sd, r2),
+      pageIdentity(app2, sd, r2),
+      pageWonguk(app2, sd, r2),
       pagePillars(app2, sd),
-      pageElements(app2, sd),
-      pageCalendar(app2),
-      pageFlow(app2, sd),
-      pagePrescription(app2, h2, 0, sd),
-      pagePrescription(app2, h2, 1, sd),
-      pagePrescription(app2, h2, 2, sd),
-      pagePrescription(app2, h2, 3, sd),
-      pageClosing(app2, h2, sd)
+      pageEnergy(app2, sd),
+      pageAreas(app2, sd, { no: 5, label: "\uC77C\uACFC \uB3C8", glyph: "\u8077", en: "WORK \xB7 MONEY", keys: ["work", "money"] }),
+      pageAreas(app2, sd, { no: 6, label: "\uC5F0\uC560\uC640 \uC0AC\uB78C", glyph: "\u7DE3", en: "LOVE \xB7 PEOPLE", keys: ["love", "people"] }),
+      pageFlow(app2, sd)
     ].filter(Boolean);
-    return feedShell(app2, "me", pages);
+    return feedShell(app2, "me", pages, { who });
+  }
+  function dayCardHtml(app2, sel) {
+    if (!sel) return "";
+    return `<div class="cd-top"><span class="cd-date">${sel.month}\uC6D4 ${sel.day}\uC77C</span><span class="cd-iljin">${es(sel.iljinLabel)}</span></div>
+    <div class="cd-score">${sel.score}<i>\uC810</i><span class="cd-word">${es(sel.levelWord)}</span></div>
+    <p class="cd-line">${es(clip(sel.line, 80))}</p>
+    <div class="chips">
+      <span class="chip ac">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
+      <span class="chip">${es(clip(sel.relLine, 28))}</span>
+    </div>`;
+  }
+  function renderCalendar(app2) {
+    if (!app2.me) return renderOnboarding(app2);
+    const cal = app2.calendar;
+    const sel = app2.calendarDay;
+    const who = `${app2.state.me.name} \uB2D8\uC758 \uC0AC\uC8FC`;
+    const nav = `<div class="cal-nav">
+    <button class="mini" data-act="month-prev" aria-label="\uC774\uC804 \uB2EC">\u2039</button>
+    <button class="mini" data-act="month-next" aria-label="\uB2E4\uC74C \uB2EC">\u203A</button>
+    <button class="mini" data-act="year-sheet">12\uB2EC</button>
+  </div>`;
+    return `${themeMeta(app2, "\uB2EC\uB825", { who })}
+  <main class="docpage calpage" data-page="calendar">
+    <section class="cal-top">
+      <div class="cal-title">
+        <div class="kick"><span>\uB2EC\uB825</span><span class="kick-sep"></span><span>\uC88B\uC740 \uB0A0 \xB7 \uC870\uC2EC\uD560 \uB0A0</span></div>
+        <h1 class="doc-h">${cal ? es(cal.label) : "\uB2EC\uB825"}</h1>
+      </div>
+      ${nav}
+    </section>
+    ${cal ? `<p class="doc-lead">${es(cal.monthLine)}</p>
+      ${legendHtml()}
+      <div class="calgrid">${monthGrid(cal, sel, { cls: "compact" })}</div>
+      <div class="cal-day" id="cal-day" aria-live="polite">${dayCardHtml(app2, sel)}</div>
+      <p class="foot-note">\uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0 \uD558\uB8E8\uAC00 \uBC14\uB85C \uC544\uB798\uC5D0 \uC5F4\uB824\uC694. \uC88B\uC740 \uB0A0\uC740 \uAE08\uC0C9, \uC870\uC2EC\uD560 \uB0A0\uC740 \uBE68\uAC04\uC0C9 \uCE78\uC774\uC5D0\uC694.</p>` : '<p class="sub">\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694.</p>'}
+    <p class="colophon">\uC77C\uC9C4\uACFC \uB0B4 \uC6D0\uAD6D\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uBD24\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
+  </main>
+  ${tabbar("calendar")}`;
   }
   function yearSheetHtml(app2) {
     var _a, _b;
@@ -9421,7 +9459,8 @@
     const loveLine = rel === "\uC5F0\uC778" ? LOVE_LINE[pair.archKey] || "" : "";
     const rail = `<div class="prail" role="list" aria-label="\uC0AC\uB78C \uBC14\uAFB8\uAE30">
     ${app2.people.map((p2) => `<button class="prail-item ${p2.id === b2.id ? "on" : ""}" data-act="open-person" data-id="${p2.id}" role="listitem">${es(p2.name)}</button>`).join("")}
-    <button class="prail-item add" data-act="close-pair">\uBAA9\uB85D</button>
+    <button class="prail-item add" data-act="open-add">+ \uC0C8 \uC0AC\uB78C</button>
+    <button class="prail-item add" data-act="close-pair">\u2039 \uBAA9\uB85D</button>
   </div>`;
     const modeTabs = `<div class="mtabs" role="tablist" aria-label="\uBCF4\uB294 \uBC29\uC2DD">
     ${[["work", "\uC77C\uD560 \uB54C"], ["life", "\uC0AC\uC11D\uC5D0\uC11C"]].map(([k2, l2]) => `<button data-act="pair-mode" data-key="${k2}" class="${mode === k2 ? "on" : ""}" role="tab" aria-selected="${mode === k2}">${l2}</button>`).join("")}
@@ -9443,7 +9482,7 @@
         no: 1,
         label: "\uCF00\uBBF8 \uCEE4\uBC84",
         first: true,
-        action: `<button class="mini" data-act="open-edit-person" data-id="${b2.id}">\uC815\uBCF4</button><button class="mini" data-act="open-share">\uD45C\uC9C0</button>`,
+        action: `<button class="mini" data-act="close-pair" aria-label="\uB0B4 \uC0AC\uB78C\uB4E4 \uBAA9\uB85D\uC73C\uB85C">\u2039 \uBAA9\uB85D</button><button class="mini" data-act="open-edit-person" data-id="${b2.id}">\uC0C1\uB300 \uC815\uBCF4 \uC218\uC815</button><button class="mini" data-act="open-share">\uD3EC\uC2A4\uD130</button>`,
         visual: vDuo({
           score: pair.score,
           band: `${pair.band.label} \xB7 \uC624\uB298 ${pair.todayScore}\uC810`,
@@ -9470,8 +9509,8 @@
           ])
         ].join(""),
         foot: `<div class="ctas">
-        <button class="btn primary" data-act="open-share">\uD45C\uC9C0 \uC800\uC7A5</button>
-        <button class="btn ghost" data-act="copy-chemi">\uC694\uC57D \uBCF5\uC0AC</button>
+        <button class="btn primary" data-act="open-share">\uD3EC\uC2A4\uD130 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
+        <button class="btn ghost" data-act="copy-chemi">\uCF00\uBBF8 \uC694\uC57D \uBCF5\uC0AC</button>
       </div>`
       }),
       page({
@@ -9577,14 +9616,19 @@
           `<div class="rx"><p class="rx-k">03 \uD55C \uBC29</p><p class="rx-b">${es(clip(praiseLine, 62))}</p></div>`,
           `<div class="rx"><p class="rx-k">04 \uC790\uB9AC</p><p class="rx-b">${es(clip(rem.place, 62))}</p></div>`
         ].join(""),
-        foot: `<div class="ctas three">
-        <button class="btn primary" data-act="open-share">\uD45C\uC9C0 \uC800\uC7A5</button>
-        <button class="btn ghost" data-act="copy-chemi">\uACF5\uC720</button>
-        <button class="btn ghost" data-act="next-person">\uB2E4\uC74C \uC0AC\uB78C</button>
+        foot: `<div class="ctas">
+        <button class="btn primary" data-act="open-share">\uD3EC\uC2A4\uD130 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
+        <button class="btn ghost" data-act="copy-chemi">\uCF00\uBBF8 \uC694\uC57D \uBCF5\uC0AC</button>
+      </div>
+      <div class="p-subcta">
+        ${app2.people.length > 1 ? '<button class="mini" data-act="compare-others">\uB2E4\uB978 \uC0AC\uB78C\uACFC \uBE44\uAD50</button><button class="mini" data-act="next-person">\uB2E4\uC74C \uC0AC\uB78C</button>' : ""}
+        <button class="mini" data-act="open-add">+ \uC0C8 \uC0AC\uB78C \uB4F1\uB85D</button>
+        <button class="mini" data-act="open-invite">\uCD08\uB300\uC7A5 \uBCF4\uB0B4\uAE30</button>
       </div>`
       })
     ];
-    return feedShell(app2, "chemi", pages, { total: pages.length });
+    const who = `${a2.name} \uB2D8\uC758 \uC0AC\uC8FC`;
+    return feedShell(app2, "chemi", pages, { total: pages.length, who });
   }
   function renderChemi(app2) {
     if (app2.pair && app2.ui.pairOpen) return renderPairFeed(app2);
@@ -9615,13 +9659,23 @@
   </div>`;
   }
   function renderPeople(app2) {
+    var _a;
     const all = app2.people;
     const rel = app2.ui.rel || "all";
     const list = all.filter((p2) => rel === "all" || relOf(p2) === rel);
+    const who = `${((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098"} \uB2D8\uC758 \uC0AC\uC8FC`;
     const filters = `<div class="filters">
-    <button class="fl ${rel === "all" ? "on" : ""}" data-act="rel" data-rel="all">\uC804\uCCB4</button>
+    <button class="fl ${rel === "all" ? "on" : ""}" data-act="rel" data-rel="all">\uC804\uCCB4 ${all.length}</button>
     ${RELATIONS.map((r2) => `<button class="fl ${rel === r2 ? "on" : ""}" data-act="rel" data-rel="${r2}">${r2}</button>`).join("")}
   </div>`;
+    const filterEmpty = all.length && !list.length ? `<div class="empty-filter">
+    <b>${rel}\uC73C\uB85C \uB4F1\uB85D\uB41C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694</b>
+    <p>+ \uB97C \uB20C\uB7EC ${rel}\uC744 \uCD94\uAC00\uD558\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694.</p>
+    <div class="cta-row">
+      <button class="btn primary" data-act="open-add">${rel} \uCD94\uAC00</button>
+      <button class="btn ghost" data-act="rel" data-rel="all">\uC804\uCCB4 \uBCF4\uAE30</button>
+    </div>
+  </div>` : "";
     const grid = all.length ? `<div class="cgrid">
     ${list.map((p2) => catCard(app2, p2, all.indexOf(p2))).join("")}
     <button class="citem add" data-act="open-add">
@@ -9630,29 +9684,42 @@
       <span class="citem-name">\uC0C8 \uC0AC\uB78C</span>
       <span class="citem-meta">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uB3FC\uC694</span>
     </button>
-  </div>` : `<div class="empty-box">
+  </div>` : "";
+    const guide = all.length < 4 ? `<div class="ppl-guide">
+    <b>\uD568\uAED8 \uC77C\uD558\uB294 \uB3D9\uB8CC\uB098 \uCE5C\uAD6C\uC758 \uC0DD\uC77C\uC744 \uB123\uC5B4\uBCF4\uC138\uC694</b>
+    <p>\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uC77C\uACF1 \uC7A5\uC73C\uB85C \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694.</p>
+    <div class="cta-row">
+      <button class="btn primary" data-act="open-add">\uC0AC\uB78C \uCD94\uAC00</button>
+      <button class="btn ghost" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C \uBCF4\uB0B4\uAE30</button>
+    </div>
+  </div>` : "";
+    const samples = `<div class="sample-box">
+    <div class="sample-head"><b>\uC608\uC2DC\uB85C \uBA3C\uC800 \uBCFC\uAE4C\uC694</b><span>\uB204\uB974\uBA74 \uC608\uC2DC \uC0AC\uB78C\uC774 \uC62C\uB77C\uAC00\uACE0 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</span></div>
+    <div class="cta-row">
+      ${SAMPLE_PEOPLE.map((s2) => `<button class="mini" data-act="add-sample" data-key="${s2.key}">${esc(s2.name)} \xB7 ${esc(s2.role)}</button>`).join("")}
+    </div>
+  </div>`;
+    const empty = !all.length ? `<div class="empty-box">
     <b>\uC544\uC9C1 \uB4F1\uB85D\uB41C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694</b>
     <p>\uCCAB \uC0AC\uB78C\uC744 \uC62C\uB824\uBCF4\uC138\uC694. \uC0C1\uB300 \uC0DD\uC77C\uB9CC \uC54C\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uB098\uC640\uC694.</p>
     <div class="cta-row">
       <button class="btn primary" data-act="open-add">\uC0C1\uB300 \uCD94\uAC00</button>
       <button class="btn ghost" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
     </div>
-  </div>
-  <div class="sample-box">
-    <div class="sample-head"><b>\uC608\uC2DC\uB85C \uBA3C\uC800 \uBCFC\uAE4C\uC694</b><span>\uB204\uB974\uBA74 \uC608\uC2DC \uC0AC\uB78C\uC774 \uC62C\uB77C\uAC00\uACE0 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</span></div>
-    <div class="cta-row">
-      ${SAMPLE_PEOPLE.map((s2) => `<button class="mini" data-act="add-sample" data-key="${s2.key}">${esc(s2.name)} \xB7 ${esc(s2.role)}</button>`).join("")}
-    </div>
-  </div>`;
-    return `${themeMeta(app2, "\uB0B4 \uC0AC\uB78C\uB4E4")}
+  </div>` : "";
+    return `${themeMeta(app2, "\uB0B4 \uC0AC\uB78C\uB4E4", { who })}
   <main class="docpage people" data-page="people">
     <section class="doc-cover">
       <div class="kick"><span>\uB0B4 \uC0AC\uB78C\uB4E4</span><span class="kick-sep"></span><span>\uC0DD\uC77C\uB9CC \uC54C\uBA74</span></div>
       <h1 class="doc-h">\uC0AC\uB78C\uB9C8\uB2E4,<br/>\uCF00\uBBF8\uB294 \uB2E4\uB974\uB2C8\uAE4C</h1>
-      <p class="doc-lead">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uC77C\uACF1 \uC7A5\uC73C\uB85C \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694.</p>
+      <p class="doc-lead">${all.length ? `${all.length}\uBA85\uACFC \uCF00\uBBF8\uB97C \uBD24\uC5B4\uC694. \uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uC77C\uACF1 \uC7A5\uC774 \uC5F4\uB9BD\uB2C8\uB2E4.` : "\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uC77C\uACF1 \uC7A5\uC73C\uB85C \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694."}</p>
     </section>
     ${filters}
+    ${filterEmpty}
     ${grid}
+    ${guide}
+    ${samples}
+    ${empty}
     ${all.length >= 2 ? `<div class="ppl-tools">
       ${app2.ui.selectMode ? '<button class="btn ghost sm" data-act="toggle-select">\uC120\uD0DD \uADF8\uB9CC\uB450\uAE30</button>' : '<button class="btn ghost sm" data-act="toggle-select">\uC5EC\uB7EC \uBA85 \uBE44\uAD50\uD558\uAE30</button>'}
       <button class="btn ghost sm" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
@@ -9705,7 +9772,7 @@
           </div></div>
         ${birthField("iv", {})}
         <div class="field">${timeField("iv", "")}</div>
-        <div class="field"><div class="label">\uC131\uBCC4</div>${genderSeg("iv", "F")}</div>
+        <div class="field"><div class="label">\uC131\uBCC4 <span class="opt">\uD544\uC218</span></div>${genderSeg("iv", "")}</div>
       </div>
       <button type="submit" class="btn primary mt16">\uCF00\uBBF8 \uC5F4\uAE30</button>
     </form>
@@ -10211,12 +10278,91 @@
       app.group = null;
     }
   }
+  var HASH_TABS = ["today", "me", "chemi", "calendar"];
+  var sheetPushed = false;
+  var sheetOpen = false;
+  var suppressPop = false;
+  var pendingAfterPop = null;
+  function hashFor(tab, pairId) {
+    if (tab === "input") return "#input";
+    if (tab === "chemi" && pairId) return `#chemi/${pairId}`;
+    return `#${HASH_TABS.includes(tab) ? tab : "today"}`;
+  }
+  function readHash() {
+    const raw = String(location.hash || "").replace(/^#\/?/, "");
+    const [path, query] = raw.split("?");
+    const seg = String(path || "").split("/").filter(Boolean);
+    const qs = new URLSearchParams(query || "");
+    return { tab: seg[0] || "", pairId: seg[1] || qs.get("id") || "" };
+  }
+  function writeHash(hash, replace = false) {
+    if (location.hash === hash) return;
+    try {
+      if (replace) history.replaceState({}, "", hash);
+      else history.pushState({}, "", hash);
+    } catch (e2) {
+    }
+  }
+  function applyTabState(tab, pairId) {
+    app.tab = HASH_TABS.includes(tab) ? tab : "today";
+    app.ui.groupIds = [];
+    app.ui.selectMode = false;
+    app.ui.selected = [];
+    if (app.tab === "chemi" && pairId) {
+      const person = app.state.people.find((p2) => p2.id === pairId);
+      if (person) {
+        app.state.lastPair = { aId: "me", bId: person.id };
+        app.ui.pairOpen = true;
+        save();
+      } else {
+        app.ui.pairOpen = false;
+      }
+    } else {
+      app.ui.pairOpen = false;
+    }
+  }
+  function navigate(tab, pairId = "", opts = {}) {
+    const isInput = tab === "input";
+    applyTabState(isInput ? "chemi" : tab, pairId);
+    writeHash(hashFor(tab, pairId), opts.replace === true);
+    render();
+    if (isInput && !app.invite) openSheet(sheetAddPersonHtml(), { push: false });
+  }
+  function syncFromHash() {
+    if (app.invite) return;
+    if (!app.me) {
+      app.tab = "today";
+      render();
+      return;
+    }
+    const route = readHash();
+    const tab = route.tab === "input" ? "chemi" : route.tab;
+    applyTabState(tab, route.pairId);
+    render();
+    if (route.tab === "input") openSheet(sheetAddPersonHtml(), { push: false });
+  }
+  window.addEventListener("popstate", () => {
+    if (suppressPop) {
+      suppressPop = false;
+      const next = pendingAfterPop;
+      pendingAfterPop = null;
+      if (next) navigate(next.tab, next.pairId, { replace: true });
+      return;
+    }
+    if (sheetPushed || sheetOpen) {
+      sheetPushed = false;
+      closeSheetDom();
+      return;
+    }
+    syncFromHash();
+  });
   function currentView() {
     if (app.invite) return renderInvite(app);
     if (!app.me) return renderOnboarding(app);
-    if (app.tab === "people") return renderPeople(app);
-    if (app.tab === "chemi") return renderChemi(app);
-    return renderMe(app);
+    if (app.tab === "chemi") return app.ui.pairOpen && app.pair ? renderChemi(app) : renderPeople(app);
+    if (app.tab === "calendar") return renderCalendar(app);
+    if (app.tab === "me") return renderMe(app);
+    return renderToday(app);
   }
   var pad24 = (n2) => String(n2).padStart(2, "0");
   var feedObserver = null;
@@ -10260,13 +10406,47 @@
     pages.forEach((p2) => p2.classList.toggle("is-active", p2 === pageEl));
     setIndicator(Number(pageEl.dataset.idx) || 1, pages.length);
     syncTopbar(pageEl);
+    syncToc(pageEl);
     animatePage(pageEl);
+  }
+  function mountToc(pages) {
+    const old = document.getElementById("toc");
+    if (old) old.remove();
+    if (!pages || pages.length < 2) return;
+    const bar = document.createElement("div");
+    bar.id = "toc";
+    bar.className = "toc";
+    bar.setAttribute("role", "tablist");
+    bar.setAttribute("aria-label", "\uC9C0\uBA74 \uBC14\uB85C\uAC00\uAE30");
+    pages.forEach((p2) => {
+      const b2 = document.createElement("button");
+      b2.type = "button";
+      b2.className = "toc-dot";
+      b2.dataset.act = "page-jump";
+      b2.dataset.no = p2.dataset.idx;
+      b2.setAttribute("aria-label", `${Number(p2.dataset.idx)}\uCABD ${p2.dataset.label || ""}`);
+      bar.appendChild(b2);
+    });
+    document.body.appendChild(bar);
+    syncToc(pages[0]);
+  }
+  function syncToc(pageEl) {
+    const bar = document.getElementById("toc");
+    if (!bar || !pageEl) return;
+    bar.querySelectorAll(".toc-dot").forEach((b2) => {
+      b2.classList.toggle("on", b2.dataset.no === pageEl.dataset.idx);
+    });
   }
   function mountFeed() {
     const feed = document.querySelector(".feed");
-    if (!feed) return;
+    if (!feed) {
+      const old = document.getElementById("toc");
+      if (old) old.remove();
+      return;
+    }
     const pages = Array.from(feed.querySelectorAll(".page"));
     if (!pages.length) return;
+    mountToc(pages);
     activatePage(pages[0], pages);
     if (feedObserver) feedObserver.disconnect();
     if ("IntersectionObserver" in window) {
@@ -10318,8 +10498,10 @@
       leap
     };
   }
-  function validatePerson(p2, { needName = true } = {}) {
+  function validatePerson(p2, { needName = true, needRelation = false } = {}) {
     if (needName && !p2.name) return "\uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694";
+    if (needRelation && !p2.relation) return "\uAD00\uACC4\uB97C \uACE8\uB77C\uC8FC\uC138\uC694";
+    if (!p2.gender) return "\uC131\uBCC4\uC744 \uACE8\uB77C\uC8FC\uC138\uC694";
     if (!p2.birth) {
       if (p2.birthRaw) return "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694 (\uC608: 19920514)";
       return "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB123\uC5B4\uC8FC\uC138\uC694";
@@ -10372,18 +10554,50 @@
     if (label) label.textContent = cal === "lunar" ? "\uC74C\uB825 \uC0DD\uB144\uC6D4\uC77C" : "\uC0DD\uB144\uC6D4\uC77C";
     updateBirthNote(prefix);
   }
-  function openSheet(html) {
+  function openSheet(html, opts = {}) {
     const root = document.getElementById("sheet-root");
-    root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet"><div class="sheet-grip"></div>${html}</div></div>`;
+    root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="\uB2EB\uAE30">\u2715</button><div class="sheet-grip"></div>${html}</div></div>`;
     document.body.style.overflow = "hidden";
+    sheetOpen = true;
+    if (opts.push !== false && !sheetPushed) {
+      sheetPushed = true;
+      try {
+        history.pushState({ sheet: 1 }, "", location.hash || "#today");
+      } catch (e2) {
+      }
+    }
   }
-  function closeSheet() {
+  function closeSheetDom() {
     document.getElementById("sheet-root").innerHTML = "";
     document.body.style.overflow = "";
+    sheetOpen = false;
+  }
+  function closeSheet() {
+    if (sheetPushed) {
+      sheetPushed = false;
+      suppressPop = true;
+      try {
+        history.back();
+      } catch (e2) {
+      }
+    }
+    closeSheetDom();
+  }
+  function closeSheetTo(tab, pairId = "") {
+    if (!sheetPushed) {
+      closeSheetDom();
+      navigate(tab, pairId, { replace: true });
+      return;
+    }
+    pendingAfterPop = { tab, pairId };
+    closeSheet();
   }
   var FORM_PREFIX = { "form-start": "me", "form-add-person": "np", "form-edit-person": "ep", "form-edit-me": "em" };
+  function FormStepEl(form) {
+    return form ? form.querySelector("[data-fstep]") : null;
+  }
   function setFormStep(form, n2) {
-    if (!form) return;
+    if (!form || !FormStepEl(form)) return;
     const step = Math.min(3, Math.max(1, Number(n2) || 1));
     form.dataset.step = String(step);
     form.querySelectorAll("[data-fstep]").forEach((el) => {
@@ -10397,53 +10611,97 @@
     const back = form.querySelector('[data-act="step-back"]');
     const next = form.querySelector('[data-act="step-next"]');
     const sub = form.querySelector('[type="submit"]');
-    const always = form.dataset.alwaysSubmit === "1";
     if (back) back.disabled = step === 1;
     if (next) next.hidden = step === 3;
-    if (sub) sub.hidden = !(always || step === 3);
+    if (sub) sub.hidden = step !== 3;
     app.ui.formStep = step;
     const focusEl = form.querySelector(`[data-fstep="${step}"] input:not([type="hidden"]):not(:disabled)`);
     if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), 40);
   }
+  function clearFormError(form) {
+    if (!form) return;
+    form.querySelectorAll(".field-err").forEach((n2) => n2.remove());
+    form.querySelectorAll(".inputwrap.err").forEach((n2) => n2.classList.remove("err"));
+  }
+  function formError(form, step, msg, anchorSel) {
+    if (!form) return;
+    const host = form.querySelector(`[data-fstep="${step}"]`) || form;
+    clearFormError(form);
+    const node = document.createElement("p");
+    node.className = "field-err";
+    node.setAttribute("role", "alert");
+    node.textContent = msg;
+    const anchor = anchorSel ? form.querySelector(anchorSel) : null;
+    const field = anchor ? anchor.closest(".field") : null;
+    (field || host).appendChild(node);
+    const wrap = anchor ? anchor.closest(".inputwrap") : null;
+    if (wrap) wrap.classList.add("err");
+    node.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  function showFormError(form, prefix, msg) {
+    if (!form) {
+      toast(msg);
+      return;
+    }
+    let step = 1;
+    if (msg.includes("\uC0DD\uB144\uC6D4\uC77C")) step = 2;
+    else if (msg.includes("\uC2DC\uAC04")) step = 3;
+    const anchorSel = msg.includes("\uC131\uBCC4") ? `#${prefix}-gender` : msg.includes("\uAD00\uACC4") ? `#${prefix}-relation` : step === 2 ? `#${prefix}-birth` : step === 3 ? `#${prefix}-time` : `#${prefix}-name`;
+    if (FormStepEl(form)) setFormStep(form, step);
+    formError(form, step, msg, anchorSel);
+    toast(msg, { ms: 2600 });
+  }
   function stepNext(form) {
-    var _a;
+    var _a, _b, _c, _d;
     const step = Number(form.dataset.step) || 1;
     const prefix = FORM_PREFIX[form.id];
     if (!prefix) return;
+    clearFormError(form);
     if (step === 1) {
-      const nameEl = document.getElementById(`${prefix}-name`);
-      const name = ((nameEl == null ? void 0 : nameEl.value) || "").trim();
+      const name = (((_a = document.getElementById(`${prefix}-name`)) == null ? void 0 : _a.value) || "").trim();
       if (form.id === "form-add-person" && !name) {
+        formError(form, 1, "\uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694", `#${prefix}-name`);
         toast("\uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694");
+        return;
+      }
+      if (form.id === "form-add-person" && !((_b = document.getElementById(`${prefix}-relation`)) == null ? void 0 : _b.value)) {
+        formError(form, 1, "\uAD00\uACC4\uB97C \uACE8\uB77C\uC8FC\uC138\uC694", `#${prefix}-relation`);
+        toast("\uAD00\uACC4\uB97C \uACE8\uB77C\uC8FC\uC138\uC694");
+        return;
+      }
+      if (!((_c = document.getElementById(`${prefix}-gender`)) == null ? void 0 : _c.value)) {
+        formError(form, 1, "\uC131\uBCC4\uC744 \uACE8\uB77C\uC8FC\uC138\uC694", `#${prefix}-gender`);
+        toast("\uC131\uBCC4\uC744 \uACE8\uB77C\uC8FC\uC138\uC694");
         return;
       }
     }
     if (step === 2) {
-      const raw = ((_a = document.getElementById(`${prefix}-birth`)) == null ? void 0 : _a.value) || "";
+      const raw = ((_d = document.getElementById(`${prefix}-birth`)) == null ? void 0 : _d.value) || "";
       const birth = parseBirth(raw);
       if (!birth) {
-        toast(raw ? "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694 (\uC608: 19920514)" : "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB123\uC5B4\uC8FC\uC138\uC694");
+        const msg = raw ? "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694 (\uC608: 19920514)" : "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB123\uC5B4\uC8FC\uC138\uC694";
+        formError(form, 2, msg, `#${prefix}-birth`);
+        toast(msg);
         return;
       }
     }
     setFormStep(form, step + 1);
   }
-  function sheetAddPerson() {
+  function sheetAddPersonHtml() {
     const invite = inviteLinkForMe();
-    openSheet(`
+    return `
     <h2>\uC0C1\uB300 \uCD94\uAC00</h2>
     <p class="sub">\uC774\uB984 \u2192 \uC0DD\uB144\uC6D4\uC77C \u2192 \uC2DC\uAC04 \uC21C\uC11C\uB85C \uB123\uC73C\uBA74 \uB3FC\uC694.</p>
     ${stepFormHtml({ id: "form-add-person", prefix: "np", person: {}, submitLabel: "\uC800\uC7A5\uD558\uACE0 \uCF00\uBBF8 \uBCF4\uAE30", step: 1, withRelation: true })}
     <div class="divider"></div>
     <p class="small muted" style="margin:0 0 10px">\uC0C1\uB300 \uC0DD\uC77C\uC744 \uBAA8\uB974\uBA74? \uB0B4 \uCD08\uB300 \uB9C1\uD06C\uB97C \uBCF4\uB0B4\uBA74 \uC0C1\uB300\uAC00 \uC9C1\uC811 \uB123\uC5B4\uC694.</p>
-    <button class="btn ghost" data-act="copy-invite" data-url="${esc(invite)}">\uCD08\uB300 \uB9C1\uD06C \uBCF5\uC0AC</button>
-  `);
+    <button class="btn ghost" data-act="copy-invite" data-url="${esc(invite)}">\uCD08\uB300 \uB9C1\uD06C \uBCF5\uC0AC</button>`;
   }
   function sheetEditPerson(person) {
     openSheet(`
     <h2>\uC815\uBCF4 \uC218\uC815</h2>
     <p class="sub">${esc(person.name)}</p>
-    ${stepFormHtml({ id: "form-edit-person", prefix: "ep", person, submitLabel: "\uC800\uC7A5", step: 1, withRelation: true, alwaysSubmit: true, attrs: `data-id="${person.id}"` })}
+    ${stepFormHtml({ id: "form-edit-person", prefix: "ep", person, submitLabel: "\uC800\uC7A5", step: 1, withRelation: true, attrs: `data-id="${person.id}"` })}
     <div class="row mt16">
       <button type="button" class="btn ghost" data-act="remove-person" data-id="${person.id}" style="flex:0 0 96px">\uC0AD\uC81C</button>
       <button type="button" class="btn ghost" data-act="close-sheet">\uB2EB\uAE30</button>
@@ -10455,7 +10713,7 @@
     openSheet(`
     <h2>\uB0B4 \uC815\uBCF4 \uC218\uC815</h2>
     <p class="sub">\uBC14\uAFB8\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uCF00\uBBF8\uAE4C\uC9C0 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694.</p>
-    ${stepFormHtml({ id: "form-edit-me", prefix: "em", person: { name: me2.name || "\uB098", ...me2 }, submitLabel: "\uC800\uC7A5", step: 1, alwaysSubmit: true })}
+    ${stepFormHtml({ id: "form-edit-me", prefix: "em", person: { name: me2.name || "\uB098", ...me2 }, submitLabel: "\uC800\uC7A5", step: 1 })}
     <button type="button" class="btn ghost mt8" data-act="close-sheet">\uB2EB\uAE30</button>
   `);
     if (opts.focusTime) {
@@ -10614,11 +10872,7 @@
     app.todayDataUrl = canvas.toDataURL("image/png");
   }
   function go(tab) {
-    app.tab = tab;
-    app.ui.groupIds = [];
-    app.ui.selectMode = false;
-    app.ui.selected = [];
-    render();
+    navigate(tab);
   }
   function toggleTheme() {
     app.ui.theme = app.ui.theme === "dark" ? "light" : "dark";
@@ -10629,19 +10883,19 @@
     applyTheme(app.ui.theme);
     render({ keep: true });
   }
-  async function startFromOnboarding() {
+  async function startFromOnboarding(form) {
     const me2 = readPerson("me");
     if (!await ensureLunar(me2)) return;
     const errMe = validatePerson({ ...me2, name: me2.name || "\uB098" });
     if (errMe) {
-      toast(errMe);
+      showFormError(form || document.getElementById("form-start"), "me", errMe);
       return;
     }
     app.state.me = { name: me2.name || "\uB098", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
     save();
     app.ui.situation = "usual";
     toast(`${app.state.me.name} \uC800\uC7A5\uB428 \u2014 \uC624\uB298 \uD55C \uC904\uBD80\uD130 \uBCFC\uAC8C\uC694`);
-    go("me");
+    navigate("today", "", { replace: true });
   }
   async function copyChemiSummary() {
     const pair = app.pair;
@@ -10676,34 +10930,53 @@ ${pair.band.line}
     const base2 = app.ui.month || { y: app.todayDate.getFullYear(), m: app.todayDate.getMonth() + 1 };
     const dt = new Date(base2.y, base2.m - 1 + delta, 1);
     app.ui.month = { y: dt.getFullYear(), m: dt.getMonth() + 1 };
+    const [sy, sm] = String(app.ui.selectedDate || "").split("-").map(Number);
+    if (sy !== dt.getFullYear() || sm !== dt.getMonth() + 1) {
+      app.ui.selectedDate = isoOf2(new Date(dt.getFullYear(), dt.getMonth(), 1));
+    }
     render();
   }
   document.addEventListener("click", async (ev) => {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n;
     const el = ev.target.closest("[data-act]");
     if (!el) return;
     const act = el.dataset.act;
     if (act === "tab") {
-      const target = el.dataset.tab;
-      if (target === "chemi" && app.tab === "chemi" && app.ui.pairOpen) app.ui.pairOpen = false;
-      go(target);
+      navigate(el.dataset.tab);
       return;
     }
     if (act === "start") {
-      go(app.me ? "me" : "onboard");
+      navigate(app.me ? "today" : "today");
       return;
     }
     if (act === "go-me") {
-      go("me");
+      navigate("me");
+      return;
+    }
+    if (act === "go-today") {
+      navigate("today");
       return;
     }
     if (act === "go-chemi") {
-      go("chemi");
+      navigate("chemi");
+      return;
+    }
+    if (act === "go-calendar") {
+      navigate("calendar");
       return;
     }
     if (act === "close-pair") {
-      app.ui.pairOpen = false;
-      render();
+      navigate("chemi");
+      return;
+    }
+    if (act === "who-me") {
+      sheetEditMe();
+      return;
+    }
+    if (act === "page-jump") {
+      const feed = document.querySelector(".feed");
+      const target = document.querySelector(`.page[data-idx="${el.dataset.no}"]`);
+      if (feed && target) feed.scrollTo({ top: target.offsetTop, behavior: "smooth" });
       return;
     }
     if (act === "step-next") {
@@ -10712,6 +10985,7 @@ ${pair.band.line}
     }
     if (act === "step-back") {
       const form = el.closest("form");
+      clearFormError(form);
       setFormStep(form, (Number(form == null ? void 0 : form.dataset.step) || 1) - 1);
       return;
     }
@@ -10722,13 +10996,22 @@ ${pair.band.line}
     if (act === "next-person") {
       const cur = (_a = app.state.lastPair) == null ? void 0 : _a.bId;
       const idx = app.people.findIndex((p2) => p2.id === cur);
-      if (app.people.length > 1) {
-        const next = app.people[(idx + 1 + app.people.length) % app.people.length];
-        app.state.lastPair = { aId: "me", bId: next.id };
-        app.ui.pairOpen = true;
-        save();
+      if (app.people.length < 2) {
+        toast("\uB2E4\uB978 \uC0AC\uB78C\uC744 \uBA3C\uC800 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694");
+        return;
       }
-      render();
+      const next = app.people[(idx + 1 + app.people.length) % app.people.length];
+      navigate("chemi", next.id);
+      return;
+    }
+    if (act === "compare-others") {
+      const cur = (_b = app.state.lastPair) == null ? void 0 : _b.bId;
+      const others = app.people.filter((p2) => p2.id !== cur).slice(0, 2).map((p2) => p2.id);
+      if (!others.length) {
+        navigate("input");
+        return;
+      }
+      sheetCompare([cur, ...others]);
       return;
     }
     if (act === "theme") {
@@ -10737,7 +11020,7 @@ ${pair.band.line}
     }
     if (act === "back") {
       app.ui.selectMode = false;
-      go("chemi");
+      navigate("chemi");
       return;
     }
     if (act === "rel") {
@@ -10750,8 +11033,8 @@ ${pair.band.line}
       const sd = app.sajuDetail;
       if (!sd) return;
       app.ui.pillar = key;
-      const p2 = (_b = sd.panels) == null ? void 0 : _b[key];
-      const salGroup = (_d = (_c = sd.sinsalStory) == null ? void 0 : _c.groups) == null ? void 0 : _d.find((g2) => g2.key === key);
+      const p2 = (_c = sd.panels) == null ? void 0 : _c[key];
+      const salGroup = (_e2 = (_d = sd.sinsalStory) == null ? void 0 : _d.groups) == null ? void 0 : _e2.find((g2) => g2.key === key);
       const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
       const salBlock = salList.length ? `<div class="divider"></div>
       <div class="tgbox">
@@ -10822,19 +11105,14 @@ ${pair.band.line}
       if (!s2) return;
       const already = app.state.people.find((p2) => p2.preset === s2.key);
       if (already) {
-        app.state.lastPair = { aId: "me", bId: already.id };
-        app.ui.pairOpen = true;
-        save();
-        go("chemi");
+        navigate("chemi", already.id);
         return;
       }
       const relation = s2.role && s2.role.includes("\uB3D9\uB8CC") ? "\uB3D9\uB8CC" : "\uCE5C\uAD6C";
       const person = { id: uid(), name: s2.name, birth: s2.birth, time: "", gender: s2.gender, relation, cal: "solar", leap: false, preset: s2.key };
       app.state.people.push(person);
-      app.state.lastPair = { aId: "me", bId: person.id };
-      app.ui.pairOpen = true;
       save();
-      go("chemi");
+      navigate("chemi", person.id);
       toast(`${s2.name} \uC608\uC2DC\uB85C \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694 \xB7 \uC815\uBCF4 \uC218\uC815\uC5D0\uC11C \uC9C0\uC6B8 \uC218 \uC788\uC5B4\uC694`, { ms: 3e3 });
       return;
     }
@@ -10876,7 +11154,7 @@ ${pair.band.line}
     }
     if (act === "jump-month") {
       const m2 = Number(el.dataset.month);
-      app.ui.month = { y: (_f = (_e2 = app.ui.month) == null ? void 0 : _e2.y) != null ? _f : app.todayDate.getFullYear(), m: m2 };
+      app.ui.month = { y: (_g = (_f = app.ui.month) == null ? void 0 : _f.y) != null ? _g : app.todayDate.getFullYear(), m: m2 };
       const first = new Date(app.ui.month.y, m2 - 1, 1);
       app.ui.selectedDate = isoOf2(first);
       closeSheet();
@@ -10884,24 +11162,36 @@ ${pair.band.line}
       return;
     }
     if (act === "day") {
-      app.ui.selectedDate = el.dataset.date;
-      render({ keep: true });
+      const iso = el.dataset.date;
+      if (!iso || !app.me) return;
+      app.ui.selectedDate = iso;
+      const [sy, sm, sd] = iso.split("-").map(Number);
+      app.calendarDay = dayOf(app.me, new Date(sy, sm - 1, sd));
+      document.querySelectorAll(".vcal-cell[data-date]").forEach((c2) => {
+        const on = c2.dataset.date === iso;
+        c2.classList.toggle("sel", on);
+        c2.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const box = document.getElementById("cal-day");
+      if (box) {
+        box.innerHTML = dayCardHtml(app, app.calendarDay);
+        box.classList.remove("pop");
+        void box.offsetWidth;
+        box.classList.add("pop");
+      }
       return;
     }
     if (act === "open-person") {
-      app.state.lastPair = { aId: "me", bId: el.dataset.id };
-      app.ui.pairOpen = true;
-      save();
-      go("chemi");
+      navigate("chemi", el.dataset.id);
       return;
     }
     if (act === "open-pair") {
       const [first, second] = app.ui.selected;
-      app.state.lastPair = { aId: first, bId: second };
-      app.ui.selectMode = false;
-      app.ui.pairOpen = true;
-      save();
-      go("chemi");
+      if (!first || !second) {
+        toast("\uB450 \uBA85 \uC774\uC0C1 \uACE8\uB77C \uC8FC\uC138\uC694");
+        return;
+      }
+      navigate("chemi", second);
       return;
     }
     if (act === "toggle-select") {
@@ -10928,10 +11218,7 @@ ${pair.band.line}
       app.ui.groupIds = ids;
       app.ui.selectMode = false;
       if (ids.length === 2) {
-        app.state.lastPair = { aId: ids[0], bId: ids[1] };
-        app.ui.pairOpen = true;
-        save();
-        go("chemi");
+        navigate("chemi", ids[1]);
         return;
       }
       sheetCompare(ids);
@@ -10999,7 +11286,7 @@ ${pair.band.line}
     }
     if (act === "toggle-acc") {
       app.ui.accOpen = !app.ui.accOpen;
-      (_g = document.querySelector(".acc")) == null ? void 0 : _g.classList.toggle("open", app.ui.accOpen);
+      (_h = document.querySelector(".acc")) == null ? void 0 : _h.classList.toggle("open", app.ui.accOpen);
       return;
     }
     if (act === "open-today-share") {
@@ -11019,13 +11306,17 @@ ${pair.band.line}
         const total = wrap.querySelectorAll('[data-act="check-item"]').length;
         const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
         count.textContent = `${now}/${total}`;
-        const chapTag = (_h = el.closest("[data-hub-chapter]")) == null ? void 0 : _h.querySelector("[data-chap-check]");
+        const chapTag = (_i = el.closest("[data-hub-chapter]")) == null ? void 0 : _i.querySelector("[data-chap-check]");
         if (chapTag) chapTag.textContent = ` \xB7 \uCCB4\uD06C ${now}/${total}`;
       }
       return;
     }
     if (act === "open-add") {
-      sheetAddPerson();
+      navigate("input");
+      return;
+    }
+    if (act === "open-prescription") {
+      openSheet(prescriptionSheetHtml(app));
       return;
     }
     if (act === "open-self-share") {
@@ -11064,12 +11355,18 @@ ${pair.band.line}
     if (act === "remove-person") {
       const id = el.dataset.id;
       app.state.people = app.state.people.filter((p2) => p2.id !== id);
-      if (((_i = app.state.lastPair) == null ? void 0 : _i.bId) === id) {
+      const wasOpen = ((_j = app.state.lastPair) == null ? void 0 : _j.bId) === id;
+      if (wasOpen) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
       save();
-      closeSheet();
       toast("\uC0AD\uC81C\uD588\uC5B4\uC694");
+      if (app.tab === "chemi" && app.ui.pairOpen) {
+        const nextId = wasOpen ? ((_k = app.state.lastPair) == null ? void 0 : _k.bId) || "" : ((_l = app.state.lastPair) == null ? void 0 : _l.bId) || "";
+        closeSheetTo("chemi", nextId);
+        return;
+      }
+      closeSheet();
       render();
       return;
     }
@@ -11091,7 +11388,7 @@ ${pair.band.line}
       return;
     }
     if (act === "invite-save") {
-      if (!app.state.me && ((_j = app.inviteSaved) == null ? void 0 : _j.me)) app.state.me = app.inviteSaved.me;
+      if (!app.state.me && ((_m = app.inviteSaved) == null ? void 0 : _m.me)) app.state.me = app.inviteSaved.me;
       const inv = app.invite;
       if (inv && !app.state.people.some((p2) => p2.birth === inv.b && p2.name === inv.n)) {
         const person = {
@@ -11112,11 +11409,7 @@ ${pair.band.line}
       app.invite = null;
       app.inviteSaved = null;
       app.ui.pairOpen = true;
-      try {
-        history.replaceState({}, "", location.pathname);
-      } catch (e2) {
-      }
-      go("chemi");
+      navigate("chemi", ((_n = app.state.lastPair) == null ? void 0 : _n.bId) || "", { replace: true });
       return;
     }
     if (act === "invite-restart") {
@@ -11139,24 +11432,22 @@ ${pair.band.line}
     const form = ev.target;
     ev.preventDefault();
     if (form.id === "form-start") {
-      await startFromOnboarding();
+      await startFromOnboarding(form);
       return;
     }
     if (form.id === "form-add-person") {
       const p2 = readPerson("np");
       if (!await ensureLunar(p2)) return;
-      const err = validatePerson(p2);
+      const err = validatePerson(p2, { needRelation: true });
       if (err) {
-        toast(err);
+        showFormError(form, "np", err);
         return;
       }
       const person = { id: uid(), ...p2, preset: null };
       app.state.people.push(person);
       app.state.lastPair = { aId: "me", bId: person.id };
-      app.ui.pairOpen = true;
       save();
-      closeSheet();
-      go("chemi");
+      closeSheetTo("chemi", person.id);
       toast(`${p2.name} \uCD94\uAC00\uB428`);
       return;
     }
@@ -11164,9 +11455,9 @@ ${pair.band.line}
       const id = form.dataset.id;
       const p2 = readPerson("ep");
       if (!await ensureLunar(p2)) return;
-      const err = validatePerson(p2);
+      const err = validatePerson(p2, { needRelation: true });
       if (err) {
-        toast(err);
+        showFormError(form, "ep", err);
         return;
       }
       const idx = app.state.people.findIndex((x2) => x2.id === id);
@@ -11182,7 +11473,7 @@ ${pair.band.line}
       if (!await ensureLunar(p2)) return;
       const err = validatePerson({ ...p2, name: p2.name || "\uB098" });
       if (err) {
-        toast(err);
+        showFormError(form, "em", err);
         return;
       }
       app.state.me = { name: p2.name || "\uB098", birth: p2.birth, time: p2.time, gender: p2.gender, cal: p2.cal, leap: p2.leap };
@@ -11205,7 +11496,7 @@ ${pair.band.line}
       if (!await ensureLunar(p2)) return;
       const err = validatePerson({ ...p2, name: p2.name || "\uB098" });
       if (err) {
-        toast(err);
+        showFormError(form, "iv", err);
         return;
       }
       const inv = app.invite;
@@ -11239,7 +11530,12 @@ ${pair.band.line}
     if (ev.target.value !== formatted) ev.target.value = formatted;
     updateBirthNote(m2[1]);
   });
+  document.addEventListener("input", (ev) => {
+    const form = ev.target.closest("form");
+    if (form) clearFormError(form);
+  });
   (async function boot() {
+    var _a;
     applyTheme(app.ui.theme);
     const inv = readInvite();
     if (needsLunarBridge({ me: app.state.me, people: app.state.people, invite: inv })) {
@@ -11248,15 +11544,28 @@ ${pair.band.line}
       } catch (e2) {
       }
     }
+    const route = readHash();
     if (inv && inv.b) {
       app.invite = inv;
       app.inviteSnapshot = inv;
-      app.tab = "invite";
+      app.tab = "today";
     } else {
       derive();
-      app.tab = "me";
+      app.tab = app.me && HASH_TABS.includes(route.tab) ? route.tab : "today";
     }
     if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
+    if (app.tab === "chemi" && route.pairId) {
+      const person = app.state.people.find((p2) => p2.id === route.pairId);
+      if (person) {
+        app.state.lastPair = { aId: "me", bId: person.id };
+        app.ui.pairOpen = true;
+      }
+    }
+    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, app.ui.pairOpen ? ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "" : "") : "#start";
+    try {
+      history.replaceState({}, "", startHash);
+    } catch (e2) {
+    }
     render();
   })();
   window.__chemi = {
@@ -11314,10 +11623,7 @@ ${pair.band.line}
     bestPartner: () => app.bestPartner,
     goto: (t2) => go(t2),
     openPerson: (id) => {
-      app.state.lastPair = { aId: "me", bId: id };
-      app.ui.pairOpen = true;
-      save();
-      go("chemi");
+      navigate("chemi", id);
     },
     shareFor: (id) => {
       sheetSaveCover(id);
@@ -11337,7 +11643,14 @@ ${pair.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "10.0.0",
-    pairOpen: () => app.ui.pairOpen
+    version: "11.0.0",
+    pairOpen: () => app.ui.pairOpen,
+    route: () => ({ hash: location.hash, tab: app.tab, pairOpen: app.ui.pairOpen }),
+    navigate: (tab, id) => navigate(tab, id),
+    openPrescription: () => {
+      openSheet(prescriptionSheetHtml(app));
+      return true;
+    },
+    sheetOpen: () => Boolean(document.querySelector("#sheet-root .sheet-wrap.on"))
   };
 })();
