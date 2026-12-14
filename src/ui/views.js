@@ -1090,7 +1090,6 @@ function hubSummaryHtml(h, app) {
       <dl class="meta">
         <div class="mrow"><dt>일진</dt><dd>${d.esc(h.iljinLabel)} · ${d.esc(h.elementLabel)}</dd></div>
         <div class="mrow"><dt>오늘 결정</dt><dd class="ac" data-hub-decision data-code="${dec.code}">${dec.code} · ${d.esc(dec.label)}</dd></div>
-        <div class="mrow"><dt>먹히는 톤</dt><dd>${d.esc(h.golden || '오후')}</dd></div>
       </dl>
     </div>
     <p class="dec-why">${d.esc(dec.why)}</p>

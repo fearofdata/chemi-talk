@@ -8604,7 +8604,6 @@
       <dl class="meta">
         <div class="mrow"><dt>\uC77C\uC9C4</dt><dd>${esc(h2.iljinLabel)} \xB7 ${esc(h2.elementLabel)}</dd></div>
         <div class="mrow"><dt>\uC624\uB298 \uACB0\uC815</dt><dd class="ac" data-hub-decision data-code="${dec.code}">${dec.code} \xB7 ${esc(dec.label)}</dd></div>
-        <div class="mrow"><dt>\uBA39\uD788\uB294 \uD1A4</dt><dd>${esc(h2.golden || "\uC624\uD6C4")}</dd></div>
       </dl>
     </div>
     <p class="dec-why">${esc(dec.why)}</p>
