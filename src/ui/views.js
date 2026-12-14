@@ -22,6 +22,14 @@ const hanjaOfStem = (stem) => (STEM_IMAGE[stem] || {}).hanja || '';
 const hanjaOfBranch = (branch) => (BRANCH_IMAGE[branch] || {}).hanja || '';
 const elLabel = (e) => ELEMENT_LABEL[e] || e || '';
 
+/** 이름 끝소리 받침에 따라 조사를 고른다 — '김대리가', '종구가', '지은이' */
+function josa(name, withJong, withoutJong) {
+  const ch = Array.from(String(name || '')).pop() || '';
+  const code = ch.charCodeAt(0);
+  const has = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 !== 0 : false;
+  return `${name}${has ? withJong : withoutJong}`;
+}
+
 function themeMeta(app, meta, opts = {}) {
   return topbar(app, { meta, ...opts });
 }
@@ -713,7 +721,7 @@ export function renderPairFeed(app) {
       rl(es(lens.myLens)),
       rl(`<span class="k">이 말로 옮기면</span>${es(lens.translated)}`),
     ].join('')),
-    sec(`THEIR LENS · ${b.name}이 보는 나`, [
+    sec(`THEIR LENS · ${josa(b.name, '이', '가')} 보는 나`, [
       rl(es(lens.theirLens)),
       rl(`<strong>${es(elLabel(b.dayElement))} 기운 · ${es(bGod.label)} 쪽</strong>이 강한 사람이에요. ${es(bTrait.overLife.personality)}`),
       rl(`<span class="k">다가가는 방식</span>${es((closer.cheats || [])[1] || (closer.cheats || [])[0] || '')}`),
@@ -817,7 +825,7 @@ export function renderPairFeed(app) {
     page({
       no: 6,
       label: '서로를 보는 시선',
-      visual: vBand({ big: '眼', en: 'BOTH LENSES', sub: `내가 보는 ${b.name} · ${b.name}이 보는 나` }),
+      visual: vBand({ big: '眼', en: 'BOTH LENSES', sub: `내가 보는 ${b.name} · ${josa(b.name, '이', '가')} 보는 나` }),
       head: d.esc(clip(lens.myLens, 46)),
       desc: d.esc(clip(`${b.name} 쪽에서 보면 같은 장면이 이렇게 보여요.`, 52)),
       body: lensBody,

@@ -8307,6 +8307,12 @@
   var hanjaOfStem = (stem) => (STEM_IMAGE[stem] || {}).hanja || "";
   var hanjaOfBranch = (branch) => (BRANCH_IMAGE[branch] || {}).hanja || "";
   var elLabel2 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
+  function josa(name, withJong, withoutJong) {
+    const ch = Array.from(String(name || "")).pop() || "";
+    const code = ch.charCodeAt(0);
+    const has = code >= 44032 && code <= 55203 ? (code - 44032) % 28 !== 0 : false;
+    return `${name}${has ? withJong : withoutJong}`;
+  }
   function themeMeta(app2, meta, opts = {}) {
     return topbar(app2, { meta, ...opts });
   }
@@ -8955,7 +8961,7 @@
         rl(es(lens.myLens)),
         rl(`<span class="k">\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74</span>${es(lens.translated)}`)
       ].join("")),
-      sec(`THEIR LENS \xB7 ${b2.name}\uC774 \uBCF4\uB294 \uB098`, [
+      sec(`THEIR LENS \xB7 ${josa(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uB098`, [
         rl(es(lens.theirLens)),
         rl(`<strong>${es(elLabel2(b2.dayElement))} \uAE30\uC6B4 \xB7 ${es(bGod.label)} \uCABD</strong>\uC774 \uAC15\uD55C \uC0AC\uB78C\uC774\uC5D0\uC694. ${es(bTrait.overLife.personality)}`),
         rl(`<span class="k">\uB2E4\uAC00\uAC00\uB294 \uBC29\uC2DD</span>${es((closer.cheats || [])[1] || (closer.cheats || [])[0] || "")}`)
@@ -9056,7 +9062,7 @@
       page({
         no: 6,
         label: "\uC11C\uB85C\uB97C \uBCF4\uB294 \uC2DC\uC120",
-        visual: vBand({ big: "\u773C", en: "BOTH LENSES", sub: `\uB0B4\uAC00 \uBCF4\uB294 ${b2.name} \xB7 ${b2.name}\uC774 \uBCF4\uB294 \uB098` }),
+        visual: vBand({ big: "\u773C", en: "BOTH LENSES", sub: `\uB0B4\uAC00 \uBCF4\uB294 ${b2.name} \xB7 ${josa(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uB098` }),
         head: esc(clip(lens.myLens, 46)),
         desc: esc(clip(`${b2.name} \uCABD\uC5D0\uC11C \uBCF4\uBA74 \uAC19\uC740 \uC7A5\uBA74\uC774 \uC774\uB807\uAC8C \uBCF4\uC5EC\uC694.`, 52)),
         body: lensBody
