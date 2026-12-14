@@ -369,7 +369,7 @@ function sinsalHtml(sd) {
   const bullets = s.bullets.map((b) => `<div class="bullet"><span class="d"></span><span><b>${d.esc(b.pillar)} · ${d.esc(b.name)}</b> — ${d.esc(b.at)}</span></div>`).join('');
 
   return `<div class="sect" data-saju-sinsal>
-    ${secHead(0, '타고난 재주', '자리마다 쓰임이 달라요')}
+    <div class="card-title" style="margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--hair)">타고난 재주 <span class="opt2">자리마다 쓰임이 달라요</span></div>
     <div class="sec-body">
       <p class="card-body mt8">같은 이름이라도 어느 기둥에 앉았는지에 따라 쓰이는 곳이 달라져요. 이름을 누르면 그 자리에서의 뜻이 열려요.</p>
       <div class="sal-pos-list">${groups}</div>

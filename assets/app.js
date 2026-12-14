@@ -7912,7 +7912,7 @@
     }).join("");
     const bullets = s2.bullets.map((b2) => `<div class="bullet"><span class="d"></span><span><b>${esc(b2.pillar)} \xB7 ${esc(b2.name)}</b> \u2014 ${esc(b2.at)}</span></div>`).join("");
     return `<div class="sect" data-saju-sinsal>
-    ${secHead(0, "\uD0C0\uACE0\uB09C \uC7AC\uC8FC", "\uC790\uB9AC\uB9C8\uB2E4 \uC4F0\uC784\uC774 \uB2EC\uB77C\uC694")}
+    <div class="card-title" style="margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--hair)">\uD0C0\uACE0\uB09C \uC7AC\uC8FC <span class="opt2">\uC790\uB9AC\uB9C8\uB2E4 \uC4F0\uC784\uC774 \uB2EC\uB77C\uC694</span></div>
     <div class="sec-body">
       <p class="card-body mt8">\uAC19\uC740 \uC774\uB984\uC774\uB77C\uB3C4 \uC5B4\uB290 \uAE30\uB465\uC5D0 \uC549\uC558\uB294\uC9C0\uC5D0 \uB530\uB77C \uC4F0\uC774\uB294 \uACF3\uC774 \uB2EC\uB77C\uC838\uC694. \uC774\uB984\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C\uC758 \uB73B\uC774 \uC5F4\uB824\uC694.</p>
       <div class="sal-pos-list">${groups}</div>

@@ -670,6 +670,7 @@ details.idx[open] { background: var(--surface); }
 
 /* ── 케미 피드 (풀스크린 스냅) ────────────────────────────── */
 .feed {
+  height: calc(100vh - var(--mast-h) - var(--tab-h));
   height: calc(100dvh - var(--mast-h) - var(--tab-h) - env(safe-area-inset-bottom));
   overflow-y: auto; overflow-x: hidden;
   scroll-snap-type: y proximity; overscroll-behavior: contain;
