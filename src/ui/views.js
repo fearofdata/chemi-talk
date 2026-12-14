@@ -91,7 +91,7 @@ export function renderOnboarding(app) {
       <p class="colophon">생일만 넣으면 오늘 한 줄부터 내 사주 판, 케미까지 바로 열려요. 내 정보는 이 기기에만 저장돼요.</p>
     </form>
   </main>
-  ${tabbar('me')}`;
+  ${tabbar('today')}`;
 }
 
 /* ---------------- 공통 조각 ---------------- */
@@ -138,7 +138,7 @@ export function tenGodPanelHtml(sd, key) {
   </div>`;
 }
 
-/* ---------------- 탭: 나 (11쪽 풀스크린 피드) ---------------- */
+/* ---------------- 탭: 오늘 (6쪽 풀스크린 피드) ---------------- */
 function meTodayPage(app, h) {
   const ij = app.today || {};
   const glyph = `${hanjaOfStem(ij.stem)}${hanjaOfBranch(ij.branch)}`;
@@ -200,12 +200,13 @@ function meAmuletPage(app, h) {
   });
 }
 
+/* ---------------- 탭: 내 사주 (4쪽 풀스크린 피드) ---------------- */
 function meIljuPage(app, sd, r) {
   const day = sd.pillars.find((p) => p.isDay);
   const glyph = day ? `${day.stemHanja}${day.branchHanja}` : '';
   const actions = `<button class="mini" data-act="open-edit-me">수정</button><button class="mini" data-act="ilju-detail">자세히</button>`;
   return page({
-    no: 6,
+    no: 1,
     label: '일주 커버',
     action: actions,
     visual: iljuVisual(glyph, day, sd),
@@ -225,7 +226,7 @@ function iljuVisual(glyph, day, sd) {
 
 function mePillarsPage(app, sd) {
   return page({
-    no: 7,
+    no: 2,
     label: '네 기둥',
     visual: vPillars(sd.pillars, sd.hasHour),
     head: d.esc(clip2(`${sd.geukguk.name} · ${sd.strength.plain}`, 34)),
@@ -236,7 +237,7 @@ function mePillarsPage(app, sd) {
 
 function meElementsPage(app, sd) {
   return page({
-    no: 8,
+    no: 3,
     label: '오행과 기운',
     visual: vElements(sd.bars),
     head: d.esc(clip2(`강한 쪽은 ${sd.strong.label}, 비어 있는 쪽은 ${sd.weak.label}`, 34)),
@@ -244,19 +245,45 @@ function meElementsPage(app, sd) {
   });
 }
 
-function meCalendarPage(app) {
+/* ---------------- 탭: 달력 (1쪽 풀스크린 뷰) ---------------- */
+function calendarPage(app) {
   const cal = app.calendar;
   const sel = app.calendarDay;
-  if (!cal || !sel) return page({ no: 9, label: '달력', visual: vFrame('<div class="vsub">이번 달 달력을 준비하고 있어요</div>'), head: '달력', desc: '생일을 넣으면 하루하루 흐름이 열려요.' });
-  const actions = `<button class="mini" data-act="month-prev" aria-label="이전 달">‹</button><button class="mini" data-act="month-next" aria-label="다음 달">›</button>`;
+  const actions = `<button class="mini" data-act="month-prev" aria-label="이전 달">‹</button><button class="mini" data-act="month-next" aria-label="다음 달">›</button><button class="mini" data-act="year-sheet">12달</button>`;
+  if (!cal || !sel) {
+    return page({
+      no: 1,
+      label: '달력',
+      action: actions,
+      visual: vFrame('<div class="vsub">이번 달 달력을 준비하고 있어요</div>'),
+      head: '달력',
+      desc: '생일을 넣으면 하루하루 흐름이 열려요.',
+    });
+  }
+  const sign = `<span class="chip gold" data-cal-score>지수 ${sel.score}</span><span class="chip" data-cal-decision>${d.esc(sel.decision.code)} ${d.esc(sel.decision.label)}</span><span class="chip" data-cal-level>${d.esc(sel.levelWord)}</span>`;
   return page({
-    no: 9,
+    no: 1,
     label: '달력',
+    cls: 'cal',
     action: actions,
     visual: vCalendar(cal, sel),
     head: d.esc(`${sel.month}월 ${sel.day}일 · ${sel.iljinLabel}`),
     desc: d.esc(clip(`${sel.levelWord} · ${sel.line}`, 52)),
+    foot: sign,
   });
+}
+
+/** 이번 해 12달 요약 — 달력 지면의 '12달' 버튼에서 연다 */
+export function yearSheetHtml(app) {
+  const chips = app.yearChips || [];
+  const y = app.ui.month?.y ?? app.todayDate.getFullYear();
+  if (!chips.length) return '<p class="sub">아직 달력을 준비하고 있어요.</p>';
+  return `<h2>${y}년 12달</h2>
+    <p class="sub">달마다 흐름만 짚었어요. 달을 누르면 그 달 달력으로 가요.</p>
+    <div class="ychips">
+      ${chips.map((c) => `<button class="ychip ${c.level}" data-act="jump-month" data-month="${c.month}"><b>${c.month}월</b><span>${d.esc(c.word)}</span><span>${d.esc(c.pillar)} · ${d.esc(c.stemGod)}</span></button>`).join('')}
+    </div>
+    <button class="btn ghost mt16" data-act="close-sheet">닫기</button>`;
 }
 
 function meDaeunPage(app, sd) {
@@ -264,7 +291,7 @@ function meDaeunPage(app, sd) {
   const year = sd.year || {};
   if (!cur) {
     return page({
-      no: 10,
+      no: 4,
       label: '대운·올해',
       visual: vFlow({ year: String(app.todayDate.getFullYear()), en: 'THIS YEAR', sub: `${year.label || ''} · ${year.stemGod || ''}` }),
       head: d.esc(clip(`${year.label || '올해'}의 결`, 30)),
@@ -273,7 +300,7 @@ function meDaeunPage(app, sd) {
   }
   const glyph = `${hanjaOfStem(cur.stem)}${hanjaOfBranch(cur.branch)}`;
   return page({
-    no: 10,
+    no: 4,
     label: '대운·올해',
     visual: vFlow({
       glyph,
@@ -288,11 +315,11 @@ function meDaeunPage(app, sd) {
 
 function meBodyPage(app, w) {
   if (!w) {
-    return page({ no: 11, label: '오늘 몸 챙기기', visual: vHanja({ glyph: '身', en: 'BODY' }), head: '오늘 몸을 먼저 챙겨요', desc: '생일을 넣으면 체질에 맞춰 하루를 짚어줘요.' });
+    return page({ no: 6, label: '오늘 몸 챙기기', visual: vHanja({ glyph: '身', en: 'BODY' }), head: '오늘 몸을 먼저 챙겨요', desc: '생일을 넣으면 체질에 맞춰 하루를 짚어줘요.' });
   }
   const avoid = (w.avoid || []).slice(0, 2).join(' · ');
   return page({
-    no: 11,
+    no: 6,
     label: '오늘 몸 챙기기',
     visual: vHanja({ glyph: EL_HANJA[w.element] || '身', en: 'BODY', sub: `${w.label} 체질` }),
     head: d.esc(clip(w.today?.line || w.today?.condition?.line, 46)),
@@ -300,25 +327,36 @@ function meBodyPage(app, w) {
   });
 }
 
-export function renderMe(app) {
-  const sd = app.sajuDetail;
+export function renderToday(app) {
   const h = app.todayHub;
-  const r = app.self;
-  if (!app.me || !sd || !h || !r) return renderOnboarding(app);
+  if (!app.me || !h) return renderOnboarding(app);
   const pages = [
     meTodayPage(app, h),
     meMistakePage(app, h),
     meMovePage(app, h),
     meGoldenPage(app, h),
     meAmuletPage(app, h),
+    meBodyPage(app, app.dailyWellbeing),
+  ];
+  return feedShell(app, 'today', pages);
+}
+
+export function renderMe(app) {
+  const sd = app.sajuDetail;
+  const r = app.self;
+  if (!app.me || !sd || !r) return renderOnboarding(app);
+  const pages = [
     meIljuPage(app, sd, r),
     mePillarsPage(app, sd),
     meElementsPage(app, sd),
-    meCalendarPage(app),
     meDaeunPage(app, sd),
-    meBodyPage(app, app.dailyWellbeing),
   ];
   return feedShell(app, 'me', pages);
+}
+
+export function renderCalendar(app) {
+  if (!app.me) return renderOnboarding(app);
+  return feedShell(app, 'calendar', [calendarPage(app)]);
 }
 
 /* ---------------- 탭: 케미 토크 (7쪽 풀스크린 피드) ---------------- */
@@ -345,23 +383,6 @@ const CLASH_GLYPH = {
   clash: { g: '異', en: 'DIFFERENT' },
   tension: { g: '緊', en: 'TIGHT' },
 };
-
-function emptyChemiPage(app) {
-  const samples = SAMPLE_PEOPLE.map((s) => `<button class="mini" data-act="add-sample" data-key="${s.key}">${d.esc(s.name)} ${d.esc(s.role)}</button>`).join('');
-  return feedShell(app, 'chemi', [page({
-    no: 1,
-    label: '케미 토크',
-    visual: vHanja({ glyph: '緣', en: 'CHEMI TALK' }),
-    head: '아직 케미를 볼 사람이 없어요',
-    desc: '상대 생일만 넣으면 두 사람이 어디서 맞고 어디서 부딪히는지 7쪽으로 나와요.',
-    foot: `<div class="cta-row">
-      <button class="btn primary" data-act="open-add">상대 추가</button>
-      <button class="btn ghost" data-act="open-invite">초대 링크</button>
-    </div>
-    <p class="tiny">예시로 먼저 볼까요?</p>
-    <div class="cta-row">${samples}</div>`,
-  })]);
-}
 
 export function renderPairFeed(app) {
   const pair = app.pair;
@@ -429,12 +450,12 @@ export function renderPairFeed(app) {
       desc: d.esc(clip(`${b.name} 쪽에서 보면 같은 장면이 이렇게 보여요.`, 52)),
     }),
   ];
-  return feedShell(app, 'chemi', pages);
+  return feedShell(app, 'chemi', pages, { back: '목록' });
 }
 
 export function renderChemi(app) {
-  if (app.pair) return renderPairFeed(app);
-  return emptyChemiPage(app);
+  if (app.pair && app.ui.pairOpen) return renderPairFeed(app);
+  return renderPeople(app);
 }
 
 /* ---------------- 탭: 내 사람들 (잡화책 카탈로그) ---------------- */
@@ -498,10 +519,10 @@ export function renderPeople(app) {
     </div>
   </div>`;
 
-  return `${themeMeta(app, all.length ? `${all.length}명` : '내 사람들')}
+  return `${themeMeta(app, all.length ? `${all.length}명` : '케미 목록')}
   <main class="docpage people" data-page="people">
     <section class="doc-cover">
-      <div class="kick"><span>${d.volume(app.todayDate)}</span><span class="kick-sep"></span><span>내 사람들 · ${all.length}명</span></div>
+      <div class="kick"><span>${d.volume(app.todayDate)}</span><span class="kick-sep"></span><span>케미 목록 · ${all.length}명</span></div>
       <h1 class="doc-h">사람마다,<br/>케미는 다르니까</h1>
       <p class="doc-lead">생일만 알면 그 사람과 내 사주가 어디서 맞고 어디서 부딪히는지 일곱 장으로 펼쳐 볼 수 있어요.</p>
     </section>
@@ -517,7 +538,7 @@ export function renderPeople(app) {
     </div>` : ''}
     <p class="colophon">생일로 원국을 세우고, 두 사람의 기운이 만나는 방식으로 봤어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
   </main>
-  ${tabbar('people')}`;
+  ${tabbar('chemi')}`;
 }
 
 export function renderPeopleSelectable(app) {
@@ -552,7 +573,7 @@ export function renderInvite(app) {
         ${talk.cheats.slice(0, 2).map((t) => `<div class="bullet"><span class="d"></span><span>${d.esc(t)}</span></div>`).join('')}
       </div>
       <div class="stack mt16">
-        <button class="btn primary" data-act="invite-save">내 사람들에 저장하고 전체 보기</button>
+        <button class="btn primary" data-act="invite-save">케미 목록에 저장하고 전체 보기</button>
         <button class="btn ghost" data-act="invite-restart">다른 사람으로 다시 보기</button>
       </div>
       <p class="colophon">초대장으로 만든 케미예요. 저장하면 이 기기 목록에 남아요.</p>

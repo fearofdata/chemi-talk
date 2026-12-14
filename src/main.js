@@ -8,8 +8,8 @@ import { buildTodayHub } from './core/todayHub.js';
 import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
-  renderOnboarding, renderChemi, renderMe, renderInvite, renderPeople,
-  tenGodPanelHtml, birthField,
+  renderOnboarding, renderChemi, renderMe, renderToday, renderCalendar,
+  renderInvite, yearSheetHtml, tenGodPanelHtml, birthField,
 } from './ui/views.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
@@ -85,7 +85,7 @@ const app = {
     rel: 'all',
     pairOpen: false,
   },
-  tab: 'me',
+  tab: 'today',
   checks: loadChecks(),
   checkDate: isoOf(new Date()),
   todayDataUrl: null,
@@ -218,9 +218,10 @@ function derive() {
 function currentView() {
   if (!app.me) return app.invite ? renderInvite(app) : renderOnboarding(app);
   if (app.invite) return renderInvite(app);
-  if (app.tab === 'people') return renderPeople(app);
+  if (app.tab === 'me') return renderMe(app);
+  if (app.tab === 'calendar') return renderCalendar(app);
   if (app.tab === 'chemi') return renderChemi(app);
-  return renderMe(app);
+  return renderToday(app);
 }
 
 /* ---------------- 풀스크린 피드 모션 ---------------- */
@@ -622,7 +623,8 @@ function sheetTodayShare() {
 function go(tab) {
   app.tab = tab;
   app.ui.groupIds = [];
-  if (tab !== 'people') { app.ui.selectMode = false; app.ui.selected = []; }
+  app.ui.selectMode = false;
+  app.ui.selected = [];
   render();
 }
 
@@ -643,7 +645,7 @@ async function startFromOnboarding() {
   save();
   app.ui.situation = 'usual';
   d.toast(`${app.state.me.name} 저장됨 — 오늘 한 줄부터 볼게요`);
-  go('me');
+  go('today');
 }
 
 async function copyUrl(url) {
@@ -682,9 +684,15 @@ document.addEventListener('click', async (ev) => {
   if (!el) return;
   const act = el.dataset.act;
 
-  if (act === 'tab') { go(el.dataset.tab); return; }
+  if (act === 'tab') {
+    /* 케미 탭을 다시 누르면 케미 피드에서 목록으로 돌아간다 */
+    if (el.dataset.tab === 'chemi') app.ui.pairOpen = false;
+    go(el.dataset.tab);
+    return;
+  }
+  if (act === 'close-pair') { app.ui.pairOpen = false; render(); return; }
   if (act === 'theme') { toggleTheme(); return; }
-  if (act === 'back') { app.ui.selectMode = false; go('people'); return; }
+  if (act === 'back') { app.ui.selectMode = false; go('chemi'); return; }
 
   if (act === 'rel') {
     app.ui.rel = el.dataset.rel || 'all';
@@ -798,11 +806,13 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'month-prev') { shiftMonth(-1); return; }
   if (act === 'month-next') { shiftMonth(1); return; }
+  if (act === 'year-sheet') { openSheet(yearSheetHtml(app)); return; }
   if (act === 'jump-month') {
     const m = Number(el.dataset.month);
     app.ui.month = { y: (app.ui.month?.y ?? app.todayDate.getFullYear()), m };
     const first = new Date(app.ui.month.y, m - 1, 1);
     app.ui.selectedDate = isoOf(first);
+    closeSheet();
     render();
     return;
   }
@@ -824,6 +834,7 @@ document.addEventListener('click', async (ev) => {
     const [first, second] = app.ui.selected;
     app.state.lastPair = { aId: first, bId: second };
     app.ui.selectMode = false;
+    app.ui.pairOpen = true;
     save();
     go('chemi');
     return;
@@ -853,6 +864,7 @@ document.addEventListener('click', async (ev) => {
     app.ui.selectMode = false;
     if (ids.length === 2) {
       app.state.lastPair = { aId: ids[0], bId: ids[1] };
+      app.ui.pairOpen = true;
       save();
       go('chemi');
       return;
@@ -1121,7 +1133,7 @@ document.addEventListener('input', (ev) => {
     app.tab = 'invite';
   } else {
     derive();
-    app.tab = app.me ? 'me' : 'people';
+    app.tab = app.me ? 'today' : 'chemi';
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
   render();
@@ -1160,5 +1172,6 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '6.0.0',
+  version: '6.1.0',
+  pairOpen: () => app.ui.pairOpen,
 };

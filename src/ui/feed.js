@@ -15,9 +15,10 @@ export function issueStamp(date = new Date()) {
 }
 
 export const TABS = [
-  { key: 'people', label: '내 사람들' },
-  { key: 'chemi', label: '케미 토크' },
-  { key: 'me', label: '나' },
+  { key: 'today', label: '오늘' },
+  { key: 'me', label: '내 사주' },
+  { key: 'calendar', label: '달력' },
+  { key: 'chemi', label: '케미' },
 ];
 
 /** 상단 고정 헤더 — 왼쪽 ■ CHEMI, 오른쪽 날짜 · 페이지 인디케이터 · 야간 토글 */
@@ -27,7 +28,10 @@ export function topbar(app, opts = {}) {
   const total = opts.total || 1;
   const meta = opts.meta || `${pad2(index)} / ${pad2(total)}`;
   return `<header class="topbar">
-    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span><span class="brand">CHEMI</span></div>
+    <div class="topbar-brand">
+      ${opts.back ? `<button class="mini tback" data-act="${opts.backAct || 'close-pair'}">${d.esc(opts.back)}</button>` : ''}
+      <span class="mark" aria-hidden="true"></span><span class="brand">CHEMI</span>
+    </div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app.todayDate)}</span>
       <span class="dot" aria-hidden="true">·</span>
@@ -45,8 +49,8 @@ export function tabbar(active) {
 }
 
 /** 피드 화면 전체 틀 */
-export function feedShell(app, tab, pages) {
-  return `${topbar(app, { total: pages.length })}
+export function feedShell(app, tab, pages, opts = {}) {
+  return `${topbar(app, { total: pages.length, ...opts })}
   <main class="feed" data-feed="${tab}" aria-label="${TABS.find((t) => t.key === tab)?.label || ''}">
     ${pages.join('')}
   </main>

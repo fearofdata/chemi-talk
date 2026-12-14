@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "6.0.0",
-  "description": "CHEMI — 매거진 지면 풀스크린 피드로 다시 짠 생활 사주·궁합 (양력·음력, 3탭 · 내 사람들/케미 토크/나, 운영 LLM 0원)",
+  "version": "6.1.0",
+  "description": "CHEMI — 매거진 지면 풀스크린 피드로 다시 짠 생활 사주·궁합 (양력·음력, 4탭 · 오늘/내 사주/달력/케미, 운영 LLM 0원)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
