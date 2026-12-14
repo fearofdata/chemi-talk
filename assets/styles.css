@@ -824,3 +824,82 @@ button.pillar:active { transform: scale(.98); }
 .app-shell, .sheet { word-break: keep-all; }
 .card-body, .story-p, .sd p, .gm-area p, .hub-v, .hub-rows, .hub-chips, .kv2 .v, .meal-row .mr-v, .story-card .sc-body { overflow-wrap: break-word; }
 .kv2 .k { flex: 0 0 70px; }
+
+/* ── 양력 · 음력 선택 ─────────────────────────────────────── */
+.seg-sm { padding: 2px; border-radius: 10px; }
+.seg-sm button { height: 30px; font-size: 12px; border-radius: 8px; }
+.seg-sm + .input, .input + .seg-sm { margin-top: 8px; }
+.birth-note {
+  margin: 8px 0 0; padding: 7px 10px; border-radius: 10px;
+  background: var(--gold-soft); border: 1px solid var(--gold-line); color: var(--gold-ink);
+  font-size: 10.5px; font-weight: 700; line-height: 1.55;
+}
+
+/* ── 오늘 챕터 접기 (details) ─────────────────────────────── */
+.chap-group { margin-top: 18px; }
+.chap-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.chap-group-head b { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; }
+.chap-group-head span { font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
+details.chap { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); margin-bottom: 9px; overflow: hidden; }
+details.chap > summary, details.deep > summary { cursor: pointer; list-style: none; }
+details.chap > summary::-webkit-details-marker, details.deep > summary::-webkit-details-marker { display: none; }
+.chap-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; }
+.chap-t { display: flex; flex-direction: column; gap: 3px; }
+.chap-t b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; }
+.chap-t .chap-s { font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
+.chap-ar, .deep-ar { color: var(--ink-4); transition: transform .2s; line-height: 0; }
+details[open] > summary .chap-ar, details[open] > summary .deep-ar { transform: rotate(180deg); }
+details.chap > .hub-card { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 2px 16px; }
+details.chap[open] { background: var(--card); }
+
+/* ── 내 사주 심화 접기 ────────────────────────────────────── */
+.deep-guide { margin: 18px 0 8px; font-size: 10.5px; color: var(--ink-4); font-weight: 600; }
+details.deep { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); margin-bottom: 9px; }
+.deep-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; }
+.deep-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.deep-t b { font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; }
+.deep-t .deep-s { font-size: 10.5px; color: var(--gold-ink); font-weight: 700; }
+.deep-side { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.deep-hint { font-size: 10px; color: var(--ink-4); font-weight: 600; }
+.deep-body { padding: 0 12px 14px; border-top: 1px solid var(--line); }
+.deep-body > * { margin-top: 12px; }
+.deep-body > .section { margin-top: 12px; }
+.deep-body .bento { margin-top: 12px; }
+.deep-body .card { border: 0; background: var(--card-2); }
+
+/* ── 예시 케미 (첫 진입) ──────────────────────────────────── */
+.sample-box { margin-top: 14px; }
+.sample-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 9px; }
+.sample-head b { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; }
+.sample-head span { font-size: 10.5px; color: var(--ink-3); font-weight: 600; line-height: 1.5; }
+.sample-grid { display: grid; gap: 8px; }
+.sample-card {
+  display: flex; flex-direction: column; gap: 7px; text-align: left;
+  padding: 13px 14px; border-radius: var(--radius); border: 1px solid var(--line);
+  background: var(--card); transition: border-color .15s, transform .15s;
+}
+.sample-card:active { transform: scale(.995); border-color: var(--gold-line); }
+.sc-top { display: flex; align-items: center; gap: 8px; }
+.sc-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+.sc-role { margin-left: auto; font-size: 10px; font-weight: 700; color: var(--gold-ink); background: var(--gold-soft); border: 1px solid var(--gold-line); border-radius: 999px; padding: 2px 8px; }
+.sc-line { font-size: 11.5px; color: var(--ink-2); font-weight: 500; line-height: 1.55; }
+.sc-cta { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: var(--gold-ink); }
+.pc-tag { font-size: 9px; font-weight: 800; color: var(--gold-ink); background: var(--gold-soft); border: 1px solid var(--gold-line); border-radius: 6px; padding: 1px 5px; vertical-align: middle; }
+
+/* ── 토스트 (시트 위에서도 잘 보이게) ─────────────────────── */
+.toast {
+  box-shadow: 0 8px 24px rgba(20, 18, 12, .18);
+  border: 1px solid rgba(255, 255, 255, .08);
+  font-size: 12.5px; line-height: 1.45;
+}
+.toast.toast-sheet {
+  bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 16px);
+  max-width: min(340px, calc(100vw - 32px));
+  border-color: var(--gold-line);
+  animation: toast-drop .22s ease;
+}
+@keyframes toast-drop { from { transform: translate(-50%, -8px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+.chip-btn { border: 1px solid var(--line-2); background: var(--soft); color: var(--ink-2); font-weight: 700; }
+
+/* hidden 속성이 레이아웃 규칙(.seg 등)에 밀리지 않게 */
+[hidden] { display: none !important; }

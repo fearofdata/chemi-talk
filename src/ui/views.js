@@ -2,9 +2,11 @@
 import { talkOf, lensOf } from '../core/scoring.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { MOOD_MAKER, MOOD_MAKER_LINE, GROUP_LINE, ELEMENT_HOOK } from '../content/group.js';
+import { SAMPLE_PEOPLE } from '../content/samples.js';
 import { ELEMENT_LABEL } from '../core/saju.js';
 import { ELEMENT_COLOR, ELEMENT_SOFT } from '../content/sajuReport.js';
 import { STORY_LABEL } from '../content/pillarStory.js';
+import { lunarNote } from '../core/lunar.js';
 import * as d from './dom.js';
 
 const STORY_TAG = { stage: STORY_LABEL.stageTag, hidden: STORY_LABEL.hiddenTag };
@@ -84,16 +86,42 @@ function timeField(prefix, value = '') {
     </div>`;
 }
 
+/** 내 초대 링크 — 양력/음력 표기도 함께 담는다 */
+function meInviteUrl(app) {
+  const m = app.state.me || {};
+  return d.inviteUrl({ n: m.name || '나', b: m.birth, t: m.time || '', g: m.gender || 'F', c: m.cal || 'solar', l: m.leap ? 1 : 0 });
+}
+
+/** 양력 · 음력(평달/윤달) 선택 + 생년월일 — 온보딩·내 정보·상대 추가·초대장이 같이 쓴다 */
+export function birthField(prefix, p = {}) {
+  const cal = p.cal === 'lunar' ? 'lunar' : 'solar';
+  const leap = p.leap ? '1' : '0';
+  const note = cal === 'lunar' ? lunarNote({ birth: p.birth, cal, leap: Boolean(p.leap) }) : '';
+  return `<div class="field" data-birth-field="${prefix}">
+      <div class="label"><span data-cal-label>${cal === 'lunar' ? '음력 생년월일' : '생년월일'}</span>
+        <span class="opt">이거 하나로 사주가 나옴</span></div>
+      <div class="seg seg-sm" data-seg="${prefix}-cal">
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === 'solar' ? 'on' : ''}">양력</button>
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === 'lunar' ? 'on' : ''}">음력</button>
+      </div>
+      <input class="input mt8" type="date" id="${prefix}-birth" value="${p.birth || ''}" min="1900-01-01" max="2099-12-31"/>
+      <div class="seg seg-sm mt8" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${leap === '0' ? 'on' : ''}">평달</button>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${leap === '1' ? 'on' : ''}">윤달</button>
+      </div>
+      <input type="hidden" id="${prefix}-cal" value="${cal}"/>
+      <input type="hidden" id="${prefix}-leap" value="${leap}"/>
+      <p class="birth-note ${note ? '' : 'hidden'}" id="${prefix}-cal-note" data-cal-note>${d.esc(note)}</p>
+    </div>`;
+}
+
 function personFormHtml(prefix, p = {}, opts = {}) {
   return `
     <div class="field">
       <div class="label">이름 / 별명</div>
       <input class="input" id="${prefix}-name" placeholder="예: 김대리, 엄마, 민지" value="${d.esc(p.name || '')}" maxlength="16"/>
     </div>
-    <div class="field">
-      <div class="label">생년월일 <span class="opt">이거 하나로 사주가 나옴</span></div>
-      <input class="input" type="date" id="${prefix}-birth" value="${p.birth || ''}" min="1900-01-01" max="2026-12-31"/>
-    </div>
+    ${birthField(prefix, p)}
     <div class="field">${timeField(prefix, p.time || '')}</div>
     <div class="field">
       <div class="label">성별</div>
@@ -118,10 +146,7 @@ export function renderOnboarding(app) {
           <div class="label">내 별명 <span class="opt">결과에 이 이름으로 나옴</span></div>
           <input class="input" id="me-name" placeholder="나" value="${d.esc(me.name || '나')}" maxlength="12"/>
         </div>
-        <div class="field">
-          <div class="label">생년월일 <span class="opt">이거 하나로 사주가 나옴</span></div>
-          <input class="input" type="date" id="me-birth" value="${me.birth || ''}" min="1900-01-01" max="2026-12-31"/>
-        </div>
+        ${birthField('me', me)}
         <div class="field">${timeField('me', me.time || '')}</div>
         <div class="field">
           <div class="label">성별</div>
@@ -145,7 +170,7 @@ export function tenGodPanelHtml(sd, key) {
       ${head}
       <div class="tgempty">
         <p>출생시간을 넣으면 말년·속마음 자리까지 채워져요.</p>
-        <button type="button" class="btn ghost sm" data-act="open-edit-me">출생시간 입력하기</button>
+        <button type="button" class="btn ghost sm" data-act="edit-me-time">출생시간 입력하기</button>
       </div>
     </div>`;
   }
@@ -227,7 +252,7 @@ function wongukHtml(sd, openKey = 'day') {
       <div class="pillars">${pillars}${unknown}</div>
       <p class="tg-hint">기둥을 누르면 그 자리의 뜻·에너지 단계·숨은 본심이 열려요</p>
       ${tenGodPanelHtml(sd, open)}
-      ${sd.hasHour || open === 'hour' ? '' : '<button class="btn ghost sm mt12" data-act="open-edit-me" data-hour-cta style="width:100%">출생시간을 넣으면 시주까지 채워져요</button>'}
+      ${sd.hasHour || open === 'hour' ? '' : '<button class="btn ghost sm mt12" data-act="edit-me-time" data-hour-cta style="width:100%">출생시간을 넣으면 시주까지 채워져요</button>'}
       <div class="divider"></div>
       <div class="card-title">오행 밸런스 <span class="opt2">강한 ${d.esc(sd.strong.label)} · 부족한 ${d.esc(sd.weak.label)}</span></div>
       <div class="ebars">${bars}</div>
@@ -280,7 +305,7 @@ function storyHtml(sd) {
       <p class="sc-body">${d.esc(p.body)}</p>
       ${p.stagePlain ? `<p class="sc-flow"><b>${d.esc(STORY_TAG.stage)}</b> ${d.esc(p.stagePlain)}</p>` : ''}
       ${p.hidden ? `<div class="sc-note"><b>${d.esc(STORY_TAG.hidden)}</b><span>${d.esc(p.hidden)}</span></div>` : ''}
-      ${p.empty ? `<button class="btn ghost sm mt8" data-act="open-edit-me">출생시간 넣고 열기</button>` : ''}
+      ${p.empty ? `<button class="btn ghost sm mt8" data-act="edit-me-time">출생시간 넣고 열기</button>` : ''}
     </div>`).join('');
   return `<div class="section" data-saju-story>
     <div class="section-title"><h2>네 기둥 이야기</h2><span class="hint">년 · 월 · 일 · 시, 네 개의 축</span></div>
@@ -308,8 +333,7 @@ function lifeRows(life) {
 }
 
 function elementLifeHtml(sd) {
-  return `<div class="section" data-saju-element-life>
-    <div class="section-title"><h2>기운이 넘칠 때 · 비었을 때</h2><span class="hint">내 생활에 어떻게 나타나는지</span></div>
+  return `<div data-saju-element-life>
     <div class="card">
       <div class="elife-head"><span class="chip" style="color:${ELEMENT_COLOR[sd.strong.e]};background:${ELEMENT_SOFT[sd.strong.e]}">가장 강한 기운 · ${d.esc(sd.strong.label)}</span></div>
       <p class="elife-lead">${d.esc(sd.strong.label)}이 넘칠 때 하루가 이렇게 흘러가요.</p>
@@ -428,17 +452,28 @@ function daeunHtml(sd) {
 }
 
 function areasHtml(sd) {
-  return `<div class="section" data-saju-areas>
-    <div class="section-title"><h2>사주가 보는 네 가지</h2><span class="hint">일 · 돈 · 연애 · 사람</span></div>
-    <div class="area-grid">
+  return `<div class="area-grid" data-saju-areas>
     ${sd.areas.map((a) => `<div class="area-card" data-saju-area="${a.key}">
       <div class="bk">${ICONS[a.icon] || ICONS.heart} ${d.esc(a.title)}</div>
       <div class="area-head">${d.esc(a.head)}</div>
       <p class="bp">${d.esc(a.body)}</p>
       <div class="bullet"><span class="d"></span><span>${d.esc(a.tip)}</span></div>
     </div>`).join('')}
-    </div>
   </div>`;
+}
+
+/** 내 사주 심화 — 접었다 펴는 섹션 (첫 화면 스크롤을 줄인다) */
+function deepHtml(key, title, hint, teaser, inner) {
+  return `<details class="deep" data-deep="${key}">
+    <summary class="deep-head">
+      <span class="deep-t">
+        <b>${d.esc(title)}</b>
+        ${teaser ? `<span class="deep-s">${d.esc(teaser)}</span>` : ''}
+      </span>
+      <span class="deep-side"><span class="deep-hint">${d.esc(hint)}</span><span class="deep-ar">${ICONS.down}</span></span>
+    </summary>
+    <div class="deep-body">${inner}</div>
+  </details>`;
 }
 
 function flowHtml(sd) {
@@ -472,7 +507,7 @@ export function renderMe(app) {
   const sd = app.sajuDetail;
   if (!me || !r) return renderOnboarding(app);
   const st = app.state.me || {};
-  const invite = d.inviteUrl({ n: st.name || '나', b: st.birth, t: st.time || '', g: st.gender || 'F' });
+  const invite = meInviteUrl(app);
 
   const dayPillar = sd && sd.pillars ? sd.pillars.find((p) => p.isDay) : null;
 
@@ -485,7 +520,7 @@ export function renderMe(app) {
           <div class="hname">${d.esc(r.name)}</div>
           <div class="wrap" style="margin-top:6px">
             <span class="chip line">${d.birthLabel(st)}</span>
-            ${st.time ? '' : '<span class="chip">시간 모름</span>'}
+            ${st.time ? '' : '<button class="chip chip-btn" data-act="edit-me-time">시간 모름 · 넣기</button>'}
           </div>
         </div>
         <button class="icon-btn" data-act="open-edit-me" aria-label="내 정보 수정">${ICONS.edit}</button>
@@ -503,16 +538,12 @@ export function renderMe(app) {
 
     ${sd ? storyHtml(sd) : ''}
     ${sd ? wongukHtml(sd, app.ui?.pillar || 'day') : ''}
-    ${sd ? elementLifeHtml(sd) : ''}
-    ${sd ? `<div class="section"><div class="section-title"><h2>내 힘과 판</h2><span class="hint">세기 · 격</span></div>${strengthGeukgukHtml(sd)}</div>` : ''}
-    ${sd ? weaponHtml(sd) : ''}
-
-    <div class="section" data-saju-flow-wrap>
-      <div class="section-title"><h2>인생 큰 흐름</h2><span class="hint">10년 · 올해 · 이달</span></div>
-      ${sd ? daeunHtml(sd) : ''}
-    </div>
-    ${sd ? flowHtml(sd) : ''}
-    ${sd ? areasHtml(sd) : ''}
+    ${sd ? `<p class="deep-guide">여기서부터는 펼쳐 보는 심화예요 · 궁금한 것만 열면 돼요</p>` : ''}
+    ${sd ? deepHtml('element-life', '기운이 넘칠 때 · 비었을 때', '내 생활에 어떻게 나타나는지', `강한 ${sd.strong.label} · 부족한 ${sd.weak.label}`, elementLifeHtml(sd)) : ''}
+    ${sd ? deepHtml('core', '내 힘과 판', '세기 · 격', `${sd.strength.plain} · ${sd.geukguk.name}`, strengthGeukgukHtml(sd)) : ''}
+    ${sd ? deepHtml('weapon', '나를 돕는 것들', '용신 · 신살 · 비어 있는 자리', `용신 ${sd.yongsin.label}`, weaponHtml(sd)) : ''}
+    ${sd ? deepHtml('flow', '인생 큰 흐름', '10년 · 올해 · 이달', sd.daeun?.current ? `지금 ${sd.daeun.current.ganzhi} 흐름` : `${sd.year.label} 흐름`, `${daeunHtml(sd)}${flowHtml(sd)}`) : ''}
+    ${sd ? deepHtml('areas', '사주가 보는 네 가지', '영역별 풀이', '일 · 돈 · 연애 · 사람', areasHtml(sd)) : ''}
 
     <div class="card mt16">
       <div class="row">
@@ -524,7 +555,7 @@ export function renderMe(app) {
 
     <div class="section">
       <div class="talk good" data-self-cta>
-        <h3>${ICONS.plus} 이제 누구랑 케미 볼까?</h3>
+        <h3>${ICONS.plus} 이제 누구랑 케미 볼까요?</h3>
         <p>상대 생일만 알면 케미가 바로 나와요. 모르면 내 초대 링크를 보내서 받아내면 돼요.</p>
         <button class="btn primary mt12" data-act="open-add">상대 추가하기</button>
         <button class="btn ghost mt8" data-act="copy-invite" data-url="${d.esc(invite)}">${ICONS.copy} 초대 링크 복사</button>
@@ -641,11 +672,29 @@ function partnerHtml(app) {
   </div>`;
 }
 
+/* 등록한 사람이 없을 때 — 바로 눌러서 케미를 체감하는 예시 사람 */
+function sampleHtml() {
+  return `<div class="sample-box" data-sample-box>
+    <div class="sample-head">
+      <b>예시 케미 먼저 둘러보기</b>
+      <span>누르면 예시 사람이 내 목록에 추가되고 케미가 바로 열려요</span>
+    </div>
+    <div class="sample-grid">
+      ${SAMPLE_PEOPLE.map((s) => `<button class="sample-card" data-act="add-sample" data-key="${s.key}">
+        <span class="sc-top">${d.avatar(s.name, 'sm')}<span class="sc-name">${d.esc(s.name)}</span><span class="sc-role">${d.esc(s.role)}</span></span>
+        <span class="sc-line">${d.esc(s.line)}</span>
+        <span class="sc-cta">이 사람과 케미 보기 ${ICONS.right}</span>
+      </button>`).join('')}
+    </div>
+    <p class="foot-note" style="margin-top:10px">이름과 생일만 있는 가상의 사람이에요. 정보 수정에서 언제든 지울 수 있어요.</p>
+  </div>`;
+}
+
 function peopleStripHtml(app) {
   const people = app.people;
   const sm = app.ui.selectMode;
   const sel = app.ui.selected || [];
-  const invite = d.inviteUrl({ n: app.state.me?.name || '나', b: app.state.me?.birth, t: app.state.me?.time || '', g: app.state.me?.gender || 'F' });
+  const invite = meInviteUrl(app);
   return `<div class="section" data-people>
     <div class="section-title"><h2>내 사람들</h2><span class="hint">${sm ? `두 명이면 둘 사이, 세 명 이상이면 모임 · ${sel.length}명 선택` : `${people.length}명`}</span></div>
     ${people.length ? (sm ? `<div class="plist">
@@ -653,19 +702,20 @@ function peopleStripHtml(app) {
         const on = sel.includes(p.id);
         return `<button class="person ${on ? 'sel' : ''}" data-act="select" data-id="${p.id}" data-name="${d.esc(p.name)}">
           ${d.avatar(p.name)}
-          <div class="meta"><div class="name">${d.esc(p.name)}</div><div class="desc">${d.birthLabel(p)}</div></div>
+          <div class="meta"><div class="name">${d.esc(p.name)}${p.preset ? ' <span class="pc-tag">예시</span>' : ''}</div><div class="desc">${d.birthLabel(p)}</div></div>
           <span class="check ${on ? 'on' : ''}">${on ? ICONS.check : ''}</span>
         </button>`;
       }).join('')}
     </div>` : `<div class="pstrip">
       ${people.map((p) => `<button class="pchip ${app.state.lastPair?.bId === p.id ? 'on' : ''}" data-act="open-person" data-id="${p.id}">
-        ${d.avatar(p.name, 'sm')}<span>${d.esc(p.name)}</span>
+        ${d.avatar(p.name, 'sm')}<span>${d.esc(p.name)}</span>${p.preset ? '<span class="pc-tag">예시</span>' : ''}
       </button>`).join('')}
     </div>`) : `<div class="empty">
       <div class="ic">✦</div>
       <b>아직 등록한 사람이 없어요</b>
       <p>상대 생일만 알면 바로 케미가 나와요.<br/>모르면 초대 링크를 보내서 받아내면 돼요.</p>
-    </div>`}
+    </div>
+    ${sampleHtml()}`}
     <div class="row mt12">
       <button class="btn primary" data-act="open-add">${ICONS.plus} 상대 추가</button>
       <button class="btn ghost" data-act="copy-invite" data-url="${d.esc(invite)}" style="flex:0 0 128px">${ICONS.copy} 초대 링크</button>
@@ -676,7 +726,7 @@ function peopleStripHtml(app) {
 function pairManualHtml(pair) {
   const { b } = pair;
   return `<div class="talk" data-pair-manual="partner">
-    <h3>${ICONS.bolt} ${d.esc(b.name)}는 이렇게 움직임</h3>
+    <h3>${ICONS.bolt} ${d.esc(b.name)} 쪽은 이렇게 움직여요</h3>
     <div class="kv"><span class="k">일간</span><span class="v">${d.esc(b.dayStem)} · ${d.esc(ELEMENT_LABEL[b.dayElement] || b.dayElement)} 기운</span></div>
     <div class="kv"><span class="k">관계</span><span class="v">${d.esc(pair.elementRelation.type === '생' ? '내 기운과 서로 살리는 사이' : pair.elementRelation.type === '비' ? '같은 결끼리 붙는 사이' : '서로 자극하는 사이')}</span></div>
     <div class="kv"><span class="k">일지</span><span class="v">${d.esc(pair.branchRelation)}</span></div>
@@ -738,22 +788,22 @@ export function renderChemi(app) {
     </div>
 
     <div class="talk">
-      <h3>${ICONS.heart} 둘이 만나면 시간 순삭</h3>
+      <h3>${ICONS.heart} 둘이 만나면 시간이 금방 가요</h3>
       <p>${d.esc(talk.point)}</p>
     </div>
     <div class="talk warn">
-      <h3>${ICONS.warn} 이 말 꺼내면 분위기 싸해짐</h3>
+      <h3>${ICONS.warn} 이 말은 특히 조심하면 좋아요</h3>
       ${talk.bans.map((t) => `<div class="bullet"><span class="d"></span><span>${d.esc(t)}</span></div>`).join('')}
     </div>
     <div class="talk good">
-      <h3>${ICONS.key} 얘 마음 여는 치트키</h3>
+      <h3>${ICONS.key} 마음을 여는 가장 빠른 열쇠</h3>
       ${talk.cheats.map((t) => `<div class="bullet"><span class="d"></span><span>${d.esc(t)}</span></div>`).join('')}
     </div>
 
     <div class="talk">
-      <h3>같이 하면 재밌는 것 / 싸우는 것</h3>
-      <div class="kv"><span class="k">재밌음</span><span class="v">${d.esc(talk.doTogether)}</span></div>
-      <div class="kv"><span class="k">싸움</span><span class="v">${d.esc(talk.fightTogether)}</span></div>
+      <h3>같이 하면 재밌는 것 · 부딪히는 것</h3>
+      <div class="kv"><span class="k">잘 맞는 것</span><span class="v">${d.esc(talk.doTogether)}</span></div>
+      <div class="kv"><span class="k">부딪히는 것</span><span class="v">${d.esc(talk.fightTogether)}</span></div>
     </div>
 
     <div class="talk">
@@ -770,13 +820,13 @@ export function renderChemi(app) {
 
     <div class="acc mt12 ${app.ui.accOpen ? 'open' : ''}">
       <button class="acc-head" data-act="toggle-acc">
-        <span class="l"><b>속마음 번역기</b><span>근데 얘 왜 저렇게 말할까?</span></span>
+        <span class="l"><b>속마음 번역기</b><span>근데 왜 저렇게 말했을까요?</span></span>
         <span class="ar">${ICONS.down}</span>
       </button>
       <div class="acc-body">
         <div class="lens"><div class="who">내 렌즈</div><p>${d.esc(lens.myLens)}</p></div>
         <div class="lens"><div class="who">${d.esc(b.name)} 렌즈</div><p>${d.esc(lens.theirLens)}</p></div>
-        <div class="lens hl"><div class="who">번역된 말하기</div><p>"${d.esc(lens.translated)}"</p></div>
+        <div class="lens hl"><div class="who">번역된 말하기</div><p>${d.esc(lens.translated)}</p></div>
         <div class="exp"><div class="who">행동 실험</div><p>${d.esc(lens.experiment)}</p></div>
       </div>
     </div>
@@ -802,7 +852,7 @@ function actionBar(sel) {
 export function renderGroup(app) {
   const g = app.group;
   if (!g) return renderChemi(app);
-  const invite = d.inviteUrl({ n: app.state.me?.name || '나', b: app.state.me?.birth, t: app.state.me?.time || '', g: app.state.me?.gender || 'F' });
+  const invite = meInviteUrl(app);
   const hookPerson = `${ELEMENT_HOOK[g.elementGap]} (${ELEMENT_LABEL[g.elementGap]} 기운)`;
   return `${header(app, '모임 케미', `${g.members.length}명 · ${g.pairs.length}쌍`, `<button class="btn xs ghost" data-act="tab" data-tab="chemi">목록</button>`, { back: true })}
   <div class="page" data-page="group">
@@ -850,7 +900,7 @@ export function renderGroup(app) {
     <div class="section">
       <div class="section-title"><h2>빈자리 채우기</h2></div>
       <div class="talk">
-        <h3>${ICONS.plus} 여기에 한 명 더 부르면 판이 완성됨</h3>
+        <h3>${ICONS.plus} 한 명만 더 오면 판이 완성돼요</h3>
         <p><b style="color:var(--ink)">${d.esc(hookPerson)}</b> 한 명이면 이 조합의 빈자리가 채워져요.</p>
         <div class="link-box mt12"><span>${d.esc(invite)}</span></div>
         <button class="btn primary sm mt12" data-act="copy-invite" data-url="${d.esc(invite)}">${ICONS.copy} 초대 링크 복사</button>
@@ -877,15 +927,15 @@ export function renderInvite(app) {
         <div class="float-note">${ICONS.heart}<span>${pair.band.label} · ${pair.band.line}</span></div>
       </div>
       <div class="talk mt12">
-        <h3>${ICONS.heart} 둘이 만나면 시간 순삭</h3>
+        <h3>${ICONS.heart} 둘이 만나면 시간이 금방 가요</h3>
         <p>${d.esc(talkOf(pair, 'usual').point)}</p>
       </div>
       <div class="talk warn">
-        <h3>${ICONS.warn} 이 말 꺼내면 분위기 싸해짐</h3>
+        <h3>${ICONS.warn} 이 말은 특히 조심하면 좋아요</h3>
         ${talkOf(pair, 'usual').bans.slice(0, 2).map((t) => `<div class="bullet"><span class="d"></span><span>${d.esc(t)}</span></div>`).join('')}
       </div>
       <div class="talk good">
-        <h3>${ICONS.key} 얘 마음 여는 치트키</h3>
+        <h3>${ICONS.key} 마음을 여는 가장 빠른 열쇠</h3>
         ${talkOf(pair, 'usual').cheats.slice(0, 2).map((t) => `<div class="bullet"><span class="d"></span><span>${d.esc(t)}</span></div>`).join('')}
       </div>
       <div class="stack mt16">
@@ -905,15 +955,14 @@ export function renderInvite(app) {
       <div class="inline" style="gap:12px">
         ${d.avatar(inv.n, 'lg')}
         <div><div style="font-size:16px;font-weight:800">${d.esc(inv.n)}</div>
-          <div class="small muted">${d.birthLabel({ birth: inv.b, time: inv.t })}</div></div>
+          <div class="small muted">${d.birthLabel({ birth: inv.b, time: inv.t, cal: inv.c, leap: inv.l })}</div></div>
       </div>
     </div>
     <form id="form-invite" autocomplete="off" class="card mt12">
       <div class="card-title">내 정보</div>
       <div class="field"><div class="label">내 별명</div>
         <input class="input" id="iv-name" placeholder="나" value="나" maxlength="12"/></div>
-      <div class="field"><div class="label">생년월일</div>
-        <input class="input" type="date" id="iv-birth" min="1900-01-01" max="2026-12-31"/></div>
+      ${birthField('iv', {})}
       <div class="field">${timeField('iv', '')}</div>
       <div class="field"><div class="label">성별</div>${genderSeg('iv', 'F')}</div>
       <button type="submit" class="btn primary mt16">케미 열기</button>
@@ -946,11 +995,25 @@ function hubItemHtml(item, app) {
   </div>`;
 }
 
+const CHAPTER_HINT = {
+  day: '기분 · 시간 · 내일',
+  work: '일 · 돈 · 집중',
+  people: '톡 · 사람 · 말',
+  night: '기회 · 체크 · 부적',
+};
+
 function hubChapterHtml(ch, app) {
-  return `<div class="section" data-hub-chapter="${ch.key}">
-    <div class="section-title"><h2>${d.esc(ch.title)}</h2></div>
+  const hint = CHAPTER_HINT[ch.key] || `${ch.items.length}개`;
+  const checkItem = ch.items.find((i) => i.checks);
+  const doneN = checkItem ? checkItem.checks.filter((c) => app.checks?.[c.id]).length : 0;
+  const checkTag = checkItem ? `<span data-chap-check> · 체크 ${doneN}/${checkItem.checks.length}</span>` : '';
+  return `<details class="chap" data-hub-chapter="${ch.key}">
+    <summary class="chap-head">
+      <span class="chap-t"><b>${d.esc(ch.title)}</b><span class="chap-s">${d.esc(hint)}${checkTag}</span></span>
+      <span class="chap-ar">${ICONS.down}</span>
+    </summary>
     <div class="card hub-card">${ch.items.map((item) => hubItemHtml(item, app)).join('')}</div>
-  </div>`;
+  </details>`;
 }
 
 function hubSummaryHtml(h) {
@@ -1031,7 +1094,10 @@ export function renderToday(app) {
       </div>
     </div>
     ${todayWellbeingHtml(app.dailyWellbeing)}
-    ${h.chapters.map((ch) => hubChapterHtml(ch, app)).join('')}
+    <div class="chap-group" data-chap-group>
+      <div class="chap-group-head"><b>오늘 더 보기</b><span>궁금한 것만 펼쳐보세요 · ${h.chapters.reduce((n, ch) => n + ch.items.length, 0)}가지</span></div>
+      ${h.chapters.map((ch) => hubChapterHtml(ch, app)).join('')}
+    </div>
     <p class="foot-note">오늘 운세는 내 사주와 오늘 날짜로 매일 새로 계산돼요. 재미로 보는 콘텐츠이고, 사람을 단정하지 않아요.</p>
   </div>
   ${nav('today')}`;

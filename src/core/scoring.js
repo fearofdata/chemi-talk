@@ -20,6 +20,18 @@ export function pick(arr, seed) {
   return arr[hashStr(seed) % arr.length];
 }
 
+/** 두 개를 뽑되 같은 문장이 두 번 나오지 않게 */
+function pickTwo(arr, seedA, seedB) {
+  if (!arr || !arr.length) return [];
+  const first = pick(arr, seedA);
+  let second = pick(arr, seedB);
+  if (arr.length > 1 && second === first) {
+    const others = arr.filter((x) => x !== first);
+    second = others[hashStr(seedB) % others.length];
+  }
+  return [first, second];
+}
+
 const HARMONY = new Set(['육합', '삼합']);
 const FRICTION = new Set(['충', '형', '파', '해']);
 
@@ -74,7 +86,6 @@ function chipsOf(a, b, arch) {
     relChip,
     `#일지_${br}`,
   ];
-  if (st !== '무관') out.push(`#천간_${st}`);
   out.push(`#${arch.tag.replace(/\s/g, '')}`);
   out.push('#사주케미');
   return out;
@@ -146,8 +157,8 @@ export function talkOf(pair, situationKey) {
   return {
     situation: SITUATIONS.find((s) => s.key === situationKey) || SITUATIONS[0],
     point: pick(sit.point, `${seed}|point`),
-    bans: [pick(sit.ban, `${seed}|ban1`), pick(sit.ban, `${seed}|ban2`)].filter(Boolean),
-    cheats: [pick(sit.cheat, `${seed}|cheat`), pick(sit.cheat, `${seed}|cheat2`)].filter(Boolean),
+    bans: pickTwo(sit.ban, `${seed}|ban1`, `${seed}|ban2`).filter(Boolean),
+    cheats: pickTwo(sit.cheat, `${seed}|cheat`, `${seed}|cheat2`).filter(Boolean),
     doTogether: pick(sit.doTogether, `${seed}|do`),
     fightTogether: pick(sit.fightTogether, `${seed}|fight`),
     toneLine: null,

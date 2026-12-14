@@ -9,8 +9,10 @@ import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
   renderOnboarding, renderChemi, renderMe, renderGroup, renderInvite, renderToday,
-  renderCalendar, ICONS, tenGodPanelHtml,
+  renderCalendar, ICONS, tenGodPanelHtml, birthField,
 } from './ui/views.js';
+import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
+import { sampleByKey } from './content/samples.js';
 import { drawShareCard, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
 import * as d from './ui/dom.js';
@@ -112,11 +114,13 @@ const app = {
 
 const sajuCache = new Map();
 function decorate(p) {
-  const key = `${p.birth}|${p.time || ''}|${p.gender || 'F'}`;
+  /* 음력으로 넣은 생일은 여기서 양력으로 바꿔 만세력에 넘긴다 (표시는 원래 입력 유지) */
+  const solarBirth = solarOf(p) || p.birth;
+  const key = `${solarBirth}|${p.time || ''}|${p.gender || 'F'}`;
   let base = sajuCache.get(key);
   if (!base) {
-    const saju = computeSaju({ birth: p.birth, time: p.time, gender: p.gender });
-    const advanced = computeAdvanced({ birth: p.birth, time: p.time, gender: p.gender });
+    const saju = computeSaju({ birth: solarBirth, time: p.time, gender: p.gender });
+    const advanced = computeAdvanced({ birth: solarBirth, time: p.time, gender: p.gender });
     base = { ...saju, advanced };
     sajuCache.set(key, base);
   }
@@ -224,15 +228,64 @@ function readPerson(prefix) {
   const timeEl = document.getElementById(`${prefix}-time`);
   const time = timeEl && !timeEl.disabled ? timeEl.value : '';
   const gender = document.getElementById(`${prefix}-gender`)?.value || 'F';
-  return { name, birth, time, gender };
+  const cal = document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar';
+  const leap = cal === 'lunar' && document.getElementById(`${prefix}-leap`)?.value === '1';
+  return { name, birth, time, gender, cal, leap };
 }
 
 function validatePerson(p, { needName = true } = {}) {
-  if (needName && !p.name) return '이름(별명)을 넣어줘';
-  if (!p.birth) return '생년월일을 넣어줘';
+  if (needName && !p.name) return '이름(별명)을 넣어주세요';
+  if (!p.birth) return '생년월일을 넣어주세요';
   const y = Number(p.birth.slice(0, 4));
-  if (!(y >= 1900 && y <= 2099)) return '생년월일을 다시 확인해줘 (1900~2099년)';
+  if (!(y >= 1900 && y <= 2099)) return '생년월일을 다시 확인해 주세요 (1900~2099년)';
+  if (p.cal === 'lunar') {
+    const err = lunarError(p);
+    if (err) return err;
+  }
   return null;
+}
+
+/* 음력 입력이면 변환 라이브러리를 먼저 받아둔다 */
+async function ensureLunar(p) {
+  if (p?.cal !== 'lunar' || bridge()) return true;
+  try {
+    await loadLunar();
+    return true;
+  } catch (e) {
+    d.toast('음력 계산을 불러오지 못했어요 · 연결을 확인하고 다시 눌러 주세요', { ms: 3000 });
+    return false;
+  }
+}
+
+/* 폼 안의 양력 환산 안내를 갱신 */
+function updateBirthNote(prefix) {
+  const noteEl = document.getElementById(`${prefix}-cal-note`);
+  if (!noteEl) return;
+  const p = {
+    birth: document.getElementById(`${prefix}-birth`)?.value || '',
+    cal: document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar',
+    leap: document.getElementById(`${prefix}-leap`)?.value === '1',
+  };
+  const txt = p.cal === 'lunar' ? lunarNote(p) : '';
+  noteEl.textContent = txt;
+  noteEl.classList.toggle('hidden', !txt);
+}
+
+function setCalendar(prefix, cal, leap) {
+  const calEl = document.getElementById(`${prefix}-cal`);
+  if (calEl) calEl.value = cal;
+  const leapEl = document.getElementById(`${prefix}-leap`);
+  if (leapEl) leapEl.value = leap ? '1' : '0';
+  const seg = document.querySelector(`[data-seg="${prefix}-cal"]`);
+  if (seg) seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.value === cal));
+  const leapSeg = document.querySelector(`[data-leap-seg="${prefix}"]`);
+  if (leapSeg) {
+    leapSeg.hidden = cal !== 'lunar';
+    leapSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.value === '1') === Boolean(leap)));
+  }
+  const label = document.querySelector(`[data-birth-field="${prefix}"] [data-cal-label]`);
+  if (label) label.textContent = cal === 'lunar' ? '음력 생년월일' : '생년월일';
+  updateBirthNote(prefix);
 }
 
 /* ---------------- 시트 ---------------- */
@@ -253,10 +306,7 @@ function personFormHtml(prefix, p = {}) {
       <div class="label">이름 / 별명</div>
       <input class="input" id="${prefix}-name" placeholder="예: 김대리, 엄마, 민지" value="${d.esc(p.name || '')}" maxlength="16"/>
     </div>
-    <div class="field">
-      <div class="label">생년월일 <span class="opt">이거 하나로 사주가 나옴</span></div>
-      <input class="input" type="date" id="${prefix}-birth" value="${p.birth || ''}" min="1900-01-01" max="2026-12-31"/>
-    </div>
+    ${birthField(prefix, p)}
     <div class="field">
       <div class="label">출생시간 <span class="opt">모르면 비워도 됨</span></div>
       <div class="row">
@@ -303,16 +353,33 @@ function sheetEditPerson(person) {
   `);
 }
 
-function sheetEditMe() {
+function sheetEditMe(opts = {}) {
   const me = app.state.me || {};
   openSheet(`
     <h2>내 정보 수정</h2>
     <p class="sub">바꾸면 오늘 운세부터 케미까지 다시 계산돼요.</p>
     <form id="form-edit-me" autocomplete="off">
       ${personFormHtml('em', { name: me.name || '나', ...me })}
-      <button type="submit" class="btn primary mt16">저장</button>
+      <div class="row mt16">
+        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
+        <button type="submit" class="btn primary">저장</button>
+      </div>
     </form>
   `);
+  /* 출생시간을 넣으러 왔을 때 — 그 칸으로 바로 이동하고 커서를 둔다 */
+  if (opts.focusTime) {
+    const input = document.getElementById('em-time');
+    const toggle = document.querySelector('[data-act="time-none"][data-target="em"]');
+    if (input) {
+      input.disabled = false;
+      input.style.color = '';
+      if (toggle) toggle.textContent = '시간 모름';
+      setTimeout(() => {
+        input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        input.focus({ preventScroll: true });
+      }, 120);
+    }
+  }
 }
 
 function sheetInvite(url, title = '케미 초대장') {
@@ -339,6 +406,7 @@ function sheetShare() {
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
         <button type="submit" class="btn primary">${ICONS.share} 이미지 저장</button>
       </div>
+      <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
     <p class="foot-note">단톡방에 올리면 되는 1장이에요. 지금 고른 상황(${SITUATIONS.find((s) => s.key === sit)?.label})의 한마디가 함께 들어가요.</p>
   `);
@@ -372,6 +440,7 @@ function sheetSelfShare() {
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
         <button type="submit" class="btn primary">${ICONS.share} 이미지 저장</button>
       </div>
+      <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
     <p class="foot-note">내 별명·핵심 결·오늘 컨디션까지 한 장에 담았어요.</p>
   `);
@@ -412,6 +481,7 @@ function sheetTodayShare() {
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
         <button type="submit" class="btn primary">${ICONS.share} 이미지 저장</button>
       </div>
+      <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
     <p class="foot-note">오늘 하루 지나면 다시 만들어야 하는 카드예요. 지금 저장해두면 돼요.</p>
   `);
@@ -445,12 +515,13 @@ function toggleTheme() {
   render();
 }
 
-function startFromOnboarding() {
+async function startFromOnboarding() {
   const me = readPerson('me');
+  if (!(await ensureLunar(me))) return;
   const errMe = validatePerson({ ...me, name: me.name || '나' });
   if (errMe) { d.toast(errMe); return; }
 
-  app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender };
+  app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
   save();
   app.ui.situation = 'usual';
   d.toast(`${app.state.me.name} 저장됨 — 오늘 운세부터 볼게요`);
@@ -458,13 +529,27 @@ function startFromOnboarding() {
 }
 
 async function copyUrl(url) {
-  await d.copyText(url);
-  d.toast('링크 복사됨');
+  const ok = await d.copyText(url);
+  if (ok === false) {
+    d.toast('복사가 안 됐어요 · 링크를 길게 눌러 복사해 주세요', { ms: 3000 });
+    return;
+  }
+  d.toast('링크를 복사했어요 · 붙여넣기로 보내면 돼요');
+}
+
+/* 저장이 안 되는 기기(iOS 사파리 등)를 위해 — 화면에서 길게 눌러 저장하는 길을 열어준다 */
+function showImageOverlay(url) {
+  openSheet(`
+    <h2>이미지 저장</h2>
+    <p class="sub">아래 이미지를 길게 누르면 '사진에 저장'이 나와요</p>
+    <img class="share-preview" src="${url}" alt="저장할 카드 이미지"/>
+    <button class="btn ghost" data-act="close-sheet">닫기</button>
+  `);
 }
 
 function inviteLinkForMe() {
   const me = app.state.me || {};
-  return d.inviteUrl({ n: me.name || '나', b: me.birth, t: me.time || '', g: me.gender || 'F' });
+  return d.inviteUrl({ n: me.name || '나', b: me.birth, t: me.time || '', g: me.gender || 'F', c: me.cal || 'solar', l: me.leap ? 1 : 0 });
 }
 
 function shiftMonth(delta) {
@@ -487,6 +572,52 @@ document.addEventListener('click', async (ev) => {
     const target = el.dataset.target;
     document.getElementById(`${target}-gender`).value = el.dataset.value;
     el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
+    return;
+  }
+
+  if (act === 'cal') {
+    const target = el.dataset.target;
+    const cal = el.dataset.value === 'lunar' ? 'lunar' : 'solar';
+    setCalendar(target, cal, false);
+    if (cal === 'lunar') {
+      loadLunar().then(() => updateBirthNote(target)).catch(() => {
+        d.toast('음력 계산을 불러오지 못했어요 · 연결을 확인해 주세요', { ms: 2800 });
+      });
+    }
+    return;
+  }
+
+  if (act === 'leap') {
+    const target = el.dataset.target;
+    setCalendar(target, 'lunar', el.dataset.value === '1');
+    return;
+  }
+
+  if (act === 'edit-me-time') { sheetEditMe({ focusTime: true }); return; }
+
+  if (act === 'add-sample') {
+    const s = sampleByKey(el.dataset.key);
+    if (!s) return;
+    const already = app.state.people.find((p) => p.preset === s.key);
+    if (already) {
+      app.state.lastPair = { aId: 'me', bId: already.id };
+      save();
+      go('chemi');
+      return;
+    }
+    const person = { id: uid(), name: s.name, birth: s.birth, time: '', gender: s.gender, cal: 'solar', leap: false, preset: s.key };
+    app.state.people.push(person);
+    app.state.lastPair = { aId: 'me', bId: person.id };
+    save();
+    go('chemi');
+    d.toast(`${s.name} 예시로 케미를 열었어요 · 정보 수정에서 지울 수 있어요`, { ms: 3000 });
+    return;
+  }
+
+  if (act === 'open-image') {
+    const canvas = document.querySelector('#sheet-root canvas');
+    if (!canvas) return;
+    showImageOverlay(canvas.toDataURL('image/png'));
     return;
   }
 
@@ -640,6 +771,8 @@ document.addEventListener('click', async (ev) => {
       const total = wrap.querySelectorAll('[data-act="check-item"]').length;
       const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
       count.textContent = `${now}/${total}`;
+      const chapTag = el.closest('[data-hub-chapter]')?.querySelector('[data-chap-check]');
+      if (chapTag) chapTag.textContent = ` · 체크 ${now}/${total}`;
     }
     return;
   }
@@ -687,7 +820,10 @@ document.addEventListener('click', async (ev) => {
     if (!app.state.me && app.inviteSaved?.me) app.state.me = app.inviteSaved.me;
     const inv = app.invite;
     if (inv && !app.state.people.some((p) => p.birth === inv.b && p.name === inv.n)) {
-      const person = { id: uid(), name: inv.n, birth: inv.b, time: inv.t || '', gender: inv.g || 'F', preset: null };
+      const person = {
+        id: uid(), name: inv.n, birth: inv.b, time: inv.t || '', gender: inv.g || 'F', preset: null,
+        cal: inv.c === 'lunar' ? 'lunar' : 'solar', leap: inv.l === 1 || inv.l === true,
+      };
       app.state.people.push(person);
       app.state.lastPair = { aId: 'me', bId: person.id };
     }
@@ -722,10 +858,11 @@ document.addEventListener('submit', async (ev) => {
   const form = ev.target;
   ev.preventDefault();
 
-  if (form.id === 'form-start') { startFromOnboarding(); return; }
+  if (form.id === 'form-start') { await startFromOnboarding(); return; }
 
   if (form.id === 'form-add-person') {
     const p = readPerson('np');
+    if (!(await ensureLunar(p))) return;
     const err = validatePerson(p);
     if (err) { d.toast(err); return; }
     const person = { id: uid(), ...p, preset: null };
@@ -741,6 +878,7 @@ document.addEventListener('submit', async (ev) => {
   if (form.id === 'form-edit-person') {
     const id = form.dataset.id;
     const p = readPerson('ep');
+    if (!(await ensureLunar(p))) return;
     const err = validatePerson(p);
     if (err) { d.toast(err); return; }
     const idx = app.state.people.findIndex((x) => x.id === id);
@@ -754,9 +892,10 @@ document.addEventListener('submit', async (ev) => {
 
   if (form.id === 'form-edit-me') {
     const p = readPerson('em');
+    if (!(await ensureLunar(p))) return;
     const err = validatePerson({ ...p, name: p.name || '나' });
     if (err) { d.toast(err); return; }
-    app.state.me = { name: p.name || '나', birth: p.birth, time: p.time, gender: p.gender };
+    app.state.me = { name: p.name || '나', birth: p.birth, time: p.time, gender: p.gender, cal: p.cal, leap: p.leap };
     save();
     closeSheet();
     render();
@@ -764,45 +903,56 @@ document.addEventListener('submit', async (ev) => {
     return;
   }
 
-  if (form.id === 'form-share') {
-    const canvas = document.getElementById('share-canvas');
-    await downloadCanvas(canvas, `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`);
-    d.toast('이미지 저장 완료');
-    return;
-  }
-
-  if (form.id === 'form-share-today') {
-    const canvas = document.getElementById('today-share-canvas');
-    await downloadCanvas(canvas, `today_${app.state.me?.name || 'me'}.png`);
-    d.toast('이미지 저장 완료');
-    return;
-  }
-
-  if (form.id === 'form-share-self') {
-    const canvas = document.getElementById('self-share-canvas');
-    await downloadCanvas(canvas, `saju_${app.state.me?.name || 'me'}.png`);
-    d.toast('이미지 저장 완료');
+  if (form.id === 'form-share' || form.id === 'form-share-today' || form.id === 'form-share-self') {
+    const canvasId = form.id === 'form-share' ? 'share-canvas' : form.id === 'form-share-today' ? 'today-share-canvas' : 'self-share-canvas';
+    const canvas = document.getElementById(canvasId);
+    const fname = form.id === 'form-share'
+      ? `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`
+      : form.id === 'form-share-today' ? `today_${app.state.me?.name || 'me'}.png` : `saju_${app.state.me?.name || 'me'}.png`;
+    await downloadCanvas(canvas, fname);
+    d.toast('이미지 저장을 시작했어요 · 안 보이면 아래 버튼으로 길게 눌러 저장해 주세요', { ms: 3200 });
     return;
   }
 
   if (form.id === 'form-invite') {
     const p = readPerson('iv');
+    if (!(await ensureLunar(p))) return;
     const err = validatePerson({ ...p, name: p.name || '나' });
     if (err) { d.toast(err); return; }
     const inv = app.invite;
-    const inviter = decorate({ id: 'inviter', name: inv.n, birth: inv.b, time: inv.t || '', gender: inv.g || 'F' });
-    const invitee = decorate({ id: 'invitee', name: p.name || '나', birth: p.birth, time: p.time, gender: p.gender });
+    const inviter = decorate({
+      id: 'inviter', name: inv.n, birth: inv.b, time: inv.t || '', gender: inv.g || 'F',
+      cal: inv.c === 'lunar' ? 'lunar' : 'solar', leap: inv.l === 1 || inv.l === true,
+    });
+    const invitee = decorate({ id: 'invitee', name: p.name || '나', birth: p.birth, time: p.time, gender: p.gender, cal: p.cal, leap: p.leap });
     app.invitePair = { pair: analyzePair(inviter, invitee, app.today) };
-    app.inviteSaved = { me: { name: p.name || '나', birth: p.birth, time: p.time, gender: p.gender } };
+    app.inviteSaved = { me: { name: p.name || '나', birth: p.birth, time: p.time, gender: p.gender, cal: p.cal, leap: p.leap } };
     render();
     return;
   }
 });
 
-/* 초기 실행 */
-(function boot() {
+/* 생년월일이 바뀌면 양력 환산 안내를 바로 갱신 */
+document.addEventListener('change', (ev) => {
+  const id = ev.target.id || '';
+  const m = id.match(/^(me|np|ep|em|iv)-birth$/);
+  if (!m) return;
+  updateBirthNote(m[1]);
+});
+document.addEventListener('input', (ev) => {
+  const id = ev.target.id || '';
+  const m = id.match(/^(me|np|ep|em|iv)-birth$/);
+  if (!m) return;
+  updateBirthNote(m[1]);
+});
+
+/* 초기 실행 — 저장된 음력 생일이 있으면 변환 라이브러리를 먼저 받아둔다 */
+(async function boot() {
   applyTheme(app.ui.theme);
   const inv = d.readInvite();
+  if (needsLunarBridge({ me: app.state.me, people: app.state.people, invite: inv })) {
+    try { await loadLunar(); } catch (e) { /* 아래에서 양력으로 열화 */ }
+  }
   if (inv && inv.b) {
     app.invite = inv;
     app.inviteSnapshot = inv;
@@ -842,5 +992,9 @@ window.__chemi = {
   calendarDay: () => app.calendarDay,
   bestPartner: () => app.bestPartner,
   goto: (t) => go(t),
-  version: '4.0.0',
+  /* 검증용 — 음력 입력이 양력으로 어떻게 바뀌는지 */
+  solarOf: (p) => solarOf(p),
+  lunarNote: (p) => lunarNote(p),
+  openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
+  version: '4.1.0',
 };

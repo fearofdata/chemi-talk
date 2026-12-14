@@ -15,7 +15,8 @@ export function birthLabel(p) {
   if (!p?.birth) return '';
   const [y, m, d] = p.birth.split('-');
   const t = p.time ? ` ${p.time}` : '';
-  return `${y}.${m}.${d}${t}`;
+  const lunar = p.cal === 'lunar' ? `음력 ${p.leap ? '윤달 ' : ''}` : '';
+  return `${lunar}${y}.${m}.${d}${t}`;
 }
 
 export function ageLabel(p) {
@@ -50,18 +51,24 @@ export function avatar(name, cls = '') {
 }
 
 let toastTimer = null;
-export function toast(msg) {
+export function toast(msg, opts = {}) {
   let node = $('#toast');
   if (!node) {
     node = document.createElement('div');
     node.id = 'toast';
     node.className = 'toast';
+    node.setAttribute('role', 'status');
+    node.setAttribute('aria-live', 'polite');
     document.body.appendChild(node);
   }
+  /* 시트가 열려 있으면 버튼·안내문에 가리지 않도록 위쪽에 띄운다 */
+  const inSheet = Boolean(document.querySelector('#sheet-root .sheet-wrap.on'));
+  node.classList.toggle('toast-sheet', inSheet);
   node.textContent = msg;
   node.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => node.classList.remove('on'), 1900);
+  toastTimer = setTimeout(() => node.classList.remove('on'), opts.ms || (inSheet ? 2800 : 2200));
+  return node;
 }
 
 export function todayLabel(date = new Date()) {
@@ -71,7 +78,7 @@ export function todayLabel(date = new Date()) {
 
 export function copyText(text) {
   if (navigator.clipboard?.writeText) {
-    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
   }
   return Promise.resolve(fallbackCopy(text));
 }
@@ -83,8 +90,10 @@ function fallbackCopy(text) {
   ta.style.opacity = '0';
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand('copy'); } catch (e) { /* noop */ }
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
   document.body.removeChild(ta);
+  return ok;
 }
 
 export function base64UrlEncode(obj) {
