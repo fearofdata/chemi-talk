@@ -8422,15 +8422,24 @@
     { key: "chemi", label: "\uCF00\uBBF8 \uD1A0\uD06C" },
     { key: "me", label: "\uB098" }
   ];
+  function dropStrayQuote(s2, q2) {
+    let open = false;
+    let last = -1;
+    for (let i2 = 0; i2 < s2.length; i2 += 1) {
+      if (s2[i2] !== q2) continue;
+      open = !open;
+      last = i2;
+    }
+    if (!open) return s2;
+    return s2.slice(0, last) + s2.slice(last + 1);
+  }
   function safe(text) {
     let s2 = String(text == null ? "" : text);
     s2 = s2.replace(/\b(undefined|null|NaN)\b/g, "");
     s2 = s2.replace(/\{\w+\}/g, "");
     s2 = s2.replace(/["']\s*["']/g, "");
-    const dq = (s2.match(/"/g) || []).length;
-    if (dq % 2 === 1) s2 = s2.slice(0, s2.lastIndexOf('"'));
-    const sq = (s2.match(/'/g) || []).length;
-    if (sq % 2 === 1) s2 = s2.slice(0, s2.lastIndexOf("'"));
+    s2 = dropStrayQuote(s2, '"');
+    s2 = dropStrayQuote(s2, "'");
     return s2.replace(/\s{2,}/g, " ").trim();
   }
   function sentences(text) {
@@ -8438,9 +8447,11 @@
     if (!s2) return [];
     const out = [];
     let buf = "";
+    let quote = false;
     for (const ch of s2) {
       buf += ch;
-      if (ch === "." || ch === "!" || ch === "?") {
+      if (ch === '"' || ch === "\u201C" || ch === "\u201D") quote = ch === "\u201C" ? true : ch === "\u201D" ? false : !quote;
+      if (!quote && (ch === "." || ch === "!" || ch === "?")) {
         if (buf.trim()) out.push(buf.trim());
         buf = "";
       }
@@ -9453,7 +9464,7 @@
         body: [
           rail,
           BB("\uAD00\uACC4 \uC8FC\uB3C4\uAD8C", [
-            `<p class="bb-l"><span class="k">\uB098 \xB7 ${es(roleLine.me)}</span>${es(pair.b.name)} \xB7 ${es(roleLine.other)}</p>`,
+            `<p class="bb-l"><span class="k">\uB098 \xB7 ${es(roleLine.me)}</span> ${es(pair.b.name)} \xB7 ${es(roleLine.other)}</p>`,
             `<p class="bb-l">${es(clip(roleLine.line, 56))}</p>`
           ])
         ].join(""),

@@ -24,17 +24,26 @@ export const TABS = [
 
 /** ── 글 다듬기 ───────────────────────────────────────────── */
 
-/** 빈칸 템플릿·깨진 따옴표를 화면에 내보내지 않는다 */
+/** 빈칸 템플릿·깨진 따옴표를 화면에 내보내지 않는다 (짝이 안 맞는 따옴표 한 글자만 지운다) */
+function dropStrayQuote(s, q) {
+  let open = false;
+  let last = -1;
+  for (let i = 0; i < s.length; i += 1) {
+    if (s[i] !== q) continue;
+    open = !open;
+    last = i;
+  }
+  if (!open) return s;
+  return s.slice(0, last) + s.slice(last + 1);
+}
+
 export function safe(text) {
   let s = String(text == null ? '' : text);
   s = s.replace(/\b(undefined|null|NaN)\b/g, '');
   s = s.replace(/\{\w+\}/g, '');
   s = s.replace(/["']\s*["']/g, '');
-  /* 따옴표가 홀수면 마지막에 열린 따옴표 앞에서 자른다 */
-  const dq = (s.match(/"/g) || []).length;
-  if (dq % 2 === 1) s = s.slice(0, s.lastIndexOf('"'));
-  const sq = (s.match(/'/g) || []).length;
-  if (sq % 2 === 1) s = s.slice(0, s.lastIndexOf("'"));
+  s = dropStrayQuote(s, '"');
+  s = dropStrayQuote(s, "'");
   return s.replace(/\s{2,}/g, ' ').trim();
 }
 
@@ -43,9 +52,11 @@ function sentences(text) {
   if (!s) return [];
   const out = [];
   let buf = '';
+  let quote = false;
   for (const ch of s) {
     buf += ch;
-    if (ch === '.' || ch === '!' || ch === '?') {
+    if (ch === '"' || ch === '“' || ch === '”') quote = ch === '“' ? true : ch === '”' ? false : !quote;
+    if (!quote && (ch === '.' || ch === '!' || ch === '?')) {
       if (buf.trim()) out.push(buf.trim());
       buf = '';
     }

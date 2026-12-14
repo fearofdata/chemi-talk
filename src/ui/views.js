@@ -702,7 +702,7 @@ export function renderPairFeed(app) {
       body: [
         rail,
         BB('관계 주도권', [
-          `<p class="bb-l"><span class="k">나 · ${es(roleLine.me)}</span>${es(pair.b.name)} · ${es(roleLine.other)}</p>`,
+          `<p class="bb-l"><span class="k">나 · ${es(roleLine.me)}</span> ${es(pair.b.name)} · ${es(roleLine.other)}</p>`,
           `<p class="bb-l">${es(clip(roleLine.line, 56))}</p>`,
         ]),
       ].join(''),
