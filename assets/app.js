@@ -6687,8 +6687,8 @@
   }
   function avoidRepeat(first = "", second = "") {
     if (!first) return second;
-    const sentences = String(second).split(".").map((s2) => s2.trim()).filter(Boolean);
-    const keep = sentences.filter((sentence) => !tooSimilar(first, sentence));
+    const sentences2 = String(second).split(".").map((s2) => s2.trim()).filter(Boolean);
+    const keep = sentences2.filter((sentence) => !tooSimilar(first, sentence));
     if (!keep.length) return first;
     return `${first} ${keep.join(". ")}.`;
   }
@@ -7354,40 +7354,6 @@
     return out;
   }
 
-  // src/content/group.js
-  var MOOD_MAKER = {
-    \uBAA9: "\uD310\uC744 \uD0A4\uC6B0\uB294 \uC0AC\uB78C",
-    \uD654: "\uD150\uC158 \uC62C\uB9AC\uB294 \uC0AC\uB78C",
-    \uD1A0: "\uC911\uAC04\uC5D0\uC11C \uC815\uB9AC\uD558\uB294 \uC0AC\uB78C",
-    \uAE08: "\uAE54\uB054\uD558\uAC8C \uC120 \uAE0B\uB294 \uC0AC\uB78C",
-    \uC218: "\uC870\uC6A9\uD788 \uBD84\uC704\uAE30 \uC77D\uB294 \uC0AC\uB78C"
-  };
-  function iGa2(name = "") {
-    const last = String(name).trim().slice(-1);
-    const code = last.charCodeAt(0);
-    if (code >= 44032 && code <= 55203) return (code - 44032) % 28 ? "\uC774" : "\uAC00";
-    return "\uAC00";
-  }
-  var MOOD_MAKER_LINE = {
-    \uBAA9: (n2) => `${n2}${iGa2(n2)} \uD310\uC744 \uD0A4\uC6B0\uB294 \uCABD\uC774\uC5D0\uC694. \uC774 \uC0AC\uB78C\uC774 \uC788\uC73C\uBA74 \uB300\uD654\uAC00 \uB04A\uAE30\uC9C0 \uC54A\uC544\uC694.`,
-    \uD654: (n2) => `${n2}${iGa2(n2)} \uD150\uC158\uC744 \uC62C\uB9AC\uB294 \uCABD\uC774\uC5D0\uC694. \uC774 \uC0AC\uB78C \uCEE8\uB514\uC158\uC5D0 \uBAA8\uC784 \uC628\uB3C4\uAC00 \uB2EC\uB77C\uC838\uC694.`,
-    \uD1A0: (n2) => `${n2}${iGa2(n2)} \uC911\uAC04\uC5D0\uC11C \uC815\uB9AC\uD558\uB294 \uCABD\uC774\uC5D0\uC694. \uC774 \uC0AC\uB78C\uC774 \uC5C6\uC73C\uBA74 \uC598\uAE30\uAC00 \uC790\uAFB8 \uC606\uC73C\uB85C \uC0C8\uC694.`,
-    \uAE08: (n2) => `${n2}${iGa2(n2)} \uD750\uB984\uC744 \uB04A\uC5B4\uC8FC\uB294 \uCABD\uC774\uC5D0\uC694. \uBD84\uC704\uAE30\uAC00 \uD750\uB824\uC9C8 \uB54C \uC815\uB9AC\uD558\uB294 \uC5ED\uD560\uC774\uC5D0\uC694.`,
-    \uC218: (n2) => `${n2}${iGa2(n2)} \uC870\uC6A9\uD788 \uBD84\uC704\uAE30\uB97C \uC77D\uB294 \uCABD\uC774\uC5D0\uC694. \uC774 \uC0AC\uB78C\uC774 \uB9D0\uD558\uBA74 \uB2E4\uB4E4 \uB4E4\uC5B4\uC694.`
-  };
-  var ELEMENT_HOOK = {
-    \uBAA9: "\uC0C8 \uD310 \uBC8C\uC774\uB294 \uC0AC\uB78C",
-    \uD654: "\uD150\uC158 \uC62C\uB824\uC904 \uC0AC\uB78C",
-    \uD1A0: "\uC911\uAC04\uC5D0\uC11C \uC815\uB9AC\uD574\uC904 \uC0AC\uB78C",
-    \uAE08: "\uAE54\uB054\uD558\uAC8C \uC120 \uADF8\uC5B4\uC904 \uC0AC\uB78C",
-    \uC218: "\uC870\uC6A9\uD788 \uB4E4\uC5B4\uC904 \uC0AC\uB78C"
-  };
-  var GROUP_LINE = [
-    "\uC774 \uC870\uD569\uC740 \uC14B\uC774 \uBAA8\uC774\uBA74 \uD55C \uC0AC\uB78C\uC774 \uC870\uC6A9\uD574\uC9C0\uB294 \uAD6C\uB3C4\uAC00 \uB098\uC640\uC694. \uC870\uC6A9\uD55C \uC0AC\uB78C\uD55C\uD14C \uD55C \uBC88\uC529 \uB9D0\uC744 \uB118\uACA8\uC8FC\uBA74 \uD310\uC774 \uC88B\uC544\uC838\uC694.",
-    "\uC5EC\uB7FF\uC774 \uBAA8\uC774\uBA74 \uB300\uD654\uAC00 \uB450 \uAC08\uB798\uB85C \uAC08\uB77C\uC838\uC694. \uAC08\uB77C\uC9C8 \uB54C \uD55C \uC0AC\uB78C\uC774 \uC815\uB9AC\uD574\uC8FC\uBA74 \uD6E8\uC52C \uD3B8\uD574\uC838\uC694.",
-    "\uC774 \uC870\uD569\uC740 \uB137\uC774 \uB418\uBA74 \uB204\uAC00 \uBE60\uC838\uB3C4 \uD2F0\uAC00 \uB098\uC694. \uADF8\uB798\uC11C \uCD08\uB300\uD560 \uB54C \uD55C \uBA85 \uB354 \uBD80\uB974\uB294 \uAC8C \uC624\uD788\uB824 \uC88B\uC544\uC694."
-  ];
-
   // src/content/samples.js
   var SAMPLE_PEOPLE = [
     {
@@ -7515,19 +7481,9 @@
     const s2 = String(name).trim();
     return Array.from(s2)[0] || "\xB7";
   }
-  function initial(name = "", cls = "") {
-    return `<span class="ini ${cls}" aria-hidden="true">${esc(initials(name))}</span>`;
-  }
-  var DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
   var pad22 = (n2) => String(n2).padStart(2, "0");
-  function dateStamp(date = /* @__PURE__ */ new Date()) {
-    return `${date.getFullYear()}.${pad22(date.getMonth() + 1)}.${pad22(date.getDate())} ${DOW[date.getDay()]}`;
-  }
   function volume(date = /* @__PURE__ */ new Date()) {
     return `VOL.${pad22(date.getMonth() + 1)}`;
-  }
-  function pageNo(n2) {
-    return `NO.${pad22(n2)}`;
   }
   var toastTimer = null;
   function toast(msg, opts = {}) {
@@ -7601,61 +7557,220 @@
     return null;
   }
 
-  // src/ui/views.js
-  var STORY_TAG = { stage: STORY_LABEL.stageTag, hidden: STORY_LABEL.hiddenTag };
-  var TABS = [
-    { key: "today", label: "\uC624\uB298" },
-    { key: "me", label: "\uB0B4 \uC0AC\uC8FC" },
-    { key: "calendar", label: "\uB2EC\uB825" },
-    { key: "chemi", label: "\uCF00\uBBF8" }
-  ];
-  var CHAPTER_HINT = {
-    day: "\uAE30\uBD84 \xB7 \uC2DC\uAC04 \xB7 \uB0B4\uC77C",
-    work: "\uC77C \xB7 \uB3C8 \xB7 \uC9D1\uC911",
-    people: "\uD1A1 \xB7 \uC0AC\uB78C \xB7 \uB9D0",
-    night: "\uAE30\uD68C \xB7 \uCCB4\uD06C \xB7 \uBD80\uC801"
-  };
-  var RELS = ["\uCE5C\uAD6C", "\uB3D9\uB8CC"];
+  // src/ui/feed.js
   var pad23 = (n2) => String(n2).padStart(2, "0");
-  var elLabel = (e2) => ELEMENT_LABEL[e2] || e2 || "";
-  function elChip(e2) {
-    if (!e2) return "";
-    return `<span class="el"><i style="background:${ELEMENT_COLOR[e2] || "var(--ink-3)"}"></i>${esc(e2)}</span>`;
+  var MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+  function issueStamp(date = /* @__PURE__ */ new Date()) {
+    return `${MON[date.getMonth()]} ${date.getFullYear()}`;
   }
-  function themeBtn(app2) {
+  var TABS = [
+    { key: "people", label: "\uB0B4 \uC0AC\uB78C\uB4E4" },
+    { key: "chemi", label: "\uCF00\uBBF8 \uD1A0\uD06C" },
+    { key: "me", label: "\uB098" }
+  ];
+  function topbar(app2, opts = {}) {
     const dark = app2.ui.theme === "dark";
-    return `<button class="mast-tog" data-act="theme" aria-label="${dark ? "\uC8FC\uAC04 \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30" : "\uC57C\uAC04 \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30"}" aria-pressed="${dark}">${dark ? "DAY" : "NIGHT"}</button>`;
-  }
-  function mast(app2, no, opts = {}) {
-    return `<header class="mast" id="page-top">
-    <div class="mast-row">
-      <div class="mast-brand">
-        ${opts.back ? '<button class="mast-back" data-act="back" aria-label="\uBAA9\uB85D\uC73C\uB85C">\uBAA9\uB85D</button>' : '<span class="mast-mark" aria-hidden="true"></span>'}
-        <span class="mast-name">CHEMI</span>
-      </div>
-      <div class="mast-meta">
-        <span class="mast-issue">${dateStamp(app2.todayDate)} \xB7 ${pageNo(no)}</span>
-        ${themeBtn(app2)}
-      </div>
+    const index = opts.index || 1;
+    const total = opts.total || 1;
+    const meta = opts.meta || `${pad23(index)} / ${pad23(total)}`;
+    return `<header class="topbar">
+    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span><span class="brand">CHEMI</span></div>
+    <div class="topbar-meta">
+      <span class="issue">${issueStamp(app2.todayDate)}</span>
+      <span class="dot" aria-hidden="true">\xB7</span>
+      <span class="pind" id="page-ind" data-total="${pad23(total)}">${meta}</span>
+      <button class="tog" data-act="theme" aria-pressed="${dark}" aria-label="${dark ? "\uB0AE \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30" : "\uBC24 \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30"}">${dark ? "DAY" : "NIGHT"}</button>
     </div>
-    <div class="mast-rule"></div>
   </header>`;
   }
-  function nav(active) {
-    return `<nav class="tabs">
-    ${TABS.map((t2) => `<button data-act="tab" data-tab="${t2.key}" class="${active === t2.key ? "on" : ""}" aria-current="${active === t2.key ? "page" : "false"}"><span class="tl">${t2.label}</span></button>`).join("")}
+  function tabbar(active) {
+    return `<nav class="tabbar" aria-label="\uC8FC\uC694 \uD654\uBA74">
+    ${TABS.map((t2) => `<button data-act="tab" data-tab="${t2.key}" class="tab ${active === t2.key ? "on" : ""}" aria-current="${active === t2.key ? "page" : "false"}">${t2.label}</button>`).join("")}
   </nav>`;
   }
-  function kick(app2, label, extra = "") {
-    return `<div class="kick">
-    <span>${volume(app2.todayDate)}</span>
-    <span class="kick-sep"></span>
-    <span>${esc(label)}</span>
-    ${extra ? `<span class="kick-ac">${esc(extra)}</span>` : ""}
-  </div>`;
+  function feedShell(app2, tab, pages) {
+    var _a;
+    return `${topbar(app2, { total: pages.length })}
+  <main class="feed" data-feed="${tab}" aria-label="${((_a = TABS.find((t2) => t2.key === tab)) == null ? void 0 : _a.label) || ""}">
+    ${pages.join("")}
+  </main>
+  ${tabbar(tab)}`;
   }
-  function secHead(no, title, hint = "") {
-    return `<div class="sec-head"><span class="sec-no">${pad23(no)}</span><h2 class="sec-t">${esc(title)}</h2>${hint ? `<span class="sec-hint">${esc(hint)}</span>` : "<span></span>"}</div>`;
+  function page(o2) {
+    return `<section class="page ${o2.cls || ""}" data-idx="${o2.no}" data-page-no="${pad23(o2.no)}">
+    <div class="page-kick">
+      <span class="no">${pad23(o2.no)}</span>
+      <span class="lab">${esc(o2.label)}</span>
+      ${o2.action ? `<span class="kick-tools">${o2.action}</span>` : ""}
+    </div>
+    <div class="visual">${o2.visual || ""}</div>
+    <div class="copy">
+      ${o2.head ? `<h1 class="hl">${o2.head}</h1>` : ""}
+      ${o2.desc ? `<p class="desc">${o2.desc}</p>` : ""}
+      ${o2.foot ? `<div class="foot">${o2.foot}</div>` : ""}
+    </div>
+  </section>`;
+  }
+  function sentences(text) {
+    const s2 = String(text || "").replace(/\s+/g, " ").trim();
+    if (!s2) return [];
+    const out = [];
+    let buf = "";
+    for (const ch of s2) {
+      buf += ch;
+      if (ch === "." || ch === "!" || ch === "?") {
+        if (buf.trim()) out.push(buf.trim());
+        buf = "";
+      }
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out;
+  }
+  function clip(text, max = 46) {
+    const list = sentences(text);
+    if (!list.length) return "";
+    let s2 = list[0];
+    if (s2.length <= max) return s2;
+    const cut = s2.slice(0, max);
+    const sp = cut.lastIndexOf(" ");
+    const base2 = sp > max * 0.6 ? cut.slice(0, sp) : cut;
+    return `${base2.replace(/[,.·]$/, "")}\u2026`;
+  }
+  function clip2(text, max = 60) {
+    const list = sentences(text);
+    if (!list.length) return "";
+    const joined = list.slice(0, 2).join(" ");
+    return joined.length <= max ? joined : clip(text, max);
+  }
+  function timeRange(text) {
+    const nums = (String(text).match(/\d+/g) || []).map(Number);
+    if (nums.length < 2) return null;
+    let [a2, b2] = nums;
+    const pm = /밤|오후|저녁/.test(text);
+    if (pm && a2 < 12) {
+      a2 += 12;
+      if (b2 < 12) b2 += 12;
+    }
+    return { a: a2, b: b2, start: `${pad23(a2)}:00`, end: `${pad23(b2)}:00` };
+  }
+  var EL_HANJA = { \uBAA9: "\u6728", \uD654: "\u706B", \uD1A0: "\u571F", \uAE08: "\u91D1", \uC218: "\u6C34" };
+  function vFrame(inner, cls = "") {
+    return `<div class="vframe ${cls ? `v-${cls}` : ""}"><div class="visual-inner">${inner}</div></div>`;
+  }
+  function vHanja(o2) {
+    const two = Array.from(o2.glyph || "").length > 1;
+    return vFrame(`
+    <div class="vglyph ${two ? "vtwo" : ""}" ${o2.color ? `style="color:${o2.color}"` : ""}>${esc(o2.glyph || "")}</div>
+    ${o2.en ? `<div class="ven">${esc(o2.en)}</div>` : ""}
+    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
+  `, o2.cls || "glyph");
+  }
+  function vToday(o2) {
+    return vFrame(`
+    <div class="vnum sm">${esc(String(o2.num))}</div>
+    <div class="vdiv" aria-hidden="true"></div>
+    <div class="vglyph small">${esc(o2.glyph || "")}</div>
+    <div class="ven">${esc(o2.en || "")}</div>
+    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
+  `, "today");
+  }
+  function vTime(o2) {
+    return vFrame(`
+    <div class="vclock">${esc(o2.start)}</div>
+    <div class="ven">${esc(o2.en || "GOLDEN HOURS")}</div>
+    ${o2.range ? `<div class="vsub">${esc(o2.range)}</div>` : ""}
+  `, "clock");
+  }
+  function vElements(bars) {
+    return vFrame(`
+    <div class="vbars">
+      ${bars.map((b2) => `<span class="vbar" style="--h:${Math.max(8, Math.min(100, b2.n * 22))}%;--c:${b2.color}">
+        <b>${b2.n}</b>
+      </span>`).join("")}
+    </div>
+    <div class="vlabels">
+      ${bars.map((b2) => `<span class="vlabel ${b2.n === 0 ? "none" : ""}"><i style="background:${b2.color}"></i>${esc(EL_HANJA[b2.e] || "")}<em>${esc(b2.label)}</em></span>`).join("")}
+    </div>
+  `, "elements");
+  }
+  function vQuestion(text) {
+    return `<div class="visual-inner vquestion-wrap"><h1 class="vquestion">${esc(text)}</h1></div>`;
+  }
+  function vPillars(pillars, hasHour) {
+    const order = ["year", "month", "day", "hour"];
+    const byKey = Object.fromEntries(pillars.map((p2) => [p2.key, p2]));
+    const cols = order.filter((k2) => k2 !== "hour" || hasHour);
+    const head = cols.map((k2) => `<th scope="col">${byKey[k2] ? esc(byKey[k2].label.replace("\uC8FC", "")) : "\uC2DC"}</th>`).join("");
+    const cell = (k2, field, cls) => {
+      const p2 = byKey[k2];
+      if (!p2) {
+        return `<td class="${cls}"><button class="ptd empty" data-act="pillar-sheet" data-key="hour" aria-label="\uC2DC\uC8FC \uC790\uB9AC \uD480\uC774"><span class="pglyph">?</span><span class="phg">\uC2DC\uAC04 \uBAA8\uB984</span></button></td>`;
+      }
+      const hanja = field === "stem" ? p2.stemHanja : p2.branchHanja;
+      const hangul = field === "stem" ? p2.stem : p2.branch;
+      const color = field === "stem" ? p2.stemElement : p2.branchElement;
+      return `<td class="${cls}"><button class="ptd" data-act="pillar-sheet" data-key="${k2}" aria-label="${esc(p2.label)} ${esc(hangul)} \uC790\uB9AC \uD480\uC774">
+      <span class="pglyph" style="color:${esc(colorHex(color))}">${esc(hanja)}</span>
+      <span class="phg">${esc(hangul)}</span>
+    </button></td>`;
+    };
+    return vFrame(`
+    <table class="vtable vpillars">
+      <thead><tr><th scope="col" class="corner">\uC790\uB9AC</th>${head}</tr></thead>
+      <tbody>
+        <tr><th scope="row">\uC704</th>${cols.map((k2) => cell(k2, "stem", "r1")).join("")}</tr>
+        <tr><th scope="row">\uC544\uB798</th>${cols.map((k2) => cell(k2, "branch", "r2")).join("")}</tr>
+      </tbody>
+    </table>
+  `, "table");
+  }
+  var COLOR = { \uBAA9: "var(--el-mok)", \uD654: "var(--el-hwa)", \uD1A0: "var(--el-to)", \uAE08: "var(--el-geum)", \uC218: "var(--el-su)" };
+  function colorHex(el) {
+    return COLOR[el] || "var(--ink)";
+  }
+  function vCalendar(cal, sel) {
+    const rows = cal.rows.map((row) => `<tr>${row.map((c2) => {
+      if (c2.blank) return '<td class="vblank"></td>';
+      const on = sel && sel.date === c2.date;
+      const cls = ["vday", c2.level === "good" ? "good" : "", c2.level === "bad" || c2.level === "caution" ? "care" : "", c2.isToday ? "today" : "", on ? "sel" : ""].filter(Boolean).join(" ");
+      return `<td><button class="${cls}" data-act="day" data-date="${c2.date}" aria-label="${c2.day}\uC77C ${esc(c2.iljin || "")}" aria-pressed="${Boolean(on)}">
+      <span class="vday-n">${c2.day}</span><span class="vday-dot"></span>
+    </button></td>`;
+    }).join("")}</tr>`).join("");
+    return vFrame(`
+    <table class="vtable vcal">
+      <caption>${esc(cal.label)}</caption>
+      <thead><tr>${cal.head.map((h2, i2) => `<th scope="col" class="${i2 === 0 ? "sun" : i2 === 6 ? "sat" : ""}">${esc(h2)}</th>`).join("")}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `, "table");
+  }
+  function vFlow(o2) {
+    return vFrame(`
+    ${o2.glyph ? `<div class="vglyph vtwo" ${o2.color ? `style="color:${o2.color}"` : ""}>${esc(o2.glyph)}</div>` : ""}
+    <div class="vyear">${esc(o2.year)}</div>
+    <div class="ven">${esc(o2.en || "")}</div>
+    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
+  `, "flow");
+  }
+  function vCover(o2) {
+    return vFrame(`
+    <div class="vcovscore">${esc(String(o2.score))}<i>\uC810</i></div>
+    <div class="ven">CHEMI \xB7 ${esc(o2.band)}</div>
+    <div class="vduo">
+      <span>${esc(o2.a)}</span><b aria-hidden="true">\xD7</b><span>${esc(o2.b)}</span>
+    </div>
+    ${o2.sub ? `<div class="vsub">${esc(o2.sub)}</div>` : ""}
+  `, "cover");
+  }
+
+  // src/ui/views.js
+  var RELS = ["\uCE5C\uAD6C", "\uB3D9\uB8CC"];
+  var hanjaOfStem = (stem) => (STEM_IMAGE[stem] || {}).hanja || "";
+  var hanjaOfBranch = (branch) => (BRANCH_IMAGE[branch] || {}).hanja || "";
+  var elLabel = (e2) => ELEMENT_LABEL[e2] || e2 || "";
+  function themeMeta(app2, meta) {
+    return topbar(app2, { meta });
   }
   function genderSeg(prefix, value = "F") {
     return `<div class="seg" data-seg="${prefix}">
@@ -7670,10 +7785,6 @@
       <input class="input" type="time" id="${prefix}-time" value="${value || ""}"/>
       <button type="button" class="btn ghost sm" data-act="time-none" data-target="${prefix}">\uC2DC\uAC04 \uBAA8\uB984</button>
     </div>`;
-  }
-  function meInviteUrl(app2) {
-    const m2 = app2.state.me || {};
-    return inviteUrl({ n: m2.name || "\uB098", b: m2.birth, t: m2.time || "", g: m2.gender || "F", c: m2.cal || "solar", l: m2.leap ? 1 : 0 });
   }
   function birthField(prefix, p2 = {}) {
     const cal = p2.cal === "lunar" ? "lunar" : "solar";
@@ -7698,16 +7809,16 @@
   }
   function renderOnboarding(app2) {
     const me2 = app2.state.me || {};
-    return `${mast(app2, 1)}
-  <main class="page" data-page="onboarding">
-    <section class="cover">
-      ${kick(app2, "\uCC3D\uAC04\uD638", "\uB0B4 \uC0AC\uC8FC")}
-      <h1 class="cover-h">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br/>\uB0B4 \uC0AC\uC8FC\uAC00 \uD1B5\uC9F8\uB85C \uC5F4\uB824\uC694</h1>
-      <p class="lead">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, 10\uB144 \uD070 \uD750\uB984, \uC0AC\uB78C\uACFC\uC758 \uCF00\uBBF8\uAE4C\uC9C0. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
+    return `${themeMeta(app2, "\uCC3D\uAC04\uD638")}
+  <main class="docpage onboard" data-page="onboarding">
+    <section class="doc-cover">
+      <div class="kick"><span>VOL.${pad23(app2.todayDate.getMonth() + 1)}</span><span class="kick-sep"></span><span>\uCC3D\uAC04\uD638 \xB7 \uB0B4 \uC0AC\uC8FC</span></div>
+      <h1 class="doc-h">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br/>\uB0B4 \uC0AC\uC8FC\uAC00 \uD1B5\uC9F8\uB85C \uC5F4\uB824\uC694</h1>
+      <p class="doc-lead">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, \uC0AC\uB78C\uACFC\uC758 \uCF00\uBBF8\uAE4C\uC9C0. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
     </section>
 
     <form id="form-start" autocomplete="off">
-      <div class="form mt24">
+      <div class="form">
         <div class="field">
           <div class="label">\uB0B4 \uBCC4\uBA85 <span class="opt">\uACB0\uACFC\uC5D0 \uC774 \uC774\uB984\uC73C\uB85C \uB098\uC634</span></div>
           <input class="input" id="me-name" placeholder="\uB098" value="${esc(me2.name || "\uB098")}" maxlength="12"/>
@@ -7720,9 +7831,10 @@
         </div>
       </div>
       <div class="mt16"><button type="submit" class="btn primary">\uB0B4 \uC0AC\uC8FC \uC5F4\uAE30</button></div>
-      <p class="colophon">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC624\uB298 \uC6B4\uC138\uC640 \uB0B4 \uC0AC\uC8FC, \uB2EC\uB825, \uCF00\uBBF8\uAE4C\uC9C0 \uB124 \uAC00\uC9C0\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
+      <p class="colophon">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC624\uB298 \uD55C \uC904\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, \uCF00\uBBF8\uAE4C\uC9C0 \uBC14\uB85C \uC5F4\uB824\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
     </form>
-  </main>`;
+  </main>
+  ${tabbar("me")}`;
   }
   function tenGodPanelHtml(sd, key) {
     const p2 = sd && sd.panels ? sd.panels[key] : null;
@@ -7763,725 +7875,367 @@
     <p class="tgfoot">\uAC19\uC740 \uC774\uB984\uC774\uB77C\uB3C4 \uC5B4\uB290 \uAE30\uB465\uC5D0 \uC549\uC558\uB290\uB0D0\uC5D0 \uB530\uB77C \uC4F0\uC784\uC774 \uB2EC\uB77C\uC838\uC694. \uC704 \uAE00\uC790\uB294 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098\uB294 \uCABD, \uC544\uB798 \uAE00\uC790\uB294 \uC0DD\uD65C\uC5D0\uC11C \uC2E4\uC81C\uB85C \uC4F0\uC774\uB294 \uCABD\uC73C\uB85C \uC77D\uC73C\uBA74 \uC26C\uC6CC\uC694.</p>
   </div>`;
   }
-  function pillarCell(hanja, hangul, image, element) {
-    return `<span class="pcell">
-    <i class="hj" style="color:${ELEMENT_COLOR[element] || "var(--ink)"}">${hanja}</i>
-    <i class="hg">${hangul}</i>
-    <i class="im">${esc(image)}</i>
-  </span>`;
+  function meTodayPage(app2, h2) {
+    const ij = app2.today || {};
+    const glyph = `${hanjaOfStem(ij.stem)}${hanjaOfBranch(ij.branch)}`;
+    return page({
+      no: 1,
+      label: "\uC624\uB298 \uD55C \uC904",
+      visual: vToday({
+        num: h2.score,
+        glyph,
+        en: "TODAY",
+        sub: `${h2.iljinLabel} \xB7 ${h2.elementLabel} \xB7 ${h2.tierWord}`
+      }),
+      head: esc(clip2(h2.summary.headline, 46)),
+      desc: esc(clip(h2.summary.line, 52))
+    });
   }
-  function wongukHtml(sd, openKey = "day") {
-    const open = sd.panels && sd.panels[openKey] ? openKey : "day";
-    const pillars = sd.pillars.map((p2) => `<button type="button" class="pillar ${p2.isDay ? "day" : ""} ${p2.key === open ? "on" : ""}" data-act="pillar" data-key="${p2.key}" aria-pressed="${p2.key === open}" aria-label="${p2.label} \uB73B\uACFC \uC790\uB9AC \uD480\uC774 \uBCF4\uAE30">
-      <span class="pos">${p2.label}</span>
-      ${pillarCell(p2.stemHanja, p2.stem, p2.stemImage, p2.stemElement)}
-      ${pillarCell(p2.branchHanja, p2.branch, p2.branchImage, p2.branchElement)}
-      <span class="pgod">${[p2.stemGod, p2.branchGod].filter(Boolean).join(" \xB7 ") || "\uB098"}</span>
-      ${p2.stage ? `<span class="pstage">${esc(p2.stage)}</span>` : ""}
-    </button>`).join("");
-    const unknown = sd.hasHour ? "" : `<button type="button" class="pillar unknown ${open === "hour" ? "on" : ""}" data-act="pillar" data-key="hour" aria-pressed="${open === "hour"}" aria-label="\uC2DC\uC8FC \uB73B\uACFC \uC790\uB9AC \uD480\uC774 \uBCF4\uAE30">
-      <span class="pos">\uC2DC\uC8FC</span>
-      <span class="pcell tall"><i class="hg">?</i><i class="im">\uC2DC\uAC04 \uBAA8\uB984</i></span>
-    </button>`;
-    const bars = sd.bars.map((b2) => `<div class="ebar" data-element="${b2.e}">
-      <span class="el"><i style="background:${b2.color}"></i>${esc(b2.e)}</span>
-      <span class="sq">${Array.from({ length: b2.n }, () => `<i style="background:${b2.color}"></i>`).join("")}</span>
-      <span class="n">${b2.n}</span>
-    </div>`).join("");
-    const godBars = sd.godBars.map((b2) => `<div class="gbar" data-god="${b2.group}">
-      <span class="gl">${b2.label}<small>${b2.short}</small></span>
-      <span class="sq">${Array.from({ length: b2.n }, () => "<i></i>").join("")}</span>
-      <span class="n">${b2.n}</span>
-    </div>`).join("");
-    const rel = sd.relations.length ? sd.relations.map((r2) => `<div class="bullet"><span class="d"></span><span>${esc(r2.text)}</span></div>`).join("") : '<p class="small muted" style="margin-top:4px">\uD06C\uAC8C \uBD80\uB52A\uD788\uAC70\uB098 \uBB36\uC774\uB294 \uC790\uB9AC \uC5C6\uC774 \uB2F4\uBC31\uD558\uAC8C \uC774\uC5B4\uC9C4 \uC6D0\uAD6D\uC774\uC5D0\uC694.</p>';
-    return `<section class="sect" data-saju-wonguk>
-    ${secHead(2, "\uC6D0\uAD6D\uD45C", "\uC5EC\uB35F \uAE00\uC790")}
-    <div class="sec-body">
-      <div class="day-point">\uB098\uB294 <b style="color:${ELEMENT_COLOR[sd.dayElement] || "var(--ink)"}">${sd.stemHanja} ${esc(sd.stem)}</b> \xB7 ${esc(sd.dayPoint)} \xB7 ${esc(sd.dayElementLabel)}\uC758 \uAE30\uC6B4</div>
-      <div class="pillars">${pillars}${unknown}</div>
-      <p class="tg-hint">\uAE30\uB465\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC758 \uB73B\xB7\uC5D0\uB108\uC9C0 \uB2E8\uACC4\xB7\uC228\uC740 \uBCF8\uC2EC\uC774 \uC5F4\uB824\uC694</p>
-      ${tenGodPanelHtml(sd, open)}
-      ${sd.hasHour || open === "hour" ? "" : '<button class="btn ghost sm mt12" data-act="edit-me-time" data-hour-cta style="width:100%">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC2DC\uC8FC\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694</button>'}
-      <div class="divider"></div>
-      <div class="card-title">\uC624\uD589 \uBD84\uD3EC <span class="opt2">\uAC15\uD55C ${esc(sd.strong.label)} \xB7 \uBD80\uC871\uD55C ${esc(sd.weak.label)}</span></div>
-      <div class="ebars">${bars}</div>
-      <div class="enote">
-        <div class="erow">
-          <span class="etag">\uAC00\uC7A5 \uAC15\uD55C \uAE30\uC6B4 \xB7 ${esc(sd.strong.label)}</span>
-          <p>${esc(sd.strong.text)}</p>
-        </div>
-        <div class="erow">
-          <span class="etag weak">\uBD80\uC871\uD55C \uAE30\uC6B4 \xB7 ${esc(sd.weak.label)}</span>
-          <p>${esc(sd.weak.text)}${sd.weak.also && sd.weak.also.length ? ` ${sd.weak.also.join("\xB7")} \uAE30\uC6B4\uB3C4 \uD568\uAED8 \uBE44\uC5B4 \uC788\uC5B4\uC694.` : ""}</p>
-          <div class="fills"><b>\uC77C\uC0C1\uC5D0\uC11C \uCC44\uC6B0\uB294 \uBC95</b>${sd.weak.fills.map((f2) => `<span>${esc(f2)}</span>`).join("")}</div>
-        </div>
-      </div>
-      <div class="divider"></div>
-      <div class="card-title">\uAE30\uC6B4\uC758 \uAD6C\uC131 <span class="opt2">\uB098 \xB7 \uD45C\uD604 \xB7 \uB3C8 \xB7 \uC77C \xB7 \uBC30\uC6C0</span></div>
-      <div class="gbars">${godBars}</div>
-      <div class="rel">
-        <div class="rel-t">\uC11C\uB85C \uBD80\uB52A\uD788\uAC70\uB098 \uBB36\uC774\uB294 \uC790\uB9AC</div>
-        ${rel}
-      </div>
-    </div>
-  </section>`;
+  function meMistakePage(app2, h2) {
+    return page({
+      no: 2,
+      label: "\uD53C\uD560 \uC2E4\uC218",
+      visual: vHanja({ glyph: "\u5FCC", en: "AVOID TODAY", sub: `${h2.summary.decision.code} \xB7 ${h2.summary.decision.label}` }),
+      head: esc(clip(h2.summary.mistake, 46)),
+      desc: esc(clip(h2.summary.decision.why, 52))
+    });
   }
-  function strengthGeukgukHtml(sd) {
-    return `<div class="bento" data-saju-core>
-    <div class="bento-card" data-saju-strength>
-      <div class="bk">\uAE30\uC6B4\uC758 \uC138\uAE30</div>
-      <div class="bv-big">${esc(sd.strength.plain)}</div>
-      <div class="btag">${esc(sd.strength.label)}</div>
-      <p class="bp">${esc(sd.strength.desc)}</p>
-    </div>
-    <div class="bento-card" data-saju-geukguk>
-      <div class="bk">\uB0B4 \uACA9</div>
-      <div class="bv-big">${esc(sd.geukguk.name)}</div>
-      <div class="btag">${esc(sd.geukguk.plain)}</div>
-      <p class="bp">${esc(sd.geukguk.desc)}</p>
-      <div class="bfit">${esc(sd.geukguk.fit)}</div>
-    </div>
-  </div>`;
+  function meMovePage(app2, h2) {
+    var _a, _b, _c;
+    const worktime = (_c = (_b = (_a = h2.chapters) == null ? void 0 : _a[1]) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === "worktime");
+    return page({
+      no: 3,
+      label: "\uBA39\uD788\uB294 \uD55C \uC218",
+      visual: vHanja({ glyph: "\u5F97", en: "ONE MOVE", sub: `\uACB0\uC815 ${h2.summary.decision.code} \xB7 ${h2.summary.decision.label}` }),
+      head: esc(clip(h2.summary.move, 46)),
+      desc: esc(clip((worktime == null ? void 0 : worktime.body) || `\uC624\uB298\uC740 ${h2.summary.decision.label} \uCABD\uC774\uC5D0\uC694.`, 52))
+    });
   }
-  function storyHtml(sd) {
-    const st2 = sd.story;
-    if (!st2) return "";
-    const cards = st2.pillars.map((p2, i2) => `<article class="story-card ${p2.empty ? "empty" : ""}" data-pillar-story="${p2.key}">
-      <div class="sc-head"><span class="sc-pos">${pad23(i2 + 1)} ${esc(p2.label)}</span><span class="sc-field">${esc(p2.field)}</span></div>
-      <div class="sc-title">${esc(p2.headline)}</div>
-      <p class="sc-body">${esc(p2.body)}</p>
-      ${p2.stagePlain ? `<p class="sc-flow"><b>${esc(STORY_TAG.stage)}</b> ${esc(p2.stagePlain)}</p>` : ""}
-      ${p2.hidden ? `<div class="sc-note"><b>${esc(STORY_TAG.hidden)}</b><span>${esc(p2.hidden)}</span></div>` : ""}
-      ${p2.empty ? `<button class="btn ghost sm mt8" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uACE0 \uC5F4\uAE30</button>` : ""}
-    </article>`).join("");
-    return `<section class="sect" data-saju-story>
-    ${secHead(1, "\uB124 \uAE30\uB465 \uC774\uC57C\uAE30", "\uB144 \xB7 \uC6D4 \xB7 \uC77C \xB7 \uC2DC")}
-    <div class="story-grid">${cards}</div>
-    <div class="card mt12" data-saju-story-summary>
-      <div class="card-title">${esc(st2.summary.title)} <span class="opt2">${esc(st2.summary.hint)}</span></div>
-      <div class="story-lead">${esc(st2.summary.headline)}</div>
-      ${st2.summary.paragraphs.map((t2) => `<p class="story-p">${esc(t2)}</p>`).join("")}
-    </div>
-  </section>`;
+  function meGoldenPage(app2, h2) {
+    var _a, _b, _c;
+    const range = timeRange(h2.golden) || { start: "20:00", end: "22:00" };
+    const item = (_c = (_b = (_a = h2.chapters) == null ? void 0 : _a[0]) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === "golden");
+    return page({
+      no: 4,
+      label: "\uACE8\uB4E0\uD0C0\uC784",
+      visual: vTime({ start: range.start, en: "GOLDEN HOURS", range: h2.golden }),
+      head: esc(clip((item == null ? void 0 : item.body) || "\uC624\uB298 \uC81C\uC77C \uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04\uC774\uC5D0\uC694.", 46)),
+      desc: esc(clip(`\uC911\uC694\uD55C \uAC83 \uD558\uB098\uB294 \uC774 \uC2DC\uAC04\uC5D0 \uBC00\uC5B4\uBD99\uC5EC \uBCF4\uC138\uC694.`, 52))
+    });
   }
-  var LIFE_LABEL = [
-    ["personality", "\uC131\uACA9"],
-    ["work", "\uC77C\uD558\uB294 \uC2B5\uAD00"],
-    ["condition", "\uCEE8\uB514\uC158"],
-    ["relation", "\uC778\uAC04\uAD00\uACC4"]
-  ];
-  function lifeRows(life) {
-    if (!life) return "";
-    return LIFE_LABEL.map(([key, label]) => `<div class="kv2 elife-row">
-      <span class="k">${label}</span><span class="v">${esc(life[key] || "")}</span>
-    </div>`).join("");
+  function meAmuletPage(app2, h2) {
+    return page({
+      no: 5,
+      label: "\uD55C \uC904 \uBD80\uC801",
+      visual: vHanja({ glyph: "\u7B26", en: "TALISMAN" }),
+      head: esc(clip(h2.amulet, 46)),
+      desc: esc(clip("\uD558\uB8E8 \uD55C \uBC88, \uBB38\uB4DD \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694.", 52)),
+      foot: '<button class="btn ghost sm" data-act="open-today-share">\uBD80\uC801 \uCE74\uB4DC\uB85C \uC800\uC7A5</button>'
+    });
   }
-  function elementLifeHtml(sd) {
-    return `<div data-saju-element-life>
-    <div class="erow">
-      <span class="chip gold">\uAC00\uC7A5 \uAC15\uD55C \uAE30\uC6B4 \xB7 ${esc(sd.strong.label)}</span>
-      <p class="elife-lead">${esc(sd.strong.label)}\uC774 \uB118\uCE60 \uB54C \uD558\uB8E8\uAC00 \uC774\uB807\uAC8C \uD758\uB7EC\uAC00\uC694.</p>
-      <div class="elife-rows">${lifeRows(sd.strong.life)}</div>
-    </div>
-    <div class="erow">
-      <span class="chip">\uBD80\uC871\uD55C \uAE30\uC6B4 \xB7 ${esc(sd.weak.label)}</span>
-      <p class="elife-lead">${esc(sd.weak.label)}\uC774 \uBE44\uC5C8\uC744 \uB54C \uB098\uD0C0\uB098\uB294 \uBAA8\uC591\uC774\uC5D0\uC694.</p>
-      <div class="elife-rows" data-elife-weak>${lifeRows(sd.weak.life)}</div>
-      <div class="fills"><b>\uBE44\uC5B4 \uC788\uB294 \uCABD\uC744 \uCC44\uC6B0\uB294 \uBC95</b>${sd.weak.fills.map((f2) => `<span>${esc(f2)}</span>`).join("")}</div>
-    </div>
-  </div>`;
+  function meIljuPage(app2, sd, r2) {
+    const day = sd.pillars.find((p2) => p2.isDay);
+    const glyph = day ? `${day.stemHanja}${day.branchHanja}` : "";
+    const actions = `<button class="mini" data-act="open-edit-me">\uC218\uC815</button><button class="mini" data-act="ilju-detail">\uC790\uC138\uD788</button>`;
+    return page({
+      no: 6,
+      label: "\uC77C\uC8FC \uCEE4\uBC84",
+      action: actions,
+      visual: iljuVisual(glyph, day, sd),
+      head: esc(clip2(r2.character.nickname, 30)),
+      desc: esc(clip(r2.character.fact, 52))
+    });
   }
-  function sinsalHtml(sd) {
-    const s2 = sd.sinsalStory;
-    if (!s2) return "";
-    const detailKey = (pillar, name) => `${pillar}:${name}`;
-    const groups = s2.groups.map((g2) => {
-      const list = [...g2.core, ...g2.secondary];
-      const chips = list.map((x2) => `<button class="sal ${x2.good ? "good" : ""} ${x2.tier === "core" ? "core" : ""}" data-act="toggle-sal"
-        data-sal="${esc(detailKey(g2.key, x2.name))}" aria-expanded="false">
-        <b>${esc(x2.name)}</b><span>${esc(x2.plain)}</span>
-      </button>`).join("");
-      const details = list.map((x2) => `<div class="sd" data-sal-detail-item="${esc(detailKey(g2.key, x2.name))}" hidden>
-        <div class="sd-t"><b>${esc(g2.label)} \xB7 ${esc(x2.name)}</b><span>${esc(x2.plain)}</span></div>
-        <p>${esc(x2.at)}</p>
-      </div>`).join("");
-      return `<div class="sal-pos" data-sal-pillar="${g2.key}">
-      <div class="sal-pos-head"><b>${esc(g2.label)}</b><span>${esc(g2.field)}</span></div>
-      ${g2.missing ? '<p class="small muted">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC774 \uC790\uB9AC\uAE4C\uC9C0 \uC5F4\uB824\uC694.</p>' : list.length ? `<div class="sals">${chips}</div><div class="sal-detail">${details}</div>` : '<p class="small muted">\uC774 \uC790\uB9AC\uC5D0\uB294 \uB208\uC5D0 \uB744\uB294 \uC7AC\uC8FC\uAC00 \uC5C6\uC5B4\uC694. \uB2F4\uBC31\uD558\uAC8C \uC774\uC5B4\uC9C0\uB294 \uCABD\uC774\uC5D0\uC694.</p>'}
-    </div>`;
-    }).join("");
-    const bullets = s2.bullets.map((b2) => `<div class="bullet"><span class="d"></span><span><b>${esc(b2.pillar)} \xB7 ${esc(b2.name)}</b> \u2014 ${esc(b2.at)}</span></div>`).join("");
-    return `<div class="sect" data-saju-sinsal>
-    <div class="card-title" style="margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--hair)">\uD0C0\uACE0\uB09C \uC7AC\uC8FC <span class="opt2">\uC790\uB9AC\uB9C8\uB2E4 \uC4F0\uC784\uC774 \uB2EC\uB77C\uC694</span></div>
-    <div class="sec-body">
-      <p class="card-body mt8">\uAC19\uC740 \uC774\uB984\uC774\uB77C\uB3C4 \uC5B4\uB290 \uAE30\uB465\uC5D0 \uC549\uC558\uB294\uC9C0\uC5D0 \uB530\uB77C \uC4F0\uC774\uB294 \uACF3\uC774 \uB2EC\uB77C\uC838\uC694. \uC774\uB984\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C\uC758 \uB73B\uC774 \uC5F4\uB824\uC694.</p>
-      <div class="sal-pos-list">${groups}</div>
-      <p class="tgfoot">\uD575\uC2EC\uC740 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uC790\uC8FC \uAEBC\uB0B4 \uC4F0\uB294 \uC7AC\uC8FC, \uBCF4\uC870\uB294 \uAC00\uB054 \uD280\uC5B4\uB098\uC624\uB294 \uACB0\uC774\uC5D0\uC694.</p>
-    </div>
-
-    <div class="card mt12" data-sinsal-story>
-      <div class="card-title">\uC774 \uC7AC\uC8FC\uB4E4\uC744 \uACB9\uCCD0 \uBCF4\uBA74 <span class="opt2">\uC790\uB9AC\uBCC4 \uC885\uD569</span></div>
-      <p class="story-p">${esc(s2.story.open)}</p>
-      <p class="small muted">${esc(s2.story.walkLead)}</p>
-      <div class="bullets">${bullets}</div>
-      <p class="story-p last">${esc(s2.story.close)}</p>
-    </div>
-  </div>`;
+  function iljuVisual(glyph, day, sd) {
+    return vHanja({
+      glyph,
+      en: "DAY PILLAR",
+      sub: day ? `${day.stem}${day.branch} \xB7 ${sd.dayPoint} \xB7 ${elLabel(sd.dayElement)} \uAE30\uC6B4` : "",
+      cls: "glyph"
+    });
   }
-  function gongmangHtml(sd) {
-    const g2 = sd.gongmangStory;
-    if (!g2) return "";
-    return `<div class="card mt12" data-saju-gongmang>
-    <div class="card-title">\uBE44\uC5B4 \uC788\uB294 \uC790\uB9AC <span class="opt2">${g2.branches.map((b2) => esc(b2.branch)).join(" \xB7 ") || "\uC5C6\uC74C"}</span></div>
-    <p class="card-body gm-first">${esc(g2.metaphor)}</p>
-    <p class="card-body mt8">${esc(g2.desc)}</p>
-    ${g2.areas.map((a2) => `<div class="gm-area" data-gm-area="${a2.key}">
-      <div class="gm-t"><b>${esc(a2.label)}</b>${a2.branch ? `<span>${esc(a2.branch)} \uC790\uB9AC</span>` : ""}</div>
-      <p>${esc(a2.what)}</p>
-      <div class="bullet"><span class="d"></span><span>${esc(a2.how)}</span></div>
-    </div>`).join("")}
-    <div class="fills"><b>\uC774\uB807\uAC8C \uC4F0\uBA74 \uD3B8\uD574\uC694</b>${g2.how.map((h2) => `<span>${esc(h2)}</span>`).join("")}</div>
-  </div>`;
+  function mePillarsPage(app2, sd) {
+    var _a, _b, _c;
+    return page({
+      no: 7,
+      label: "\uB124 \uAE30\uB465",
+      visual: vPillars(sd.pillars, sd.hasHour),
+      head: esc(clip2(`${sd.geukguk.name} \xB7 ${sd.strength.plain}`, 34)),
+      desc: esc(clip(((_c = (_b = (_a = sd.story) == null ? void 0 : _a.summary) == null ? void 0 : _b.paragraphs) == null ? void 0 : _c[0]) || sd.dayPoint, 52)),
+      foot: `<button class="mini" data-act="ilju-detail">\uAE30\uB465 \uD480\uC774</button>`
+    });
   }
-  function weaponHtml(sd) {
-    const y2 = sd.yongsin;
-    return `<div data-saju-weapon>
-    <div class="erow" data-saju-yongsin>
-      <span class="cap ac">\uC6A9\uC2E0</span>
-      <div class="flow-head" style="margin-top:8px">\uB098\uB97C \uC0B4\uB9AC\uB294 \uAE30\uC6B4\uC740 ${esc(y2.label)}</div>
-      <p class="card-body">${esc(y2.why)}</p>
-      <div class="fills"><b>\uC774 \uAE30\uC6B4\uC744 \uCC44\uC6B0\uB294 \uBC95</b>${y2.how.map((f2) => `<span>${esc(f2)}</span>`).join("")}</div>
-    </div>
-    <div class="sect" style="margin-top:0">${sinsalHtml(sd)}</div>
-    ${gongmangHtml(sd)}
-  </div>`;
+  function meElementsPage(app2, sd) {
+    return page({
+      no: 8,
+      label: "\uC624\uD589\uACFC \uAE30\uC6B4",
+      visual: vElements(sd.bars),
+      head: esc(clip2(`\uAC15\uD55C \uCABD\uC740 ${sd.strong.label}, \uBE44\uC5B4 \uC788\uB294 \uCABD\uC740 ${sd.weak.label}`, 34)),
+      desc: esc(clip(sd.weak.text, 52))
+    });
   }
-  function daeunHtml(sd) {
-    const list = sd.daeun.list;
-    if (!list.length) return "";
-    const cur = sd.daeun.current;
-    const next = sd.daeun.next;
-    return `<div data-saju-daeun>
-    <div class="card-title" style="margin-top:8px">10\uB144 \uB300\uC6B4 <span class="opt2">${sd.daeun.startAge ? `${sd.daeun.startAge}\uC0B4\uBD80\uD130 \uC2DC\uC791` : ""}</span></div>
-    ${cur ? `<div class="daeun-now">
-      <div class="dn-k">\uC9C0\uAE08 \uC9C0\uB098\uB294 10\uB144</div>
-      <div class="dn-v">${esc(cur.ganzhi)} \xB7 ${esc(cur.stemGod)} / ${esc(cur.branchGod)}</div>
-      <div class="dn-s">${cur.startAge}~${cur.endAge}\uC0B4 (${cur.startYear}\uB144 \uC2DC\uC791)</div>
-      <p class="dn-p">${esc(cur.tip || "\uC9C0\uAE08 \uAD6C\uAC04\uC758 \uACB0\uC744 \uADF8\uB300\uB85C \uC4F0\uBA74 \uB3FC\uC694.")}</p>
-    </div>` : ""}
-    <div class="daeun-track">
-      ${list.map((t2) => {
-      var _a;
-      return `<div class="dn ${cur && t2.startAge === cur.startAge ? "on" : ""} ${t2.startAge < ((_a = cur == null ? void 0 : cur.startAge) != null ? _a : 0) ? "past" : ""}">
-        <div class="dna">${t2.startAge}</div>
-        <div class="dng">${esc(t2.ganzhi)}</div>
-        <div class="dnt">${esc(t2.stemGod)}</div>
-      </div>`;
-    }).join("")}
-    </div>
-    ${next ? `<div class="float-note"><span>\uB2E4\uC74C 10\uB144\uC740 ${next.startAge}\uC0B4(${next.startYear}\uB144)\uC5D0 ${esc(next.ganzhi)} \xB7 ${esc(next.stemGod)}\uB85C \uBC14\uB00C\uC5B4\uC694.</span></div>` : ""}
-    <p class="tgfoot">10\uB144\uB9C8\uB2E4 \uD070 \uD310\uC774 \uBC14\uB00C\uC5B4\uC694. \uC9C0\uAE08 \uAD6C\uAC04\uC5D0\uC11C \uC798\uB418\uB294 \uBC29\uC2DD\uC774 \uB2E4\uC74C \uAD6C\uAC04\uC5D0\uC11C\uB294 \uC548 \uD1B5\uD560 \uC218 \uC788\uC73C\uB2C8, \uBC14\uB00C\uB294 \uD574\uC5D0\uB294 \uD06C\uAC8C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC790\uB9AC\uB97C \uC815\uB9AC\uD558\uB294 \uAC8C \uC88B\uC544\uC694.</p>
-  </div>`;
-  }
-  function areasHtml(sd) {
-    return `<div class="area-grid" data-saju-areas>
-    ${sd.areas.map((a2) => `<div class="area-card" data-saju-area="${a2.key}">
-      <div class="bk">${esc(a2.title)}</div>
-      <div class="area-head">${esc(a2.head)}</div>
-      <p class="bp">${esc(a2.body)}</p>
-      <div class="bullet"><span class="d"></span><span>${esc(a2.tip)}</span></div>
-    </div>`).join("")}
-  </div>`;
-  }
-  function flowHtml(sd) {
-    const y2 = sd.year;
-    const m2 = sd.month;
-    return `<div data-saju-flow>
-    <div class="card-title" style="margin-top:10px">${esc(y2.label)} <span class="opt2">${esc(y2.stemGod)} \xB7 ${esc(y2.element)} \uAE30\uC6B4</span></div>
-    <div data-saju-year>
-      <div class="flow-head">${esc(y2.head)}</div>
-      <p class="card-body">${esc(y2.body)}</p>
-      <div class="kv2"><span class="k">\uC7A1\uC744 \uAE30\uD68C</span><span class="v">${esc(y2.chance)}</span></div>
-      <div class="kv2"><span class="k">\uC870\uC2EC\uD560 \uC810</span><span class="v">${esc(y2.caution)}</span></div>
-      <div class="float-note"><span>${esc(y2.branchLine)}</span></div>
-    </div>
-    <div class="divider"></div>
-    <div data-saju-month>
-      <div class="card-title">${esc(m2.label)} <span class="opt2">${esc(m2.stemGod)}</span></div>
-      <div class="flow-head" style="font-size:18px">${esc(m2.head)}</div>
-      <p class="card-body">${esc(m2.body)}</p>
-      <div class="kv2"><span class="k">\uC7A1\uC744 \uAE30\uD68C</span><span class="v">${esc(m2.chance)}</span></div>
-      <div class="kv2"><span class="k">\uC870\uC2EC\uD560 \uC810</span><span class="v">${esc(m2.caution)}</span></div>
-      <div class="float-note"><span>${esc(m2.branchLine)}</span></div>
-    </div>
-  </div>`;
-  }
-  function deepHtml(key, no, title, teaser, inner) {
-    return `<details class="idx deep" data-deep="${key}">
-    <summary class="idx-row">
-      <span class="idx-no">${pad23(no)}</span>
-      <span class="idx-t">
-        <b>${esc(title)}</b>
-        ${teaser ? `<span class="idx-s deep-s">${esc(teaser)}</span>` : ""}
-      </span>
-      <span class="idx-ar" aria-hidden="true"></span>
-    </summary>
-    <div class="idx-body deep-body">${inner}</div>
-  </details>`;
-  }
-  function renderMe(app2) {
-    var _a, _b;
-    const me2 = app2.me;
-    const r2 = app2.self;
-    const sd = app2.sajuDetail;
-    if (!me2 || !r2) return renderOnboarding(app2);
-    const st2 = app2.state.me || {};
-    const invite = meInviteUrl(app2);
-    const dayPillar = sd && sd.pillars ? sd.pillars.find((p2) => p2.isDay) : null;
-    return `${mast(app2, 2)}
-  <main class="page" data-page="self">
-    <section class="profile" data-self-ilju>
-      ${kick(app2, "\uB0B4 \uC0AC\uC8FC", sd ? sd.geukguk.name : "")}
-      <div class="prof-top">
-        <div class="prof-t">
-          <h1 class="prof-name">${esc(r2.name)}</h1>
-          <div class="prof-sub">${esc(birthLabel(st2))} \xB7 ${st2.gender === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131"}</div>
-        </div>
-        <button class="txt-btn" data-act="open-edit-me">\uC218\uC815</button>
-      </div>
-
-      ${dayPillar ? `<div class="ilju" data-self-ilju-label>
-        <span class="cap">\uC77C\uC8FC \xB7 DAY PILLAR</span>
-        <div class="ilju-h">${dayPillar.stemHanja}${dayPillar.branchHanja}</div>
-        <div class="ilju-k">${esc(dayPillar.stem)}${esc(dayPillar.branch)} \xB7 ${esc(sd.dayPoint)} \xB7 ${esc(sd.dayElementLabel)} \uAE30\uC6B4</div>
-      </div>` : ""}
-
-      <div class="mt16">
-        <h2 class="nick" data-self-nick>${esc(r2.character.nickname)}</h2>
-        <p class="tag">${esc(r2.character.tag)}</p>
-        <p class="fact" data-self-fact>${esc(r2.character.fact)}</p>
-        <p class="innate">${esc(r2.innate)}</p>
-      </div>
-
-      <dl class="meta meta-block">
-        <div class="mrow"><dt>\uC0DD\uC77C</dt><dd>${esc(birthLabel(st2))}</dd></div>
-        <div class="mrow"><dt>\uC77C\uC8FC</dt><dd>${dayPillar ? `${dayPillar.stemHanja}${dayPillar.branchHanja} ${esc(dayPillar.stem)}${esc(dayPillar.branch)}` : "\u2014"}</dd></div>
-        <div class="mrow"><dt>\uAE30\uC6B4</dt><dd>${esc(sd ? sd.dayElementLabel : "")} \uAE30\uC6B4</dd></div>
-        <div class="mrow"><dt>\uCD9C\uC0DD\uC2DC\uAC04</dt><dd>${st2.time ? esc(st2.time) : '<button class="txt-btn" data-act="edit-me-time">\uC2DC\uAC04 \uBAA8\uB984 \xB7 \uB123\uAE30</button>'}</dd></div>
-      </dl>
-    </section>
-
-    ${sd ? storyHtml(sd) : ""}
-    ${sd ? wongukHtml(sd, ((_a = app2.ui) == null ? void 0 : _a.pillar) || "day") : ""}
-    ${sd ? `<p class="deep-guide">\uC5EC\uAE30\uC11C\uBD80\uD130\uB294 \uD3BC\uCCD0 \uBCF4\uB294 \uC2EC\uD654\uC608\uC694 \xB7 \uAD81\uAE08\uD55C \uAC83\uB9CC \uC5F4\uBA74 \uB3FC\uC694</p>` : ""}
-    ${sd ? deepHtml("element-life", 3, "\uAE30\uC6B4\uC774 \uB118\uCE60 \uB54C \xB7 \uBE44\uC5C8\uC744 \uB54C", `\uAC15\uD55C ${sd.strong.label} \xB7 \uBD80\uC871\uD55C ${sd.weak.label}`, elementLifeHtml(sd)) : ""}
-    ${sd ? deepHtml("core", 4, "\uB0B4 \uD798\uACFC \uD310", `${sd.strength.plain} \xB7 ${sd.geukguk.name}`, strengthGeukgukHtml(sd)) : ""}
-    ${sd ? deepHtml("weapon", 5, "\uB098\uB97C \uB3D5\uB294 \uAC83\uB4E4", `\uC6A9\uC2E0 ${sd.yongsin.label}`, weaponHtml(sd)) : ""}
-    ${sd ? deepHtml("flow", 6, "\uC778\uC0DD \uD070 \uD750\uB984", ((_b = sd.daeun) == null ? void 0 : _b.current) ? `\uC9C0\uAE08 ${sd.daeun.current.ganzhi} \uD750\uB984` : `${sd.year.label} \uD750\uB984`, `${daeunHtml(sd)}${flowHtml(sd)}`) : ""}
-    ${sd ? deepHtml("areas", 7, "\uC0AC\uC8FC\uAC00 \uBCF4\uB294 \uB124 \uAC00\uC9C0", "\uC77C \xB7 \uB3C8 \xB7 \uC5F0\uC560 \xB7 \uC0AC\uB78C", areasHtml(sd)) : ""}
-
-    <div class="sect">
-      <div class="row">
-        <button class="btn primary" data-act="open-self-share">\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC \uC800\uC7A5</button>
-        <button class="btn ghost" data-act="open-invite" style="flex:0 0 104px">\uCD08\uB300 \uB9C1\uD06C</button>
-      </div>
-      <p class="foot-note">\uCE74\uD1A1 \uD504\uB85C\uD544\xB7\uC2A4\uD1A0\uB9AC\uC5D0 \uADF8\uB300\uB85C \uC62C\uB9AC\uB294 4:5 \uCE74\uB4DC\uC608\uC694. \uC9C0\uAE08 \uB9AC\uD3EC\uD2B8\uAC00 \uD55C \uC7A5\uC5D0 \uB2F4\uACA8\uC694.</p>
-    </div>
-
-    <section class="sect">
-      ${secHead(8, "\uC774\uC81C \uB204\uAD6C\uB791 \uBCFC\uAE4C\uC694", "\uC0C1\uB300 \uC0DD\uC77C\uB9CC")}
-      <div class="sec-body">
-        <p class="lead mt8">\uC0C1\uB300 \uC0DD\uC77C\uB9CC \uC54C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uB098\uC640\uC694. \uBAA8\uB974\uBA74 \uB0B4 \uCD08\uB300 \uB9C1\uD06C\uB97C \uBCF4\uB0B4\uC11C \uBC1B\uC544\uB0B4\uBA74 \uB3FC\uC694.</p>
-        <button class="btn primary mt12" data-act="open-add">\uC0C1\uB300 \uCD94\uAC00\uD558\uAE30</button>
-        <button class="btn ghost mt8" data-act="copy-invite" data-url="${esc(invite)}">\uCD08\uB300 \uB9C1\uD06C \uBCF5\uC0AC</button>
-      </div>
-    </section>
-
-    <div class="evidence" data-self-evidence>
-      ${r2.chips.map((c2) => `<span class="chip">${esc(c2)}</span>`).join("")}
-    </div>
-    <p class="colophon">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
-
-    <div class="stack mt16">
-      <button class="btn ghost" data-act="reset">\uCC98\uC74C\uBD80\uD130 \uB2E4\uC2DC \uC2DC\uC791\uD558\uAE30</button>
-    </div>
-  </main>
-  ${nav("me")}`;
-  }
-  function renderCalendar(app2) {
-    const me2 = app2.me;
+  function meCalendarPage(app2) {
     const cal = app2.calendar;
     const sel = app2.calendarDay;
-    if (!me2 || !cal) return renderOnboarding(app2);
-    const chips = app2.yearChips || [];
-    const cells = cal.rows.map((row) => row.map((c2) => {
-      if (c2.blank) return '<div class="dcell blank"></div>';
-      const cls = [
-        "dcell",
-        c2.level === "good" ? "good" : "",
-        c2.level === "caution" || c2.level === "bad" ? "care" : "",
-        c2.isToday ? "today" : "",
-        sel && sel.date === c2.date ? "sel" : ""
-      ].filter(Boolean).join(" ");
-      return `<button class="${cls}" data-act="day" data-date="${c2.date}" aria-label="${c2.day}\uC77C ${esc(c2.iljin || "")}">
-      <span class="dn">${c2.day}</span>
-      <span class="dg"></span>
-    </button>`;
-    }).join("")).map((r2) => `<div class="drow">${r2}</div>`).join("");
-    return `${mast(app2, 3)}
-  <main class="page" data-page="calendar">
-    <section class="cover" style="padding-bottom:0">
-      ${kick(app2, "\uB2EC\uB825", `\uC88B\uC740 \uB0A0 ${cal.good}\uC77C \xB7 \uC8FC\uC758 ${cal.caution}\uC77C`)}
-      <div class="cal-head">
-        <button class="txt-btn" data-act="month-prev" aria-label="\uC774\uC804 \uB2EC">\u2190 \uC774\uC804</button>
-        <h1 class="cal-title">${esc(cal.label)}</h1>
-        <button class="txt-btn" data-act="month-next" aria-label="\uB2E4\uC74C \uB2EC">\uB2E4\uC74C \u2192</button>
-      </div>
-      <div class="dhead">${cal.head.map((h2, i2) => `<span class="${i2 === 0 ? "sun" : i2 === 6 ? "sat" : ""}">${h2}</span>`).join("")}</div>
-      <div class="dgrid">${cells}</div>
-      <div class="legend">
-        <span class="cal-lg good"><i></i>\uC88B\uC740 \uB0A0</span>
-        <span class="cal-lg care"><i></i>\uC8FC\uC758\uD560 \uB0A0</span>
-        <span class="cal-lg normal"><i></i>\uBB34\uB09C\uD55C \uB0A0</span>
-      </div>
-    </section>
-
-    <section class="sect" data-cal-detail>
-      ${secHead(1, sel ? `${sel.month}\uC6D4 ${sel.day}\uC77C` : "\uB0A0\uC9DC\uB97C \uB20C\uB7EC\uBCF4\uAE30", sel ? sel.levelWord : "\uC77C\uC9C4\uACFC \uC2E0\uD638")}
-      <div class="sec-body">
-        ${sel ? `<div class="mt12">
-          <div class="pills">
-            <span class="pill">${esc(sel.iljinLabel)}</span>
-            <span class="pill">${esc(sel.levelWord)}</span>
-            <span class="pill ac">\uC9C0\uC218 ${sel.score}</span>
-          </div>
-          <div class="flow-head" style="font-size:19px">${esc(sel.line)}</div>
-          <div class="hub-signal ${sel.decision.code === "O" ? "go" : sel.decision.code === "X" ? "stop" : "half"}" data-cal-decision data-code="${sel.decision.code}">
-            <span class="sig">${sel.decision.code}</span>
-            <div><b>\uC624\uB298 \uACB0\uC815 \xB7 ${esc(sel.decision.label)}</b><span>${esc(sel.relLine)}</span></div>
-          </div>
-        </div>` : `<p class="lead mt12">\uB2EC\uB825\uC5D0\uC11C \uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0\uC758 \uC77C\uC9C4\xB7\uC9C0\uC218\xB7\uACB0\uC815 \uC2E0\uD638\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694.</p>`}
-      </div>
-    </section>
-
-    <section class="sect" data-year-chips>
-      ${secHead(2, "\uC62C\uD574 12\uAC1C\uC6D4", "\uC88B\uC740 \uB2EC \xB7 \uC8FC\uC758\uD560 \uB2EC")}
-      <div class="ychips">
-        ${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="jump-month" data-month="${c2.month}" aria-label="${c2.label} ${esc(c2.word)}">
-          <b>${c2.label}</b><span>${esc(c2.word)}</span>
-        </button>`).join("")}
-      </div>
-      <p class="foot-note">\uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC\uB85C \uC774\uB3D9\uD574\uC694. \uC6D4\uBCC4 \uD750\uB984\uC740 \uADF8 \uB2EC\uC758 \uAE30\uC6B4\uC774 \uB0B4 \uC0AC\uC8FC\uC640 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uBD10\uC694.</p>
-    </section>
-  </main>
-  ${nav("calendar")}`;
+    if (!cal || !sel) return page({ no: 9, label: "\uB2EC\uB825", visual: vFrame('<div class="vsub">\uC774\uBC88 \uB2EC \uB2EC\uB825\uC744 \uC900\uBE44\uD558\uACE0 \uC788\uC5B4\uC694</div>'), head: "\uB2EC\uB825", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694." });
+    const actions = `<button class="mini" data-act="month-prev" aria-label="\uC774\uC804 \uB2EC">\u2039</button><button class="mini" data-act="month-next" aria-label="\uB2E4\uC74C \uB2EC">\u203A</button>`;
+    return page({
+      no: 9,
+      label: "\uB2EC\uB825",
+      action: actions,
+      visual: vCalendar(cal, sel),
+      head: esc(`${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.iljinLabel}`),
+      desc: esc(clip(`${sel.levelWord} \xB7 ${sel.line}`, 52))
+    });
+  }
+  function meDaeunPage(app2, sd) {
+    var _a;
+    const cur = (_a = sd.daeun) == null ? void 0 : _a.current;
+    const year = sd.year || {};
+    if (!cur) {
+      return page({
+        no: 10,
+        label: "\uB300\uC6B4\xB7\uC62C\uD574",
+        visual: vFlow({ year: String(app2.todayDate.getFullYear()), en: "THIS YEAR", sub: `${year.label || ""} \xB7 ${year.stemGod || ""}` }),
+        head: esc(clip(`${year.label || "\uC62C\uD574"}\uC758 \uACB0`, 30)),
+        desc: esc(clip(year.body || year.head, 52))
+      });
+    }
+    const glyph = `${hanjaOfStem(cur.stem)}${hanjaOfBranch(cur.branch)}`;
+    return page({
+      no: 10,
+      label: "\uB300\uC6B4\xB7\uC62C\uD574",
+      visual: vFlow({
+        glyph,
+        year: String(cur.startYear),
+        en: "DAEUN \xB7 10 YEARS",
+        sub: `${cur.startAge}\u2013${cur.endAge}\uC0B4 \xB7 ${year.label || ""} ${year.stemGod || ""} \uAE30\uC6B4`
+      }),
+      head: esc(clip2(`\uC9C0\uAE08\uC740 ${cur.ganzhi} \xB7 ${cur.stemGod} \uD750\uB984`, 34)),
+      desc: esc(clip(cur.tip || year.head, 52))
+    });
+  }
+  function meBodyPage(app2, w2) {
+    var _a, _b, _c, _d, _e2;
+    if (!w2) {
+      return page({ no: 11, label: "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30", visual: vHanja({ glyph: "\u8EAB", en: "BODY" }), head: "\uC624\uB298 \uBAB8\uC744 \uBA3C\uC800 \uCC59\uACA8\uC694", desc: "\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCCB4\uC9C8\uC5D0 \uB9DE\uCDB0 \uD558\uB8E8\uB97C \uC9DA\uC5B4\uC918\uC694." });
+    }
+    const avoid = (w2.avoid || []).slice(0, 2).join(" \xB7 ");
+    return page({
+      no: 11,
+      label: "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30",
+      visual: vHanja({ glyph: EL_HANJA[w2.element] || "\u8EAB", en: "BODY", sub: `${w2.label} \uCCB4\uC9C8` }),
+      head: esc(clip(((_a = w2.today) == null ? void 0 : _a.line) || ((_c = (_b = w2.today) == null ? void 0 : _b.condition) == null ? void 0 : _c.line), 46)),
+      desc: esc(clip(avoid ? `\uB35C\uC5B4\uB0BC \uAC83 \xB7 ${avoid}` : (_e2 = (_d = w2.today) == null ? void 0 : _d.condition) == null ? void 0 : _e2.line, 52))
+    });
+  }
+  function renderMe(app2) {
+    const sd = app2.sajuDetail;
+    const h2 = app2.todayHub;
+    const r2 = app2.self;
+    if (!app2.me || !sd || !h2 || !r2) return renderOnboarding(app2);
+    const pages = [
+      meTodayPage(app2, h2),
+      meMistakePage(app2, h2),
+      meMovePage(app2, h2),
+      meGoldenPage(app2, h2),
+      meAmuletPage(app2, h2),
+      meIljuPage(app2, sd, r2),
+      mePillarsPage(app2, sd),
+      meElementsPage(app2, sd),
+      meCalendarPage(app2),
+      meDaeunPage(app2, sd),
+      meBodyPage(app2, app2.dailyWellbeing)
+    ];
+    return feedShell(app2, "me", pages);
+  }
+  var FIT_GLYPH = {
+    bond: { g: "\u7D50", en: "TIED CLOSE" },
+    spark: { g: "\u706B", en: "SPARK" },
+    magnet: { g: "\u5F15", en: "PULL" },
+    mirror: { g: "\u93E1", en: "MIRROR" },
+    rival: { g: "\u7AF6", en: "RIVALS" },
+    comfy: { g: "\u5B89", en: "EASY" },
+    pushpull: { g: "\u63A8", en: "PUSH & PULL" },
+    clash: { g: "\u885D", en: "CLASH" },
+    tension: { g: "\u5F35", en: "TENSION" }
+  };
+  var CLASH_GLYPH = {
+    bond: { g: "\u7DE9", en: "TOO CLOSE" },
+    spark: { g: "\u71E5", en: "BURNS FAST" },
+    magnet: { g: "\u504F", en: "ONE SIDED" },
+    mirror: { g: "\u540C", en: "TOO SAME" },
+    rival: { g: "\u8F03", en: "COMPARE" },
+    comfy: { g: "\u920D", en: "GETS DULL" },
+    pushpull: { g: "\u7D2F", en: "TIRING" },
+    clash: { g: "\u7570", en: "DIFFERENT" },
+    tension: { g: "\u7DCA", en: "TIGHT" }
+  };
+  function emptyChemiPage(app2) {
+    const samples = SAMPLE_PEOPLE.map((s2) => `<button class="mini" data-act="add-sample" data-key="${s2.key}">${esc(s2.name)} ${esc(s2.role)}</button>`).join("");
+    return feedShell(app2, "chemi", [page({
+      no: 1,
+      label: "\uCF00\uBBF8 \uD1A0\uD06C",
+      visual: vHanja({ glyph: "\u7DE3", en: "CHEMI TALK" }),
+      head: "\uC544\uC9C1 \uCF00\uBBF8\uB97C \uBCFC \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694",
+      desc: "\uC0C1\uB300 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uB450 \uC0AC\uB78C\uC774 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 7\uCABD\uC73C\uB85C \uB098\uC640\uC694.",
+      foot: `<div class="cta-row">
+      <button class="btn primary" data-act="open-add">\uC0C1\uB300 \uCD94\uAC00</button>
+      <button class="btn ghost" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
+    </div>
+    <p class="tiny">\uC608\uC2DC\uB85C \uBA3C\uC800 \uBCFC\uAE4C\uC694?</p>
+    <div class="cta-row">${samples}</div>`
+    })]);
+  }
+  function renderPairFeed(app2) {
+    var _a;
+    const pair = app2.pair;
+    const { a: a2, b: b2 } = pair;
+    const talk = talkOf(pair, "usual");
+    const lens = lensOf(pair);
+    const fit = FIT_GLYPH[pair.archKey] || { g: "\u901F", en: "SAME SPEED" };
+    const clash = CLASH_GLYPH[pair.archKey] || { g: "\u7570", en: "DIFFERENT" };
+    const pages = [
+      page({
+        no: 1,
+        label: "\uCF00\uBBF8 \uCEE4\uBC84",
+        action: '<button class="mini" data-act="open-share">\uD45C\uC9C0\uB85C \uC800\uC7A5</button>',
+        visual: vCover({
+          score: pair.score,
+          band: pair.band.label,
+          a: a2.name,
+          b: b2.name,
+          sub: `${birthLabel(b2.raw)} \xB7 \uC624\uB298 \uCF00\uBBF8 ${pair.todayScore}`
+        }),
+        head: esc(clip2(pair.nickname, 28)),
+        desc: esc(clip(pair.band.line, 52))
+      }),
+      page({
+        no: 2,
+        label: "\uC798 \uB9DE\uB294 \uAC83",
+        visual: vHanja({ glyph: fit.g, en: fit.en }),
+        head: esc(clip(talk.doTogether, 46)),
+        desc: esc(clip(pair.factBomb, 52))
+      }),
+      page({
+        no: 3,
+        label: "\uBD80\uB52A\uD788\uB294 \uAC83",
+        visual: vHanja({ glyph: clash.g, en: clash.en }),
+        head: esc(clip(talk.fightTogether, 46)),
+        desc: esc(clip(talk.bans[0] || pair.tag, 52))
+      }),
+      page({
+        no: 4,
+        label: "\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C",
+        cls: "invert",
+        visual: vQuestion(((_a = pair.today) == null ? void 0 : _a.topic) || "\uC624\uB298 \uC774 \uC0AC\uB78C\uACFC \uBB58 \uC774\uC57C\uAE30\uD558\uBA74 \uC88B\uC744\uAE4C\uC694"),
+        desc: esc(clip("\uC774 \uC9C8\uBB38 \uD558\uB098\uB85C \uC624\uB298 \uB300\uD654\uB97C \uC2DC\uC791\uD574 \uBCF4\uC138\uC694.", 52))
+      }),
+      page({
+        no: 5,
+        label: "\uCE5C\uD574\uC9C0\uB294 \uBC95",
+        visual: vHanja({ glyph: "\u554F", en: "ASK FIRST", sub: "GOLDEN MOVE" }),
+        head: esc(clip(talk.cheats[0] || lens.translated, 46)),
+        desc: esc(clip(lens.experiment, 52))
+      }),
+      page({
+        no: 6,
+        label: "\uB0B4 \uB80C\uC988",
+        visual: vHanja({ glyph: "\u773C", en: "MY LENS" }),
+        head: esc(clip(lens.myLens, 46)),
+        desc: esc(clip(lens.translated, 52))
+      }),
+      page({
+        no: 7,
+        label: "\uC0C1\uB300 \uB80C\uC988",
+        visual: vHanja({ glyph: "\u5F7C", en: "THEIR LENS" }),
+        head: esc(clip(lens.theirLens, 46)),
+        desc: esc(clip(`${b2.name} \uCABD\uC5D0\uC11C \uBCF4\uBA74 \uAC19\uC740 \uC7A5\uBA74\uC774 \uC774\uB807\uAC8C \uBCF4\uC5EC\uC694.`, 52))
+      })
+    ];
+    return feedShell(app2, "chemi", pages);
+  }
+  function renderChemi(app2) {
+    if (app2.pair) return renderPairFeed(app2);
+    return emptyChemiPage(app2);
   }
   function relOf(p2) {
     var _a;
     const r2 = ((_a = p2 == null ? void 0 : p2.raw) == null ? void 0 : _a.relation) || (p2 == null ? void 0 : p2.relation);
     return RELS.includes(r2) ? r2 : "\uCE5C\uAD6C";
   }
-  function partnerHtml(app2) {
-    const bp = app2.bestPartner;
-    if (!bp) return "";
-    const { person, pair, fits } = bp;
-    return `<section class="partner-feature" data-best-partner>
-    <div class="sec-head"><span class="sec-no">PICK</span><h2 class="sec-t">\uB098\uB97C \uC0B4\uB9AC\uB294 \uCD5C\uC801 \uD30C\uD2B8\uB108</h2><span class="sec-hint">\uB0B4 \uC6A9\uC2E0\uC744 \uCC44\uC6CC\uC8FC\uB294 \uC0AC\uB78C</span></div>
-    <button class="partner-card" data-act="open-person" data-id="${person.id}">
-      <span class="partner-top">
-        ${initial(person.name, "lg")}
-        <span>
-          <span class="pname">${esc(person.name)}</span>
-          <span class="cat-meta">${fits.length ? `${fits.map((f2) => elLabel(f2)).join(" \xB7 ")} \uAE30\uC6B4\uC744 \uCC44\uC6CC\uC8FC\uB294 \uCABD` : "\uB0B4 \uC0AC\uC8FC\uC640 \uACB0\uC774 \uC798 \uB9DE\uB294 \uCABD"}</span>
-        </span>
-        <span class="pseal"><b>${pair.score}</b><span>\uCF00\uBBF8</span></span>
-      </span>
-      <p class="partner-line">${esc(pair.nickname)} \xB7 ${esc(pair.tag)}</p>
-      <p class="bp">${esc(pair.factBomb)}</p>
-    </button>
-    ${bp.rest.length ? `<div class="next-list">
-      ${bp.rest.slice(0, 3).map((x2) => `<button class="next-row" data-act="open-person" data-id="${x2.person.id}">
-        <span class="nr-n">${esc(x2.person.name)}</span>
-        <span class="nr-s">${x2.pair.score}</span>
-      </button>`).join("")}
-    </div>` : ""}
-  </section>`;
-  }
-  function sampleHtml() {
-    return `<div class="sample-box" data-sample-box>
-    <div class="sample-head">
-      <b>\uC608\uC2DC \uCF00\uBBF8 \uBA3C\uC800 \uB458\uB7EC\uBCF4\uAE30</b>
-      <span>\uB204\uB974\uBA74 \uC608\uC2DC \uC0AC\uB78C\uC774 \uCE74\uD0C8\uB85C\uADF8\uC5D0 \uC62C\uB77C\uAC00\uACE0 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</span>
-    </div>
-    <div class="sample-grid">
-      ${SAMPLE_PEOPLE.map((s2) => `<button class="sample-card" data-act="add-sample" data-key="${s2.key}">
-        <span class="sc-top"><span class="sc-name">${esc(s2.name)}</span><span class="sc-role">${esc(s2.role)}</span></span>
-        <span class="sc-line">${esc(s2.line)}</span>
-        <span class="sc-cta">\uCF00\uBBF8 \uBCF4\uAE30 \u2192</span>
-      </button>`).join("")}
-    </div>
-    <p class="foot-note">\uC774\uB984\uACFC \uC0DD\uC77C\uB9CC \uC788\uB294 \uAC00\uC0C1\uC758 \uC0AC\uB78C\uC774\uC5D0\uC694. \uC815\uBCF4 \uC218\uC815\uC5D0\uC11C \uC5B8\uC81C\uB4E0 \uC9C0\uC6B8 \uC218 \uC788\uC5B4\uC694.</p>
-  </div>`;
-  }
-  function catItem(app2, p2, i2) {
+  function catCard(app2, p2, i2) {
     var _a, _b;
     const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p2.id]) == null ? void 0 : _b.score;
-    return `<button class="cat" data-act="open-person" data-id="${p2.id}" data-rel="${relOf(p2)}">
-    <span class="cat-no">No.${pad23(i2 + 1)}</span>
-    <span class="cat-ini" aria-hidden="true">${esc(initials(p2.name))}</span>
-    <span class="cat-name">${esc(p2.name)}${p2.preset ? '<span class="pc-tag">\uC608\uC2DC</span>' : ""}</span>
-    <span class="cat-meta">${relOf(p2)} \xB7 ${esc(birthLabel(p2.raw))}</span>
-    <span class="cat-el">${elChip(p2.dayElement)}<span class="cap">\uC77C\uAC04 ${esc(p2.dayStem)}</span></span>
-    <span class="cat-foot">
-      ${score != null ? `<span class="cat-score">${score}<i>\uC810</i></span>` : "<span></span>"}
-      <span class="cat-go">\uBCF4\uAE30 \u2192</span>
+    const selecting = Boolean(app2.ui.selectMode);
+    const on = selecting && (app2.ui.selected || []).includes(p2.id);
+    return `<button class="citem ${on ? "on" : ""}" data-act="${selecting ? "select" : "open-person"}" data-id="${p2.id}" aria-pressed="${on}">
+    <span class="citem-no">No.${pad23(i2 + 1)}</span>
+    <span class="citem-ini" aria-hidden="true">${esc(initials(p2.name))}</span>
+    <span class="citem-name">${esc(p2.name)}${p2.preset ? '<i class="pc-tag">\uC608\uC2DC</i>' : ""}</span>
+    <span class="citem-meta">${relOf(p2)} \xB7 ${esc(birthLabel(p2.raw))}</span>
+    <span class="citem-foot">
+      <span class="citem-el"><i style="background:${elColor(p2.dayElement)}"></i>${esc(elLabel(p2.dayElement))}</span>
+      ${selecting ? `<span class="hbox ${on ? "on" : ""}" aria-hidden="true"></span>` : score != null ? `<span class="citem-score">${score}<i>\uC810</i></span>` : "<span></span>"}
     </span>
   </button>`;
   }
-  function catalogHtml(app2) {
+  function elColor(e2) {
+    return { \uBAA9: "var(--el-mok)", \uD654: "var(--el-hwa)", \uD1A0: "var(--el-to)", \uAE08: "var(--el-geum)", \uC218: "var(--el-su)" }[e2] || "var(--ink-3)";
+  }
+  function renderPeople(app2) {
+    var _a, _b, _c, _d, _e2, _f;
     const all = app2.people;
     const rel = app2.ui.rel || "all";
     const list = all.filter((p2) => rel === "all" || relOf(p2) === rel);
-    const invite = meInviteUrl(app2);
-    const sm = app2.ui.selectMode;
-    const sel = app2.ui.selected || [];
-    const toolsRow = all.length ? `<div class="row mt16">
-      <button class="btn ghost" data-act="toggle-select">${sm ? "\uC120\uD0DD \uADF8\uB9CC\uB450\uAE30" : "\uC5EC\uB7EC \uBA85 \uBE44\uAD50\uD558\uAE30"}</button>
-      <button class="btn ghost" data-act="open-invite" style="flex:0 0 104px">\uCD08\uB300 \uB9C1\uD06C</button>
-    </div>` : "";
-    return `${mast(app2, 4)}
-  <main class="page" data-page="${all.length ? sm ? "chemi-list select" : "chemi-list" : "chemi-empty"}">
-    <section class="cover">
-      ${kick(app2, "\uB0B4 \uC0AC\uB78C\uB4E4", `${all.length}\uBA85`)}
-      <h1 class="cover-h">\uC0AC\uB78C\uB9C8\uB2E4,<br/>\uCF00\uBBF8\uB294 \uB2E4\uB974\uB2C8\uAE4C</h1>
-      <p class="lead">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uD55C \uAD8C\uCC98\uB7FC \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694.</p>
-    </section>
-
-    ${all.length ? partnerHtml(app2) : ""}
-
-    ${sm ? "" : `<div class="filters">
-      <button class="fl ${rel === "all" ? "on" : ""}" data-act="rel" data-rel="all">\uC804\uCCB4</button>
-      ${RELS.map((r2) => `<button class="fl ${rel === r2 ? "on" : ""}" data-act="rel" data-rel="${r2}">${r2}</button>`).join("")}
-      <span class="fl-count">${list.length} / ${all.length}</span>
-    </div>`}
-
-    ${all.length ? sm ? `<div class="pills" style="margin-top:14px"><span class="pill">${sel.length}\uBA85 \uC120\uD0DD</span><span class="pill" data-select-hint>\uB450 \uBA85\uC774\uBA74 \uB458 \uC0AC\uC774, \uC138 \uBA85 \uC774\uC0C1\uC774\uBA74 \uBAA8\uC784</span></div>
-      <div class="catalog" style="margin-top:10px">
-        ${list.map((p2) => {
-      const on = sel.includes(p2.id);
-      return `<button class="cat ${on ? "on" : ""}" data-act="select" data-id="${p2.id}" data-name="${esc(p2.name)}" style="${on ? "background:var(--surface)" : ""}">
-            <span class="cat-no">No.${pad23(all.indexOf(p2) + 1)}</span>
-            <span class="cat-top">
-              ${initial(p2.name)}
-              <span class="cat-t"><span class="cat-name">${esc(p2.name)}</span><span class="cat-meta">${relOf(p2)} \xB7 ${esc(p2.dayStem)}</span></span>
-              <span class="hbox ${on ? "on" : ""}" style="${on ? "background:var(--accent);border-color:var(--accent)" : ""}"></span>
-            </span>
-          </button>`;
-    }).join("")}
-      </div>` : `<div class="catalog" style="margin-top:0">
-        ${list.map((p2) => catItem(app2, p2, all.indexOf(p2))).join("")}
-        <button class="cat add" data-act="open-add">
-          <span class="cat-no">No.+</span>
-          <span class="cat-plus">+</span>
-          <span class="cat-name">\uC0C8 \uC0AC\uB78C</span>
-          <span class="cat-meta">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uB3FC\uC694</span>
-        </button>
-      </div>` : ""}
-
-    ${all.length ? "" : `<div class="empty">
-      <b>\uC544\uC9C1 \uB4F1\uB85D\uB41C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694</b>
-      <p>\uCCAB \uC0AC\uB78C\uC744 \uCE74\uD0C8\uB85C\uADF8\uC5D0 \uC62C\uB824\uBCF4\uC138\uC694. \uC0C1\uB300 \uC0DD\uC77C\uB9CC \uC54C\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uB098\uC640\uC694.<br/>\uBAA8\uB974\uBA74 \uCD08\uB300 \uB9C1\uD06C\uB97C \uBCF4\uB0B4\uC11C \uBC1B\uC544\uB0B4\uBA74 \uB3FC\uC694.</p>
-      <div class="row mt16">
-        <button class="btn primary" data-act="open-add">\uC0C1\uB300 \uCD94\uAC00</button>
-        <button class="btn ghost" data-act="copy-invite" data-url="${esc(invite)}" style="flex:0 0 128px">\uCD08\uB300 \uB9C1\uD06C</button>
-      </div>
+    const invite = inviteUrl({ n: ((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098", b: (_b = app2.state.me) == null ? void 0 : _b.birth, t: ((_c = app2.state.me) == null ? void 0 : _c.time) || "", g: ((_d = app2.state.me) == null ? void 0 : _d.gender) || "F", c: ((_e2 = app2.state.me) == null ? void 0 : _e2.cal) || "solar", l: ((_f = app2.state.me) == null ? void 0 : _f.leap) ? 1 : 0 });
+    const filter = `<div class="filters">
+    <button class="fl ${rel === "all" ? "on" : ""}" data-act="rel" data-rel="all">\uC804\uCCB4</button>
+    ${RELS.map((r2) => `<button class="fl ${rel === r2 ? "on" : ""}" data-act="rel" data-rel="${r2}">${r2}</button>`).join("")}
+    <span class="fl-count">${list.length} / ${all.length}</span>
+  </div>`;
+    const grid = all.length ? `<div class="cgrid">
+    ${list.map((p2) => catCard(app2, p2, all.indexOf(p2))).join("")}
+    <button class="citem add" data-act="open-add">
+      <span class="citem-no">No.+</span>
+      <span class="citem-plus" aria-hidden="true">+</span>
+      <span class="citem-name">\uC0C8 \uC0AC\uB78C</span>
+      <span class="citem-meta">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uB3FC\uC694</span>
+    </button>
+  </div>` : `<div class="empty-box">
+    <b>\uC544\uC9C1 \uB4F1\uB85D\uB41C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694</b>
+    <p>\uCCAB \uC0AC\uB78C\uC744 \uC62C\uB824\uBCF4\uC138\uC694. \uC0C1\uB300 \uC0DD\uC77C\uB9CC \uC54C\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uB098\uC640\uC694.</p>
+    <div class="cta-row">
+      <button class="btn primary" data-act="open-add">\uC0C1\uB300 \uCD94\uAC00</button>
+      <button class="btn ghost" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
     </div>
-    ${sampleHtml()}`}
-
-    ${toolsRow}
-
+  </div>
+  <div class="sample-box">
+    <div class="sample-head"><b>\uC608\uC2DC\uB85C \uBA3C\uC800 \uBCFC\uAE4C\uC694</b><span>\uB204\uB974\uBA74 \uC608\uC2DC \uC0AC\uB78C\uC774 \uC62C\uB77C\uAC00\uACE0 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</span></div>
+    <div class="cta-row">
+      ${SAMPLE_PEOPLE.map((s2) => `<button class="mini" data-act="add-sample" data-key="${s2.key}">${esc(s2.name)} \xB7 ${esc(s2.role)}</button>`).join("")}
+    </div>
+  </div>`;
+    return `${themeMeta(app2, all.length ? `${all.length}\uBA85` : "\uB0B4 \uC0AC\uB78C\uB4E4")}
+  <main class="docpage people" data-page="people">
+    <section class="doc-cover">
+      <div class="kick"><span>${volume(app2.todayDate)}</span><span class="kick-sep"></span><span>\uB0B4 \uC0AC\uB78C\uB4E4 \xB7 ${all.length}\uBA85</span></div>
+      <h1 class="doc-h">\uC0AC\uB78C\uB9C8\uB2E4,<br/>\uCF00\uBBF8\uB294 \uB2E4\uB974\uB2C8\uAE4C</h1>
+      <p class="doc-lead">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uC77C\uACF1 \uC7A5\uC73C\uB85C \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694.</p>
+    </section>
+    ${filter}
+    ${grid}
+    <div class="ppl-tools">
+      ${app2.ui.selectMode ? '<button class="btn ghost sm" data-act="toggle-select">\uC120\uD0DD \uADF8\uB9CC\uB450\uAE30</button>' : '<button class="btn ghost sm" data-act="toggle-select">\uC5EC\uB7EC \uBA85 \uBE44\uAD50\uD558\uAE30</button>'}
+      <button class="btn ghost sm" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
+    </div>
+    ${app2.ui.selectMode ? `<div class="compare-bar">
+      <span>${app2.ui.selected.length}\uBA85 \uC120\uD0DD</span>
+      <button class="btn primary sm" data-act="open-group" ${app2.ui.selected.length >= 2 ? "" : "disabled"}>${app2.ui.selected.length >= 3 ? `\uBAA8\uC784 \uCF00\uBBF8 (${app2.ui.selected.length + 1}\uBA85)` : "\uB458 \uC0AC\uC774 \uCF00\uBBF8"}</button>
+    </div>` : ""}
     <p class="colophon">\uC0DD\uC77C\uB85C \uC6D0\uAD6D\uC744 \uC138\uC6B0\uACE0, \uB450 \uC0AC\uB78C\uC758 \uAE30\uC6B4\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uBD24\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
   </main>
-  ${sm ? actionBar(sel) : ""}
-  ${nav("chemi")}`;
-  }
-  function actionBar(sel) {
-    return `<div class="action-bar">
-    <button class="btn ghost" data-act="open-pair" ${sel.length === 2 ? "" : "disabled"}>\uB458 \uC0AC\uC774 \uCF00\uBBF8</button>
-    <button class="btn primary" data-act="open-group" ${sel.length >= 3 ? "" : "disabled"}>\uBAA8\uC784 \uCF00\uBBF8 ${sel.length >= 3 ? `(${sel.length + 1}\uBA85)` : ""}</button>
-  </div>`;
-  }
-  function feedPage(no, total, label, inner, opts = {}) {
-    return `<section class="fp ${opts.cls || ""}" data-fp="${pad23(no)}">
-    <div class="fp-top"><span>${opts.series || pageNo(no)}</span><span class="ac">${esc(label)}</span></div>
-    <div class="fp-body">${inner}</div>
-    <div class="fp-foot"><span>${pad23(no)} / ${pad23(total)}</span><span>CHEMI TALK</span></div>
-  </section>`;
-  }
-  function renderPairFeed(app2) {
-    var _a, _b, _c, _d, _e2;
-    const pair = app2.pair;
-    const { a: a2, b: b2 } = pair;
-    const sit = app2.ui.situation;
-    const talk = talkOf(pair, sit);
-    const lens = lensOf(pair);
-    const invite = meInviteUrl(app2);
-    const total = 7;
-    const cover = feedPage(1, total, "\uCF00\uBBF8 \uCEE4\uBC84", `
-    <p class="cap">${esc(dateStamp(app2.todayDate))} \xB7 ${esc(pair.how.badge)}</p>
-    <h1 class="nick">${esc(pair.nickname)}</h1>
-    <p class="tag">${esc(pair.tag)}</p>
-    <div class="fp-score-row">
-      <b class="cover-score">${pair.score}</b>
-      <span class="band">${esc(pair.band.label)}<br/>${esc(pair.band.line)}</span>
-    </div>
-    <div class="duo">
-      <div><span class="duo-n">${esc(a2.name)}</span><span class="duo-m">${esc(a2.dayStem)} \xB7 ${elLabel(a2.dayElement)}</span></div>
-      <span class="duo-x">\xD7</span>
-      <div><span class="duo-n">${esc(b2.name)}</span><span class="duo-m">${esc(b2.dayStem)} \xB7 ${elLabel(b2.dayElement)}</span></div>
-    </div>
-    <div class="pills"><span class="pill">${esc(b2.name)} \xB7 ${esc(birthLabel(b2.raw))}</span><span class="pill">\uC624\uB298 \uCF00\uBBF8 ${pair.todayScore}</span></div>
-    <button class="btn primary" data-act="open-share">\uD45C\uC9C0\uB85C \uC800\uC7A5</button>
-    <nav class="fp-index">
-      <span class="cap">\uC774\uBC88 \uD638 \uBAA9\uCC28</span>
-      <button data-act="feed-jump" data-fp="02"><b>02</b> \uC798 \uB9DE\uB294 \uAC83</button>
-      <button data-act="feed-jump" data-fp="03"><b>03</b> \uBD80\uB52A\uD788\uB294 \uAC83</button>
-      <button data-act="feed-jump" data-fp="04"><b>04</b> \uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C</button>
-      <button data-act="feed-jump" data-fp="05"><b>05</b> \uCE5C\uD574\uC9C0\uB294 \uBC95</button>
-    </nav>
-  `, { cls: "fp-cover" });
-    const fit = feedPage(2, total, "\uC798 \uB9DE\uB294 \uAC83", `
-    <div class="fp-num">02</div>
-    <p class="cap ac">\uC798 \uB9DE\uB294 \uAC83</p>
-    <h2 class="fp-h">${esc(talk.doTogether)}</h2>
-    <p class="fp-txt">${esc(pair.factBomb)}</p>
-    <div class="filters" data-sit>
-      ${SITUATIONS.map((s2) => `<button class="fl ${sit === s2.key ? "on" : ""}" data-act="situation" data-key="${s2.key}">${s2.label}</button>`).join("")}
-    </div>
-    <div class="talk" data-pair-manual="partner">
-      <h3>${esc(b2.name)} \uCABD\uC740 \uC774\uB807\uAC8C \uC6C0\uC9C1\uC5EC\uC694</h3>
-      <div class="kv"><span class="k">\uC77C\uAC04</span><span class="v">${esc(b2.dayStem)} \xB7 ${esc(elLabel(b2.dayElement))} \uAE30\uC6B4</span></div>
-      <div class="kv"><span class="k">\uAD00\uACC4</span><span class="v">${esc(pair.elementRelation.type === "\uC0DD" ? "\uB0B4 \uAE30\uC6B4\uACFC \uC11C\uB85C \uC0B4\uB9AC\uB294 \uC0AC\uC774" : pair.elementRelation.type === "\uBE44" ? "\uAC19\uC740 \uACB0\uB07C\uB9AC \uBD99\uB294 \uC0AC\uC774" : "\uC11C\uB85C \uC790\uADF9\uD558\uB294 \uC0AC\uC774")}</span></div>
-      <div class="kv"><span class="k">\uC77C\uC9C0</span><span class="v">${esc(pair.branchRelation)}</span></div>
-    </div>
-  `);
-    const clash = feedPage(3, total, "\uBD80\uB52A\uD788\uB294 \uAC83", `
-    <div class="fp-num">03</div>
-    <p class="cap ac">\uBD80\uB52A\uD788\uB294 \uAC83</p>
-    <h2 class="fp-h">${esc(talk.fightTogether)}</h2>
-    <div class="talk warn">
-      <h3>\uC774 \uB9D0\uC740 \uD2B9\uD788 \uC870\uC2EC\uD558\uBA74 \uC88B\uC544\uC694</h3>
-      ${talk.bans.map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
-    </div>
-  `);
-    const today = feedPage(4, total, "\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", `
-    <div class="fp-num">04</div>
-    <p class="cap ac">\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C</p>
-    <h2 class="fp-h">${esc(((_a = pair.today) == null ? void 0 : _a.topic) || "")}</h2>
-    <p class="fp-txt">${esc(((_b = pair.today) == null ? void 0 : _b.relationLine) || "")}</p>
-    <div class="fp-score-row">
-      <b class="cover-score">${pair.todayScore}</b>
-      <span class="band">\uC624\uB298 \uCF00\uBBF8 \xB7 ${esc(pair.todayBand.label)}<br/>${esc(((_c = pair.today) == null ? void 0 : _c.mood) || "")}</span>
-    </div>
-    <div>
-      <div class="kv"><span class="k">\uAC08 \uACF3</span><span class="v">${esc(((_d = pair.today) == null ? void 0 : _d.place) || "")}</span></div>
-      <div class="kv"><span class="k">\uC624\uB298 \uD1A4</span><span class="v">${esc(((_e2 = pair.today) == null ? void 0 : _e2.relationLine) || "")}</span></div>
-    </div>
-  `);
-    const closer = feedPage(5, total, "\uCE5C\uD574\uC9C0\uB294 \uBC95", `
-    <div class="fp-num">05</div>
-    <p class="cap ac">\uCE5C\uD574\uC9C0\uB294 \uBC95</p>
-    <h2 class="fp-h">${esc(lens.translated)}</h2>
-    <div class="talk good">
-      <h3>\uB9C8\uC74C\uC744 \uC5EC\uB294 \uAC00\uC7A5 \uBE60\uB978 \uC5F4\uC1E0</h3>
-      ${talk.cheats.map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
-    </div>
-    <div class="talk">
-      <h3>\uD589\uB3D9 \uC2E4\uD5D8</h3>
-      <p>${esc(lens.experiment)}</p>
-    </div>
-  `);
-    const myLens = feedPage(6, total, "\uB0B4 \uB80C\uC988", `
-    <div class="fp-num">06</div>
-    <p class="cap ac">\uB0B4 \uB80C\uC988 \xB7 \uB354 \uAE4A\uC774 \uBCF4\uAE30</p>
-    <h2 class="fp-h">${esc(lens.myLens)}</h2>
-    <p class="fp-txt">\uAC19\uC740 \uB9D0\uB3C4 \uB098\uB294 \uC774\uB807\uAC8C \uC77D\uACE0, ${esc(b2.name)} \uCABD\uC740 \uB2E4\uC74C \uC7A5\uC5D0\uC11C \uBD10\uC694.</p>
-  `);
-    const theirLens = feedPage(7, total, "\uC0C1\uB300 \uB80C\uC988", `
-    <div class="fp-num">07</div>
-    <p class="cap ac">${esc(b2.name)} \uB80C\uC988</p>
-    <h2 class="fp-h">${esc(lens.theirLens)}</h2>
-    <div class="row">
-      <button class="btn primary" data-act="open-share">\uD45C\uC9C0\uB85C \uC800\uC7A5</button>
-      <button class="btn ghost" data-act="back" style="flex:0 0 96px">\uBAA9\uB85D</button>
-    </div>
-    <div class="evidence">${pair.chips.map((c2) => `<span class="chip">${esc(c2)}</span>`).join("")}</div>
-    <p class="foot-note">\uC0DD\uC77C\uB85C \uC6D0\uAD6D\uC744 \uC138\uC6B0\uACE0, \uB450 \uC0AC\uB78C\uC758 \uAE30\uC6B4\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uBD24\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
-  `);
-    return `${mast(app2, 4, { back: true })}
-  <main class="page feedpage" data-page="chemi" style="padding:0">
-    <div class="feed" id="chemi-feed">
-      ${cover}${fit}${clash}${today}${closer}${myLens}${theirLens}
-    </div>
-  </main>
-  ${nav("chemi")}`;
-  }
-  function renderChemi(app2) {
-    if (app2.ui.pairOpen && app2.pair) return renderPairFeed(app2);
-    return catalogHtml(app2);
-  }
-  function renderGroup(app2) {
-    var _a, _b;
-    const g2 = app2.group;
-    if (!g2) return renderChemi(app2);
-    const invite = meInviteUrl(app2);
-    const hookPerson = `${ELEMENT_HOOK[g2.elementGap]} (${ELEMENT_LABEL[g2.elementGap]} \uAE30\uC6B4)`;
-    return `${mast(app2, 4, { back: true })}
-  <main class="page" data-page="group">
-    <section class="cover">
-      ${kick(app2, "\uBAA8\uC784 \uCF00\uBBF8", `${g2.members.length}\uBA85 \xB7 ${g2.pairs.length}\uC30D`)}
-      <h1 class="cover-h">${g2.members.length}\uBA85\uC774 \uBAA8\uC774\uBA74<br/>\uC774\uB7F0 \uD310\uC774\uC5D0\uC694</h1>
-      <div class="pills">${g2.members.map((m2) => elChip(m2.dayElement)).join("")}</div>
-      <div class="cover-stat">
-        <div class="cstat"><b class="cover-score">${g2.avg}</b><span class="cap">\uD3C9\uADE0 \uCF00\uBBF8</span></div>
-        <div>
-          <p class="lead">${g2.avg >= 75 ? "\uC774 \uC870\uD569\uC740 \uADF8\uB0E5 \uBAA8\uC5EC\uB3C4 \uC798 \uB180\uC544\uC694." : g2.avg >= 62 ? "\uBAA8\uC774\uBA74 \uC7AC\uBC0C\uB294\uB370, \uD55C \uBA85\uC774 \uC911\uAC04\uC5D0\uC11C \uC815\uB9AC\uD574\uC918\uC57C \uD574\uC694." : "\uBAA8\uC774\uBA74 \uAC01\uC790 \uB2E4\uB978 \uB370\uB85C \uD769\uC5B4\uC9C0\uB294 \uC870\uD569\uC774\uC5D0\uC694. \uADF8\uB798\uB3C4 \uADF8\uAC8C \uB9E4\uB825\uC774\uC5D0\uC694."}</p>
-          <p class="small muted mt8">${GROUP_LINE[g2.members.length % GROUP_LINE.length]}</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="sect">
-      ${secHead(1, "\uBD84\uC704\uAE30 \uB2F4\uB2F9", MOOD_MAKER[g2.moodPerson.dayElement] || "")}
-      <div class="sec-body">
-        <div class="inline mt12">${initial(g2.moodPerson.name, "lg")}
-          <div style="flex:1"><b style="font-size:15px">${esc(g2.moodPerson.name)}</b>
-            <div class="small muted">${((_b = (_a = MOOD_MAKER_LINE)[g2.moodPerson.dayElement]) == null ? void 0 : _b.call(_a, g2.moodPerson.name)) || ""}</div></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="sect">
-      ${secHead(2, "\uC30D\uBCC4 \uCF00\uBBF8 \uB7AD\uD0B9", `${g2.pairs.length}\uC30D`)}
-      <div class="rank">
-        ${g2.pairs.map((p2, i2) => `<div class="rank-row ${i2 === 0 ? "first" : ""}">
-          <span class="nm">${esc(p2.a.name)} \xD7 ${esc(p2.b.name)}</span>
-          <span class="sc">${p2.score}</span>
-        </div>`).join("")}
-      </div>
-      <div class="kv mt12"><span class="k">\uBD80\uB52A\uD798</span><span class="v">${esc(g2.conflict.a.name)} \xD7 ${esc(g2.conflict.b.name)} \u2014 ${esc(g2.conflict.nickname)} (${g2.conflict.score})</span></div>
-    </section>
-
-    <section class="sect">
-      ${secHead(3, "\uBE48\uC790\uB9AC \uCC44\uC6B0\uAE30", "\uD55C \uBA85\uB9CC \uB354")}
-      <div class="sec-body">
-        <p class="lead mt8"><b>${esc(hookPerson)}</b> \uD55C \uBA85\uC774\uBA74 \uC774 \uC870\uD569\uC758 \uBE48\uC790\uB9AC\uAC00 \uCC44\uC6CC\uC838\uC694.</p>
-        <div class="link-box mt12"><span>${esc(invite)}</span></div>
-        <button class="btn primary sm mt12" data-act="copy-invite" data-url="${esc(invite)}">\uCD08\uB300 \uB9C1\uD06C \uBCF5\uC0AC</button>
-      </div>
-    </section>
-  </main>
-  ${nav("chemi")}`;
+  ${tabbar("people")}`;
   }
   function renderInvite(app2) {
     const inv = app2.invite;
@@ -8489,27 +8243,25 @@
     const done = app2.invitePair;
     if (done) {
       const { pair } = done;
-      return `${mast(app2, 4)}
-    <main class="page" data-page="invite-result">
-      <section class="cover">
-        ${kick(app2, "\uCF00\uBBF8 \uCD08\uB300\uC7A5", pair.how.badge)}
-        <h1 class="nick">${esc(pair.nickname)}</h1>
-        <p class="tag">${esc(pair.a.name)} \xD7 ${esc(pair.b.name)}</p>
-        <div class="fp-score-row mt12"><b class="cover-score">${pair.score}</b>
-          <span class="band">${esc(pair.band.label)}<br/>${esc(pair.band.line)}</span></div>
-        <p class="fact">${esc(pair.factBomb)}</p>
+      const talk = talkOf(pair, "usual");
+      return `${themeMeta(app2, "\uCD08\uB300\uC7A5")}
+    <main class="docpage" data-page="invite-result">
+      <section class="doc-cover">
+        <div class="kick"><span>CHEMI</span><span class="kick-sep"></span><span>\uCF00\uBBF8 \uCD08\uB300\uC7A5 \xB7 ${esc(pair.how.badge)}</span></div>
+        <h1 class="doc-h">${esc(pair.nickname)}</h1>
+        <p class="doc-lead">${esc(pair.a.name)} \xD7 ${esc(pair.b.name)} \xB7 ${pair.score}\uC810 \xB7 ${esc(pair.band.label)}</p>
       </section>
       <div class="talk">
-        <h3>\uB458\uC774 \uB9CC\uB098\uBA74 \uC2DC\uAC04\uC774 \uAE08\uBC29 \uAC00\uC694</h3>
-        <p>${esc(talkOf(pair, "usual").point)}</p>
+        <h3>\uB458\uC774 \uB9CC\uB098\uBA74</h3>
+        <p>${esc(talk.point)}</p>
       </div>
-      <div class="talk warn">
-        <h3>\uC774 \uB9D0\uC740 \uD2B9\uD788 \uC870\uC2EC\uD558\uBA74 \uC88B\uC544\uC694</h3>
-        ${talkOf(pair, "usual").bans.slice(0, 2).map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
+      <div class="talk">
+        <h3>\uC774 \uB9D0\uC740 \uC870\uC2EC\uD558\uBA74 \uC88B\uC544\uC694</h3>
+        ${talk.bans.slice(0, 2).map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
       </div>
-      <div class="talk good">
-        <h3>\uB9C8\uC74C\uC744 \uC5EC\uB294 \uAC00\uC7A5 \uBE60\uB978 \uC5F4\uC1E0</h3>
-        ${talkOf(pair, "usual").cheats.slice(0, 2).map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
+      <div class="talk">
+        <h3>\uB9C8\uC74C\uC744 \uC5EC\uB294 \uC5F4\uC1E0</h3>
+        ${talk.cheats.slice(0, 2).map((t2) => `<div class="bullet"><span class="d"></span><span>${esc(t2)}</span></div>`).join("")}
       </div>
       <div class="stack mt16">
         <button class="btn primary" data-act="invite-save">\uB0B4 \uC0AC\uB78C\uB4E4\uC5D0 \uC800\uC7A5\uD558\uACE0 \uC804\uCCB4 \uBCF4\uAE30</button>
@@ -8518,16 +8270,12 @@
       <p class="colophon">\uCD08\uB300\uC7A5\uC73C\uB85C \uB9CC\uB4E0 \uCF00\uBBF8\uC608\uC694. \uC800\uC7A5\uD558\uBA74 \uC774 \uAE30\uAE30 \uBAA9\uB85D\uC5D0 \uB0A8\uC544\uC694.</p>
     </main>`;
     }
-    return `${mast(app2, 4)}
-  <main class="page" data-page="invite">
-    <section class="cover">
-      ${kick(app2, "\uCF00\uBBF8 \uCD08\uB300\uC7A5", "\uAC00\uC785 \uC5C6\uC774 \uBC14\uB85C")}
-      <h1 class="cover-h">${esc(inv.n)}\uB2D8\uC774<br/>\uCF00\uBBF8 \uCD08\uB300\uC7A5\uC744 \uBCF4\uB0C8\uC5B4\uC694</h1>
-      <p class="lead">\uB0B4 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uB098\uC640\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
-      <div class="inline mt16">${initial(inv.n, "lg")}
-        <div><div style="font-size:16px;font-weight:700">${esc(inv.n)}</div>
-          <div class="small muted">${birthLabel({ birth: inv.b, time: inv.t, cal: inv.c, leap: inv.l })}</div></div>
-      </div>
+    return `${themeMeta(app2, "\uCD08\uB300\uC7A5")}
+  <main class="docpage" data-page="invite">
+    <section class="doc-cover">
+      <div class="kick"><span>CHEMI</span><span class="kick-sep"></span><span>\uCF00\uBBF8 \uCD08\uB300\uC7A5 \xB7 \uAC00\uC785 \uC5C6\uC774 \uBC14\uB85C</span></div>
+      <h1 class="doc-h">${esc(inv.n)}\uB2D8\uC774<br/>\uCF00\uBBF8 \uCD08\uB300\uC7A5\uC744 \uBCF4\uB0C8\uC5B4\uC694</h1>
+      <p class="doc-lead">\uB0B4 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uB098\uC640\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
     </section>
     <form id="form-invite" autocomplete="off" class="mt24">
       <div class="form">
@@ -8541,128 +8289,6 @@
     </form>
     <p class="colophon">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694. \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
   </main>`;
-  }
-  function hubItemHtml(item, app2) {
-    var _a;
-    const done = item.checks ? item.checks.filter((c2) => {
-      var _a2;
-      return (_a2 = app2.checks) == null ? void 0 : _a2[c2.id];
-    }).length : 0;
-    const title = `<div class="hub-k"><span>${esc(item.title)}</span>${item.checks ? `<span class="hub-count" data-check-count>${done}/${item.checks.length}</span>` : ""}</div>`;
-    const chip = item.chip ? `<div class="hub-chip-line"><span class="chip gold">${esc(item.chip)}</span></div>` : "";
-    const body = item.body ? `<div class="hub-v">${esc(item.body)}</div>` : "";
-    const rows = item.rows ? `<div class="hub-rows">${item.rows.map((r2) => `<div class="hub-row"><span class="hr-k">${esc(r2.k)}</span><span class="hr-v">${esc(r2.v)}</span></div>`).join("")}</div>` : "";
-    const chips = item.chips ? `<div class="hub-chips">${item.chips.map((c2) => `<span class="hub-chip"><b>${esc(c2.k)}</b>${esc(c2.v)}</span>`).join("")}</div>` : "";
-    const links = ((_a = item.links) == null ? void 0 : _a.length) ? `<div class="hub-links">${item.links.map((l2) => `<button class="hub-person ${l2.role}" data-act="open-person" data-id="${l2.id}" data-hub-person="${l2.role}">
-      <span class="hp-top"><b>${esc(l2.name)}</b><span class="hp-score">${l2.score}</span></span>
-      <span class="hp-line">${esc(l2.line)}</span>
-    </button>`).join("")}</div>` : "";
-    const empty = item.empty ? `<p class="hub-note">${esc(item.empty)}</p>` : "";
-    const checks = item.checks ? `<div class="hub-checks">${item.checks.map((c2) => {
-      var _a2;
-      const on = Boolean((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]);
-      return `<button class="hub-check ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on}">
-        <span class="hbox"></span><span class="htxt">${esc(c2.text)}</span></button>`;
-    }).join("")}</div>` : "";
-    const share = item.share ? `<button class="btn ghost sm hub-share" data-act="open-today-share">\uBD80\uC801 \uCE74\uB4DC\uB85C \uC800\uC7A5</button>` : "";
-    return `<div class="hub-item" data-hub-item="${item.key}">
-    ${title}${chip}${body}${rows}${chips}${links}${empty}${checks}${share}
-  </div>`;
-  }
-  function hubChapterHtml(ch, app2, i2) {
-    const hint = CHAPTER_HINT[ch.key] || `${ch.items.length}\uAC1C`;
-    const checkItem = ch.items.find((i22) => i22.checks);
-    const doneN = checkItem ? checkItem.checks.filter((c2) => {
-      var _a;
-      return (_a = app2.checks) == null ? void 0 : _a[c2.id];
-    }).length : 0;
-    const checkTag = checkItem ? `<span data-chap-check> \xB7 \uCCB4\uD06C ${doneN}/${checkItem.checks.length}</span>` : "";
-    return `<details class="idx chap" data-hub-chapter="${ch.key}">
-    <summary class="idx-row">
-      <span class="idx-no">${pad23(i2 + 1)}</span>
-      <span class="idx-t"><b>${esc(ch.title)}</b><span class="idx-s">${esc(hint)}${checkTag}</span></span>
-      <span class="idx-ar" aria-hidden="true"></span>
-    </summary>
-    <div class="idx-body hub-card">${ch.items.map((item) => hubItemHtml(item, app2)).join("")}</div>
-  </details>`;
-  }
-  function hubSummaryHtml(h2, app2) {
-    const dec = h2.summary.decision;
-    const full = String(h2.summary.headline || "").trim();
-    const cut = full.match(/^[^.!?]{6,70}[.!?]/);
-    const head = (cut ? cut[0] : full).trim();
-    return `<section class="cover" data-hub-summary>
-    ${kick(app2, "\uC624\uB298", h2.iljinLabel)}
-    <h1 class="cover-h" data-hub-headline>${esc(head)}</h1>
-    <p class="lead" data-hub-line>${esc(h2.summary.line)}</p>
-    <div class="cover-stat">
-      <div class="cstat">
-        <b class="cover-score">${h2.score}</b>
-        <span class="cap">\uC624\uB298 \uC9C0\uC218</span>
-        <span class="tier ${h2.tier}" data-hub-tier>${esc(h2.tierWord)}</span>
-      </div>
-      <dl class="meta">
-        <div class="mrow"><dt>\uC77C\uC9C4</dt><dd>${esc(h2.iljinLabel)} \xB7 ${esc(h2.elementLabel)}</dd></div>
-        <div class="mrow"><dt>\uC624\uB298 \uACB0\uC815</dt><dd class="ac" data-hub-decision data-code="${dec.code}">${dec.code} \xB7 ${esc(dec.label)}</dd></div>
-      </dl>
-    </div>
-    <p class="dec-why">${esc(dec.why)}</p>
-
-    <div class="two">
-      <div class="two-a"><span class="cap">\uD53C\uD560 \uC2E4\uC218</span><p data-hub-mistake>${esc(h2.summary.mistake)}</p></div>
-      <div class="two-b"><span class="cap ac">\uBA39\uD788\uB294 \uD55C \uC218</span><p data-hub-move>${esc(h2.summary.move)}</p></div>
-    </div>
-
-    <div class="briefs">
-      <div class="brief"><span class="cap">\uC81C\uC77C \uC798 \uD480\uB9AC\uB294 \uB54C</span><b>${esc(h2.golden || "\uC624\uD6C4")}</b></div>
-      <div class="brief"><span class="cap">\uD55C \uC904 \uBD80\uC801</span><b>${esc(h2.amulet || "")}</b></div>
-    </div>
-  </section>`;
-  }
-  function todayWellbeingHtml(w2) {
-    if (!w2) return "";
-    const t2 = w2.today;
-    return `<section class="sect" data-today-wellbeing>
-    ${secHead(1, "\uC624\uB298 \uBAB8 \uCC59\uAE30\uAE30", `${w2.label} \uCCB4\uC9C8 \xB7 ${t2.element ? t2.label : "\uAE30\uC6B4"}`)}
-    <div class="sec-body">
-      <div class="pills">
-        <span class="pill" data-well-today data-element="${esc(t2.element)}">\uC624\uB298 \uB4E4\uC5B4\uC628 \uAE30\uC6B4 \xB7 ${esc(t2.label)}</span>
-        ${t2.branchLabel ? `<span class="pill" data-well-branch>\uBC1B\uCCD0\uC8FC\uB294 \uAE30\uC6B4 \xB7 ${esc(t2.branchLabel)}</span>` : ""}
-        <span class="pill" data-well-relation>${esc(t2.relation.label)}</span>
-        <span class="pill">${esc(t2.dateLabel)}</span>
-      </div>
-      <p class="lead well-line mt12" data-well-line>${esc(t2.line)}</p>
-      <div class="meal-list" data-well-meals>
-        ${w2.meals.map((m2) => `<div class="meal-row">
-          <span class="mr-k">${esc(m2.when)}</span>
-          <span class="mr-v">${esc(m2.menu)}</span>
-        </div>`).join("")}
-      </div>
-      <div class="kv2"><span class="k">\uB35C\uC5B4\uB0BC \uAC83</span><span class="v" data-well-avoid>${w2.avoid.map((a2) => esc(a2)).join(" \xB7 ")}</span></div>
-      <div class="kv2"><span class="k">\uC6C0\uC9C1\uC784</span><span class="v" data-well-activity>${w2.activity.map((a2) => esc(a2)).join(" \xB7 ")}</span></div>
-      <div class="kv2"><span class="k">\uC218\uBA74</span><span class="v" data-well-sleep>${esc(w2.sleep)}</span></div>
-      <div class="kv2"><span class="k">\uCEE8\uB514\uC158</span><span class="v" data-well-condition>${esc(t2.condition.label)} \u2014 ${esc(t2.condition.line)}</span></div>
-    </div>
-  </section>`;
-  }
-  function renderToday(app2) {
-    const h2 = app2.todayHub;
-    const me2 = app2.me;
-    if (!me2 || !h2) return renderOnboarding(app2);
-    return `${mast(app2, 1)}
-  <main class="page" data-page="today" data-today-hub>
-    ${hubSummaryHtml(h2, app2)}
-
-    ${todayWellbeingHtml(app2.dailyWellbeing)}
-
-    <section class="sect" data-chap-group>
-      ${secHead(2, "\uC624\uB298 \uB354 \uBCF4\uAE30", `${h2.chapters.reduce((n2, ch) => n2 + ch.items.length, 0)}\uAC00\uC9C0`)}
-      ${h2.chapters.map((ch, i2) => hubChapterHtml(ch, app2, i2)).join("")}
-    </section>
-
-    <p class="colophon">\uC624\uB298 \uC6B4\uC138\uB294 \uB0B4 \uC0AC\uC8FC\uC640 \uC624\uB298 \uB0A0\uC9DC\uB85C \uB9E4\uC77C \uC0C8\uB85C \uACC4\uC0B0\uB3FC\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0, \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
-  </main>
-  ${nav("today")}`;
   }
 
   // src/ui/share.js
@@ -9022,7 +8648,7 @@
       rel: "all",
       pairOpen: false
     },
-    tab: "today",
+    tab: "me",
     checks: loadChecks(),
     checkDate: isoOf2(/* @__PURE__ */ new Date()),
     todayDataUrl: null,
@@ -9117,13 +8743,21 @@
       app.calendarDay = null;
       app.yearChips = [];
     }
-    const lp = app.state.lastPair;
+    let lp = app.state.lastPair;
+    if (!lp && app.me && app.people[0]) {
+      lp = { aId: "me", bId: app.people[0].id };
+      app.state.lastPair = lp;
+    }
     if (app.me && (lp == null ? void 0 : lp.bId)) {
       const aRaw = lp.aId === "me" ? app.me : app.people.find((p2) => p2.id === lp.aId);
       const bRaw = app.people.find((p2) => p2.id === lp.bId);
       app.pair = aRaw && bRaw ? analyzePair(aRaw, bRaw, app.today) : null;
     } else {
       app.pair = null;
+    }
+    if (!app.pair && app.me && app.people[0]) {
+      app.state.lastPair = { aId: "me", bId: app.people[0].id };
+      app.pair = analyzePair(app.me, app.people[0], app.today);
     }
     if (app.me && app.ui.groupIds.length) {
       const members = app.ui.groupIds.map((id) => app.people.find((p2) => p2.id === id)).filter(Boolean);
@@ -9135,25 +8769,81 @@
   function currentView() {
     if (!app.me) return app.invite ? renderInvite(app) : renderOnboarding(app);
     if (app.invite) return renderInvite(app);
-    if (app.tab === "group") return renderGroup(app);
-    if (app.tab === "me") return renderMe(app);
-    if (app.tab === "calendar") return renderCalendar(app);
-    if (app.tab === "today") return renderToday(app);
-    return renderChemi(app);
+    if (app.tab === "people") return renderPeople(app);
+    if (app.tab === "chemi") return renderChemi(app);
+    return renderMe(app);
   }
-  function render() {
+  var pad24 = (n2) => String(n2).padStart(2, "0");
+  var feedObserver = null;
+  function setIndicator(n2, total) {
+    const ind = document.getElementById("page-ind");
+    if (ind) ind.textContent = `${pad24(n2)} / ${pad24(total)}`;
+  }
+  function syncTopbar(page2) {
+    const bar = document.querySelector(".topbar");
+    if (bar) bar.classList.toggle("invert", Boolean(page2 && page2.classList.contains("invert")));
+  }
+  function parallax(feed, pages) {
+    const h2 = feed.clientHeight || 1;
+    pages.forEach((p2) => {
+      var _a;
+      const inner = p2.querySelector(".visual-inner");
+      if (!inner) return;
+      const r2 = p2.getBoundingClientRect();
+      const progress = (r2.top + r2.height / 2 - h2 / 2) / h2;
+      const amp = (((_a = inner.parentElement) == null ? void 0 : _a.clientHeight) || 0) * 0.12;
+      inner.style.transform = `translate3d(0, ${(-progress * amp).toFixed(1)}px, 0)`;
+    });
+  }
+  function mountFeed() {
+    const feed = document.querySelector(".feed");
+    if (!feed) return;
+    const pages = Array.from(feed.querySelectorAll(".page"));
+    if (!pages.length) return;
+    pages[0].classList.add("is-active");
+    setIndicator(1, pages.length);
+    syncTopbar(pages[0]);
+    const reduce = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (feedObserver) feedObserver.disconnect();
+    if ("IntersectionObserver" in window) {
+      feedObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e2) => {
+          if (!e2.isIntersecting || e2.intersectionRatio < 0.6) return;
+          pages.forEach((p2) => p2.classList.toggle("is-active", p2 === e2.target));
+          setIndicator(Number(e2.target.dataset.idx) || 1, pages.length);
+          syncTopbar(e2.target);
+        });
+      }, { root: feed, threshold: [0.6] });
+      pages.forEach((p2) => feedObserver.observe(p2));
+    }
+    if (!reduce) {
+      let ticking = false;
+      feed.addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          parallax(feed, pages);
+        });
+      }, { passive: true });
+      parallax(feed, pages);
+    }
+  }
+  function render(opts = {}) {
     derive();
     const root = document.getElementById("app");
-    const prevFeed = root.querySelector(".feed");
-    const feedScroll = prevFeed ? prevFeed.scrollTop : 0;
+    const prev = root.querySelector(".feed");
+    const keep = opts.keep === true && prev;
+    const active = keep ? prev.querySelector(".page.is-active") : null;
+    const keepIdx = active ? Number(active.dataset.idx) : 0;
     root.innerHTML = currentView();
-    const nextFeed = root.querySelector(".feed");
-    if (nextFeed) {
-      nextFeed.scrollTop = feedScroll;
-      if (!feedScroll) window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
-    } else if (app.tab !== "group") {
-      window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    mountFeed();
+    const next = root.querySelector(".feed");
+    if (next) {
+      const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
+      next.scrollTop = target ? target.offsetTop : 0;
     }
+    window.scrollTo(0, 0);
   }
   function readPerson(prefix) {
     var _a, _b, _c, _d, _e2, _f;
@@ -9311,6 +9001,27 @@
       }
     }
   }
+  function sheetCompare(ids) {
+    if (!app.me) return;
+    const people = (ids || []).map((id) => app.people.find((p2) => p2.id === id)).filter(Boolean);
+    if (people.length < 2) {
+      toast("\uB450 \uBA85 \uC774\uC0C1 \uACE8\uB77C \uC8FC\uC138\uC694");
+      return;
+    }
+    const g2 = analyzeGroup(app.me, people, app.today);
+    openSheet(`
+    <h2>\uC5EC\uB7EC \uBA85 \uBE44\uAD50</h2>
+    <p class="sub">${people.length + 1}\uBA85\uC774 \uBAA8\uC774\uBA74 \uC774\uB7F0 \uD310\uC774\uC5D0\uC694 \xB7 \uD3C9\uADE0 ${g2.avg}\uC810</p>
+    <div class="rank">
+      ${g2.pairs.map((p2, i2) => `<div class="rank-row ${i2 === 0 ? "first" : ""}">
+        <span class="nm">${esc(p2.a.name)} \xD7 ${esc(p2.b.name)}</span>
+        <span class="sc">${p2.score}</span>
+      </div>`).join("")}
+    </div>
+    <p class="foot-note">\uAC00\uC7A5 \uC798 \uB9DE\uB294 \uC30D\uC740 ${esc(g2.best.a.name)} \xD7 ${esc(g2.best.b.name)} (${g2.best.score}\uC810), \uAC00\uC7A5 \uBD80\uB52A\uD788\uB294 \uC30D\uC740 ${esc(g2.conflict.a.name)} \xD7 ${esc(g2.conflict.b.name)} (${g2.conflict.score}\uC810)\uC774\uC5D0\uC694.</p>
+    <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>
+  `);
+  }
   function sheetInvite(url, title = "\uCF00\uBBF8 \uCD08\uB300\uC7A5") {
     openSheet(`
     <h2>\uCF00\uBBF8 \uCD08\uB300\uC7A5</h2>
@@ -9429,9 +9140,8 @@
   }
   function go(tab) {
     app.tab = tab;
-    if (tab !== "group") app.ui.groupIds = [];
-    if (tab !== "chemi") {
-      app.ui.pairOpen = false;
+    app.ui.groupIds = [];
+    if (tab !== "people") {
       app.ui.selectMode = false;
       app.ui.selected = [];
     }
@@ -9444,7 +9154,7 @@
     } catch (e2) {
     }
     applyTheme(app.ui.theme);
-    render();
+    render({ keep: true });
   }
   async function startFromOnboarding() {
     const me2 = readPerson("me");
@@ -9457,8 +9167,8 @@
     app.state.me = { name: me2.name || "\uB098", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
     save();
     app.ui.situation = "usual";
-    toast(`${app.state.me.name} \uC800\uC7A5\uB428 \u2014 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uBCFC\uAC8C\uC694`);
-    go("today");
+    toast(`${app.state.me.name} \uC800\uC7A5\uB428 \u2014 \uC624\uB298 \uD55C \uC904\uBD80\uD130 \uBCFC\uAC8C\uC694`);
+    go("me");
   }
   async function copyUrl(url) {
     const ok = await copyText(url);
@@ -9487,7 +9197,7 @@
     render();
   }
   document.addEventListener("click", async (ev) => {
-    var _a, _b, _c, _d, _e2, _f;
+    var _a, _b, _c, _d, _e2, _f, _g;
     const el = ev.target.closest("[data-act]");
     if (!el) return;
     const act = el.dataset.act;
@@ -9500,14 +9210,40 @@
       return;
     }
     if (act === "back") {
-      app.ui.pairOpen = false;
       app.ui.selectMode = false;
-      go("chemi");
+      go("people");
       return;
     }
     if (act === "rel") {
       app.ui.rel = el.dataset.rel || "all";
       render();
+      return;
+    }
+    if (act === "pillar-sheet") {
+      const key = el.dataset.key;
+      const sd = app.sajuDetail;
+      if (!sd) return;
+      app.ui.pillar = key;
+      const p2 = (_a = sd.panels) == null ? void 0 : _a[key];
+      openSheet(`
+      <h2>${esc(p2 ? p2.label : "\uC790\uB9AC")} \uD480\uC774</h2>
+      <p class="sub">${esc((p2 == null ? void 0 : p2.stageText) || "")}</p>
+      ${tenGodPanelHtml(sd, key)}
+      <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>
+    `);
+      return;
+    }
+    if (act === "ilju-detail") {
+      const sd = app.sajuDetail;
+      if (!sd) return;
+      const day = sd.pillars.find((x2) => x2.isDay);
+      openSheet(`
+      <h2>${day ? `${day.stemHanja}${day.branchHanja}` : "\uC77C\uC8FC"} \xB7 \uB124 \uAE30\uB465</h2>
+      <p class="sub">${esc(sd.geukguk.name)} \xB7 ${esc(sd.strength.plain)}</p>
+      ${tenGodPanelHtml(sd, "day")}
+      ${sd.story ? `<div class="divider"></div><p class="tgfoot">${esc(sd.story.summary.headline)}</p>${sd.story.summary.paragraphs.map((t2) => `<p class="card-body">${esc(t2)}</p>`).join("")}` : ""}
+      <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>
+    `);
       return;
     }
     if (act === "relation") {
@@ -9564,12 +9300,6 @@
       toast(`${s2.name} \uC608\uC2DC\uB85C \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694 \xB7 \uC815\uBCF4 \uC218\uC815\uC5D0\uC11C \uC9C0\uC6B8 \uC218 \uC788\uC5B4\uC694`, { ms: 3e3 });
       return;
     }
-    if (act === "feed-jump") {
-      const feed = document.getElementById("chemi-feed");
-      const target = feed == null ? void 0 : feed.querySelector(`[data-fp="${el.dataset.fp}"]`);
-      if (feed && target) feed.scrollTo({ top: target.offsetTop, behavior: "smooth" });
-      return;
-    }
     if (act === "open-image") {
       const canvas = document.querySelector("#sheet-root canvas");
       if (!canvas) return;
@@ -9596,7 +9326,7 @@
     }
     if (act === "jump-month") {
       const m2 = Number(el.dataset.month);
-      app.ui.month = { y: (_b = (_a = app.ui.month) == null ? void 0 : _a.y) != null ? _b : app.todayDate.getFullYear(), m: m2 };
+      app.ui.month = { y: (_c = (_b = app.ui.month) == null ? void 0 : _b.y) != null ? _c : app.todayDate.getFullYear(), m: m2 };
       const first = new Date(app.ui.month.y, m2 - 1, 1);
       app.ui.selectedDate = isoOf2(first);
       render();
@@ -9604,9 +9334,7 @@
     }
     if (act === "day") {
       app.ui.selectedDate = el.dataset.date;
-      document.querySelectorAll(".dcell.sel").forEach((n2) => n2.classList.remove("sel"));
-      el.classList.add("sel");
-      render();
+      render({ keep: true });
       return;
     }
     if (act === "open-person") {
@@ -9616,10 +9344,18 @@
       go("chemi");
       return;
     }
+    if (act === "open-pair") {
+      const [first, second] = app.ui.selected;
+      app.state.lastPair = { aId: first, bId: second };
+      app.ui.selectMode = false;
+      save();
+      go("chemi");
+      return;
+    }
     if (act === "toggle-select") {
       app.ui.selectMode = !app.ui.selectMode;
       app.ui.selected = [];
-      render();
+      render({ keep: true });
       return;
     }
     if (act === "select") {
@@ -9627,41 +9363,25 @@
       const i2 = app.ui.selected.indexOf(id);
       if (i2 >= 0) app.ui.selected.splice(i2, 1);
       else app.ui.selected.push(id);
-      document.querySelectorAll('[data-act="select"]').forEach((row) => {
-        const on = app.ui.selected.includes(row.dataset.id);
-        row.classList.toggle("on", on);
-        row.style.background = on ? "var(--surface)" : "";
-        const chk = row.querySelector(".hbox");
-        if (chk) {
-          chk.classList.toggle("on", on);
-          chk.style.background = on ? "var(--accent)" : "";
-          chk.style.borderColor = on ? "var(--accent)" : "";
-        }
-      });
-      const hint = document.querySelector("[data-select-hint]");
-      if (hint) hint.textContent = `\uB450 \uBA85\uC774\uBA74 \uB458 \uC0AC\uC774, \uC138 \uBA85 \uC774\uC0C1\uC774\uBA74 \uBAA8\uC784 \xB7 ${app.ui.selected.length}\uBA85 \uC120\uD0DD`;
-      const b1 = document.querySelector('[data-act="open-pair"]');
-      const b2 = document.querySelector('[data-act="open-group"]');
-      if (b1) b1.disabled = app.ui.selected.length !== 2;
-      if (b2) {
-        b2.disabled = app.ui.selected.length < 3;
-        b2.textContent = app.ui.selected.length >= 3 ? `\uBAA8\uC784 \uCF00\uBBF8 (${app.ui.selected.length + 1}\uBA85)` : "\uBAA8\uC784 \uCF00\uBBF8";
-      }
-      return;
-    }
-    if (act === "open-pair") {
-      const [first, second] = app.ui.selected;
-      app.state.lastPair = { aId: first, bId: second };
-      app.ui.selectMode = false;
-      app.ui.pairOpen = true;
-      save();
-      go("chemi");
+      render({ keep: true });
       return;
     }
     if (act === "open-group") {
-      app.ui.groupIds = [...app.ui.selected];
+      const ids = [...app.ui.selected];
+      if (ids.length === 1) {
+        toast("\uB450 \uBA85 \uC774\uC0C1 \uACE8\uB77C \uC8FC\uC138\uC694");
+        return;
+      }
+      if (!ids.length) return;
+      app.ui.groupIds = ids;
       app.ui.selectMode = false;
-      go("group");
+      if (ids.length === 2) {
+        app.state.lastPair = { aId: ids[0], bId: ids[1] };
+        save();
+        go("chemi");
+        return;
+      }
+      sheetCompare(ids);
       return;
     }
     if (act === "situation") {
@@ -9710,7 +9430,7 @@
     }
     if (act === "toggle-acc") {
       app.ui.accOpen = !app.ui.accOpen;
-      (_c = document.querySelector(".acc")) == null ? void 0 : _c.classList.toggle("open", app.ui.accOpen);
+      (_d = document.querySelector(".acc")) == null ? void 0 : _d.classList.toggle("open", app.ui.accOpen);
       return;
     }
     if (act === "open-today-share") {
@@ -9730,7 +9450,7 @@
         const total = wrap.querySelectorAll('[data-act="check-item"]').length;
         const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
         count.textContent = `${now}/${total}`;
-        const chapTag = (_d = el.closest("[data-hub-chapter]")) == null ? void 0 : _d.querySelector("[data-chap-check]");
+        const chapTag = (_e2 = el.closest("[data-hub-chapter]")) == null ? void 0 : _e2.querySelector("[data-chap-check]");
         if (chapTag) chapTag.textContent = ` \xB7 \uCCB4\uD06C ${now}/${total}`;
       }
       return;
@@ -9775,7 +9495,7 @@
     if (act === "remove-person") {
       const id = el.dataset.id;
       app.state.people = app.state.people.filter((p2) => p2.id !== id);
-      if (((_e2 = app.state.lastPair) == null ? void 0 : _e2.bId) === id) {
+      if (((_f = app.state.lastPair) == null ? void 0 : _f.bId) === id) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
       save();
@@ -9797,8 +9517,12 @@
       }
       return;
     }
+    if (act === "open-compare") {
+      sheetCompare(app.ui.selected);
+      return;
+    }
     if (act === "invite-save") {
-      if (!app.state.me && ((_f = app.inviteSaved) == null ? void 0 : _f.me)) app.state.me = app.inviteSaved.me;
+      if (!app.state.me && ((_g = app.inviteSaved) == null ? void 0 : _g.me)) app.state.me = app.inviteSaved.me;
       const inv = app.invite;
       if (inv && !app.state.people.some((p2) => p2.birth === inv.b && p2.name === inv.n)) {
         const person = {
@@ -9959,7 +9683,7 @@
       app.tab = "invite";
     } else {
       derive();
-      app.tab = app.me ? "today" : "chemi";
+      app.tab = app.me ? "me" : "people";
     }
     if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
     render();
@@ -10005,6 +9729,11 @@
     },
     calendarData: () => app.calendar,
     calendarDay: () => app.calendarDay,
+    pages: () => Array.from(document.querySelectorAll(".page")).map((p2) => {
+      var _a, _b;
+      return { no: p2.dataset.idx, active: p2.classList.contains("is-active"), head: ((_a = p2.querySelector(".hl")) == null ? void 0 : _a.textContent) || "", desc: ((_b = p2.querySelector(".desc")) == null ? void 0 : _b.textContent) || "" };
+    }),
+    feedTab: () => app.tab,
     bestPartner: () => app.bestPartner,
     goto: (t2) => go(t2),
     /* 검증용 — 음력 입력이 양력으로 어떻게 바뀌는지 */
@@ -10013,6 +9742,6 @@
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "5.0.0"
+    version: "6.0.0"
   };
 })();

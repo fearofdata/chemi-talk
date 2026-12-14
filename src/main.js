@@ -8,8 +8,8 @@ import { buildTodayHub } from './core/todayHub.js';
 import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
-  renderOnboarding, renderChemi, renderMe, renderGroup, renderInvite, renderToday,
-  renderCalendar, tenGodPanelHtml, birthField,
+  renderOnboarding, renderChemi, renderMe, renderInvite, renderPeople,
+  tenGodPanelHtml, birthField,
 } from './ui/views.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
@@ -85,7 +85,7 @@ const app = {
     rel: 'all',
     pairOpen: false,
   },
-  tab: 'today',
+  tab: 'me',
   checks: loadChecks(),
   checkDate: isoOf(new Date()),
   todayDataUrl: null,
@@ -190,13 +190,22 @@ function derive() {
     app.yearChips = [];
   }
 
-  const lp = app.state.lastPair;
+  let lp = app.state.lastPair;
+  if (!lp && app.me && app.people[0]) {
+    lp = { aId: 'me', bId: app.people[0].id };
+    app.state.lastPair = lp;
+  }
   if (app.me && lp?.bId) {
     const aRaw = lp.aId === 'me' ? app.me : app.people.find((p) => p.id === lp.aId);
     const bRaw = app.people.find((p) => p.id === lp.bId);
     app.pair = aRaw && bRaw ? analyzePair(aRaw, bRaw, app.today) : null;
   } else {
     app.pair = null;
+  }
+  /* 마지막으로 보던 사람이 지워졌으면 첫 사람으로 */
+  if (!app.pair && app.me && app.people[0]) {
+    app.state.lastPair = { aId: 'me', bId: app.people[0].id };
+    app.pair = analyzePair(app.me, app.people[0], app.today);
   }
   if (app.me && app.ui.groupIds.length) {
     const members = app.ui.groupIds.map((id) => app.people.find((p) => p.id === id)).filter(Boolean);
@@ -209,26 +218,93 @@ function derive() {
 function currentView() {
   if (!app.me) return app.invite ? renderInvite(app) : renderOnboarding(app);
   if (app.invite) return renderInvite(app);
-  if (app.tab === 'group') return renderGroup(app);
-  if (app.tab === 'me') return renderMe(app);
-  if (app.tab === 'calendar') return renderCalendar(app);
-  if (app.tab === 'today') return renderToday(app);
-  return renderChemi(app);
+  if (app.tab === 'people') return renderPeople(app);
+  if (app.tab === 'chemi') return renderChemi(app);
+  return renderMe(app);
 }
 
-function render() {
+/* ---------------- 풀스크린 피드 모션 ---------------- */
+const pad2 = (n) => String(n).padStart(2, '0');
+let feedObserver = null;
+
+function setIndicator(n, total) {
+  const ind = document.getElementById('page-ind');
+  if (ind) ind.textContent = `${pad2(n)} / ${pad2(total)}`;
+}
+
+/* 검은 지면이 올라오면 상단 제호도 같이 반전한다 */
+function syncTopbar(page) {
+  const bar = document.querySelector('.topbar');
+  if (bar) bar.classList.toggle('invert', Boolean(page && page.classList.contains('invert')));
+}
+
+function parallax(feed, pages) {
+  const h = feed.clientHeight || 1;
+  pages.forEach((p) => {
+    const inner = p.querySelector('.visual-inner');
+    if (!inner) return;
+    const r = p.getBoundingClientRect();
+    const progress = (r.top + r.height / 2 - h / 2) / h;
+    const amp = (inner.parentElement?.clientHeight || 0) * 0.12;
+    inner.style.transform = `translate3d(0, ${(-progress * amp).toFixed(1)}px, 0)`;
+  });
+}
+
+function mountFeed() {
+  const feed = document.querySelector('.feed');
+  if (!feed) return;
+  const pages = Array.from(feed.querySelectorAll('.page'));
+  if (!pages.length) return;
+  pages[0].classList.add('is-active');
+  setIndicator(1, pages.length);
+  syncTopbar(pages[0]);
+
+  const reduce = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  if (feedObserver) feedObserver.disconnect();
+  if ('IntersectionObserver' in window) {
+    feedObserver = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting || e.intersectionRatio < 0.6) return;
+        pages.forEach((p) => p.classList.toggle('is-active', p === e.target));
+        setIndicator(Number(e.target.dataset.idx) || 1, pages.length);
+        syncTopbar(e.target);
+      });
+    }, { root: feed, threshold: [0.6] });
+    pages.forEach((p) => feedObserver.observe(p));
+  }
+
+  if (!reduce) {
+    let ticking = false;
+    feed.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        parallax(feed, pages);
+      });
+    }, { passive: true });
+    parallax(feed, pages);
+  }
+}
+
+function render(opts = {}) {
   derive();
   const root = document.getElementById('app');
-  const prevFeed = root.querySelector('.feed');
-  const feedScroll = prevFeed ? prevFeed.scrollTop : 0;
+  const prev = root.querySelector('.feed');
+  const keep = opts.keep === true && prev;
+  const active = keep ? prev.querySelector('.page.is-active') : null;
+  const keepIdx = active ? Number(active.dataset.idx) : 0;
+
   root.innerHTML = currentView();
-  const nextFeed = root.querySelector('.feed');
-  if (nextFeed) {
-    nextFeed.scrollTop = feedScroll;
-    if (!feedScroll) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-  } else if (app.tab !== 'group') {
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  mountFeed();
+
+  const next = root.querySelector('.feed');
+  if (next) {
+    const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
+    next.scrollTop = target ? target.offsetTop : 0;
   }
+  window.scrollTo(0, 0);
 }
 
 /* ---------------- 폼 값 읽기 ---------------- */
@@ -401,8 +477,27 @@ function sheetEditMe(opts = {}) {
   }
 }
 
-function sheetInvite(url, title = '케미 초대장') {
+/* 여러 명 비교 — 고른 사람들과의 케미를 한 장에 */
+function sheetCompare(ids) {
+  if (!app.me) return;
+  const people = (ids || []).map((id) => app.people.find((p) => p.id === id)).filter(Boolean);
+  if (people.length < 2) { d.toast('두 명 이상 골라 주세요'); return; }
+  const g = analyzeGroup(app.me, people, app.today);
   openSheet(`
+    <h2>여러 명 비교</h2>
+    <p class="sub">${people.length + 1}명이 모이면 이런 판이에요 · 평균 ${g.avg}점</p>
+    <div class="rank">
+      ${g.pairs.map((p, i) => `<div class="rank-row ${i === 0 ? 'first' : ''}">
+        <span class="nm">${d.esc(p.a.name)} × ${d.esc(p.b.name)}</span>
+        <span class="sc">${p.score}</span>
+      </div>`).join('')}
+    </div>
+    <p class="foot-note">가장 잘 맞는 쌍은 ${d.esc(g.best.a.name)} × ${d.esc(g.best.b.name)} (${g.best.score}점), 가장 부딪히는 쌍은 ${d.esc(g.conflict.a.name)} × ${d.esc(g.conflict.b.name)} (${g.conflict.score}점)이에요.</p>
+    <button class="btn ghost mt16" data-act="close-sheet">닫기</button>
+  `);
+}
+
+function sheetInvite(url, title = '케미 초대장') {  openSheet(`
     <h2>케미 초대장</h2>
     <p class="sub">상대가 링크를 열면 생일만 넣고 바로 케미를 봐요.</p>
     <div class="link-box" style="margin-top:12px"><span>${d.esc(url)}</span></div>
@@ -523,8 +618,8 @@ function sheetTodayShare() {
 /* ---------------- 동작 ---------------- */
 function go(tab) {
   app.tab = tab;
-  if (tab !== 'group') app.ui.groupIds = [];
-  if (tab !== 'chemi') { app.ui.pairOpen = false; app.ui.selectMode = false; app.ui.selected = []; }
+  app.ui.groupIds = [];
+  if (tab !== 'people') { app.ui.selectMode = false; app.ui.selected = []; }
   render();
 }
 
@@ -532,7 +627,7 @@ function toggleTheme() {
   app.ui.theme = app.ui.theme === 'dark' ? 'light' : 'dark';
   try { localStorage.setItem(THEME_KEY, app.ui.theme); } catch (e) { /* noop */ }
   applyTheme(app.ui.theme);
-  render();
+  render({ keep: true });
 }
 
 async function startFromOnboarding() {
@@ -544,8 +639,8 @@ async function startFromOnboarding() {
   app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
   save();
   app.ui.situation = 'usual';
-  d.toast(`${app.state.me.name} 저장됨 — 오늘 운세부터 볼게요`);
-  go('today');
+  d.toast(`${app.state.me.name} 저장됨 — 오늘 한 줄부터 볼게요`);
+  go('me');
 }
 
 async function copyUrl(url) {
@@ -586,11 +681,40 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'tab') { go(el.dataset.tab); return; }
   if (act === 'theme') { toggleTheme(); return; }
-  if (act === 'back') { app.ui.pairOpen = false; app.ui.selectMode = false; go('chemi'); return; }
+  if (act === 'back') { app.ui.selectMode = false; go('people'); return; }
 
   if (act === 'rel') {
     app.ui.rel = el.dataset.rel || 'all';
     render();
+    return;
+  }
+
+  if (act === 'pillar-sheet') {
+    const key = el.dataset.key;
+    const sd = app.sajuDetail;
+    if (!sd) return;
+    app.ui.pillar = key;
+    const p = sd.panels?.[key];
+    openSheet(`
+      <h2>${d.esc(p ? p.label : '자리')} 풀이</h2>
+      <p class="sub">${d.esc(p?.stageText || '')}</p>
+      ${tenGodPanelHtml(sd, key)}
+      <button class="btn ghost mt16" data-act="close-sheet">닫기</button>
+    `);
+    return;
+  }
+
+  if (act === 'ilju-detail') {
+    const sd = app.sajuDetail;
+    if (!sd) return;
+    const day = sd.pillars.find((x) => x.isDay);
+    openSheet(`
+      <h2>${day ? `${day.stemHanja}${day.branchHanja}` : '일주'} · 네 기둥</h2>
+      <p class="sub">${d.esc(sd.geukguk.name)} · ${d.esc(sd.strength.plain)}</p>
+      ${tenGodPanelHtml(sd, 'day')}
+      ${sd.story ? `<div class="divider"></div><p class="tgfoot">${d.esc(sd.story.summary.headline)}</p>${sd.story.summary.paragraphs.map((t) => `<p class="card-body">${d.esc(t)}</p>`).join('')}` : ''}
+      <button class="btn ghost mt16" data-act="close-sheet">닫기</button>
+    `);
     return;
   }
 
@@ -651,13 +775,6 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
-  if (act === 'feed-jump') {
-    const feed = document.getElementById('chemi-feed');
-    const target = feed?.querySelector(`[data-fp="${el.dataset.fp}"]`);
-    if (feed && target) feed.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
-    return;
-  }
-
   if (act === 'open-image') {
     const canvas = document.querySelector('#sheet-root canvas');
     if (!canvas) return;
@@ -688,9 +805,7 @@ document.addEventListener('click', async (ev) => {
   }
   if (act === 'day') {
     app.ui.selectedDate = el.dataset.date;
-    document.querySelectorAll('.dcell.sel').forEach((n) => n.classList.remove('sel'));
-    el.classList.add('sel');
-    render();
+    render({ keep: true });
     return;
   }
 
@@ -702,10 +817,19 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  if (act === 'open-pair') {
+    const [first, second] = app.ui.selected;
+    app.state.lastPair = { aId: first, bId: second };
+    app.ui.selectMode = false;
+    save();
+    go('chemi');
+    return;
+  }
+
   if (act === 'toggle-select') {
     app.ui.selectMode = !app.ui.selectMode;
     app.ui.selected = [];
-    render();
+    render({ keep: true });
     return;
   }
 
@@ -714,43 +838,23 @@ document.addEventListener('click', async (ev) => {
     const i = app.ui.selected.indexOf(id);
     if (i >= 0) app.ui.selected.splice(i, 1);
     else app.ui.selected.push(id);
-    document.querySelectorAll('[data-act="select"]').forEach((row) => {
-      const on = app.ui.selected.includes(row.dataset.id);
-      row.classList.toggle('on', on);
-      row.style.background = on ? 'var(--surface)' : '';
-      const chk = row.querySelector('.hbox');
-      if (chk) {
-        chk.classList.toggle('on', on);
-        chk.style.background = on ? 'var(--accent)' : '';
-        chk.style.borderColor = on ? 'var(--accent)' : '';
-      }
-    });
-    const hint = document.querySelector('[data-select-hint]');
-    if (hint) hint.textContent = `두 명이면 둘 사이, 세 명 이상이면 모임 · ${app.ui.selected.length}명 선택`;
-    const b1 = document.querySelector('[data-act="open-pair"]');
-    const b2 = document.querySelector('[data-act="open-group"]');
-    if (b1) b1.disabled = app.ui.selected.length !== 2;
-    if (b2) {
-      b2.disabled = app.ui.selected.length < 3;
-      b2.textContent = app.ui.selected.length >= 3 ? `모임 케미 (${app.ui.selected.length + 1}명)` : '모임 케미';
-    }
-    return;
-  }
-
-  if (act === 'open-pair') {
-    const [first, second] = app.ui.selected;
-    app.state.lastPair = { aId: first, bId: second };
-    app.ui.selectMode = false;
-    app.ui.pairOpen = true;
-    save();
-    go('chemi');
+    render({ keep: true });
     return;
   }
 
   if (act === 'open-group') {
-    app.ui.groupIds = [...app.ui.selected];
+    const ids = [...app.ui.selected];
+    if (ids.length === 1) { d.toast('두 명 이상 골라 주세요'); return; }
+    if (!ids.length) return;
+    app.ui.groupIds = ids;
     app.ui.selectMode = false;
-    go('group');
+    if (ids.length === 2) {
+      app.state.lastPair = { aId: ids[0], bId: ids[1] };
+      save();
+      go('chemi');
+      return;
+    }
+    sheetCompare(ids);
     return;
   }
 
@@ -866,6 +970,8 @@ document.addEventListener('click', async (ev) => {
     }
     return;
   }
+
+  if (act === 'open-compare') { sheetCompare(app.ui.selected); return; }
 
   if (act === 'invite-save') {
     if (!app.state.me && app.inviteSaved?.me) app.state.me = app.inviteSaved.me;
@@ -1012,7 +1118,7 @@ document.addEventListener('input', (ev) => {
     app.tab = 'invite';
   } else {
     derive();
-    app.tab = app.me ? 'today' : 'chemi';
+    app.tab = app.me ? 'me' : 'people';
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
   render();
@@ -1043,11 +1149,13 @@ window.__chemi = {
   },
   calendarData: () => app.calendar,
   calendarDay: () => app.calendarDay,
+  pages: () => Array.from(document.querySelectorAll('.page')).map((p) => ({ no: p.dataset.idx, active: p.classList.contains('is-active'), head: p.querySelector('.hl')?.textContent || '', desc: p.querySelector('.desc')?.textContent || '' })),
+  feedTab: () => app.tab,
   bestPartner: () => app.bestPartner,
   goto: (t) => go(t),
   /* 검증용 — 음력 입력이 양력으로 어떻게 바뀌는지 */
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '5.0.0',
+  version: '6.0.0',
 };
