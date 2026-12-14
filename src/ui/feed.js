@@ -71,6 +71,7 @@ export function page(o) {
     <div class="copy">
       ${o.head ? `<h1 class="hl">${o.head}</h1>` : ''}
       ${o.desc ? `<p class="desc">${o.desc}</p>` : ''}
+      ${o.note ? `<p class="ide">${o.note}</p>` : ''}
       ${o.foot ? `<div class="foot">${o.foot}</div>` : ''}
     </div>
     ${rich ? `<div class="rbody" data-rbody>${o.body}</div>` : ''}

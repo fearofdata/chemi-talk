@@ -7613,6 +7613,7 @@
     <div class="copy">
       ${o2.head ? `<h1 class="hl">${o2.head}</h1>` : ""}
       ${o2.desc ? `<p class="desc">${o2.desc}</p>` : ""}
+      ${o2.note ? `<p class="ide">${o2.note}</p>` : ""}
       ${o2.foot ? `<div class="foot">${o2.foot}</div>` : ""}
     </div>
     ${rich ? `<div class="rbody" data-rbody>${o2.body}</div>` : ""}
@@ -7965,6 +7966,7 @@
     });
   }
   function meIljuPage(app2, sd, r2) {
+    var _a, _b, _c, _d;
     const day = sd.pillars.find((p2) => p2.isDay);
     const glyph = day ? `${day.stemHanja}${day.branchHanja}` : "";
     const actions = `<button class="mini" data-act="open-edit-me">\uC218\uC815</button><button class="mini" data-act="ilju-detail">\uC790\uC138\uD788</button>`;
@@ -7974,7 +7976,8 @@
       action: actions,
       visual: iljuVisual(glyph, day, sd),
       head: esc(clip2(r2.character.nickname, 30)),
-      desc: esc(clip(r2.character.fact, 52))
+      desc: esc(clip(r2.character.fact, 52)),
+      note: esc(((_d = (_c = (_b = (_a = sd.panels) == null ? void 0 : _a.day) == null ? void 0 : _b.rows) == null ? void 0 : _c[0]) == null ? void 0 : _d.read) || "")
     });
   }
   function iljuVisual(glyph, day, sd) {

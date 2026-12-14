@@ -252,6 +252,7 @@ function meIljuPage(app, sd, r) {
     visual: iljuVisual(glyph, day, sd),
     head: d.esc(clip2(r.character.nickname, 30)),
     desc: d.esc(clip(r.character.fact, 52)),
+    note: d.esc(sd.panels?.day?.rows?.[0]?.read || ''),
   });
 }
 
