@@ -234,8 +234,11 @@ function setIndicator(n, total) {
 
 /* 검은 지면이 올라오면 상단 제호도 같이 반전한다 */
 function syncTopbar(page) {
+  const on = Boolean(page && page.classList.contains('invert'));
   const bar = document.querySelector('.topbar');
-  if (bar) bar.classList.toggle('invert', Boolean(page && page.classList.contains('invert')));
+  if (bar) bar.classList.toggle('invert', on);
+  const tabs = document.querySelector('.tabbar');
+  if (tabs) tabs.classList.toggle('invert', on);
 }
 
 function parallax(feed, pages) {

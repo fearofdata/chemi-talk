@@ -8780,8 +8780,11 @@
     if (ind) ind.textContent = `${pad24(n2)} / ${pad24(total)}`;
   }
   function syncTopbar(page2) {
+    const on = Boolean(page2 && page2.classList.contains("invert"));
     const bar = document.querySelector(".topbar");
-    if (bar) bar.classList.toggle("invert", Boolean(page2 && page2.classList.contains("invert")));
+    if (bar) bar.classList.toggle("invert", on);
+    const tabs = document.querySelector(".tabbar");
+    if (tabs) tabs.classList.toggle("invert", on);
   }
   function parallax(feed, pages) {
     const h2 = feed.clientHeight || 1;

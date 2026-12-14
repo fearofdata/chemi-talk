@@ -835,6 +835,10 @@ html, body { height: 100%; overflow: hidden; }
 .topbar.invert .pind { color: #f4f1ea; }
 .topbar.invert .tog { color: rgba(244,241,234,.7); border-color: rgba(244,241,234,.3); }
 
+.tabbar.invert { background: #141310; border-top-color: rgba(244,241,234,.18); }
+.tabbar.invert .tab { color: rgba(244,241,234,.6); }
+.tabbar.invert .tab.on { color: #f4f1ea; }
+
 /* ── 하단 고정 탭바 (텍스트만) ────────────────────────────── */
 .tabbar {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
