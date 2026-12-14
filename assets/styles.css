@@ -152,8 +152,8 @@ ul, ol { list-style: none; }
 .page { padding: 20px 20px 34px; }
 .sect { margin-top: 30px; }
 .cap {
-  display: block; font-family: var(--mono); font-size: 10px; font-weight: 500;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+  display: block; font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);
 }
 .cap.ac { color: var(--accent); }
 .lead { font-size: 15px; line-height: 1.62; color: var(--ink-2); word-break: keep-all; }
@@ -173,7 +173,7 @@ ul, ol { list-style: none; }
 .sec-t { font-family: var(--serif); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.24; }
 .sec-hint {
   grid-column: 2; margin-top: 4px;
-  font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--ink-3); line-height: 1.4;
 }
 .sec-body { padding-top: 2px; }
@@ -185,7 +185,7 @@ ul, ol { list-style: none; }
 /* ── 커버 ──────────────────────────────────────────────────── */
 .cover-h {
   font-family: var(--serif); font-weight: 700;
-  font-size: clamp(29px, 8.4vw, 39px); line-height: 1.16; letter-spacing: -0.02em;
+  font-size: clamp(33px, 9.4vw, 43px); line-height: 1.15; letter-spacing: -0.02em;
   word-break: keep-all;
 }
 .cover .lead { margin-top: 10px; }
@@ -224,7 +224,7 @@ ul, ol { list-style: none; }
 /* 브리프 줄 */
 .briefs { margin-top: 4px; border-top: 1px solid var(--hair); }
 .brief { display: flex; gap: 12px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--hair); }
-.brief .cap { flex: 0 0 92px; padding-top: 2px; }
+.brief .cap { flex: 0 0 108px; padding-top: 2px; }
 .brief b { flex: 1; font-size: 15px; font-weight: 600; line-height: 1.45; word-break: keep-all; }
 
 /* ── 목차형 접기 ───────────────────────────────────────────── */
