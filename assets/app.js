@@ -8840,7 +8840,7 @@
   var themeMeta = (app2, meta, opts = {}) => topbar(app2, { meta, ...opts });
   var BB = (label, lines, cls = "") => `<div class="bb ${cls}">
   ${label ? `<div class="bb-k">${es(label)}</div>` : ""}
-  ${(lines || []).filter(Boolean).map((l2) => `<p class="bb-l">${l2}</p>`).join("")}
+  ${(lines || []).filter(Boolean).map((l2) => /^\s*</.test(l2) ? l2 : `<p class="bb-l">${l2}</p>`).join("")}
 </div>`;
   var ROWS = (items) => `<div class="brows">${items.filter((x2) => x2 && x2.v).map((x2) => `<div class="brow">
   <span class="br-k">${es(x2.k)}</span><span class="br-v">${es(x2.v)}</span>
@@ -9395,7 +9395,7 @@
     const closerPoint = L2.pick(closerPool.point, `${pair.pairKey}|closer|p`);
     const closerCheats = L2.pickMany(closerPool.cheat, 2, `${pair.pairKey}|closer|cheat`);
     const role = powerDynamic(a2, b2);
-    const roleLine = rel === "\uB3D9\uB8CC" ? WORK_ROLE[role.god] || WORK_ROLE.\uBE44\uACAC : role;
+    const roleLine = rel === "\uB3D9\uB8CC" ? { ...role, ...WORK_ROLE[role.god] || WORK_ROLE.\uBE44\uACAC } : role;
     const origin = originOf(a2, b2);
     const meet = rel === "\uB3D9\uB8CC" ? WORK_MEET[origin.elementKey] || WORK_MEET.same : origin.meet;
     const golden = ((_a = app2.todayHub) == null ? void 0 : _a.golden) || "";
@@ -9418,7 +9418,7 @@
     const workB = origin.work.b.split(b2.name).join("").trim();
     const sameWork = workA === workB;
     const modeBody = mode === "work" ? [
-      sameWork ? `<p class="bb-l">${es(a2.name)}\xB7${es(b2.name)} \uB458 \uB2E4 ${es(clip(workA, 46))}</p>` : `<p class="bb-l">${es(clip(origin.work.a, 58))}</p><p class="bb-l">${es(clip(origin.work.b, 58))}</p>`,
+      sameWork ? `<p class="bb-l">${es(a2.name)}\xB7${es(b2.name)} \uB458 \uB2E4 ${es(clip(workA.replace(/^쪽은\s*/, ""), 46))}</p>` : `<p class="bb-l">${es(clip(origin.work.a, 58))}</p><p class="bb-l">${es(clip(origin.work.b, 58))}</p>`,
       KEYLINE("\uBD80\uB52A\uD788\uB294 \uC9C0\uC810", clip(origin.work.diff, 42))
     ].join("") : [
       `<p class="bb-l">${es(clip(origin.life.a, 52))}</p>`,

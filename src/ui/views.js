@@ -50,7 +50,7 @@ const themeMeta = (app, meta, opts = {}) => topbar(app, { meta, ...opts });
 /* ── 본문 조각 ─────────────────────────────────────────── */
 const BB = (label, lines, cls = '') => `<div class="bb ${cls}">
   ${label ? `<div class="bb-k">${es(label)}</div>` : ''}
-  ${(lines || []).filter(Boolean).map((l) => `<p class="bb-l">${l}</p>`).join('')}
+  ${(lines || []).filter(Boolean).map((l) => (/^\s*</.test(l) ? l : `<p class="bb-l">${l}</p>`)).join('')}
 </div>`;
 
 const ROWS = (items) => `<div class="brows">${items.filter((x) => x && x.v).map((x) => `<div class="brow">
@@ -634,7 +634,9 @@ export function renderPairFeed(app) {
   const closerCheats = L.pickMany(closerPool.cheat, 2, `${pair.pairKey}|closer|cheat`);
 
   const role = powerDynamic(a, b);
-  const roleLine = rel === '동료' ? (WORK_ROLE[role.god] || WORK_ROLE.비견) : role;
+  const roleLine = rel === '동료'
+    ? { ...role, ...(WORK_ROLE[role.god] || WORK_ROLE.비견) }
+    : role;
   const origin = originOf(a, b);
   const meet = rel === '동료' ? (WORK_MEET[origin.elementKey] || WORK_MEET.same) : origin.meet;
   const golden = app.todayHub?.golden || '';
@@ -662,7 +664,7 @@ export function renderPairFeed(app) {
   const modeBody = mode === 'work'
     ? [
       sameWork
-        ? `<p class="bb-l">${es(a.name)}·${es(b.name)} 둘 다 ${es(clip(workA, 46))}</p>`
+        ? `<p class="bb-l">${es(a.name)}·${es(b.name)} 둘 다 ${es(clip(workA.replace(/^쪽은\s*/, ''), 46))}</p>`
         : `<p class="bb-l">${es(clip(origin.work.a, 58))}</p><p class="bb-l">${es(clip(origin.work.b, 58))}</p>`,
       KEYLINE('부딪히는 지점', clip(origin.work.diff, 42)),
     ].join('')
