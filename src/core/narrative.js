@@ -21,6 +21,13 @@ function iGa(word = '') {
   return hasJong ? '이' : '가';
 }
 
+/** 받침 여부로 '을/를' */
+function eulReul(word = '') {
+  const last = word.charCodeAt(word.length - 1) - 0xac00;
+  const hasJong = last >= 0 && last <= 11171 && last % 28 !== 0;
+  return hasJong ? '을' : '를';
+}
+
 function pillarByKey(me) {
   return Object.fromEntries((me.pillarsDetail || []).map((p) => [p.key, p]));
 }
@@ -60,18 +67,14 @@ export function buildPillarNarrative(me, adv) {
     const stage = adv && adv.stages ? adv.stages[key] : '';
     const stagePlain = STAGES12[stage] || '';
     const hGroup = firstHiddenGroup(adv, key);
-    const hidden = hGroup
-      ? `${STORY_LABEL.hiddenPrefix} ${HIDDEN_LAYER[hGroup]}.`
-      : '';
-    const bodyParts = [block ? block.body : '', stagePlain ? `${STORY_LABEL.stagePrefix} ${stagePlain}` : ''];
-    if (hidden) bodyParts.push(hidden);
+    const hidden = hGroup ? HIDDEN_LAYER[hGroup] : '';
     return {
       key,
       label: pos.label,
       field: pos.field,
       stage: pos.stage,
       headline: block ? block.title : '담백하게 이어지는 자리',
-      body: bodyParts.filter(Boolean).join(' '),
+      body: block ? block.body : '',
       clause: block ? block.clause : '담백하게 이어지는 자리',
       hidden,
       stageLabel: stage,
@@ -189,9 +192,11 @@ export function buildSinsalNarrative(me, adv) {
   let close;
   if (!all.length) close = SINSAL_STORY.closeEmpty;
   else if (hardCore.length && goodCore.length) {
+    const hardName = firstHard ? firstHard.name : '칼 같은 기운';
     close = SINSAL_STORY.closeMixed
       .replaceAll('{dayName}', dayNames[0] || (all[0] && all[0].name) || '이 자리')
-      .replaceAll('{hardName}', firstHard ? firstHard.name : '칼 같은 기운');
+      .replaceAll('{hardName}', hardName)
+      .replaceAll('{josa2}', eulReul(hardName));
   } else if (hardCore.length && !goodCore.length) {
     close = SINSAL_STORY.closeHard.replaceAll('{dayName}', dayNames[0] || (all[0] && all[0].name) || '이 자리');
   } else {

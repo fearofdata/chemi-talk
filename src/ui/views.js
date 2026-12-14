@@ -4,7 +4,10 @@ import { SITUATIONS } from '../content/archetype.js';
 import { MOOD_MAKER, MOOD_MAKER_LINE, GROUP_LINE, ELEMENT_HOOK } from '../content/group.js';
 import { ELEMENT_LABEL } from '../core/saju.js';
 import { ELEMENT_COLOR, ELEMENT_SOFT } from '../content/sajuReport.js';
+import { STORY_LABEL } from '../content/pillarStory.js';
 import * as d from './dom.js';
+
+const STORY_TAG = { stage: STORY_LABEL.stageTag, hidden: STORY_LABEL.hiddenTag };
 
 const TABS = [
   { key: 'today', label: '오늘', icon: 'sun' },
@@ -126,7 +129,7 @@ export function renderOnboarding(app) {
         </div>
       </div>
       <div class="mt16"><button type="submit" class="btn primary">내 사주 열기</button></div>
-      <p class="foot-note">생일만 넣으면 오늘 운세와 내 사주, 달력, 케미까지 네 가지가 바로 열려요. 내 정보는 이 기기에만 저장됩니다.</p>
+      <p class="foot-note">생일만 넣으면 오늘 운세와 내 사주, 달력, 케미까지 네 가지가 바로 열려요. 내 정보는 이 기기에만 저장돼요.</p>
     </form>
   </div>`;
 }
@@ -243,7 +246,7 @@ function wongukHtml(sd, openKey = 'day') {
       <div class="card-title">기운의 구성 <span class="opt2">나 · 표현 · 돈 · 일 · 배움</span></div>
       <div class="gbars">${godBars}</div>
       <div class="rel">
-        <div class="rel-t">원국 안에서 서로 얽힌 자리</div>
+        <div class="rel-t">서로 부딪히거나 묶이는 자리</div>
         ${rel}
       </div>
     </div>
@@ -275,10 +278,12 @@ function storyHtml(sd) {
       <div class="sc-head"><span class="sc-pos">${d.esc(p.label)}</span><span class="sc-field">${d.esc(p.field)}</span></div>
       <div class="sc-title">${d.esc(p.headline)}</div>
       <p class="sc-body">${d.esc(p.body)}</p>
+      ${p.stagePlain ? `<p class="sc-flow"><b>${d.esc(STORY_TAG.stage)}</b> ${d.esc(p.stagePlain)}</p>` : ''}
+      ${p.hidden ? `<div class="sc-note"><b>${d.esc(STORY_TAG.hidden)}</b><span>${d.esc(p.hidden)}</span></div>` : ''}
       ${p.empty ? `<button class="btn ghost sm mt8" data-act="open-edit-me">출생시간 넣고 열기</button>` : ''}
     </div>`).join('');
   return `<div class="section" data-saju-story>
-    <div class="section-title"><h2>네 기둥 이야기</h2><span class="hint">년 · 월 · 일 · 시를 한 편씩</span></div>
+    <div class="section-title"><h2>네 기둥 이야기</h2><span class="hint">년 · 월 · 일 · 시, 네 개의 축</span></div>
     <div class="story-grid">${cards}</div>
     <div class="card gold mt12" data-saju-story-summary>
       <div class="card-title">${d.esc(st.summary.title)} <span class="opt2">${d.esc(st.summary.hint)}</span></div>
@@ -307,11 +312,11 @@ function elementLifeHtml(sd) {
     <div class="section-title"><h2>기운이 넘칠 때 · 비었을 때</h2><span class="hint">내 생활에 어떻게 나타나는지</span></div>
     <div class="card">
       <div class="elife-head"><span class="chip" style="color:${ELEMENT_COLOR[sd.strong.e]};background:${ELEMENT_SOFT[sd.strong.e]}">가장 강한 기운 · ${d.esc(sd.strong.label)}</span></div>
-      <p class="elife-lead">${d.esc(sd.strong.text)}</p>
+      <p class="elife-lead">${d.esc(sd.strong.label)}이 넘칠 때 하루가 이렇게 흘러가요.</p>
       <div class="elife-rows">${lifeRows(sd.strong.life)}</div>
       <div class="divider"></div>
       <div class="elife-head"><span class="chip weak">부족한 기운 · ${d.esc(sd.weak.label)}</span></div>
-      <p class="elife-lead">${d.esc(sd.weak.text)}</p>
+      <p class="elife-lead">${d.esc(sd.weak.label)}이 비었을 때 나타나는 모양이에요.</p>
       <div class="elife-rows" data-elife-weak>${lifeRows(sd.weak.life)}</div>
       <div class="fills"><b>비어 있는 쪽을 채우는 법</b>${sd.weak.fills.map((f) => `<span>${d.esc(f)}</span>`).join('')}</div>
     </div>
@@ -336,22 +341,22 @@ function sinsalHtml(sd) {
       <div class="sal-pos-head"><b>${d.esc(g.label)}</b><span>${d.esc(g.field)}</span></div>
       ${g.missing
         ? '<p class="small muted">출생시간을 넣으면 이 자리까지 열려요.</p>'
-        : (list.length ? `<div class="sals">${chips}</div><div class="sal-detail">${details}</div>` : '<p class="small muted">이 자리에는 눈에 띄는 무기가 없어요. 담백하게 이어지는 쪽입니다.</p>')}
+        : (list.length ? `<div class="sals">${chips}</div><div class="sal-detail">${details}</div>` : '<p class="small muted">이 자리에는 눈에 띄는 재주가 없어요. 담백하게 이어지는 쪽이에요.</p>')}
     </div>`;
   }).join('');
 
   const bullets = s.bullets.map((b) => `<div class="bullet"><span class="d"></span><span><b>${d.esc(b.pillar)} · ${d.esc(b.name)}</b> — ${d.esc(b.at)}</span></div>`).join('');
 
   return `<div class="section" data-saju-sinsal>
-    <div class="section-title"><h2>타고난 무기</h2><span class="hint">자리마다 쓰임이 달라요</span></div>
+    <div class="section-title"><h2>타고난 재주</h2><span class="hint">자리마다 쓰임이 달라요</span></div>
     <div class="card">
-      <p class="card-body">같은 이름이라도 어느 기둥에 앉았는지에 따라 쓰이는 곳이 달라져요. 이름을 누르면 그 자리에서의 뜻이 열립니다.</p>
+      <p class="card-body">같은 이름이라도 어느 기둥에 앉았는지에 따라 쓰이는 곳이 달라져요. 이름을 누르면 그 자리에서의 뜻이 열려요.</p>
       <div class="sal-pos-list">${groups}</div>
-      <p class="tgfoot">핵심은 그 자리에서 자주 쓰는 무기, 보조는 가끔 튀어나오는 결이에요.</p>
+      <p class="tgfoot">핵심은 그 자리에서 자주 꺼내 쓰는 재주, 보조는 가끔 튀어나오는 결이에요.</p>
     </div>
 
     <div class="card mt12" data-sinsal-story>
-      <div class="card-title">이 무기들을 겹쳐 보면 <span class="opt2">자리별 종합</span></div>
+      <div class="card-title">이 재주들을 겹쳐 보면 <span class="opt2">자리별 종합</span></div>
       <p class="story-p">${d.esc(s.story.open)}</p>
       <p class="small muted">${d.esc(s.story.walkLead)}</p>
       <div class="bullets">${bullets}</div>
@@ -380,7 +385,7 @@ function weaponHtml(sd) {
   const y = sd.yongsin;
 
   return `<div class="section" data-saju-weapon>
-    <div class="section-title"><h2>나를 돕는 무기</h2><span class="hint">용신 · 신살 · 비어 있는 자리</span></div>
+    <div class="section-title"><h2>나를 돕는 것들</h2><span class="hint">용신 · 신살 · 비어 있는 자리</span></div>
 
     <div class="card gold" data-saju-yongsin>
       <div class="wrap">
@@ -408,7 +413,7 @@ function daeunHtml(sd) {
       <div class="dn-k">지금 지나는 10년</div>
       <div class="dn-v">${d.esc(cur.ganzhi)} · ${d.esc(cur.stemGod)} / ${d.esc(cur.branchGod)}</div>
       <div class="dn-s">${cur.startAge}~${cur.endAge}살 (${cur.startYear}년 시작)</div>
-      <p class="dn-p">${d.esc(cur.tip || '지금 구간의 결을 그대로 쓰면 됩니다.')}</p>
+      <p class="dn-p">${d.esc(cur.tip || '지금 구간의 결을 그대로 쓰면 돼요.')}</p>
     </div>` : ''}
     <div class="daeun-track">
       ${list.map((t) => `<div class="dn ${cur && t.startAge === cur.startAge ? 'on' : ''} ${t.startAge < (cur?.startAge ?? 0) ? 'past' : ''}">
@@ -469,9 +474,11 @@ export function renderMe(app) {
   const st = app.state.me || {};
   const invite = d.inviteUrl({ n: st.name || '나', b: st.birth, t: st.time || '', g: st.gender || 'F' });
 
+  const dayPillar = sd && sd.pillars ? sd.pillars.find((p) => p.isDay) : null;
+
   return `${header(app, '내 사주', '내 판 · 네 기둥 · 큰 흐름')}
   <div class="page" data-page="self">
-    <div class="card hero-card">
+    <div class="card hero-card" data-self-ilju>
       <div class="inline" style="gap:12px">
         ${d.avatar(st.name || '나', 'lg')}
         <div style="flex:1;min-width:0">
@@ -483,14 +490,19 @@ export function renderMe(app) {
         </div>
         <button class="icon-btn" data-act="open-edit-me" aria-label="내 정보 수정">${ICONS.edit}</button>
       </div>
+      ${dayPillar ? `<div class="wrap mt12" data-self-ilju-label>
+        <span class="chip gold">일주 · ${dayPillar.stemHanja}${dayPillar.branchHanja} ${d.esc(dayPillar.stem)}${d.esc(dayPillar.branch)}</span>
+        <span class="chip line">${d.esc(sd.dayPoint)}</span>
+        <span class="chip line">${d.esc(sd.dayElementLabel)} 기운</span>
+      </div>` : ''}
       <div class="nick" data-self-nick>${d.esc(r.character.nickname)}</div>
       <div class="tag">${d.esc(r.character.tag)}</div>
       <div class="fact mt12" data-self-fact>${d.esc(r.character.fact)}</div>
       <div class="innate">${d.esc(r.innate)}</div>
     </div>
 
-    ${sd ? wongukHtml(sd, app.ui?.pillar || 'day') : ''}
     ${sd ? storyHtml(sd) : ''}
+    ${sd ? wongukHtml(sd, app.ui?.pillar || 'day') : ''}
     ${sd ? elementLifeHtml(sd) : ''}
     ${sd ? `<div class="section"><div class="section-title"><h2>내 힘과 판</h2><span class="hint">세기 · 격</span></div>${strengthGeukgukHtml(sd)}</div>` : ''}
     ${sd ? weaponHtml(sd) : ''}
@@ -507,13 +519,13 @@ export function renderMe(app) {
         <button class="btn primary" data-act="open-self-share">${ICONS.share} 내 사주 카드 저장</button>
         <button class="btn ghost" data-act="open-invite" style="flex:0 0 112px">초대 링크</button>
       </div>
-      <p class="foot-note" style="margin:10px 0 0">카톡 프로필·스토리에 그대로 올리는 4:5 카드예요. 지금 리포트가 한 장에 담깁니다.</p>
+      <p class="foot-note" style="margin:10px 0 0">카톡 프로필·스토리에 그대로 올리는 4:5 카드예요. 지금 리포트가 한 장에 담겨요.</p>
     </div>
 
     <div class="section">
       <div class="talk good" data-self-cta>
         <h3>${ICONS.plus} 이제 누구랑 케미 볼까?</h3>
-        <p>상대 생일만 알면 케미가 바로 나와요. 모르면 내 초대 링크를 보내서 받아내면 됩니다.</p>
+        <p>상대 생일만 알면 케미가 바로 나와요. 모르면 내 초대 링크를 보내서 받아내면 돼요.</p>
         <button class="btn primary mt12" data-act="open-add">상대 추가하기</button>
         <button class="btn ghost mt8" data-act="copy-invite" data-url="${d.esc(invite)}">${ICONS.copy} 초대 링크 복사</button>
       </div>
@@ -594,7 +606,7 @@ export function renderCalendar(app) {
           <b>${c.label}</b><span>${d.esc(c.word)}</span>
         </button>`).join('')}
       </div>
-      <p class="foot-note">달을 누르면 그 달로 이동해요. 월별 흐름은 그 달의 기운이 내 사주와 만나는 방식으로 계산합니다.</p>
+      <p class="foot-note">달을 누르면 그 달로 이동해요. 월별 흐름은 그 달의 기운이 내 사주와 만나는 방식으로 봐요.</p>
     </div>
   </div>
   ${nav('calendar')}`;
@@ -652,7 +664,7 @@ function peopleStripHtml(app) {
     </div>`) : `<div class="empty">
       <div class="ic">✦</div>
       <b>아직 등록한 사람이 없어요</b>
-      <p>상대 생일만 알면 바로 케미가 나와요.<br/>모르면 초대 링크를 보내서 받아내면 됩니다.</p>
+      <p>상대 생일만 알면 바로 케미가 나와요.<br/>모르면 초대 링크를 보내서 받아내면 돼요.</p>
     </div>`}
     <div class="row mt12">
       <button class="btn primary" data-act="open-add">${ICONS.plus} 상대 추가</button>
@@ -887,7 +899,7 @@ export function renderInvite(app) {
   <div class="page" data-page="invite">
     <div class="hero">
       <h1>${d.esc(inv.n)}님이<br/><span class="hl">케미 초대장</span>을 보냈어요</h1>
-      <p>내 생일만 넣으면 케미가 바로 나와요. 시간은 몰라도 됩니다.</p>
+      <p>내 생일만 넣으면 케미가 바로 나와요. 시간은 몰라도 돼요.</p>
     </div>
     <div class="card mt16">
       <div class="inline" style="gap:12px">

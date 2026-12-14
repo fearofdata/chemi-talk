@@ -773,7 +773,7 @@ button.pillar:active { transform: scale(.98); }
 }
 
 /* ── 네 기둥 이야기 · 오행 생활 영향 · 신살 자리별 · 비어 있는 자리 ───────── */
-.story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.story-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .story-card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 14px 14px 15px; display: flex; flex-direction: column;
@@ -783,7 +783,12 @@ button.pillar:active { transform: scale(.98); }
 .story-card .sc-pos { font-size: 12px; font-weight: 800; letter-spacing: -0.02em; }
 .story-card .sc-field { font-size: 9.5px; font-weight: 700; color: var(--gold-ink); }
 .story-card .sc-title { font-size: 13px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.35; margin-bottom: 6px; }
-.story-card .sc-body { margin: 0; font-size: 11.5px; line-height: 1.68; color: var(--ink-2); font-weight: 500; }
+.story-card .sc-body { margin: 0; font-size: 13px; line-height: 1.72; color: var(--ink-2); font-weight: 500; }
+.story-card .sc-flow { margin: 9px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); font-weight: 500; }
+.story-card .sc-flow b { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--gold-ink); margin-bottom: 3px; }
+.story-card .sc-note { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line-2); display: flex; gap: 8px; align-items: baseline; }
+.story-card .sc-note b { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--ink-4); }
+.story-card .sc-note span { font-size: 12px; line-height: 1.65; color: var(--ink-3); font-weight: 500; }
 .story-lead { font-size: 12px; font-weight: 800; color: var(--gold-ink); margin: 4px 0 8px; }
 .story-p { margin: 0 0 9px; font-size: 12.5px; line-height: 1.72; color: var(--ink-2); font-weight: 500; }
 .story-p:last-child, .story-p.last { margin-bottom: 0; }

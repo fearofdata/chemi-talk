@@ -278,7 +278,7 @@ function sheetAddPerson() {
   const invite = inviteLinkForMe();
   openSheet(`
     <h2>상대 추가</h2>
-    <p class="sub">생일만 넣어도 돼요. 시간은 몰라도 됩니다.</p>
+    <p class="sub">생일만 넣어도 돼요. 시간은 몰라도 돼요.</p>
     <form id="form-add-person" autocomplete="off">
       ${personFormHtml('np')}
       <button type="submit" class="btn primary mt16">저장하고 케미 보기</button>
@@ -413,7 +413,7 @@ function sheetTodayShare() {
         <button type="submit" class="btn primary">${ICONS.share} 이미지 저장</button>
       </div>
     </form>
-    <p class="foot-note">오늘 하루 지나면 다시 만들어야 하는 카드예요. 지금 저장해두면 됩니다.</p>
+    <p class="foot-note">오늘 하루 지나면 다시 만들어야 하는 카드예요. 지금 저장해두면 돼요.</p>
   `);
   const canvas = document.getElementById('today-share-canvas');
   drawTodayCard(canvas, {

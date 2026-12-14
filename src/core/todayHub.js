@@ -28,6 +28,32 @@ function dateLabelOf(date) {
   return `${date.getMonth() + 1}월 ${date.getDate()}일 ${DAY_NAMES[date.getDay()]}요일`;
 }
 
+/** 앞 문장과 같은 말이 뒤에 또 나오면 겹치는 문장을 덜어낸다 */
+function bigrams(s = '') {
+  const t = s.replace(/[\s.,!?~·]/g, '');
+  const out = new Set();
+  for (let i = 0; i < t.length - 1; i += 1) out.add(t.slice(i, i + 2));
+  return out;
+}
+
+function tooSimilar(a = '', b = '') {
+  if (b.length < 8) return false;
+  const A = bigrams(a);
+  const B = bigrams(b);
+  if (!A.size || !B.size) return false;
+  let hit = 0;
+  B.forEach((g) => { if (A.has(g)) hit += 1; });
+  return hit / B.size >= 0.5;
+}
+
+function avoidRepeat(first = '', second = '') {
+  if (!first) return second;
+  const keep = String(second)
+    .split(/(?<=\.)\s+/)
+    .filter((sentence) => !tooSimilar(first, sentence));
+  return [first, ...keep].join(' ').trim();
+}
+
 function addDays(date, n) {
   const d = new Date(date.getTime());
   d.setDate(d.getDate() + n);
@@ -57,8 +83,7 @@ function presserOf(el) {
  * @param {object} fortune 오늘의 운세 카드 값(buildToday 결과)
  * @param {Date}   date    오늘 날짜
  */
-export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()) {
-  const t = todayScore(me, iljin);
+export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()) {  const t = todayScore(me, iljin);
   const key = t.key;
   const seed = `${me.key}|${iljin.date}`;
   const pickFor = (pool, tag) => pick(pool, `${seed}|${tag}`);
@@ -79,7 +104,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
   /* ── 사람 ── */
   const goodEl = supporterOf(me.dayElement);
   const badEl = presserOf(me.dayElement);
-  const peopleBody = `오늘은 ${ELEMENT_WORD[goodEl]} 사람이 잘 붙고, ${ELEMENT_WORD[badEl]} 사람과는 말이 엇갈리기 쉬움.`;
+  const peopleBody = `오늘은 ${ELEMENT_WORD[goodEl]} 사람이 잘 붙고, ${ELEMENT_WORD[badEl]} 사람과는 말이 엇갈리기 쉬워요.`;
   const links = [];
   if (daily?.nice) {
     links.push({
@@ -151,12 +176,12 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
         {
           key: 'worktime',
           title: '오늘 일 · 결정 타이밍',
-          body: `${fortune?.points?.[0]?.v || ''} ${pickFor(WORK_TAIL[key], 'work')}`.trim(),
+          body: avoidRepeat(fortune?.points?.[0]?.v || '', pickFor(WORK_TAIL[key], 'work')),
         },
         {
           key: 'money',
           title: '지갑 조심할 순간',
-          body: `${fortune?.points?.[1]?.v || ''} ${pickFor(WALLET[key], 'money')}`.trim(),
+          body: avoidRepeat(fortune?.points?.[1]?.v || '', pickFor(WALLET[key], 'money')),
         },
         {
           key: 'focus',
@@ -177,7 +202,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
         {
           key: 'gap',
           title: '겉이랑 속이 다른 이유',
-          body: `속은 ${GAP_INNER[me.dayElement]}인데 밖에서는 ${GOD_MASK[dom] || '괜찮은 척 넘기는 얼굴'}. ${hiddenGod ? `그 밑에는 ${GOD_HIDDEN[hiddenGod]}이 깔려 있음. ` : ''}${pickFor(GAP_REL[key], 'gap')}`,
+          body: `속은 ${GAP_INNER[me.dayElement]}인데 밖에서는 ${GOD_MASK[dom] || '괜찮은 척 넘기는 얼굴'}. ${hiddenGod ? `그 밑에는 ${GOD_HIDDEN[hiddenGod]}이 깔려 있어요. ` : ''}${pickFor(GAP_REL[key], 'gap')}`,
         },
         {
           key: 'talk',
@@ -189,7 +214,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
           title: '오늘 잘 붙는 사람 · 피할 사람',
           body: peopleBody,
           links,
-          empty: links.length ? '' : '내 사람들을 등록하면 오늘 누구랑 잘 붙는지 이름으로 짚어줌.',
+          empty: links.length ? '' : '내 사람들을 등록하면 오늘 누구랑 잘 붙는지 이름으로 짚어줘요.',
         },
         {
           key: 'attract',
