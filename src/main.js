@@ -9,7 +9,7 @@ import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
   renderOnboarding, renderChemi, renderMe, renderGroup, renderInvite, renderToday,
-  renderCalendar, ICONS, tenGodPanelHtml, birthField,
+  renderCalendar, tenGodPanelHtml, birthField,
 } from './ui/views.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
@@ -52,7 +52,7 @@ function loadTheme() {
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0c10' : '#f5f2eb');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#141310' : '#ffffff');
 }
 
 function loadState() {
@@ -82,6 +82,8 @@ const app = {
     theme: loadTheme(),
     month: null,
     selectedDate: null,
+    rel: 'all',
+    pairOpen: false,
   },
   tab: 'today',
   checks: loadChecks(),
@@ -217,8 +219,16 @@ function currentView() {
 function render() {
   derive();
   const root = document.getElementById('app');
+  const prevFeed = root.querySelector('.feed');
+  const feedScroll = prevFeed ? prevFeed.scrollTop : 0;
   root.innerHTML = currentView();
-  if (app.tab !== 'group') window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  const nextFeed = root.querySelector('.feed');
+  if (nextFeed) {
+    nextFeed.scrollTop = feedScroll;
+    if (!feedScroll) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  } else if (app.tab !== 'group') {
+    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }
 }
 
 /* ---------------- 폼 값 읽기 ---------------- */
@@ -228,9 +238,10 @@ function readPerson(prefix) {
   const timeEl = document.getElementById(`${prefix}-time`);
   const time = timeEl && !timeEl.disabled ? timeEl.value : '';
   const gender = document.getElementById(`${prefix}-gender`)?.value || 'F';
+  const relation = document.getElementById(`${prefix}-relation`)?.value || '친구';
   const cal = document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar';
   const leap = cal === 'lunar' && document.getElementById(`${prefix}-leap`)?.value === '1';
-  return { name, birth, time, gender, cal, leap };
+  return { name, birth, time, gender, relation, cal, leap };
 }
 
 function validatePerson(p, { needName = true } = {}) {
@@ -321,6 +332,14 @@ function personFormHtml(prefix, p = {}) {
         <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${(p.gender || 'F') === 'M' ? 'on' : ''}">남성</button>
       </div>
       <input type="hidden" id="${prefix}-gender" value="${p.gender || 'F'}"/>
+    </div>
+    <div class="field">
+      <div class="label">관계 <span class="opt">카탈로그 분류</span></div>
+      <div class="seg" data-rel-seg="${prefix}">
+        <button type="button" data-act="relation" data-target="${prefix}" data-value="친구" class="${(p.relation || '친구') === '친구' ? 'on' : ''}">친구</button>
+        <button type="button" data-act="relation" data-target="${prefix}" data-value="동료" class="${p.relation === '동료' ? 'on' : ''}">동료</button>
+      </div>
+      <input type="hidden" id="${prefix}-relation" value="${p.relation || '친구'}"/>
     </div>`;
 }
 
@@ -335,7 +354,7 @@ function sheetAddPerson() {
     </form>
     <div class="divider"></div>
     <p class="small muted" style="margin:0 0 10px">상대 생일을 모르면? 내 초대 링크를 보내면 상대가 직접 넣어요.</p>
-    <button class="btn ghost" data-act="copy-invite" data-url="${d.esc(invite)}">${ICONS.copy} 초대 링크 복사</button>
+    <button class="btn ghost" data-act="copy-invite" data-url="${d.esc(invite)}">초대 링크 복사</button>
   `);
 }
 
@@ -384,11 +403,11 @@ function sheetEditMe(opts = {}) {
 
 function sheetInvite(url, title = '케미 초대장') {
   openSheet(`
-    <h2>${title}</h2>
+    <h2>케미 초대장</h2>
     <p class="sub">상대가 링크를 열면 생일만 넣고 바로 케미를 봐요.</p>
-    <div class="link-box" style="margin-top:10px"><span>${d.esc(url)}</span></div>
-    <button class="btn primary mt16" data-act="copy-url" data-url="${d.esc(url)}">${ICONS.copy} 링크 복사</button>
-    <p class="foot-note">링크에는 내가 넣은 이름·생일·출생시간·성별만 담겨요. 계정 정보는 없어요.</p>
+    <div class="link-box" style="margin-top:12px"><span>${d.esc(url)}</span></div>
+    <button class="btn primary mt16" data-act="copy-url" data-url="${d.esc(url)}">링크 복사</button>
+    <p class="colophon" style="margin-top:14px">링크에는 내가 넣은 이름·생일·출생시간·성별만 담겨요. 계정 정보는 없어요.</p>
   `);
 }
 
@@ -398,17 +417,17 @@ function sheetShare() {
   const sit = app.ui.situation;
   const talk = talkOf(pair, sit);
   openSheet(`
-    <h2>케미 카드</h2>
-    <p class="sub">카톡·인스타에 그대로 올리는 4:5 이미지로 저장돼요</p>
+    <h2>케미 표지</h2>
+    <p class="sub">커버 한 장이 그대로 카톡·인스타에 올라가는 4:5 이미지로 저장돼요</p>
     <form id="form-share" style="position:relative;margin:0">
       <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
-        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
-        <button type="submit" class="btn primary">${ICONS.share} 이미지 저장</button>
+        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
+        <button type="submit" class="btn primary">표지로 저장</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
-    <p class="foot-note">단톡방에 올리면 되는 1장이에요. 지금 고른 상황(${SITUATIONS.find((s) => s.key === sit)?.label})의 한마디가 함께 들어가요.</p>
+    <p class="foot-note">지금 고른 상황(${SITUATIONS.find((s) => s.key === sit)?.label})의 한마디가 함께 들어가요.</p>
   `);
   const canvas = document.getElementById('share-canvas');
   drawShareCard(canvas, {
@@ -437,8 +456,8 @@ function sheetSelfShare() {
     <form id="form-share-self" style="position:relative;margin:0">
       <canvas id="self-share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
-        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
-        <button type="submit" class="btn primary">${ICONS.share} 이미지 저장</button>
+        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
+        <button type="submit" class="btn primary">이미지 저장</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
@@ -462,7 +481,7 @@ function sheetSelfShare() {
     balanceLabel: r.balance.label,
     balanceTip: r.balance.tip,
     modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
-    caption: '내 사주 전체 결과는 오늘의 사주에서',
+    caption: '내 사주 전체 결과는 CHEMI에서',
     extra: null,
     dateLabel: d.todayLabel(app.todayDate),
   });
@@ -478,8 +497,8 @@ function sheetTodayShare() {
     <form id="form-share-today" style="position:relative;margin:0">
       <canvas id="today-share-canvas" class="share-preview" style="position:relative"></canvas>
       <div class="row">
-        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 96px">닫기</button>
-        <button type="submit" class="btn primary">${ICONS.share} 이미지 저장</button>
+        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
+        <button type="submit" class="btn primary">이미지 저장</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
@@ -505,6 +524,7 @@ function sheetTodayShare() {
 function go(tab) {
   app.tab = tab;
   if (tab !== 'group') app.ui.groupIds = [];
+  if (tab !== 'chemi') { app.ui.pairOpen = false; app.ui.selectMode = false; app.ui.selected = []; }
   render();
 }
 
@@ -566,7 +586,21 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'tab') { go(el.dataset.tab); return; }
   if (act === 'theme') { toggleTheme(); return; }
-  if (act === 'back') { go('chemi'); return; }
+  if (act === 'back') { app.ui.pairOpen = false; app.ui.selectMode = false; go('chemi'); return; }
+
+  if (act === 'rel') {
+    app.ui.rel = el.dataset.rel || 'all';
+    render();
+    return;
+  }
+
+  if (act === 'relation') {
+    const target = el.dataset.target;
+    const hidden = document.getElementById(`${target}-relation`);
+    if (hidden) hidden.value = el.dataset.value;
+    el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
+    return;
+  }
 
   if (act === 'gender') {
     const target = el.dataset.target;
@@ -601,16 +635,26 @@ document.addEventListener('click', async (ev) => {
     const already = app.state.people.find((p) => p.preset === s.key);
     if (already) {
       app.state.lastPair = { aId: 'me', bId: already.id };
+      app.ui.pairOpen = true;
       save();
       go('chemi');
       return;
     }
-    const person = { id: uid(), name: s.name, birth: s.birth, time: '', gender: s.gender, cal: 'solar', leap: false, preset: s.key };
+    const relation = s.role && s.role.includes('동료') ? '동료' : '친구';
+    const person = { id: uid(), name: s.name, birth: s.birth, time: '', gender: s.gender, relation, cal: 'solar', leap: false, preset: s.key };
     app.state.people.push(person);
     app.state.lastPair = { aId: 'me', bId: person.id };
+    app.ui.pairOpen = true;
     save();
     go('chemi');
     d.toast(`${s.name} 예시로 케미를 열었어요 · 정보 수정에서 지울 수 있어요`, { ms: 3000 });
+    return;
+  }
+
+  if (act === 'feed-jump') {
+    const feed = document.getElementById('chemi-feed');
+    const target = feed?.querySelector(`[data-fp="${el.dataset.fp}"]`);
+    if (feed && target) feed.scrollTo({ top: target.offsetTop, behavior: 'smooth' });
     return;
   }
 
@@ -652,6 +696,7 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'open-person') {
     app.state.lastPair = { aId: 'me', bId: el.dataset.id };
+    app.ui.pairOpen = true;
     save();
     go('chemi');
     return;
@@ -669,13 +714,18 @@ document.addEventListener('click', async (ev) => {
     const i = app.ui.selected.indexOf(id);
     if (i >= 0) app.ui.selected.splice(i, 1);
     else app.ui.selected.push(id);
-    document.querySelectorAll('.person').forEach((row) => {
+    document.querySelectorAll('[data-act="select"]').forEach((row) => {
       const on = app.ui.selected.includes(row.dataset.id);
-      row.classList.toggle('sel', on);
-      const chk = row.querySelector('.check');
-      if (chk) { chk.classList.toggle('on', on); chk.innerHTML = on ? ICONS.check : ''; }
+      row.classList.toggle('on', on);
+      row.style.background = on ? 'var(--surface)' : '';
+      const chk = row.querySelector('.hbox');
+      if (chk) {
+        chk.classList.toggle('on', on);
+        chk.style.background = on ? 'var(--accent)' : '';
+        chk.style.borderColor = on ? 'var(--accent)' : '';
+      }
     });
-    const hint = document.querySelector('[data-people] .section-title .hint');
+    const hint = document.querySelector('[data-select-hint]');
     if (hint) hint.textContent = `두 명이면 둘 사이, 세 명 이상이면 모임 · ${app.ui.selected.length}명 선택`;
     const b1 = document.querySelector('[data-act="open-pair"]');
     const b2 = document.querySelector('[data-act="open-group"]');
@@ -691,6 +741,7 @@ document.addEventListener('click', async (ev) => {
     const [first, second] = app.ui.selected;
     app.state.lastPair = { aId: first, bId: second };
     app.ui.selectMode = false;
+    app.ui.pairOpen = true;
     save();
     go('chemi');
     return;
@@ -763,8 +814,6 @@ document.addEventListener('click', async (ev) => {
     const on = Boolean(app.checks[key]);
     el.classList.toggle('on', on);
     el.setAttribute('aria-pressed', on ? 'true' : 'false');
-    const box = el.querySelector('.hbox');
-    if (box) box.innerHTML = on ? ICONS.check : '';
     const wrap = el.closest('[data-hub-checklist], [data-hub-item]');
     const count = wrap?.querySelector('[data-check-count]');
     if (count) {
@@ -810,6 +859,8 @@ document.addEventListener('click', async (ev) => {
       app.state = { ...EMPTY, people: [] };
       app.ui.selectedDate = null;
       app.ui.month = null;
+      app.ui.rel = 'all';
+      app.ui.pairOpen = false;
       render();
       d.toast('초기화했어요');
     }
@@ -821,7 +872,7 @@ document.addEventListener('click', async (ev) => {
     const inv = app.invite;
     if (inv && !app.state.people.some((p) => p.birth === inv.b && p.name === inv.n)) {
       const person = {
-        id: uid(), name: inv.n, birth: inv.b, time: inv.t || '', gender: inv.g || 'F', preset: null,
+        id: uid(), name: inv.n, birth: inv.b, time: inv.t || '', gender: inv.g || 'F', preset: null, relation: '친구',
         cal: inv.c === 'lunar' ? 'lunar' : 'solar', leap: inv.l === 1 || inv.l === true,
       };
       app.state.people.push(person);
@@ -830,6 +881,7 @@ document.addEventListener('click', async (ev) => {
     save();
     app.invite = null;
     app.inviteSaved = null;
+    app.ui.pairOpen = true;
     try { history.replaceState({}, '', location.pathname); } catch (e) { /* noop */ }
     go('chemi');
     return;
@@ -868,6 +920,7 @@ document.addEventListener('submit', async (ev) => {
     const person = { id: uid(), ...p, preset: null };
     app.state.people.push(person);
     app.state.lastPair = { aId: 'me', bId: person.id };
+    app.ui.pairOpen = true;
     save();
     closeSheet();
     go('chemi');
@@ -996,5 +1049,5 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '4.1.0',
+  version: '5.0.0',
 };

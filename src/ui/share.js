@@ -1,56 +1,65 @@
 /**
  * 공유 카드 3종 — 실제 PNG 생성 (1080 × 1350, 4:5)
- * 팔레트: 웜 크림 종이 바탕 · 먹색 글자 · 파스텔 금색 포인트
+ * 매거진 표지: 흰 지면 · 잉크 블랙 · 헤어라인 · 세리프 헤드라인 · 액센트 1색
+ * 그라데이션·둥근 모서리·그림자 없음
  */
 const W = 1080;
 const H = 1350;
 const PAD = 76;
-const FONT = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif";
+
+const SERIF = "'Noto Serif KR', 'Noto Serif CJK KR', 'Nanum Myeongjo', serif";
+const SANS = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif";
+const MONO = "'Archivo', 'Helvetica Neue', Arial, sans-serif";
 
 const C = {
-  bg: '#f5f2eb',
-  card: '#fbf9f4',
-  line: '#e4dfd3',
-  ink: '#1f1e1b',
-  ink2: '#57534a',
-  ink3: '#8a8377',
-  ink4: '#b3aa9b',
-  gold: '#f6edd6',
-  goldLine: '#e6cc86',
-  goldInk: '#8a6d2f',
-  rose: '#fae8e6',
-  roseLine: '#e7b5ae',
-  roseInk: '#a8514a',
-  dark: '#23211c',
+  bg: '#ffffff',
+  ink: '#141310',
+  ink2: '#3b3831',
+  ink3: '#6e6a61',
+  ink4: '#9a958b',
+  hair: 'rgba(20,19,16,0.15)',
+  hair2: '#ddd6c9',
+  accent: '#c93a2e',
+  surface: '#fafaf9',
 };
 
-function roundRect(ctx, x, y, w, h, r) {
+function rule(ctx, y, color = C.ink, width = 2) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
   ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+  ctx.moveTo(PAD, y);
+  ctx.lineTo(W - PAD, y);
+  ctx.stroke();
 }
 
 function wrapText(ctx, text, maxWidth, maxLines = 99) {
-  const chars = Array.from(String(text || ''));
+  const words = String(text || '').split(/(\s+)/).filter((s) => s !== '');
   const lines = [];
   let line = '';
-  for (const ch of chars) {
-    const test = line + ch;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = ch;
-      if (lines.length === maxLines) break;
+  const pushLong = (token) => {
+    let rest = token;
+    while (ctx.measureText(rest).width > maxWidth && rest.length > 1) {
+      let cut = rest.length;
+      while (cut > 1 && ctx.measureText(rest.slice(0, cut)).width > maxWidth) cut -= 1;
+      lines.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    return rest;
+  };
+  for (const w of words) {
+    const test = line + w;
+    if (line && ctx.measureText(test).width > maxWidth) {
+      lines.push(line.trimEnd());
+      line = /^\s+$/.test(w) ? '' : pushLong(w.trimStart());
     } else {
       line = test;
     }
   }
-  if (line && lines.length < maxLines) lines.push(line);
-  if (lines.length === maxLines) lines[maxLines - 1] = lines[maxLines - 1].replace(/.$/, '…');
-  return lines;
+  if (line.trim()) lines.push(line.trimEnd());
+  if (lines.length <= maxLines) return lines;
+  const out = lines.slice(0, maxLines);
+  out[maxLines - 1] = out[maxLines - 1].replace(/.$/, '…');
+  return out;
 }
 
 function drawLines(ctx, lines, x, y, lh) {
@@ -64,309 +73,266 @@ function base(ctx) {
   ctx.fillRect(0, 0, W, H);
 }
 
-function brand(ctx, dateLabel = '') {
+function masthead(ctx, dateLabel = '', issue = 'VOL.12') {
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  ctx.beginPath();
-  ctx.arc(PAD + 17, 92, 16, 0, Math.PI * 2);
-  ctx.fillStyle = C.goldLine;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(PAD + 17, 92, 8, 0, Math.PI * 2);
-  ctx.fillStyle = C.card;
-  ctx.fill();
+  ctx.fillStyle = C.accent;
+  ctx.fillRect(PAD, 78, 12, 12);
   ctx.fillStyle = C.ink;
-  ctx.font = `800 30px ${FONT}`;
-  ctx.fillText('오늘의 사주', PAD + 48, 102);
-  if (dateLabel) {
-    ctx.fillStyle = C.ink3;
-    ctx.font = `600 22px ${FONT}`;
-    ctx.textAlign = 'right';
-    ctx.fillText(dateLabel, W - PAD, 100);
-    ctx.textAlign = 'left';
-  }
-  ctx.strokeStyle = C.line;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(PAD, 140);
-  ctx.lineTo(W - PAD, 140);
-  ctx.stroke();
+  ctx.font = `700 34px ${MONO}`;
+  ctx.fillText('CHEMI', PAD + 26, 92);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = C.ink3;
+  ctx.font = `500 22px ${MONO}`;
+  ctx.fillText(`${issue}${dateLabel ? ` · ${dateLabel}` : ''}`, W - PAD, 90);
+  ctx.textAlign = 'left';
+  rule(ctx, 122, C.ink, 2);
 }
 
-function footer(ctx, left = '', right = '오늘의 사주') {
-  ctx.strokeStyle = C.line;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(PAD, H - 132);
-  ctx.lineTo(W - PAD, H - 132);
-  ctx.stroke();
+function footer(ctx, left = '', right = 'CHEMI') {
+  rule(ctx, H - 128, C.hair, 2);
   ctx.fillStyle = C.ink3;
-  ctx.font = `600 22px ${FONT}`;
+  ctx.font = `500 22px ${SANS}`;
   ctx.textAlign = 'left';
-  ctx.fillText(left, PAD, H - 84);
+  const txt = wrapText(ctx, left, W - PAD * 2 - 220, 2);
+  drawLines(ctx, txt, PAD, H - 86, 30);
   ctx.textAlign = 'right';
   ctx.fillStyle = C.ink4;
-  ctx.font = `700 21px ${FONT}`;
-  ctx.fillText(right, W - PAD, H - 84);
+  ctx.font = `600 22px ${MONO}`;
+  ctx.fillText(right, W - PAD, H - 86);
   ctx.textAlign = 'left';
 }
 
-function seal(ctx, x, y, r, score, caption) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.strokeStyle = C.goldLine;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.fillStyle = C.dark;
-  ctx.textAlign = 'center';
-  ctx.font = `800 ${Math.round(r * 0.86)}px ${FONT}`;
-  ctx.fillText(String(score), x, y + r * 0.3);
+function metaRow(ctx, y, label, value) {
+  ctx.textAlign = 'left';
   ctx.fillStyle = C.ink3;
-  ctx.font = `700 ${Math.round(r * 0.26)}px ${FONT}`;
-  ctx.fillText(caption, x, y + r * 0.72);
-  ctx.textAlign = 'left';
+  ctx.font = `500 20px ${MONO}`;
+  ctx.fillText(label, PAD, y);
+  ctx.fillStyle = C.ink;
+  ctx.font = `500 30px ${SANS}`;
+  ctx.fillText(value, PAD + 230, y);
+  rule(ctx, y + 24, C.hair, 1);
 }
 
-/* 두 사람 케미 카드 */
+/* 두 사람 케미 표지 */
 export function drawShareCard(canvas, data) {
   const ctx = canvas.getContext('2d');
   base(ctx);
-  brand(ctx, data.dateLabel);
-
-  ctx.fillStyle = C.ink2;
-  ctx.font = `600 28px ${FONT}`;
-  ctx.fillText(`${data.nameA}  ×  ${data.nameB}`, PAD, 200);
-
-  ctx.fillStyle = C.ink;
-  ctx.font = `800 74px ${FONT}`;
-  const nickLines = wrapText(ctx, data.nickname, W - PAD * 2, 2);
-  drawLines(ctx, nickLines, PAD, 300, 88);
-  let y = 300 + nickLines.length * 88;
+  masthead(ctx, data.dateLabel, 'CHEMI TALK');
 
   ctx.fillStyle = C.ink3;
-  ctx.font = `600 28px ${FONT}`;
-  ctx.fillText(data.tag || '', PAD, y - 20);
-  y += 10;
+  ctx.font = `500 24px ${MONO}`;
+  ctx.fillText(`${data.nameA}  ×  ${data.nameB}`, PAD, 196);
 
-  // 점수 씰 + 한 줄
-  const sealY = y + 150;
-  seal(ctx, PAD + 96, sealY, 92, data.score, '케미');
+  // 커버 헤드라인 — 케미 별명이 가장 큰 요소
   ctx.fillStyle = C.ink;
-  ctx.font = `800 40px ${FONT}`;
-  ctx.fillText(data.bandLabel || '', PAD + 226, sealY - 20);
-  ctx.fillStyle = C.ink2;
-  ctx.font = `600 26px ${FONT}`;
-  const bandLines = wrapText(ctx, data.bandLine || '', W - PAD - (PAD + 226), 3);
-  drawLines(ctx, bandLines, PAD + 226, sealY + 22, 37);
+  ctx.font = `700 100px ${SERIF}`;
+  const nickLines = wrapText(ctx, data.nickname, W - PAD * 2, 3);
+  drawLines(ctx, nickLines, PAD, 330, 116);
+  let y = 330 + (nickLines.length - 1) * 116;
 
-  // 팩트 한 줄 (내용 길이에 맞춰 높이 조정)
-  y = sealY + 120;
-  ctx.font = `700 33px ${FONT}`;
-  const factLines = wrapText(ctx, data.fact, W - PAD * 2 - 68, 4);
-  const factH = Math.max(190, 104 + factLines.length * 46 + 34);
-  roundRect(ctx, PAD, y, W - PAD * 2, factH, 28);
-  ctx.fillStyle = C.card;
-  ctx.fill();
-  ctx.strokeStyle = C.line;
-  ctx.lineWidth = 2;
-  ctx.stroke();
   ctx.fillStyle = C.ink3;
-  ctx.font = `700 21px ${FONT}`;
-  ctx.fillText('이 사이, 한 줄로 말하면', PAD + 34, y + 54);
-  ctx.fillStyle = C.ink;
-  ctx.font = `700 33px ${FONT}`;
-  drawLines(ctx, factLines, PAD + 34, y + 104, 46);
-  y += factH + 22;
+  ctx.font = `400 36px ${SANS}`;
+  ctx.fillText(data.tag || '', PAD, y + 66);
 
-  // 금지 한마디 (내용 길이에 맞춰 높이 조정)
-  ctx.font = `600 30px ${FONT}`;
-  const banLines = wrapText(ctx, data.ban || '', W - PAD * 2 - 68, 3);
-  const banH = Math.max(170, 112 + banLines.length * 43 + 30);
-  roundRect(ctx, PAD, y, W - PAD * 2, banH, 28);
-  ctx.fillStyle = C.rose;
-  ctx.fill();
-  ctx.strokeStyle = C.roseLine;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = C.roseInk;
-  ctx.font = `800 24px ${FONT}`;
-  ctx.fillText('이 말은 하지 마', PAD + 34, y + 56);
-  ctx.fillStyle = C.ink;
-  ctx.font = `600 30px ${FONT}`;
-  drawLines(ctx, banLines, PAD + 34, y + 106, 43);
+  // 점수 — 큰 숫자 하나
+  y += 132;
+  ctx.fillStyle = C.accent;
+  ctx.font = `700 200px ${MONO}`;
+  ctx.fillText(String(data.score), PAD - 4, y + 168);
+  const scoreW = ctx.measureText(String(data.score)).width;
 
-  footer(ctx, data.label || '사주로 본 케미');
+  ctx.fillStyle = C.ink3;
+  ctx.font = `500 22px ${MONO}`;
+  ctx.fillText('케미 지수', PAD + 4, y + 214);
+
+  ctx.fillStyle = C.ink;
+  ctx.font = `700 44px ${SANS}`;
+  ctx.fillText(data.bandLabel || '', PAD + scoreW + 44, y + 96);
+  ctx.fillStyle = C.ink2;
+  ctx.font = `400 29px ${SANS}`;
+  const bandLines = wrapText(ctx, data.bandLine || '', W - PAD - (PAD + scoreW + 44), 3);
+  drawLines(ctx, bandLines, PAD + scoreW + 44, y + 146, 42);
+
+  // 아래 블록은 지면 아랫도리에 붙인다 — 남는 여백은 가운데로
+  ctx.fillStyle = C.ink;
+  ctx.font = `400 36px ${SANS}`;
+  const factLines = wrapText(ctx, data.fact, W - PAD * 2, 3);
+  ctx.font = `400 31px ${SANS}`;
+  const banLines = wrapText(ctx, data.ban || '', W - PAD * 2, 2);
+  const factH = 46 + factLines.length * 48;
+  const banH = 40 + banLines.length * 42;
+  let by = H - 128 - 46 - (factH + 60 + banH);
+  rule(ctx, by - 30, C.ink, 2);
+
+  ctx.fillStyle = C.ink3;
+  ctx.font = `500 20px ${MONO}`;
+  ctx.fillText('이 사이, 한 줄로 말하면', PAD, by);
+  by += 48;
+  ctx.fillStyle = C.ink;
+  ctx.font = `400 36px ${SANS}`;
+  drawLines(ctx, factLines, PAD, by, 48);
+  by += (factLines.length - 1) * 48 + 62;
+
+  ctx.fillStyle = C.accent;
+  ctx.font = `500 20px ${MONO}`;
+  ctx.fillText('이 말은 하지 마', PAD, by);
+  by += 44;
+  ctx.fillStyle = C.ink2;
+  ctx.font = `400 31px ${SANS}`;
+  drawLines(ctx, banLines, PAD, by, 42);
+
+  footer(ctx, data.label || '사주로 본 케미', 'CHEMI TALK');
 }
 
 /* 내 사주 카드 */
 export function drawSelfCard(canvas, data) {
   const ctx = canvas.getContext('2d');
   base(ctx);
-  brand(ctx, data.dateLabel);
-
-  ctx.fillStyle = C.ink2;
-  ctx.font = `700 26px ${FONT}`;
-  ctx.fillText(`${data.name} · ${data.reportLabel || '내 사주'}`, PAD, 196);
-
-  ctx.fillStyle = C.ink;
-  ctx.font = `800 58px ${FONT}`;
-  const nickLines = wrapText(ctx, data.nickname, W - PAD * 2, 2);
-  drawLines(ctx, nickLines, PAD, 272, 66);
-  let y = 272 + (nickLines.length - 1) * 66;
+  masthead(ctx, data.dateLabel, 'CHEMI ME');
 
   ctx.fillStyle = C.ink3;
-  ctx.font = `600 26px ${FONT}`;
-  ctx.fillText(data.tag || '', PAD, y + 48);
+  ctx.font = `500 24px ${MONO}`;
+  ctx.fillText(`${data.name} · 내 사주`, PAD, 196);
+
+  ctx.fillStyle = C.ink;
+  ctx.font = `700 78px ${SERIF}`;
+  const nickLines = wrapText(ctx, data.nickname, W - PAD * 2, 2);
+  drawLines(ctx, nickLines, PAD, 300, 92);
+  let y = 300 + (nickLines.length - 1) * 92;
+
+  ctx.fillStyle = C.ink3;
+  ctx.font = `400 30px ${SANS}`;
+  ctx.fillText(data.tag || '', PAD, y + 54);
   if (data.label) {
-    ctx.font = `700 21px ${FONT}`;
-    const lw = ctx.measureText(data.label).width + 34;
-    roundRect(ctx, W - PAD - lw, y + 22, lw, 38, 19);
-    ctx.fillStyle = C.gold;
-    ctx.fill();
-    ctx.fillStyle = C.goldInk;
-    ctx.textAlign = 'center';
-    ctx.fillText(data.label, W - PAD - lw / 2, y + 48);
+    ctx.fillStyle = C.accent;
+    ctx.font = `500 22px ${MONO}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(data.label, W - PAD, y + 50);
     ctx.textAlign = 'left';
   }
 
-  // 타고난 기질
-  y += 92;
+  y += 96;
+  rule(ctx, y, C.ink, 2);
+  y += 54;
+
   if (data.innate) {
     ctx.fillStyle = C.ink3;
-    ctx.font = `700 20px ${FONT}`;
+    ctx.font = `500 20px ${MONO}`;
     ctx.fillText('타고난 결', PAD, y);
     ctx.fillStyle = C.ink2;
-    ctx.font = `600 26px ${FONT}`;
+    ctx.font = `400 28px ${SANS}`;
     const innateLines = wrapText(ctx, data.innate, W - PAD * 2, 3);
-    drawLines(ctx, innateLines, PAD, y + 40, 36);
-    y += 40 + innateLines.length * 36 + 24;
+    drawLines(ctx, innateLines, PAD, y + 42, 38);
+    y += 42 + innateLines.length * 38 + 34;
   }
 
-  // 세 줄 카드
   (data.cards || []).slice(0, 3).forEach((c) => {
-    ctx.fillStyle = C.goldLine;
-    ctx.fillRect(PAD, y + 6, 6, 20);
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(PAD, y - 4, 6, 20);
     ctx.fillStyle = C.ink3;
-    ctx.font = `700 21px ${FONT}`;
-    ctx.fillText(c.title, PAD + 24, y + 22);
+    ctx.font = `500 20px ${MONO}`;
+    ctx.fillText(c.title, PAD + 20, y + 12);
     ctx.fillStyle = C.ink;
-    ctx.font = `600 26px ${FONT}`;
-    const lines = wrapText(ctx, c.body || '', W - PAD * 2 - 24, 2);
-    drawLines(ctx, lines, PAD + 24, y + 58, 34);
-    y += 34 + lines.length * 34 + 26;
+    ctx.font = `400 30px ${SANS}`;
+    const lines = wrapText(ctx, c.body || '', W - PAD * 2 - 20, 2);
+    drawLines(ctx, lines, PAD + 20, y + 54, 38);
+    y += 54 + lines.length * 38 + 18;
+    rule(ctx, y - 8, C.hair, 1);
   });
 
-  // 오늘 컨디션
-  y += 6;
-  roundRect(ctx, PAD, y, W - PAD * 2, 150, 26);
-  ctx.fillStyle = C.gold;
-  ctx.fill();
-  ctx.strokeStyle = C.goldLine;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = C.goldInk;
-  ctx.font = `800 21px ${FONT}`;
-  ctx.fillText(`오늘 컨디션 · ${data.balanceLabel || ''}`, PAD + 30, y + 44);
-  ctx.fillStyle = C.ink;
-  ctx.font = `600 25px ${FONT}`;
-  const tipLines = wrapText(ctx, data.balanceTip || '', W - PAD * 2 - 60, 2);
-  drawLines(ctx, tipLines, PAD + 30, y + 82, 33);
+  y += 18;
+  ctx.fillStyle = C.accent;
+  ctx.font = `500 20px ${MONO}`;
+  ctx.fillText(`오늘 컨디션 · ${data.balanceLabel || ''}`, PAD, y + 10);
+  ctx.fillStyle = C.ink2;
+  ctx.font = `400 28px ${SANS}`;
+  const tipLines = wrapText(ctx, data.balanceTip || '', W - PAD * 2, 2);
+  drawLines(ctx, tipLines, PAD, y + 52, 38);
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = C.ink4;
-  ctx.font = `600 22px ${FONT}`;
-  ctx.fillText(data.caption || '내 사주 전체 결과는 오늘의 사주에서', W / 2, Math.min(y + 200, H - 168));
-  ctx.textAlign = 'left';
-
-  footer(ctx, data.modeLabel || '사주로 본 내 결');
+  footer(ctx, data.caption || '내 사주 전체 결과는 CHEMI에서', 'CHEMI ME');
 }
 
 /* 오늘의 부적 카드 */
 export function drawTodayCard(canvas, data) {
   const ctx = canvas.getContext('2d');
   base(ctx);
-  brand(ctx, data.dateLabel);
+  masthead(ctx, data.dateLabel, 'CHEMI TODAY');
 
-  ctx.fillStyle = C.ink2;
-  ctx.font = `700 27px ${FONT}`;
-  ctx.fillText(`${data.name} · 오늘의 부적`, PAD, 200);
+  ctx.fillStyle = C.ink3;
+  ctx.font = `500 24px ${MONO}`;
+  ctx.fillText(`${data.name} · 오늘의 부적`, PAD, 196);
   ctx.fillStyle = C.ink;
-  ctx.font = `800 34px ${FONT}`;
+  ctx.font = `700 38px ${SANS}`;
   ctx.fillText(data.iljinLabel || '', PAD, 250);
 
   if (data.decision) {
-    ctx.font = `800 23px ${FONT}`;
-    const dtxt = `오늘 결정 · ${data.decision.code} · ${data.decision.label}`;
-    const dw = ctx.measureText(dtxt).width + 40;
-    roundRect(ctx, PAD, 282, dw, 48, 24);
-    ctx.fillStyle = C.gold;
-    ctx.fill();
-    ctx.fillStyle = C.goldInk;
-    ctx.textAlign = 'center';
-    ctx.fillText(dtxt, PAD + dw / 2, 314);
-    ctx.textAlign = 'left';
+    ctx.fillStyle = C.accent;
+    ctx.font = `500 24px ${MONO}`;
+    ctx.fillText(`오늘 결정 · ${data.decision.code} · ${data.decision.label}`, PAD, 292);
   }
 
-  // 부적 한 줄
+  // 부적 한 줄 — 세리프 헤드라인
   ctx.fillStyle = C.ink;
-  ctx.font = `800 60px ${FONT}`;
-  const lineLines = wrapText(ctx, data.amulet || '', W - PAD * 2, 3);
-  drawLines(ctx, lineLines, PAD, 420, 80);
-  let y = 420 + (lineLines.length - 1) * 80;
+  ctx.font = `700 64px ${SERIF}`;
+  const lineLines = wrapText(ctx, data.amulet || '', W - PAD * 2, 2);
+  drawLines(ctx, lineLines, PAD, 410, 80);
+  let y = 410 + (lineLines.length - 1) * 80;
 
   y += 60;
-  ctx.strokeStyle = C.line;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(PAD, y);
-  ctx.lineTo(W - PAD, y);
-  ctx.stroke();
+  rule(ctx, y, C.ink, 2);
+  y += 54;
 
-  y += 56;
   ctx.fillStyle = C.ink3;
-  ctx.font = `700 21px ${FONT}`;
+  ctx.font = `500 20px ${MONO}`;
   ctx.fillText('오늘 한 줄', PAD, y);
-  y += 48;
+  y += 44;
   ctx.fillStyle = C.ink2;
-  ctx.font = `600 32px ${FONT}`;
-  const headLines = wrapText(ctx, data.headline || '', W - PAD * 2, 4);
-  drawLines(ctx, headLines, PAD, y, 45);
-  y += (headLines.length - 1) * 45;
+  ctx.font = `400 32px ${SANS}`;
+  const headLines = wrapText(ctx, data.headline || '', W - PAD * 2, 3);
+  drawLines(ctx, headLines, PAD, y, 44);
+  y += (headLines.length - 1) * 44 + 56;
 
-  const ringY = Math.min(y + 190, 900);
-  seal(ctx, PAD + 96, ringY, 88, data.score || 0, '오늘 지수');
-  ctx.fillStyle = C.ink;
-  ctx.font = `800 40px ${FONT}`;
-  ctx.fillText(`오늘 지수 · ${data.tierWord || ''}`, PAD + 220, ringY - 6);
+  // 오늘 지수
+  ctx.fillStyle = C.accent;
+  ctx.font = `700 118px ${MONO}`;
+  ctx.fillText(String(data.score || 0), PAD - 4, y + 100);
+  const sw = ctx.measureText(String(data.score || 0)).width;
   ctx.fillStyle = C.ink3;
-  ctx.font = `600 24px ${FONT}`;
-  ctx.fillText('내 사주와 오늘 날짜로 계산한 값', PAD + 220, ringY + 40);
+  ctx.font = `500 20px ${MONO}`;
+  ctx.fillText('오늘 지수', PAD + 2, y + 136);
+  ctx.fillStyle = C.ink;
+  ctx.font = `700 38px ${SANS}`;
+  ctx.fillText(data.tierWord || '', PAD + sw + 40, y + 66);
+  ctx.fillStyle = C.ink3;
+  ctx.font = `400 26px ${SANS}`;
+  ctx.fillText('내 사주와 오늘 날짜로 계산한 값', PAD + sw + 40, y + 108);
 
-  // 피할 실수 / 먹히는 한 수
-  const boxY = H - 320;
-  const boxW = (W - PAD * 2 - 20) / 2;
+  // 피할 실수 / 먹히는 한 수 — 헤어라인 두 칸
+  const boxY = Math.min(y + 190, H - 320);
+  rule(ctx, boxY, C.hair, 2);
+  const half = (W - PAD * 2) / 2;
+  ctx.strokeStyle = C.hair;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(PAD + half, boxY + 16);
+  ctx.lineTo(PAD + half, Math.min(boxY + 150, H - 140));
+  ctx.stroke();
   [
-    { label: '피할 실수', value: data.mistake, bg: C.rose, fg: C.roseInk },
-    { label: '먹히는 한 수', value: data.move, bg: C.gold, fg: C.goldInk },
-  ].forEach((b, i) => {
-    const x = PAD + i * (boxW + 20);
-    roundRect(ctx, x, boxY, boxW, 148, 24);
-    ctx.fillStyle = b.bg;
-    ctx.fill();
-    ctx.strokeStyle = i === 0 ? C.roseLine : C.goldLine;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = b.fg;
-    ctx.font = `800 20px ${FONT}`;
+    { label: '피할 실수', value: data.mistake, x: PAD, ac: true },
+    { label: '먹히는 한 수', value: data.move, x: PAD + half + 24, ac: false },
+  ].forEach((b) => {
     ctx.textAlign = 'left';
-    ctx.fillText(b.label, x + 28, boxY + 44);
+    ctx.fillStyle = b.ac ? C.accent : C.ink3;
+    ctx.font = `500 20px ${MONO}`;
+    ctx.fillText(b.label, b.x, boxY + 50);
     ctx.fillStyle = C.ink;
-    ctx.font = `700 26px ${FONT}`;
-    const lines = wrapText(ctx, b.value || '', boxW - 56, 2);
-    drawLines(ctx, lines, x + 28, boxY + 88, 35);
+    ctx.font = `400 30px ${SANS}`;
+    const lines = wrapText(ctx, b.value || '', half - 40, 3);
+    drawLines(ctx, lines, b.x, boxY + 100, 40);
   });
 
-  footer(ctx, '오늘 하루 부적 · 매일 새로 바뀜');
+  footer(ctx, '오늘 하루 부적 · 매일 새로 바뀜', 'CHEMI TODAY');
 }
 
 export function cardDataUrl(canvas) {

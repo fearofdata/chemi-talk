@@ -1,4 +1,4 @@
-/** DOM · 표시 유틸 */
+/** DOM · 표시 유틸 — 매거진 지면용 텍스트 장치 */
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -29,25 +29,30 @@ export function ageLabel(p) {
 }
 
 export function initials(name = '') {
-  return String(name).trim().slice(0, 1) || '?';
+  const s = String(name).trim();
+  return Array.from(s)[0] || '·';
 }
 
-const AVATAR_COLORS = [
-  'linear-gradient(135deg,#8a6a33,#5f4720)',
-  'linear-gradient(135deg,#7f6f63,#564a41)',
-  'linear-gradient(135deg,#63856f,#43604c)',
-  'linear-gradient(135deg,#9c6a60,#6e453e)',
-  'linear-gradient(135deg,#767c66,#515644)',
-  'linear-gradient(135deg,#82729b,#584b70)',
-];
-export function avatarStyle(name = '') {
-  let h = 0;
-  for (let i = 0; i < name.length; i += 1) h = (h * 31 + name.charCodeAt(i)) % 997;
-  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+/* 사진 대신 쓰는 세리프 이니셜 한 글자 */
+export function initial(name = '', cls = '') {
+  return `<span class="ini ${cls}" aria-hidden="true">${esc(initials(name))}</span>`;
 }
 
-export function avatar(name, cls = '') {
-  return `<div class="avatar ${cls}" style="background:${avatarStyle(name)}">${esc(initials(name))}</div>`;
+const DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/* 2026.12.14 MON — 잡지 날짜 장치 */
+export function dateStamp(date = new Date()) {
+  return `${date.getFullYear()}.${pad2(date.getMonth() + 1)}.${pad2(date.getDate())} ${DOW[date.getDay()]}`;
+}
+
+/* VOL.12 — 호수 */
+export function volume(date = new Date()) {
+  return `VOL.${pad2(date.getMonth() + 1)}`;
+}
+
+export function pageNo(n) {
+  return `NO.${pad2(n)}`;
 }
 
 let toastTimer = null;
