@@ -3,10 +3,12 @@
  * 탭 3개: 내 사람들(카탈로그) · 케미 토크(7쪽 피드) · 나(오늘·원국·달력·흐름 서사 피드)
  * 지면 한 장은 100dvh 안에서 끝난다 — 안쪽 스크롤 없이 지면을 나눠 담는다.
  */
-import { powerDynamic, originOf, todayPairView, remedyOf, analyzeGroup } from '../core/scoring.js';
+import { powerDynamic, originOf, todayPairView, remedyOf, analyzeGroup, pick } from '../core/scoring.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { SAMPLE_PEOPLE } from '../content/samples.js';
-import { ELEMENT_LABEL } from '../core/saju.js';
+import { ELEMENT_LABEL, TEN_GOD_GROUP } from '../core/saju.js';
+import { NEXT, CALM, DAY_CHECK, PAIR_CHECK } from '../content/trust.js';
+import { calcBasis } from './evidence.js';
 import { lunarNote } from '../core/lunar.js';
 import { STEM_IMAGE, BRANCH_IMAGE, ELEMENT_TRAIT, GOD_GROUP_LABEL } from '../content/sajuReport.js';
 import {
@@ -46,6 +48,32 @@ function josa(name, withJong, withoutJong) {
 }
 
 const themeMeta = (app, meta, opts = {}) => topbar(app, { meta, ...opts });
+
+/* ── 3대 디테일 공통 조각 ─────────────────────────────────
+ * ① 쉬운 결론(p-h) → ② 바로 할 것(p-act) → ③ 사주 근거(눌러서 펴는 시트)
+ * 카드마다 같은 자리에 같은 순서로 놓는다.
+ */
+
+/** 문구 풀에서 씨앗으로 하나 고른다 */
+function nextOf(pool, seed) {
+  const arr = Array.isArray(pool) ? pool.filter(Boolean) : [];
+  return arr.length ? pick(arr, seed) : '';
+}
+
+/** 오늘 해치울 작은 것 3개 — 처방 시트와 같은 값을 카드 행동 줄로 나눠 쓴다 */
+function todayActions(h) {
+  const it = (h?.chapters || []).find((c) => c.key === 'night')?.items?.find((i) => i.key === 'checks');
+  return (it?.checks || []).map((c) => c.text).filter(Boolean);
+}
+
+/** 경고를 예언으로 읽지 않게 범위를 좁히고, 실제로 챙길 것 하나를 붙인다 */
+function calmBlock(note, check, label = '오늘 챙길 것') {
+  if (!note && !check) return '';
+  return `<div class="p-calm">
+    ${note ? `<p class="pc-note">${es(note)}</p>` : ''}
+    ${check ? `<p class="pc-check"><span class="pcc-k">${es(label)}</span>${es(check)}</p>` : ''}
+  </div>`;
+}
 
 /* ── 본문 조각 ─────────────────────────────────────────── */
 const BB = (label, lines, cls = '') => `<div class="bb ${cls}">
@@ -216,11 +244,13 @@ export function tenGodPanelHtml(sd, key) {
 function pageTodayCover(app, h, sd) {
   const ij = app.today || {};
   const glyph = `${hanjaOfStem(ij.stem)}${hanjaOfBranch(ij.branch)}`;
+  const acts = todayActions(h);
   return page({
     no: 1,
     label: '오늘',
     first: true,
     cls: 'cover-today',
+    why: 'today-1',
     visual: vTodayScore({
       score: h.score,
       tierWord: h.tierWord,
@@ -233,6 +263,7 @@ function pageTodayCover(app, h, sd) {
     }),
     head: es(clip2(h.summary.headline || `${h.tierWord} 쪽으로 기운 날이에요.`, 46)),
     desc: es(dedupeLead(clip2(h.summary.headline || '', 46), clip(h.summary.line, 64))),
+    act: acts[0] || '',
     body: `<div class="chips">
       <span class="chip ac">${decMark(h.summary.decision.code)} ${es(h.summary.decision.label)}</span>
       <span class="chip">${es(h.golden)}</span>
@@ -257,9 +288,12 @@ function pageTodayMistake(app, h) {
   return page({
     no: 2,
     label: '피할 실수',
+    why: 'today-2',
     visual: vGlyph({ glyph: '忌', en: 'AVOID TODAY', sub: `${dcs.code} ${dcs.label} · ${h.tierWord}`, bars: [{ n: 1, pct: 70, color: 'var(--el-hwa)' }, { n: 1, pct: 30, color: 'var(--el-to)' }] }),
     head: es(clip(h.summary.mistake, 46)),
     desc: es(clip(dcs.why, 64)),
+    act: clip(words?.body, 52),
+    actLabel: '오늘 참을 것',
     body: [
       BB('왜 오늘인가', [`<span class="k">오늘 기운</span>${es(TODAY_CAUSE[h.key] || '')}`]),
       `<div class="chips"><span class="chip">${es(dcs.code === 'X' ? '×' : dcs.code === 'O' ? '○' : dcs.code)} ${es(dcs.label)}</span></div>`,
@@ -271,12 +305,15 @@ function pageTodayMove(app, h) {
   const item = (ch, key) => h.chapters?.find((c) => c.key === ch)?.items?.find((i) => i.key === key);
   const golden = item('day', 'golden');
   const time = item('day', 'time');
+  const acts = todayActions(h);
   return page({
     no: 3,
     label: '먹히는 한 수',
+    why: 'today-3',
     visual: vClock({ label: h.golden }),
     head: es(clip(h.summary.move, 46)),
     desc: es(clip(golden?.body, 64)),
+    act: acts[1] || acts[0] || '',
     body: [
       time ? ROWS((time.rows || []).map((r) => ({ k: r.k, v: clip(r.v, 40) }))) : '',
       `<div class="chips"><span class="chip ac">${es(h.golden)}</span>${golden?.chip ? `<span class="chip">${es(golden.chip)}</span>` : ''}</div>`,
@@ -296,6 +333,7 @@ function pageBodyDay(app, w, sd) {
   return page({
     no: 4,
     label: '오늘 몸',
+    why: 'today-4',
     visual: vField(`
       <div class="vglyph mid" style="color:${w.color || 'var(--ink)'}">${es(EL_HANJA[w.element] || '身')}</div>
       ${hjNote(EL_HANJA[w.element] || '')}
@@ -304,6 +342,8 @@ function pageBodyDay(app, w, sd) {
     `, { bars: sd?.bars, cls: 'v-body' }),
     head: es(clip(w.today?.condition?.line, 46)),
     desc: es(clip((w.activity || []).join(' · '), 64)),
+    act: clip(w.sleep, 52),
+    actLabel: '오늘 챙길 것',
     body: ROWS([
       ...(w.meals || []).slice(0, 3).map((m) => ({ k: m.when, v: clip(m.menu, 30) })),
       { k: '움직임', v: clip(w.workout || (w.activity || [])[0] || '', 42) },
@@ -324,6 +364,7 @@ function pageIdentity(app, sd, r) {
     no: 1,
     label: '일주 정체성',
     first: true,
+    why: 'me-1',
     action: `<button class="mini" data-act="ilju-detail">일주 자세히</button>`,
     visual: vField(`
       <div class="vplain">${es(plain)}</div>
@@ -332,22 +373,29 @@ function pageIdentity(app, sd, r) {
     `, { bars: sd.bars, cls: 'v-identity' }),
     head: es(clip(row?.read || sd.dayPoint, 54)),
     desc: es(clip(`${r.character.nickname} · ${r.character.tag}`, 60)),
+    act: nextOf(NEXT.identity[sd.dayElement] || NEXT.identity[sd.strong.e] || NEXT.identity[sd.weak.e], `${app.me?.key}|identity`),
     body: BB('한자로는', [`<span class="k">${es(glyph)}</span>(${es(day ? `${day.stem}${day.branch}` : '')}) — ${es(clip(sd.story?.pillars?.find((x) => x.key === 'day')?.headline || sd.dayPoint, 44))}`]),
     foot: `<span class="foot-note">${es(r.name)} · ${es(d.birthLabel(app.state.me))} 기준</span>`,
   });
 }
 
-/** ② 원국표 — 일주 하이라이트 + 네 기둥 */
+/** ② 원국표 — 일주 하이라이트 + 네 기둥 + 계산 기준 한 줄 */
 function pageWonguk(app, sd, r) {
   const day = sd.pillars.find((p) => p.isDay);
+  const basis = calcBasis(app.state.me || {});
+  const badge = `<button class="calc-badge" data-act="open-why" data-why="me-2" aria-label="계산 기준 자세히 보기">
+    <span class="cb-k">계산 기준</span><span class="cb-v">${es(basis)}</span><span class="cb-i">자세히</span>
+  </button>`;
   return page({
     no: 2,
     label: '원국표',
+    why: 'me-2',
     action: `<button class="mini" data-act="ilju-detail">기둥 풀이</button>`,
     visual: vPillars(sd.pillars, sd.hasHour),
     head: es(clip2(`태어난 네 기둥 — 나는 ${day ? `${day.stem}${day.branch}` : ''} 일주`, 34)),
     desc: es('빨간 칸이 나를 뜻해요. 칸을 누르면 그 자리 풀이가 열려요.'),
-    body: BB('일주 한 줄', [`<p class="bb-l">${es(clip(sd.panels?.day?.rows?.[0]?.read || sd.dayPoint, 66))}</p>`]),
+    act: sd.hasHour ? NEXT.pillars[0] : NEXT.pillars[2],
+    body: `${badge}${BB('일주 한 줄', [`<p class="bb-l">${es(clip(sd.panels?.day?.rows?.[0]?.read || sd.dayPoint, 66))}</p>`])}`,
     foot: `<span class="foot-note">${es(r.name)} · ${es(d.birthLabel(app.state.me))} 기준</span>`,
   });
 }
@@ -366,9 +414,11 @@ function pagePillars(app, sd) {
   return page({
     no: 3,
     label: '네 기둥 이야기',
+    why: 'me-3',
     visual: vGlyph({ glyph: '四柱', en: 'FOUR PILLARS', sub: sd.hasHour ? '연 · 월 · 일 · 시 네 자리' : '연 · 월 · 일 세 자리' }),
     head: es(clip2(story?.pillars?.find((x) => x.key === 'day')?.headline || sd.dayPoint, 40)),
     desc: es(clip(story?.summary?.paragraphs?.[0] || sd.dayPoint, 64)),
+    act: sd.hasHour ? NEXT.pillars[1] : NEXT.pillars[3],
     body: `<div class="pcards">${cards}</div>`,
   });
 }
@@ -377,16 +427,20 @@ function pagePillars(app, sd) {
 function pageEnergy(app, sd) {
   const top = [...sd.godBars].sort((a, b) => b.n - a.n)[0];
   const rel = (sd.relations || []).slice(0, 2).map((r) => r.text).join(' · ');
+  const how = sd.yongsin.how || [];
   return page({
     no: 4,
     label: '기운 구조',
+    why: 'me-4',
     visual: vBars({ bars: sd.bars }),
     head: es(clip2(`넘치는 쪽은 ${sd.strong.label}, 비어 있는 쪽은 ${sd.weak.label}`, 34)),
     desc: es(clip(sd.weak.text, 64)),
+    act: how[0] || '',
+    actLabel: '살리는 법',
     body: ROWS([
       { k: '넘치는 기운', v: `${sd.strong.label} — ${clip(sd.strong.text, 34)}` },
       { k: '비어 있는 기운', v: `${sd.weak.label} — ${clip(sd.weak.text, 34)}` },
-      { k: '살리는 기운', v: `${clip(sd.yongsin.label, 18)} — ${(sd.yongsin.how || []).slice(0, 2).join(', ')}` },
+      { k: '살리는 기운', v: `${clip(sd.yongsin.label, 18)}${how[1] ? ` — ${clip(how.slice(1, 3).join(', '), 44)}` : ''}` },
       { k: '성격 기운', v: `${sd.godTopLabel} ${top ? top.pct : 0}% — ${top ? top.label : ''}` },
       rel ? { k: '기둥 사이', v: clip(rel, 40) } : null,
     ]),
@@ -403,6 +457,7 @@ function pageAreas(app, sd, opts) {
   return page({
     no: opts.no,
     label: opts.label,
+    why: `me-${opts.no}`,
     visual: vPoster({
       big: opts.glyph,
       en: opts.en,
@@ -412,8 +467,8 @@ function pageAreas(app, sd, opts) {
     }),
     head: es(clip(lead.head, 46)),
     desc: es(clip(lead.body, 64)),
+    act: clip(lead.tip, 56),
     body: [
-      BB(lead.title, [`<p class="bb-l">${es(clip(lead.tip, 66))}</p>`]),
       next ? BB(next.title, [`<p class="bb-l">${es(clip(next.head, 54))}</p>`, `<p class="bb-l">${es(clip(next.tip, 62))}</p>`]) : '',
     ].join(''),
   });
@@ -425,9 +480,11 @@ function pageFlow(app, sd) {
   const year = sd.year || {};
   const month = sd.month || {};
   const glyphOf = (o) => (o ? `${hanjaOfStem(o.stem)}${hanjaOfBranch(o.branch)}` : '');
+  const flowKey = (cur && TEN_GOD_GROUP[cur.stemGod]) || '균형';
   return page({
     no: 7,
     label: '지금과 앞으로',
+    why: 'me-7',
     visual: vFlow({
       rows: [
         { k: '지금', glyph: glyphOf(cur), title: cur ? `${cur.ganzhi} · ${cur.startAge}–${cur.endAge}살` : '지금 흐름' },
@@ -438,6 +495,7 @@ function pageFlow(app, sd) {
     }),
     head: es(clip2(cur ? `지금은 ${cur.stemGod} 흐름` : `${year.label || '올해'}의 결`, 30)),
     desc: es(clip(cur?.tip || year.head || '', 64)),
+    act: nextOf(NEXT.flow[flowKey] || NEXT.flow.균형, `${app.me?.key}|flow`),
     body: [
       ROWS([
         { k: '올해', v: clip(year.body || year.head || '', 46) },
@@ -495,6 +553,7 @@ const CH_SHORT = [
 /** ⑤ 한 줄 부적 — 오늘 쓸 네 가지 요약 + 다음 행동 */
 function pageTodayClosing(app, h, sd) {
   const chapters = h.chapters || [];
+  const acts = todayActions(h);
   const rows = chapters.map((ch) => {
     const first = (ch.items || []).find((i) => i.key !== 'amulet' && (i.body || i.rows));
     const line = first?.body || (first?.rows || []).map((r) => r.v).join(' · ') || '';
@@ -504,6 +563,7 @@ function pageTodayClosing(app, h, sd) {
     no: 5,
     label: '한 줄 부적',
     cls: 'invert tight',
+    why: 'today-5',
     visual: vPoster({
       big: '符',
       en: 'TALISMAN · TODAY',
@@ -514,6 +574,7 @@ function pageTodayClosing(app, h, sd) {
     }),
     head: es(clip(h.amulet, 46)),
     desc: es('하루 한 번 떠올려 보세요. 오늘 쓸 네 가지는 아래에 있어요.'),
+    act: acts[2] || acts[0] || '',
     body: rows,
     foot: `<div class="ctas">
       <button class="btn ghost" data-act="open-prescription">처방 전체 보기</button>
@@ -560,13 +621,20 @@ export function renderMe(app) {
 /** ── '달력' 탭 — 한 달 격자 + 고른 날 상세 ── */
 export function dayCardHtml(app, sel) {
   if (!sel) return '';
+  /* 조심할 날은 사건 예언이 아니다 — 범위를 좁힌 한 문장과 실제로 챙길 것 하나를 같이 둔다 */
+  const red = sel.level === 'bad' || sel.level === 'caution';
+  const check = red ? pick(DAY_CHECK[sel.level === 'bad' ? 'bad' : 'caution'], `${sel.date}|check`) : '';
   return `<div class="cd-top"><span class="cd-date">${sel.month}월 ${sel.day}일</span><span class="cd-iljin">${es(sel.iljinLabel)}</span></div>
     <div class="cd-score">${sel.score}<i>점</i><span class="cd-word">${es(sel.levelWord)}</span></div>
     <p class="cd-line">${es(clip(sel.line, 80))}</p>
     <div class="chips">
       <span class="chip ac">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
       <span class="chip">${es(clip(sel.relLine, 28))}</span>
-    </div>`;
+    </div>
+    ${red ? `<div class="p-calm day-calm">
+      <p class="pc-note">${es(CALM.calendar)}</p>
+      <p class="pc-check"><span class="pcc-k">이날 챙길 것</span>${es(check)}</p>
+    </div>` : ''}`;
 }
 
 export function renderCalendar(app) {
@@ -750,6 +818,7 @@ export function renderPairFeed(app) {
       no: 1,
       label: '케미 커버',
       first: true,
+      why: 'chemi-1',
       action: `<button class="mini" data-act="close-pair" aria-label="내 사람들 목록으로">‹ 목록</button><button class="mini" data-act="open-edit-person" data-id="${b.id}">상대 정보 수정</button><button class="mini" data-act="open-share">포스터</button>`,
       visual: vDuo({
         score: pair.score,
@@ -769,6 +838,7 @@ export function renderPairFeed(app) {
       }),
       head: es(clip(pair.band.line, 46)),
       desc: es(clip(`${voice.tag} · ${pair.how.label}`, 60)),
+      act: nextOf(NEXT.pairRelation[rel], `${pair.pairKey}|rel`),
       body: [
         rail,
         BB('관계 주도권', [
@@ -784,9 +854,11 @@ export function renderPairFeed(app) {
     page({
       no: 2,
       label: '사주로 본 두 사람',
+      why: 'chemi-2',
       visual: vGlyph({ glyph: `${EL_HANJA[a.dayElement] || ''}${EL_HANJA[b.dayElement] || ''}`, en: 'TWO CHARTS', sub: `${elLabel(a.dayElement)} × ${elLabel(b.dayElement)}`, bars: [{ n: 1, pct: 50, color: colorHex(a.dayElement) }, { n: 1, pct: 50, color: colorHex(b.dayElement) }] }),
       head: es(clip2(meet.title, 30)),
       desc: es(clip(meet.line, 64)),
+      act: nextOf(NEXT.pairChart[pair.elementRelation?.type] || NEXT.pairChart.무관, `${pair.pairKey}|chart`),
       body: [
         BB('이 사이의 요령', [`<p class="bb-l">${es(clip(meet.tip, 62))}</p>`]),
         BB('채워주는 자리', origin.fill.slice(0, 2).map((t) => `<p class="bb-l">${es(clip(t, 58))}</p>`)),
@@ -798,21 +870,24 @@ export function renderPairFeed(app) {
       no: 3,
       label: '오늘 둘의 케미',
       cls: 'invert',
+      why: 'chemi-3',
       visual: vNum({ num: pair.todayScore, unit: '점', en: 'TODAY', who: `${a.name} × ${b.name}`, sub: `${app.todayHub?.dateLabel || d.todayLabel(app.todayDate)} · ${pair.todayBand.label}` }),
       head: es(clip(day.between.head, 34)),
       desc: es(clip(day.state.line, 64)),
+      act: clip2(day.state.tip, 52),
       body: [
         ROWS([
           { k: '둘 사이', v: clip(day.between.bonds, 66) },
-          { k: '오늘 할 것', v: clip(day.state.tip, 42) },
           { k: '대화 주제', v: clip(day.talk.topic, 40) },
           { k: golden ? '골든타임' : '자리', v: golden || clip(day.talk.place, 40) },
         ]),
+        day.verdict === 'caution' ? calmBlock(CALM.pair, nextOf(PAIR_CHECK, `${pair.pairKey}|calm`)) : '',
       ].join(''),
     }),
     page({
       no: 4,
       label: '잘 맞는 것',
+      why: 'chemi-4',
       visual: vPoster({
         big: fit.g,
         en: `SYNC · ${fit.en}`,
@@ -826,6 +901,7 @@ export function renderPairFeed(app) {
       }),
       head: es(clip(point, 46)),
       desc: es(clip(closerPoint, 64)),
+      act: nextOf(NEXT.pairFit, `${pair.pairKey}|fit`),
       body: [
         sitTabs(meta, sit),
         BB('같이 하면 좋은 것', [`<p class="bb-l">${es(clip(together, 62))}</p>`]),
@@ -836,6 +912,7 @@ export function renderPairFeed(app) {
     page({
       no: 5,
       label: '부딪히는 것',
+      why: 'chemi-5',
       visual: vPoster({
         big: clash.g,
         en: `FRICTION · ${clash.en}`,
@@ -848,7 +925,9 @@ export function renderPairFeed(app) {
       }),
       head: es(clip(fightPoint, 46)),
       desc: es(clip(day.between.advice, 64)),
+      act: nextOf(NEXT.pairFriction, `${pair.pairKey}|friction`),
       body: [
+        calmBlock(CALM.friction, nextOf(PAIR_CHECK, `${pair.pairKey}|paircheck`)),
         BB('이 말은 금지', fightBans.map((t) => `<p class="bb-l">${es(clip(t, 56))}</p>`)),
         BB('조율법', fightCheats.map((t) => `<p class="bb-l">${es(clip(t, 56))}</p>`)),
         BB('정리한 다음', [`<p class="bb-l">${es(clip(fightAfter, 60))}</p>`]),
@@ -857,19 +936,21 @@ export function renderPairFeed(app) {
     page({
       no: 6,
       label: '서로를 보는 시선',
+      why: 'chemi-6',
       visual: vGlyph({ glyph: '眼', en: 'BOTH LENSES', sub: `내가 보는 ${b.name} · ${josa(b.name, '이', '가')} 보는 나` }),
       head: es(clip(voice.lens.myLens, 46)),
       desc: es('같은 장면을 저쪽에서 보면 이렇게 보여요.'),
+      act: clip(voice.lens.experiment, 58),
       body: [
         BB(`그 사람 눈에 비친 나`, [`<p class="bb-l">${es(clip(voice.lens.theirLens, 64))}</p>`]),
         BB('이 말로 옮기면', [`<p class="bb-l">${es(clip(voice.lens.translated, 54))}</p>`]),
-        BB('이번 주에 해볼 것', [`<p class="bb-l">${es(clip(voice.lens.experiment, 62))}</p>`]),
         loveLine ? BB('마음 한 줄', [`<p class="bb-l">${es(clip(loveLine, 60))}</p>`]) : '',
       ].join(''),
     }),
     page({
       no: 7,
       label: '실전 처방',
+      why: 'chemi-7',
       visual: vMoves([
         { no: '01', k: '지뢰', s: '꺼내면 안 되는 말' },
         { no: '02', k: '첫 마디', s: '오늘 바로 던질 한마디' },
@@ -878,6 +959,7 @@ export function renderPairFeed(app) {
       ], '오늘 쓸 네 가지만'),
       head: es(clip(closerCheats[0] || closerPoint, 46)),
       desc: es(clip('오늘 쓸 네 가지만 한 장에 모았어요.', 40)),
+      act: nextOf(NEXT.pairRx, `${pair.pairKey}|rx`),
       body: [
         `<div class="rx"><p class="rx-k">01 지뢰</p><p class="rx-b">${es(clip(day.between.avoid, 62))}</p></div>`,
         `<div class="rx"><p class="rx-k">02 첫 마디</p><div class="say"><p>${es(rem.opener)}</p><button class="mini" data-act="copy-first" data-text="${es(rem.opener)}">복사</button></div></div>`,

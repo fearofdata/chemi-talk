@@ -201,20 +201,27 @@ export function feedShell(app, tab, pages, opts = {}) {
   ${tabbar(tab)}`;
 }
 
-/** 지면 한 장 — kick · 비주얼 · 헤드라인/설명 · 본문 · 발 */
+/**
+ * 지면 한 장 — kick · 비주얼 · 헤드라인/설명 · 바로 할 것 · 본문 · 발
+ * 읽는 순서를 어디서나 같게 둔다: ① 쉬운 결론(p-h) ② 바로 할 행동(p-act) ③ 사주 근거(p-tools의 '사주 근거' 버튼).
+ */
 export function page(o) {
   const first = o.first ? 'is-active' : '';
   const vis = o.visualSize ? `vis-${o.visualSize}` : '';
+  const whyBtn = o.why
+    ? `<button class="mini mini-why" data-act="open-why" data-why="${d.esc(o.why)}" aria-label="사주 근거 보기">사주 근거</button>`
+    : '';
   return `<section class="page ${o.cls || ''} ${vis} ${first}" data-idx="${o.no}" data-page-no="${pad2(o.no)}" data-label="${d.esc(o.label || '')}">
     <div class="p-kick">
       <span class="p-no">${pad2(o.no)}</span>
       <span class="p-lab">${d.esc(o.label || '')}</span>
-      ${o.action ? `<span class="p-tools">${o.action}</span>` : ''}
+      ${o.action || whyBtn ? `<span class="p-tools">${o.action || ''}${whyBtn}</span>` : ''}
     </div>
     <div class="p-visual">${o.visual || ''}</div>
     <div class="p-copy">
       ${o.head ? `<h1 class="p-h">${o.head}</h1>` : ''}
       ${o.desc ? `<p class="p-d">${o.desc}</p>` : ''}
+      ${o.act ? `<p class="p-act"><span class="pa-k">${d.esc(o.actLabel || '바로 할 것')}</span><span class="pa-v">${o.actHtml ? o.act : d.esc(safe(o.act))}</span></p>` : ''}
     </div>
     ${o.body ? `<div class="p-body ${o.bodyFill ? 'fill' : ''}">${o.body}</div>` : ''}
     ${o.foot ? `<div class="p-foot">${o.foot}</div>` : ''}

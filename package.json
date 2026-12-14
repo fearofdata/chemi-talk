@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "11.0.0",
-  "description": "CHEMI — 4탭(오늘·내 사주·케미·달력) · 오늘 5장 스냅 피드 · 일주 정체성 → 원국 → 기운 → 실전 · 달력 한 화면 · 해시 라우팅으로 뒤로가기",
+  "version": "11.1.0",
+  "description": "CHEMI — 4탭(오늘·내 사주·케미·달력) · 결론→바로 할 것→사주 근거 3단 읽기 · 오늘 5장 스냅 피드 · 일주 정체성 → 원국 → 기운 → 실전 · 달력 한 화면 · 해시 라우팅으로 뒤로가기",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -14,9 +14,10 @@
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
     "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs",
-    "verify": "python3 scripts/verify_app_v11.py",
+    "verify": "python3 scripts/verify_app_v12.py",
     "verify:v10": "python3 scripts/verify_app.py",
-    "verify:live": "python3 scripts/verify_live_v11.py"
+    "verify:v11": "python3 scripts/verify_app_v11.py",
+    "verify:live": "python3 scripts/verify_live_v12.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",

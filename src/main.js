@@ -12,6 +12,7 @@ import {
   renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
 } from './ui/views.js';
 import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
+import { evidenceSheetHtml } from './ui/evidence.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
 import { drawShareCard, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
@@ -1254,6 +1255,7 @@ document.addEventListener('click', async (ev) => {
   }
 
   if (act === 'open-add') { navigate('input'); return; }
+  if (act === 'open-why') { openSheet(evidenceSheetHtml(app, el.dataset.why || 'today-1')); return; }
   if (act === 'open-prescription') { openSheet(prescriptionSheetHtml(app)); return; }
   if (act === 'open-self-share') { sheetSelfShare(); return; }
   if (act === 'open-edit-me') { sheetEditMe(); return; }
@@ -1520,7 +1522,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '11.0.0',
+  version: '11.1.0',
   pairOpen: () => app.ui.pairOpen,
   route: () => ({ hash: location.hash, tab: app.tab, pairOpen: app.ui.pairOpen }),
   navigate: (tab, id) => navigate(tab, id),
