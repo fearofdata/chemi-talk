@@ -49,12 +49,60 @@ export function branchRelation(a, b) {
     return '무관';
   }
   if (inPairs(HAP_PAIRS, a, b)) return '육합';
-  if (SAMHAP_GROUPS.some((g) => g.includes(a) && g.includes(b))) return '삼합';
+  /* 두 글자만 만난 것은 반합이다 — 삼합은 세 글자가 다 모였을 때만 쓴다 */
+  if (SAMHAP_GROUPS.some((g) => g.includes(a) && g.includes(b))) return '반합';
   if (inPairs(CHUNG_PAIRS, a, b)) return '충';
   if (HYEONG_GROUPS.some((g) => g.includes(a) && g.includes(b))) return '형';
   if (inPairs(PA_PAIRS, a, b)) return '파';
   if (inPairs(HAI_PAIRS, a, b)) return '해';
   return '무관';
+}
+
+/** 원국처럼 여러 글자가 한 판에 있을 때 — 세 글자가 다 모이면 그 자리들은 삼합 */
+export function samhapGroupsIn(branches = []) {
+  return SAMHAP_GROUPS.filter((g) => g.every((x) => branches.includes(x)));
+}
+
+/** 두 글자 관계 + 원국 전체를 같이 봐서 삼합/반합을 가른다 */
+export function branchRelationIn(branches, a, b) {
+  const rel = branchRelation(a, b);
+  if (rel !== '반합') return rel;
+  return samhapGroupsIn(branches).some((g) => g.includes(a) && g.includes(b)) ? '삼합' : '반합';
+}
+
+/** 받침에 따라 조사를 고른다 (흙이 / 쇠를) */
+function withJosa(word, kind) {
+  const ch = Array.from(String(word || '')).pop() || '';
+  const code = ch.charCodeAt(0);
+  const hasJong = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 !== 0 : false;
+  const table = { 이: ['이', '가'], 을: ['을', '를'], 은: ['은', '는'], 과: ['과', '와'] };
+  const [withJ, withoutJ] = table[kind] || ['', ''];
+  return `${word}${hasJong ? withJ : withoutJ}`;
+}
+
+/** 오행 관계를 화면 문장으로 — 방향을 뒤집어 쓰지 않는다 (예: 흙이 쇠를 낳는) */
+export function elementRelationText(a, b) {
+  const rel = elementRelation(a, b);
+  const A = ELEMENT_LABEL[a] || a || '';
+  const B = ELEMENT_LABEL[b] || b || '';
+  if (rel.type === '비') return `${A}·${B}, 같은 기운`;
+  const from = rel.direction === 'mineToTheirs' ? A : B;
+  const to = rel.direction === 'mineToTheirs' ? B : A;
+  return rel.type === '생'
+    ? `${withJosa(from, '이')} ${withJosa(to, '을')} 낳는 쪽`
+    : `${withJosa(from, '이')} ${withJosa(to, '을')} 누르는 쪽`;
+}
+
+/** 천간 관계 한 줄 — 합·충이 아니어도 오행·십성으로 근거를 남긴다 */
+export function stemRelationText(a, b) {
+  const st = stemRelation(a, b);
+  if (st === '합') return '합';
+  if (st === '충') return '충';
+  const rel = elementRelation(STEM_ELEMENT[STEMS.indexOf(a)], STEM_ELEMENT[STEMS.indexOf(b)]);
+  const el = elementRelationText(STEM_ELEMENT[STEMS.indexOf(a)], STEM_ELEMENT[STEMS.indexOf(b)]);
+  const god = tenGod(a, b);
+  if (rel.type === '비') return `같은 기운 · 상대는 내게 ${god}`;
+  return `${rel.type === '생' ? '상생' : '상극'} · ${el} · 상대는 내게 ${god}`;
 }
 
 export function stemRelation(a, b) {
@@ -145,12 +193,13 @@ export function computeSaju({ birth, time, gender = 'F', timeUnknown = false }) 
   const godSorted = [...GOD_GROUPS].sort((a, b) => godCount[b] - godCount[a]);
 
   // 원국 안의 합·충 (지지 6쌍 + 천간 6쌍)
+  const allBranches = detail.map((p) => p.branch);
   const relations = [];
   for (let i = 0; i < detail.length; i += 1) {
     for (let j = i + 1; j < detail.length; j += 1) {
       const a = detail[i];
       const b = detail[j];
-      const br = branchRelation(a.branch, b.branch);
+      const br = branchRelationIn(allBranches, a.branch, b.branch);
       if (br !== '무관') {
         relations.push({ kind: '지지', a: a.label, b: b.label, type: br });
       }
@@ -215,7 +264,7 @@ export function iljinAffinity(saju, iljin) {
   const el = elementRelation(iljin.stemElement, saju.dayElement);
   let v = el.type === '생' ? 5 : el.type === '비' ? 2 : -4;
   const br = branchRelation(iljin.branch, saju.dayBranch);
-  v += br === '육합' || br === '삼합' ? 5 : br === '충' ? -6 : br === '형' ? -3 : br === '파' || br === '해' ? -2 : 0;
+  v += br === '육합' ? 5 : br === '삼합' ? 5 : br === '반합' ? 3 : br === '충' ? -6 : br === '형' ? -3 : br === '파' || br === '해' ? -2 : 0;
   return Math.max(-10, Math.min(10, v));
 }
 

@@ -3,7 +3,7 @@
  * 탭 3개: 내 사람들(카탈로그) · 케미 토크(7쪽 피드) · 나(오늘·원국·달력·흐름 서사 피드)
  * 지면 한 장은 100dvh 안에서 끝난다 — 안쪽 스크롤 없이 지면을 나눠 담는다.
  */
-import { powerDynamic, originOf, todayPairView, remedyOf, analyzeGroup, pick } from '../core/scoring.js';
+import { powerDynamic, originOf, todayPairView, remedyOf, analyzeGroup, pick, pairGolden } from '../core/scoring.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { SAMPLE_PEOPLE } from '../content/samples.js';
 import { ELEMENT_LABEL, TEN_GOD_GROUP } from '../core/saju.js';
@@ -118,16 +118,16 @@ export function renderLanding(app) {
 /* ---------------- 입력 (3단계) ---------------- */
 /* 관계·성별은 미리 골라두지 않는다 — 잘못 저장되는 걸 막으려면 직접 고르게 */
 function genderSeg(prefix, value = '') {
-  return `<div class="seg" data-seg="${prefix}">
-    <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${value === 'F' ? 'on' : ''}">여성</button>
-    <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${value === 'M' ? 'on' : ''}">남성</button>
+  return `<div class="seg" role="group" aria-label="성별" data-seg="${prefix}">
+    <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${value === 'F' ? 'on' : ''}" aria-pressed="${value === 'F' ? 'true' : 'false'}">여성</button>
+    <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${value === 'M' ? 'on' : ''}" aria-pressed="${value === 'M' ? 'true' : 'false'}">남성</button>
   </div>
   <input type="hidden" id="${prefix}-gender" value="${value}"/>`;
 }
 
 function relationSeg(prefix, value = '') {
-  return `<div class="seg" data-rel-seg="${prefix}">
-    ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${value === r ? 'on' : ''}">${r}</button>`).join('')}
+  return `<div class="seg" role="group" aria-label="관계" data-rel-seg="${prefix}">
+    ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${value === r ? 'on' : ''}" aria-pressed="${value === r ? 'true' : 'false'}">${r}</button>`).join('')}
   </div>
   <input type="hidden" id="${prefix}-relation" value="${value}"/>`;
 }
@@ -136,12 +136,12 @@ export function timeField(prefix, value = '') {
   const t = timeParts(value);
   return `<div class="label">출생시간 <span class="opt">모르면 넘어가도 됨</span></div>
     <div class="time-row">
-      <div class="seg seg-sm ampm" data-seg="${prefix}-ampm">
-        <button type="button" data-act="ampm" data-target="${prefix}" data-value="AM" class="${t.ampm === 'AM' ? 'on' : ''}">오전</button>
-        <button type="button" data-act="ampm" data-target="${prefix}" data-value="PM" class="${t.ampm === 'PM' ? 'on' : ''}">오후</button>
+      <div class="seg seg-sm ampm" role="group" aria-label="오전 오후" data-seg="${prefix}-ampm">
+        <button type="button" data-act="ampm" data-target="${prefix}" data-value="AM" class="${t.ampm === 'AM' ? 'on' : ''}" aria-pressed="${t.ampm === 'AM' ? 'true' : 'false'}">오전</button>
+        <button type="button" data-act="ampm" data-target="${prefix}" data-value="PM" class="${t.ampm === 'PM' ? 'on' : ''}" aria-pressed="${t.ampm === 'PM' ? 'true' : 'false'}">오후</button>
       </div>
       <div class="inputwrap">
-        <input class="input typing" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(t.text)}" placeholder="예: 0930" maxlength="5"/>
+        <input class="input typing" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(t.text)}" placeholder="예: 0930" maxlength="5" aria-label="출생시간 (예: 0930 또는 9:30)"/>
         <span class="input-hint">여기에 입력</span>
       </div>
       <button type="button" class="btn ghost sm tgl" data-act="time-none" data-target="${prefix}">시간 모름</button>
@@ -157,17 +157,17 @@ export function birthField(prefix, p = {}) {
   return `<div class="field" data-birth-field="${prefix}">
       <div class="label"><span data-cal-label>${cal === 'lunar' ? '음력 생년월일' : '생년월일'}</span>
         <span class="opt">이거 하나로 사주가 나옴</span></div>
-      <div class="seg seg-sm" data-seg="${prefix}-cal">
-        <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === 'solar' ? 'on' : ''}">양력</button>
-        <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === 'lunar' ? 'on' : ''}">음력</button>
+      <div class="seg seg-sm" role="group" aria-label="양력 음력" data-seg="${prefix}-cal">
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === 'solar' ? 'on' : ''}" aria-pressed="${cal === 'solar' ? 'true' : 'false'}">양력</button>
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === 'lunar' ? 'on' : ''}" aria-pressed="${cal === 'lunar' ? 'true' : 'false'}">음력</button>
       </div>
       <div class="inputwrap mt8">
-        <input class="input typing" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(birthText(p.birth))}" placeholder="예: 19920514" maxlength="10"/>
+        <input class="input typing" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(birthText(p.birth))}" placeholder="예: 1992.05.14" maxlength="10" aria-label="생년월일 (예: 1992.05.14)"/>
         <span class="input-hint">여기에 입력</span>
       </div>
-      <div class="seg seg-sm mt8" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
-        <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${leap === '0' ? 'on' : ''}">평달</button>
-        <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${leap === '1' ? 'on' : ''}">윤달</button>
+      <div class="seg seg-sm mt8" role="group" aria-label="평달 윤달" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${leap === '0' ? 'on' : ''}" aria-pressed="${leap === '0' ? 'true' : 'false'}">평달</button>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${leap === '1' ? 'on' : ''}" aria-pressed="${leap === '1' ? 'true' : 'false'}">윤달</button>
       </div>
       <input type="hidden" id="${prefix}-cal" value="${cal}"/>
       <input type="hidden" id="${prefix}-leap" value="${leap}"/>
@@ -179,7 +179,7 @@ export function birthField(prefix, p = {}) {
 const STEP_LABELS = ['기본 정보', '생년월일', '시간'];
 
 /** 3단계 입력 틀 — 한 번에 다 보여주지 않고 한 단계씩 */
-function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = false, extra = '', attrs = '' }) {
+function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = false, needName = true, extra = '', attrs = '' }) {
   const s = Math.min(3, Math.max(1, Number(step) || 1));
   return `<form id="${id}" autocomplete="off" data-step="${s}" ${attrs}>
     <div class="fsteps" data-fsteps>
@@ -188,9 +188,9 @@ function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = fa
     </div>
     <div class="fstep" data-fstep="1">
       <div class="field">
-        <div class="label">이름 / 별명 <span class="opt">결과에 이 이름으로 나옴</span></div>
+        <label class="label" for="${prefix}-name">이름 / 별명 <span class="opt">${needName ? '필수' : '선택'} · 16자까지</span></label>
         <div class="inputwrap">
-          <input class="input" id="${prefix}-name" placeholder="${withRelation ? '예: 김대리' : '나'}" value="${d.esc(person.name || (withRelation ? '' : '나'))}" maxlength="16"/>
+          <input class="input" id="${prefix}-name" placeholder="${withRelation ? '예: 김대리' : '나'}" value="${d.esc(person.name || (withRelation ? '' : '나'))}" maxlength="16" aria-label="이름 또는 별명 (16자까지)"/>
           <span class="input-hint">여기에 입력</span>
         </div>
       </div>
@@ -717,7 +717,7 @@ export function renderToday(app) {
   const h = app.todayHub;
   const sd = app.sajuDetail;
   if (!app.me || !h || !sd) return renderOnboarding(app);
-  const who = `${app.state.me.name} 님의 사주`;
+  const who = `${app.state.me?.name || '나'} 님의 사주`;
   const pages = [
     pageTodayCover(app, h, sd),
     pageTodayMistake(app, h),
@@ -734,7 +734,7 @@ export function renderMe(app) {
   const sd = app.sajuDetail;
   const r = app.self;
   if (!app.me || !h || !sd || !r) return renderOnboarding(app);
-  const who = `${app.state.me.name} 님의 사주`;
+  const who = `${app.state.me?.name || '나'} 님의 사주`;
   const pages = [
     pageIdentity(app, sd, r),
     pageWonguk(app, sd, r),
@@ -770,7 +770,7 @@ export function renderCalendar(app) {
   if (!app.me) return renderOnboarding(app);
   const cal = app.calendar;
   const sel = app.calendarDay;
-  const who = `${app.state.me.name} 님의 사주`;
+  const who = `${app.state.me?.name || '나'} 님의 사주`;
   const nav = `<div class="cal-nav">
     <button class="mini" data-act="month-prev" aria-label="이전 달"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style="display:block;margin:0 auto"><path d="M7.5 2 L3.5 6 L7.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="mini" data-act="month-next" aria-label="다음 달"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style="display:block;margin:0 auto"><path d="M4.5 2 L8.5 6 L4.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -844,6 +844,7 @@ function voiceOf(pair, relation, L) {
       nickname: g.nickname,
       tag: g.tag,
       fact: L.pick(g.fact, `${seed}|wfact`),
+      fit: L.pick(g.fit || [], `${seed}|wfit`),
       lens: {
         myLens: L.pick(g.lens.myLens, `${seed}|wmy`),
         theirLens: L.pick(g.lens.theirLens, `${seed}|wtheir`),
@@ -859,6 +860,7 @@ function voiceOf(pair, relation, L) {
     nickname: label ? label.nickname : arch.nickname,
     tag: label ? label.tag : arch.tag,
     fact: fix(L.pick(arch.factBomb, `${seed}|fact`)),
+    fit: fix(L.pick(arch.fit || [], `${seed}|fit`)),
     lens: {
       myLens: fix(L.pick(arch.lens.myLens, `${seed}|my`)),
       theirLens: fix(L.pick(arch.lens.theirLens, `${seed}|their`)),
@@ -891,8 +893,10 @@ export function pairView(app) {
   const fightPoint = L.pick(fightPool.point, `${pair.pairKey}|fight|p`);
 
   const point = L.pick(sitPool.point, `${pair.pairKey}|${sit}|p`);
+  /* '잘 맞는 점'에는 부정 문장이 들어가지 않는다 — 결마다 따로 쓴 긍정 문장을 먼저 쓴다 */
+  const fitPoint = voice.fit || '';
   const bans = L.pickMany(sitPool.ban, 2, `${pair.pairKey}|${sit}|ban`);
-  const cheats = L.pickMany(sitPool.cheat, 2, `${pair.pairKey}|${sit}|cheat`);
+  const cheatsRaw = L.pickMany(sitPool.cheat, 2, `${pair.pairKey}|${sit}|cheat`);
   const together = L.pick(sitPool.doTogether, `${pair.pairKey}|${sit}|do`);
   const fightBans = L.pickMany(fightPool.ban, 2, `${pair.pairKey}|fight|ban`);
   const fightCheats = L.pickMany(fightPool.cheat, 2, `${pair.pairKey}|fight|cheat`);
@@ -906,10 +910,18 @@ export function pairView(app) {
     : role;
   const origin = originOf(a, b);
   const meet = rel === '동료' ? (WORK_MEET[origin.elementKey] || WORK_MEET.same) : origin.meet;
-  const golden = app.todayHub?.golden || '';
+  /* 골든타임은 두 사람 일지·빈 기운까지 보고 고른다 — 같은 날이라도 쌍마다 달라진다 */
+  const golden = pairGolden(pair, app.today).label;
   const mode = app.ui.pairMode === 'life' ? 'life' : 'work';
   const day = todayPairView(pair, app.today, golden);
+  /* 오늘 결론과 반대되는 행동을 앞세우지 않는다 (좋은 날에 '연락을 줄이면', 조심할 날에 '먼저') */
+  const contra = day.verdict === 'caution' ? ['먼저 다가', '먼저 연락', '먼저 말'] : ['줄이면', '기다려', '비워'];
+  const clean = cheatsRaw.filter((t) => !contra.some((w) => String(t).includes(w)));
+  const contraCheats = cheatsRaw.filter((t) => contra.some((w) => String(t).includes(w)));
+  const cheats = [...clean, ...contraCheats].slice(0, 2);
   const rem = remedyOf(pair, day.verdict);
+  /* 두 번째 행동은 오늘 결론과 부딪히지 않는 문장으로 채운다 */
+  const action2 = clean[1] || together || rem.action || cheats[1] || '';
   const fit = FIT_GLYPH[pair.archKey] || { g: '速', en: 'SAME SPEED' };
   const clash = CLASH_GLYPH[pair.archKey] || { g: '異', en: 'DIFFERENT' };
   const praise = rel === '동료' ? (WORK_PRAISE[b.godDominant] || WORK_PRAISE.비겁) : rem.praise;
@@ -917,7 +929,7 @@ export function pairView(app) {
   const loveLine = rel === '연인' ? LOVE_LINE[pair.archKey] || '' : '';
 
   return {
-    pair, a, b, rel, meta, sit, voice, fightPoint, point, bans, cheats, together,
+    pair, a, b, rel, meta, sit, voice, fightPoint, point, fitPoint, bans, cheats, action2, together,
     fightBans, fightCheats, fightAfter, closerPoint, closerCheats, roleLine, origin, meet,
     golden, mode, day, rem, fit, clash, praiseLine, loveLine,
   };

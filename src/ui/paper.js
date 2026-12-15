@@ -11,7 +11,7 @@
  */
 import { ELEMENT_LABEL } from '../core/saju.js';
 import { STEM_IMAGE } from '../content/sajuReport.js';
-import { RELATIONS, relationOf } from '../content/relation.js';
+import { RELATIONS, relationOf, voiceLabelFor } from '../content/relation.js';
 import { talkOf } from '../core/scoring.js';
 import { SAMPLE_PEOPLE } from '../content/samples.js';
 import { pairView } from './views.js';
@@ -123,37 +123,37 @@ function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false
     `${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
     <div class="pt-lab">${es(kicker)} ${meSync && person.birth ? hand('지난번 정보 채워뒀어요', 15) : ''}</div>
     <div class="pt-frow">
-      <label class="pt-f"><span class="pt-fk">이름</span>
-        <input class="pt-in" type="text" id="${prefix}-name" value="${d.esc(person.name || '')}" placeholder="이름" maxlength="16" autocomplete="off"${hs('name')}/>
+      <label class="pt-f"><span class="pt-fk">이름 <span class="pt-fopt">선택 · 16자까지</span></span>
+        <input class="pt-in" type="text" id="${prefix}-name" value="${d.esc(person.name || '')}" placeholder="이름" maxlength="16" autocomplete="off" aria-label="이름 또는 별명 (선택, 16자까지)"${hs('name')}/>
       </label>
       <span class="pt-seg" data-seg="${prefix}-cal">
-        <button type="button" class="pt-chip${cal === 'solar' ? ' on' : ''}" data-act="cal" data-target="${prefix}" data-value="solar">양력</button>
-        <button type="button" class="pt-chip${cal === 'lunar' ? ' on' : ''}" data-act="cal" data-target="${prefix}" data-value="lunar">음력</button>
+        <button type="button" class="pt-chip${cal === 'solar' ? ' on' : ''}" data-act="cal" data-target="${prefix}" data-value="solar" aria-pressed="${cal === 'solar' ? 'true' : 'false'}">양력</button>
+        <button type="button" class="pt-chip${cal === 'lunar' ? ' on' : ''}" data-act="cal" data-target="${prefix}" data-value="lunar" aria-pressed="${cal === 'lunar' ? 'true' : 'false'}">음력</button>
       </span>
     </div>
     <div class="pt-frow" data-birth-field="${prefix}">
       <label class="pt-f"><span class="pt-fk" data-cal-label>${cal === 'lunar' ? '음력 생년월일' : '생년월일'}</span>
-        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(birthText(person.birth) || '')}" placeholder="1992.05.14" maxlength="10"${hs('birth')}/>
+        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(birthText(person.birth) || '')}" placeholder="1992.05.14" maxlength="10" aria-label="생년월일 (예: 1992.05.14)"${hs('birth')}/>
       </label>
       <span class="pt-seg" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
-        <button type="button" class="pt-chip${person.leap ? '' : ' on'}" data-act="leap" data-target="${prefix}" data-value="0">평달</button>
-        <button type="button" class="pt-chip${person.leap ? ' on' : ''}" data-act="leap" data-target="${prefix}" data-value="1">윤달</button>
+        <button type="button" class="pt-chip${person.leap ? '' : ' on'}" data-act="leap" data-target="${prefix}" data-value="0" aria-pressed="${person.leap ? 'false' : 'true'}">평달</button>
+        <button type="button" class="pt-chip${person.leap ? ' on' : ''}" data-act="leap" data-target="${prefix}" data-value="1" aria-pressed="${person.leap ? 'true' : 'false'}">윤달</button>
       </span>
     </div>
     <div class="pt-frow">
       <label class="pt-f"><span class="pt-fk">출생시간</span>
-        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(person.time || '')}" placeholder="모르면 비움" maxlength="5"${hs('time')}/>
+        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(person.time || '')}" placeholder="모르면 비움" maxlength="5" aria-label="출생시간 (모르면 비워 두세요)"${hs('time')}/>
       </label>
       <span class="pt-seg" data-seg="${prefix}">
-        <button type="button" class="pt-chip${person.gender === 'F' ? ' on' : ''}" data-act="gender" data-target="${prefix}" data-value="F">여성</button>
-        <button type="button" class="pt-chip${person.gender === 'M' ? ' on' : ''}" data-act="gender" data-target="${prefix}" data-value="M">남성</button>
+        <button type="button" class="pt-chip${person.gender === 'F' ? ' on' : ''}" data-act="gender" data-target="${prefix}" data-value="F" aria-pressed="${person.gender === 'F' ? 'true' : 'false'}">여성</button>
+        <button type="button" class="pt-chip${person.gender === 'M' ? ' on' : ''}" data-act="gender" data-target="${prefix}" data-value="M" aria-pressed="${person.gender === 'M' ? 'true' : 'false'}">남성</button>
       </span>
     </div>
-    ${withRelation ? `<div class="pt-frow pt-relrow"><span class="pt-fk">관계</span>
+    ${withRelation ? `<div class="pt-frow pt-relrow"><span class="pt-fk">관계 <span class="pt-fopt">필수</span></span>
       <span class="pt-seg" data-rel-seg="${prefix}">
-        ${RELATIONS.map((r) => `<button type="button" class="pt-chip${person.relation === r ? ' on' : ''}" data-act="relation" data-target="${prefix}" data-value="${r}">${r}</button>`).join('')}
+        ${RELATIONS.map((r) => `<button type="button" class="pt-chip${person.relation === r ? ' on' : ''}" data-act="relation" data-target="${prefix}" data-value="${r}" aria-pressed="${person.relation === r ? 'true' : 'false'}">${r}</button>`).join('')}
       </span>
-      ${person.relation ? '' : hand('관계 꼭 골라!', 16)}
+      ${person.relation ? '' : hand('관계 골라 주세요', 16)}
       <input type="hidden" id="${prefix}-relation" value="${d.esc(person.relation || '')}"/>
     </div>` : ''}
     <input type="hidden" id="${prefix}-cal" value="${cal}"/>
@@ -179,7 +179,7 @@ function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation
     </div>
     <div class="pt-sub">${es(birth || '')}${time ? ` · ${es(time)}` : ' · 시간 모름'}</div>
     ${relation ? `<div class="pt-tags" data-rel-save="${d.esc(id || '')}">
-      ${RELATIONS.map((r) => `<button type="button" class="pt-chip${relation === r ? ' on' : ''}" data-act="rel-save" data-id="${d.esc(id || '')}" data-rel="${r}">${r}</button>`).join('')}
+      ${RELATIONS.map((r) => `<button type="button" class="pt-chip${relation === r ? ' on' : ''}" data-act="rel-save" data-id="${d.esc(id || '')}" data-rel="${r}" aria-pressed="${relation === r ? 'true' : 'false'}">${r}</button>`).join('')}
     </div>` : ''}`,
   { tilt, style: bg ? `background:${bg}` : '' });
 }
@@ -217,13 +217,13 @@ export function renderHome(app) {
     ? `${savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })}
       ${savedPersonCard({ who: 'you', kicker: '상대 · YOU', name: partner.name, birth: birthText(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
       <button type="button" class="pt-btn" data-act="go-chemi">두 사람의 결 열어보기</button>
-      <div class="pt-handcenter">${hand('상대를 바꾸려면 사람 카드를 눌러요', 15)}</div>`
+      ${app.people.length ? `<div class="pt-handcenter">${hand('상대를 바꾸려면 사람 카드를 눌러요', 15)}</div>` : ''}`
     : `<form id="form-home-chemi" autocomplete="off">
       ${meSaved ? savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })
     : homePersonCard({ prefix: 'hc', who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3' })}
       ${homePersonCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
       <button type="submit" class="pt-btn">두 사람의 결 열어보기</button>
-      <div class="pt-handcenter">${hand('시간을 넣으면 네 번째 기둥까지!', 15)}</div>
+      <div class="pt-handcenter">${hand(app.people.length ? '시간을 넣으면 네 번째 기둥까지!' : '상대 생일을 넣으면 케미가 바로 열려요', 15)}</div>
     </form>`;
 
   return `<div class="pt-view on" id="pt-v-home">
@@ -239,7 +239,7 @@ export function renderHome(app) {
       </div>
       <div class="pt-hero-h">생일 하나로,<br>내 사주 전부.</div>
       <div class="pt-sub pt-hero-sub">내 사주도, 두 사람 사이도 생일 하나로 열려요.</div>
-      <div class="pt-handcenter">${hand(meSaved && el ? `오늘은 ${elLab(el)}의 날!` : '이름과 생일만 있으면 돼요', 18)}</div>
+      <div class="pt-handcenter">${hand(meSaved && el ? `오늘은 ${elLab(el)}의 날!` : '생일만 있으면 돼요 · 시간은 몰라도 돼요', 18)}</div>
     </div>
     <div class="pt-modes">
       ${chip('내 사주 보기', 'home-panel', 'data-panel="me"', panel === 'me')}
@@ -275,7 +275,7 @@ export function renderInvitePaper(app) {
           <div class="pt-poster-score">${pair.score}점</div>
           <div class="pt-big">${es(pair.band.label)}</div>
           <div class="pt-sub" style="padding-right:64px">${es(clip(pair.band.line, 44))}</div>
-          ${stamp('케미 인증', 'right:14px;bottom:14px;font-size:12px')}`,
+          ${pair.score >= 80 ? stamp('케미 인증', 'right:14px;bottom:14px;font-size:12px') : ''}`,
     { tilt: 'l2', style: 'background:var(--pt-wood-bg)' })}
         <button type="button" class="pt-btn" data-act="invite-save">케미 목록에 저장하고 전체 보기</button>
         <button type="button" class="pt-btn-sub" data-act="invite-restart">다른 사람으로 다시 보기</button>
@@ -293,13 +293,13 @@ export function renderInvitePaper(app) {
             <div class="pt-logo-word">초대</div>
             <div class="pt-logo-hand">케미 한 장</div>
           </div>
-          ${stamp('초대', 'right:-22px;top:12px;font-size:12px')}
+          <span class="pt-sticker" style="right:-18px;bottom:-8px;transform:rotate(7deg);background:#fef9c3">생일만</span>
         </div>
-        <div class="pt-hero-h">${es(inv.n)}님이<br>케미 초대장을 보냈어요</div>
+        <div class="pt-hero-h">${inv.n ? `${es(inv.n)}님이<br>케미 초대장을 보냈어요` : '친구가<br>케미 초대장을 보냈어요'}</div>
         <div class="pt-sub pt-hero-sub">내 생일만 넣으면 케미가 바로 나와요. 시간은 몰라도 돼요.</div>
       </div>
       <form id="form-invite" autocomplete="off">
-        ${homePersonCard({ prefix: 'iv', who: 'me', kicker: '내 정보', person: { name: '나' }, tilt: 'l3' })}
+        ${homePersonCard({ prefix: 'iv', who: 'me', kicker: '내 정보', person: {}, tilt: 'l3' })}
         <button type="submit" class="pt-btn">케미 열기</button>
         <div class="pt-handcenter">${hand('재미로 보는 콘텐츠예요 · 내 정보는 이 기기에만', 14)}</div>
       </form>
@@ -364,7 +364,7 @@ function meIljuPage(app) {
   const order = ['hour', 'day', 'month', 'year'];
   const byKey = Object.fromEntries(sd.pillars.map((p) => [p.key, p]));
   const stemImg = STEM_IMAGE[day.stem] || {};
-  const tags = [`${sd.strong.label} 기운`, `${sd.weak.label} 보충`, sd.geukguk.name];
+  const tags = [`${sd.strong.label} 기운`, `${sd.weak.label} 부족`, sd.geukguk.name];
 
   const cells = order.map((k) => {
     const p = byKey[k];
@@ -405,7 +405,10 @@ function meElementPage(app) {
   const sd = app.sajuDetail;
   const max = Math.max(1, ...sd.bars.map((b) => b.n));
   const bars = sd.bars.map((b) => {
-    const note = b.n === 0 ? '부족해…' : (b.e === sd.strong.e ? '넘치는 기운!' : '');
+    /* 같은 개수면 같은 말 — 목 2에만 '넘침'이 붙는 일이 없게 개수로만 가른다 */
+    const over = (sd.overflowing || []).includes(b.e);
+    const empty = (sd.emptyEls || []).includes(b.e) && b.n <= 1;
+    const note = empty ? '비어 있어요' : (over ? '넘치는 기운!' : '');
     return barLine(b.label, b.n, EL_LINE[b.e], max, note);
   }).join('');
   const fit = String(sd.geukguk.fit || '').split(' · ').filter(Boolean);
@@ -417,7 +420,7 @@ function meElementPage(app) {
     <div class="pt-grid2 pt-quad pt-grow">
       ${card(`${lab('성격 · 강점')}<div class="pt-mini-body">${es(clip(sd.strong.text, 44))}</div>`,
     { tilt: 'l2', cls: 'pt-third', tap: 'me-strong', style: 'background:var(--pt-wood-bg)' })}
-      ${card(`${lab('약점 · 조심', '#b91c1c')}<div class="pt-mini-body">${es(clip(sd.weak.text, 44))}</div>`,
+      ${card(`${lab('약점 · 조심', '#b91c1c')}<div class="pt-mini-body">${es(`${sd.weak.label}이 비면 — ${clip(sd.weak.text, 40)}`)}</div>`,
     { tilt: 'r2', cls: 'pt-third', tap: 'me-weak', style: 'background:var(--pt-fire-bg)' })}
       ${card(`${lab('잘 맞는 일', 'var(--pt-earth)')}<div class="pt-mini-body">${es(clip(fit[0] || sd.geukguk.plain, 26))}</div>`,
     { cls: 'pt-third', tap: 'me-fit', style: 'background:var(--pt-earth-bg)' })}
@@ -466,7 +469,7 @@ export function paperDayInner(sel) {
     <div class="pt-dayrow"><b>${sel.score}</b><span>점</span><i>${es(sel.levelWord)}</i></div>
     <div class="pt-sub">${es(clip(sel.line, 46))}</div>
     <div class="pt-tags"><span class="pt-chip">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
-      <span class="pt-chip">${red ? '조심할 날' : '좋은 날'}</span></div>${tapHint}`;
+      <span class="pt-chip">${es(sel.levelWord)}</span></div>${tapHint}`;
 }
 
 function calGrid(app, cal, sel) {
@@ -475,8 +478,13 @@ function calGrid(app, cal, sel) {
     if (c.blank) return '<div class="pt-calc"></div>';
     const on = sel && c.date === sel.date;
     const tone = c.level === 'good' ? 'good' : (c.level === 'bad' || c.level === 'caution') ? 'care' : '';
-    return `<button type="button" class="pt-calc vcal-cell${on ? ' sel' : ''}${c.isToday ? ' today' : ''}" data-act="day" data-date="${c.date}">`
-      + `<span>${c.day}</span><i class="pt-dot ${tone}"></i></button>`;
+    /* 색만으로 가르지 않고 모양(○·△··)으로도 읽히게 — 색약 사용자도 구분된다 */
+    const mark = tone === 'good' ? '<i class="pt-mark good" aria-hidden="true">○</i>'
+      : tone === 'care' ? '<i class="pt-mark care" aria-hidden="true">△</i>'
+        : '<i class="pt-mark none" aria-hidden="true">·</i>';
+    const label = `${c.day}일${c.isToday ? ' 오늘' : ''}${c.level === 'good' ? ' 좋은 날' : (c.level === 'bad' || c.level === 'caution') ? ' 조심할 날' : ''}${on ? ' · 고른 날' : ''}`;
+    return `<button type="button" class="pt-calc vcal-cell${on ? ' sel' : ''}${c.isToday ? ' today' : ''}" data-act="day" data-date="${c.date}" aria-label="${label}" aria-pressed="${on ? 'true' : 'false'}">`
+      + `<span>${c.day}</span>${mark}</button>`;
   }).join('');
   return `<div class="pt-cal">${head}${cells}</div>`;
 }
@@ -495,7 +503,8 @@ function meCalendarPage(app) {
         <button type="button" class="pt-mini" data-act="month-prev" aria-label="이전 달">${arrowSvg('l')}</button>
         <button type="button" class="pt-mini" data-act="month-next" aria-label="다음 달">${arrowSvg('r')}</button>
         <button type="button" class="pt-mini pt-mini-wide" data-act="year-sheet">12달</button>
-        <span class="pt-legend"><i class="pt-dot good"></i> 좋은 날 <i class="pt-dot care"></i> 조심 <i class="pt-dot today"></i> 오늘</span>
+        <button type="button" class="pt-mini pt-mini-wide" data-act="today-jump" aria-label="이번 달 오늘로 돌아가기">오늘로</button>
+        <span class="pt-legend"><i class="pt-mark good" aria-hidden="true">○</i> 좋은 날 <i class="pt-mark care" aria-hidden="true">△</i> 조심 <i class="pt-ring" aria-hidden="true"></i> 오늘</span>
       </div>
       ${cal ? calGrid(app, cal, sel) : '<p class="pt-sub">생일을 넣으면 하루하루 흐름이 열려요.</p>'}
       <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0">${paperDayInner(sel)}</div>`,
@@ -503,16 +512,12 @@ function meCalendarPage(app) {
     <div class="pt-grid2 pt-quad">
       ${card(`${lab('이달의 좋은 날', 'var(--pt-earth)')}
         <div class="pt-mini-body pt-days">${goodDays.length ? `${es(goodDays.slice(0, 10).join('·'))}일${goodDays.length > 10 ? `<br>외 ${goodDays.length - 10}일` : ''}` : '이번 달은 눈에 띄게 좋은 날이 적어요'}</div>
-        ${hand(`조심할 날 ${busy}일`, 15)}`, { tilt: 'l3', cls: 'pt-third', tap: 'cal-month', tapLabel: '이달 흐름', style: 'background:var(--pt-earth-bg)' })}
+        <div class="pt-sub">좋은 날 ${goodDays.length}개 · 조심할 날 ${busy}개</div>`, { tilt: 'l3', cls: 'pt-third', tap: 'cal-month', tapLabel: '이달 흐름', style: 'background:var(--pt-earth-bg)' })}
       ${card(`${lab('내 정보')}
-        <div class="pt-mini-body">${es(me.name || '나')} · ${es(birthText(me.birth) || '')} · ${es(me.time || '시간 모름')}<br>${me.gender === 'M' ? '남성' : '여성'} · ${me.cal === 'lunar' ? '음력' : '양력'}</div>`,
+        <div class="pt-mini-body">${es(me.name || '나')} · ${es(birthText(me.birth) || '')} · ${es(me.time || '시간 모름')}<br>${me.gender === 'M' ? '남성' : '여성'} · ${me.cal === 'lunar' ? '음력' : '양력'}</div>
+        <div class="pt-tags"><button type="button" class="pt-chip" data-act="dl-me">이미지 저장</button><button type="button" class="pt-chip" data-act="open-edit-me">정보 수정</button></div>`,
     { tilt: 'r2', cls: 'pt-third', tap: 'me-basic', style: '' })}
     </div>
-    <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="dl-me">이미지 다운로드</button>
-      <button type="button" class="pt-btn-sub" data-act="open-edit-me">정보 수정</button>
-    </div>
-    <div class="pt-handcenter">${hand('저장이 안 되면 길게 눌러 저장', 15)}</div>
   </section>`;
 }
 
@@ -534,7 +539,7 @@ function personRow(app, p) {
     <span class="pt-ava" style="background:${EL_BG[p.dayElement] || 'var(--pt-water-bg)'}">${es(d.initials(p.name))}</span>
     <span class="pt-pinfo"><b>${es(p.name)}${p.preset ? ' <i class="pt-tagx">예시</i>' : ''}</b>
       <span class="pt-sub">${es(rel)} · ${es(d.birthLabel(p.raw))}</span></span>
-    <b class="pt-pscore">${score ?? '–'}</b>
+    <span class="pt-pscore-wrap"><b class="pt-pscore">${score ?? '–'}</b><i class="pt-pscore-k">오늘</i></span>
   </button>`;
 }
 
@@ -544,17 +549,18 @@ function chemiPeoplePage(app) {
   const list = all.filter((p) => rel === 'all' || relationOf(p) === rel);
   const best = app.bestPartner;
 
+  const heroGood = best && best.pair.todayScore >= 80;
   const hero = best ? card(`${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
-      ${lab('가장 잘 맞는 사람')}
+      ${lab('가장 잘 맞는 사람 · 오늘')}
       <div class="pt-hero-person" data-act="open-person" data-id="${best.person.id}" role="button" tabindex="0">
         <span class="pt-ava pt-ava-lg" style="background:${EL_BG[best.person.dayElement] || 'var(--pt-earth-bg)'}">${es(d.initials(best.person.name))}</span>
         <span class="pt-pinfo"><b>${es(best.person.name)}</b>
           <span class="pt-sub">${es(relationOf(best.person))} · ${es(d.birthLabel(best.person.raw))}</span>
-          <span class="pt-sub">${es(best.pair.band.label)} · 오늘 ${best.pair.todayScore}점</span></span>
-        <b class="pt-pscore pt-pscore-lg">${best.pair.score}</b>
+          <span class="pt-sub">오늘 ${es(best.pair.todayBand?.label || '')} · 기본 궁합 ${best.pair.score}점</span></span>
+        <b class="pt-pscore pt-pscore-lg">${best.pair.todayScore}</b>
       </div>
-      ${stamp('케미 인증', 'right:12px;bottom:12px;font-size:11px;border-width:2px')}
-      <div>${hand('눌러서 상세 보기', 16)}</div>`,
+      ${heroGood ? stamp('케미 인증', 'right:12px;bottom:12px;font-size:11px;border-width:2px') : ''}
+      <div class="pt-hero-note">${hand('눌러서 상세 보기', 16)}</div>`,
   { tilt: 'l2', cls: 'pt-hero-card', style: 'background:var(--pt-wood-bg)' }) : '';
 
   const filters = all.length >= 2 ? `<div class="pt-tags pt-filters">
@@ -583,9 +589,8 @@ function chemiPeoplePage(app) {
         <span class="pt-pinfo"><b>사람 추가</b><span class="pt-sub">생일만 알면 돼요</span></span>
       </button>
     </div>
-    <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="open-add">+ 사람 추가</button>
-      <button type="button" class="pt-btn-sub" data-act="open-invite">초대 링크로 받기</button>
+    <div class="pt-btnrow" style="margin-top:0">
+      <button type="button" class="pt-btn" data-act="open-invite">초대 링크로 받기</button>
     </div>
   </section>`;
 }
@@ -606,7 +611,7 @@ function chemiEmptyPage(label, no) {
 
 function chemiPairPages(app) {
   const v = pairView(app);
-  const { pair, a, b, rel, meta, voice, point, fightPoint, together, day, golden } = v;
+  const { pair, a, b, rel, meta, voice, point, fitPoint, fightPoint, together, action2, day, golden } = v;
   const today = day || { talk: {}, between: {}, state: {} };
   const topics = paperTopics(app);
   const idx = (app.ui.topicIdx || 0) % Math.max(1, topics.length);
@@ -625,6 +630,7 @@ function chemiPairPages(app) {
       <span class="pt-barn">${nb}</span></div>`;
   }).join('');
   const fill = (v.origin?.fill || [])[0] || '';
+  const fillShort = v.origin?.fillShort || (fill ? '서로 다른 자리를 채우는 사이예요' : '');
 
   /* 2장 — 우리 케미 */
   const p2 = `<section class="pt-pg pt-grain" data-page="2" data-label="우리 케미">
@@ -635,21 +641,21 @@ function chemiPairPages(app) {
         <div class="pt-big pt-big-2">${es(voice.nickname)}</div>
         <div class="pt-sub">나 ${es(a.dayStem)}${es(a.dayBranch)}<br>${es(b.name)} ${es(b.dayStem)}${es(b.dayBranch)}</div>
         <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}</div>
-        <div class="pt-hand-corner pt-hand-left">${hand(String(pair.band.line).split(',')[0], 16)}</div>`,
+        <div class="pt-hand-corner pt-hand-left pt-hand-clamp">${hand(String(pair.band.line).split('. ')[0], 16)}</div>`,
     { tilt: 'l2', cls: 'pt-tall', tap: 'chemi-us', tapLabel: '자세히', style: 'background:var(--pt-wood-bg)' })}
       <div class="pt-col">
-        ${card(`${lab('케미 지수')}<div class="pt-score pt-score-sm">${pair.score}</div>
-          ${stampRound('합격', 'right:12px;top:10px;width:46px;height:46px;font-size:12px')}`,
+        ${card(`${lab('기본 궁합')}<div class="pt-score pt-score-sm">${pair.score}</div>
+          ${pair.score >= 80 ? stampRound('합격', 'right:12px;top:10px;width:46px;height:46px;font-size:12px') : ''}`,
     { tilt: 'r', cls: 'pt-half', tap: 'chemi-score', tapAt: 'l', tapLabel: '점수 구성', style: 'background:var(--pt-fluoro)' })}
         ${card(`${lab('등급')}<div class="pt-big">${es(pair.band.label)}</div>
-          <div class="pt-sub">${es(pair.how.label)}</div>
+          <div class="pt-sub">오늘은 ${pair.todayScore}점 · ${es(pair.todayBand?.label || '')}</div>
           ${sticker(`오늘 ${pair.todayScore}점`, 'right:6px;bottom:7px;transform:rotate(6deg);background:#fef9c3')}`,
     { tilt: 'l2', cls: 'pt-half', tap: 'chemi-score', tapAt: 'l', tapLabel: '점수 읽기' })}
       </div>
     </div>
     ${card(`${lab('점수 구성')}
       <div class="pt-rows">
-        <div class="pt-rowline"><b>일간</b><span>${es(a.dayStem)} · ${es(b.dayStem)} → ${es(pair.stemRelation)}</span></div>
+        <div class="pt-rowline"><b>일간</b><span>${es(a.dayStem)} · ${es(b.dayStem)} → ${es(pair.stemLine || pair.stemRelation)}</span></div>
         <div class="pt-rowline"><b>일지</b><span>${es(a.dayBranch)} · ${es(b.dayBranch)} → ${es(pair.branchRelation)}</span></div>
         <div class="pt-rowline"><b>오늘</b><span>${pair.todayScore}점 · ${es(pair.todayBand?.label || '')}</span></div>
       </div>
@@ -659,18 +665,18 @@ function chemiPairPages(app) {
 
   /* 3장 — 두 사람의 오행 */
   const p3 = `<section class="pt-pg pt-grain" data-page="3" data-label="두 사람의 오행">
-    ${topRow('두 사람의 오행', handSide(fill ? '서로 채워줘' : '같은 결', 19))}
+    ${topRow('두 사람의 오행', handSide(fill && pair.score >= 70 ? '서로 채워줘' : '오행을 견줘 봐요', 19))}
     ${card(`${lab(`나 vs ${b.name}`)}<div class="pt-bars">${twoBars}</div>
-      ${fill ? `<div>${hand(String(fill).split(',')[0], 16)}</div>` : ''}`, { cls: 'pt-slim', tap: 'chemi-us', tapLabel: '오행 관계 자세히' })}
+      ${fillShort ? `<div>${hand(fillShort, 16)}</div>` : ''}`, { cls: 'pt-slim', tap: 'chemi-us', tapLabel: '오행 관계 자세히' })}
     <div class="pt-grid2 pt-quad pt-grow">
-      ${card(`${lab('잘 맞는 점')}<div class="pt-mini-body">${es(clip(point, 44))}</div>`,
+      ${card(`${lab('잘 맞는 점')}<div class="pt-mini-body">${es(clip(fitPoint || point, 44))}</div>`,
     { tilt: 'l2', cls: 'pt-third', tap: 'chemi-fit', style: 'background:var(--pt-wood-bg)' })}
       ${card(`${lab('부딪히는 점', '#b91c1c')}<div class="pt-mini-body">${es(clip(fightPoint, 44))}</div>
         ${stamp('주의', 'right:8px;bottom:8px;font-size:10px;border-width:2px')}`,
     { tilt: 'r2', cls: 'pt-third', tap: 'chemi-fight', tapAt: 'l', tapLabel: '어디서 부딪히나', style: 'background:var(--pt-fire-bg)' })}
       ${card(`${lab('대화 방식', 'var(--pt-earth)')}<div class="pt-mini-body">${es(clip(voice.lens.translated, 40))}</div>`,
     { cls: 'pt-third', tap: 'chemi-talk', style: 'background:var(--pt-earth-bg)' })}
-      ${card(`${lab('함께하면 좋은 일', '#1d4ed8')}<div class="pt-mini-body">${es(clip(together, 40))}</div>`,
+      ${card(`${lab('함께하면 좋은 일', '#1d4ed8')}<div class="pt-mini-body">${es(clip(String(together).split(' — ')[0], 40))}</div>`,
     { tilt: 'l2', cls: 'pt-third', tap: 'chemi-together', style: 'background:var(--pt-water-bg)' })}
     </div>
   </section>`;
@@ -688,8 +694,8 @@ function chemiPairPages(app) {
     <div class="pt-grid2 pt-quad">
       ${card(`${lab('추천 행동 1')}<div class="pt-mini-body">${es(clip((v.cheats || [])[0] || '', 40))}</div>`,
     { cls: 'pt-third', tap: 'chemi-today', style: 'background:var(--pt-wood-bg)' })}
-      ${card(`${lab('추천 행동 2', 'var(--pt-earth)')}<div class="pt-mini-body">${es(clip((v.cheats || [])[1] || together, 40))}</div>`,
-    { tilt: 'r2', cls: 'pt-third', tap: 'chemi-today', style: 'background:var(--pt-earth-bg)' })}
+      ${card(`${lab('추천 행동 2', 'var(--pt-earth)')}<div class="pt-mini-body">${es(clip(String(action2 || together).split(' — ')[0], 40))}</div>`,
+    { tilt: 'r2', cls: 'pt-third', tap: 'chemi-action2', tapLabel: '이 행동 자세히', style: 'background:var(--pt-earth-bg)' })}
     </div>
     ${card(`${lab('오늘의 대화 주제')}
       <div class="pt-big pt-quote" id="pt-topic">“${es(clip(topics[idx] || '', 44))}”</div>
@@ -709,7 +715,7 @@ function chemiPairPages(app) {
       <div class="pt-poster-score">${pair.score}점</div>
       <div class="pt-big">${es(clip(pair.band.label, 20))}</div>
       <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}<span class="pt-chip">${es(rel)}</span></div>
-      ${stamp('케미 인증', 'right:14px;top:-12px;font-size:12px')}
+      ${pair.score >= 80 ? stamp('케미 인증', 'right:14px;top:-12px;font-size:12px') : ''}
       ${sticker('★', 'left:10px;top:-13px;transform:rotate(-8deg);background:#fef9c3')}`,
     { tilt: 'l2', cls: 'pt-poster pt-grow', style: 'background:var(--pt-wood-bg)' })}
     <div class="pt-grid2 pt-quad">
@@ -727,7 +733,7 @@ function chemiPairPages(app) {
       <button type="button" class="pt-btn" data-act="dl-chemi">이미지 다운로드</button>
       <button type="button" class="pt-btn-sub" data-act="open-edit-person" data-id="${d.esc(b.id)}">상대 정보 수정</button>
     </div>
-    <div class="pt-handcenter">${hand(meta.voiceLabel || '저장이 안 되면 길게 눌러 저장', 15)}</div>
+    <div class="pt-handcenter">${hand(voiceLabelFor(rel, pair.score) || '저장이 안 되면 길게 눌러 저장', 15)}</div>
   </section>`;
 
   return p2 + p3 + p4 + p5;
@@ -798,7 +804,7 @@ export function renderApp(app) {
     ${body}
     <div class="pt-arcbar${arcOn}" id="pt-arcbar" data-arc="${tab}">
       <div id="pt-minis"></div>
-      <div class="pt-remain-wrap"><span class="pt-remain" id="pt-remain">1 / 5 · 4개 남았어요</span></div>
+      <div class="pt-remain-wrap"><span class="pt-remain" id="pt-remain">1 / 5</span></div>
     </div>
     <div class="pt-tabbar" id="pt-tabbar">${tabs}</div>
   </div>`;
@@ -847,7 +853,10 @@ export function mountPaper(app) {
     const idx = Math.min(4, Math.max(0, Math.round(pos)));
     const left = 4 - idx;
     const remain = document.getElementById('pt-remain');
-    if (remain) remain.textContent = `${idx + 1} / 5 · ${left > 0 ? `${left}개 남았어요` : '마지막 장이에요'}`;
+    if (remain) {
+      const label = String(set[idx]?.label || '').replace(/<br>/g, ' ');
+      remain.textContent = `${idx + 1} / 5 · ${label}${left > 0 ? ` · ${left}장 남음` : ' · 마지막 장'}`;
+    }
     if (!app.ui.paperPage) app.ui.paperPage = {};
     app.ui.paperPage[view] = idx;
   };

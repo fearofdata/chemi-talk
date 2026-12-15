@@ -4,8 +4,9 @@
  * 문구는 content/todayHub.js 풀에서 날짜·원국을 씨앗으로 골라 쓴다.
  */
 import { computeTodayIljin, GENERATES, CONTROLS, ELEMENT_LABEL } from './saju.js';
-import { todayScore } from './todayFortune.js';
+import { todayScore, decisionOf } from './todayFortune.js';
 import { pick } from './scoring.js';
+import { DECISION_WHY } from '../content/calendar.js';
 import {
   HUB_LINE, HUB_DECISION, HUB_MISTAKE, HUB_MOVE,
   WEEK_POS, WEEK_TAIL, HUB_TIME, GOLDEN_HOURS, GOLDEN_NOTE, TOMORROW,
@@ -134,6 +135,10 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
   const lacking = me.lacking || '수';
   const food = FOOD[lacking];
   const decision = HUB_DECISION[key];
+  /* 신호등은 점수 등급 하나로만 정한다 — 같은 날 오늘 탭과 달력이 다른 신호를 내지 않게 */
+  const decCode = decisionOf(t.score);
+  const decWhy = decision.code === decCode ? decision.lines : (DECISION_WHY[decCode] || decision.lines);
+  const decLabel = decCode === 'O' ? '밀어도 됨' : decCode === '△' ? '확인하고 결정' : '오늘은 미루기';
   const golden = GOLDEN_HOURS[stemEl] || GOLDEN_HOURS.수;
 
   const chapters = [
@@ -293,9 +298,9 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
       headline: fortune?.headline || '',
       line: pickFor(HUB_LINE[key], 'line'),
       decision: {
-        code: decision.code,
-        label: decision.label,
-        why: pickFor(decision.lines, 'decision'),
+        code: decCode,
+        label: decLabel,
+        why: pickFor(decWhy, 'decision'),
       },
       mistake: pickFor(HUB_MISTAKE[key], 'mistake'),
       move: pickFor(HUB_MOVE[key], 'move'),

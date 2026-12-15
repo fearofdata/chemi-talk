@@ -63,6 +63,14 @@ export function metaOf(relation) {
   return RELATION_META[relation] || RELATION_META.친구;
 }
 
+/** 포스터·한 줄에 쓰는 사이 이름 — 점수가 낮은 쌍에 '편하게 오래 가는 사이'를 붙이지 않는다 */
+export function voiceLabelFor(relation, score) {
+  const meta = metaOf(relation);
+  if (score >= 70) return meta.voiceLabel;
+  if (score >= 60) return '천천히 맞춰가는 사이';
+  return '한 번 더 맞춰볼 사이';
+}
+
 /** 결 9종 → 동료 문구 묶음 */
 export const WORK_GROUP = {
   bond: 'fit',
@@ -83,7 +91,7 @@ export const FRIEND_LABEL = {
   comfy: { nickname: '오래된 슬리퍼 같은 사이', tag: '편해서 자꾸 찾는' },
   mirror: { nickname: '거울 같은 단짝', tag: '취향이 겹치는' },
   spark: { nickname: '만나면 시끄러운 사이', tag: '부딪혀도 웃긴' },
-  pushpull: { nickname: '밀당 하는 단짝', tag: '가까웠다 멀어졌다 하는' },
+  pushpull: { nickname: '밀당하는 단짝', tag: '가까웠다 멀어졌다 하는' },
   rival: { nickname: '티격태격 앙숙', tag: '자극 주는' },
   clash: { nickname: '정반대 단짝', tag: '부딪히는데 끌리는' },
   tension: { nickname: '어색한 사이', tag: '아직 서먹한' },
@@ -107,6 +115,10 @@ export const WORK_VOICE = {
   fit: {
     nickname: '손발 맞는 파트너',
     tag: '말이 짧아도 통하는',
+    fit: [
+      '말이 짧아도 통하는 파트너예요. 회의에서 설명을 줄여도 진행이 돼요.',
+      '서로가 알아서 하는 편이라, 일이 겹쳐도 금방 정리돼요.',
+    ],
     fact: [
       '같이 일하면 속도가 붙는 사이예요. 다만 서로 알아서 하겠거니 하고 확인을 건너뛰면 그날 바로 어긋나요.',
       '이 사이는 신뢰가 이미 깔려 있어요. 그래서 고맙다는 말을 아끼면 서운함이 조용히 쌓여요.',
@@ -181,6 +193,10 @@ export const WORK_VOICE = {
   friction: {
     nickname: '부딪히며 맞추는 파트너',
     tag: '세게 말하면 어긋나는',
+    fit: [
+      '서로 다른 걸 봐주는 파트너예요. 한 사람이 놓친 걸 다른 사람이 짚어줘요.',
+      '부딪혀도 결론이 빨리 나는 편이라, 회의가 길어지지 않아요.',
+    ],
     fact: [
       '두 사람 다 물러서지 않는 쪽이라, 한 번 틀어지면 결론 없이 길어져요. 대신 끝나고 나면 서로 더 정확해져요.',
       '이 사이는 사이가 나빠서 부딪히는 게 아니라, 기준이 달라서 부딪혀요. 기준을 맞추면 힘이 세져요.',
@@ -252,6 +268,10 @@ export const WORK_VOICE = {
   pull: {
     nickname: '당기는 힘이 센 파트너',
     tag: '속도가 달라 붙는',
+    fit: [
+      '한 사람이 당기면 한 사람이 따라오는 결이라, 속도가 붙는 자리에서 잘 맞아요.',
+      '감이 아니라 추진력으로 맞는 사이예요. 시작할 때 같이 있으면 빨라요.',
+    ],
     fact: [
       '한 사람이 앞서가고 한 사람이 따라오는 구도가 반복돼요. 그래서 번갈아 앞서면 훨씬 오래 가요.',
       '이 사이는 끌리는 힘이 세서 시작은 빠른데, 템포가 달라 중간에 한 번씩 멈춰요.',

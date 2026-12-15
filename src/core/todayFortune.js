@@ -8,7 +8,21 @@ import { pick } from './scoring.js';
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 const KEY_BASE = { in: 86, out: 80, same: 74, press: 50, push: 57 };
-const BRANCH_ADJ = { 육합: 6, 삼합: 5, 합: 4, 무관: 0, 해: -2, 파: -3, 형: -5, 충: -8 };
+const BRANCH_ADJ = { 육합: 6, 삼합: 5, 반합: 3, 합: 4, 무관: 0, 해: -2, 파: -3, 형: -5, 충: -8 };
+
+/** 날짜 등급 — 오늘 탭·달력·상세 시트가 모두 이 한 함수만 쓴다 */
+export function levelOf(score) {
+  if (score >= 78) return 'good';
+  if (score >= 62) return 'normal';
+  if (score >= 52) return 'caution';
+  return 'bad';
+}
+
+/** 결정 신호등 — 등급에서만 나온다 (관계 키로 따로 정하지 않는다) */
+export function decisionOf(score) {
+  const level = levelOf(score);
+  return level === 'good' ? 'O' : level === 'normal' ? '△' : 'X';
+}
 /** 내 기운을 받쳐주는(나를 낳는) 기운 — 오늘의 행운 포인트로 쓴다 */
 const MOTHER = { 목: '수', 화: '목', 토: '화', 금: '토', 수: '금' };
 

@@ -242,7 +242,7 @@ export function renderMeBento(app) {
   return pageShell(
     app,
     'me',
-    { title: '내 사주', sub: `${app.state.me.name} · ${d.birthLabel(app.state.me)}`, chips: CHIP('오늘', 'go-today') + CHIP('케미', 'go-chemi') },
+    { title: '내 사주', sub: `${app.state.me.name || '나'} · ${d.birthLabel(app.state.me)}`, chips: CHIP('오늘', 'go-today') + CHIP('케미', 'go-chemi') },
     'g-me',
     cards,
     sections,

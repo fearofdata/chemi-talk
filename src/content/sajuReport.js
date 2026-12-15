@@ -380,6 +380,7 @@ export const MONTH_FLOW = {
 export const DAY_BRANCH_FLOW = {
   육합: { line: '사람 인연이 자연스럽게 붙는 자리예요. 약속이 부드럽게 이어져요.', good: true },
   삼합: { line: '여러 사람이 한 방향으로 모이는 자리예요. 같이 하는 일이 잘 굴러가요.', good: true },
+  반합: { line: '두 글자가 같은 방향을 보는 자리예요. 한 군데만 맞추면 손발이 잘 맞아요.', good: true },
   합: { line: '관계가 묶이는 자리라 약속이 생기기 쉬워요.', good: true },
   충: { line: '내 자리가 흔들리는 자리예요. 이사와 이직 같은 변화가 자연스러워요.', good: false },
   형: { line: '예민해지는 자리예요. 사소한 말에 크게 반응하기 쉬워요.', good: false },
@@ -392,6 +393,7 @@ export const DAY_BRANCH_FLOW = {
 export const RELATION_PLAIN = {
   육합: '서로 당기는 자리',
   삼합: '한 방향으로 모이는 자리',
+  반합: '두 글자가 같은 방향을 보는 자리',
   합: '서로 묶이는 자리',
   충: '정면으로 부딪히는 자리',
   형: '서로 예민해지는 자리',

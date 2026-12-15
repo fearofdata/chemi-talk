@@ -6,7 +6,7 @@
  */
 
 /* 버전을 붙여 모바일 브라우저가 옛 파일을 쓰지 않게 한다 */
-const LUNAR_SRC = 'assets/lunar.js?v=11.7.0';
+const LUNAR_SRC = 'assets/lunar.js?v=12.2.0';
 let loading = null;
 
 export function bridge() {

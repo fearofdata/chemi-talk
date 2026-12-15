@@ -686,6 +686,7 @@ ul, ol { list-style: none; }
   font-size: 11.5px; line-height: 1.45; padding: 9px 13px; z-index: 90;
   opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
   max-width: min(340px, calc(100vw - 28px)); text-align: center;
+  word-break: keep-all; overflow-wrap: break-word;
 }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .toast.toast-sheet { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 12px); }

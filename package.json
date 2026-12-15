@@ -1,7 +1,7 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "12.1.0",
+  "version": "12.2.0",
   "description": "SAJU-CHEMI — 종이·도장·손글씨 톤(뮤즈 레퍼런스): 홈 + 고정 3탭 · 내 사주/케미 각 5장 scroll-snap · 아치 타일 · 시트까지 종이 톤 · 카드 상세 시트 29종",
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs",
     "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",
@@ -28,7 +28,9 @@
     "verify:v121": "python3 scripts/verify_app_v121.py",
     "verify:live:v121": "python3 scripts/verify_live_v121.py",
     "verify:flows": "python3 scripts/verify_flows_v120.py",
-    "shot:v12": "python3 scripts/shot_v12.py"
+    "shot:v12": "python3 scripts/shot_v12.py",
+    "test:qa122": "node scripts/test-qa-v122.mjs",
+    "verify:v122": "python3 scripts/verify_app_v122.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",

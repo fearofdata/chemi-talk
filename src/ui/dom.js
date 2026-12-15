@@ -69,6 +69,9 @@ export function toast(msg, opts = {}) {
   /* 시트가 열려 있으면 버튼·안내문에 가리지 않도록 위쪽에 띄운다 */
   const inSheet = Boolean(document.querySelector('#sheet-root .sheet-wrap.on'));
   node.classList.toggle('toast-sheet', inSheet);
+  /* 장 진행 표시(아치 타일·n/5)가 켜져 있으면 그 위로 띄워 숫자를 가리지 않는다 */
+  const arcOn = Boolean(document.querySelector('#pt-arcbar.on'));
+  node.classList.toggle('toast-arc', !inSheet && arcOn);
   node.textContent = msg;
   node.classList.add('on');
   clearTimeout(toastTimer);
@@ -117,9 +120,19 @@ export function base64UrlDecode(str) {
   }
 }
 
+/* 앱 버전 — 초대 링크에도 같은 값을 붙여 예전 캐시본이 열리지 않게 한다 */
+export const APP_VERSION = '12.2.0';
+
 export function inviteUrl(payload) {
   const base = location.protocol === 'file:' ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
-  return `${base}?invite=${base64UrlEncode(payload)}`;
+  return `${base}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
+}
+
+export function hasInviteParam() {
+  try {
+    if (new URLSearchParams(location.search).has('invite')) return true;
+  } catch (e) { /* noop */ }
+  return /[?&#]invite=/.test(`${location.search}${location.hash}`);
 }
 
 export function readInvite() {

@@ -2,7 +2,7 @@
  * 케미 스코어링 + 조립 (사주 100%)
  * 생일(＋출생시간)만으로 완결된다. MBTI 입력은 받지 않는다.
  */
-import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS, GENERATES, ELEMENT_LABEL } from './saju.js';
+import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS, BRANCHES, BRANCH_ELEMENT, GENERATES, ELEMENT_LABEL, stemRelationText, elementRelationText } from './saju.js';
 import { ARCHETYPES, SITUATIONS, scoreBand } from '../content/archetype.js';
 import { DAILY, ILJIN_RELATION_LINE } from '../content/daily.js';
 import * as PD from '../content/pairDeep.js';
@@ -33,8 +33,9 @@ function pickTwo(arr, seedA, seedB) {
   return [first, second];
 }
 
-const HARMONY = new Set(['육합', '삼합']);
+const HARMONY = new Set(['육합', '삼합', '반합']);
 const FRICTION = new Set(['충', '형', '파', '해']);
+const BAD_BRANCH = FRICTION;
 
 export function archetypeOf(a, b) {
   const el = elementRelation(a.dayElement, b.dayElement).type;
@@ -57,7 +58,7 @@ export function sajuScoreOf(a, b) {
   if (el.direction === 'theirsToMine') s += 2;
 
   const br = branchRelation(a.dayBranch, b.dayBranch);
-  s += br === '육합' ? 15 : br === '삼합' ? 11 : br === '무관' ? 2 : br === '충' ? -13 : br === '형' ? -7 : br === '파' ? -5 : -4;
+  s += br === '육합' ? 15 : br === '삼합' ? 11 : br === '반합' ? 8 : br === '무관' ? 2 : br === '충' ? -13 : br === '형' ? -7 : br === '파' ? -5 : -4;
 
   const st = stemRelation(a.dayStem, b.dayStem);
   s += st === '합' ? 5 : st === '충' ? -5 : 0;
@@ -80,7 +81,10 @@ function chipsOf(a, b, arch) {
   const br = branchRelation(a.dayBranch, b.dayBranch);
   const st = stemRelation(a.dayStem, b.dayStem);
   const rel = elementRelation(a.dayElement, b.dayElement);
-  const relChip = rel.type === '생' ? `#${a.dayElement}생${b.dayElement}` : rel.type === '극' ? `#${a.dayElement}극${b.dayElement}` : `#같은_${a.dayElement}`;
+  /* 방향을 뒤집어 쓰지 않는다 — 土가 金을 낳으면 #토생금 */
+  const from = rel.direction === 'theirsToMine' ? b.dayElement : a.dayElement;
+  const to = rel.direction === 'theirsToMine' ? a.dayElement : b.dayElement;
+  const relChip = rel.type === '생' ? `#${from}생${to}` : rel.type === '극' ? `#${from}극${to}` : `#같은_${a.dayElement}`;
   const out = [
     `#일간_${a.dayStem}${a.dayElement}`,
     `#일간_${b.dayStem}${b.dayElement}`,
@@ -103,13 +107,16 @@ export function analyzePair(a, b, today) {
   const arch = ARCHETYPES[archKey];
   const score = sajuScoreOf(a, b);
   const pairKey = `${a.key}|${b.key}`;
-  const band = scoreBand(score);
+  /* 점수대 문구도 쌍마다 다른 문장을 고른다 — 같은 등급이 늘 같은 말을 하지 않게 */
+  const bandBase = scoreBand(score);
+  const band = { ...bandBase, line: pick(bandBase.lines || [bandBase.line], `${pairKey}|band`) };
   const elRel = elementRelation(a.dayElement, b.dayElement);
 
   const deltaA = today ? iljinAffinity(a, today) : 0;
   const deltaB = today ? iljinAffinity(b, today) : 0;
   const todayScore = Math.max(20, Math.min(99, Math.round(score + (deltaA + deltaB) * 0.7)));
-  const todayBand = scoreBand(todayScore);
+  const todayBase = scoreBand(todayScore);
+  const todayBand = { ...todayBase, line: pick(todayBase.lines || [todayBase.line], `${pairKey}|todayband|${today?.date || ''}`) };
   const bothTime = !a.timeUnknown && !b.timeUnknown;
 
   return {
@@ -130,6 +137,8 @@ export function analyzePair(a, b, today) {
     elementRelation: elRel,
     branchRelation: branchRelation(a.dayBranch, b.dayBranch),
     stemRelation: stemRelation(a.dayStem, b.dayStem),
+    stemLine: stemRelationText(a.dayStem, b.dayStem),
+    elementLine: elementRelationText(a.dayElement, b.dayElement),
     tenGod: tenGod(a.dayStem, b.dayStem),
     nickname: arch.nickname,
     tag: arch.tag,
@@ -246,12 +255,13 @@ const BAD_BONDS = ['부딪히기 쉬워요', '예민한 데가 올라와요', '�
 export function todayVerdict(pair, today) {
   if (!today) return 'mixed';
   const { a, b } = pair;
-  const bondOf = (p) => PD.TODAY_BOND[branchRelation(today.branch, p.dayBranch)] || PD.TODAY_BOND.무관;
-  const bonds = [bondOf(a), bondOf(b)];
-  const bad = bonds.filter((x) => BAD_BONDS.includes(x)).length;
+  const bondKeys = [branchRelation(today.branch, a.dayBranch), branchRelation(today.branch, b.dayBranch)];
+  const bad = bondKeys.filter((k) => BAD_BRANCH.has(k)).length;
   const sum = (pair.today?.deltaA || 0) + (pair.today?.deltaB || 0);
-  if (bad >= 2 || sum <= -6) return 'caution';
-  if (bad === 0 && sum >= 4) return 'smooth';
+  const score = pair.todayScore || 0;
+  if (bad >= 2 || sum <= -6 || score < 55) return 'caution';
+  /* 점수가 보통 이하인 날을 "힘이 실리는 날"이라고 쓰지 않는다 */
+  if (bad === 0 && sum >= 4 && score >= 70) return 'smooth';
   return 'mixed';
 }
 
@@ -262,22 +272,27 @@ export function todayVerdict(pair, today) {
 export function todayPairView(pair, today, golden = '') {
   const { a, b } = pair;
   const deltaB = pair.today?.deltaB || 0;
-  const st = PD.THEIR_DAY[dayLevel(deltaB)];
   const bondOf = (p) => PD.TODAY_BOND[branchRelation(today.branch, p.dayBranch)] || PD.TODAY_BOND.무관;
   const bondA = bondOf(a);
   const bondB = bondOf(b);
   const verdict = todayVerdict(pair, today);
   const between = PD.BETWEEN[verdict];
+  /* 오늘 결론과 상대 컨디션이 서로 반대 말을 하지 않게 톤을 맞춘다 */
+  let level = dayLevel(deltaB);
+  /* 오늘 둘 사이가 좋은 날이면 한 사람 컨디션만으로 '내일로 미루세요'라고 하지 않는다 */
+  if ((verdict === 'smooth' || pair.todayScore >= 78) && (level === 'spent' || level === 'low')) level = 'ok';
+  if ((verdict === 'caution' || pair.todayScore < 62) && level === 'up') level = 'ok';
+  const st = PD.THEIR_DAY[level];
+  const soft = level === 'spent' || level === 'low';
   return {
     verdict,
+    level,
     state: { line: fmt(st.line, { name: b.name }), tip: st.tip },
     between: {
       head: between.head,
-      bonds: fmt('오늘 기운은 {a} 쪽과 {bondA}, {b} 쪽과 {bondB}예요.', {
-        a: a.name, b: b.name, bondA, bondB,
-      }),
-      advice: between.line,
-      avoid: between.avoid,
+      bonds: `오늘 ${a.name} 쪽은 ${bondA}, ${b.name} 쪽은 ${bondB} — 이렇게 갈려요.`,
+      advice: soft && verdict === 'mixed' ? '오늘은 길게 붙지 말고 짧게 안부만 나눠 보세요.' : between.line,
+      avoid: soft ? PD.BETWEEN.caution.avoid : between.avoid,
     },
     talk: {
       topic: pair.today?.topic || '',
@@ -322,6 +337,45 @@ export function talkOf(pair, situationKey) {
     fightTogether: pick(sit.fightTogether, `${seed}|fight`),
     toneLine: null,
     label: b?.name || '상대',
+  };
+}
+
+/* ── 두 사람에게 맞는 시간대 — 일지 합·충과 비어 있는 기운으로 고른다 ── */
+const BRANCH_HOUR_START = (i) => (i * 2 + 23) % 24; /* 자시 23시 시작, 두 시간씩 */
+function hourRangeLabel(start, end) {
+  const prefix = start < 12 ? '오전' : start < 18 ? '오후' : '밤';
+  const to12 = (h) => (h > 12 ? h - 12 : h);
+  const a = start === 0 ? 12 : to12(start);
+  const b = end === 0 ? 12 : to12(end);
+  return `${prefix} ${a}시~${b}시`;
+}
+
+/**
+ * 골든타임 — 오늘 일진만이 아니라 두 사람 일지·빈 기운까지 보고 시간대를 고른다.
+ * 같은 날이라도 쌍이 다르면 시간대가 달라진다.
+ */
+export function pairGolden(pair, today) {
+  const { a, b } = pair;
+  let bestIdx = 0;
+  let bestVal = -99;
+  BRANCHES.forEach((br, i) => {
+    let s = 0;
+    [a, b].forEach((p) => {
+      const rel = branchRelation(br, p.dayBranch);
+      s += HARMONY.has(rel) ? 3 : rel === '무관' ? 0 : -2;
+    });
+    const el = BRANCH_ELEMENT[i];
+    if (el === a.lacking) s += 1;
+    if (el === b.lacking) s += 1;
+    if (today && br === today.branch) s += 1;
+    if (s > bestVal) { bestVal = s; bestIdx = i; }
+  });
+  const start = BRANCH_HOUR_START(bestIdx);
+  const end = (start + 2) % 24;
+  return {
+    label: hourRangeLabel(start, end),
+    branch: BRANCHES[bestIdx],
+    tone: bestVal >= 4 ? 'good' : bestVal >= 1 ? 'ok' : 'low',
   };
 }
 
@@ -390,15 +444,16 @@ function motherOf(el) {
  * 나를 살리는 최적 파트너 — 내 용신·부족한 오행을 가장 잘 채워주는 사람 1명
  * @param {object} me
  * @param {Array} people  decorate된 사람들 (elementCount 보유)
+ * @param {object} today   오늘 일진 — 목록·카드의 점수가 같도록 함께 넘긴다
  */
-export function bestPartner(me, people) {
+export function bestPartner(me, people, today = null) {
   if (!me || !people.length) return null;
   const lack = me.lacking || '수';
   const yong = me.yongsin?.element || motherOf(me.dayElement);
   const targets = [...new Set([yong, lack].filter(Boolean))];
 
   const ranked = people.map((p) => {
-    const pair = analyzePair(me, p, null);
+    const pair = analyzePair(me, p, today);
     let supply = 0;
     targets.forEach((el, idx) => {
       supply += (p.elementCount?.[el] || 0) * (idx === 0 ? 3 : 2);

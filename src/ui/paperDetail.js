@@ -299,13 +299,14 @@ function meElement(app) {
     k: b.label,
     n: b.n,
     color: EL_LINE[b.e],
-    note: b.n === 0 ? '부족' : (b.e === sd.strong?.e ? '넘침' : ''),
+    /* 같은 개수면 같은 표기 — 넘침/부족 모두 개수 기준 */
+    note: (sd.emptyEls || []).includes(b.e) && b.n <= 1 ? '부족' : ((sd.overflowing || []).includes(b.e) ? '넘침' : ''),
   })));
   const life = sd.strong?.life || {};
   const wlife = sd.weak?.life || {};
   return `<h2>오행과 성향</h2>
     <p class="sub">${es(sd.strength?.plain || '')} · 균형 ${sd.strength?.score ?? '–'}점</p>
-    ${hand(`가장 많은 기운 ${sd.strong?.label || ''} · 가장 적은 기운 ${sd.weak?.label || ''}`)}
+    ${hand(`가장 많은 기운 ${(sd.overflowing || []).map((e) => elLab(e)).join('·') || sd.strong?.label || ''} · 가장 적은 기운 ${(sd.emptyEls || []).map((e) => elLab(e)).join('·') || sd.weak?.label || ''}`)}
     ${block('오행 분포', barHtml + p(`다섯 기운을 세어 봤어요. 한쪽이 많으면 그쪽으로 삶이 기울고, 비어 있으면 그 자리에서 먼저 지쳐요.`, true))}
     ${block('십성 분포', bars((sd.godBars || []).map((g) => ({ k: g.label, n: g.n, color: '#d97706', note: `${g.pct}%` })))
     + p(`${(sd.godBars || []).slice().sort((a, b) => b.n - a.n).slice(0, 2).map((g) => `${g.label} ${g.pct}%`).join(' · ')}가 앞서요. 이 기운이 오늘 쓰는 방식까지 정해요.`, true))}
@@ -328,7 +329,7 @@ function meStrong(app) {
   return `<h2>성격 · 강점</h2>
     <p class="sub">${es(sd.geukguk?.name || '')} · ${es(sd.strength?.plain || '')}</p>
     ${hand('내 힘이 어디서 세게 나오는지')}
-    ${block('강점 한 줄', v(sd.geukguk?.plain || '') + p(sd.geukguk?.desc))}
+    ${block('강점 한 줄', v(sd.geukguk?.plain || '') + p(sd.geukguk?.desc) + p(sd.geukguk?.basis, true))}
     ${block('넘치는 기운이 만드는 것', v(sd.strong?.label || '') + p(sd.strong?.text)
     + rows([['성격', life.personality], ['일할 때', life.work], ['몸', life.condition], ['사람 사이', life.relation]]), 'background:#dcfce7')}
     ${block('먹히는 일', v(sd.geukguk?.fit || ''))}
@@ -345,9 +346,9 @@ function meWeak(app) {
   const sd = app.sajuDetail;
   const life = sd.weak?.life || {};
   return `<h2>약점 · 조심할 점</h2>
-    <p class="sub">${es(sd.weak?.label || '')} 기운이 비어 있는 자리</p>
+    <p class="sub">${es(sd.weak?.label || '')} 기운이 비어 있는 자리 · 일주 성질과는 다른 층이에요</p>
     ${hand('약점이 아니라, 채워야 할 자리예요')}
-    ${block('비어 있는 기운', v(sd.weak?.text || '') + p(`${sd.weak?.label || ''}이 모자라면 ${sd.weak?.label || ''} 쪽 일에서 먼저 지쳐요.`), 'background:#fee2e2')}
+    ${block('비어 있는 기운', v(`${sd.weak?.label || ''}이 비면 — ${sd.weak?.text || ''}`) + p(`일주(${sd.stem}${(sd.pillars || []).find((x) => x.isDay)?.branch || ''})는 ${sd.dayPoint} 쪽인데, ${sd.weak?.label || ''} 자리가 비어서 그 힘이 약해지는 거예요. 둘은 다른 층이라 같이 봐야 해요.`), 'background:#fee2e2')}
     ${block('생활에서 이렇게 나와요', rows([['성격', life.personality], ['일할 때', life.work], ['몸', life.condition], ['사람 사이', life.relation]]))}
     ${block('채우는 법', list(sd.weak?.fills || []))}
     ${(sd.weak?.also || []).length ? block('겹쳐 비는 자리', v((sd.weak.also || []).join(' · '))) : ''}
@@ -380,7 +381,10 @@ function meFill(app) {
     ${block('왜 이 기운인가', v(y.label || '') + p(y.why))}
     ${block('생활에서 채우는 법', list(y.how || []))}
     ${(y.stems || []).length ? block('이 기운의 글자', tags(y.stems.map((s) => `${s}`)) + p('이름·색·소재를 고를 때 이쪽을 먼저 보세요.', true)) : ''}
-    ${block('비어 있는 기운과 같이 보면', v(sd.weak?.label || '') + p(sd.weak?.text) + list(sd.weak?.fills || []), 'background:#dbeafe')}
+    ${block('비어 있는 기운과 같이 보면', v(sd.weak?.label || '') + p(sd.weak?.text) + list(sd.weak?.fills || [])
+    + (y.element && sd.weak?.e && y.element !== sd.weak.e
+      ? p(`비어 있는 기운은 ${sd.weak.label}, 지금 나를 살리는 순서는 ${elLab(y.element)}이에요. 채울 때는 ${elLab(y.element)}부터, 부족한 자리는 생활 습관으로 같이 메워요.`, true)
+      : ''), 'background:#dbeafe')}
     ${block('오늘 바로', p(`오늘은 ${(y.how || [])[0] || '작은 하나'}부터 해보세요. 하루에 하나면 충분해요.`), 'background:#fef3c7')}
     ${acts([action('오행과 성향', 'detail', 'data-key="me-element"'), action('사주 근거', 'open-why', 'data-why="me-4"')])}
     ${close}`;
@@ -464,7 +468,7 @@ function chemiUs(app) {
     ${block('두 사람', rows([
     ['나', `${a.dayStem}${a.dayBranch}일 · ${elLab(a.dayElement)}`],
     [`${b.name}`, `${b.dayStem}${b.dayBranch}일 · ${elLab(b.dayElement)}`],
-    ['일간', pr.stemRelation || ''],
+    ['일간', pr.stemLine || pr.stemRelation || ''],
     ['일지', pr.branchRelation || ''],
     ['오행', `${elLab(a.dayElement)} · ${elLab(b.dayElement)}`],
   ]))}
@@ -494,12 +498,12 @@ function chemiScore(app) {
     ${hand(`오늘 ${pr.todayScore}점 · ${pr.todayBand?.label || ''}`)}
     ${block('총점', `<div class="pd-num">${pr.score}<i>점</i></div>` + p(pr.band.line) + p(GLOSS[pairGlossKey(pr)] || '', true))}
     ${block('무엇을 더했나', rows([
-    ['일간', `${a.dayStem} · ${b.dayStem} → ${pr.stemRelation || ''}`],
+    ['일간', `${a.dayStem} · ${b.dayStem} → ${pr.stemLine || pr.stemRelation || ''}`],
     ['일지', `${a.dayBranch} · ${b.dayBranch} → ${pr.branchRelation || ''}`],
     ['오행', elText],
     ['십성', `상대는 내게 ${pr.tenGod || ''}`],
-    ['오늘', `${pr.todayScore}점 · ${pr.todayBand?.label || ''}`],
-    ['사주 점수', `${pr.sajuScore ?? '–'}점 (오늘 기운 빼고)`],
+    ['기본 궁합', `${pr.score}점 · ${pr.band.label}`],
+    ['오늘', `${pr.todayScore}점 · ${pr.todayBand?.label || ''} (하루 기운이 붙은 값)`],
   ]))}
     ${block('이 점수를 읽는 법', p('점수가 낮다고 안 맞는 사이가 아니에요. 손이 더 가는 사이일 뿐이에요. 오늘 점수는 하루 기운이 붙어서 매일 달라져요.', true))}
     ${(pr.chips || []).length ? block('계산에 쓴 표', tags((pr.chips || []).map((c) => String(c).replace(/^#/, '').replace(/_/g, ' ')))) : ''}
@@ -521,12 +525,12 @@ function pairGlossKey(pr) {
 function chemiFit(app) {
   const s = pair(app);
   if (!s) return '';
-  const { b, point, together, cheats, bans, voice, meta } = s;
+  const { b, point, fitPoint, together, cheats, bans, voice, meta } = s;
   const sits = meta?.situations || SITUATIONS;
   return `<h2>잘 맞는 점</h2>
     <p class="sub">나 × ${es(b.name)} · 지금은 '${es((sits.find((x) => x.key === s.sit) || {}).label || '')}' 기준</p>
     ${hand('같이 있을 때 살아나는 쪽')}
-    ${block('이 사이가 잘 맞는 지점', v(point))}
+    ${block('이 사이가 잘 맞는 지점', v(fitPoint || point))}
     ${block('같이 하면 좋은 것', p(together))}
     ${block('이렇게 말하면 통해요', list(cheats))}
     ${bans?.length ? block('오늘은 아껴둘 말', list(bans.slice(0, 1)), 'background:#fee2e2') : ''}
@@ -612,10 +616,29 @@ function chemiToday(app) {
     ${block('오늘 둘 사이', `<div class="pd-num">${pr.todayScore}<i>점</i></div>` + v(between.head || '') + p(between.bonds), 'background:#dbeafe')}
     ${block('오늘 이 사람 컨디션', p(state.line) + p(state.tip, true))}
     ${block('오늘 조심할 것', p(between.advice) + p(`피할 것 — ${between.avoid || ''}`, true), 'background:#fee2e2')}
-    ${talk.topic ? block('오늘의 대화 주제', q(talk.topic) + p(`자리 — ${talk.place || ''}`, true)) : ''}
-    ${block('오늘 실전 처방', list([rem?.opener ? `첫 마디 — ${rem.opener}` : '', rem?.action ? `해볼 것 — ${rem.action}` : '', rem?.place ? `자리 — ${rem.place}` : '']) )}
+    ${talk.topic ? block('오늘의 대화 주제', q(talk.topic)) : ''}
+    ${block('오늘 실전 처방', list([rem?.opener ? `첫 마디 — ${rem.opener}` : '', rem?.action ? `해볼 것 — ${rem.action}` : ''])
+    + (rem?.place ? p(`어울리는 자리 — ${rem.place}${talk.place && talk.place !== rem.place ? ` / 대화는 ${talk.place}` : ''}`, true) : ''))}
     ${pr.todayScore < 60 ? block('범위를 좁혀 두면', p(CALM.pair, true)) : ''}
     ${acts([action('오늘 대화 주제 더', 'detail', 'data-key="chemi-topics"'), action('사주 근거', 'open-why', 'data-why="chemi-3"')])}
+    ${close}`;
+}
+
+function chemiAction2(app) {
+  const s = pair(app);
+  if (!s) return '';
+  const { b, cheats, action2, together, day, rem, point, fitPoint } = s;
+  const second = action2 || together || '';
+  const verdict = day?.verdict || 'mixed';
+  const tone = verdict === 'caution' ? '오늘은 한 번 더 두고 하는 쪽이 좋아요.' : verdict === 'smooth' ? '오늘은 바로 해봐도 잘 붙어요.' : '오늘은 짧게 한 번만 해보세요.';
+  return `<h2>추천 행동</h2>
+    <p class="sub">나 × ${es(b.name)} · 오늘 두 번째로 해볼 것</p>
+    ${hand('말보다 행동 하나가 오늘을 바꿔요')}
+    ${block('이 행동', v(second || '짧게 한 번 안부를 나눠 보세요'))}
+    ${block('왜 이 행동인가', p(fitPoint || point))}
+    ${block('오늘 이렇게 하면', p(`${tone} ${rem?.action ? `같이 해볼 것 — ${rem.action}` : ''}`.trim()))}
+    ${block('다음에 또 쓸 수 있게', p(`오늘 반응이 어땠는지 한 줄만 남겨 보세요. ${es(b.name)} 쪽이 편해하는 지점이 보이면 그게 이 사이의 규칙이 돼요.`), 'background:#fef3c7')}
+    ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"'), action('오늘의 우리', 'detail', 'data-key="chemi-today"')])}
     ${close}`;
 }
 
@@ -707,6 +730,7 @@ const VIEWS = {
   'chemi-talk': chemiTalk,
   'chemi-together': chemiTogether,
   'chemi-today': chemiToday,
+  'chemi-action2': chemiAction2,
   'chemi-topics': chemiTopics,
   'cal-month': calMonth,
 };

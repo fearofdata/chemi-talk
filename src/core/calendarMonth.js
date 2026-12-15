@@ -4,21 +4,14 @@
  * 날짜를 누르면 그날의 일진·지수·한 줄·결정 신호등이 열린다.
  */
 import { computeTodayIljin, computeFlow, elementRelation, branchRelation } from './saju.js';
-import { todayScore } from './todayFortune.js';
+import { todayScore, levelOf, decisionOf } from './todayFortune.js';
 import { pick } from './scoring.js';
 import { DAY_LEVEL, DECISION, REL_LINE, DAY_LINE, WEEK_HEAD, MONTH_CHIP, MONTH_LINE } from '../content/calendar.js';
 
-const BRANCH_ADJ = { 육합: 8, 삼합: 6, 합: 5, 무관: 0, 해: -3, 파: -4, 형: -6, 충: -9 };
+const BRANCH_ADJ = { 육합: 8, 삼합: 7, 반합: 4, 합: 5, 무관: 0, 해: -3, 파: -4, 형: -6, 충: -9 };
 
 function isoOf(y, m, d) {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-}
-
-export function levelOf(score) {
-  if (score >= 78) return 'good';
-  if (score >= 62) return 'normal';
-  if (score >= 52) return 'caution';
-  return 'bad';
 }
 
 /** 그날 하루치 — 일진·지수·관계 (오늘 탭과 같은 계산을 쓴다) */
@@ -40,7 +33,7 @@ export function dayOf(me, date) {
     level,
     levelWord: DAY_LEVEL[level].word,
     line: pick(DAY_LINE[level], `${seed}|day`),
-    decision: DECISION[level === 'good' ? 'good' : level === 'normal' ? 'normal' : 'caution'],
+    decision: DECISION[decisionOf(t.score) === 'O' ? 'good' : decisionOf(t.score) === '△' ? 'normal' : 'caution'],
     relLine: REL_LINE[t.key] || REL_LINE.same,
   };
 }

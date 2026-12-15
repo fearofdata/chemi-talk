@@ -186,6 +186,11 @@ export function buildSajuDetail(me, flow, adv) {
   }));
   const strongEl = me.dominant || '목';
   const weakEl = me.lacking || '수';
+  const maxCount = Math.max(...ELEMENTS.map((e) => me.elementCount[e] || 0));
+  const minCount = Math.min(...ELEMENTS.map((e) => me.elementCount[e] || 0));
+  /* 같은 개수면 같은 말을 붙인다 — 목 2에만 '넘첨'이 불는 일이 없게 */
+  const overflowing = maxCount > 0 && maxCount >= 2 ? ELEMENTS.filter((e) => (me.elementCount[e] || 0) === maxCount) : [];
+  const emptyEls = ELEMENTS.filter((e) => (me.elementCount[e] || 0) === minCount);
   const zeroEls = ELEMENTS.filter((e) => (me.elementCount[e] || 0) === 0);
   const weakAlso = zeroEls.filter((e) => e !== weakEl).map((e) => ELEMENT_LABEL[e]);
 
@@ -205,7 +210,7 @@ export function buildSajuDetail(me, flow, adv) {
     text: `${r.a}·${r.b} ${RELATION_PLAIN[r.type] || ''}`,
   }));
   const hasClash = (me.relations || []).some((r) => ['충', '형', '파', '해'].includes(r.type));
-  const hasTie = (me.relations || []).some((r) => ['육합', '삼합', '합'].includes(r.type));
+  const hasTie = (me.relations || []).some((r) => ['육합', '삼합', '반합', '합'].includes(r.type));
 
   /* ── 4대 영역 ── */
   const wKey = workKey(g);
@@ -258,7 +263,18 @@ export function buildSajuDetail(me, flow, adv) {
   /* ── 신강/신약 · 격국 · 용신 ── */
   const strengthKey = advanced?.strength || 'neutral';
   const strengthInfo = DAY_STRENGTH[strengthKey] || DAY_STRENGTH.neutral;
-  const geukKey = advanced?.geukgukKey || '기타';
+
+  /* 격국 — 화면에 보이는 월지 십성과 격 이름이 서로 다른 기준을 쓰지 않게 한 자리에서 정한다.
+     특수격(종왕·종약)만 엔진 값을 그대로 쓰고, 나머지는 월지 본기 십성으로 잡는다. */
+  const GEUK_BY_GOD = {
+    비견: '비겁격', 겁재: '비겁격', 식신: '식상격', 상관: '식상격',
+    편재: '재격', 정재: '재격', 편관: '관격', 정관: '관격', 편인: '인수격', 정인: '인수격',
+  };
+  const monthPillar = (me.pillarsDetail || []).find((p) => p.key === 'month') || {};
+  const monthGod = monthPillar.branchGod || '';
+  const engineGeuk = String(advanced?.geukguk || '');
+  const specialGeuk = ['종왕격', '종약격'].includes(engineGeuk) ? engineGeuk : '';
+  const geukKey = specialGeuk || GEUK_BY_GOD[monthGod] || (GEUKGUK[engineGeuk] ? engineGeuk : '기타');
   const geukInfo = GEUKGUK[geukKey] || GEUKGUK.기타;
 
   const yongEl = advanced?.yongsin?.element || '';
@@ -297,6 +313,8 @@ export function buildSajuDetail(me, flow, adv) {
     hasHour: Boolean(me.time),
     hasEngine: Boolean(advanced),
     bars,
+    overflowing,
+    emptyEls,
     strong: {
       e: strongEl,
       label: ELEMENT_LABEL[strongEl],
@@ -326,10 +344,12 @@ export function buildSajuDetail(me, flow, adv) {
       score: advanced?.strengthScore ?? null,
     },
     geukguk: {
-      name: advanced?.geukguk || '격 없음',
+      key: geukKey,
+      name: engineGeuk && specialGeuk ? engineGeuk : geukKey,
       plain: geukInfo.plain,
       desc: geukInfo.desc,
       fit: geukInfo.fit,
+      basis: monthGod ? `월지 ${monthPillar.branch} 본기 ${monthGod}으로 봤어요` : '',
     },
     yongsin: yongInfo
       ? { element: yongEl, label: yongInfo.plain, why: yongInfo.why, how: yongInfo.how, stems: advanced?.yongsin?.stems || [] }
