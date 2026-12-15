@@ -1,7 +1,7 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "11.2.0",
+  "version": "11.3.0",
   "description": "SAJU-CHEMI — 첫 진입 두 갈래(둘이 케미 · 내 사주만) · 내 정보 3 + 상대 정보 3단계 → 케미 직행 · 고정 4탭(오늘·내 사주·케미·달력) · 결론→바로 할 것→사주 근거 3단 읽기",
   "type": "module",
   "scripts": {

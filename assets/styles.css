@@ -173,8 +173,11 @@ ul, ol { list-style: none; }
 }
 .p-kick .p-no { color: var(--accent); }
 .p-tools { margin-left: auto; display: flex; gap: 5px; }
-.p-visual { flex: 1 1 auto; min-height: 112px; max-height: 50vh; position: relative; }
-.page.tight .p-visual { max-height: 34vh; min-height: 118px; }
+/* 비주얼은 남는 높이만 차지한다 — flex-basis 0으로 두어 max-height에 걸려도
+   다음 칸(본문)을 밀어내지 않는다. 넘치는 그림은 잘라서 글자 위로 절대 올라오지 않게 한다. */
+.p-visual { flex: 1 1 0; min-height: 112px; max-height: 50vh; position: relative; overflow: hidden; }
+.p-visual > * { max-height: 100%; }
+.page.tight .p-visual { flex: 1 1 0; max-height: 34vh; min-height: 118px; }
 .page.vis-band .p-visual { flex: 0 0 148px; }
 .page.vis-mid .p-visual { flex: 0 0 240px; }
 .p-body.fill { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; }
@@ -644,6 +647,8 @@ ul, ol { list-style: none; }
 .sheet .row .btn { margin-top: 0; }
 .sheet .divider { margin: 16px 0; }
 .share-preview { width: 100%; border: 1px solid var(--hair); display: block; margin: 10px 0; }
+/* 롱 포스터 미리보기 — 시트 안에서는 줄여 보여주고, 저장하면 원본 높이 그대로 */
+.share-preview.tall { max-height: 58dvh; object-fit: contain; object-position: top center; background: var(--surface); }
 .link-box { display: flex; align-items: center; gap: 8px; border: 1px solid var(--hair); padding: 8px 9px; font-size: 10.5px; color: var(--ink-2); overflow: hidden; }
 .link-box span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ychips { display: flex; flex-wrap: wrap; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); margin-top: 8px; }
@@ -775,18 +780,21 @@ ul, ol { list-style: none; }
 /* ── 포스터 (큰 글자 + 항목 줄) ──────────────────────────── */
 .vposter {
   height: 100%; width: 100%; border: 1px solid var(--hair); background: var(--paper);
-  display: flex; flex-direction: column; justify-content: space-between; padding: 16px 16px 14px;
+  display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden;
+  padding: 16px 16px 14px;
 }
-.vp-top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.vp-big { font-family: var(--mono); font-weight: 600; font-size: clamp(56px, 18vw, 76px); line-height: .9; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.vp-big.two { font-family: var(--serif); letter-spacing: .02em; font-size: clamp(44px, 14vw, 60px); }
+.vp-top { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* 큰 글자는 지면 높이에 맞춰 줄어든다 — 낮은 화면에서 한자 그림이 본문을 잡아먹지 않게 */
+.vp-big { font-family: var(--mono); font-weight: 600; font-size: clamp(44px, min(18vw, 8.8vh), 76px); line-height: .9; letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.vp-big.two { font-family: var(--serif); letter-spacing: .02em; font-size: clamp(40px, min(14vw, 7.2vh), 60px); }
 .vposter .ven { margin-top: 0; }
-.vp-title { margin-top: 6px; font-family: var(--serif); font-size: clamp(16px, 4.6vw, 19px); font-weight: 600; line-height: 1.35; color: var(--ink); word-break: keep-all; }
-.vp-rows { display: flex; flex-direction: column; }
-.vp-row { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-top: 1px solid var(--hair); }
+.vp-title { margin-top: 12px; font-family: var(--serif); font-size: clamp(16px, 4.6vw, 19px); font-weight: 600; line-height: 1.35; color: var(--ink); word-break: keep-all; }
+/* 항목 줄과 날짜·색띠는 지면 아랫도리에 붙인다 — 위에는 큰 글자만 남긴다 */
+.vp-rows { margin-top: auto; flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.vp-row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-top: 1px solid var(--hair); }
 .vp-k { flex: 0 0 auto; font-family: var(--mono); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-4); }
-.vp-v { flex: 1; font-size: 10.5px; color: var(--ink-2); text-align: right; line-height: 1.35; }
-.vp-sub { margin-top: 8px; font-size: 9.5px; color: var(--ink-3); }
+.vp-v { flex: 1; min-width: 0; font-size: 10.5px; color: var(--ink-2); text-align: right; line-height: 1.35; }
+.vp-sub { flex: 0 0 auto; margin-top: 10px; font-size: 9.5px; color: var(--ink-3); }
 .page.invert .vposter { background: transparent; border-color: rgba(244,241,234,.16); }
 .page.invert .vp-big, .page.invert .vp-title { color: var(--invert-ink); }
 .page.invert .vp-row { border-top-color: rgba(244,241,234,.14); }
@@ -794,13 +802,39 @@ ul, ol { list-style: none; }
 .vp-v.alone { text-align: left; color: var(--ink-2); }
 .vp-row:has(.vp-v.alone) { border-top: 1px solid var(--hair); }
 
+/* 작은 화면 — 부적 포스터의 큰 한자는 더 줄이고 영문 호수는 접는다 */
+@media (max-height: 720px) {
+  .page.tight .v-amt .vp-big { font-size: clamp(36px, 13vw, 52px); }
+  .page.tight .v-amt .ven { display: none; }
+  .page.tight .v-amt .vp-title { margin-top: 8px; }
+}
+
+/* 잉크 블록 — 지면은 흰색으로 두고 비주얼만 검게(부적·오늘 점수).
+   예전에는 지면 전체가 검어져 상단·탭바까지 뒤집혔다. */
+.v-amt, .v-ink { height: 100%; }
+.v-amt .vposter, .v-ink .vfield {
+  background: #141310; border-color: #141310;
+}
+.v-amt .vp-big, .v-amt .vp-title { color: #f4f1ea; }
+.v-amt .ven, .v-amt .vp-k { color: rgba(244, 241, 234, .52); }
+.v-amt .vp-v { color: rgba(244, 241, 234, .74); }
+.v-amt .vp-sub { color: rgba(244, 241, 234, .62); }
+.v-amt .vp-row { border-top-color: rgba(244, 241, 234, .18); }
+.v-ink .vfield-inner { color: #f4f1ea; }
+.v-ink .vnum, .v-ink .vscore { color: #f4f1ea; }
+.v-ink .vnum i, .v-ink .vscore i { color: rgba(244, 241, 234, .6); }
+.v-ink .vwho { color: rgba(244, 241, 234, .55); }
+.v-ink .ven { color: rgba(244, 241, 234, .52); }
+.v-ink .vsub { color: rgba(244, 241, 234, .7); }
+.v-ink .vfield-bands { opacity: .4; }
+
 /* 색면 위 한자 · 포스터 스파인 */
 .vfield-bands i { position: relative; opacity: .3; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 34px; }
 .vfield-bands i:nth-child(odd) { opacity: .2; }
 .vfield-bands i b { font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--ink); writing-mode: vertical-rl; opacity: .5; }
 .vfield.v-today .vfield-bands i { opacity: .34; }
 .vfield.v-today .vfield-bands i:nth-child(odd) { opacity: .22; }
-.vp-spine { display: flex; gap: 3px; margin-top: 10px; }
+.vp-spine { flex: 0 0 auto; display: flex; gap: 3px; margin-top: 10px; }
 .vp-spine i { flex: 1; height: 3px; display: block; }
 
 /* 시계 지면 채우기 */

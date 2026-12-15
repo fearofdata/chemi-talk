@@ -664,14 +664,8 @@ export function prescriptionSheetHtml(app) {
     </div>`).join('')}`;
 }
 
-const CH_SHORT = [
-  { no: '01', k: '하루', s: '기분 · 시간' },
-  { no: '02', k: '일·돈', s: '타이밍 · 지갑' },
-  { no: '03', k: '사람', s: '말투 · 자리' },
-  { no: '04', k: '밤', s: '털고 갈 것' },
-];
 
-/** ⑤ 한 줄 부적 — 오늘 쓸 네 가지 요약 + 다음 행동 */
+/** ⑤ 한 줄 부적 — 오늘 쓸 한 줄 + 다음 행동 */
 function pageTodayClosing(app, h, sd) {
   const chapters = h.chapters || [];
   const rows = chapters.map((ch) => {
@@ -679,19 +673,20 @@ function pageTodayClosing(app, h, sd) {
     const line = first?.body || (first?.rows || []).map((r) => r.v).join(' · ') || '';
     return `<div class="rx"><p class="rx-t">${es(ch.title)}</p><p class="rx-b">${es(clip(line, 46))}</p></div>`;
   }).join('');
+  /* 네 가지 목록은 아래 본문(rx)이 이미 보여준다 — 비주얼에는 큰 한자와 날짜만 남겨
+     낮은 화면에서도 한자 영역이 본문을 잡아먹지 않게 한다 */
   return page({
     no: 5,
     label: '한 줄 부적',
-    cls: 'invert tight',
+    cls: 'tight',
     why: 'today-5',
-    visual: vPoster({
+    visual: `<div class="v-amt">${vPoster({
       big: '符',
       en: 'TALISMAN · TODAY',
       title: '오늘 쓸 네 가지',
-      rows: CH_SHORT.map((c) => ({ k: c.no, v: `${c.k} · ${c.s}` })),
       sub: `${h.dateLabel} · ${h.score}점`,
       bands: (sd?.bars || []).map((b) => b.color),
-    }),
+    })}</div>`,
     head: es(clip(h.amulet, 46)),
     desc: es('하루 한 번 떠올려 보세요. 오늘 쓸 네 가지는 아래에 있어요.'),
     act: todayActPlan(h).amulet,
@@ -867,7 +862,8 @@ function sitTabs(meta, current) {
   </div>`;
 }
 
-export function renderPairFeed(app) {
+/** 케미 한 사람 몫 — 피드와 포스터가 같은 계산을 함께 쓴다 */
+export function pairView(app) {
   const pair = app.pair;
   const { a, b } = pair;
   const rel = relationOf(b);
@@ -905,6 +901,20 @@ export function renderPairFeed(app) {
   const praise = rel === '동료' ? (WORK_PRAISE[b.godDominant] || WORK_PRAISE.비겁) : rem.praise;
   const praiseLine = String(praise.say || '').replace(/\{b\}/g, b.name);
   const loveLine = rel === '연인' ? LOVE_LINE[pair.archKey] || '' : '';
+
+  return {
+    pair, a, b, rel, meta, sit, voice, fightPoint, point, bans, cheats, together,
+    fightBans, fightCheats, fightAfter, closerPoint, closerCheats, roleLine, origin, meet,
+    golden, mode, day, rem, fit, clash, praiseLine, loveLine,
+  };
+}
+
+export function renderPairFeed(app) {
+  const {
+    pair, a, b, rel, meta, sit, voice, fightPoint, point, bans, cheats, together,
+    fightBans, fightCheats, fightAfter, closerPoint, closerCheats, roleLine, origin, meet,
+    golden, mode, day, rem, fit, clash, praiseLine, loveLine,
+  } = pairView(app);
 
   const rail = `<div class="prail" role="list" aria-label="사람 바꾸기">
     ${app.people.map((p) => `<button class="prail-item ${p.id === b.id ? 'on' : ''}" data-act="open-person" data-id="${p.id}" role="listitem">${es(p.name)}</button>`).join('')}
@@ -989,9 +999,8 @@ export function renderPairFeed(app) {
     page({
       no: 3,
       label: '오늘 둘의 케미',
-      cls: 'invert',
       why: 'chemi-3',
-      visual: vNum({ num: pair.todayScore, unit: '점', en: 'TODAY', who: `${a.name} × ${b.name}`, sub: `${app.todayHub?.dateLabel || d.todayLabel(app.todayDate)} · ${pair.todayBand.label}` }),
+      visual: `<div class="v-ink">${vNum({ num: pair.todayScore, unit: '점', en: 'TODAY', who: `${a.name} × ${b.name}`, sub: `${app.todayHub?.dateLabel || d.todayLabel(app.todayDate)} · ${pair.todayBand.label}` })}</div>`,
       head: es(clip(day.between.head, 34)),
       desc: es(clip(day.state.line, 64)),
       act: clip2(day.state.tip, 52),
@@ -1099,6 +1108,77 @@ export function renderPairFeed(app) {
   ];
   const who = `${a.name} 님의 사주`;
   return feedShell(app, 'chemi', pages, { total: pages.length, who });
+}
+
+/* ── 케미 풀 포스터 데이터 — 케미 탭 일곱 장의 내용을 한 장에 모은다 ── */
+const BRANCH_ANIMAL = {
+  자: '쥐', 축: '소', 인: '호랑이', 묘: '토끼', 진: '용', 사: '뱀',
+  오: '말', 미: '양', 신: '원숭이', 유: '닭', 술: '개', 해: '돼지',
+};
+const EL_NAME = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+
+function iljuOf(p) {
+  const dayP = (p.pillars && p.pillars.day) || [];
+  const stem = p.dayStem || dayP[0] || '';
+  const branch = p.dayBranch || dayP[1] || '';
+  return {
+    name: p.name,
+    ko: `${stem}${branch}`,
+    hanja: `${hanjaOfStem(stem)}${hanjaOfBranch(branch)}`,
+    animal: BRANCH_ANIMAL[branch] || '',
+    element: `${EL_NAME[p.dayElement] || elLabel(p.dayElement)}${p.dayBranchElement && p.dayBranchElement !== p.dayElement ? ` · ${EL_NAME[p.dayBranchElement] || elLabel(p.dayBranchElement)}` : ''}`,
+  };
+}
+
+export function chemiPosterData(app) {
+  if (!app.pair) return null;
+  const v = pairView(app);
+  const { pair, a, b, meta, day, rem, voice } = v;
+  const between = (day || {}).between || {};
+  const talk = (day || {}).talk || {};
+  const state = (day || {}).state || {};
+  return {
+    dateLabel: d.todayLabel(app.todayDate),
+    kicker: meta.kicker,
+    situationLabel: (meta.situations || SITUATIONS).find((s) => s.key === v.sit)?.label || '',
+    a: iljuOf(a),
+    b: iljuOf(b),
+    nickname: voice.nickname,
+    tag: voice.tag,
+    score: pair.score,
+    bandLabel: pair.band.label,
+    bandLine: pair.band.line,
+    todayScore: pair.todayScore,
+    todayBandLabel: pair.todayBand?.label || '',
+    howLabel: pair.how?.label || '',
+    todayHead: clip(between.head, 60),
+    todayLine: clip(state.line, 96),
+    todayBonds: clip(between.bonds, 110),
+    todayTopic: clip(talk.topic, 60),
+    todayPlace: v.golden || clip(talk.place, 60),
+    todayAvoid: clip(between.avoid, 110),
+    meetTitle: clip(v.meet.title, 46),
+    meetLine: clip(v.meet.line, 110),
+    meetTip: clip(v.meet.tip, 110),
+    fill: (v.origin.fill || []).slice(0, 2).map((t) => clip(t, 100)),
+    fitHead: clip(v.point, 96),
+    fitTogether: clip(v.together, 96),
+    fitCheats: v.cheats.map((t) => clip(t, 96)).filter(Boolean),
+    fitBans: v.bans.slice(0, 1).map((t) => clip(t, 96)).filter(Boolean),
+    clashHead: clip(v.fightPoint, 96),
+    clashLine: clip(between.advice, 96),
+    clashBans: v.fightBans.map((t) => clip(t, 96)).filter(Boolean),
+    clashCheats: v.fightCheats.map((t) => clip(t, 96)).filter(Boolean),
+    lensMy: clip(voice.lens.myLens, 96),
+    lensTheir: clip(voice.lens.theirLens, 96),
+    lensTranslated: clip(voice.lens.translated, 96),
+    rx: [
+      { k: '01 지뢰', s: '꺼내면 안 되는 말', v: clip(between.avoid, 96) },
+      { k: '02 첫 마디', s: '오늘 바로 던질 한마디', v: clip(rem.opener, 120) },
+      { k: '03 한 방', s: '기분 풀리는 말', v: clip(v.praiseLine, 96) },
+      { k: '04 자리', s: '어울리는 곳 · 피할 약속', v: clip(rem.place, 96) },
+    ].filter((r) => r.v),
+  };
 }
 
 export function renderChemi(app) {

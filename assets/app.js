@@ -8806,7 +8806,6 @@
     };
   }
   function topbar(app2, opts = {}) {
-    const dark = app2.ui.theme === "dark";
     const total = pad22(opts.total || 1);
     const index = pad22(opts.index || 1);
     const meta = opts.meta || `${index} / ${total}`;
@@ -8817,7 +8816,6 @@
       <span class="issue">${issueStamp(app2.todayDate)}</span>
       <span class="dot" aria-hidden="true">\xB7</span>
       <span class="pind" id="page-ind" data-total="${total}">${meta}</span>
-      <button class="tog" data-act="theme" aria-pressed="${dark}" aria-label="${dark ? "\uB0AE \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30" : "\uBC24 \uC9C0\uBA74\uC73C\uB85C \uBCF4\uAE30"}">${dark ? "DAY" : "NIGHT"}</button>
     </div>
   </header>`;
   }
@@ -9667,12 +9665,6 @@
       ${(ch.items || []).map((it2) => rxItemHtml(app2, it2)).join("")}
     </div>`).join("")}`;
   }
-  var CH_SHORT = [
-    { no: "01", k: "\uD558\uB8E8", s: "\uAE30\uBD84 \xB7 \uC2DC\uAC04" },
-    { no: "02", k: "\uC77C\xB7\uB3C8", s: "\uD0C0\uC774\uBC0D \xB7 \uC9C0\uAC11" },
-    { no: "03", k: "\uC0AC\uB78C", s: "\uB9D0\uD22C \xB7 \uC790\uB9AC" },
-    { no: "04", k: "\uBC24", s: "\uD138\uACE0 \uAC08 \uAC83" }
-  ];
   function pageTodayClosing(app2, h2, sd) {
     const chapters = h2.chapters || [];
     const rows = chapters.map((ch) => {
@@ -9683,16 +9675,15 @@
     return page({
       no: 5,
       label: "\uD55C \uC904 \uBD80\uC801",
-      cls: "invert tight",
+      cls: "tight",
       why: "today-5",
-      visual: vPoster({
+      visual: `<div class="v-amt">${vPoster({
         big: "\u7B26",
         en: "TALISMAN \xB7 TODAY",
         title: "\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0",
-        rows: CH_SHORT.map((c2) => ({ k: c2.no, v: `${c2.k} \xB7 ${c2.s}` })),
         sub: `${h2.dateLabel} \xB7 ${h2.score}\uC810`,
         bands: ((sd == null ? void 0 : sd.bars) || []).map((b2) => b2.color)
-      }),
+      })}</div>`,
       head: es(clip(h2.amulet, 46)),
       desc: es("\uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694. \uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0\uB294 \uC544\uB798\uC5D0 \uC788\uC5B4\uC694."),
       act: todayActPlan(h2).amulet,
@@ -9851,8 +9842,8 @@
     ${list.map((s2) => `<button data-act="situation" data-key="${s2.key}" class="${current === s2.key ? "on" : ""}" role="tab" aria-selected="${current === s2.key}">${es(s2.label)}</button>`).join("")}
   </div>`;
   }
-  function renderPairFeed(app2) {
-    var _a, _b, _c, _d;
+  function pairView(app2) {
+    var _a;
     const pair = app2.pair;
     const { a: a2, b: b2 } = pair;
     const rel = relationOf(b2);
@@ -9886,6 +9877,69 @@
     const praise = rel === "\uB3D9\uB8CC" ? WORK_PRAISE[b2.godDominant] || WORK_PRAISE.\uBE44\uAC81 : rem.praise;
     const praiseLine = String(praise.say || "").replace(/\{b\}/g, b2.name);
     const loveLine = rel === "\uC5F0\uC778" ? LOVE_LINE[pair.archKey] || "" : "";
+    return {
+      pair,
+      a: a2,
+      b: b2,
+      rel,
+      meta,
+      sit,
+      voice,
+      fightPoint,
+      point,
+      bans,
+      cheats,
+      together,
+      fightBans,
+      fightCheats,
+      fightAfter,
+      closerPoint,
+      closerCheats,
+      roleLine,
+      origin,
+      meet,
+      golden,
+      mode,
+      day,
+      rem,
+      fit,
+      clash,
+      praiseLine,
+      loveLine
+    };
+  }
+  function renderPairFeed(app2) {
+    var _a, _b, _c;
+    const {
+      pair,
+      a: a2,
+      b: b2,
+      rel,
+      meta,
+      sit,
+      voice,
+      fightPoint,
+      point,
+      bans,
+      cheats,
+      together,
+      fightBans,
+      fightCheats,
+      fightAfter,
+      closerPoint,
+      closerCheats,
+      roleLine,
+      origin,
+      meet,
+      golden,
+      mode,
+      day,
+      rem,
+      fit,
+      clash,
+      praiseLine,
+      loveLine
+    } = pairView(app2);
     const rail = `<div class="prail" role="list" aria-label="\uC0AC\uB78C \uBC14\uAFB8\uAE30">
     ${app2.people.map((p2) => `<button class="prail-item ${p2.id === b2.id ? "on" : ""}" data-act="open-person" data-id="${p2.id}" role="listitem">${es(p2.name)}</button>`).join("")}
     <button class="prail-item add" data-act="open-add">+ \uC0C8 \uC0AC\uB78C</button>
@@ -9951,7 +10005,7 @@
         visual: vGlyph({ glyph: `${EL_HANJA[a2.dayElement] || ""}${EL_HANJA[b2.dayElement] || ""}`, en: "TWO CHARTS", sub: `${elLabel2(a2.dayElement)} \xD7 ${elLabel2(b2.dayElement)}`, bars: [{ n: 1, pct: 50, color: colorHex(a2.dayElement) }, { n: 1, pct: 50, color: colorHex(b2.dayElement) }] }),
         head: es(clip2(meet.title, 30)),
         desc: es(clip(meet.line, 64)),
-        act: nextOf(NEXT.pairChart[(_b = pair.elementRelation) == null ? void 0 : _b.type] || NEXT.pairChart.\uBB34\uAD00, `${pair.pairKey}|chart`),
+        act: nextOf(NEXT.pairChart[(_a = pair.elementRelation) == null ? void 0 : _a.type] || NEXT.pairChart.\uBB34\uAD00, `${pair.pairKey}|chart`),
         body: [
           BB("\uC774 \uC0AC\uC774\uC758 \uC694\uB839", [`<p class="bb-l">${es(clip(meet.tip, 62))}</p>`]),
           BB("\uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC", origin.fill.slice(0, 2).map((t2) => `<p class="bb-l">${es(clip(t2, 58))}</p>`)),
@@ -9962,9 +10016,8 @@
       page({
         no: 3,
         label: "\uC624\uB298 \uB458\uC758 \uCF00\uBBF8",
-        cls: "invert",
         why: "chemi-3",
-        visual: vNum({ num: pair.todayScore, unit: "\uC810", en: "TODAY", who: `${a2.name} \xD7 ${b2.name}`, sub: `${((_c = app2.todayHub) == null ? void 0 : _c.dateLabel) || todayLabel(app2.todayDate)} \xB7 ${pair.todayBand.label}` }),
+        visual: `<div class="v-ink">${vNum({ num: pair.todayScore, unit: "\uC810", en: "TODAY", who: `${a2.name} \xD7 ${b2.name}`, sub: `${((_b = app2.todayHub) == null ? void 0 : _b.dateLabel) || todayLabel(app2.todayDate)} \xB7 ${pair.todayBand.label}` })}</div>`,
         head: es(clip(day.between.head, 34)),
         desc: es(clip(day.state.line, 64)),
         act: clip2(day.state.tip, 52),
@@ -9984,7 +10037,7 @@
         visual: vPoster({
           big: fit.g,
           en: `SYNC \xB7 ${fit.en}`,
-          title: `${((_d = (meta.situations || SITUATIONS).find((s2) => s2.key === sit)) == null ? void 0 : _d.label) || ""}\uC5D0 \uB9DE\uB294 \uACB0`,
+          title: `${((_c = (meta.situations || SITUATIONS).find((s2) => s2.key === sit)) == null ? void 0 : _c.label) || ""}\uC5D0 \uB9DE\uB294 \uACB0`,
           rows: [
             { k: "\uAD00\uACC4", v: meta.kicker },
             { k: "\uC624\uB298", v: `${pair.todayScore}\uC810 \xB7 ${pair.todayBand.label}` }
@@ -10072,6 +10125,84 @@
     ];
     const who = `${a2.name} \uB2D8\uC758 \uC0AC\uC8FC`;
     return feedShell(app2, "chemi", pages, { total: pages.length, who });
+  }
+  var BRANCH_ANIMAL = {
+    \uC790: "\uC950",
+    \uCD95: "\uC18C",
+    \uC778: "\uD638\uB791\uC774",
+    \uBB18: "\uD1A0\uB07C",
+    \uC9C4: "\uC6A9",
+    \uC0AC: "\uBC40",
+    \uC624: "\uB9D0",
+    \uBBF8: "\uC591",
+    \uC2E0: "\uC6D0\uC22D\uC774",
+    \uC720: "\uB2ED",
+    \uC220: "\uAC1C",
+    \uD574: "\uB3FC\uC9C0"
+  };
+  var EL_NAME = { \uBAA9: "\uB098\uBB34", \uD654: "\uBD88", \uD1A0: "\uD759", \uAE08: "\uC1E0", \uC218: "\uBB3C" };
+  function iljuOf(p2) {
+    const dayP = p2.pillars && p2.pillars.day || [];
+    const stem = p2.dayStem || dayP[0] || "";
+    const branch = p2.dayBranch || dayP[1] || "";
+    return {
+      name: p2.name,
+      ko: `${stem}${branch}`,
+      hanja: `${hanjaOfStem(stem)}${hanjaOfBranch(branch)}`,
+      animal: BRANCH_ANIMAL[branch] || "",
+      element: `${EL_NAME[p2.dayElement] || elLabel2(p2.dayElement)}${p2.dayBranchElement && p2.dayBranchElement !== p2.dayElement ? ` \xB7 ${EL_NAME[p2.dayBranchElement] || elLabel2(p2.dayBranchElement)}` : ""}`
+    };
+  }
+  function chemiPosterData(app2) {
+    var _a, _b, _c;
+    if (!app2.pair) return null;
+    const v2 = pairView(app2);
+    const { pair, a: a2, b: b2, meta, day, rem, voice } = v2;
+    const between = (day || {}).between || {};
+    const talk = (day || {}).talk || {};
+    const state = (day || {}).state || {};
+    return {
+      dateLabel: todayLabel(app2.todayDate),
+      kicker: meta.kicker,
+      situationLabel: ((_a = (meta.situations || SITUATIONS).find((s2) => s2.key === v2.sit)) == null ? void 0 : _a.label) || "",
+      a: iljuOf(a2),
+      b: iljuOf(b2),
+      nickname: voice.nickname,
+      tag: voice.tag,
+      score: pair.score,
+      bandLabel: pair.band.label,
+      bandLine: pair.band.line,
+      todayScore: pair.todayScore,
+      todayBandLabel: ((_b = pair.todayBand) == null ? void 0 : _b.label) || "",
+      howLabel: ((_c = pair.how) == null ? void 0 : _c.label) || "",
+      todayHead: clip(between.head, 60),
+      todayLine: clip(state.line, 96),
+      todayBonds: clip(between.bonds, 110),
+      todayTopic: clip(talk.topic, 60),
+      todayPlace: v2.golden || clip(talk.place, 60),
+      todayAvoid: clip(between.avoid, 110),
+      meetTitle: clip(v2.meet.title, 46),
+      meetLine: clip(v2.meet.line, 110),
+      meetTip: clip(v2.meet.tip, 110),
+      fill: (v2.origin.fill || []).slice(0, 2).map((t2) => clip(t2, 100)),
+      fitHead: clip(v2.point, 96),
+      fitTogether: clip(v2.together, 96),
+      fitCheats: v2.cheats.map((t2) => clip(t2, 96)).filter(Boolean),
+      fitBans: v2.bans.slice(0, 1).map((t2) => clip(t2, 96)).filter(Boolean),
+      clashHead: clip(v2.fightPoint, 96),
+      clashLine: clip(between.advice, 96),
+      clashBans: v2.fightBans.map((t2) => clip(t2, 96)).filter(Boolean),
+      clashCheats: v2.fightCheats.map((t2) => clip(t2, 96)).filter(Boolean),
+      lensMy: clip(voice.lens.myLens, 96),
+      lensTheir: clip(voice.lens.theirLens, 96),
+      lensTranslated: clip(voice.lens.translated, 96),
+      rx: [
+        { k: "01 \uC9C0\uB8B0", s: "\uAEBC\uB0B4\uBA74 \uC548 \uB418\uB294 \uB9D0", v: clip(between.avoid, 96) },
+        { k: "02 \uCCAB \uB9C8\uB514", s: "\uC624\uB298 \uBC14\uB85C \uB358\uC9C8 \uD55C\uB9C8\uB514", v: clip(rem.opener, 120) },
+        { k: "03 \uD55C \uBC29", s: "\uAE30\uBD84 \uD480\uB9AC\uB294 \uB9D0", v: clip(v2.praiseLine, 96) },
+        { k: "04 \uC790\uB9AC", s: "\uC5B4\uC6B8\uB9AC\uB294 \uACF3 \xB7 \uD53C\uD560 \uC57D\uC18D", v: clip(rem.place, 96) }
+      ].filter((r2) => r2.v)
+    };
   }
   function renderChemi(app2) {
     if (app2.pair && app2.ui.pairOpen) return renderPairFeed(app2);
@@ -10260,14 +10391,14 @@
     hair: "rgba(20,19,16,0.15)",
     hair2: "#ddd6c9",
     accent: "#c93a2e",
-    surface: "#fafaf9"
+    surface: "#faf9f6"
   };
-  function rule(ctx, y2, color = C2.ink, width = 2) {
+  function rule(ctx, y2, color = C2.ink, width = 2, x1 = PAD, x2 = W2 - PAD) {
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.beginPath();
-    ctx.moveTo(PAD, y2);
-    ctx.lineTo(W2 - PAD, y2);
+    ctx.moveTo(x1, y2);
+    ctx.lineTo(x2, y2);
     ctx.stroke();
   }
   function wrapText(ctx, text, maxWidth, maxLines = 99) {
@@ -10323,74 +10454,241 @@
     ctx.textAlign = "left";
     rule(ctx, 122, C2.ink, 2);
   }
-  function footer(ctx, left = "", right = "SAJU-CHEMI") {
-    rule(ctx, H2 - 128, C2.hair, 2);
+  function footer(ctx, left = "", right = "SAJU-CHEMI", bottom = H2 - 86) {
+    rule(ctx, bottom - 46, C2.hair, 2);
     ctx.fillStyle = C2.ink3;
     ctx.font = `500 22px ${SANS}`;
     ctx.textAlign = "left";
     const txt = wrapText(ctx, left, W2 - PAD * 2 - 220, 2);
-    drawLines(ctx, txt, PAD, H2 - 86, 30);
+    drawLines(ctx, txt, PAD, bottom, 30);
     ctx.textAlign = "right";
     ctx.fillStyle = C2.ink4;
     ctx.font = `600 22px ${MONO}`;
-    ctx.fillText(right, W2 - PAD, H2 - 86);
+    ctx.fillText(right, W2 - PAD, bottom);
     ctx.textAlign = "left";
   }
-  function drawShareCard(canvas, data) {
+  function drawChemiPoster(canvas, data) {
     const ctx = canvas.getContext("2d");
-    base(ctx);
+    const CW = W2 - PAD * 2;
+    const TOP = 122;
+    const BOT = 96;
+    const blocks = [];
+    const add = (h2, draw) => {
+      if (h2 > 0) blocks.push({ h: h2, draw });
+    };
+    const textBlock = (str, opt = {}) => {
+      const font = opt.font || `400 32px ${SANS}`;
+      const lh = opt.lh || Math.round((opt.size || 32) * 1.55);
+      ctx.font = font;
+      const lines = wrapText(ctx, str || "", opt.max || CW, opt.maxLines || 6);
+      if (!lines.length) return;
+      const padTop = opt.padTop || 0;
+      const padBottom = opt.padBottom || 0;
+      add(padTop + lines.length * lh + padBottom, (y3) => {
+        ctx.font = font;
+        ctx.fillStyle = opt.color || C2.ink2;
+        ctx.textAlign = "left";
+        ctx.fillText("", PAD, y3);
+        drawLines(ctx, lines, PAD, y3 + padTop + Math.round(lh * 0.74), lh);
+      });
+    };
+    const labelBlock = (str, opt = {}) => {
+      if (!str) return;
+      const h2 = opt.h || 34;
+      add(h2, (y3) => {
+        ctx.font = opt.font || `600 21px ${MONO}`;
+        ctx.fillStyle = opt.color || C2.accent;
+        ctx.textAlign = "left";
+        ctx.fillText(str, PAD, y3 + h2 - 10);
+      });
+    };
+    const sectionHead = (no, title, sub) => {
+      const gapTop = no === "01" ? 44 : 62;
+      add(gapTop + 46 + (sub ? 34 : 0), (y3) => {
+        const baseY = y3 + gapTop;
+        rule(ctx, baseY - 18, C2.ink, 2);
+        ctx.textAlign = "left";
+        ctx.fillStyle = C2.accent;
+        ctx.font = `600 22px ${MONO}`;
+        ctx.fillText(no, PAD, baseY + 30);
+        ctx.fillStyle = C2.ink;
+        ctx.font = `700 30px ${SERIF}`;
+        ctx.fillText(title, PAD + 60, baseY + 30);
+        if (sub) {
+          ctx.fillStyle = C2.ink4;
+          ctx.font = `500 20px ${MONO}`;
+          ctx.textAlign = "right";
+          ctx.fillText(sub, W2 - PAD, baseY + 30);
+          ctx.textAlign = "left";
+        }
+      });
+    };
+    const duoBlock = () => {
+      const h2 = 208;
+      add(h2, (y3) => {
+        const half = CW / 2;
+        const card = (p2, x2, ac) => {
+          ctx.textAlign = "left";
+          ctx.fillStyle = C2.ink3;
+          ctx.font = `500 20px ${MONO}`;
+          ctx.fillText(p2.name, x2, y3 + 24);
+          ctx.fillStyle = ac ? C2.accent : C2.ink;
+          ctx.font = `700 64px ${SERIF}`;
+          ctx.fillText(p2.hanja || "", x2, y3 + 96);
+          ctx.fillStyle = C2.ink;
+          ctx.font = `600 30px ${SANS}`;
+          ctx.fillText(`${p2.ko}${p2.animal ? ` \xB7 ${p2.animal}\uB760` : ""}`, x2, y3 + 140);
+          ctx.fillStyle = C2.ink4;
+          ctx.font = `400 24px ${SANS}`;
+          ctx.fillText(p2.element || "", x2, y3 + 178);
+        };
+        card(data.a, PAD, true);
+        ctx.strokeStyle = C2.hair;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(PAD + half, y3 + 2);
+        ctx.lineTo(PAD + half, y3 + h2 - 14);
+        ctx.stroke();
+        card(data.b, PAD + half + 36, false);
+      });
+    };
+    const scoreBlock = () => {
+      ctx.font = `700 190px ${MONO}`;
+      const scoreW = ctx.measureText(String(data.score)).width;
+      ctx.font = `400 27px ${SANS}`;
+      const bandLines = wrapText(ctx, data.bandLine || "", CW - scoreW - 60, 5);
+      const h2 = Math.max(230, 40 + bandLines.length * 40 + 40);
+      add(h2, (y3) => {
+        ctx.textAlign = "left";
+        ctx.fillStyle = C2.accent;
+        ctx.font = `700 190px ${MONO}`;
+        ctx.fillText(String(data.score), PAD - 4, y3 + 168);
+        ctx.fillStyle = C2.ink4;
+        ctx.font = `500 22px ${MONO}`;
+        ctx.fillText("\uCF00\uBBF8 \uC9C0\uC218", PAD + 4, y3 + 208);
+        const x2 = PAD + scoreW + 48;
+        ctx.fillStyle = C2.ink;
+        ctx.font = `700 44px ${SANS}`;
+        ctx.fillText(data.bandLabel || "", x2, y3 + 96);
+        ctx.fillStyle = C2.ink2;
+        ctx.font = `400 27px ${SANS}`;
+        drawLines(ctx, bandLines, x2, y3 + 146, 40);
+      });
+    };
+    const labeled = (label, str, opt = {}) => {
+      if (!label && !str) return;
+      if (label) textBlock(label, { font: `600 21px ${MONO}`, lh: 32, color: opt.labelColor || C2.accent, padTop: opt.padTop == null ? 18 : opt.padTop });
+      if (str) textBlock(str, { font: opt.font || `400 30px ${SANS}`, lh: opt.lh || 44, color: opt.color || C2.ink2, padBottom: opt.padBottom || 6 });
+    };
+    const rowsBlock = (rows) => {
+      const list = (rows || []).filter((r2) => r2 && r2.v);
+      if (!list.length) return;
+      const lh = 40;
+      const measured = list.map((r2) => {
+        ctx.font = `400 27px ${SANS}`;
+        const lines = wrapText(ctx, r2.v, CW - 210, 3);
+        return { ...r2, lines };
+      });
+      const h2 = measured.reduce((a2, r2) => a2 + 18 + r2.lines.length * lh + 16, 0);
+      add(h2, (y3) => {
+        let yy = y3;
+        measured.forEach((r2) => {
+          rule(ctx, yy, C2.hair, 1);
+          ctx.textAlign = "left";
+          ctx.fillStyle = C2.ink4;
+          ctx.font = `500 20px ${MONO}`;
+          ctx.fillText(r2.k, PAD, yy + 34);
+          ctx.fillStyle = C2.ink2;
+          ctx.font = `400 27px ${SANS}`;
+          drawLines(ctx, r2.lines, PAD + 196, yy + 34, lh);
+          yy += 18 + r2.lines.length * lh + 16;
+        });
+      });
+    };
+    const rxBlock = (rows) => {
+      const list = (rows || []).filter((r2) => r2 && r2.v);
+      if (!list.length) return;
+      const lh = 42;
+      const measured = list.map((r2) => {
+        ctx.font = `400 30px ${SANS}`;
+        return { ...r2, lines: wrapText(ctx, r2.v, CW - 240, 4) };
+      });
+      const h2 = measured.reduce((a2, r2) => a2 + 26 + r2.lines.length * lh + 20, 0);
+      add(h2, (y3) => {
+        let yy = y3;
+        measured.forEach((r2) => {
+          rule(ctx, yy, C2.hair, 1);
+          ctx.textAlign = "left";
+          ctx.fillStyle = C2.accent;
+          ctx.font = `700 26px ${MONO}`;
+          ctx.fillText(r2.k, PAD, yy + 40);
+          ctx.fillStyle = C2.ink3;
+          ctx.font = `500 20px ${SANS}`;
+          ctx.fillText(r2.s || "", PAD, yy + 72);
+          ctx.fillStyle = C2.ink;
+          ctx.font = `400 30px ${SANS}`;
+          drawLines(ctx, r2.lines, PAD + 220, yy + 40, lh);
+          yy += 26 + r2.lines.length * lh + 20;
+        });
+      });
+    };
+    textBlock(`${data.kicker || ""}${data.howLabel ? ` \xB7 ${data.howLabel}` : ""}`, {
+      font: `600 22px ${MONO}`,
+      lh: 34,
+      color: C2.ink3,
+      padTop: 40
+    });
+    textBlock(data.nickname, { font: `700 84px ${SERIF}`, lh: 100, color: C2.ink, maxLines: 3, padTop: 14 });
+    textBlock(data.tag, { font: `400 32px ${SANS}`, lh: 46, color: C2.ink3, padTop: 8, padBottom: 10 });
+    duoBlock();
+    scoreBlock();
+    labeled("\uC624\uB298 \uB458\uC758 \uCF00\uBBF8", `${data.todayScore}\uC810 \xB7 ${data.todayBandLabel}`, { labelColor: C2.accent });
+    sectionHead("01", "\uC0AC\uC8FC\uB85C \uBCF8 \uB450 \uC0AC\uB78C", "");
+    textBlock(data.meetTitle, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
+    textBlock(data.meetLine, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padTop: 8 });
+    labeled("\uC774 \uC0AC\uC774\uC758 \uC694\uB839", data.meetTip, { padTop: 20 });
+    (data.fill || []).slice(0, 2).forEach((t2, i2) => labeled(i2 === 0 ? "\uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC" : "", t2, { padTop: i2 === 0 ? 20 : 8, labelColor: C2.ink4 }));
+    sectionHead("02", "\uC624\uB298 \uB458\uC758 \uCF00\uBBF8", data.dateLabel);
+    textBlock(data.todayHead, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
+    textBlock(data.todayLine, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padTop: 8 });
+    rowsBlock([
+      { k: "\uB458 \uC0AC\uC774", v: data.todayBonds },
+      { k: "\uB300\uD654 \uC8FC\uC81C", v: data.todayTopic },
+      { k: "\uACE8\uB4E0\uD0C0\uC784", v: data.todayPlace }
+    ]);
+    sectionHead("03", "\uC798 \uB9DE\uB294 \uC810", data.situationLabel);
+    textBlock(data.fitHead, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
+    labeled("\uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", data.fitTogether, { padTop: 18 });
+    labeled("\uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694", null, { padTop: 20 });
+    (data.fitCheats || []).forEach((t2) => textBlock(`\u2014 ${t2}`, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padBottom: 2 }));
+    (data.fitBans || []).forEach((t2) => labeled("\uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", t2, { padTop: 18 }));
+    sectionHead("04", "\uBD80\uB52A\uD788\uB294 \uC810", "");
+    textBlock(data.clashHead, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
+    textBlock(data.clashLine, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padTop: 8 });
+    labeled("\uC774 \uB9D0\uC740 \uAE08\uC9C0", null, { padTop: 20 });
+    (data.clashBans || []).forEach((t2) => textBlock(`\u2014 ${t2}`, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padBottom: 2 }));
+    labeled("\uC870\uC728\uBC95", null, { padTop: 20 });
+    (data.clashCheats || []).forEach((t2) => textBlock(`\u2014 ${t2}`, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padBottom: 2 }));
+    sectionHead("05", "\uC11C\uB85C\uB97C \uBCF4\uB294 \uC2DC\uC120", "BOTH LENSES");
+    labeled("\uB0B4\uAC00 \uBCF4\uB294 \uCABD", data.lensMy, { padTop: 22, color: C2.ink });
+    labeled("\uC800\uCABD \uB208\uC5D0 \uBE44\uCE5C \uB098", data.lensTheir, { padTop: 20 });
+    labeled("\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74", data.lensTranslated, { padTop: 20, color: C2.ink });
+    sectionHead("06", "\uC2E4\uC804 \uCC98\uBC29", "\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0");
+    rxBlock(data.rx);
+    const bodyH = blocks.reduce((a2, b2) => a2 + b2.h, 0);
+    const totalH = TOP + bodyH + BOT + 120;
+    canvas.width = W2;
+    canvas.height = totalH;
+    ctx.fillStyle = C2.bg;
+    ctx.fillRect(0, 0, W2, totalH);
     masthead(ctx, data.dateLabel, "SAJU-CHEMI TALK");
-    ctx.fillStyle = C2.ink3;
-    ctx.font = `500 24px ${MONO}`;
-    ctx.fillText(`${data.nameA}  \xD7  ${data.nameB}`, PAD, 196);
-    ctx.fillStyle = C2.ink;
-    ctx.font = `700 100px ${SERIF}`;
-    const nickLines = wrapText(ctx, data.nickname, W2 - PAD * 2, 3);
-    drawLines(ctx, nickLines, PAD, 330, 116);
-    let y2 = 330 + (nickLines.length - 1) * 116;
-    ctx.fillStyle = C2.ink3;
-    ctx.font = `400 36px ${SANS}`;
-    ctx.fillText(data.tag || "", PAD, y2 + 66);
-    y2 += 132;
-    ctx.fillStyle = C2.accent;
-    ctx.font = `700 200px ${MONO}`;
-    ctx.fillText(String(data.score), PAD - 4, y2 + 168);
-    const scoreW = ctx.measureText(String(data.score)).width;
-    ctx.fillStyle = C2.ink3;
-    ctx.font = `500 22px ${MONO}`;
-    ctx.fillText("\uCF00\uBBF8 \uC9C0\uC218", PAD + 4, y2 + 214);
-    ctx.fillStyle = C2.ink;
-    ctx.font = `700 44px ${SANS}`;
-    ctx.fillText(data.bandLabel || "", PAD + scoreW + 44, y2 + 96);
-    ctx.fillStyle = C2.ink2;
-    ctx.font = `400 29px ${SANS}`;
-    const bandLines = wrapText(ctx, data.bandLine || "", W2 - PAD - (PAD + scoreW + 44), 3);
-    drawLines(ctx, bandLines, PAD + scoreW + 44, y2 + 146, 42);
-    ctx.fillStyle = C2.ink;
-    ctx.font = `400 36px ${SANS}`;
-    const factLines = wrapText(ctx, data.fact, W2 - PAD * 2, 3);
-    ctx.font = `400 31px ${SANS}`;
-    const banLines = wrapText(ctx, data.ban || "", W2 - PAD * 2, 2);
-    const factH = 46 + factLines.length * 48;
-    const banH = 40 + banLines.length * 42;
-    let by = H2 - 128 - 46 - (factH + 60 + banH);
-    rule(ctx, by - 30, C2.ink, 2);
-    ctx.fillStyle = C2.ink3;
-    ctx.font = `500 20px ${MONO}`;
-    ctx.fillText("\uC774 \uC0AC\uC774, \uD55C \uC904\uB85C \uB9D0\uD558\uBA74", PAD, by);
-    by += 48;
-    ctx.fillStyle = C2.ink;
-    ctx.font = `400 36px ${SANS}`;
-    drawLines(ctx, factLines, PAD, by, 48);
-    by += (factLines.length - 1) * 48 + 62;
-    ctx.fillStyle = C2.accent;
-    ctx.font = `500 20px ${MONO}`;
-    ctx.fillText("\uC774 \uB9D0\uC740 \uD558\uC9C0 \uB9C8", PAD, by);
-    by += 44;
-    ctx.fillStyle = C2.ink2;
-    ctx.font = `400 31px ${SANS}`;
-    drawLines(ctx, banLines, PAD, by, 42);
-    footer(ctx, data.label || "\uC0AC\uC8FC\uB85C \uBCF8 \uCF00\uBBF8", "SAJU-CHEMI TALK");
+    let y2 = TOP + 8;
+    blocks.forEach((b2) => {
+      b2.draw(y2);
+      y2 += b2.h;
+    });
+    footer(ctx, `${data.a.name} \xD7 ${data.b.name} \xB7 ${data.kicker} \xB7 \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694`, "SAJU-CHEMI TALK", totalH - 86);
+    return totalH;
   }
   function drawSelfCard(canvas, data) {
     const ctx = canvas.getContext("2d");
@@ -10558,8 +10856,7 @@
   }
   function loadTheme() {
     try {
-      const t2 = localStorage.getItem(THEME_KEY);
-      if (t2 === "dark" || t2 === "light") return t2;
+      localStorage.removeItem(THEME_KEY);
     } catch (e2) {
     }
     return "light";
@@ -10820,11 +11117,10 @@
     if (ind) ind.textContent = `${pad24(n2)} / ${pad24(total)}`;
   }
   function syncTopbar(page2) {
-    const on = Boolean(page2 && page2.classList.contains("invert"));
     const bar = document.querySelector(".topbar");
-    if (bar) bar.classList.toggle("invert", on);
+    if (bar) bar.classList.remove("invert");
     const tabs = document.querySelector(".tabbar");
-    if (tabs) tabs.classList.toggle("invert", on);
+    if (tabs) tabs.classList.remove("invert");
   }
   function animatePage(pageEl) {
     if (!pageEl) return;
@@ -11238,12 +11534,21 @@
   }
   function sheetShare(pair = app.pair) {
     if (!pair) return;
+    const prevPair = app.pair;
+    app.pair = pair;
+    let poster = null;
+    try {
+      poster = chemiPosterData(app);
+    } finally {
+      app.pair = prevPair;
+    }
+    if (!poster) return;
     const v2 = shareVoiceFor(pair);
     openSheet(`
     <h2>\uCF00\uBBF8 \uD3EC\uC2A4\uD130</h2>
-    <p class="sub">\uD55C \uC7A5\uC5D0 \uC810\uC218\xB7\uB450 \uC774\uB984\xB7\uAD00\uACC4\xB7\uB0A0\uC9DC\xB7\uD55C \uC904\uC774 \uB2E4 \uB4E4\uC5B4\uAC00\uC694. 4:5 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uB3FC\uC694.</p>
+    <p class="sub">\uCF00\uBBF8 \uD0ED\uC758 \uB0B4\uC6A9\uC744 \uD55C \uC7A5\uC5D0 \uB2E4 \uB2F4\uC558\uC5B4\uC694 \u2014 \uB450 \uC0AC\uB78C \uC77C\uC8FC\xB7\uC810\uC218\xB7\uC624\uB298\uC758 \uCF00\uBBF8\xB7\uC798 \uB9DE\uB294 \uC810\xB7\uBD80\uB52A\uD788\uB294 \uC810\xB7\uC2E4\uC804 \uCC98\uBC29 \uB124 \uAC00\uC9C0\uAE4C\uC9C0. \uAE38\uC774\uB294 \uB0B4\uC6A9\uC5D0 \uB9DE\uCDB0 \uB298\uC5B4\uB098\uC694.</p>
     <form id="form-share" style="position:relative;margin:0">
-      <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
+      <canvas id="share-canvas" class="share-preview tall" style="position:relative"></canvas>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">\uB2EB\uAE30</button>
         <button type="submit" class="btn primary">\uD3EC\uC2A4\uD130 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
@@ -11253,20 +11558,9 @@
     <p class="foot-note">${esc(v2.kicker)} \xB7 ${esc(pair.how.label)}</p>
   `);
     const canvas = document.getElementById("share-canvas");
-    drawShareCard(canvas, {
-      nameA: pair.a.name,
-      nameB: pair.b.name,
-      nickname: v2.nickname,
-      tag: v2.tag,
-      score: pair.score,
-      bandLabel: pair.band.label,
-      bandLine: pair.band.line,
-      fact: v2.fact,
-      ban: v2.ban,
-      label: `${v2.coverLabel} \xB7 ${pair.how.label}`,
-      dateLabel: todayLabel(app.todayDate)
-    });
+    drawChemiPoster(canvas, poster);
     app.shareDataUrl = canvas.toDataURL("image/png");
+    app.shareHeight = canvas.height;
   }
   function sheetSaveCover(id) {
     const person = app.people.find((p2) => p2.id === id);
@@ -11347,15 +11641,6 @@
   }
   function go(tab) {
     navigate(tab);
-  }
-  function toggleTheme() {
-    app.ui.theme = app.ui.theme === "dark" ? "light" : "dark";
-    try {
-      localStorage.setItem(THEME_KEY, app.ui.theme);
-    } catch (e2) {
-    }
-    applyTheme(app.ui.theme);
-    render({ keep: true });
   }
   async function startFromOnboarding(form) {
     const me2 = readPerson("me");
@@ -11548,10 +11833,6 @@ ${pair.band.line}
         return;
       }
       sheetCompare([cur, ...others]);
-      return;
-    }
-    if (act === "theme") {
-      toggleTheme();
       return;
     }
     if (act === "back") {

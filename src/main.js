@@ -10,12 +10,13 @@ import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
   renderOnboarding, renderChemi, renderMe, renderPeople, renderToday, renderCalendar, dayCardHtml, prescriptionSheetHtml,
   renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
+  chemiPosterData,
 } from './ui/views.js';
 import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
 import { evidenceSheetHtml } from './ui/evidence.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
-import { drawShareCard, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
+import { drawChemiPoster, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
 import * as d from './ui/dom.js';
 
@@ -43,11 +44,10 @@ function saveChecks(done) {
   } catch (e) { /* noop */ }
 }
 
+/* 지면은 라이트 고정 — 시스템 다크모드도 따르지 않는다.
+   예전에 눌러 남은 밤 지면 설정(chemitalk.theme)이 있으면 지운다. */
 function loadTheme() {
-  try {
-    const t = localStorage.getItem(THEME_KEY);
-    if (t === 'dark' || t === 'light') return t;
-  } catch (e) { /* noop */ }
+  try { localStorage.removeItem(THEME_KEY); } catch (e) { /* noop */ }
   return 'light';
 }
 
@@ -334,13 +334,12 @@ function setIndicator(n, total) {
   if (ind) ind.textContent = `${pad2(n)} / ${pad2(total)}`;
 }
 
-/* 검은 지면이 올라오면 상단 제호도 같이 반전한다 */
+/* 제호·탭바는 늘 라이트 — 지면 한 장 때문에 화면 전체가 검게 뒤집히지 않는다 */
 function syncTopbar(page) {
-  const on = Boolean(page && page.classList.contains('invert'));
   const bar = document.querySelector('.topbar');
-  if (bar) bar.classList.toggle('invert', on);
+  if (bar) bar.classList.remove('invert');
   const tabs = document.querySelector('.tabbar');
-  if (tabs) tabs.classList.toggle('invert', on);
+  if (tabs) tabs.classList.remove('invert');
 }
 
 /* 지면이 열릴 때 숫자가 0에서 올라온다 */
@@ -779,12 +778,22 @@ function sheetInvite(url, title = '케미 초대장') {  openSheet(`
 
 function sheetShare(pair = app.pair) {
   if (!pair) return;
+  /* 지금 보고 있는 케미로 포스터를 만든다 — 목록 카드에서 열면 그 사람으로 */
+  const prevPair = app.pair;
+  app.pair = pair;
+  let poster = null;
+  try {
+    poster = chemiPosterData(app);
+  } finally {
+    app.pair = prevPair;
+  }
+  if (!poster) return;
   const v = shareVoiceFor(pair);
   openSheet(`
     <h2>케미 포스터</h2>
-    <p class="sub">한 장에 점수·두 이름·관계·날짜·한 줄이 다 들어가요. 4:5 이미지로 저장돼요.</p>
+    <p class="sub">케미 탭의 내용을 한 장에 다 담았어요 — 두 사람 일주·점수·오늘의 케미·잘 맞는 점·부딪히는 점·실전 처방 네 가지까지. 길이는 내용에 맞춰 늘어나요.</p>
     <form id="form-share" style="position:relative;margin:0">
-      <canvas id="share-canvas" class="share-preview" style="position:relative"></canvas>
+      <canvas id="share-canvas" class="share-preview tall" style="position:relative"></canvas>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
         <button type="submit" class="btn primary">포스터 이미지 저장</button>
@@ -794,20 +803,9 @@ function sheetShare(pair = app.pair) {
     <p class="foot-note">${d.esc(v.kicker)} · ${d.esc(pair.how.label)}</p>
   `);
   const canvas = document.getElementById('share-canvas');
-  drawShareCard(canvas, {
-    nameA: pair.a.name,
-    nameB: pair.b.name,
-    nickname: v.nickname,
-    tag: v.tag,
-    score: pair.score,
-    bandLabel: pair.band.label,
-    bandLine: pair.band.line,
-    fact: v.fact,
-    ban: v.ban,
-    label: `${v.coverLabel} · ${pair.how.label}`,
-    dateLabel: d.todayLabel(app.todayDate),
-  });
+  drawChemiPoster(canvas, poster);
   app.shareDataUrl = canvas.toDataURL('image/png');
+  app.shareHeight = canvas.height;
 }
 
 /* 목록 카드에서 바로 표지 저장 — 그 사람 케미로 연다 */
@@ -894,13 +892,6 @@ function sheetTodayShare() {
 /* ---------------- 동작 ---------------- */
 function go(tab) {
   navigate(tab);
-}
-
-function toggleTheme() {
-  app.ui.theme = app.ui.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem(THEME_KEY, app.ui.theme); } catch (e) { /* noop */ }
-  applyTheme(app.ui.theme);
-  render({ keep: true });
 }
 
 async function startFromOnboarding(form) {
@@ -1052,7 +1043,6 @@ document.addEventListener('click', async (ev) => {
     sheetCompare([cur, ...others]);
     return;
   }
-  if (act === 'theme') { toggleTheme(); return; }
   if (act === 'back') { app.ui.selectMode = false; navigate('chemi'); return; }
 
   if (act === 'rel') {

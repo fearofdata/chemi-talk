@@ -167,7 +167,6 @@ export function makeLedger() {
 /* ── 상단·하단 고정 틀 ───────────────────────────────────── */
 
 export function topbar(app, opts = {}) {
-  const dark = app.ui.theme === 'dark';
   const total = pad2(opts.total || 1);
   const index = pad2(opts.index || 1);
   const meta = opts.meta || `${index} / ${total}`;
@@ -175,13 +174,13 @@ export function topbar(app, opts = {}) {
   const who = opts.who
     ? `<button class="who" data-act="who-me" aria-label="${d.esc(opts.who)} · 내 정보 수정"><span class="who-n">${d.esc(opts.who)}</span><span class="who-e">수정</span></button>`
     : '<span class="brand">SAJU-CHEMI</span>';
+  /* 지면은 라이트 고정 — 예전 'NIGHT' 토글은 오터치로 화면이 뒤집혀서 없엔다 */
   return `<header class="topbar">
     <div class="topbar-brand"><span class="mark" aria-hidden="true"></span>${who}</div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app.todayDate)}</span>
       <span class="dot" aria-hidden="true">·</span>
       <span class="pind" id="page-ind" data-total="${total}">${meta}</span>
-      <button class="tog" data-act="theme" aria-pressed="${dark}" aria-label="${dark ? '낮 지면으로 보기' : '밤 지면으로 보기'}">${dark ? 'DAY' : 'NIGHT'}</button>
     </div>
   </header>`;
 }
