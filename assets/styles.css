@@ -996,6 +996,19 @@ ul, ol { list-style: none; }
   .p-subcta { margin-top: 5px; }
   .vplain { font-size: 20px; }
   .toc { bottom: calc(var(--bar-bottom) + 3px + env(safe-area-inset-bottom)); }
+  /* 오늘 탭은 아래 점 목차가 덮지 않게 지면 아래를 조금 더 비운다 */
+  .feed[data-feed="today"] .page { padding-bottom: calc(var(--bar-bottom) + 24px); }
+}
+
+/* 아주 낮은 화면(660px 이하) — 지면·처방이 한 화면에 끝나게 한 단계 더 */
+@media (max-height: 660px) {
+  .p-visual { min-height: 88px; }
+  .p-h { font-size: 18px; }
+  .p-d { font-size: 11.5px; }
+  .p-body { padding-top: 6px; }
+  .rx-b { font-size: 10.5px; line-height: 1.4; }
+  .p-subcta { margin-top: 4px; }
+  .mini { font-size: 9.5px; padding: 4px 6px; }
 }
 
 /* 아주 낮은 화면(600px 이하) — 마지막 한 단계 더 조인다 */
