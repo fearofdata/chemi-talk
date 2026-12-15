@@ -11074,6 +11074,7 @@
       return;
     }
     applyTabState(isInput ? "chemi" : tab, pairId);
+    if (tab === "home") app.ui.homePanel = "chemi";
     writeHash(hashFor(tab, pairId), opts.replace === true);
     render();
     if (isInput && !app.invite) openSheet(sheetAddPersonHtml(), { push: false });

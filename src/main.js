@@ -284,6 +284,8 @@ function navigate(tab, pairId = '', opts = {}) {
     return;
   }
   applyTabState(isInput ? 'chemi' : tab, pairId);
+  /* 홈으로 들어올 때는 늘 케미 패널(기본)부터 — 넘겨 보던 패널은 화면 안에서만 기억한다 */
+  if (tab === 'home') app.ui.homePanel = 'chemi';
   writeHash(hashFor(tab, pairId), opts.replace === true);
   render();
   if (isInput && !app.invite) openSheet(sheetAddPersonHtml(), { push: false });

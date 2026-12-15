@@ -249,7 +249,8 @@ with sync_playwright() as pw:
     pageb.click('.topbar [data-act="go-home"]')
     pageb.wait_for_timeout(500)
     log('오늘 탭에서 제호를 누르면 홈', pageb.evaluate('() => location.hash') == '#home' and pageb.evaluate("() => Boolean(document.querySelector('.docpage[data-page=\\\"home\\\"]'))"))
-    pageb.click('[data-act="home-panel"][data-panel="me"]')
+    log('홈으로 돌아오면 케미 패널(기본)부터', pageb.evaluate("() => document.querySelector('.docpage.home').dataset.panel") == 'chemi',
+        pageb.evaluate("() => document.querySelector('.docpage.home').dataset.panel"))
     pageb.wait_for_timeout(400)
     shoot(pageb, '06-logo-back-home.png')
     pageb.click('[data-act="tab"][data-tab="me"]')
