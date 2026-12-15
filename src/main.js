@@ -8,7 +8,7 @@ import { buildTodayHub } from './core/todayHub.js';
 import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
-  renderHome, renderChemi, renderMe, renderPeople, renderToday, renderCalendar, dayCardHtml, prescriptionSheetHtml,
+  renderHome, renderPeople, dayCardHtml, prescriptionSheetHtml,
   renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
   chemiPosterData,
 } from './ui/views.js';
