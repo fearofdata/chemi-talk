@@ -213,130 +213,127 @@ function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = fa
   </form>`;
 }
 
-/* ---------------- 첫 진입 — 두 갈래 고르기 ---------------- */
-/** 하나만 입력하면 오늘 탭, 둘을 넣으면 케미 탭부터 — 첫 화면에서 갈래를 고른다 (토글 아님) */
-export function renderEntry(app) {
-  return `${themeMeta(app, '시작')}
-  <main class="docpage onboard entry" data-page="entry">
-    <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>생일 하나로</span></div>
-      <h1 class="doc-h">둘 사이가 궁금하다면,<br/>생일 두 개면 열려요</h1>
-      <p class="doc-lead">내 생일과 상대 생일만 넣으면 오늘 둘의 케미부터 열려요. 가입 없이 이 기기에만 저장돼요.</p>
-    </section>
-    <div class="pick">
-      <button type="button" class="btn primary pick-main" data-act="entry-pair">
-        <span class="pick-t">둘이 케미 보기</span>
-        <span class="pick-d">나와 상대 생일 넣고 바로 케미부터</span>
-      </button>
-      <button type="button" class="btn pick-sub" data-act="entry-solo"><span>내 사주만 먼저 볼게요</span></button>
-    </div>
-    <p class="pick-why">내 사주만 먼저 봐도 괜찮아요. 케미는 '케미' 탭에서 언제든 이어서 넣을 수 있어요.</p>
-    <section class="pick-peek">
-      <div class="pk-k">둘의 케미를 열면</div>
-      <ul class="pk-list">
-        <li><span class="pk-n">01</span><span>오늘 둘의 케미 한 줄</span></li>
-        <li><span class="pk-n">02</span><span>잘 맞는 것과 부딪히는 것</span></li>
-        <li><span class="pk-n">03</span><span>실전 처방 네 가지</span></li>
-      </ul>
-    </section>
-    <p class="colophon">내 정보는 이 기기에만 저장돼요. 둘이 케미 보기를 고르면 내 정보 다음에 상대 정보를 한 번 더 받아요.</p>
-  </main>
-  ${tabbar('today')}`;
+/* ---------------- 홈 — 입력 허브 (내 사주 · 케미 두 패널) ---------------- */
+/** 저장된 내 정보 → 홈 입력칸에 그대로 채운다 (없으면 빈 칸) */
+function homeMeValues(app) {
+  const st = app.state.me || {};
+  const dr = app.ui.draft || {};
+  return {
+    name: dr.name ?? st.name ?? '',
+    birth: dr.birth ?? birthText(st.birth || ''),
+    time: dr.time ?? (st.time || ''),
+    gender: dr.gender ?? st.gender ?? '',
+    cal: dr.cal ?? (st.cal === 'lunar' ? 'lunar' : 'solar'),
+    leap: dr.cal ? Boolean(dr.leap) : Boolean(st.leap),
+  };
 }
 
-/* ---------------- 입력 (내 사주만 — 3단계) ---------------- */
-export function renderOnboarding(app) {
-  if (!app.ui.entry) return renderEntry(app);
-  if (app.ui.entry === 'pair') return renderPairOnboarding(app);
-  const me = app.state.me || {};
-  return `${themeMeta(app, '시작')}
-  <main class="docpage onboard" data-page="onboarding">
-    <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>내 사주만</span></div>
-      <h1 class="doc-h">생일만 넣으면<br/>내 사주가 통째로 열려요</h1>
-      <p class="doc-lead">오늘 운세부터 내 사주 판, 사람과의 케미까지. 가입 없이 이 기기에만 저장돼요.</p>
-    </section>
-    ${stepForm({ id: 'form-start', prefix: 'me', person: me, submitLabel: '내 사주 열기', step: app.ui.formStep || 1 })}
-    <p class="colophon">내 정보는 이 기기에만 저장돼요. 지금 넣는 건 나 하나 — 사람 케미는 '케미' 탭에서 따로 넣어요.</p>
-  </main>
-  ${tabbar('today')}`;
+/** 최근에 본 상대 → 홈 케미 칸에 채운다 */
+function homePartnerValues(app) {
+  const id = app.state.lastPair?.bId;
+  const saved = (id && app.state.people.find((p) => p.id === id)) || app.state.people[app.state.people.length - 1] || {};
+  const dr = app.ui.draftPartner || {};
+  return {
+    name: dr.name ?? saved.name ?? '',
+    birth: dr.birth ?? birthText(saved.birth || ''),
+    time: dr.time ?? (saved.time || ''),
+    gender: dr.gender ?? saved.gender ?? '',
+    relation: dr.relation ?? saved.relation ?? '친구',
+    cal: dr.cal ?? (saved.cal === 'lunar' ? 'lunar' : 'solar'),
+    leap: dr.cal ? Boolean(dr.leap) : Boolean(saved.leap),
+  };
 }
 
-/* ---------------- 입력 (둘이 케미 — 내 정보 3단계 + 상대 정보 3단계) ---------------- */
-/** 6단계 한 벌 — 지금 누구 정보를 넣는지 머리말에 늘 적는다 */
-function pairStepForm({ step = 1 } = {}) {
-  const s = Math.min(6, Math.max(1, Number(step) || 1));
-  const part = s <= 3 ? 1 : 2;
-  const sub = ((s - 1) % 3) + 1;
-  return `<form id="form-start-pair" autocomplete="off" data-step="${s}" data-steps="6" data-parts="2" data-entry="1">
-    <div class="fwho" data-fwho>
-      <span class="fwho-k">지금 넣는 건</span>
-      <b class="fwho-v" data-fwho-v>${part === 1 ? '내 정보' : '상대 정보'}</b>
-      <span class="fwho-n" data-fwho-n>${part} / 2</span>
-    </div>
-    <div class="fsteps" data-fsteps>
-      ${STEP_LABELS.map((lab, i) => `<span class="fstep-pill ${sub === i + 1 ? 'on' : ''} ${sub > i + 1 ? 'done' : ''}" data-step-pill="${i + 1}">
-        <b>${pad2(i + 1)}</b>${lab}</span>`).join('')}
-    </div>
-    <div class="fstep" data-fstep="1">
-      <div class="field">
-        <div class="label">이름 / 별명 <span class="opt">결과에 이 이름으로 나옴</span></div>
-        <div class="inputwrap">
-          <input class="input" id="me-name" placeholder="나" value="나" maxlength="16"/>
-          <span class="input-hint">여기에 입력</span>
-        </div>
+/** 홈 한 사람 입력 블록 — 이름 · 생년월일 · (관계) · 시간 · 성별 */
+function homePersonBlock({ prefix, kicker, person = {}, withRelation = false, meSync = false }) {
+  const hs = (k) => (meSync ? ` data-hs="me.${k}"` : ` data-hs="partner.${k}"`);
+  const cal = person.cal === 'lunar' ? 'lunar' : 'solar';
+  return `<div class="hp" data-hp="${prefix}">
+    <div class="hp-top field">
+      <span class="hp-k">${d.esc(kicker)}</span>
+      <input class="hp-name" id="${prefix}-name" value="${d.esc(person.name || '')}" placeholder="이름" maxlength="16" autocomplete="off"${hs('name')}/>
+      ${withRelation ? `<div class="seg seg-sm hp-rel" data-rel-seg="${prefix}">
+        ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${person.relation === r ? 'on' : ''}">${r}</button>`).join('')}
       </div>
-      <div class="field"><div class="label">성별 <span class="opt">필수 · 대운·인연 해석에 쓰여요</span></div>${genderSeg('me', '')}</div>
-      <p class="fstep-note">먼저 내 정보부터예요. 다음 화면에서 상대 정보를 이어서 받아요.</p>
+      <input type="hidden" id="${prefix}-relation" value="${d.esc(person.relation || '')}"/>` : ''}
     </div>
-    <div class="fstep" data-fstep="2" ${s === 2 ? '' : 'hidden'}>
-      ${birthField('me', {})}
-    </div>
-    <div class="fstep" data-fstep="3" ${s === 3 ? '' : 'hidden'}>
-      <div class="field">${timeField('me', '')}</div>
-      <p class="fstep-note">시간을 넣으면 네 번째 기둥까지 채워져요. 몰라도 지금 결과는 나와요.</p>
-    </div>
-    <div class="fstep" data-fstep="4" ${s === 4 ? '' : 'hidden'}>
-      <div class="field">
-        <div class="label">상대 이름 / 별명 <span class="opt">결과에 이 이름으로 나옴</span></div>
-        <div class="inputwrap">
-          <input class="input" id="np-name" placeholder="예: 김대리" value="" maxlength="16"/>
-          <span class="input-hint">여기에 입력</span>
-        </div>
+    <div class="field" data-birth-field="${prefix}">
+      <div class="label">
+        <span data-cal-label>${cal === 'lunar' ? '음력 생년월일' : '생년월일'}</span>
+        <span class="seg seg-sm hp-cal" data-seg="${prefix}-cal">
+          <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === 'solar' ? 'on' : ''}">양력</button>
+          <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === 'lunar' ? 'on' : ''}">음력</button>
+        </span>
       </div>
-      <div class="field"><div class="label">관계 <span class="opt">필수 · 말투가 여기서 갈려요</span></div>${relationSeg('np', '')}</div>
-      <div class="field"><div class="label">상대 성별 <span class="opt">필수 · 대운·인연 해석에 쓰여요</span></div>${genderSeg('np', '')}</div>
-      <p class="fstep-note">이제 상대 정보예요. 관계까지 고르면 케미 말투가 맞춰져요.</p>
+      <div class="inputwrap">
+        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(person.birth || '')}" placeholder="예: 1992.05.14" maxlength="10"${hs('birth')}/>
+        <span class="input-hint">입력</span>
+      </div>
+      <input type="hidden" id="${prefix}-cal" value="${cal}"/>
+      <input type="hidden" id="${prefix}-leap" value="${person.leap ? '1' : '0'}"/>
+      <p class="birth-note hidden" id="${prefix}-cal-note" data-cal-note></p>
     </div>
-    <div class="fstep" data-fstep="5" ${s === 5 ? '' : 'hidden'}>
-      ${birthField('np', {})}
+    <div class="hp-row">
+      <div class="field hp-time">
+        <div class="label">출생시간 <span class="opt">모르면 비움</span></div>
+        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(person.time || '')}" placeholder="예: 0930" maxlength="5"${hs('time')}/>
+      </div>
+      <div class="field hp-gender">
+        <div class="label">성별</div>
+        ${genderSeg(prefix, person.gender || '')}
+      </div>
     </div>
-    <div class="fstep" data-fstep="6" ${s === 6 ? '' : 'hidden'}>
-      <div class="field">${timeField('np', '')}</div>
-      <p class="fstep-note">상대 시간을 몰라도 케미는 나와요. 넣으면 더 촘촘해져요.</p>
-    </div>
-    <div class="fstep-nav">
-      <button type="button" class="btn ghost" data-act="step-back">${s === 1 ? '처음으로' : '이전'}</button>
-      <button type="button" class="btn primary" data-act="step-next" ${s === 6 ? 'hidden' : ''}>다음</button>
-      <button type="submit" class="btn primary" ${s === 6 ? '' : 'hidden'}>케미 열기</button>
-    </div>
-  </form>`;
+  </div>`;
 }
 
-export function renderPairOnboarding(app) {
-  const step = app.ui.formStep || 1;
-  return `${themeMeta(app, '시작')}
-  <main class="docpage onboard pair" data-page="onboarding-pair">
-    <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>둘이 케미</span></div>
-      <h1 class="doc-h">내 생일, 상대 생일<br/>두 개만 넣으면 돼요</h1>
-      <p class="doc-lead">내 정보를 먼저 넣고, 이어서 상대 정보를 넣어요. 다 넣으면 둘의 케미가 바로 열려요.</p>
-    </section>
-    ${pairStepForm({ step })}
-    <p class="colophon">내 정보는 이 기기에만 저장돼요. 상대 생일은 '케미' 탭에서도 언제든 고칠 수 있어요.</p>
+/**
+ * 홈 — 두 패널을 좌우로 넘긴다 (오른쪽 케미가 기본, 왼쪽 내 사주).
+ * 저장된 값이 있으면 그대로 채워 두고, 입력 중인 내 정보는 두 패널이 같이 쓴다.
+ */
+export function renderHome(app) {
+  const me = homeMeValues(app);
+  const partner = homePartnerValues(app);
+  const panel = app.ui.homePanel === 'me' ? 'me' : 'chemi';
+  const saved = Boolean(app.state.me?.birth);
+  return `${themeMeta(app, 'HOME')}
+  <main class="docpage home" data-page="home" data-panel="${panel}">
+    <div class="home-seg" role="tablist" aria-label="입력 갈래">
+      <button type="button" role="tab" class="home-tab ${panel === 'me' ? 'on' : ''}" data-act="home-panel" data-panel="me" aria-selected="${panel === 'me'}">내 사주 보기</button>
+      <button type="button" role="tab" class="home-tab ${panel === 'chemi' ? 'on' : ''}" data-act="home-panel" data-panel="chemi" aria-selected="${panel === 'chemi'}">케미 보기</button>
+    </div>
+    <div class="home-swap" data-home-swap>
+      <div class="home-track" data-home-track>
+        <section class="home-panel" data-panel="me"${panel === 'me' ? '' : ' inert'}>
+          <p class="home-lead">내 생일 하나면 오늘부터 내 사주까지 열려요.</p>
+          <form id="form-home-me" autocomplete="off">
+            ${homePersonBlock({ prefix: 'hm', kicker: '나', person: me, meSync: true })}
+            <button type="submit" class="btn primary home-go">내 사주 보기</button>
+          </form>
+          <div class="home-foot">
+            <button type="button" class="home-peek" data-act="home-panel" data-panel="chemi">케미 보기 ›</button>
+            <span class="home-save">${saved ? '지난번 정보를 채워뒀어요' : '가입 없이 이 기기에만 저장돼요'}</span>
+          </div>
+        </section>
+        <section class="home-panel" data-panel="chemi"${panel === 'chemi' ? '' : ' inert'}>
+          <p class="home-lead">내 생일과 상대 생일, 두 개면 케미가 열려요.</p>
+          <form id="form-home-chemi" autocomplete="off">
+            ${homePersonBlock({ prefix: 'hc', kicker: '나', person: me, meSync: true })}
+            ${homePersonBlock({ prefix: 'hp', kicker: '상대', person: partner, withRelation: true })}
+            <button type="submit" class="btn primary home-go">케미 보기</button>
+          </form>
+          <div class="home-foot">
+            <button type="button" class="home-peek" data-act="home-panel" data-panel="me">‹ 내 사주 보기</button>
+            <span class="home-save">${saved ? '지난번 정보를 채워뒀어요' : '가입 없이 이 기기에만 저장돼요'}</span>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
-  ${tabbar('today')}`;
+  ${tabbar('')}`;
 }
+
+/* 예전 온보딩 자리 — 이제는 홈이 첫 화면이다 */
+export const renderOnboarding = renderHome;
 
 /* ---------------- 공통 조각 ---------------- */
 export function tenGodPanelHtml(sd, key) {

@@ -170,13 +170,15 @@ export function topbar(app, opts = {}) {
   const total = pad2(opts.total || 1);
   const index = pad2(opts.index || 1);
   const meta = opts.meta || `${index} / ${total}`;
-  /* 누구 사주를 보고 있는지 늘 보이게 — 이름을 누르면 바로 수정 */
-  const who = opts.who
-    ? `<button class="who" data-act="who-me" aria-label="${d.esc(opts.who)} · 내 정보 수정"><span class="who-n">${d.esc(opts.who)}</span><span class="who-e">수정</span></button>`
-    : '<span class="brand">SAJU-CHEMI</span>';
+  /* 왼쪽 제호·이름을 누르면 홈 입력으로 돌아간다 — '수정'만 내 정보 수정 */
+  const brand = opts.who
+    ? `<span class="mark" aria-hidden="true"></span>
+      <button class="who" data-act="go-home" aria-label="${d.esc(opts.who)} · 홈으로"><span class="who-n">${d.esc(opts.who)}</span></button>
+      <button class="who-e" data-act="who-me" aria-label="내 정보 수정">수정</button>`
+    : `<button class="topbar-home" data-act="go-home" aria-label="홈으로"><span class="mark" aria-hidden="true"></span><span class="brand">SAJU-CHEMI</span></button>`;
   /* 지면은 라이트 고정 — 예전 'NIGHT' 토글은 오터치로 화면이 뒤집혀서 없엔다 */
   return `<header class="topbar">
-    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span>${who}</div>
+    <div class="topbar-brand">${brand}</div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app.todayDate)}</span>
       <span class="dot" aria-hidden="true">·</span>

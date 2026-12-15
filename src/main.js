@@ -8,7 +8,7 @@ import { buildTodayHub } from './core/todayHub.js';
 import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
-  renderOnboarding, renderChemi, renderMe, renderPeople, renderToday, renderCalendar, dayCardHtml, prescriptionSheetHtml,
+  renderHome, renderChemi, renderMe, renderPeople, renderToday, renderCalendar, dayCardHtml, prescriptionSheetHtml,
   renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
   chemiPosterData,
 } from './ui/views.js';
@@ -88,10 +88,13 @@ const app = {
     rel: 'all',
     pairOpen: false,
     formStep: 1,
-    /* 첫 진입 갈래 — null이면 두 갈래 고르는 화면, 'pair'면 둘이 케미, 'solo'면 내 사주만 */
-    entry: null,
+    /* 홈 두 패널 — 오른쪽(케미)이 기본, 왼쪽은 내 사주 */
+    homePanel: 'chemi',
+    /* 홈에서 아직 저장하지 않은 입력 — 두 패널이 같이 쓴다 */
+    draft: null,
+    draftPartner: null,
   },
-  tab: 'me',
+  tab: 'home',
   checks: loadChecks(),
   checkDate: isoOf(new Date()),
   todayDataUrl: null,
@@ -222,7 +225,7 @@ function derive() {
 }
 
 /* ---------------- 화면 경로 — 뒤로가기가 앱을 나가지 않게 ---------------- */
-const HASH_TABS = ['today', 'me', 'chemi', 'calendar'];
+const HASH_TABS = ['home', 'today', 'me', 'chemi', 'calendar'];
 let sheetPushed = false;
 let sheetOpen = false;
 let suppressPop = false;
@@ -231,7 +234,7 @@ let pendingAfterPop = null;
 function hashFor(tab, pairId) {
   if (tab === 'input') return '#input';
   if (tab === 'chemi' && pairId) return `#chemi/${pairId}`;
-  return `#${HASH_TABS.includes(tab) ? tab : 'today'}`;
+  return `#${HASH_TABS.includes(tab) ? tab : 'home'}`;
 }
 
 function readHash() {
@@ -251,7 +254,7 @@ function writeHash(hash, replace = false) {
 }
 
 function applyTabState(tab, pairId) {
-  app.tab = HASH_TABS.includes(tab) ? tab : 'today';
+  app.tab = HASH_TABS.includes(tab) ? tab : 'home';
   app.ui.groupIds = [];
   app.ui.selectMode = false;
   app.ui.selected = [];
@@ -272,6 +275,14 @@ function applyTabState(tab, pairId) {
 /** 화면 이동 — 주소를 먼저 바꾸고 그린다. 뒤로 가면 이전 화면으로 돌아온다 */
 function navigate(tab, pairId = '', opts = {}) {
   const isInput = tab === 'input';
+  /* 아직 내 생일이 없으면 4탭 결과 화면 대신 홈 입력으로 */
+  if (!app.state.me?.birth && tab !== 'home' && !isInput && !app.invite) {
+    d.toast('생일을 먼저 넣어주세요');
+    applyTabState('home');
+    writeHash('#home', opts.replace === true);
+    render();
+    return;
+  }
   applyTabState(isInput ? 'chemi' : tab, pairId);
   writeHash(hashFor(tab, pairId), opts.replace === true);
   render();
@@ -281,13 +292,10 @@ function navigate(tab, pairId = '', opts = {}) {
 /** 주소가 바뀌었을 때(뒤로가기·앞으로가기) 화면도 따라간다 */
 function syncFromHash() {
   if (app.invite) return;
-  if (!app.me) {
-    /* 아직 시작 전 — 주소가 #start/pair · #start/solo 를 가리키면 그 입력 화면을 다시 연다 */
-    const r0 = readHash();
-    const next = r0.tab === 'start' ? (r0.pairId === 'pair' || r0.pairId === 'solo' ? r0.pairId : null) : app.ui.entry;
-    app.ui.entry = next;
-    app.ui.formStep = 1;
-    app.tab = 'today';
+  if (!app.state.me?.birth) {
+    /* 아직 내 정보가 없으면 어느 주소로 와도 홈 입력이 첫 화면이다 */
+    applyTabState('home');
+    writeHash('#home', true);
     render();
     return;
   }
@@ -318,7 +326,7 @@ window.addEventListener('popstate', () => {
 
 function currentView() {
   if (app.invite) return renderInvite(app);
-  if (!app.me) return renderOnboarding(app);
+  if (!app.me || app.tab === 'home') return renderHome(app);
   if (app.tab === 'chemi') return app.ui.pairOpen && app.pair ? renderChemi(app) : renderPeople(app);
   if (app.tab === 'calendar') return renderCalendar(app);
   if (app.tab === 'me') return renderMe(app);
@@ -439,6 +447,7 @@ function render(opts = {}) {
 
   root.innerHTML = currentView();
   mountFeed();
+  mountHome();
 
   const next = root.querySelector('.feed');
   if (next) {
@@ -455,8 +464,11 @@ function readPerson(prefix) {
   const timeEl = document.getElementById(`${prefix}-time`);
   const timeRaw = timeEl && !timeEl.disabled ? timeEl.value : '';
   const ampm = document.getElementById(`${prefix}-ampm`)?.value === 'PM' ? 'PM' : 'AM';
-  const gender = document.getElementById(`${prefix}-gender`)?.value || 'F';
-  const relation = document.getElementById(`${prefix}-relation`)?.value || '친구';
+  /* 성별·관계는 화면에서 고른 값 그대로 — 안 골랐으면 비워 두고 검사에서 걸린다 */
+  const genderEl = document.getElementById(`${prefix}-gender`);
+  const relationEl = document.getElementById(`${prefix}-relation`);
+  const gender = genderEl ? genderEl.value : 'F';
+  const relation = relationEl ? relationEl.value : '친구';
   const cal = document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar';
   const leap = cal === 'lunar' && document.getElementById(`${prefix}-leap`)?.value === '1';
   return {
@@ -894,59 +906,165 @@ function go(tab) {
   navigate(tab);
 }
 
-async function startFromOnboarding(form) {
-  const me = readPerson('me');
+/* ---------------- 홈 — 두 패널 입력 ---------------- */
+const HOME_TWIN = { hm: 'hc', hc: 'hm' };
+
+/** 홈에서 친 값을 앱에 남겨 둔다 — 패널을 넘기거나 화면을 오가도 안 날아가게 */
+function homeRemember(key, value) {
+  const [who, field] = String(key || '').split('.');
+  if (!who || !field) return;
+  if (who === 'me') app.ui.draft = { ...(app.ui.draft || {}), [field]: value };
+  else if (who === 'partner') app.ui.draftPartner = { ...(app.ui.draftPartner || {}), [field]: value };
+}
+
+/** 내 정보 칸은 두 패널이 같은 값을 쓴다 — 한쪽에 치면 다른 쪽도 따라온다 */
+function homeSyncField(el) {
+  const key = el.dataset.hs;
+  if (!key) return;
+  homeRemember(key, el.value);
+  if (!key.startsWith('me.')) return;
+  document.querySelectorAll(`[data-hs="${key}"]`).forEach((n) => {
+    if (n !== el && n.value !== el.value) n.value = el.value;
+  });
+}
+
+function homeSyncPick(target, field, value) {
+  homeRemember(`me.${field}`, value);
+  const twin = HOME_TWIN[target];
+  if (!twin) return;
+  if (field === 'gender') {
+    const hidden = document.getElementById(`${twin}-gender`);
+    if (hidden) hidden.value = value;
+    document.querySelectorAll(`[data-seg="${twin}"] button`).forEach((b) => b.classList.toggle('on', b.dataset.value === value));
+  }
+  if (field === 'cal') setCalendar(twin, value === 'lunar' ? 'lunar' : 'solar', false);
+}
+
+/** 홈 패널 전환 — 세그먼트를 누르든 손으로 넘기든 같은 자리로 */
+function setHomePanel(next, opts = {}) {
+  const panel = next === 'me' ? 'me' : 'chemi';
+  app.ui.homePanel = panel;
+  const main = document.querySelector('.docpage.home');
+  if (!main) return;
+  if (opts.blur !== false && document.activeElement && main.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+  main.dataset.panel = panel;
+  main.querySelectorAll('.home-tab').forEach((b) => {
+    const on = b.dataset.panel === panel;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  main.querySelectorAll('.home-panel').forEach((p) => {
+    const on = p.dataset.panel === panel;
+    p.toggleAttribute('inert', !on);
+    p.setAttribute('aria-hidden', on ? 'false' : 'true');
+  });
+  const track = main.querySelector('[data-home-track]');
+  if (track) {
+    track.style.transition = opts.animate === false ? 'none' : 'transform .26s cubic-bezier(.22,.61,.36,1)';
+    track.style.transform = `translate3d(${panel === 'me' ? '0%' : '-50%'}, 0, 0)`;
+  }
+}
+
+/** 홈 손가락 스와이프 — 좌우로 넘겨 두 패널을 오간다 */
+function mountHome() {
+  const swap = document.querySelector('[data-home-swap]');
+  if (!swap) return;
+  setHomePanel(app.ui.homePanel, { animate: false, blur: false });
+  let startX = 0;
+  let startY = 0;
+  let dx = 0;
+  let touching = false;
+  let locked = false;
+  const track = swap.querySelector('[data-home-track]');
+  const base = () => (app.ui.homePanel === 'me' ? 0 : 1);
+  const follow = (px) => {
+    if (!track) return;
+    track.style.transition = 'none';
+    track.style.transform = `translate3d(calc(${base() === 0 ? '0%' : '-50%'} + ${px}px), 0, 0)`;
+  };
+  swap.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    touching = true;
+    locked = false;
+    dx = 0;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  swap.addEventListener('touchmove', (e) => {
+    if (!touching) return;
+    const t = e.touches[0];
+    dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+    if (!locked) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      /* 세로로 끄는 건 스크롤, 가로로 끄는 것만 패널 넘김 */
+      if (Math.abs(dx) <= Math.abs(dy) * 1.2) { touching = false; return; }
+      locked = true;
+    }
+    let pull = dx;
+    if ((base() === 1 && dx < 0) || (base() === 0 && dx > 0)) pull *= 0.26;
+    if (e.cancelable) e.preventDefault();
+    follow(pull);
+  }, { passive: false });
+  const settle = () => {
+    if (!touching) return;
+    touching = false;
+    const width = swap.clientWidth || 390;
+    const passed = Math.abs(dx) > Math.min(84, width * 0.18);
+    if (passed && dx > 0 && base() === 1) setHomePanel('me');
+    else if (passed && dx < 0 && base() === 0) setHomePanel('chemi');
+    else follow(0) || setHomePanel(app.ui.homePanel, { blur: false });
+    dx = 0;
+  };
+  swap.addEventListener('touchend', settle);
+  swap.addEventListener('touchcancel', settle);
+}
+
+/* 홈 — 내 사주만 넣고 '오늘'로 */
+async function submitHomeMe(form) {
+  const me = readPerson('hm');
   if (!(await ensureLunar(me))) return;
-  const errMe = validatePerson({ ...me, name: me.name || '나' });
-  if (errMe) { showFormError(form || document.getElementById('form-start'), 'me', errMe); return; }
+  const err = validatePerson({ ...me, name: me.name || '나' });
+  if (err) { showFormError(form || document.getElementById('form-home-me'), 'hm', err); return; }
 
   app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
   save();
+  app.ui.draft = null;
   app.ui.situation = 'usual';
-  app.ui.entry = null;
-  app.ui.formStep = 1;
-  d.toast(`${app.state.me.name} 저장됨 — 오늘 한 줄부터 볼게요`);
+  d.toast(`${app.state.me.name} 저장됨 — 오늘부터 볼게요`);
   navigate('today', '', { replace: true });
 }
 
-/* 첫 진입 — 내 정보와 상대 정보를 한 번에 받고 케미 탭으로 바로 */
-async function startPairFromOnboarding(form) {
-  const me = readPerson('me');
-  const p = readPerson('np');
+/* 홈 — 내 정보 + 상대 정보를 한 번에 받고 '케미'로 */
+async function submitHomeChemi(form) {
+  const me = readPerson('hc');
+  const p = readPerson('hp');
   if (!(await ensureLunar(me)) || !(await ensureLunar(p))) return;
   const errMe = validatePerson({ ...me, name: me.name || '나' });
-  if (errMe) { showFormError(form || document.getElementById('form-start-pair'), 'me', errMe); return; }
-  const errP = validatePerson(p, { needRelation: true });
-  if (errP) { showFormError(form || document.getElementById('form-start-pair'), 'np', errP); return; }
+  if (errMe) { showFormError(form || document.getElementById('form-home-chemi'), 'hc', errMe); return; }
+  const errP = validatePerson(p, { needName: false, needRelation: true });
+  if (errP) { showFormError(form || document.getElementById('form-home-chemi'), 'hp', errP); return; }
 
   app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
-  const person = {
-    id: uid(), name: p.name, birth: p.birth, time: p.time, gender: p.gender,
-    relation: p.relation, cal: p.cal, leap: p.leap, preset: null,
-  };
-  app.state.people.push(person);
+  const name = p.name || '상대';
+  /* 같은 생일·이름의 사람이 이미 있으면 새로 만들지 않고 그 사람 케미를 연다 */
+  let person = app.state.people.find((x) => x.birth === p.birth && x.name === name && !x.preset);
+  if (person) {
+    Object.assign(person, { time: p.time, gender: p.gender, relation: p.relation, cal: p.cal, leap: p.leap });
+  } else {
+    person = {
+      id: uid(), name, birth: p.birth, time: p.time, gender: p.gender, relation: p.relation, cal: p.cal, leap: p.leap, preset: null,
+    };
+    app.state.people.push(person);
+  }
   app.state.lastPair = { aId: 'me', bId: person.id };
   save();
+  app.ui.draft = null;
   app.ui.situation = 'usual';
-  app.ui.entry = null;
-  app.ui.formStep = 1;
-  d.toast(`${app.state.me.name} × ${p.name} 케미를 열었어요`);
+  d.toast(`${app.state.me.name} × ${person.name} 케미를 열었어요`);
   navigate('chemi', person.id, { replace: true });
-}
-
-/* 첫 진입 갈래 — 둘이 케미 / 내 사주만 (토글이 아니라 두 버튼) */
-function startEntry(kind) {
-  app.ui.entry = kind === 'pair' ? 'pair' : 'solo';
-  app.ui.formStep = 1;
-  writeHash(`#start/${app.ui.entry}`);
-  render();
-}
-
-function backToEntry() {
-  app.ui.entry = null;
-  app.ui.formStep = 1;
-  writeHash('#start', true);
-  render();
 }
 
 /* 커버에서 카톡·인스타로 바로 던지는 2인 케미 한 줄 + 초대 링크 */
@@ -1003,9 +1121,9 @@ document.addEventListener('click', async (ev) => {
     navigate(el.dataset.tab);
     return;
   }
-  if (act === 'start') { navigate(app.me ? 'today' : 'today'); return; }
-  if (act === 'entry-pair') { startEntry('pair'); return; }
-  if (act === 'entry-solo') { startEntry('solo'); return; }
+  if (act === 'start') { navigate(app.me ? 'today' : 'home'); return; }
+  if (act === 'go-home') { navigate('home'); return; }
+  if (act === 'home-panel') { setHomePanel(el.dataset.panel); return; }
   if (act === 'go-me') { navigate('me'); return; }
   if (act === 'go-today') { navigate('today'); return; }
   if (act === 'go-chemi') { navigate('chemi'); return; }
@@ -1022,7 +1140,6 @@ document.addEventListener('click', async (ev) => {
   if (act === 'step-back') {
     const form = el.closest('form');
     const step = Number(form?.dataset.step) || 1;
-    if (step <= 1 && form?.dataset.entry) { backToEntry(); return; }
     clearFormError(form);
     setFormStep(form, step - 1);
     return;
@@ -1097,6 +1214,7 @@ document.addEventListener('click', async (ev) => {
     const hidden = document.getElementById(`${target}-relation`);
     if (hidden) hidden.value = el.dataset.value;
     el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
+    if (target === 'hp') homeRemember('partner.relation', el.dataset.value);
     return;
   }
 
@@ -1104,6 +1222,8 @@ document.addEventListener('click', async (ev) => {
     const target = el.dataset.target;
     document.getElementById(`${target}-gender`).value = el.dataset.value;
     el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
+    if (target === 'hp') homeRemember('partner.gender', el.dataset.value);
+    else homeSyncPick(target, 'gender', el.dataset.value);
     return;
   }
 
@@ -1111,6 +1231,8 @@ document.addEventListener('click', async (ev) => {
     const target = el.dataset.target;
     const cal = el.dataset.value === 'lunar' ? 'lunar' : 'solar';
     setCalendar(target, cal, false);
+    if (HOME_TWIN[target]) homeSyncPick(target, 'cal', cal);
+    else if (target === 'hp') homeRemember('partner.cal', cal);
     if (cal === 'lunar') {
       loadLunar().then(() => updateBirthNote(target)).catch(() => {
         d.toast('음력 계산을 불러오지 못했어요 · 연결을 확인해 주세요', { ms: 2800 });
@@ -1428,9 +1550,9 @@ document.addEventListener('submit', async (ev) => {
   const form = ev.target;
   ev.preventDefault();
 
-  if (form.id === 'form-start') { await startFromOnboarding(form); return; }
+  if (form.id === 'form-home-me') { await submitHomeMe(form); return; }
 
-  if (form.id === 'form-start-pair') { await startPairFromOnboarding(form); return; }
+  if (form.id === 'form-home-chemi') { await submitHomeChemi(form); return; }
 
   if (form.id === 'form-add-person') {
     const p = readPerson('np');
@@ -1506,18 +1628,24 @@ document.addEventListener('submit', async (ev) => {
 /* 생년월일이 바뀌면 양력 환산 안내를 바로 갱신 */
 document.addEventListener('change', (ev) => {
   const id = ev.target.id || '';
-  const m = id.match(/^(me|np|ep|em|iv)-birth$/);
+  const m = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
   if (!m) return;
   updateBirthNote(m[1]);
 });
 document.addEventListener('input', (ev) => {
   const id = ev.target.id || '';
-  const m = id.match(/^(me|np|ep|em|iv)-birth$/);
+  const m = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
   if (!m) return;
   /* 숫자만 받아서 1992.05.14 모양으로 바로 정리한다 */
   const formatted = formatBirthTyping(ev.target.value);
   if (ev.target.value !== formatted) ev.target.value = formatted;
   updateBirthNote(m[1]);
+});
+
+/* 홈에서 친 값은 두 패널이 같이 쓴다 */
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (el && el.dataset && el.dataset.hs) homeSyncField(el);
 });
 
 /* 다시 입력하기 시작하면 칸 옆에 붙은 오류는 지운다 */
@@ -1540,10 +1668,10 @@ document.addEventListener('input', (ev) => {
     app.tab = 'today';
   } else {
     derive();
-    /* 앱을 열면 '오늘'부터 — 오늘 한 줄이 가장 위에 온다 */
-    app.tab = app.me && HASH_TABS.includes(route.tab) ? route.tab : 'today';
-    /* 아직 내 정보가 없으면 첫 진입 — 고른 갈래가 있으면 그 화면으로 이어서 */
-    if (!app.me) app.ui.entry = route.tab === 'start' && (route.pairId === 'pair' || route.pairId === 'solo') ? route.pairId : null;
+    /* 앱을 열면 홈 입력부터 — 저장된 탭 주소로 들어온 때만 그 탭을 연다 */
+    const tabOk = route.tab !== 'start' && HASH_TABS.includes(route.tab);
+    app.tab = app.me && tabOk ? route.tab : 'home';
+    if (app.tab === 'chemi') app.ui.pairOpen = Boolean(route.pairId);
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
   if (app.tab === 'chemi' && route.pairId) {
@@ -1553,7 +1681,7 @@ document.addEventListener('input', (ev) => {
       app.ui.pairOpen = true;
     }
   }
-  const startHash = inv && inv.b ? location.hash : (app.me ? hashFor(app.tab, app.ui.pairOpen ? (app.state.lastPair?.bId || '') : '') : '#start');
+  const startHash = inv && inv.b ? location.hash : (app.me ? hashFor(app.tab, app.ui.pairOpen ? (app.state.lastPair?.bId || '') : '') : '#home');
   try { history.replaceState({}, '', startHash); } catch (e) { /* noop */ }
   render();
 })();
@@ -1607,7 +1735,10 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '11.2.0',
+  version: '11.4.0',
+  homePanel: () => app.ui.homePanel,
+  setHomePanel: (next) => { setHomePanel(next); return app.ui.homePanel; },
+  draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),
   pairOpen: () => app.ui.pairOpen,
   route: () => ({ hash: location.hash, tab: app.tab, pairOpen: app.ui.pairOpen }),
   navigate: (tab, id) => navigate(tab, id),

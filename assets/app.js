@@ -8809,9 +8809,11 @@
     const total = pad22(opts.total || 1);
     const index = pad22(opts.index || 1);
     const meta = opts.meta || `${index} / ${total}`;
-    const who = opts.who ? `<button class="who" data-act="who-me" aria-label="${esc(opts.who)} \xB7 \uB0B4 \uC815\uBCF4 \uC218\uC815"><span class="who-n">${esc(opts.who)}</span><span class="who-e">\uC218\uC815</span></button>` : '<span class="brand">SAJU-CHEMI</span>';
+    const brand = opts.who ? `<span class="mark" aria-hidden="true"></span>
+      <button class="who" data-act="go-home" aria-label="${esc(opts.who)} \xB7 \uD648\uC73C\uB85C"><span class="who-n">${esc(opts.who)}</span></button>
+      <button class="who-e" data-act="who-me" aria-label="\uB0B4 \uC815\uBCF4 \uC218\uC815">\uC218\uC815</button>` : `<button class="topbar-home" data-act="go-home" aria-label="\uD648\uC73C\uB85C"><span class="mark" aria-hidden="true"></span><span class="brand">SAJU-CHEMI</span></button>`;
     return `<header class="topbar">
-    <div class="topbar-brand"><span class="mark" aria-hidden="true"></span>${who}</div>
+    <div class="topbar-brand">${brand}</div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app2.todayDate)}</span>
       <span class="dot" aria-hidden="true">\xB7</span>
@@ -9234,122 +9236,117 @@
     </div>
   </form>`;
   }
-  function renderEntry(app2) {
-    return `${themeMeta(app2, "\uC2DC\uC791")}
-  <main class="docpage onboard entry" data-page="entry">
-    <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uC0DD\uC77C \uD558\uB098\uB85C</span></div>
-      <h1 class="doc-h">\uB458 \uC0AC\uC774\uAC00 \uAD81\uAE08\uD558\uB2E4\uBA74,<br/>\uC0DD\uC77C \uB450 \uAC1C\uBA74 \uC5F4\uB824\uC694</h1>
-      <p class="doc-lead">\uB0B4 \uC0DD\uC77C\uACFC \uC0C1\uB300 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC624\uB298 \uB458\uC758 \uCF00\uBBF8\uBD80\uD130 \uC5F4\uB824\uC694. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
-    </section>
-    <div class="pick">
-      <button type="button" class="btn primary pick-main" data-act="entry-pair">
-        <span class="pick-t">\uB458\uC774 \uCF00\uBBF8 \uBCF4\uAE30</span>
-        <span class="pick-d">\uB098\uC640 \uC0C1\uB300 \uC0DD\uC77C \uB123\uACE0 \uBC14\uB85C \uCF00\uBBF8\uBD80\uD130</span>
-      </button>
-      <button type="button" class="btn pick-sub" data-act="entry-solo"><span>\uB0B4 \uC0AC\uC8FC\uB9CC \uBA3C\uC800 \uBCFC\uAC8C\uC694</span></button>
-    </div>
-    <p class="pick-why">\uB0B4 \uC0AC\uC8FC\uB9CC \uBA3C\uC800 \uBD10\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uCF00\uBBF8\uB294 '\uCF00\uBBF8' \uD0ED\uC5D0\uC11C \uC5B8\uC81C\uB4E0 \uC774\uC5B4\uC11C \uB123\uC744 \uC218 \uC788\uC5B4\uC694.</p>
-    <section class="pick-peek">
-      <div class="pk-k">\uB458\uC758 \uCF00\uBBF8\uB97C \uC5F4\uBA74</div>
-      <ul class="pk-list">
-        <li><span class="pk-n">01</span><span>\uC624\uB298 \uB458\uC758 \uCF00\uBBF8 \uD55C \uC904</span></li>
-        <li><span class="pk-n">02</span><span>\uC798 \uB9DE\uB294 \uAC83\uACFC \uBD80\uB52A\uD788\uB294 \uAC83</span></li>
-        <li><span class="pk-n">03</span><span>\uC2E4\uC804 \uCC98\uBC29 \uB124 \uAC00\uC9C0</span></li>
-      </ul>
-    </section>
-    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uB458\uC774 \uCF00\uBBF8 \uBCF4\uAE30\uB97C \uACE0\uB974\uBA74 \uB0B4 \uC815\uBCF4 \uB2E4\uC74C\uC5D0 \uC0C1\uB300 \uC815\uBCF4\uB97C \uD55C \uBC88 \uB354 \uBC1B\uC544\uC694.</p>
-  </main>
-  ${tabbar("today")}`;
+  function homeMeValues(app2) {
+    var _a, _b, _c, _d, _e2, _f, _g;
+    const st2 = app2.state.me || {};
+    const dr = app2.ui.draft || {};
+    return {
+      name: (_b = (_a = dr.name) != null ? _a : st2.name) != null ? _b : "",
+      birth: (_c = dr.birth) != null ? _c : birthText(st2.birth || ""),
+      time: (_d = dr.time) != null ? _d : st2.time || "",
+      gender: (_f = (_e2 = dr.gender) != null ? _e2 : st2.gender) != null ? _f : "",
+      cal: (_g = dr.cal) != null ? _g : st2.cal === "lunar" ? "lunar" : "solar",
+      leap: dr.cal ? Boolean(dr.leap) : Boolean(st2.leap)
+    };
   }
-  function renderOnboarding(app2) {
-    if (!app2.ui.entry) return renderEntry(app2);
-    if (app2.ui.entry === "pair") return renderPairOnboarding(app2);
-    const me2 = app2.state.me || {};
-    return `${themeMeta(app2, "\uC2DC\uC791")}
-  <main class="docpage onboard" data-page="onboarding">
-    <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uB0B4 \uC0AC\uC8FC\uB9CC</span></div>
-      <h1 class="doc-h">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br/>\uB0B4 \uC0AC\uC8FC\uAC00 \uD1B5\uC9F8\uB85C \uC5F4\uB824\uC694</h1>
-      <p class="doc-lead">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, \uC0AC\uB78C\uACFC\uC758 \uCF00\uBBF8\uAE4C\uC9C0. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
-    </section>
-    ${stepForm({ id: "form-start", prefix: "me", person: me2, submitLabel: "\uB0B4 \uC0AC\uC8FC \uC5F4\uAE30", step: app2.ui.formStep || 1 })}
-    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uC9C0\uAE08 \uB123\uB294 \uAC74 \uB098 \uD558\uB098 \u2014 \uC0AC\uB78C \uCF00\uBBF8\uB294 '\uCF00\uBBF8' \uD0ED\uC5D0\uC11C \uB530\uB85C \uB123\uC5B4\uC694.</p>
-  </main>
-  ${tabbar("today")}`;
+  function homePartnerValues(app2) {
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j;
+    const id = (_a = app2.state.lastPair) == null ? void 0 : _a.bId;
+    const saved = id && app2.state.people.find((p2) => p2.id === id) || app2.state.people[app2.state.people.length - 1] || {};
+    const dr = app2.ui.draftPartner || {};
+    return {
+      name: (_c = (_b = dr.name) != null ? _b : saved.name) != null ? _c : "",
+      birth: (_d = dr.birth) != null ? _d : birthText(saved.birth || ""),
+      time: (_e2 = dr.time) != null ? _e2 : saved.time || "",
+      gender: (_g = (_f = dr.gender) != null ? _f : saved.gender) != null ? _g : "",
+      relation: (_i = (_h = dr.relation) != null ? _h : saved.relation) != null ? _i : "\uCE5C\uAD6C",
+      cal: (_j = dr.cal) != null ? _j : saved.cal === "lunar" ? "lunar" : "solar",
+      leap: dr.cal ? Boolean(dr.leap) : Boolean(saved.leap)
+    };
   }
-  function pairStepForm({ step = 1 } = {}) {
-    const s2 = Math.min(6, Math.max(1, Number(step) || 1));
-    const part = s2 <= 3 ? 1 : 2;
-    const sub = (s2 - 1) % 3 + 1;
-    return `<form id="form-start-pair" autocomplete="off" data-step="${s2}" data-steps="6" data-parts="2" data-entry="1">
-    <div class="fwho" data-fwho>
-      <span class="fwho-k">\uC9C0\uAE08 \uB123\uB294 \uAC74</span>
-      <b class="fwho-v" data-fwho-v>${part === 1 ? "\uB0B4 \uC815\uBCF4" : "\uC0C1\uB300 \uC815\uBCF4"}</b>
-      <span class="fwho-n" data-fwho-n>${part} / 2</span>
-    </div>
-    <div class="fsteps" data-fsteps>
-      ${STEP_LABELS.map((lab, i2) => `<span class="fstep-pill ${sub === i2 + 1 ? "on" : ""} ${sub > i2 + 1 ? "done" : ""}" data-step-pill="${i2 + 1}">
-        <b>${pad22(i2 + 1)}</b>${lab}</span>`).join("")}
-    </div>
-    <div class="fstep" data-fstep="1">
-      <div class="field">
-        <div class="label">\uC774\uB984 / \uBCC4\uBA85 <span class="opt">\uACB0\uACFC\uC5D0 \uC774 \uC774\uB984\uC73C\uB85C \uB098\uC634</span></div>
-        <div class="inputwrap">
-          <input class="input" id="me-name" placeholder="\uB098" value="\uB098" maxlength="16"/>
-          <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
-        </div>
+  function homePersonBlock({ prefix, kicker, person = {}, withRelation = false, meSync = false }) {
+    const hs = (k2) => meSync ? ` data-hs="me.${k2}"` : ` data-hs="partner.${k2}"`;
+    const cal = person.cal === "lunar" ? "lunar" : "solar";
+    return `<div class="hp" data-hp="${prefix}">
+    <div class="hp-top field">
+      <span class="hp-k">${esc(kicker)}</span>
+      <input class="hp-name" id="${prefix}-name" value="${esc(person.name || "")}" placeholder="\uC774\uB984" maxlength="16" autocomplete="off"${hs("name")}/>
+      ${withRelation ? `<div class="seg seg-sm hp-rel" data-rel-seg="${prefix}">
+        ${RELATIONS.map((r2) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r2}" class="${person.relation === r2 ? "on" : ""}">${r2}</button>`).join("")}
       </div>
-      <div class="field"><div class="label">\uC131\uBCC4 <span class="opt">\uD544\uC218 \xB7 \uB300\uC6B4\xB7\uC778\uC5F0 \uD574\uC11D\uC5D0 \uC4F0\uC5EC\uC694</span></div>${genderSeg("me", "")}</div>
-      <p class="fstep-note">\uBA3C\uC800 \uB0B4 \uC815\uBCF4\uBD80\uD130\uC608\uC694. \uB2E4\uC74C \uD654\uBA74\uC5D0\uC11C \uC0C1\uB300 \uC815\uBCF4\uB97C \uC774\uC5B4\uC11C \uBC1B\uC544\uC694.</p>
+      <input type="hidden" id="${prefix}-relation" value="${esc(person.relation || "")}"/>` : ""}
     </div>
-    <div class="fstep" data-fstep="2" ${s2 === 2 ? "" : "hidden"}>
-      ${birthField("me", {})}
-    </div>
-    <div class="fstep" data-fstep="3" ${s2 === 3 ? "" : "hidden"}>
-      <div class="field">${timeField("me", "")}</div>
-      <p class="fstep-note">\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694. \uBAB0\uB77C\uB3C4 \uC9C0\uAE08 \uACB0\uACFC\uB294 \uB098\uC640\uC694.</p>
-    </div>
-    <div class="fstep" data-fstep="4" ${s2 === 4 ? "" : "hidden"}>
-      <div class="field">
-        <div class="label">\uC0C1\uB300 \uC774\uB984 / \uBCC4\uBA85 <span class="opt">\uACB0\uACFC\uC5D0 \uC774 \uC774\uB984\uC73C\uB85C \uB098\uC634</span></div>
-        <div class="inputwrap">
-          <input class="input" id="np-name" placeholder="\uC608: \uAE40\uB300\uB9AC" value="" maxlength="16"/>
-          <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
-        </div>
+    <div class="field" data-birth-field="${prefix}">
+      <div class="label">
+        <span data-cal-label>${cal === "lunar" ? "\uC74C\uB825 \uC0DD\uB144\uC6D4\uC77C" : "\uC0DD\uB144\uC6D4\uC77C"}</span>
+        <span class="seg seg-sm hp-cal" data-seg="${prefix}-cal">
+          <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === "solar" ? "on" : ""}">\uC591\uB825</button>
+          <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === "lunar" ? "on" : ""}">\uC74C\uB825</button>
+        </span>
       </div>
-      <div class="field"><div class="label">\uAD00\uACC4 <span class="opt">\uD544\uC218 \xB7 \uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</span></div>${relationSeg("np", "")}</div>
-      <div class="field"><div class="label">\uC0C1\uB300 \uC131\uBCC4 <span class="opt">\uD544\uC218 \xB7 \uB300\uC6B4\xB7\uC778\uC5F0 \uD574\uC11D\uC5D0 \uC4F0\uC5EC\uC694</span></div>${genderSeg("np", "")}</div>
-      <p class="fstep-note">\uC774\uC81C \uC0C1\uB300 \uC815\uBCF4\uC608\uC694. \uAD00\uACC4\uAE4C\uC9C0 \uACE0\uB974\uBA74 \uCF00\uBBF8 \uB9D0\uD22C\uAC00 \uB9DE\uCDB0\uC838\uC694.</p>
+      <div class="inputwrap">
+        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${esc(person.birth || "")}" placeholder="\uC608: 1992.05.14" maxlength="10"${hs("birth")}/>
+        <span class="input-hint">\uC785\uB825</span>
+      </div>
+      <input type="hidden" id="${prefix}-cal" value="${cal}"/>
+      <input type="hidden" id="${prefix}-leap" value="${person.leap ? "1" : "0"}"/>
+      <p class="birth-note hidden" id="${prefix}-cal-note" data-cal-note></p>
     </div>
-    <div class="fstep" data-fstep="5" ${s2 === 5 ? "" : "hidden"}>
-      ${birthField("np", {})}
+    <div class="hp-row">
+      <div class="field hp-time">
+        <div class="label">\uCD9C\uC0DD\uC2DC\uAC04 <span class="opt">\uBAA8\uB974\uBA74 \uBE44\uC6C0</span></div>
+        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${esc(person.time || "")}" placeholder="\uC608: 0930" maxlength="5"${hs("time")}/>
+      </div>
+      <div class="field hp-gender">
+        <div class="label">\uC131\uBCC4</div>
+        ${genderSeg(prefix, person.gender || "")}
+      </div>
     </div>
-    <div class="fstep" data-fstep="6" ${s2 === 6 ? "" : "hidden"}>
-      <div class="field">${timeField("np", "")}</div>
-      <p class="fstep-note">\uC0C1\uB300 \uC2DC\uAC04\uC744 \uBAB0\uB77C\uB3C4 \uCF00\uBBF8\uB294 \uB098\uC640\uC694. \uB123\uC73C\uBA74 \uB354 \uCD18\uCD18\uD574\uC838\uC694.</p>
-    </div>
-    <div class="fstep-nav">
-      <button type="button" class="btn ghost" data-act="step-back">${s2 === 1 ? "\uCC98\uC74C\uC73C\uB85C" : "\uC774\uC804"}</button>
-      <button type="button" class="btn primary" data-act="step-next" ${s2 === 6 ? "hidden" : ""}>\uB2E4\uC74C</button>
-      <button type="submit" class="btn primary" ${s2 === 6 ? "" : "hidden"}>\uCF00\uBBF8 \uC5F4\uAE30</button>
-    </div>
-  </form>`;
+  </div>`;
   }
-  function renderPairOnboarding(app2) {
-    const step = app2.ui.formStep || 1;
-    return `${themeMeta(app2, "\uC2DC\uC791")}
-  <main class="docpage onboard pair" data-page="onboarding-pair">
-    <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uB458\uC774 \uCF00\uBBF8</span></div>
-      <h1 class="doc-h">\uB0B4 \uC0DD\uC77C, \uC0C1\uB300 \uC0DD\uC77C<br/>\uB450 \uAC1C\uB9CC \uB123\uC73C\uBA74 \uB3FC\uC694</h1>
-      <p class="doc-lead">\uB0B4 \uC815\uBCF4\uB97C \uBA3C\uC800 \uB123\uACE0, \uC774\uC5B4\uC11C \uC0C1\uB300 \uC815\uBCF4\uB97C \uB123\uC5B4\uC694. \uB2E4 \uB123\uC73C\uBA74 \uB458\uC758 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694.</p>
-    </section>
-    ${pairStepForm({ step })}
-    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uC0C1\uB300 \uC0DD\uC77C\uC740 '\uCF00\uBBF8' \uD0ED\uC5D0\uC11C\uB3C4 \uC5B8\uC81C\uB4E0 \uACE0\uCE60 \uC218 \uC788\uC5B4\uC694.</p>
+  function renderHome(app2) {
+    var _a;
+    const me2 = homeMeValues(app2);
+    const partner = homePartnerValues(app2);
+    const panel = app2.ui.homePanel === "me" ? "me" : "chemi";
+    const saved = Boolean((_a = app2.state.me) == null ? void 0 : _a.birth);
+    return `${themeMeta(app2, "HOME")}
+  <main class="docpage home" data-page="home" data-panel="${panel}">
+    <div class="home-seg" role="tablist" aria-label="\uC785\uB825 \uAC08\uB798">
+      <button type="button" role="tab" class="home-tab ${panel === "me" ? "on" : ""}" data-act="home-panel" data-panel="me" aria-selected="${panel === "me"}">\uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
+      <button type="button" role="tab" class="home-tab ${panel === "chemi" ? "on" : ""}" data-act="home-panel" data-panel="chemi" aria-selected="${panel === "chemi"}">\uCF00\uBBF8 \uBCF4\uAE30</button>
+    </div>
+    <div class="home-swap" data-home-swap>
+      <div class="home-track" data-home-track>
+        <section class="home-panel" data-panel="me"${panel === "me" ? "" : " inert"}>
+          <p class="home-lead">\uB0B4 \uC0DD\uC77C \uD558\uB098\uBA74 \uC624\uB298\uBD80\uD130 \uB0B4 \uC0AC\uC8FC\uAE4C\uC9C0 \uC5F4\uB824\uC694.</p>
+          <form id="form-home-me" autocomplete="off">
+            ${homePersonBlock({ prefix: "hm", kicker: "\uB098", person: me2, meSync: true })}
+            <button type="submit" class="btn primary home-go">\uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
+          </form>
+          <div class="home-foot">
+            <button type="button" class="home-peek" data-act="home-panel" data-panel="chemi">\uCF00\uBBF8 \uBCF4\uAE30 \u203A</button>
+            <span class="home-save">${saved ? "\uC9C0\uB09C\uBC88 \uC815\uBCF4\uB97C \uCC44\uC6CC\uB480\uC5B4\uC694" : "\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694"}</span>
+          </div>
+        </section>
+        <section class="home-panel" data-panel="chemi"${panel === "chemi" ? "" : " inert"}>
+          <p class="home-lead">\uB0B4 \uC0DD\uC77C\uACFC \uC0C1\uB300 \uC0DD\uC77C, \uB450 \uAC1C\uBA74 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694.</p>
+          <form id="form-home-chemi" autocomplete="off">
+            ${homePersonBlock({ prefix: "hc", kicker: "\uB098", person: me2, meSync: true })}
+            ${homePersonBlock({ prefix: "hp", kicker: "\uC0C1\uB300", person: partner, withRelation: true })}
+            <button type="submit" class="btn primary home-go">\uCF00\uBBF8 \uBCF4\uAE30</button>
+          </form>
+          <div class="home-foot">
+            <button type="button" class="home-peek" data-act="home-panel" data-panel="me">\u2039 \uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
+            <span class="home-save">${saved ? "\uC9C0\uB09C\uBC88 \uC815\uBCF4\uB97C \uCC44\uC6CC\uB480\uC5B4\uC694" : "\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694"}</span>
+          </div>
+        </section>
+      </div>
+    </div>
   </main>
-  ${tabbar("today")}`;
+  ${tabbar("")}`;
   }
+  var renderOnboarding = renderHome;
   function tenGodPanelHtml(sd, key) {
     const p2 = sd && sd.panels ? sd.panels[key] : null;
     if (!p2) return "";
@@ -10899,10 +10896,13 @@
       rel: "all",
       pairOpen: false,
       formStep: 1,
-      /* 첫 진입 갈래 — null이면 두 갈래 고르는 화면, 'pair'면 둘이 케미, 'solo'면 내 사주만 */
-      entry: null
+      /* 홈 두 패널 — 오른쪽(케미)이 기본, 왼쪽은 내 사주 */
+      homePanel: "chemi",
+      /* 홈에서 아직 저장하지 않은 입력 — 두 패널이 같이 쓴다 */
+      draft: null,
+      draftPartner: null
     },
-    tab: "me",
+    tab: "home",
     checks: loadChecks(),
     checkDate: isoOf2(/* @__PURE__ */ new Date()),
     todayDataUrl: null,
@@ -11020,7 +11020,7 @@
       app.group = null;
     }
   }
-  var HASH_TABS = ["today", "me", "chemi", "calendar"];
+  var HASH_TABS = ["home", "today", "me", "chemi", "calendar"];
   var sheetPushed = false;
   var sheetOpen = false;
   var suppressPop = false;
@@ -11028,7 +11028,7 @@
   function hashFor(tab, pairId) {
     if (tab === "input") return "#input";
     if (tab === "chemi" && pairId) return `#chemi/${pairId}`;
-    return `#${HASH_TABS.includes(tab) ? tab : "today"}`;
+    return `#${HASH_TABS.includes(tab) ? tab : "home"}`;
   }
   function readHash() {
     const raw = String(location.hash || "").replace(/^#\/?/, "");
@@ -11046,7 +11046,7 @@
     }
   }
   function applyTabState(tab, pairId) {
-    app.tab = HASH_TABS.includes(tab) ? tab : "today";
+    app.tab = HASH_TABS.includes(tab) ? tab : "home";
     app.ui.groupIds = [];
     app.ui.selectMode = false;
     app.ui.selected = [];
@@ -11064,20 +11064,26 @@
     }
   }
   function navigate(tab, pairId = "", opts = {}) {
+    var _a;
     const isInput = tab === "input";
+    if (!((_a = app.state.me) == null ? void 0 : _a.birth) && tab !== "home" && !isInput && !app.invite) {
+      toast("\uC0DD\uC77C\uC744 \uBA3C\uC800 \uB123\uC5B4\uC8FC\uC138\uC694");
+      applyTabState("home");
+      writeHash("#home", opts.replace === true);
+      render();
+      return;
+    }
     applyTabState(isInput ? "chemi" : tab, pairId);
     writeHash(hashFor(tab, pairId), opts.replace === true);
     render();
     if (isInput && !app.invite) openSheet(sheetAddPersonHtml(), { push: false });
   }
   function syncFromHash() {
+    var _a;
     if (app.invite) return;
-    if (!app.me) {
-      const r0 = readHash();
-      const next = r0.tab === "start" ? r0.pairId === "pair" || r0.pairId === "solo" ? r0.pairId : null : app.ui.entry;
-      app.ui.entry = next;
-      app.ui.formStep = 1;
-      app.tab = "today";
+    if (!((_a = app.state.me) == null ? void 0 : _a.birth)) {
+      applyTabState("home");
+      writeHash("#home", true);
       render();
       return;
     }
@@ -11104,7 +11110,7 @@
   });
   function currentView() {
     if (app.invite) return renderInvite(app);
-    if (!app.me) return renderOnboarding(app);
+    if (!app.me || app.tab === "home") return renderHome(app);
     if (app.tab === "chemi") return app.ui.pairOpen && app.pair ? renderChemi(app) : renderPeople(app);
     if (app.tab === "calendar") return renderCalendar(app);
     if (app.tab === "me") return renderMe(app);
@@ -11213,6 +11219,7 @@
     const keepIdx = active ? Number(active.dataset.idx) : 0;
     root.innerHTML = currentView();
     mountFeed();
+    mountHome();
     const next = root.querySelector(".feed");
     if (next) {
       const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
@@ -11221,16 +11228,18 @@
     window.scrollTo(0, 0);
   }
   function readPerson(prefix) {
-    var _a, _b, _c, _d, _e2, _f, _g;
+    var _a, _b, _c, _d, _e2;
     const name = (((_a = document.getElementById(`${prefix}-name`)) == null ? void 0 : _a.value) || "").trim();
     const birthRaw = ((_b = document.getElementById(`${prefix}-birth`)) == null ? void 0 : _b.value) || "";
     const timeEl = document.getElementById(`${prefix}-time`);
     const timeRaw = timeEl && !timeEl.disabled ? timeEl.value : "";
     const ampm = ((_c = document.getElementById(`${prefix}-ampm`)) == null ? void 0 : _c.value) === "PM" ? "PM" : "AM";
-    const gender = ((_d = document.getElementById(`${prefix}-gender`)) == null ? void 0 : _d.value) || "F";
-    const relation = ((_e2 = document.getElementById(`${prefix}-relation`)) == null ? void 0 : _e2.value) || "\uCE5C\uAD6C";
-    const cal = ((_f = document.getElementById(`${prefix}-cal`)) == null ? void 0 : _f.value) === "lunar" ? "lunar" : "solar";
-    const leap = cal === "lunar" && ((_g = document.getElementById(`${prefix}-leap`)) == null ? void 0 : _g.value) === "1";
+    const genderEl = document.getElementById(`${prefix}-gender`);
+    const relationEl = document.getElementById(`${prefix}-relation`);
+    const gender = genderEl ? genderEl.value : "F";
+    const relation = relationEl ? relationEl.value : "\uCE5C\uAD6C";
+    const cal = ((_d = document.getElementById(`${prefix}-cal`)) == null ? void 0 : _d.value) === "lunar" ? "lunar" : "solar";
+    const leap = cal === "lunar" && ((_e2 = document.getElementById(`${prefix}-leap`)) == null ? void 0 : _e2.value) === "1";
     return {
       name,
       birth: parseBirth(birthRaw),
@@ -11642,68 +11651,167 @@
   function go(tab) {
     navigate(tab);
   }
-  async function startFromOnboarding(form) {
-    const me2 = readPerson("me");
+  var HOME_TWIN = { hm: "hc", hc: "hm" };
+  function homeRemember(key, value) {
+    const [who, field] = String(key || "").split(".");
+    if (!who || !field) return;
+    if (who === "me") app.ui.draft = { ...app.ui.draft || {}, [field]: value };
+    else if (who === "partner") app.ui.draftPartner = { ...app.ui.draftPartner || {}, [field]: value };
+  }
+  function homeSyncField(el2) {
+    const key = el2.dataset.hs;
+    if (!key) return;
+    homeRemember(key, el2.value);
+    if (!key.startsWith("me.")) return;
+    document.querySelectorAll(`[data-hs="${key}"]`).forEach((n2) => {
+      if (n2 !== el2 && n2.value !== el2.value) n2.value = el2.value;
+    });
+  }
+  function homeSyncPick(target, field, value) {
+    homeRemember(`me.${field}`, value);
+    const twin = HOME_TWIN[target];
+    if (!twin) return;
+    if (field === "gender") {
+      const hidden = document.getElementById(`${twin}-gender`);
+      if (hidden) hidden.value = value;
+      document.querySelectorAll(`[data-seg="${twin}"] button`).forEach((b2) => b2.classList.toggle("on", b2.dataset.value === value));
+    }
+    if (field === "cal") setCalendar(twin, value === "lunar" ? "lunar" : "solar", false);
+  }
+  function setHomePanel(next, opts = {}) {
+    const panel = next === "me" ? "me" : "chemi";
+    app.ui.homePanel = panel;
+    const main = document.querySelector(".docpage.home");
+    if (!main) return;
+    if (opts.blur !== false && document.activeElement && main.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    main.dataset.panel = panel;
+    main.querySelectorAll(".home-tab").forEach((b2) => {
+      const on = b2.dataset.panel === panel;
+      b2.classList.toggle("on", on);
+      b2.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    main.querySelectorAll(".home-panel").forEach((p2) => {
+      const on = p2.dataset.panel === panel;
+      p2.toggleAttribute("inert", !on);
+      p2.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    const track = main.querySelector("[data-home-track]");
+    if (track) {
+      track.style.transition = opts.animate === false ? "none" : "transform .26s cubic-bezier(.22,.61,.36,1)";
+      track.style.transform = `translate3d(${panel === "me" ? "0%" : "-50%"}, 0, 0)`;
+    }
+  }
+  function mountHome() {
+    const swap = document.querySelector("[data-home-swap]");
+    if (!swap) return;
+    setHomePanel(app.ui.homePanel, { animate: false, blur: false });
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let touching = false;
+    let locked = false;
+    const track = swap.querySelector("[data-home-track]");
+    const base2 = () => app.ui.homePanel === "me" ? 0 : 1;
+    const follow = (px) => {
+      if (!track) return;
+      track.style.transition = "none";
+      track.style.transform = `translate3d(calc(${base2() === 0 ? "0%" : "-50%"} + ${px}px), 0, 0)`;
+    };
+    swap.addEventListener("touchstart", (e2) => {
+      if (e2.touches.length !== 1) return;
+      touching = true;
+      locked = false;
+      dx = 0;
+      startX = e2.touches[0].clientX;
+      startY = e2.touches[0].clientY;
+    }, { passive: true });
+    swap.addEventListener("touchmove", (e2) => {
+      if (!touching) return;
+      const t2 = e2.touches[0];
+      dx = t2.clientX - startX;
+      const dy = t2.clientY - startY;
+      if (!locked) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.2) {
+          touching = false;
+          return;
+        }
+        locked = true;
+      }
+      let pull = dx;
+      if (base2() === 1 && dx < 0 || base2() === 0 && dx > 0) pull *= 0.26;
+      if (e2.cancelable) e2.preventDefault();
+      follow(pull);
+    }, { passive: false });
+    const settle = () => {
+      if (!touching) return;
+      touching = false;
+      const width = swap.clientWidth || 390;
+      const passed = Math.abs(dx) > Math.min(84, width * 0.18);
+      if (passed && dx > 0 && base2() === 1) setHomePanel("me");
+      else if (passed && dx < 0 && base2() === 0) setHomePanel("chemi");
+      else follow(0) || setHomePanel(app.ui.homePanel, { blur: false });
+      dx = 0;
+    };
+    swap.addEventListener("touchend", settle);
+    swap.addEventListener("touchcancel", settle);
+  }
+  async function submitHomeMe(form) {
+    const me2 = readPerson("hm");
     if (!await ensureLunar(me2)) return;
-    const errMe = validatePerson({ ...me2, name: me2.name || "\uB098" });
-    if (errMe) {
-      showFormError(form || document.getElementById("form-start"), "me", errMe);
+    const err = validatePerson({ ...me2, name: me2.name || "\uB098" });
+    if (err) {
+      showFormError(form || document.getElementById("form-home-me"), "hm", err);
       return;
     }
     app.state.me = { name: me2.name || "\uB098", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
     save();
+    app.ui.draft = null;
     app.ui.situation = "usual";
-    app.ui.entry = null;
-    app.ui.formStep = 1;
-    toast(`${app.state.me.name} \uC800\uC7A5\uB428 \u2014 \uC624\uB298 \uD55C \uC904\uBD80\uD130 \uBCFC\uAC8C\uC694`);
+    toast(`${app.state.me.name} \uC800\uC7A5\uB428 \u2014 \uC624\uB298\uBD80\uD130 \uBCFC\uAC8C\uC694`);
     navigate("today", "", { replace: true });
   }
-  async function startPairFromOnboarding(form) {
-    const me2 = readPerson("me");
-    const p2 = readPerson("np");
+  async function submitHomeChemi(form) {
+    const me2 = readPerson("hc");
+    const p2 = readPerson("hp");
     if (!await ensureLunar(me2) || !await ensureLunar(p2)) return;
     const errMe = validatePerson({ ...me2, name: me2.name || "\uB098" });
     if (errMe) {
-      showFormError(form || document.getElementById("form-start-pair"), "me", errMe);
+      showFormError(form || document.getElementById("form-home-chemi"), "hc", errMe);
       return;
     }
-    const errP = validatePerson(p2, { needRelation: true });
+    const errP = validatePerson(p2, { needName: false, needRelation: true });
     if (errP) {
-      showFormError(form || document.getElementById("form-start-pair"), "np", errP);
+      showFormError(form || document.getElementById("form-home-chemi"), "hp", errP);
       return;
     }
     app.state.me = { name: me2.name || "\uB098", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
-    const person = {
-      id: uid(),
-      name: p2.name,
-      birth: p2.birth,
-      time: p2.time,
-      gender: p2.gender,
-      relation: p2.relation,
-      cal: p2.cal,
-      leap: p2.leap,
-      preset: null
-    };
-    app.state.people.push(person);
+    const name = p2.name || "\uC0C1\uB300";
+    let person = app.state.people.find((x2) => x2.birth === p2.birth && x2.name === name && !x2.preset);
+    if (person) {
+      Object.assign(person, { time: p2.time, gender: p2.gender, relation: p2.relation, cal: p2.cal, leap: p2.leap });
+    } else {
+      person = {
+        id: uid(),
+        name,
+        birth: p2.birth,
+        time: p2.time,
+        gender: p2.gender,
+        relation: p2.relation,
+        cal: p2.cal,
+        leap: p2.leap,
+        preset: null
+      };
+      app.state.people.push(person);
+    }
     app.state.lastPair = { aId: "me", bId: person.id };
     save();
+    app.ui.draft = null;
     app.ui.situation = "usual";
-    app.ui.entry = null;
-    app.ui.formStep = 1;
-    toast(`${app.state.me.name} \xD7 ${p2.name} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
+    toast(`${app.state.me.name} \xD7 ${person.name} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
     navigate("chemi", person.id, { replace: true });
-  }
-  function startEntry(kind) {
-    app.ui.entry = kind === "pair" ? "pair" : "solo";
-    app.ui.formStep = 1;
-    writeHash(`#start/${app.ui.entry}`);
-    render();
-  }
-  function backToEntry() {
-    app.ui.entry = null;
-    app.ui.formStep = 1;
-    writeHash("#start", true);
-    render();
   }
   async function copyChemiSummary() {
     const pair = app.pair;
@@ -11754,15 +11862,15 @@ ${pair.band.line}
       return;
     }
     if (act === "start") {
-      navigate(app.me ? "today" : "today");
+      navigate(app.me ? "today" : "home");
       return;
     }
-    if (act === "entry-pair") {
-      startEntry("pair");
+    if (act === "go-home") {
+      navigate("home");
       return;
     }
-    if (act === "entry-solo") {
-      startEntry("solo");
+    if (act === "home-panel") {
+      setHomePanel(el2.dataset.panel);
       return;
     }
     if (act === "go-me") {
@@ -11802,10 +11910,6 @@ ${pair.band.line}
     if (act === "step-back") {
       const form = el2.closest("form");
       const step = Number(form == null ? void 0 : form.dataset.step) || 1;
-      if (step <= 1 && (form == null ? void 0 : form.dataset.entry)) {
-        backToEntry();
-        return;
-      }
       clearFormError(form);
       setFormStep(form, step - 1);
       return;
@@ -11889,18 +11993,23 @@ ${pair.band.line}
       const hidden = document.getElementById(`${target}-relation`);
       if (hidden) hidden.value = el2.dataset.value;
       el2.parentElement.querySelectorAll("button").forEach((b2) => b2.classList.toggle("on", b2 === el2));
+      if (target === "hp") homeRemember("partner.relation", el2.dataset.value);
       return;
     }
     if (act === "gender") {
       const target = el2.dataset.target;
       document.getElementById(`${target}-gender`).value = el2.dataset.value;
       el2.parentElement.querySelectorAll("button").forEach((b2) => b2.classList.toggle("on", b2 === el2));
+      if (target === "hp") homeRemember("partner.gender", el2.dataset.value);
+      else homeSyncPick(target, "gender", el2.dataset.value);
       return;
     }
     if (act === "cal") {
       const target = el2.dataset.target;
       const cal = el2.dataset.value === "lunar" ? "lunar" : "solar";
       setCalendar(target, cal, false);
+      if (HOME_TWIN[target]) homeSyncPick(target, "cal", cal);
+      else if (target === "hp") homeRemember("partner.cal", cal);
       if (cal === "lunar") {
         loadLunar().then(() => updateBirthNote(target)).catch(() => {
           toast("\uC74C\uB825 \uACC4\uC0B0\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC5B4\uC694 \xB7 \uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", { ms: 2800 });
@@ -12252,12 +12361,12 @@ ${pair.band.line}
     var _a, _b, _c, _d;
     const form = ev.target;
     ev.preventDefault();
-    if (form.id === "form-start") {
-      await startFromOnboarding(form);
+    if (form.id === "form-home-me") {
+      await submitHomeMe(form);
       return;
     }
-    if (form.id === "form-start-pair") {
-      await startPairFromOnboarding(form);
+    if (form.id === "form-home-chemi") {
+      await submitHomeChemi(form);
       return;
     }
     if (form.id === "form-add-person") {
@@ -12343,17 +12452,21 @@ ${pair.band.line}
   });
   document.addEventListener("change", (ev) => {
     const id = ev.target.id || "";
-    const m2 = id.match(/^(me|np|ep|em|iv)-birth$/);
+    const m2 = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
     if (!m2) return;
     updateBirthNote(m2[1]);
   });
   document.addEventListener("input", (ev) => {
     const id = ev.target.id || "";
-    const m2 = id.match(/^(me|np|ep|em|iv)-birth$/);
+    const m2 = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
     if (!m2) return;
     const formatted = formatBirthTyping(ev.target.value);
     if (ev.target.value !== formatted) ev.target.value = formatted;
     updateBirthNote(m2[1]);
+  });
+  document.addEventListener("input", (ev) => {
+    const el2 = ev.target;
+    if (el2 && el2.dataset && el2.dataset.hs) homeSyncField(el2);
   });
   document.addEventListener("input", (ev) => {
     const form = ev.target.closest("form");
@@ -12376,8 +12489,9 @@ ${pair.band.line}
       app.tab = "today";
     } else {
       derive();
-      app.tab = app.me && HASH_TABS.includes(route.tab) ? route.tab : "today";
-      if (!app.me) app.ui.entry = route.tab === "start" && (route.pairId === "pair" || route.pairId === "solo") ? route.pairId : null;
+      const tabOk = route.tab !== "start" && HASH_TABS.includes(route.tab);
+      app.tab = app.me && tabOk ? route.tab : "home";
+      if (app.tab === "chemi") app.ui.pairOpen = Boolean(route.pairId);
     }
     if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
     if (app.tab === "chemi" && route.pairId) {
@@ -12387,7 +12501,7 @@ ${pair.band.line}
         app.ui.pairOpen = true;
       }
     }
-    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, app.ui.pairOpen ? ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "" : "") : "#start";
+    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, app.ui.pairOpen ? ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "" : "") : "#home";
     try {
       history.replaceState({}, "", startHash);
     } catch (e2) {
@@ -12469,7 +12583,13 @@ ${pair.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "11.2.0",
+    version: "11.4.0",
+    homePanel: () => app.ui.homePanel,
+    setHomePanel: (next) => {
+      setHomePanel(next);
+      return app.ui.homePanel;
+    },
+    draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),
     pairOpen: () => app.ui.pairOpen,
     route: () => ({ hash: location.hash, tab: app.tab, pairOpen: app.ui.pairOpen }),
     navigate: (tab, id) => navigate(tab, id),
