@@ -170,14 +170,14 @@ function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation
   const meta = [gender === 'M' ? '남성' : '여성', cal === 'lunar' ? '음력' : '양력'].filter(Boolean).join(' · ');
   return card(`${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
     <div class="pt-lab">${es(kicker)} ${note ? hand(note, 15) : ''}</div>
-    <div class="pt-frow" style="align-items:center">
+    <div class="pt-frow pt-namerow" style="align-items:center">
       <span class="pt-pname">${es(name)}</span>
-      <span class="pt-sub" style="margin:0">${es(meta)}</span>
+      <span class="pt-sub pt-pmeta" style="margin:0">${es(meta)}</span>
       ${who === 'me'
     ? '<button type="button" class="pt-chip" data-act="open-edit-me">수정</button>'
     : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${d.esc(id || '')}">수정</button>`}
     </div>
-    <div class="pt-sub">${es(birth || '')}${time ? ` · ${es(time)}` : ' · 시간 모름'}</div>
+    <div class="pt-sub pt-birthline">${es(birth || '')}${time ? ` · ${es(time)}` : ' · 시간 모름'}</div>
     ${relation ? `<div class="pt-tags" data-rel-save="${d.esc(id || '')}">
       ${RELATIONS.map((r) => `<button type="button" class="pt-chip${relation === r ? ' on' : ''}" data-act="rel-save" data-id="${d.esc(id || '')}" data-rel="${r}" aria-pressed="${relation === r ? 'true' : 'false'}">${r}</button>`).join('')}
     </div>` : ''}`,
@@ -212,16 +212,20 @@ export function renderHome(app) {
       <p class="pt-note">가입 없이 이 기기에만 저장돼요</p>
     </form>`;
 
-  /* 케미 패널 — 둘 다 저장돼 있으면 요약 두 장 + 열어보기, 아니면 입력 */
+  /* 케미 패널 — 나와 상대는 위아래가 아니라 왼쪽·오른쪽 두 열로 나란히 놓는다 */
   const pairBlock = (meSaved && partnerSaved)
-    ? `${savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })}
-      ${savedPersonCard({ who: 'you', kicker: '상대 · YOU', name: partner.name, birth: birthText(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
+    ? `<div class="pt-hcols">
+        ${savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })}
+        ${savedPersonCard({ who: 'you', kicker: '상대 · YOU', name: partner.name, birth: birthText(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
+      </div>
       <button type="button" class="pt-btn" data-act="go-chemi">두 사람의 결 열어보기</button>
       ${app.people.length ? `<div class="pt-handcenter">${hand('상대를 바꾸려면 사람 카드를 눌러요', 15)}</div>` : ''}`
     : `<form id="form-home-chemi" autocomplete="off">
-      ${meSaved ? savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })
+      <div class="pt-hcols">
+        ${meSaved ? savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })
     : homePersonCard({ prefix: 'hc', who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3' })}
-      ${homePersonCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
+        ${homePersonCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
+      </div>
       <button type="submit" class="pt-btn">두 사람의 결 열어보기</button>
       <div class="pt-handcenter">${hand(app.people.length ? '시간을 넣으면 네 번째 기둥까지!' : '상대 생일을 넣으면 케미가 바로 열려요', 15)}</div>
     </form>`;

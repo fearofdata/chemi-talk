@@ -8054,7 +8054,7 @@
       return null;
     }
   }
-  var APP_VERSION = "12.2.0";
+  var APP_VERSION = "12.3.0";
   function inviteUrl(payload) {
     const base2 = location.protocol === "file:" ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
     return `${base2}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
@@ -8221,7 +8221,7 @@
   }
 
   // src/core/lunar.js
-  var LUNAR_SRC = "assets/lunar.js?v=12.2.0";
+  var LUNAR_SRC = "assets/lunar.js?v=12.3.0";
   var loading = null;
   function bridge() {
     return typeof window !== "undefined" && window.__lunarBridge || null;
@@ -9993,12 +9993,12 @@
     return card(
       `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
     <div class="pt-lab">${es4(kicker)} ${note ? hand(note, 15) : ""}</div>
-    <div class="pt-frow" style="align-items:center">
+    <div class="pt-frow pt-namerow" style="align-items:center">
       <span class="pt-pname">${es4(name)}</span>
-      <span class="pt-sub" style="margin:0">${es4(meta)}</span>
+      <span class="pt-sub pt-pmeta" style="margin:0">${es4(meta)}</span>
       ${who === "me" ? '<button type="button" class="pt-chip" data-act="open-edit-me">\uC218\uC815</button>' : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${esc(id || "")}">\uC218\uC815</button>`}
     </div>
-    <div class="pt-sub">${es4(birth || "")}${time ? ` \xB7 ${es4(time)}` : " \xB7 \uC2DC\uAC04 \uBAA8\uB984"}</div>
+    <div class="pt-sub pt-birthline">${es4(birth || "")}${time ? ` \xB7 ${es4(time)}` : " \xB7 \uC2DC\uAC04 \uBAA8\uB984"}</div>
     ${relation ? `<div class="pt-tags" data-rel-save="${esc(id || "")}">
       ${RELATIONS.map((r2) => `<button type="button" class="pt-chip${relation === r2 ? " on" : ""}" data-act="rel-save" data-id="${esc(id || "")}" data-rel="${r2}" aria-pressed="${relation === r2 ? "true" : "false"}">${r2}</button>`).join("")}
     </div>` : ""}`,
@@ -10027,12 +10027,16 @@
       <button type="submit" class="pt-btn">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>
       <p class="pt-note">\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>
     </form>`;
-    const pairBlock = meSaved && partnerSaved ? `${savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" })}
-      ${savedPersonCard({ who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", name: partner.name, birth: birthText2(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: "r3", bg: "var(--pt-earth-bg)" })}
+    const pairBlock = meSaved && partnerSaved ? `<div class="pt-hcols">
+        ${savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" })}
+        ${savedPersonCard({ who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", name: partner.name, birth: birthText2(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: "r3", bg: "var(--pt-earth-bg)" })}
+      </div>
       <button type="button" class="pt-btn" data-act="go-chemi">\uB450 \uC0AC\uB78C\uC758 \uACB0 \uC5F4\uC5B4\uBCF4\uAE30</button>
       ${app2.people.length ? `<div class="pt-handcenter">${hand("\uC0C1\uB300\uB97C \uBC14\uAFB8\uB824\uBA74 \uC0AC\uB78C \uCE74\uB4DC\uB97C \uB20C\uB7EC\uC694", 15)}</div>` : ""}` : `<form id="form-home-chemi" autocomplete="off">
-      ${meSaved ? savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" }) : homePersonCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
-      ${homePersonCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true, tilt: "r3", bg: "var(--pt-earth-bg)" })}
+      <div class="pt-hcols">
+        ${meSaved ? savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" }) : homePersonCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
+        ${homePersonCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true, tilt: "r3", bg: "var(--pt-earth-bg)" })}
+      </div>
       <button type="submit" class="pt-btn">\uB450 \uC0AC\uB78C\uC758 \uACB0 \uC5F4\uC5B4\uBCF4\uAE30</button>
       <div class="pt-handcenter">${hand(app2.people.length ? "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0!" : "\uC0C1\uB300 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694", 15)}</div>
     </form>`;
@@ -13369,7 +13373,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "12.2.0",
+    version: "12.3.0",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
