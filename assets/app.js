@@ -2188,7 +2188,7 @@
     const sorted = [...ELEMENTS].sort((a2, b2) => elementCount[b2] - elementCount[a2]);
     const pillars = { year: o2.year, month: o2.month, day: o2.day, hour: hasTime ? o2.hour : null };
     const tenGods = res.tenGods || null;
-    const detail2 = ["hour", "day", "month", "year"].filter((k2) => pillars[k2]).map((k2) => {
+    const detail = ["hour", "day", "month", "year"].filter((k2) => pillars[k2]).map((k2) => {
       var _a, _b;
       return {
         key: k2,
@@ -2202,17 +2202,17 @@
       };
     });
     const godCount = { \uBE44\uAC81: 0, \uC2DD\uC0C1: 0, \uC7AC\uC131: 0, \uAD00\uC131: 0, \uC778\uC131: 0 };
-    detail2.forEach((p2) => {
+    detail.forEach((p2) => {
       if (p2.stemGod && TEN_GOD_GROUP[p2.stemGod]) godCount[TEN_GOD_GROUP[p2.stemGod]] += 1;
       if (p2.branchGod && TEN_GOD_GROUP[p2.branchGod]) godCount[TEN_GOD_GROUP[p2.branchGod]] += 1;
     });
     const godTotal = GOD_GROUPS.reduce((acc, g2) => acc + godCount[g2], 0) || 1;
     const godSorted = [...GOD_GROUPS].sort((a2, b2) => godCount[b2] - godCount[a2]);
     const relations = [];
-    for (let i2 = 0; i2 < detail2.length; i2 += 1) {
-      for (let j2 = i2 + 1; j2 < detail2.length; j2 += 1) {
-        const a2 = detail2[i2];
-        const b2 = detail2[j2];
+    for (let i2 = 0; i2 < detail.length; i2 += 1) {
+      for (let j2 = i2 + 1; j2 < detail.length; j2 += 1) {
+        const a2 = detail[i2];
+        const b2 = detail[j2];
         const br = branchRelation(a2.branch, b2.branch);
         if (br !== "\uBB34\uAD00") {
           relations.push({ kind: "\uC9C0\uC9C0", a: a2.label, b: b2.label, type: br });
@@ -2229,7 +2229,7 @@
       timeUnknown: !hasTime,
       gender,
       pillars,
-      pillarsDetail: detail2,
+      pillarsDetail: detail,
       dayStem,
       dayBranch,
       dayElement: STEM_ELEMENT[STEMS.indexOf(dayStem)],
@@ -2965,8 +2965,8 @@
   }
   var PILLAR_KEYS = ["year", "month", "day", "hour"];
   var GEUKGUK_KEYS = ["\uC885\uC655\uACA9", "\uC885\uC57D\uACA9", "\uAD00\uACA9", "\uC7AC\uACA9", "\uC778\uC218\uACA9", "\uC2DD\uC0C1\uACA9", "\uBE44\uAC81\uACA9"];
-  function hiddenOf(detail2) {
-    const ko = (detail2 == null ? void 0 : detail2.hiddenStemsKo) || {};
+  function hiddenOf(detail) {
+    const ko = (detail == null ? void 0 : detail.hiddenStemsKo) || {};
     const order = [["\uC815\uAE30", "\uAC00\uC7A5 \uAE4A\uC740 \uBCF8\uC2EC"], ["\uC911\uAE30", "\uC911\uAC04\uC5D0 \uC11E\uC778 \uACB0"], ["\uC5EC\uAE30", "\uB9E8 \uC704\uC5D0 \uC2A4\uCE58\uB294 \uACB0"]];
     return order.filter(([k2]) => ko[k2]).map(([k2, tag]) => ({ key: k2, tag, stem: ko[k2], element: STEM_ELEMENT[STEMS.indexOf(ko[k2])] || "" }));
   }
@@ -7594,6 +7594,34 @@
       "\uC0C8\uB85C \uBC8C\uC774\uC9C0 \uB9D0\uACE0 \uC815\uB9AC\uB9CC \uD558\uB294 \uB0A0\uC774\uC5D0\uC694."
     ]
   };
+  var DAY_DO = {
+    good: [
+      "\uBBF8\uB904\uB454 \uC77C \uD558\uB098\uB97C \uC624\uB298 \uB05D\uB0B4\uAE30",
+      "\uC5F0\uB77D \uD55C \uBC88 \uBA3C\uC800 \uD574\uBCF4\uAE30",
+      "\uB3C8\uC774 \uC624\uAC00\uB294 \uACB0\uC815\uC740 \uC870\uAC74\uB9CC \uD655\uC778\uD558\uACE0 \uC9C4\uD589\uD558\uAE30"
+    ],
+    normal: [
+      "\uD558\uB358 \uC77C \uB9C8\uBB34\uB9AC\uD558\uAE30",
+      "\uD655\uC778 \uD55C \uBC88 \uB354 \uD558\uACE0 \uACB0\uC815\uD558\uAE30",
+      "\uC57D\uC18D \uC2DC\uAC04\xB7\uC7A5\uC18C \uB2E4\uC2DC \uD655\uC778\uD558\uAE30"
+    ],
+    caution: [
+      "\uB2F5\uC7A5\uC740 \uD55C \uBC15\uC790 \uB450\uACE0 \uBCF4\uB0B4\uAE30",
+      "\uC911\uC694\uD55C \uC774\uC57C\uAE30\uB294 \uB0B4\uC77C\uB85C \uBBF8\uB8E8\uAE30",
+      "\uC77C\uC815 \uD558\uB098\uB294 \uBE44\uC6CC\uB450\uAE30"
+    ],
+    bad: [
+      "\uC0C8\uB85C \uBC8C\uC774\uC9C0 \uC54A\uACE0 \uC815\uB9AC\uB9CC \uD558\uAE30",
+      "\uD070 \uACB0\uC81C\xB7\uACC4\uC57D\uC740 \uB0B4\uC77C\uB85C \uB118\uAE30\uAE30",
+      "\uC608\uBBFC\uD55C \uC774\uC57C\uAE30\uB294 \uC624\uB298 \uAEBC\uB0B4\uC9C0 \uC54A\uAE30"
+    ]
+  };
+  var DAY_AVOID = {
+    good: ["\uBC8C\uC774\uAE30\uB9CC \uD558\uACE0 \uB9C8\uBB34\uB9AC \uC548 \uD558\uAE30"],
+    normal: ["\uD655\uC778 \uC5C6\uC774 \uBC14\uB85C \uACB0\uC815\uD558\uAE30"],
+    caution: ["\uD070 \uC9C0\uCD9C\xB7\uACC4\uC57D", "\uAC10\uC815\uC774 \uC62C\uB77C\uC628 \uB2F5\uC7A5"],
+    bad: ["\uB418\uB3CC\uB9AC\uAE30 \uC5B4\uB824\uC6B4 \uACB0\uC815", "\uC0C8 \uACC4\uC57D\xB7\uC0C8 \uC9C0\uCD9C"]
+  };
   var WEEK_HEAD = ["\uC77C", "\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0"];
   var MONTH_CHIP = {
     good: "\uC88B\uC740 \uB2EC",
@@ -7752,10 +7780,6 @@
     const lunar = p2.cal === "lunar" ? `\uC74C\uB825 ${p2.leap ? "\uC724\uB2EC " : ""}` : "";
     return `${lunar}${y2}.${m2}.${d2}${t2}`;
   }
-  function initials(name = "") {
-    const s2 = String(name).trim();
-    return Array.from(s2)[0] || "\xB7";
-  }
   var toastTimer = null;
   function toast(msg, opts = {}) {
     let node = $2("#toast");
@@ -7873,7 +7897,7 @@
     const time = me2.time ? "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601" : "\uCD9C\uC0DD\uC2DC\uAC04 \uBBF8\uC0C1";
     return `${cal} \xB7 24\uC808\uAE30 \uAE30\uC900 \xB7 ${time}`;
   }
-  function evidenceSheetHtml(app2, key = "today-1") {
+  function evidenceRows(app2, key = "today-1") {
     var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
     const sd = app2.sajuDetail;
     const me2 = app2.state.me || {};
@@ -7958,18 +7982,24 @@
       }
       extra.push({ k: "\uAE30\uC900", v: pair.how.label });
     }
-    const rows = [...baseRows(app2), ...todayRows(app2), ...extra];
-    const lead = key.startsWith("chemi") ? "\uB450 \uC0AC\uB78C\uC758 \uC77C\uAC04\xB7\uC77C\uC9C0\xB7\uC624\uD589\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uACC4\uC0B0\uD588\uC5B4\uC694." : "\uB0B4 \uC6D0\uAD6D\uACFC \uC624\uB298 \uC77C\uC9C4\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uACC4\uC0B0\uD588\uC5B4\uC694.";
+    return {
+      lead: key.startsWith("chemi") ? "\uB450 \uC0AC\uB78C\uC758 \uC77C\uAC04\xB7\uC77C\uC9C0\xB7\uC624\uD589\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uACC4\uC0B0\uD588\uC5B4\uC694." : "\uB0B4 \uC6D0\uAD6D\uACFC \uC624\uB298 \uC77C\uC9C4\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uACC4\uC0B0\uD588\uC5B4\uC694.",
+      rows: [...baseRows(app2), ...todayRows(app2), ...extra].filter((r2) => r2 && r2.v),
+      basis: calcBasis(me2)
+    };
+  }
+  function evidenceSheetHtml(app2, key = "today-1") {
+    const { lead, rows, basis } = evidenceRows(app2, key);
     return `<h2>\uC0AC\uC8FC \uADFC\uAC70</h2>
     <p class="sub">\uC65C \uC774\uB807\uAC8C \uB098\uC654\uB098\uC694? \u2014 \uD654\uBA74\uC5D0 \uC4F4 \uAC12\uB9CC \uBAA8\uC558\uC5B4\uC694.</p>
     <p class="why-lead">${esc2(lead)}</p>
     ${rowsHtml(rows)}
-    <p class="why-note">\uACC4\uC0B0 \uAE30\uC900 \u2014 ${esc2(calcBasis(me2))}. \uC0AC\uAC74\uC744 \uC608\uC5B8\uD558\uC9C0 \uC54A\uACE0, \uC624\uB298 \uC5B4\uB5BB\uAC8C \uC4F0\uBA74 \uC88B\uC740\uC9C0\uB9CC \uBD05\uB2C8\uB2E4.</p>
+    <p class="why-note">\uACC4\uC0B0 \uAE30\uC900 \u2014 ${esc2(basis)}. \uC0AC\uAC74\uC744 \uC608\uC5B8\uD558\uC9C0 \uC54A\uACE0, \uC624\uB298 \uC5B4\uB5BB\uAC8C \uC4F0\uBA74 \uC88B\uC744\uC9C0\uB9CC \uBD05\uB2C8\uB2E4.</p>
     <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>`;
   }
 
   // src/core/lunar.js
-  var LUNAR_SRC = "assets/lunar.js";
+  var LUNAR_SRC = "assets/lunar.js?v=11.7.0";
   var loading = null;
   function bridge() {
     return typeof window !== "undefined" && window.__lunarBridge || null;
@@ -9246,104 +9276,6 @@
       ].filter((r2) => r2.v)
     };
   }
-  function relOf(p2) {
-    var _a;
-    const r2 = ((_a = p2 == null ? void 0 : p2.raw) == null ? void 0 : _a.relation) || (p2 == null ? void 0 : p2.relation);
-    return RELATIONS.includes(r2) ? r2 : "\uCE5C\uAD6C";
-  }
-  function catCard(app2, p2, i2) {
-    var _a, _b;
-    const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p2.id]) == null ? void 0 : _b.score;
-    const selecting = Boolean(app2.ui.selectMode);
-    const on = selecting && (app2.ui.selected || []).includes(p2.id);
-    return `<div class="citem ${on ? "on" : ""}" data-name="${esc(p2.name)}">
-    <button class="citem-main" data-act="${selecting ? "select" : "open-person"}" data-id="${p2.id}" aria-pressed="${on}">
-      <span class="citem-no">No.${pad22(i2 + 1)}</span>
-      <span class="citem-ini" aria-hidden="true">${esc(initials(p2.name))}</span>
-      <span class="citem-name">${esc(p2.name)}${p2.preset ? '<i class="pc-tag">\uC608\uC2DC</i>' : ""}</span>
-      <span class="citem-meta">${relOf(p2)} \xB7 ${esc(birthLabel(p2.raw))}</span>
-      <span class="citem-foot">
-        <span class="citem-el"><i style="background:${colorHex(p2.dayElement)}"></i>${esc(elLabel2(p2.dayElement))}</span>
-        ${selecting ? `<span class="hbox ${on ? "on" : ""}" aria-hidden="true"></span>` : score != null ? `<span class="citem-score">${score}<i>\uC810</i></span>` : "<span></span>"}
-      </span>
-    </button>
-    ${selecting ? "" : `<button class="citem-cover" data-act="save-cover" data-id="${p2.id}" aria-label="${esc(p2.name)} \uCF00\uBBF8 \uD3EC\uC2A4\uD130 \uC800\uC7A5">\uD3EC\uC2A4\uD130</button>`}
-  </div>`;
-  }
-  function renderPeople(app2) {
-    var _a;
-    const all = app2.people;
-    const rel = app2.ui.rel || "all";
-    const list = all.filter((p2) => rel === "all" || relOf(p2) === rel);
-    const who = `${((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098"} \uB2D8\uC758 \uC0AC\uC8FC`;
-    const filters = `<div class="filters">
-    <button class="fl ${rel === "all" ? "on" : ""}" data-act="rel" data-rel="all">\uC804\uCCB4 ${all.length}</button>
-    ${RELATIONS.map((r2) => `<button class="fl ${rel === r2 ? "on" : ""}" data-act="rel" data-rel="${r2}">${r2}</button>`).join("")}
-  </div>`;
-    const filterEmpty = all.length && !list.length ? `<div class="empty-filter">
-    <b>${rel}\uC73C\uB85C \uB4F1\uB85D\uB41C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694</b>
-    <p>+ \uB97C \uB20C\uB7EC ${rel}\uC744 \uCD94\uAC00\uD558\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694.</p>
-    <div class="cta-row">
-      <button class="btn primary" data-act="open-add">${rel} \uCD94\uAC00</button>
-      <button class="btn ghost" data-act="rel" data-rel="all">\uC804\uCCB4 \uBCF4\uAE30</button>
-    </div>
-  </div>` : "";
-    const grid = all.length ? `<div class="cgrid">
-    ${list.map((p2) => catCard(app2, p2, all.indexOf(p2))).join("")}
-    <button class="citem add" data-act="open-add">
-      <span class="citem-no">No.+</span>
-      <span class="citem-plus" aria-hidden="true">+</span>
-      <span class="citem-name">\uC0C8 \uC0AC\uB78C</span>
-      <span class="citem-meta">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uB3FC\uC694</span>
-    </button>
-  </div>` : "";
-    const guide = all.length < 4 ? `<div class="ppl-guide">
-    <b>\uD568\uAED8 \uC77C\uD558\uB294 \uB3D9\uB8CC\uB098 \uCE5C\uAD6C\uC758 \uC0DD\uC77C\uC744 \uB123\uC5B4\uBCF4\uC138\uC694</b>
-    <p>\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uC77C\uACF1 \uC7A5\uC73C\uB85C \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694.</p>
-    <div class="cta-row">
-      <button class="btn primary" data-act="open-add">\uC0AC\uB78C \uCD94\uAC00</button>
-      <button class="btn ghost" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C \uBCF4\uB0B4\uAE30</button>
-    </div>
-  </div>` : "";
-    const samples = `<div class="sample-box">
-    <div class="sample-head"><b>\uC608\uC2DC\uB85C \uBA3C\uC800 \uBCFC\uAE4C\uC694</b><span>\uB204\uB974\uBA74 \uC608\uC2DC \uC0AC\uB78C\uC774 \uC62C\uB77C\uAC00\uACE0 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</span></div>
-    <div class="cta-row">
-      ${SAMPLE_PEOPLE.map((s2) => `<button class="mini" data-act="add-sample" data-key="${s2.key}">${esc(s2.name)} \xB7 ${esc(s2.role)}</button>`).join("")}
-    </div>
-  </div>`;
-    const empty = !all.length ? `<div class="empty-box">
-    <b>\uC544\uC9C1 \uB4F1\uB85D\uB41C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694</b>
-    <p>\uCCAB \uC0AC\uB78C\uC744 \uC62C\uB824\uBCF4\uC138\uC694. \uC0C1\uB300 \uC0DD\uC77C\uB9CC \uC54C\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uB098\uC640\uC694.</p>
-    <div class="cta-row">
-      <button class="btn primary" data-act="open-add">\uC0C1\uB300 \uCD94\uAC00</button>
-      <button class="btn ghost" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
-    </div>
-  </div>` : "";
-    return `${themeMeta(app2, "\uB0B4 \uC0AC\uB78C\uB4E4", { who })}
-  <main class="docpage people" data-page="people">
-    <section class="doc-cover">
-      <div class="kick"><span>\uB0B4 \uC0AC\uB78C\uB4E4</span><span class="kick-sep"></span><span>\uC0DD\uC77C\uB9CC \uC54C\uBA74</span></div>
-      <h1 class="doc-h">\uC0AC\uB78C\uB9C8\uB2E4,<br/>\uCF00\uBBF8\uB294 \uB2E4\uB974\uB2C8\uAE4C</h1>
-      <p class="doc-lead">${all.length ? `${all.length}\uBA85\uACFC \uCF00\uBBF8\uB97C \uBD24\uC5B4\uC694. \uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uC77C\uACF1 \uC7A5\uC774 \uC5F4\uB9BD\uB2C8\uB2E4.` : "\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uADF8 \uC0AC\uB78C\uACFC \uB0B4 \uC0AC\uC8FC\uAC00 \uC5B4\uB514\uC11C \uB9DE\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uC77C\uACF1 \uC7A5\uC73C\uB85C \uD3BC\uCCD0 \uBCFC \uC218 \uC788\uC5B4\uC694."}</p>
-    </section>
-    ${filters}
-    ${filterEmpty}
-    ${grid}
-    ${guide}
-    ${samples}
-    ${empty}
-    ${all.length >= 2 ? `<div class="ppl-tools">
-      ${app2.ui.selectMode ? '<button class="btn ghost sm" data-act="toggle-select">\uC120\uD0DD \uADF8\uB9CC\uB450\uAE30</button>' : '<button class="btn ghost sm" data-act="toggle-select">\uC5EC\uB7EC \uBA85 \uBE44\uAD50\uD558\uAE30</button>'}
-      <button class="btn ghost sm" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
-    </div>` : ""}
-    ${app2.ui.selectMode ? `<div class="compare-bar">
-      <span>${app2.ui.selected.length}\uBA85 \uC120\uD0DD</span>
-      <button class="btn primary sm" data-act="open-group" ${app2.ui.selected.length >= 2 ? "" : "disabled"}>${app2.ui.selected.length >= 3 ? "\uBAA8\uC784 \uCF00\uBBF8 \uBCF4\uAE30" : "\uB458 \uC0AC\uC774 \uCF00\uBBF8"}</button>
-    </div>` : ""}
-    <p class="colophon">\uC0DD\uC77C\uB85C \uC6D0\uAD6D\uC744 \uC138\uC6B0\uACE0, \uB450 \uC0AC\uB78C\uC758 \uAE30\uC6B4\uC774 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uBD24\uC5B4\uC694. \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC774\uACE0 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>
-  </main>
-  ${tabbar("chemi")}`;
-  }
   function renderInvite(app2) {
     const inv = app2.invite;
     if (!inv) return renderOnboarding(app2);
@@ -9435,9 +9367,19 @@
   };
   var PARA = (t2) => t2 ? `<p class="bn-p">${es2(t2)}</p>` : "";
   var BTN = (label, act, extra = "") => `<button type="button" class="bn-btn" data-act="${act}" ${extra}>${es2(label)}</button>`;
-  var DH = (t2) => t2 ? `<p class="bn-dh">${es2(t2)}</p>` : "";
+  var LIST = (items) => {
+    const list = (items || []).filter(Boolean);
+    if (!list.length) return "";
+    return `<ul class="bn-list">${list.map((x2) => `<li>${es2(x2)}</li>`).join("")}</ul>`;
+  };
+  var TAGS = (items) => {
+    const list = (items || []).filter((x2) => x2 && x2.v);
+    if (!list.length) return "";
+    return `<div class="bn-tags"><span class="bn-tag">${list.map((x2) => `${es2(x2.k)} ${es2(x2.v)}`).join(" \xB7 ")}</span></div>`;
+  };
+  var BLOCK = (title, inner) => inner ? `<div class="bn-block">${title ? `<p class="bn-block-k">${es2(title)}</p>` : ""}${inner}</div>` : "";
   function card({ area, key, tone, label, mid = "", big = "", sub = "", style = "", cls = "", glyph = "plus", aria = "" }) {
-    return `<button type="button" class="bn-card ${tone} ${cls}" style="grid-area:${area};${style}" data-act="bento" data-bento="${key}" aria-expanded="false" aria-controls="bn-d-${key}"${aria ? ` aria-label="${esc(aria)}"` : ""}>
+    return `<button type="button" class="bn-card ${tone} ${cls}" style="grid-area:${area};${style}" data-act="bento" data-bento="${key}" aria-controls="bn-s-${key}"${aria ? ` aria-label="${esc(aria)}"` : ""}>
     <span class="bn-k">${es2(label)}</span>
     ${mid ? `<span class="bn-mid">${es2(mid)}</span>` : ""}
     ${big ? `<span class="bn-big">${big}</span>` : ""}
@@ -9445,19 +9387,39 @@
     <span class="bn-tap ${glyph === "arrow" ? "arrow" : "plus"}" aria-hidden="true">${glyph === "arrow" ? "\u2197" : "\uFF0B"}</span>
   </button>`;
   }
-  function detail(key, label, bodyHtml) {
-    return `<section class="bn-detail" id="bn-d-${key}" data-bento-detail="${key}" hidden>
-    <div class="bn-d-in">
-      <p class="bn-d-k">${es2(label)}</p>
-      ${bodyHtml}
-      <button type="button" class="bn-close" data-act="bento-close" aria-label="\uC0C1\uC138 \uC811\uAE30">\uC811\uAE30</button>
+  function section(key, no, label, title, bodyHtml) {
+    return `<section class="bn-sec" id="bn-s-${key}" data-bento-sec="${key}">
+    <div class="bn-sec-h">
+      <p class="bn-sec-k" id="bn-sk-${key}"><i>${no}</i>${es2(label)}</p>
+      <button type="button" class="bn-sec-up" data-act="bento-top" aria-label="\uC704\uB85C">\u2191</button>
     </div>
+    ${title ? `<p class="bn-sec-t" aria-labelledby="bn-sk-${key}">${es2(title)}</p>` : ""}
+    <div class="bn-sec-b">${bodyHtml}</div>
   </section>`;
   }
-  function pageShell(app2, tab, { title, sub, chips = "" }, gridCls, cards, details, openKey) {
-    const open = openKey || "";
+  function whySection(app2, no, key) {
+    const { lead, rows, basis } = evidenceRows(app2, key);
+    return section(
+      "why",
+      no,
+      "\uC0AC\uC8FC \uADFC\uAC70",
+      "\uC65C \uC774\uB807\uAC8C \uB098\uC654\uB098\uC694",
+      PARA(lead) + ROWS(rows) + `<p class="bn-note">\uACC4\uC0B0 \uAE30\uC900 \u2014 ${es2(basis)}. \uC0AC\uAC74\uC744 \uC608\uC5B8\uD558\uC9C0 \uC54A\uACE0, \uC624\uB298 \uC5B4\uB5BB\uAC8C \uC4F0\uBA74 \uC88B\uC744\uC9C0\uB9CC \uBD05\uB2C8\uB2E4.</p>`
+    );
+  }
+  function checklist(app2, checks) {
+    if (!checks.length) return "";
+    return `<div class="bn-checks" data-hub-checklist>
+    ${checks.map((c2) => {
+      var _a;
+      const on = Boolean((_a = app2.checks) == null ? void 0 : _a[c2.id]);
+      return `<button type="button" class="chk ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on ? "true" : "false"}"><span class="box" aria-hidden="true"></span><span class="tx">${es2(c2.text)}</span></button>`;
+    }).join("")}
+  </div>`;
+  }
+  function pageShell(app2, tab, { title, sub, chips = "" }, gridCls, cards, sections, openKey) {
     return `${topbar(app2, { meta: false })}
-  <main class="bento" data-bento-page="${tab}" data-open="${esc(open)}">
+  <main class="bento" data-bento-page="${tab}" data-open="${esc(openKey || "")}">
     <div class="bn-head">
       <div class="bn-head-l">
         <h1 class="bn-h1">${es2(title)}</h1>
@@ -9468,13 +9430,13 @@
     <div class="bn-grid ${gridCls}">
       ${cards}
     </div>
-    <div class="bn-details">${details}</div>
+    <div class="bn-sections">${sections}</div>
   </main>
   ${tabbar(tab)}`;
   }
   var CHIP = (label, act, extra = "") => `<button type="button" class="bn-chip" data-act="${act}" ${extra}>${es2(label)}</button>`;
   function renderTodayBento(app2) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d, _e2, _f, _g;
     const h2 = app2.todayHub;
     const sd = app2.sajuDetail;
     const w2 = app2.dailyWellbeing;
@@ -9562,67 +9524,63 @@
         glyph: "arrow"
       })
     ].join("");
-    const details = [
-      detail("score", "\uC624\uB298 \uC810\uC218", [
-        PARA(`\uC624\uB298 \uC9C0\uC218\uB294 \uB0B4 \uC6D0\uAD6D\uACFC \uC624\uB298 \uB0A0\uC9DC\uAC00 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uACC4\uC0B0\uD588\uC5B4\uC694. ${h2.tierWord} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0\uC774\uC5D0\uC694.`),
-        ROWS([
+    const peopleLinks = (peopleMatch.links || []).length ? `<div class="bn-ppl">${peopleMatch.links.map((l2) => `<button type="button" class="bn-ppl-i ${l2.role}" data-act="open-person" data-id="${esc(l2.id)}"><b>${es2(l2.name)}</b><span>${l2.score}\uC810 \xB7 ${es2(l2.line)}</span></button>`).join("")}</div>` : peopleMatch.empty ? `<p class="bn-note">${es2(peopleMatch.empty)}</p>` : "";
+    const bite = item("night", "bite");
+    const sections = [
+      section(
+        "score",
+        "01",
+        "\uC624\uB298 \uC810\uC218",
+        `${h2.score}\uC810 \xB7 ${h2.tierWord}`,
+        PARA(`\uC624\uB298 \uC9C0\uC218\uB294 \uB0B4 \uC6D0\uAD6D\uACFC \uC624\uB298 \uB0A0\uC9DC\uAC00 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uACC4\uC0B0\uD588\uC5B4\uC694. ${h2.tierWord} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0\uC774\uC5D0\uC694.`) + ROWS([
           { k: "\uC77C\uC9C4", v: `${h2.iljinLabel} \xB7 ${h2.elementLabel}` },
-          { k: "\uACB0\uC815", v: `${decMark2(dcs.code)} ${dcs.label}` }
-        ]),
-        PARA(dcs.why),
-        `<p class="bn-note">${es2(CALM.score)}</p>`,
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}${BTN("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")}</div>`
-      ].join("")),
-      detail("one", "\uC624\uB298 \uD55C \uC904", [
-        PARA("\uD558\uB8E8\uB97C \uC624\uC804\xB7\uC624\uD6C4\xB7\uBC24\uC73C\uB85C \uB098\uB220\uC11C \uBD24\uC5B4\uC694. \uC9C0\uAE08 \uC5B4\uB290 \uCABD\uC778\uC9C0\uBD80\uD130 \uBCF4\uC138\uC694."),
-        DH("\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24"),
-        ROWS(timeRows),
-        PARA(tomorrow.body),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-2"')}${BTN("\uC624\uB298 \uCE74\uB4DC \uC800\uC7A5", "open-today-share")}</div>`
-      ].join("")),
-      detail("act", "\uBC14\uB85C \uD560 \uAC83", [
-        PARA("\uC624\uB298\uC740 \uC774 \uD55C \uAC00\uC9C0\uB9CC \uD558\uBA74 \uB3FC\uC694. \uB098\uBA38\uC9C0\uB294 \uB0B4\uC77C\uB85C \uB118\uACA8\uB3C4 \uB3FC\uC694."),
-        ROWS([
-          { k: "\uD53C\uD560 \uC2E4\uC218", v: h2.summary.mistake },
-          { k: "\uB204\uAC00 \uAC74\uB4DC\uB824\uB3C4 \uB118\uAE30\uB294 \uBC95", v: line(handle) }
-        ]),
-        checks.length ? `<p class="bn-dh">\uC624\uB298 \uD574\uCE58\uC6B8 \uC791\uC740 \uAC83</p>
-          <div class="bn-checks" data-hub-checklist>
-            ${checks.map((c2) => {
-          var _a2;
-          const on = Boolean((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]);
-          return `<button type="button" class="chk ${on ? "on" : ""}" data-act="check-item" data-check="${c2.id}" aria-pressed="${on ? "true" : "false"}"><span class="box" aria-hidden="true"></span><span class="tx">${es2(c2.text)}</span></button>`;
-        }).join("")}
-          </div>` : "",
-        `<div class="bn-act">${BTN("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-3"')}</div>`
-      ].join("")),
-      detail("energy", "\uC624\uB298 \uAE30\uC6B4", [
-        PARA(line(focus)),
-        ROWS([
-          { k: "\uC798 \uBD99\uB294 \uC0AC\uB78C", v: line(peopleMatch) },
-          { k: "\uACE8\uB4E0\uD0C0\uC784", v: h2.golden },
-          { k: "\uC624\uB298\uC758 \uC77C\uC9C4", v: `${h2.iljinLabel} \xB7 ${h2.elementLabel}` }
-        ]),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-3"')}</div>`
-      ].join("")),
-      detail("body", w2 ? "\uC624\uB298 \uBAB8" : "\uC624\uB298 \uBAB8", w2 ? [
-        PARA(w2.body),
-        ROWS([
+          { k: "\uACB0\uC815", v: `${decMark2(dcs.code)} ${dcs.label}` },
+          { k: "\uACE8\uB4E0\uD0C0\uC784", v: h2.golden }
+        ]) + PARA(dcs.why) + `<p class="bn-note">${es2(CALM.score)}</p><div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}${BTN("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")}</div>`
+      ),
+      section(
+        "one",
+        "02",
+        "\uC624\uB298 \uC2DC\uAC04\uB300\uBCC4 \uD750\uB984",
+        "\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24\uC73C\uB85C \uBCF4\uB294 \uC624\uB298",
+        ROWS(timeRows) + BLOCK("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", PARA(week.body)) + BLOCK("\uC81C\uC77C \uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04", (item("day", "golden").chip ? `<p class="bn-block-v">${es2(item("day", "golden").chip)}</p>` : "") + PARA(item("day", "golden").body)) + BLOCK("\uB0B4\uC77C\uC740 \uBBF8\uB9AC \uBCF4\uBA74", (tomorrow.chip ? `<p class="bn-block-v">${es2(tomorrow.chip)}</p>` : "") + PARA(tomorrow.body)) + `<div class="bn-act">${BTN("\uC624\uB298 \uCE74\uB4DC \uC800\uC7A5", "open-today-share")}</div>`
+      ),
+      section(
+        "act",
+        "03",
+        "\uC624\uB298 \uD589\uB3D9 \uAC00\uC774\uB4DC",
+        h2.summary.move,
+        PARA("\uC624\uB298\uC740 \uC774 \uD55C \uAC00\uC9C0\uB9CC \uD558\uBA74 \uB3FC\uC694. \uB098\uBA38\uC9C0\uB294 \uB0B4\uC77C\uB85C \uB118\uACA8\uB3C4 \uB3FC\uC694.") + BLOCK("\uD53C\uD560 \uC2E4\uC218", PARA(h2.summary.mistake)) + BLOCK("\uC77C \xB7 \uACB0\uC815 \uD0C0\uC774\uBC0D", PARA(item("work", "worktime").body)) + BLOCK("\uC9C0\uAC11 \uC870\uC2EC\uD560 \uC21C\uAC04", PARA(item("work", "money").body)) + BLOCK("\uC9D1\uC911 \uC798 \uB418\uB294 \uC790\uB9AC", PARA(focus.body)) + BLOCK("\uB534\uAE38 \uC0C8\uB294 \uD3EC\uC778\uD2B8", PARA(item("work", "distract").body)) + BLOCK(`\uC624\uB298 \uD574\uCE58\uC6B8 \uC791\uC740 \uAC83 ${checks.length}\uAC1C`, checklist(app2, checks)) + `<div class="bn-act">${BTN("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-3"')}</div>`
+      ),
+      section(
+        "energy",
+        "04",
+        "\uC0AC\uB78C \uB9CC\uB0A0 \uB54C",
+        "\uC624\uB298 \uB204\uAD6C\uC640 \uC798 \uBD99\uACE0 \uB204\uAD6C\uC640 \uC5B4\uAE0B\uB098\uB294\uC9C0",
+        BLOCK("\uC624\uB298 \uC798 \uBA39\uD788\uB294 \uD1A1 \uB9D0\uD22C", PARA(talk.body)) + BLOCK("\uC798 \uBD99\uB294 \uC0AC\uB78C \xB7 \uD53C\uD560 \uC0AC\uB78C", PARA(peopleMatch.body) + peopleLinks) + BLOCK("\uB04C\uB9AC\uB294 \uC0AC\uB78C vs \uB3C4\uC6C0 \uB418\uB294 \uC0AC\uB78C", ROWS(item("people", "attract").rows)) + BLOCK("\uB204\uAC00 \uAC74\uB4DC\uB824\uB3C4 \uB118\uAE30\uB294 \uBC95", PARA(handle.body)) + BLOCK("\uC785 \uBC16\uC5D0 \uB0B4\uC9C0 \uB9D0 \uB9D0", PARA(words.body)) + BLOCK("\uAC89\uACFC \uC18D\uC774 \uB2E4\uB978 \uC774\uC720", PARA(item("people", "gap").body)) + `<div class="bn-act">${BTN("\uCF00\uBBF8 \uBCF4\uAE30", "go-chemi")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-3"')}</div>`
+      ),
+      section(
+        "body",
+        "05",
+        "\uC624\uB298 \uBAB8 \xB7 \uC74C\uC2DD \xB7 \uC0C9 \xB7 \uBC29\uC704",
+        w2 ? `${w2.label} \uCCB4\uC9C8 \xB7 ${((_d = (_c = w2.today) == null ? void 0 : _c.condition) == null ? void 0 : _d.label) || "\uC624\uB298 \uCEE8\uB514\uC158"}` : "\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB354 \uB9DE\uCDB0\uC838\uC694",
+        w2 ? PARA(w2.body) + ROWS([
           ...(w2.meals || []).slice(0, 3).map((m2) => ({ k: m2.when, v: m2.menu })),
+          { k: "\uC785\uC5D0", v: w2.eat },
           { k: "\uC6C0\uC9C1\uC784", v: w2.workout || (w2.activity || [])[0] },
           { k: "\uC7A0", v: w2.sleep },
-          { k: "\uB35C\uC5B4\uB0BC \uAC83", v: (w2.avoid || []).join(" \xB7 ") || w2.eat }
-        ]),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-4"')}</div>`
-      ].join("") : [PARA("\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uC624\uB298 \uBAB8\uC758 \uB9AC\uB4EC\uC744 \uB354 \uB9DE\uCDB0 \uB4DC\uB824\uC694."), `<div class="bn-act">${BTN("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time")}</div>`].join("")),
-      detail("amulet", "\uD55C \uC904 \uBD80\uC801", [
-        PARA("\uC624\uB298 \uC774 \uD55C \uC904\uC744 \uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694. \uADF8\uAC78\uB85C \uCDA9\uBD84\uD574\uC694."),
-        ROWS([
-          { k: "\uC785 \uBC16\uC5D0 \uB0B4\uC9C0 \uB9D0 \uB9D0", v: line(words) },
-          { k: "\uC624\uB298 \uC798 \uBA39\uD788\uB294 \uD1A1", v: line(talk) }
-        ]),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-5"')}</div>`
-      ].join(""))
+          { k: "\uB35C\uC5B4\uB0BC \uAC83", v: (w2.avoid || []).join(" \xB7 ") },
+          { k: "\uC624\uB298 \uCEE8\uB514\uC158", v: (_f = (_e2 = w2.today) == null ? void 0 : _e2.condition) == null ? void 0 : _f.line }
+        ]) + BLOCK("\uC624\uB298 \uCC59\uAE38 \uC0C9 \xB7 \uBC29\uC704 \xB7 \uC790\uB9AC", TAGS(bite.chips)) + BLOCK("\uAE30\uBD84 \uD480\uB9AC\uB294 \uD55C \uC785", PARA(bite.body)) + `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-4"')}</div>` : PARA("\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uC624\uB298 \uBAB8\uC758 \uB9AC\uB4EC\uC744 \uB354 \uB9DE\uCDB0 \uB4DC\uB824\uC694.") + `<div class="bn-act">${BTN("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time")}</div>`
+      ),
+      section(
+        "amulet",
+        "06",
+        "\uD55C \uC904 \uBD80\uC801",
+        h2.amulet,
+        PARA("\uC624\uB298 \uC774 \uD55C \uC904\uC744 \uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694. \uADF8\uAC78\uB85C \uCDA9\uBD84\uD574\uC694.") + BLOCK("\uC624\uB298 \uBE44\uC6B8 \uAC83 \uD558\uB098", PARA(item("night", "empty").body)) + BLOCK("\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", PARA(item("night", "chance").body)) + BLOCK("\uC7A0\uB4E4\uAE30 \uC804\uC5D0 \uD138\uACE0 \uAC08 \uC0DD\uAC01", PARA(item("night", "night").body)) + `<div class="bn-act">${BTN("\uC624\uB298 \uCE74\uB4DC \uC800\uC7A5", "open-today-share")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-5"')}</div>`
+      ),
+      whySection(app2, "07", "today-1")
     ].join("");
     return pageShell(
       app2,
@@ -9630,13 +9588,13 @@
       { title: "\uC624\uB298\uC758 \uC0AC\uC8FC", sub: `${h2.dateLabel} \xB7 ${h2.iljinLabel}`, chips: CHIP("\uB0B4 \uC0AC\uC8FC", "go-me") + CHIP("\uCC98\uBC29", "open-prescription") },
       "g-today",
       cards,
-      details,
-      (_c = app2.ui.bentoOpen) == null ? void 0 : _c.today
+      sections,
+      (_g = app2.ui.bentoOpen) == null ? void 0 : _g.today
     );
   }
   var PILL_ORDER = ["year", "month", "day", "hour"];
   function renderMeBento(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w;
     const sd = app2.sajuDetail;
     const r2 = app2.self;
     if (!app2.me || !sd || !r2) return renderHome(app2);
@@ -9652,6 +9610,7 @@
     const next = (_b = sd.daeun) == null ? void 0 : _b.next;
     const year = sd.year || {};
     const month = sd.month || {};
+    const story = ((_c = sd.story) == null ? void 0 : _c.pillars) || [];
     const cards = [
       card({
         area: "pillars",
@@ -9669,7 +9628,7 @@
         key: "score",
         tone: "c-lime",
         label: "\uAE30\uC9C8 \uC810\uC218",
-        big: `<b data-count="${(_c = sd.strength.score) != null ? _c : 50}">${(_d = sd.strength.score) != null ? _d : 50}</b><i>\uC810</i>`,
+        big: `<b data-count="${(_d = sd.strength.score) != null ? _d : 50}">${(_e2 = sd.strength.score) != null ? _e2 : 50}</b><i>\uC810</i>`,
         sub: sd.strength.plain
       }),
       card({
@@ -9685,7 +9644,7 @@
         key: "strong",
         tone: "c-ink",
         label: "\uAC15\uC810 \xB7 \uBA39\uD788\uB294 \uC790\uB9AC",
-        big: `<span class="bn-q">${es2(((_e2 = areas.work) == null ? void 0 : _e2.head) || sd.geukguk.plain)}</span>`,
+        big: `<span class="bn-q">${es2(((_f = areas.work) == null ? void 0 : _f.head) || sd.geukguk.plain)}</span>`,
         sub: `\uB9DE\uB294 \uC77C \xB7 ${(sd.geukguk.fit || "").split(" \xB7 ")[0]}`
       }),
       card({
@@ -9707,66 +9666,92 @@
         glyph: "arrow"
       })
     ].join("");
-    const details = [
-      detail("pillars", "\uC0AC\uC8FC \uB124 \uAE30\uB465", [
-        PARA("\uBE68\uAC04 \uCE78\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uC77C\uC8FC\uC608\uC694. \uCE78\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC \uC774\uC57C\uAE30\uAC00 \uC5F4\uB824\uC694."),
-        `<div class="bn-visual">${vPillars(sd.pillars, sd.hasHour)}</div>`,
-        ROWS(PILL_ORDER.map((k2) => {
-          var _a2;
-          const p2 = (((_a2 = sd.story) == null ? void 0 : _a2.pillars) || []).find((x2) => x2.key === k2);
-          return p2 ? { k: p2.label, v: p2.headline } : null;
-        })),
-        `<div class="bn-act">${BTN("\uAE30\uB465 \uC790\uC138\uD788", "ilju-detail")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-2"')}</div>`
-      ].join("")),
-      detail("score", "\uAE30\uC9C8 \uC810\uC218", [
-        PARA(sd.strength.desc),
-        `<div class="bn-visual">${vBars({ bars: sd.bars })}</div>`,
-        ROWS([
+    const pillarBlocks = PILL_ORDER.map((k2) => {
+      const p2 = story.find((x2) => x2.key === k2);
+      if (!p2) return "";
+      return BLOCK(
+        `${p2.label}${p2.field ? ` \xB7 ${p2.field}` : ""}${p2.stage ? ` \xB7 ${p2.stage}` : ""}`,
+        `<p class="bn-block-v">${es2(p2.headline)}</p>` + PARA(p2.body) + (p2.hidden ? `<p class="bn-note">${es2(p2.hidden)}</p>` : "") + (p2.stagePlain ? `<p class="bn-note">${es2(p2.stagePlain)}</p>` : "")
+      );
+    }).join("");
+    const areaBlocks = ["work", "money", "love", "people"].map((k2) => {
+      const a2 = areas[k2];
+      if (!a2) return "";
+      return BLOCK(a2.title, `<p class="bn-block-v">${es2(a2.head)}</p>` + PARA(a2.body) + (a2.tip ? `<p class="bn-note">${es2(a2.tip)}</p>` : ""));
+    }).join("");
+    const sections = [
+      section(
+        "pillars",
+        "01",
+        "\uC0AC\uC8FC \uB124 \uAE30\uB465",
+        sd.hasHour ? "\uC5F0 \xB7 \uC6D4 \xB7 \uC77C \xB7 \uC2DC \uB124 \uC790\uB9AC" : "\uC2DC\uAC04\uC744 \uBAB0\uB77C \uC138 \uC790\uB9AC\uB85C \uBD24\uC5B4\uC694",
+        PARA("\uBE68\uAC04 \uCE78\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uC77C\uC8FC\uC608\uC694. \uC790\uB9AC\uB9C8\uB2E4 \uB2E4\uB978 \uC5BC\uAD74\uC774 \uB098\uC640\uC694.") + `<div class="bn-visual">${vPillars(sd.pillars, sd.hasHour)}</div>` + ROWS(PILL_ORDER.map((k2) => {
+          const p2 = byKey[k2];
+          return p2 ? { k: p2.label, v: `${p2.stem}${p2.branch} \xB7 ${elLabel3(p2.stemElement)} \xB7 ${elLabel3(p2.branchElement)}` } : { k: "\uC2DC\uC8FC", v: "\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uCC44\uC6CC\uC838\uC694" };
+        })) + pillarBlocks + `<div class="bn-act">${BTN("\uAE30\uB465 \uC790\uC138\uD788", "ilju-detail")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-2"')}</div>`
+      ),
+      section(
+        "score",
+        "02",
+        "\uAE30\uC9C8 \uC810\uC218 \xB7 \uC624\uD589 \uBD84\uD3EC",
+        sd.strength.plain,
+        PARA(sd.strength.desc) + `<div class="bn-visual">${vBars({ bars: sd.bars })}</div>` + ROWS([
           { k: "\uB118\uCE58\uB294 \uAE30\uC6B4", v: `${sd.strong.label} \u2014 ${sd.strong.text}` },
-          { k: "\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4", v: `${sd.weak.label} \u2014 ${sd.weak.text}` }
-        ]),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-4"')}</div>`
-      ].join("")),
-      detail("nature", "\uD575\uC2EC \uC131\uD5A5", [
-        PARA(r2.innate),
-        PARA(r2.character.fact),
-        ROWS([
-          { k: "\uC77C\uC8FC", v: `${day.stem || ""}${day.branch || ""} \u2014 ${clip(((_i = (_h = (_g = (_f = sd.panels) == null ? void 0 : _f.day) == null ? void 0 : _g.rows) == null ? void 0 : _h[0]) == null ? void 0 : _i.read) || sd.dayPoint, 40)}` },
-          { k: "\uAC89\uACFC \uC18D", v: clip(((_k = (((_j = sd.story) == null ? void 0 : _j.pillars) || []).find((x2) => x2.key === "day")) == null ? void 0 : _k.hidden) || "", 44) }
-        ]),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-1"')}</div>`
-      ].join("")),
-      detail("strong", "\uAC15\uC810 \xB7 \uBA39\uD788\uB294 \uC790\uB9AC", [
-        PARA(sd.geukguk.desc),
-        ROWS([
+          { k: "\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4", v: `${sd.weak.label} \u2014 ${sd.weak.text}` },
+          { k: "\uAC15\uC57D", v: `${sd.strength.label || sd.strength.plain}${sd.strength.score != null ? ` \xB7 ${sd.strength.score}\uC810` : ""}` },
+          { k: "\uACA9", v: `${sd.geukguk.name} \u2014 ${sd.geukguk.plain}` },
+          ((_g = sd.yongsin) == null ? void 0 : _g.element) ? { k: "\uC0B4\uB9AC\uB294 \uAE30\uC6B4", v: `${elLabel3(sd.yongsin.element)} \u2014 ${sd.yongsin.why || ""}` } : null
+        ]) + (sd.strong.life ? BLOCK("\uB118\uCE60 \uB54C", PARA(sd.strong.life)) : "") + `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-4"')}</div>`
+      ),
+      section(
+        "nature",
+        "03",
+        "\uD575\uC2EC \uC131\uD5A5",
+        r2.character.nickname,
+        PARA(r2.innate) + PARA(r2.character.fact) + ROWS([
+          { k: "\uC77C\uC8FC", v: `${day.stem || ""}${day.branch || ""} \u2014 ${clip(((_k = (_j = (_i = (_h = sd.panels) == null ? void 0 : _h.day) == null ? void 0 : _i.rows) == null ? void 0 : _j[0]) == null ? void 0 : _k.read) || sd.dayPoint, 60)}` },
+          { k: "\uAC89\uACFC \uC18D", v: clip((story.find((x2) => x2.key === "day") || {}).hidden || "", 60) },
+          { k: "\uB124 \uAE30\uB465 \uD55C \uC904", v: ((_m = (_l = sd.story) == null ? void 0 : _l.summary) == null ? void 0 : _m.headline) || "" }
+        ]) + LIST(((_o = (_n = sd.story) == null ? void 0 : _n.summary) == null ? void 0 : _o.paragraphs) || []) + `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-1"')}</div>`
+      ),
+      section(
+        "strong",
+        "04",
+        "\uAC15\uC810 \xB7 \uBA39\uD788\uB294 \uC790\uB9AC",
+        `${sd.geukguk.name} \xB7 ${sd.geukguk.plain}`,
+        PARA(sd.geukguk.desc) + ROWS([
           { k: "\uB9DE\uB294 \uC77C", v: sd.geukguk.fit },
-          { k: "\uC77C\uD560 \uB54C", v: (_l = areas.work) == null ? void 0 : _l.tip },
-          { k: "\uB3C8 \uC4F8 \uB54C", v: (_m = areas.money) == null ? void 0 : _m.tip },
-          { k: "\uC0AC\uB78C \uC0AC\uC774", v: (_n = areas.people) == null ? void 0 : _n.tip }
-        ]),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-5"')}</div>`
-      ].join("")),
-      detail("weak", "\uC57D\uC810 \xB7 \uC870\uC2EC\uD560 \uC810", [
-        PARA(`\uBE44\uC5B4 \uC788\uB294 ${sd.weak.label} \uAE30\uC6B4\uC740 \uCC44\uC6CC\uC57C \uD3B8\uD574\uC838\uC694. \uADF8 \uC790\uB9AC\uAC00 \uD750\uB824\uC9C8 \uB54C \uC774\uB7F0 \uC77C\uC774 \uC0DD\uACA8\uC694.`),
-        ROWS([
-          { k: "\uCEE8\uB514\uC158", v: (_o = sd.weak.life) == null ? void 0 : _o.condition },
-          { k: "\uC0AC\uB78C \uC0AC\uC774", v: (_p = sd.weak.life) == null ? void 0 : _p.relation },
-          { k: "\uC77C\uD560 \uB54C", v: (_q = sd.weak.life) == null ? void 0 : _q.work },
-          { k: "\uCC44\uC6B0\uB294 \uBC95", v: (sd.weak.fills || []).join(" \xB7 ") }
-        ]),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-6"')}</div>`
-      ].join("")),
-      detail("flow", "\uC62C\uD574 \xB7 \uD750\uB984", [
-        PARA((cur == null ? void 0 : cur.tip) || year.head),
-        ROWS([
+          { k: "\uC77C\uD560 \uB54C", v: (_p = areas.work) == null ? void 0 : _p.tip },
+          { k: "\uB3C8 \uC4F8 \uB54C", v: (_q = areas.money) == null ? void 0 : _q.tip },
+          { k: "\uC0AC\uB78C \uC0AC\uC774", v: (_r = areas.people) == null ? void 0 : _r.tip }
+        ]) + areaBlocks + `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-5"')}</div>`
+      ),
+      section(
+        "weak",
+        "05",
+        "\uC57D\uC810 \xB7 \uC870\uC2EC\uD560 \uC810",
+        `\uBE44\uC5B4 \uC788\uB294 ${sd.weak.label} \uAE30\uC6B4\uC744 \uCC44\uC6B0\uBA74 \uD3B8\uD574\uC838\uC694`,
+        PARA("\uADF8 \uC790\uB9AC\uAC00 \uD750\uB824\uC9C8 \uB54C \uC774\uB7F0 \uC77C\uC774 \uC0DD\uACA8\uC694.") + ROWS([
+          { k: "\uCEE8\uB514\uC158", v: (_s = sd.weak.life) == null ? void 0 : _s.condition },
+          { k: "\uC0AC\uB78C \uC0AC\uC774", v: (_t = sd.weak.life) == null ? void 0 : _t.relation },
+          { k: "\uC77C\uD560 \uB54C", v: (_u = sd.weak.life) == null ? void 0 : _u.work },
+          { k: "\uCC44\uC6B0\uB294 \uBC95", v: (sd.weak.fills || []).join(" \xB7 ") },
+          { k: "\uACB9\uCCD0 \uBE44\uB294 \uC790\uB9AC", v: (sd.weak.also || []).join(" \xB7 ") }
+        ]) + `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-6"')}</div>`
+      ),
+      section(
+        "flow",
+        "06",
+        "\uC62C\uD574 \uD750\uB984 \xB7 \uB300\uC6B4",
+        cur ? `${cur.ganzhi} \xB7 ${cur.stemGod}` : year.label || "\uC62C\uD574 \uD750\uB984",
+        PARA((cur == null ? void 0 : cur.tip) || year.head) + ROWS([
           { k: "\uC9C0\uAE08 10\uB144", v: cur ? `${cur.ganzhi} \xB7 ${cur.stemGod} \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4` : "" },
-          { k: "\uC62C\uD574", v: `${year.label || ""} \u2014 ${year.body || ""}`.trim() },
-          { k: "\uC774\uB2EC", v: `${month.label || ""} \u2014 ${month.body || ""}`.trim() },
+          { k: "\uC62C\uD574", v: `${year.label || ""} ${year.pillar || ""} ${year.stemGod || ""}`.trim() },
+          { k: "\uC774\uB2EC", v: `${month.label || ""} ${month.pillar || ""} ${month.stemGod || ""}`.trim() },
           { k: "\uB2E4\uC74C 10\uB144", v: next ? `${next.ganzhi} \xB7 ${next.stemGod} \xB7 ${next.startAge}\uC0B4\uBD80\uD130` : "" }
-        ]),
-        PARA(year.caution ? `\uC870\uC2EC\uD560 \uAC83 \u2014 ${year.caution}` : ""),
-        `<div class="bn-act">${BTN("\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC \uC800\uC7A5", "open-self-share")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')}</div>`
-      ].join(""))
+        ]) + BLOCK("\uC62C\uD574", PARA(year.body) + (year.chance ? `<p class="bn-note">\uAE30\uD68C \u2014 ${es2(year.chance)}</p>` : "") + (year.caution ? `<p class="bn-note">\uC870\uC2EC\uD560 \uAC83 \u2014 ${es2(year.caution)}</p>` : "")) + BLOCK("\uC774\uB2EC", PARA(month.body) + (month.branchLine ? `<p class="bn-note">${es2(month.branchLine)}</p>` : "")) + BLOCK("10\uB144 \uB300\uC6B4", (((_v = sd.daeun) == null ? void 0 : _v.list) || []).slice(0, 4).map((x2) => `<div class="bn-row"><span class="bn-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="bn-rv">${es2(x2.ganzhi)} \xB7 ${es2(x2.stemGod)}${x2.tip ? ` \u2014 ${es2(x2.tip)}` : ""}</span></div>`).join("")) + `<div class="bn-act">${BTN("\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC \uC800\uC7A5", "open-self-share")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')}</div>`
+      ),
+      whySection(app2, "07", "me-2")
     ].join("");
     return pageShell(
       app2,
@@ -9774,12 +9759,12 @@
       { title: "\uB0B4 \uC0AC\uC8FC", sub: `${app2.state.me.name} \xB7 ${birthLabel(app2.state.me)}`, chips: CHIP("\uC624\uB298", "go-today") + CHIP("\uCF00\uBBF8", "go-chemi") },
       "g-me",
       cards,
-      details,
-      (_r = app2.ui.bentoOpen) == null ? void 0 : _r.me
+      sections,
+      (_w = app2.ui.bentoOpen) == null ? void 0 : _w.me
     );
   }
   function renderChemiBento(app2) {
-    var _a, _b, _c, _d, _e2;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j;
     const v2 = pairView(app2);
     const {
       pair,
@@ -9810,20 +9795,15 @@
     } = v2;
     const situations = meta.situations || SITUATIONS;
     const sitLabel = ((_a = situations.find((s2) => s2.key === sit)) == null ? void 0 : _a.label) || "";
+    const strip = (t2, name) => String(t2 || "").split(name).join("").replace(/^\s*쪽은\s*/, "").trim();
+    const workPlain = strip(origin.work.a, a2.name);
+    const lifePlain = strip(origin.life.a, a2.name);
+    const sameWork = Boolean(workPlain) && workPlain === strip(origin.work.b, b2.name);
+    const sameLife = Boolean(lifePlain) && lifePlain === strip(origin.life.b, b2.name);
     const elA = a2.dayElement;
     const elB = b2.dayElement;
     const fA = EL_FACE[elA] || EL_FACE.\uC218;
     const fB = EL_FACE[elB] || EL_FACE.\uC218;
-    const modeBody = mode === "work" ? ROWS([
-      { k: "\uC77C\uD560 \uB54C", v: clip(origin.work.a, 58) },
-      { k: `${b2.name} \uCABD`, v: clip(origin.work.b, 58) },
-      { k: "\uBD80\uB52A\uD788\uB294 \uC9C0\uC810", v: clip(origin.work.diff, 44) }
-    ]) : ROWS([
-      { k: "\uC0AC\uC11D\uC5D0\uC11C", v: clip(origin.life.a, 52) },
-      { k: `${b2.name} \uCABD`, v: clip(origin.life.b, 52) },
-      { k: "\uC11C\uC6B4\uD55C \uB0A0", v: clip(origin.life.diff, 44) },
-      { k: "\uD3B8\uD574\uC9C0\uB294 \uBC95", v: clip(origin.life.comfort, 40) }
-    ]);
     const cards = [
       card({
         area: "alias",
@@ -9880,95 +9860,248 @@
         glyph: "arrow"
       })
     ].join("");
-    const details = [
-      detail("alias", `\uB450 \uC0AC\uB78C \xB7 ${meta.kicker}`, [
-        PARA(meet.line),
-        ROWS([
+    const talkBlocks = SITUATIONS.map((s2) => {
+      const t2 = talkOf(pair, s2.key);
+      return BLOCK(
+        s2.label,
+        PARA(t2.point) + ROWS([
+          { k: "\uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694", v: t2.cheats[0] },
+          { k: "\uD55C \uBC88 \uB354", v: t2.cheats[1] },
+          { k: "\uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", v: t2.bans[0] },
+          { k: "\uAC19\uC774 \uD574\uBCFC \uAC83", v: t2.doTogether || t2.fightTogether }
+        ])
+      );
+    }).join("");
+    const rxItems = [
+      { k: "\uC9C0\uB8B0", v: (rem.mines || [])[0], s: "\uC774 \uB9D0\uC740 \uC624\uB298 \uD2B9\uD788 \uC138\uAC8C \uBC15\uD600\uC694" },
+      { k: "\uCCAB \uB9C8\uB514", v: rem.opener, s: "\uC774 \uD55C \uC904\uB85C \uB9D0\uC744 \uAC78\uC5B4 \uBCF4\uC138\uC694", copy: true },
+      { k: "\uAE30\uBD84 \uD480\uB9AC\uB294 \uD55C \uBC29", v: praiseLine, s: "\uAE30\uBD84\uC774 \uC0C1\uD588\uC744 \uB54C \uC4F0\uB294 \uB9D0" },
+      { k: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC790\uB9AC", v: rem.place, s: "\uC774 \uC790\uB9AC\uC5D0\uC11C \uB9CC\uB098\uBA74 \uD3B8\uD574\uC694" }
+    ].filter((x2) => x2.v);
+    const rxHtml = `<div class="bn-rx">${rxItems.map((x2) => `<div class="bn-rx-i">
+      <p class="bn-rx-k">${es2(x2.k)}</p>
+      <p class="bn-rx-v">${es2(x2.v)}</p>
+      <p class="bn-rx-s">${es2(x2.s)}</p>
+      ${x2.copy ? `<button type="button" class="bn-btn" data-act="copy-first" data-text="${es2(x2.v)}">\uBCF5\uC0AC</button>` : ""}
+    </div>`).join("")}</div>`;
+    const sections = [
+      section(
+        "alias",
+        "01",
+        "\uB450 \uC0AC\uB78C \uAE30\uC6B4 \xB7 \uAD00\uACC4 \uACB0",
+        meet.title || voice.nickname,
+        PARA(meet.line) + ROWS([
           { k: "\uB098", v: `${a2.name} \xB7 ${a2.dayStem}${a2.dayBranch} \uC77C\uC8FC \xB7 ${elLabel3(elA)}` },
           { k: b2.name, v: `${b2.dayStem}${b2.dayBranch} \uC77C\uC8FC \xB7 ${elLabel3(elB)}` },
           { k: "\uC774 \uC0AC\uC774\uC758 \uC694\uB839", v: meet.tip },
           { k: "\uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC", v: (origin.fill || []).slice(0, 2).join(" \xB7 ") },
           { k: "\uAD00\uACC4 \uC8FC\uB3C4\uAD8C", v: `\uB098 \xB7 ${roleLine.me} / ${b2.name} \xB7 ${roleLine.other}` }
-        ]),
-        PARA(clip(roleLine.line, 70)),
-        DH("\uC77C\uD560 \uB54C \xB7 \uC0AC\uC11D\uC5D0\uC11C"),
-        `<div class="sit" role="tablist" aria-label="\uBCF4\uB294 \uBC29\uC2DD">
-        ${[["work", "\uC77C\uD560 \uB54C"], ["life", "\uC0AC\uC11D\uC5D0\uC11C"]].map(([k2, l2]) => `<button type="button" data-act="pair-mode" data-key="${k2}" class="${mode === k2 ? "on" : ""}" role="tab" aria-selected="${mode === k2}">${l2}</button>`).join("")}
-      </div>
-      ${modeBody}`,
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-2"')}</div>`
-      ].join("")),
-      detail("index", "\uCF00\uBBF8 \uC9C0\uC218", [
-        PARA(pair.band.line),
-        ROWS([
-          { k: "\uCD1D\uC810", v: `${pair.score}\uC810 \xB7 ${pair.band.label}` },
-          { k: "\uC624\uB298 \uCF00\uBBF8", v: `${pair.todayScore}\uC810 \xB7 ${((_b = pair.todayBand) == null ? void 0 : _b.label) || ""}` },
-          { k: "\uACC4\uC0B0 \uBC94\uC704", v: (_c = pair.how) == null ? void 0 : _c.label },
-          { k: "\uC77C\uAC04 \uAD00\uACC4", v: `${a2.dayStem} \xB7 ${b2.dayStem} \u2192 \uC0C1\uB300\uB294 \uB0B4\uAC8C ${pair.tenGod}` }
-        ]),
-        PARA((_d = pair.todayBand) == null ? void 0 : _d.line),
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}${BTN("\uD3EC\uC2A4\uD130 \uC800\uC7A5", "open-share")}</div>`
-      ].join("")),
-      detail("topic", "\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", [
-        PARA("\uC774 \uC8FC\uC81C\uB85C \uBA3C\uC800 \uB9D0\uC744 \uAC78\uBA74 \uC624\uB298 \uB300\uD654\uAC00 \uC798 \uD480\uB824\uC694."),
-        ROWS([
+        ]) + PARA(roleLine.line) + (((_b = origin.joins) == null ? void 0 : _b.length) ? BLOCK("\uAE30\uB465\uC774 \uB9CC\uB098\uB294 \uC790\uB9AC", LIST(origin.joins)) : "") + `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-2"')}</div>`
+      ),
+      section(
+        "origin",
+        "02",
+        "\uC77C\uD560 \uB54C vs \uC0AC\uC11D\uC5D0\uC11C",
+        "\uAC19\uC740 \uC0AC\uB78C\uC778\uB370 \uC790\uB9AC\uAC00 \uBC14\uB00C\uBA74 \uACB0\uB3C4 \uBC14\uB00C\uC5B4\uC694",
+        `<div class="bn-vs">
+        <div>
+          <b>\uC77C\uD560 \uB54C</b>
+          ${sameWork ? `<p>\uB458 \uB2E4 ${es2(workPlain)}</p>` : `<p>${es2(origin.work.a)}</p><p>${es2(origin.work.b)}</p>`}
+          <p class="dim">${es2(origin.work.diff)}</p>
+        </div>
+        <div>
+          <b>\uC0AC\uC11D\uC5D0\uC11C</b>
+          ${sameLife ? `<p>\uB458 \uB2E4 ${es2(lifePlain)}</p>` : `<p>${es2(origin.life.a)}</p><p>${es2(origin.life.b)}</p>`}
+          <p class="dim">${es2(origin.life.diff)}</p>
+        </div>
+      </div>` + BLOCK("\uC0AC\uC11D\uC5D0\uC11C \uD3B8\uD574\uC9C0\uB294 \uBC95", PARA(origin.life.comfort)) + BLOCK("\uB9D0\uD22C", ROWS([{ k: "\uB098", v: origin.life.talkA }, { k: b2.name, v: origin.life.talkB }]))
+      ),
+      section(
+        "index",
+        "03",
+        "\uCF00\uBBF8 \uC9C0\uC218",
+        `${pair.score}\uC810 \xB7 ${pair.band.label}`,
+        PARA(pair.band.line) + ROWS([
+          { k: "\uC624\uB298 \uCF00\uBBF8", v: `${pair.todayScore}\uC810 \xB7 ${((_c = pair.todayBand) == null ? void 0 : _c.label) || ""}` },
+          { k: "\uACC4\uC0B0 \uBC94\uC704", v: (_d = pair.how) == null ? void 0 : _d.label },
+          { k: "\uC77C\uAC04 \uAD00\uACC4", v: `${a2.dayStem} \xB7 ${b2.dayStem} \u2192 \uC0C1\uB300\uB294 \uB0B4\uAC8C ${pair.tenGod}` },
+          { k: "\uC77C\uC9C0 \uAD00\uACC4", v: `${a2.dayBranch} \xB7 ${b2.dayBranch} \u2192 ${pair.branchRelation}` },
+          { k: "\uC624\uD589 \uAD00\uACC4", v: `${elLabel3(elA)} \xB7 ${elLabel3(elB)} \u2192 ${((_e2 = pair.elementRelation) == null ? void 0 : _e2.type) === "\uC0DD" ? "\uB0B3\uB294 \uC0AC\uC774" : ((_f = pair.elementRelation) == null ? void 0 : _f.type) === "\uADF9" ? "\uB204\uB974\uB294 \uC0AC\uC774" : "\uAC19\uC740 \uACB0"}` }
+        ]) + PARA((_g = pair.todayBand) == null ? void 0 : _g.line) + `<div class="bn-act">${BTN("\uD3EC\uC2A4\uD130 \uC800\uC7A5", "open-share")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}</div>`
+      ),
+      section(
+        "topic",
+        "04",
+        "\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C",
+        day.talk.topic,
+        PARA("\uC774 \uC8FC\uC81C\uB85C \uBA3C\uC800 \uB9D0\uC744 \uAC78\uBA74 \uC624\uB298 \uB300\uD654\uAC00 \uC798 \uD480\uB824\uC694.") + ROWS([
           { k: "\uC5B4\uC6B8\uB9AC\uB294 \uC790\uB9AC", v: clip(day.talk.place, 44) },
           ...golden ? [{ k: "\uACE8\uB4E0\uD0C0\uC784", v: golden }] : [],
           { k: "\uB458 \uC0AC\uC774", v: clip(day.between.bonds, 60) },
-          { k: "\uC624\uB298\uC740 \uC544\uB084 \uB9D0", v: clip(day.between.avoid, 52) }
-        ]),
-        day.verdict === "caution" ? `<p class="bn-note">${es2(CALM.pair)}</p>` : "",
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}</div>`
-      ].join("")),
-      detail("fit", "\uC798 \uB9DE\uB294 \uAC83", [
-        PARA(closerPoint),
-        DH(`${sitLabel}\uC5D0 \uB9DE\uB294 \uACB0`),
-        ROWS([
+          { k: "\uC624\uB298\uC740 \uC544\uB084 \uB9D0", v: clip(day.between.avoid, 52) },
+          { k: "\uC0C1\uB300 \uC624\uB298 \uC0C1\uD0DC", v: (_h = day.state) == null ? void 0 : _h.line }
+        ]) + PARA((_i = day.state) == null ? void 0 : _i.tip) + (day.verdict === "caution" ? `<p class="bn-note">${es2(CALM.pair)}</p>` : "")
+      ),
+      section(
+        "fit",
+        "05",
+        "\uC798 \uB9DE\uB294 \uC810 \uC0C1\uC138",
+        point,
+        PARA(closerPoint) + ROWS([
           { k: "\uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", v: together },
           { k: "\uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694", v: cheats[0] },
           { k: "\uD55C \uBC88 \uB354", v: cheats[1] },
           { k: "\uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", v: bans[0] }
-        ]),
-        `<div class="sit" role="tablist" aria-label="\uC0C1\uD669 \uACE0\uB974\uAE30">
-        ${situations.map((s2) => `<button type="button" data-act="situation" data-key="${s2.key}" class="${sit === s2.key ? "on" : ""}" role="tab" aria-selected="${sit === s2.key}">${es2(s2.label)}</button>`).join("")}
-      </div>`,
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-4"')}</div>`
-      ].join("")),
-      detail("clash", "\uBD80\uB52A\uD788\uB294 \uAC83", [
-        PARA(day.between.advice),
-        ROWS([
+        ]) + BLOCK("\uB0B4\uAC00 \uBCF4\uB294 \uCABD \xB7 \uC0C1\uB300 \uB208\uC5D0 \uBE44\uCE5C \uB098", ROWS([
+          { k: "\uB0B4\uAC00 \uBCF4\uB294 \uCABD", v: clip(voice.lens.myLens, 60) },
+          { k: `${b2.name} \uB208\uC5D0 \uBE44\uCE5C \uB098`, v: clip(voice.lens.theirLens, 60) },
+          { k: "\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74", v: clip(voice.lens.translated, 54) }
+        ])) + `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-4"')}</div>`
+      ),
+      section(
+        "talk",
+        "06",
+        "\uC0C1\uD669\uBCC4 \uB300\uD654 \uD301",
+        "\uD3C9\uC18C \xB7 \uC2F8\uC6E0\uC744 \uB54C \xB7 \uCE5C\uD574\uC9C0\uACE0 \uC2F6\uC744 \uB54C",
+        talkBlocks + `<div class="bn-act">${BTN("\uCF00\uBBF8 \uC694\uC57D \uBCF5\uC0AC", "copy-chemi")}</div>`
+      ),
+      section(
+        "clash",
+        "07",
+        "\uBD80\uB52A\uD788\uB294 \uC810\uACFC \uC870\uC728\uBC95",
+        fightPoint,
+        PARA(day.between.advice) + ROWS([
           { k: "\uC774 \uB9D0\uC740 \uAE08\uC9C0", v: fightBans[0] },
           { k: "\uD55C \uBC88 \uB354", v: fightBans[1] },
           { k: "\uC870\uC728\uBC95", v: fightCheats[0] },
           { k: "\uD55C \uBC88 \uB354", v: fightCheats[1] },
-          { k: "\uC815\uB9AC\uD55C \uB2E4\uC74C", v: fightAfter }
-        ]),
-        `<p class="bn-note">${es2(CALM.friction)}</p>`,
-        `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-5"')}</div>`
-      ].join("")),
-      detail("closer", "\uCE5C\uD574\uC9C0\uB294 \uBC95", [
-        PARA("\uC624\uB298 \uC774 \uC0AC\uC774\uB97C \uD55C \uCE78 \uC55E\uC73C\uB85C \uC62E\uAE30\uB294 \uB9D0\uB4E4\uC774\uC5D0\uC694."),
-        ROWS([
-          { k: "\uD55C \uBC88 \uB354", v: closerCheats[1] },
-          { k: "\uB0B4\uAC00 \uBCF4\uB294 \uCABD", v: clip(voice.lens.myLens, 60) },
-          { k: `${b2.name} \uB208\uC5D0 \uBE44\uCE5C \uB098`, v: clip(voice.lens.theirLens, 60) },
-          { k: "\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74", v: clip(voice.lens.translated, 54) },
-          { k: "\uC624\uB298 \uAE30\uBD84 \uD480\uB9AC\uB294 \uB9D0", v: praiseLine }
-        ]),
-        `<div class="bn-say"><p>${es2(rem.opener)}</p><button type="button" class="bn-btn" data-act="copy-first" data-text="${es2(rem.opener)}">\uBCF5\uC0AC</button></div>`,
-        `<div class="bn-act">${BTN("\uD3EC\uC2A4\uD130 \uC800\uC7A5", "open-share")}${BTN("\uCF00\uBBF8 \uC694\uC57D \uBCF5\uC0AC", "copy-chemi")}${BTN("\uB2E4\uC74C \uC0AC\uB78C", "next-person")}${BTN("\uC0C8 \uC0AC\uB78C", "open-add")}${BTN("\uCD08\uB300\uC7A5", "open-invite")}</div>`
-      ].join(""))
+          { k: "\uC815\uB9AC\uD55C \uB2E4\uC74C", v: fightAfter },
+          { k: "\uC624\uB298 \uAE30\uC6B4", v: clip(day.between.bonds, 60) }
+        ]) + `<p class="bn-note">${es2(CALM.friction)}</p><div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-5"')}</div>`
+      ),
+      section(
+        "rx",
+        "08",
+        "\uC2E4\uC804 \uCC98\uBC29 4\uAC00\uC9C0",
+        "\uC624\uB298 \uADF8\uB300\uB85C \uC368\uB3C4 \uB418\uB294 \uB124 \uAC00\uC9C0",
+        rxHtml + ROWS([{ k: "\uC624\uB298\uC740 \uC544\uB084 \uB9D0", v: rem.avoid }]) + `<div class="bn-act">${BTN("\uCF00\uBBF8 \uC694\uC57D \uBCF5\uC0AC", "copy-chemi")}</div>`
+      ),
+      section(
+        "closer",
+        "09",
+        "\uC800\uC7A5 \xB7 \uACF5\uC720",
+        "\uD55C \uC7A5\uC73C\uB85C \uB0A8\uAE30\uACE0, \uB2E4\uC74C \uC0AC\uB78C\uB3C4 \uBCFC \uC218 \uC788\uAC8C",
+        PARA("\uD3EC\uC2A4\uD130\uB85C \uC800\uC7A5\uD558\uAC70\uB098, \uC694\uC57D\uC744 \uBCF5\uC0AC\uD574\uC11C \uBCF4\uB0B4\uAC70\uB098, \uB9C1\uD06C\uB85C \uCD08\uB300\uD560 \uC218 \uC788\uC5B4\uC694.") + `<div class="bn-say"><p>${es2(rem.opener)}</p><button type="button" class="bn-btn" data-act="copy-first" data-text="${es2(rem.opener)}">\uBCF5\uC0AC</button></div><div class="bn-act">${BTN("\uD3EC\uC2A4\uD130 \uC800\uC7A5", "open-share")}${BTN("\uCF00\uBBF8 \uC694\uC57D \uBCF5\uC0AC", "copy-chemi")}${BTN("\uCD08\uB300\uC7A5", "open-invite")}${BTN("\uB2E4\uC74C \uC0AC\uB78C", "next-person")}${BTN("\uC0C8 \uC0AC\uB78C", "open-add")}</div><p class="bn-note">\uCD08\uB300 \uB9C1\uD06C\uC5D0\uB294 \uB0B4\uAC00 \uB123\uC740 \uC774\uB984\xB7\uC0DD\uC77C\xB7\uC2DC\uAC04\xB7\uC131\uBCC4\uB9CC \uB2F4\uACA8\uC694. \uACC4\uC815 \uC815\uBCF4\uB294 \uC5C6\uC5B4\uC694.</p>`
+      ),
+      whySection(app2, "10", "chemi-2")
     ].join("");
-    const chips = CHIP("\uC0C1\uB300 \uBC14\uAFB8\uAE30", "close-pair") + CHIP("\uC815\uBCF4 \uC218\uC815", "open-edit-person", `data-id="${b2.id}"`) + CHIP("\uD3EC\uC2A4\uD130", "open-share");
+    const chips = CHIP("\uC0C1\uB300 \uBC14\uAFB8\uAE30", "close-pair") + CHIP("\uC815\uBCF4 \uC218\uC815", "open-edit-person", `data-id="${esc(b2.id)}"`) + CHIP("\uD3EC\uC2A4\uD130", "open-share");
     return pageShell(
       app2,
       "chemi",
       { title: "\uC624\uB298\uC758 \uCF00\uBBF8", sub: `${todayLabel(app2.todayDate)} \xB7 ${rel}`, chips },
       "g-chemi",
       cards,
-      details,
-      (_e2 = app2.ui.bentoOpen) == null ? void 0 : _e2.chemi
+      sections,
+      (_j = app2.ui.bentoOpen) == null ? void 0 : _j.chemi
     );
+  }
+  function relOf(p2) {
+    var _a;
+    const r2 = ((_a = p2 == null ? void 0 : p2.raw) == null ? void 0 : _a.relation) || (p2 == null ? void 0 : p2.relation);
+    return RELATIONS.includes(r2) ? r2 : "\uCE5C\uAD6C";
+  }
+  function personCard(app2, p2, i2) {
+    var _a, _b;
+    const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p2.id]) == null ? void 0 : _b.score;
+    const selecting = Boolean(app2.ui.selectMode);
+    const on = selecting && (app2.ui.selected || []).includes(p2.id);
+    const face = EL_FACE[p2.dayElement] || EL_FACE.\uC218;
+    return `<button type="button" class="bn-card c-white bn-person ${on ? "on" : ""}" style="--c1:${face[0]};--c2:${face[1]}"
+    data-act="${selecting ? "select" : "open-person"}" data-id="${p2.id}" aria-pressed="${on ? "true" : "false"}"
+    aria-label="${esc(p2.name)} \xB7 ${esc(relOf(p2))} \xB7 \uCF00\uBBF8 ${score != null ? score : "-"}\uC810">
+    <span class="bn-k">${es2(relOf(p2))} \xB7 ${es2(birthLabel(p2.raw))}</span>
+    ${p2.preset ? '<span class="bn-p-tag">\uC608\uC2DC</span>' : ""}
+    <span class="bn-big"><span class="bn-nick">${es2(p2.name)}</span></span>
+    <span class="bn-p-foot">
+      <span class="bn-p-el"><i style="background:${face[0]}" aria-hidden="true"></i>${es2(elLabel3(p2.dayElement))} \uAE30\uC6B4 \xB7 ${p2.dayStem}${p2.dayBranch}</span>
+      <span class="bn-p-score"><b>${score != null ? score : "\u2013"}</b><i>\uC810</i></span>
+    </span>
+    <span class="bn-tap ${selecting ? "" : "arrow"}" aria-hidden="true">${selecting ? on ? "\u2713" : "" : "\u2197"}</span>
+  </button>`;
+  }
+  function renderPeopleBento(app2) {
+    const all = app2.people;
+    const rel = app2.ui.rel || "all";
+    const list = all.filter((p2) => rel === "all" || relOf(p2) === rel);
+    const selecting = Boolean(app2.ui.selectMode);
+    const chips = CHIP("+ \uC0AC\uB78C", "open-add") + CHIP("\uCD08\uB300\uC7A5", "open-invite") + (all.length >= 2 ? CHIP("\uC5EC\uB7EC \uBA85 \uBE44\uAD50", "toggle-select") : "");
+    const filters = `<div class="bn-filters">
+    ${["all", ...RELATIONS].map((r2) => CHIP(r2 === "all" ? `\uC804\uCCB4 ${all.length}` : r2, "rel", `data-rel="${r2}" data-on="${rel === r2 ? "1" : "0"}"`)).join("")}
+  </div>`;
+    const addCard = `<button type="button" class="bn-card c-white bn-person bn-add" data-act="open-add">
+    <span class="bn-k">\uC0C8 \uC0AC\uB78C</span>
+    <span class="bn-big"><span class="bn-plus" aria-hidden="true">\uFF0B</span></span>
+    <span class="bn-s">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uB3FC\uC694</span>
+  </button>`;
+    const grid = list.length ? `<div class="bn-grid g-people">${list.map((p2) => personCard(app2, p2, all.indexOf(p2))).join("")}${addCard}</div>` : "";
+    const emptyCard = !all.length ? `<div class="bn-card c-white bn-empty">
+        <span class="bn-k">\uCCAB \uC0AC\uB78C</span>
+        <span class="bn-big"><span class="bn-face">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694</span></span>
+        <span class="bn-s">\uC774\uB984\uACFC \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC624\uB298 \uB458 \uC0AC\uC774\uAC00 \uBC14\uB85C \uB098\uC640\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</span>
+      </div>` : "";
+    const filterEmpty = all.length && !list.length ? `<div class="bn-card c-white bn-empty"><span class="bn-k">${es2(rel)}</span><span class="bn-big"><span class="bn-face">${es2(rel)}\uC73C\uB85C \uB4F1\uB85D\uB41C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694</span></span><span class="bn-s">\uFF0B \uC0AC\uB78C\uC744 \uB20C\uB7EC ${es2(rel)}\uC744 \uCD94\uAC00\uD558\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694.</span></div>` : "";
+    const sampleChips = `<div class="bn-chips bn-samples">
+    ${SAMPLE_PEOPLE.map((s2) => CHIP(`${s2.name} \xB7 ${s2.role}`, "add-sample", `data-key="${s2.key}"`)).join("")}
+  </div>`;
+    const sections = [
+      section(
+        "sample",
+        "01",
+        "\uC608\uC2DC\uB85C \uBA3C\uC800 \uBCFC\uAE4C\uC694",
+        "\uB204\uB974\uBA74 \uC608\uC2DC \uC0AC\uB78C\uC774 \uC62C\uB77C\uAC00\uACE0 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694",
+        sampleChips + `<p class="bn-note">\uC608\uC2DC \uC0AC\uB78C\uC740 \uAC00\uC0C1\uC758 \uC778\uBB3C\uC774\uC5D0\uC694. \uC815\uBCF4 \uC218\uC815\uC5D0\uC11C \uC5B8\uC81C\uB4E0 \uC9C0\uC6B8 \uC218 \uC788\uC5B4\uC694.</p>`
+      ),
+      section(
+        "guide",
+        "02",
+        "\uC774\uB807\uAC8C \uC77D\uC73C\uBA74 \uB3FC\uC694",
+        "\uC0DD\uC77C \uD558\uB098\uB85C \uBCF4\uB294 \uC138 \uAC00\uC9C0",
+        ROWS([
+          { k: "\uC624\uB298 \uCF00\uBBF8", v: "\uB450 \uC0AC\uB78C \uAE30\uC6B4\uC774 \uC624\uB298 \uB0A0\uC9DC\uC640 \uB9CC\uB098\uB294 \uBC29\uC2DD\uC73C\uB85C \uB9E4\uC77C \uC0C8\uB85C \uACC4\uC0B0\uD574\uC694." },
+          { k: "\uC798 \uB9DE\uB294 \uAC83 \xB7 \uBD80\uB52A\uD788\uB294 \uAC83", v: "\uC77C\uC8FC\uC640 \uC624\uD589\uC774 \uB9CC\uB098\uB294 \uC790\uB9AC\uC5D0\uC11C \uAC08\uB824\uC694. \uC548 \uB9DE\uB294\uB2E4\uB294 \uB73B\uC740 \uC544\uB2C8\uC5D0\uC694." },
+          { k: "\uC2E4\uC804 \uCC98\uBC29", v: "\uC624\uB298 \uBC14\uB85C \uC4F8 \uCCAB \uB9C8\uB514\uC640 \uC544\uB084 \uB9D0\uC744 \uB124 \uAC00\uC9C0\uB85C \uC815\uB9AC\uD574 \uB4DC\uB824\uC694." }
+        ]) + `<p class="bn-note">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694. \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694.</p>`
+      ),
+      section(
+        "invite",
+        "03",
+        "\uCD08\uB300 \uB9C1\uD06C \uBCF4\uB0B4\uAE30",
+        "\uC0C1\uB300\uAC00 \uC790\uAE30 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uBC14\uB85C \uCF00\uBBF8\uAC00 \uB098\uC640\uC694",
+        PARA("\uB9C1\uD06C\uC5D0\uB294 \uB0B4\uAC00 \uB123\uC740 \uC774\uB984\xB7\uC0DD\uC77C\xB7\uCD9C\uC0DD\uC2DC\uAC04\xB7\uC131\uBCC4\uB9CC \uB2F4\uACA8\uC694. \uACC4\uC815 \uC815\uBCF4\uB294 \uC5C6\uC5B4\uC694.") + `<div class="bn-act">${BTN("\uCD08\uB300 \uB9C1\uD06C", "open-invite")}${BTN("\uC0C1\uB300 \uCD94\uAC00", "open-add")}</div>`
+      )
+    ].join("");
+    const body = `${topbar(app2, { meta: false })}
+  <main class="bento" data-page="people" data-bento-page="people">
+    <div class="bn-head">
+      <div class="bn-head-l">
+        <h1 class="bn-h1">\uCF00\uBBF8</h1>
+        <p class="bn-sub">${all.length ? `${all.length}\uBA85 \xB7 \uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uC624\uB298 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694` : "\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uBC14\uB85C \uC5F4\uB824\uC694"}</p>
+      </div>
+      <div class="bn-chips">${chips}</div>
+    </div>
+    ${filters}
+    ${grid}
+    ${emptyCard}
+    <div class="bn-sections">${sections}</div>
+    ${selecting ? `<div class="bn-selectbar">
+      <span>${(app2.ui.selected || []).length}\uBA85 \uC120\uD0DD</span>
+      <button type="button" class="bn-btn" data-act="open-compare" ${(app2.ui.selected || []).length >= 2 ? "" : "disabled"}>\uB458 \uC0AC\uC774 \uCF00\uBBF8</button>
+      <button type="button" class="bn-btn" data-act="toggle-select">\uADF8\uB9CC\uB450\uAE30</button>
+    </div>` : ""}
+  </main>
+  ${tabbar("chemi")}`;
+    return body;
   }
   function renderCalendarBento(app2) {
     var _a;
@@ -9983,26 +10116,35 @@
     const monthCard = `<div class="bn-card c-white bn-cal" data-area="month">
     <div class="bn-cal-top">
       <span class="bn-k">\uC774\uB2EC \uB2EC\uB825</span>
-      <button type="button" class="bn-mini bn-cal-more" data-act="bento" data-bento="month" aria-expanded="false" aria-controls="bn-d-month">\uC774\uB2EC \uD750\uB984 \u2197</button>
+      <button type="button" class="bn-mini bn-cal-more" data-act="bento" data-bento="month" aria-controls="bn-s-month">\uC774\uB2EC \uD750\uB984 \u2197</button>
     </div>
     ${cal ? `${legendHtml()}<div class="bn-calgrid">${monthGrid(cal, sel, { cls: "compact" })}</div>` : '<p class="bn-p">\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694.</p>'}
   </div>`;
     const dayCard = `
-    <button type="button" class="bn-card c-lime bn-day" id="cal-day" data-bento="day" data-act="bento" aria-expanded="false" aria-controls="bn-d-day" style="grid-area:day">
+    <button type="button" class="bn-card c-lime bn-day" id="cal-day" data-bento="day" data-act="bento" aria-controls="bn-s-day" style="grid-area:day">
       ${dayCardInner(sel)}
       <span class="bn-tap" aria-hidden="true">\uFF0B</span>
     </button>`;
-    const details = [
-      detail("month", "\uC774\uB2EC \uD750\uB984", [
-        PARA(cal == null ? void 0 : cal.monthLine),
-        ROWS([
+    const chips12 = (app2.yearChips || []).map((m2) => `<div class="bn-row"><span class="bn-rk">${es2(m2.label)}</span><span class="bn-rv">${es2(m2.word)} \xB7 ${es2(m2.pillar)} ${es2(m2.stemGod)} \xB7 ${m2.score}\uC810</span></div>`).join("");
+    const sections = [
+      section(
+        "day",
+        "01",
+        "\uACE0\uB978 \uB0A0 \uD558\uB8E8",
+        sel ? `${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.levelWord}` : "\uB2EC\uB825\uC5D0\uC11C \uB0A0\uC9DC\uB97C \uB20C\uB7EC \uBCF4\uC138\uC694",
+        dayDetailInner(app2, sel) + `<div class="bn-act">${BTN("12\uB2EC \uBCF4\uAE30", "year-sheet")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}</div>`
+      ),
+      section(
+        "month",
+        "02",
+        "\uC774\uB2EC \uD750\uB984 \uC694\uC57D",
+        cal ? `${cal.label} \xB7 \uC88B\uC740 \uB0A0 ${cal.good}\uC77C` : "\uC88B\uC740 \uB0A0 \xB7 \uC870\uC2EC\uD560 \uB0A0",
+        PARA(cal == null ? void 0 : cal.monthLine) + ROWS([
           { k: "\uC88B\uC740 \uB0A0", v: `${(cal == null ? void 0 : cal.good) || 0}\uC77C` },
           { k: "\uC870\uC2EC\uD560 \uB0A0", v: `${(cal == null ? void 0 : cal.caution) || 0}\uC77C` },
           { k: "\uB0A0\uC9DC \uC77D\uB294 \uBC95", v: "\uC88B\uC740 \uB0A0\uC740 \uAE08\uC0C9, \uC870\uC2EC\uD560 \uB0A0\uC740 \uBE68\uAC04 \uCE78\uC774\uC5D0\uC694" }
-        ]),
-        `<div class="bn-act">${BTN("12\uB2EC \uBCF4\uAE30", "year-sheet")}${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}</div>`
-      ].join("")),
-      detail("day", sel ? `${sel.month}\uC6D4 ${sel.day}\uC77C \uD558\uB8E8` : "\uACE0\uB978 \uB0A0 \uD558\uB8E8", dayDetailInner(app2, sel))
+        ]) + BLOCK("12\uB2EC \uD750\uB984", chips12) + `<div class="bn-act">${BTN("12\uB2EC \uBCF4\uAE30", "year-sheet")}</div>`
+      )
     ].join("");
     return pageShell(
       app2,
@@ -10010,7 +10152,7 @@
       { title: "\uB2EC\uB825", sub: cal ? `${cal.label} \xB7 \uC88B\uC740 \uB0A0 ${cal.good}\uC77C` : "\uC88B\uC740 \uB0A0 \xB7 \uC870\uC2EC\uD560 \uB0A0", chips },
       "g-cal",
       `${monthCard}${dayCard}`,
-      details,
+      sections,
       (_a = app2.ui.bentoOpen) == null ? void 0 : _a.calendar
     );
   }
@@ -10028,15 +10170,19 @@
     if (!sel) return PARA("\uB2EC\uB825\uC5D0\uC11C \uB0A0\uC9DC\uB97C \uD558\uB098 \uB20C\uB7EC \uBCF4\uC138\uC694. \uADF8\uB0A0 \uD558\uB8E8\uB97C \uC5EC\uAE30\uC11C \uD480\uC5B4 \uB4DC\uB824\uC694.");
     const red = sel.level === "bad" || sel.level === "caution";
     const check = red ? pick(DAY_CHECK[sel.level === "bad" ? "bad" : "caution"], `${sel.date}|check`) : "";
+    const doLine = pick(DAY_DO[sel.level] || DAY_DO.normal, `${sel.date}|do`);
+    const avoidLine = (DAY_AVOID[sel.level] || DAY_AVOID.normal).join(" \xB7 ");
     return [
       PARA(((_a = sel.decision) == null ? void 0 : _a.why) || sel.relLine),
       ROWS([
         { k: "\uC77C\uC9C4", v: `${sel.iljinLabel} \xB7 ${sel.elementLabel} \uAE30\uC6B4` },
         { k: "\uACB0\uC815", v: `${decMark2(sel.decision.code)} ${sel.decision.label}` },
-        red ? { k: "\uC774\uB0A0 \uCC59\uAE38 \uAC83", v: check } : null
+        { k: "\uD574\uC57C \uD560 \uAC83", v: doLine },
+        { k: "\uD53C\uD560 \uAC83", v: avoidLine },
+        check ? { k: "\uC774\uB0A0 \uCC59\uAE38 \uAC83", v: check } : null,
+        { k: "\uADF8\uB0A0\uC758 \uACB0", v: sel.relLine }
       ]),
-      red ? `<p class="bn-note">${es2(CALM.calendar)}</p>` : "",
-      `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}${BTN("12\uB2EC \uBCF4\uAE30", "year-sheet")}</div>`
+      red ? `<p class="bn-note">${es2(CALM.calendar)}</p>` : ""
     ].join("");
   }
 
@@ -10716,19 +10862,26 @@
     }
   }
   function applyTabState(tab, pairId) {
+    var _a;
     app.tab = HASH_TABS.includes(tab) ? tab : "home";
     app.ui.groupIds = [];
     app.ui.selectMode = false;
     app.ui.selected = [];
     app.ui.bentoOpen = {};
-    if (app.tab === "chemi" && pairId) {
-      const person = app.state.people.find((p2) => p2.id === pairId);
-      if (person) {
-        app.state.lastPair = { aId: "me", bId: person.id };
-        app.ui.pairOpen = true;
-        save();
-      } else {
+    if (app.tab === "chemi") {
+      if (pairId === "people") {
         app.ui.pairOpen = false;
+      } else {
+        const picked = pairId ? app.state.people.find((p2) => p2.id === pairId) : null;
+        const lastId = (_a = app.state.lastPair) == null ? void 0 : _a.bId;
+        const fallback = picked || (lastId ? app.state.people.find((p2) => p2.id === lastId) : null) || app.state.people[0] || null;
+        if (fallback) {
+          app.state.lastPair = { aId: "me", bId: fallback.id };
+          app.ui.pairOpen = true;
+          save();
+        } else {
+          app.ui.pairOpen = false;
+        }
       }
     } else {
       app.ui.pairOpen = false;
@@ -10783,7 +10936,7 @@
   function currentView() {
     if (app.invite) return renderInvite(app);
     if (!app.me || app.tab === "home") return renderHome(app);
-    if (app.tab === "chemi") return app.ui.pairOpen && app.pair ? renderChemiBento(app) : renderPeople(app);
+    if (app.tab === "chemi") return app.ui.pairOpen && app.pair ? renderChemiBento(app) : renderPeopleBento(app);
     if (app.tab === "calendar") return renderCalendarBento(app);
     if (app.tab === "me") return renderMeBento(app);
     return renderTodayBento(app);
@@ -10885,6 +11038,12 @@
   function bentoRoot(el2) {
     return el2.closest("[data-bento-page]");
   }
+  function scrollToBento(box, root) {
+    if (!box || !root) return;
+    const barTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-top")) || 54;
+    const top = box.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+    root.scrollTo({ top: Math.max(0, top - barTop - 6), behavior: "smooth" });
+  }
   function bentoApply(root, key) {
     if (!root) return;
     const tab = root.dataset.bentoPage || "";
@@ -10895,17 +11054,9 @@
     root.querySelectorAll("[data-bento]").forEach((c2) => {
       const on = Boolean(key) && c2.dataset.bento === key;
       c2.classList.toggle("is-open", on);
-      c2.setAttribute("aria-expanded", on ? "true" : "false");
     });
-    root.querySelectorAll("[data-bento-detail]").forEach((box) => {
-      const on = Boolean(key) && box.dataset.bentoDetail === key;
-      box.hidden = !on;
-      box.classList.remove("is-in");
-      if (on) {
-        void box.offsetWidth;
-        box.classList.add("is-in");
-        animatePage(box);
-      }
+    root.querySelectorAll("[data-bento-sec]").forEach((box) => {
+      box.classList.toggle("is-open", Boolean(key) && box.dataset.bentoSec === key);
     });
     root.classList.toggle("has-detail", Boolean(key));
   }
@@ -10916,8 +11067,8 @@
     const next = root.dataset.open === key ? "" : key;
     bentoApply(root, next);
     if (next) {
-      const box = root.querySelector(`[data-bento-detail="${next}"]`);
-      if (box) requestAnimationFrame(() => box.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+      const box = root.querySelector(`[data-bento-sec="${next}"]`);
+      if (box) requestAnimationFrame(() => scrollToBento(box, root));
     } else {
       root.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -10928,7 +11079,7 @@
     if (!root) return;
     const key = ((_a = app.ui.bentoOpen) == null ? void 0 : _a[root.dataset.bentoPage]) || "";
     if (key) bentoApply(root, key);
-    else animatePage(root);
+    animatePage(root);
   }
   function render(opts = {}) {
     derive();
@@ -10937,6 +11088,8 @@
     const keep = opts.keep === true && prev;
     const active = keep ? prev.querySelector(".page.is-active") : null;
     const keepIdx = active ? Number(active.dataset.idx) : 0;
+    const prevBento = root.querySelector(".bento");
+    const keepBento = opts.keep === true && prevBento ? { top: prevBento.scrollTop, page: prevBento.dataset.bentoPage || "" } : null;
     root.innerHTML = currentView();
     mountFeed();
     mountBento();
@@ -10945,6 +11098,10 @@
     if (next) {
       const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
       next.scrollTop = target ? target.offsetTop : 0;
+    }
+    const bento = root.querySelector(".bento");
+    if (bento && keepBento && (bento.dataset.bentoPage || "") === keepBento.page) {
+      bento.scrollTop = keepBento.top;
     }
     window.scrollTo(0, 0);
   }
@@ -11589,6 +11746,12 @@ ${pair.band.line}
       toggleBento(el2);
       return;
     }
+    if (act === "bento-top") {
+      const box = el2.closest("[data-bento-page]");
+      if (box) box.scrollTo({ top: 0, behavior: "smooth" });
+      bentoApply(box, "");
+      return;
+    }
     if (act === "bento-close") {
       bentoApply(bentoRoot(el2), "");
       return;
@@ -11622,7 +11785,7 @@ ${pair.band.line}
       return;
     }
     if (act === "close-pair") {
-      navigate("chemi");
+      navigate("chemi", "people");
       return;
     }
     if (act === "who-me") {
@@ -11844,9 +12007,13 @@ ${pair.band.line}
         void box.offsetWidth;
         box.classList.add("pop");
         animatePage(box);
-        const dbox = document.querySelector('[data-bento-detail="day"] .bn-d-in');
+        const dbox = document.querySelector('[data-bento-sec="day"] .bn-sec-b');
         if (dbox) {
-          dbox.innerHTML = `<p class="bn-d-k">${app.calendarDay.month}\uC6D4 ${app.calendarDay.day}\uC77C \uD558\uB8E8</p>${dayDetailInner(app, app.calendarDay)}<button type="button" class="bn-close" data-act="bento-close" aria-label="\uC0C1\uC138 \uC811\uAE30">\uC811\uAE30</button>`;
+          dbox.innerHTML = dayDetailInner(app, app.calendarDay) + `<div class="bn-act"><button type="button" class="bn-btn" data-act="year-sheet">12\uB2EC \uBCF4\uAE30</button><button type="button" class="bn-btn" data-act="open-why" data-why="today-1">\uC0AC\uC8FC \uADFC\uAC70</button></div>`;
+        }
+        const dTitle = document.querySelector('[data-bento-sec="day"] .bn-sec-t');
+        if (dTitle && app.calendarDay) {
+          dTitle.textContent = `${app.calendarDay.month}\uC6D4 ${app.calendarDay.day}\uC77C \xB7 ${app.calendarDay.levelWord}`;
         }
       } else if (box) {
         box.innerHTML = dayCardHtml(app, app.calendarDay);
@@ -11925,16 +12092,16 @@ ${pair.band.line}
       const sd = app.sajuDetail;
       if (!sd || !sd.panels || !sd.panels[key]) return;
       app.ui.pillar = key;
-      const section = el2.closest("[data-saju-wonguk]");
-      if (section) {
-        section.querySelectorAll('[data-act="pillar"]').forEach((b2) => {
+      const section2 = el2.closest("[data-saju-wonguk]");
+      if (section2) {
+        section2.querySelectorAll('[data-act="pillar"]').forEach((b2) => {
           const on = b2.dataset.key === key;
           b2.classList.toggle("on", on);
           b2.setAttribute("aria-pressed", on ? "true" : "false");
         });
-        const panel = section.querySelector("[data-tengod-panel]");
+        const panel = section2.querySelector("[data-tengod-panel]");
         if (panel) panel.outerHTML = tenGodPanelHtml(sd, key);
-        const hourCta = section.querySelector("[data-hour-cta]");
+        const hourCta = section2.querySelector("[data-hour-cta]");
         if (hourCta) hourCta.style.display = key === "hour" ? "none" : "";
       }
       return;
@@ -12246,17 +12413,18 @@ ${pair.band.line}
       derive();
       const tabOk = route.tab !== "start" && HASH_TABS.includes(route.tab);
       app.tab = app.me && tabOk ? route.tab : "home";
-      if (app.tab === "chemi") app.ui.pairOpen = Boolean(route.pairId);
+      if (app.tab === "chemi") app.ui.pairOpen = route.pairId !== "people";
     }
     if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
-    if (app.tab === "chemi" && route.pairId) {
+    if (app.tab === "chemi" && route.pairId && route.pairId !== "people") {
       const person = app.state.people.find((p2) => p2.id === route.pairId);
       if (person) {
         app.state.lastPair = { aId: "me", bId: person.id };
         app.ui.pairOpen = true;
       }
     }
-    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, app.ui.pairOpen ? ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "" : "") : "#home";
+    if (app.tab === "chemi" && app.ui.pairOpen && !app.state.people.length) app.ui.pairOpen = false;
+    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, app.tab === "chemi" && !app.ui.pairOpen ? "people" : app.ui.pairOpen ? ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "" : "") : "#home";
     try {
       history.replaceState({}, "", startHash);
     } catch (e2) {
@@ -12360,7 +12528,7 @@ ${pair.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "11.6.0",
+    version: "11.7.0",
     homePanel: () => app.ui.homePanel,
     setHomePanel: (next) => {
       setHomePanel(next);

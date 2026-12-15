@@ -8,12 +8,13 @@ import { buildTodayHub } from './core/todayHub.js';
 import { buildWellbeing } from './core/wellbeing.js';
 import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
-  renderHome, renderPeople, dayCardHtml, prescriptionSheetHtml,
+  renderHome, dayCardHtml, prescriptionSheetHtml,
   renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
   chemiPosterData,
 } from './ui/views.js';
 import {
-  renderTodayBento, renderMeBento, renderChemiBento, renderCalendarBento, dayCardInner, dayDetailInner,
+  renderTodayBento, renderMeBento, renderChemiBento, renderCalendarBento, renderPeopleBento,
+  dayCardInner, dayDetailInner,
 } from './ui/bento.js';
 import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
 import { evidenceSheetHtml } from './ui/evidence.js';
@@ -263,16 +264,26 @@ function applyTabState(tab, pairId) {
   app.ui.groupIds = [];
   app.ui.selectMode = false;
   app.ui.selected = [];
-  /* 탭을 옮기면 벤토 상세는 접힌 자리에서 시작한다 (한 화면 그리드부터) */
+  /* 탭을 옮기면 벤토 카드는 접힌 자리에서 시작한다 (한 화면 그리드부터) */
   app.ui.bentoOpen = {};
-  if (app.tab === 'chemi' && pairId) {
-    const person = app.state.people.find((p) => p.id === pairId);
-    if (person) {
-      app.state.lastPair = { aId: 'me', bId: person.id };
-      app.ui.pairOpen = true;
-      save();
-    } else {
+  if (app.tab === 'chemi') {
+    /* 케미 탭은 저장된 사람(없으면 첫 사람)의 케미부터 — 'chemi/people'은 상대 고르는 화면 */
+    if (pairId === 'people') {
       app.ui.pairOpen = false;
+    } else {
+      const picked = pairId ? app.state.people.find((p) => p.id === pairId) : null;
+      const lastId = app.state.lastPair?.bId;
+      const fallback = picked
+        || (lastId ? app.state.people.find((p) => p.id === lastId) : null)
+        || app.state.people[0]
+        || null;
+      if (fallback) {
+        app.state.lastPair = { aId: 'me', bId: fallback.id };
+        app.ui.pairOpen = true;
+        save();
+      } else {
+        app.ui.pairOpen = false;
+      }
     }
   } else {
     app.ui.pairOpen = false;
@@ -336,7 +347,7 @@ window.addEventListener('popstate', () => {
 function currentView() {
   if (app.invite) return renderInvite(app);
   if (!app.me || app.tab === 'home') return renderHome(app);
-  if (app.tab === 'chemi') return app.ui.pairOpen && app.pair ? renderChemiBento(app) : renderPeople(app);
+  if (app.tab === 'chemi') return app.ui.pairOpen && app.pair ? renderChemiBento(app) : renderPeopleBento(app);
   if (app.tab === 'calendar') return renderCalendarBento(app);
   if (app.tab === 'me') return renderMeBento(app);
   return renderTodayBento(app);
@@ -447,9 +458,17 @@ function mountFeed() {
 }
 
 /* ---------------- 벤토 그리드 ---------------- */
-/* 카드 하나만 열린다 — 같은 카드를 다시 누르면 접고, 다른 카드를 누르면 자리가 바뀐다 */
+/* 카드 하나만 표시된다 — 같은 카드를 다시 누르면 맨 위로, 다른 카드를 누르면 그 자리로 내려간다 */
 function bentoRoot(el) {
   return el.closest('[data-bento-page]');
+}
+
+/** 고정 상단바에 가리지 않는 자리로 스크롤한다 */
+function scrollToBento(box, root) {
+  if (!box || !root) return;
+  const barTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-top')) || 54;
+  const top = box.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+  root.scrollTo({ top: Math.max(0, top - barTop - 6), behavior: 'smooth' });
 }
 
 function bentoApply(root, key) {
@@ -462,17 +481,9 @@ function bentoApply(root, key) {
   root.querySelectorAll('[data-bento]').forEach((c) => {
     const on = Boolean(key) && c.dataset.bento === key;
     c.classList.toggle('is-open', on);
-    c.setAttribute('aria-expanded', on ? 'true' : 'false');
   });
-  root.querySelectorAll('[data-bento-detail]').forEach((box) => {
-    const on = Boolean(key) && box.dataset.bentoDetail === key;
-    box.hidden = !on;
-    box.classList.remove('is-in');
-    if (on) {
-      void box.offsetWidth;
-      box.classList.add('is-in');
-      animatePage(box);
-    }
+  root.querySelectorAll('[data-bento-sec]').forEach((box) => {
+    box.classList.toggle('is-open', Boolean(key) && box.dataset.bentoSec === key);
   });
   root.classList.toggle('has-detail', Boolean(key));
 }
@@ -484,20 +495,20 @@ function toggleBento(el) {
   const next = root.dataset.open === key ? '' : key;
   bentoApply(root, next);
   if (next) {
-    const box = root.querySelector(`[data-bento-detail="${next}"]`);
-    if (box) requestAnimationFrame(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    const box = root.querySelector(`[data-bento-sec="${next}"]`);
+    if (box) requestAnimationFrame(() => scrollToBento(box, root));
   } else {
     root.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 
-/* 그려진 뒤 — 저장해 둔 자리가 열려 있으면 그대로 펼쳐 두고 숫자를 올린다 */
+/** 그려진 뒤 — 저장해 둔 자리가 표시되어 있으면 그 자리를 다시 표시하고 숫자를 올린다 */
 function mountBento() {
   const root = document.querySelector('[data-bento-page]');
   if (!root) return;
   const key = app.ui.bentoOpen?.[root.dataset.bentoPage] || '';
   if (key) bentoApply(root, key);
-  else animatePage(root);
+  animatePage(root);
 }
 
 function render(opts = {}) {
@@ -507,6 +518,11 @@ function render(opts = {}) {
   const keep = opts.keep === true && prev;
   const active = keep ? prev.querySelector('.page.is-active') : null;
   const keepIdx = active ? Number(active.dataset.idx) : 0;
+  /* 다시 그려도 보던 자리를 지킨다 — 스크롤을 내려 읽던 중에 값만 바뀔 때 */
+  const prevBento = root.querySelector('.bento');
+  const keepBento = opts.keep === true && prevBento
+    ? { top: prevBento.scrollTop, page: prevBento.dataset.bentoPage || '' }
+    : null;
 
   root.innerHTML = currentView();
   mountFeed();
@@ -517,6 +533,10 @@ function render(opts = {}) {
   if (next) {
     const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
     next.scrollTop = target ? target.offsetTop : 0;
+  }
+  const bento = root.querySelector('.bento');
+  if (bento && keepBento && (bento.dataset.bentoPage || '') === keepBento.page) {
+    bento.scrollTop = keepBento.top;
   }
   window.scrollTo(0, 0);
 }
@@ -1190,6 +1210,12 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'bento') { toggleBento(el); return; }
+  if (act === 'bento-top') {
+    const box = el.closest('[data-bento-page]');
+    if (box) box.scrollTo({ top: 0, behavior: 'smooth' });
+    bentoApply(box, '');
+    return;
+  }
   if (act === 'bento-close') { bentoApply(bentoRoot(el), ''); return; }
   if (act === 'start') { navigate(app.me ? 'today' : 'home'); return; }
   if (act === 'go-home') { navigate('home'); return; }
@@ -1198,7 +1224,7 @@ document.addEventListener('click', async (ev) => {
   if (act === 'go-today') { navigate('today'); return; }
   if (act === 'go-chemi') { navigate('chemi'); return; }
   if (act === 'go-calendar') { navigate('calendar'); return; }
-  if (act === 'close-pair') { navigate('chemi'); return; }
+  if (act === 'close-pair') { navigate('chemi', 'people'); return; }
   if (act === 'who-me') { sheetEditMe(); return; }
   if (act === 'page-jump') {
     const feed = document.querySelector('.feed');
@@ -1393,15 +1419,20 @@ document.addEventListener('click', async (ev) => {
     });
     const box = document.getElementById('cal-day');
     if (box && box.classList.contains('bn-day')) {
-      /* 벤토 달력 — 카드 안쪽과 상세 한 장을 같이 갈아끼운다 */
+      /* 벤토 달력 — 카드 안쪽과 아래 '고른 날' 섹션을 같이 갈아끼운다 */
       box.innerHTML = `${dayCardInner(app.calendarDay)}<span class="bn-tap" aria-hidden="true">＋</span>`;
       box.classList.remove('pop');
       void box.offsetWidth;
       box.classList.add('pop');
       animatePage(box);
-      const dbox = document.querySelector('[data-bento-detail="day"] .bn-d-in');
+      const dbox = document.querySelector('[data-bento-sec="day"] .bn-sec-b');
       if (dbox) {
-        dbox.innerHTML = `<p class="bn-d-k">${app.calendarDay.month}월 ${app.calendarDay.day}일 하루</p>${dayDetailInner(app, app.calendarDay)}<button type="button" class="bn-close" data-act="bento-close" aria-label="상세 접기">접기</button>`;
+        dbox.innerHTML = dayDetailInner(app, app.calendarDay)
+          + `<div class="bn-act"><button type="button" class="bn-btn" data-act="year-sheet">12달 보기</button><button type="button" class="bn-btn" data-act="open-why" data-why="today-1">사주 근거</button></div>`;
+      }
+      const dTitle = document.querySelector('[data-bento-sec="day"] .bn-sec-t');
+      if (dTitle && app.calendarDay) {
+        dTitle.textContent = `${app.calendarDay.month}월 ${app.calendarDay.day}일 · ${app.calendarDay.levelWord}`;
       }
     } else if (box) {
       box.innerHTML = dayCardHtml(app, app.calendarDay);
@@ -1764,17 +1795,19 @@ document.addEventListener('input', (ev) => {
     /* 앱을 열면 홈 입력부터 — 저장된 탭 주소로 들어온 때만 그 탭을 연다 */
     const tabOk = route.tab !== 'start' && HASH_TABS.includes(route.tab);
     app.tab = app.me && tabOk ? route.tab : 'home';
-    if (app.tab === 'chemi') app.ui.pairOpen = Boolean(route.pairId);
+    /* 케미로 바로 열면 저장된 사람의 케미부터 — '#chemi/people'만 사람 고르는 화면 */
+    if (app.tab === 'chemi') app.ui.pairOpen = route.pairId !== 'people';
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
-  if (app.tab === 'chemi' && route.pairId) {
+  if (app.tab === 'chemi' && route.pairId && route.pairId !== 'people') {
     const person = app.state.people.find((p) => p.id === route.pairId);
     if (person) {
       app.state.lastPair = { aId: 'me', bId: person.id };
       app.ui.pairOpen = true;
     }
   }
-  const startHash = inv && inv.b ? location.hash : (app.me ? hashFor(app.tab, app.ui.pairOpen ? (app.state.lastPair?.bId || '') : '') : '#home');
+  if (app.tab === 'chemi' && app.ui.pairOpen && !app.state.people.length) app.ui.pairOpen = false;
+  const startHash = inv && inv.b ? location.hash : (app.me ? hashFor(app.tab, app.tab === 'chemi' && !app.ui.pairOpen ? 'people' : (app.ui.pairOpen ? (app.state.lastPair?.bId || '') : '')) : '#home');
   try { history.replaceState({}, '', startHash); } catch (e) { /* noop */ }
   render();
 })();
@@ -1847,7 +1880,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '11.6.0',
+  version: '11.7.0',
   homePanel: () => app.ui.homePanel,
   setHomePanel: (next) => { setHomePanel(next); return app.ui.homePanel; },
   draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),

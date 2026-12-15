@@ -5,7 +5,8 @@
  *   assets/lunar.js로 따로 빌드해 두고, 음력 생일이 하나라도 있을 때만 한 번 불러온다.
  */
 
-const LUNAR_SRC = 'assets/lunar.js';
+/* 버전을 붙여 모바일 브라우저가 옛 파일을 쓰지 않게 한다 */
+const LUNAR_SRC = 'assets/lunar.js?v=11.7.0';
 let loading = null;
 
 export function bridge() {

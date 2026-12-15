@@ -63,8 +63,8 @@ export function calcBasis(me = {}) {
   return `${cal} · 24절기 기준 · ${time}`;
 }
 
-/** 카드별 '왜 이렇게 나왔나요?' 시트 */
-export function evidenceSheetHtml(app, key = 'today-1') {
+/** 카드별 '왜 이렇게 나왔나요?' — 시트와 스크롤 섹션이 같은 값을 쓴다 */
+export function evidenceRows(app, key = 'today-1') {
   const sd = app.sajuDetail;
   const me = app.state.me || {};
   const t = app.today;
@@ -156,15 +156,22 @@ export function evidenceSheetHtml(app, key = 'today-1') {
     extra.push({ k: '기준', v: pair.how.label });
   }
 
-  const rows = [...baseRows(app), ...todayRows(app), ...extra];
-  const lead = key.startsWith('chemi')
-    ? '두 사람의 일간·일지·오행이 만나는 방식으로 계산했어요.'
-    : '내 원국과 오늘 일진이 만나는 방식으로 계산했어요.';
+  return {
+    lead: key.startsWith('chemi')
+      ? '두 사람의 일간·일지·오행이 만나는 방식으로 계산했어요.'
+      : '내 원국과 오늘 일진이 만나는 방식으로 계산했어요.',
+    rows: [...baseRows(app), ...todayRows(app), ...extra].filter((r) => r && r.v),
+    basis: calcBasis(me),
+  };
+}
 
+/** 카드별 '왜 이렇게 나왔나요?' 시트 */
+export function evidenceSheetHtml(app, key = 'today-1') {
+  const { lead, rows, basis } = evidenceRows(app, key);
   return `<h2>사주 근거</h2>
     <p class="sub">왜 이렇게 나왔나요? — 화면에 쓴 값만 모았어요.</p>
     <p class="why-lead">${esc(lead)}</p>
     ${rowsHtml(rows)}
-    <p class="why-note">계산 기준 — ${esc(calcBasis(me))}. 사건을 예언하지 않고, 오늘 어떻게 쓰면 좋은지만 봅니다.</p>
+    <p class="why-note">계산 기준 — ${esc(basis)}. 사건을 예언하지 않고, 오늘 어떻게 쓰면 좋을지만 봅니다.</p>
     <button class="btn ghost mt16" data-act="close-sheet">닫기</button>`;
 }
