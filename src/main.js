@@ -14,7 +14,7 @@ import {
 } from './ui/views.js';
 import {
   renderTodayBento, renderMeBento, renderChemiBento, renderCalendarBento, renderPeopleBento,
-  dayCardInner, dayDetailInner,
+  dayCardInner, calDayCards,
 } from './ui/bento.js';
 import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
 import { evidenceSheetHtml } from './ui/evidence.js';
@@ -1425,14 +1425,11 @@ document.addEventListener('click', async (ev) => {
       void box.offsetWidth;
       box.classList.add('pop');
       animatePage(box);
-      const dbox = document.querySelector('[data-bento-sec="day"] .bn-sec-b');
-      if (dbox) {
-        dbox.innerHTML = dayDetailInner(app, app.calendarDay)
-          + `<div class="bn-act"><button type="button" class="bn-btn" data-act="year-sheet">12달 보기</button><button type="button" class="bn-btn" data-act="open-why" data-why="today-1">사주 근거</button></div>`;
-      }
-      const dTitle = document.querySelector('[data-bento-sec="day"] .bn-sec-t');
-      if (dTitle && app.calendarDay) {
-        dTitle.textContent = `${app.calendarDay.month}월 ${app.calendarDay.day}일 · ${app.calendarDay.levelWord}`;
+      const dbox = document.querySelector('[data-bento-sec="day"] .bn-fg');
+      if (dbox) dbox.innerHTML = calDayCards(app, app.calendarDay);
+      const dAside = document.querySelector('[data-bento-sec="day"] [data-fh-aside]');
+      if (dAside && app.calendarDay) {
+        dAside.textContent = `${app.calendarDay.month}월 ${app.calendarDay.day}일 · ${app.calendarDay.levelWord}`;
       }
     } else if (box) {
       box.innerHTML = dayCardHtml(app, app.calendarDay);
@@ -1880,7 +1877,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '11.7.0',
+  version: '11.8.0',
   homePanel: () => app.ui.homePanel,
   setHomePanel: (next) => { setHomePanel(next); return app.ui.homePanel; },
   draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),
