@@ -9516,7 +9516,7 @@
         key: "one",
         tone: "c-lav",
         label: "\uC624\uB298 \uD55C \uC904",
-        big: `<span class="bn-q">${es2(clip2(h2.summary.headline, 60) || h2.summary.line)}</span>`,
+        big: `<span class="bn-q">${es2(clip2(h2.summary.headline, 90) || h2.summary.line)}</span>`,
         sub: `${decMark2(dcs.code)} ${dcs.label}`
       }),
       card({
@@ -9574,7 +9574,7 @@
         `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}${BTN("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")}</div>`
       ].join("")),
       detail("one", "\uC624\uB298 \uD55C \uC904", [
-        PARA(h2.summary.headline),
+        PARA("\uD558\uB8E8\uB97C \uC624\uC804\xB7\uC624\uD6C4\xB7\uBC24\uC73C\uB85C \uB098\uB220\uC11C \uBD24\uC5B4\uC694. \uC9C0\uAE08 \uC5B4\uB290 \uCABD\uC778\uC9C0\uBD80\uD130 \uBCF4\uC138\uC694."),
         DH("\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24"),
         ROWS(timeRows),
         PARA(tomorrow.body),
@@ -9616,7 +9616,7 @@
         `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-4"')}</div>`
       ].join("") : [PARA("\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uC624\uB298 \uBAB8\uC758 \uB9AC\uB4EC\uC744 \uB354 \uB9DE\uCDB0 \uB4DC\uB824\uC694."), `<div class="bn-act">${BTN("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time")}</div>`].join("")),
       detail("amulet", "\uD55C \uC904 \uBD80\uC801", [
-        PARA(h2.amulet),
+        PARA("\uC624\uB298 \uC774 \uD55C \uC904\uC744 \uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694. \uADF8\uAC78\uB85C \uCDA9\uBD84\uD574\uC694."),
         ROWS([
           { k: "\uC785 \uBC16\uC5D0 \uB0B4\uC9C0 \uB9D0 \uB9D0", v: line(words) },
           { k: "\uC624\uB298 \uC798 \uBA39\uD788\uB294 \uD1A1", v: line(talk) }
@@ -9636,7 +9636,7 @@
   }
   var PILL_ORDER = ["year", "month", "day", "hour"];
   function renderMeBento(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
     const sd = app2.sajuDetail;
     const r2 = app2.self;
     if (!app2.me || !sd || !r2) return renderHome(app2);
@@ -9747,10 +9747,11 @@
         `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-5"')}</div>`
       ].join("")),
       detail("weak", "\uC57D\uC810 \xB7 \uC870\uC2EC\uD560 \uC810", [
-        PARA(sd.weak.text),
+        PARA(`\uBE44\uC5B4 \uC788\uB294 ${sd.weak.label} \uAE30\uC6B4\uC740 \uCC44\uC6CC\uC57C \uD3B8\uD574\uC838\uC694. \uADF8 \uC790\uB9AC\uAC00 \uD750\uB824\uC9C8 \uB54C \uC774\uB7F0 \uC77C\uC774 \uC0DD\uACA8\uC694.`),
         ROWS([
-          { k: "\uC0AC\uB78C \uC0AC\uC774", v: (_o = sd.weak.life) == null ? void 0 : _o.relation },
-          { k: "\uC77C\uD560 \uB54C", v: (_p = sd.weak.life) == null ? void 0 : _p.work },
+          { k: "\uCEE8\uB514\uC158", v: (_o = sd.weak.life) == null ? void 0 : _o.condition },
+          { k: "\uC0AC\uB78C \uC0AC\uC774", v: (_p = sd.weak.life) == null ? void 0 : _p.relation },
+          { k: "\uC77C\uD560 \uB54C", v: (_q = sd.weak.life) == null ? void 0 : _q.work },
           { k: "\uCC44\uC6B0\uB294 \uBC95", v: (sd.weak.fills || []).join(" \xB7 ") }
         ]),
         `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-6"')}</div>`
@@ -9774,7 +9775,7 @@
       "g-me",
       cards,
       details,
-      (_q = app2.ui.bentoOpen) == null ? void 0 : _q.me
+      (_r = app2.ui.bentoOpen) == null ? void 0 : _r.me
     );
   }
   function renderChemiBento(app2) {
@@ -9909,7 +9910,7 @@
         `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}${BTN("\uD3EC\uC2A4\uD130 \uC800\uC7A5", "open-share")}</div>`
       ].join("")),
       detail("topic", "\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", [
-        PARA(day.talk.topic),
+        PARA("\uC774 \uC8FC\uC81C\uB85C \uBA3C\uC800 \uB9D0\uC744 \uAC78\uBA74 \uC624\uB298 \uB300\uD654\uAC00 \uC798 \uD480\uB824\uC694."),
         ROWS([
           { k: "\uC5B4\uC6B8\uB9AC\uB294 \uC790\uB9AC", v: clip(day.talk.place, 44) },
           ...golden ? [{ k: "\uACE8\uB4E0\uD0C0\uC784", v: golden }] : [],
@@ -9920,7 +9921,6 @@
         `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}</div>`
       ].join("")),
       detail("fit", "\uC798 \uB9DE\uB294 \uAC83", [
-        PARA(point),
         PARA(closerPoint),
         DH(`${sitLabel}\uC5D0 \uB9DE\uB294 \uACB0`),
         ROWS([
@@ -9935,7 +9935,6 @@
         `<div class="bn-act">${BTN("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-4"')}</div>`
       ].join("")),
       detail("clash", "\uBD80\uB52A\uD788\uB294 \uAC83", [
-        PARA(fightPoint),
         PARA(day.between.advice),
         ROWS([
           { k: "\uC774 \uB9D0\uC740 \uAE08\uC9C0", v: fightBans[0] },

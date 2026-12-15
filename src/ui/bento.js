@@ -129,7 +129,7 @@ export function renderTodayBento(app) {
       key: 'one',
       tone: 'c-lav',
       label: '오늘 한 줄',
-      big: `<span class="bn-q">${es(clip2(h.summary.headline, 60) || h.summary.line)}</span>`,
+      big: `<span class="bn-q">${es(clip2(h.summary.headline, 90) || h.summary.line)}</span>`,
       sub: `${decMark(dcs.code)} ${dcs.label}`,
     }),
     card({
@@ -191,7 +191,7 @@ export function renderTodayBento(app) {
     ].join('')),
 
     detail('one', '오늘 한 줄', [
-      PARA(h.summary.headline),
+      PARA('하루를 오전·오후·밤으로 나눠서 봤어요. 지금 어느 쪽인지부터 보세요.'),
       DH('오전 · 오후 · 밤'),
       ROWS(timeRows),
       PARA(tomorrow.body),
@@ -240,7 +240,7 @@ export function renderTodayBento(app) {
       : [PARA('출생시간까지 넣으면 오늘 몸의 리듬을 더 맞춰 드려요.'), `<div class="bn-act">${BTN('출생시간 넣기', 'edit-me-time')}</div>`].join('')),
 
     detail('amulet', '한 줄 부적', [
-      PARA(h.amulet),
+      PARA('오늘 이 한 줄을 하루 한 번 떠올려 보세요. 그걸로 충분해요.'),
       ROWS([
         { k: '입 밖에 내지 말 말', v: line(words) },
         { k: '오늘 잘 먹히는 톡', v: line(talk) },
@@ -381,8 +381,9 @@ export function renderMeBento(app) {
     ].join('')),
 
     detail('weak', '약점 · 조심할 점', [
-      PARA(sd.weak.text),
+      PARA(`비어 있는 ${sd.weak.label} 기운은 채워야 편해져요. 그 자리가 흐려질 때 이런 일이 생겨요.`),
       ROWS([
+        { k: '컨디션', v: sd.weak.life?.condition },
         { k: '사람 사이', v: sd.weak.life?.relation },
         { k: '일할 때', v: sd.weak.life?.work },
         { k: '채우는 법', v: (sd.weak.fills || []).join(' · ') },
@@ -533,7 +534,7 @@ export function renderChemiBento(app) {
     ].join('')),
 
     detail('topic', '오늘의 대화 주제', [
-      PARA(day.talk.topic),
+      PARA('이 주제로 먼저 말을 걸면 오늘 대화가 잘 풀려요.'),
       ROWS([
         { k: '어울리는 자리', v: clip(day.talk.place, 44) },
         ...(golden ? [{ k: '골든타임', v: golden }] : []),
@@ -545,7 +546,6 @@ export function renderChemiBento(app) {
     ].join('')),
 
     detail('fit', '잘 맞는 것', [
-      PARA(point),
       PARA(closerPoint),
       DH(`${sitLabel}에 맞는 결`),
       ROWS([
@@ -561,7 +561,6 @@ export function renderChemiBento(app) {
     ].join('')),
 
     detail('clash', '부딪히는 것', [
-      PARA(fightPoint),
       PARA(day.between.advice),
       ROWS([
         { k: '이 말은 금지', v: fightBans[0] },
