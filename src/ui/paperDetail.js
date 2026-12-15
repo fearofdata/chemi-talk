@@ -509,14 +509,13 @@ function chemiScore(app) {
 
 /* 점수대별 한 줄 — 총점 카드가 늘 같은 말을 하지 않게 */
 const GLOSS = {
-  high: '잘 맞는 부분이 많아서, 같이 있으면 편한 쪽이에요. 대신 편한 만큼 서로를 당연하게 여기지 않는 게 관건이에요.',
-  mid: '맞는 부분과 조율할 부분이 반반이에요. 어느 쪽으로 기울지는 두 사람이 정하는 쪽이에요.',
-  low: '기운이 부딪히는 자리가 있어서, 같은 말도 다르게 들릴 수 있어요. 말을 고르면 훨씬 편해져요.',
+  high: '편한 만큼 서로를 당연하게 여기지 않는 게 오래 가는 비결이에요.',
+  low: '부딪히는 자리가 있어도, 말을 고르면 같은 내용이 다르게 들려요.',
 };
 function pairGlossKey(pr) {
-  if (pr.score >= pr.band.min && pr.score >= 80) return 'high';
-  if (pr.score >= 65) return 'mid';
-  return 'low';
+  if (pr.score >= 80) return 'high';
+  if (pr.score < pr.band.min) return 'low';
+  return '';
 }
 
 function chemiFit(app) {
