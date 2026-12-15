@@ -9243,6 +9243,7 @@
     return {
       name: (_b = (_a = dr.name) != null ? _a : st2.name) != null ? _b : "",
       birth: (_c = dr.birth) != null ? _c : birthText(st2.birth || ""),
+      birthIso: dr.birth ? parseBirth(dr.birth) || st2.birth || "" : st2.birth || "",
       time: (_d = dr.time) != null ? _d : st2.time || "",
       gender: (_f = (_e2 = dr.gender) != null ? _e2 : st2.gender) != null ? _f : "",
       cal: (_g = dr.cal) != null ? _g : st2.cal === "lunar" ? "lunar" : "solar",
@@ -9257,6 +9258,7 @@
     return {
       name: (_c = (_b = dr.name) != null ? _b : saved.name) != null ? _c : "",
       birth: (_d = dr.birth) != null ? _d : birthText(saved.birth || ""),
+      birthIso: dr.birth ? parseBirth(dr.birth) || saved.birth || "" : saved.birth || "",
       time: (_e2 = dr.time) != null ? _e2 : saved.time || "",
       gender: (_g = (_f = dr.gender) != null ? _f : saved.gender) != null ? _g : "",
       relation: (_i = (_h = dr.relation) != null ? _h : saved.relation) != null ? _i : "\uCE5C\uAD6C",
@@ -9267,6 +9269,7 @@
   function homePersonBlock({ prefix, kicker, person = {}, withRelation = false, meSync = false }) {
     const hs = (k2) => meSync ? ` data-hs="me.${k2}"` : ` data-hs="partner.${k2}"`;
     const cal = person.cal === "lunar" ? "lunar" : "solar";
+    const note = cal === "lunar" ? lunarNote({ birth: person.birthIso, cal, leap: Boolean(person.leap) }) : "";
     return `<div class="hp" data-hp="${prefix}">
     <div class="hp-top field">
       <span class="hp-k">${esc(kicker)}</span>
@@ -9288,9 +9291,13 @@
         <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${esc(person.birth || "")}" placeholder="\uC608: 1992.05.14" maxlength="10"${hs("birth")}/>
         <span class="input-hint">\uC785\uB825</span>
       </div>
+      <div class="seg seg-sm mt8 hp-leap" data-leap-seg="${prefix}" ${cal === "lunar" ? "" : "hidden"}>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${person.leap ? "" : "on"}">\uD3C9\uB2EC</button>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${person.leap ? "on" : ""}">\uC724\uB2EC</button>
+      </div>
       <input type="hidden" id="${prefix}-cal" value="${cal}"/>
       <input type="hidden" id="${prefix}-leap" value="${person.leap ? "1" : "0"}"/>
-      <p class="birth-note hidden" id="${prefix}-cal-note" data-cal-note></p>
+      <p class="birth-note ${note ? "" : "hidden"}" id="${prefix}-cal-note" data-cal-note>${esc(note)}</p>
     </div>
     <div class="hp-row">
       <div class="field hp-time">
@@ -11677,7 +11684,10 @@
       if (hidden) hidden.value = value;
       document.querySelectorAll(`[data-seg="${twin}"] button`).forEach((b2) => b2.classList.toggle("on", b2.dataset.value === value));
     }
-    if (field === "cal") setCalendar(twin, value === "lunar" ? "lunar" : "solar", false);
+    if (field === "cal") {
+      homeRemember("me.leap", false);
+      setCalendar(twin, value === "lunar" ? "lunar" : "solar", false);
+    }
   }
   function setHomePanel(next, opts = {}) {
     const panel = next === "me" ? "me" : "chemi";
@@ -12010,7 +12020,10 @@ ${pair.band.line}
       const cal = el2.dataset.value === "lunar" ? "lunar" : "solar";
       setCalendar(target, cal, false);
       if (HOME_TWIN[target]) homeSyncPick(target, "cal", cal);
-      else if (target === "hp") homeRemember("partner.cal", cal);
+      else if (target === "hp") {
+        homeRemember("partner.cal", cal);
+        homeRemember("partner.leap", false);
+      }
       if (cal === "lunar") {
         loadLunar().then(() => updateBirthNote(target)).catch(() => {
           toast("\uC74C\uB825 \uACC4\uC0B0\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC5B4\uC694 \xB7 \uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", { ms: 2800 });
@@ -12020,7 +12033,11 @@ ${pair.band.line}
     }
     if (act === "leap") {
       const target = el2.dataset.target;
-      setCalendar(target, "lunar", el2.dataset.value === "1");
+      const leap = el2.dataset.value === "1";
+      setCalendar(target, "lunar", leap);
+      if (HOME_TWIN[target]) setCalendar(HOME_TWIN[target], "lunar", leap);
+      if (HOME_TWIN[target]) homeRemember("me.leap", leap);
+      else if (target === "hp") homeRemember("partner.leap", leap);
       return;
     }
     if (act === "edit-me-time") {

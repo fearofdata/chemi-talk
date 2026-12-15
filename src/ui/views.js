@@ -20,7 +20,7 @@ import {
   feedShell, topbar, tabbar, clip, clip2, clipLines, safe, makeLedger, pad2, colorHex, colorSoft, hjNote,
   EL_HANJA, legendHtml, monthGrid,
 } from './feed.js';
-import { birthText, timeParts } from '../core/parseInput.js';
+import { birthText, timeParts, parseBirth } from '../core/parseInput.js';
 import * as d from './dom.js';
 
 const hanjaOfStem = (stem) => (STEM_IMAGE[stem] || {}).hanja || '';
@@ -221,6 +221,7 @@ function homeMeValues(app) {
   return {
     name: dr.name ?? st.name ?? '',
     birth: dr.birth ?? birthText(st.birth || ''),
+    birthIso: dr.birth ? (parseBirth(dr.birth) || st.birth || '') : (st.birth || ''),
     time: dr.time ?? (st.time || ''),
     gender: dr.gender ?? st.gender ?? '',
     cal: dr.cal ?? (st.cal === 'lunar' ? 'lunar' : 'solar'),
@@ -236,6 +237,7 @@ function homePartnerValues(app) {
   return {
     name: dr.name ?? saved.name ?? '',
     birth: dr.birth ?? birthText(saved.birth || ''),
+    birthIso: dr.birth ? (parseBirth(dr.birth) || saved.birth || '') : (saved.birth || ''),
     time: dr.time ?? (saved.time || ''),
     gender: dr.gender ?? saved.gender ?? '',
     relation: dr.relation ?? saved.relation ?? '친구',
@@ -248,6 +250,7 @@ function homePartnerValues(app) {
 function homePersonBlock({ prefix, kicker, person = {}, withRelation = false, meSync = false }) {
   const hs = (k) => (meSync ? ` data-hs="me.${k}"` : ` data-hs="partner.${k}"`);
   const cal = person.cal === 'lunar' ? 'lunar' : 'solar';
+  const note = cal === 'lunar' ? lunarNote({ birth: person.birthIso, cal, leap: Boolean(person.leap) }) : '';
   return `<div class="hp" data-hp="${prefix}">
     <div class="hp-top field">
       <span class="hp-k">${d.esc(kicker)}</span>
@@ -269,9 +272,13 @@ function homePersonBlock({ prefix, kicker, person = {}, withRelation = false, me
         <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(person.birth || '')}" placeholder="예: 1992.05.14" maxlength="10"${hs('birth')}/>
         <span class="input-hint">입력</span>
       </div>
+      <div class="seg seg-sm mt8 hp-leap" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${person.leap ? '' : 'on'}">평달</button>
+        <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${person.leap ? 'on' : ''}">윤달</button>
+      </div>
       <input type="hidden" id="${prefix}-cal" value="${cal}"/>
       <input type="hidden" id="${prefix}-leap" value="${person.leap ? '1' : '0'}"/>
-      <p class="birth-note hidden" id="${prefix}-cal-note" data-cal-note></p>
+      <p class="birth-note ${note ? '' : 'hidden'}" id="${prefix}-cal-note" data-cal-note>${d.esc(note)}</p>
     </div>
     <div class="hp-row">
       <div class="field hp-time">

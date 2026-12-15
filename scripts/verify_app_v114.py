@@ -297,6 +297,30 @@ with sync_playwright() as pw:
     shoot(paged, '07-home-375x667.png')
     ctxd.close()
 
+    # ─────────────────── 8. 음력 생일 — 홈에서 양력 환산·윤달까지 ───────────────────
+    lunar_me = {'name': '하은', 'birth': '1995-08-12', 'time': '', 'gender': 'F', 'cal': 'lunar', 'leap': False}
+    ctxe, pagee = ctx_new(browser, {'me': lunar_me, 'people': []})
+    pagee.goto(BASE)
+    pagee.wait_for_timeout(900)
+    ln = pagee.evaluate("""() => ({ note: document.getElementById('hc-cal-note').innerText.trim(),
+      hidden: document.querySelector('[data-leap-seg="hc"]').hidden,
+      on: document.querySelector('[data-leap-seg="hc"] button.on')?.innerText || '',
+      label: document.querySelector('[data-birth-field="hc"] [data-cal-label]').innerText.trim() })""")
+    log('음력 생일 — 양력 환산 한 줄', '양력 1995.09.06' in ln['note'], ln['note'])
+    log('음력 생일 — 평달/윤달 고를 수 있음', (not ln['hidden']) and ln['on'] == '평달', str(ln))
+    log('음력 생일 — 라벨도 음력', ln['label'] == '음력 생년월일', ln['label'])
+    pagee.click('[data-act="home-panel"][data-panel="me"]')
+    pagee.wait_for_timeout(350)
+    pagee.click('[data-act="leap"][data-target="hm"][data-value="1"]')
+    pagee.wait_for_timeout(400)
+    leap = pagee.evaluate("() => ({ me: document.getElementById('hm-leap').value, twin: document.getElementById('hc-leap').value, note: document.getElementById('hm-cal-note').innerText })")
+    log('윤달을 고르면 두 패널 모두 반영', leap['me'] == '1' and leap['twin'] == '1' and '윤달' in leap['note'], str(leap))
+    pagee.click('#form-home-me [type="submit"]')
+    pagee.wait_for_timeout(1600)
+    lme = pagee.evaluate("() => ({ hash: location.hash, me: window.__chemi.app.state.me })")
+    log('음력 윤달 생일 그대로 저장', lme['hash'] == '#today' and lme['me']['cal'] == 'lunar' and lme['me']['leap'] is True, str(lme['me']))
+    ctxe.close()
+
     browser.close()
 
 fails = [r for r in results if not r[1]]

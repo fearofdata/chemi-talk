@@ -939,7 +939,11 @@ function homeSyncPick(target, field, value) {
     if (hidden) hidden.value = value;
     document.querySelectorAll(`[data-seg="${twin}"] button`).forEach((b) => b.classList.toggle('on', b.dataset.value === value));
   }
-  if (field === 'cal') setCalendar(twin, value === 'lunar' ? 'lunar' : 'solar', false);
+  if (field === 'cal') {
+    /* 양력/음력을 바꾸면 윤달 표시는 풀린다 */
+    homeRemember('me.leap', false);
+    setCalendar(twin, value === 'lunar' ? 'lunar' : 'solar', false);
+  }
 }
 
 /** 홈 패널 전환 — 세그먼트를 누르든 손으로 넘기든 같은 자리로 */
@@ -1234,7 +1238,7 @@ document.addEventListener('click', async (ev) => {
     const cal = el.dataset.value === 'lunar' ? 'lunar' : 'solar';
     setCalendar(target, cal, false);
     if (HOME_TWIN[target]) homeSyncPick(target, 'cal', cal);
-    else if (target === 'hp') homeRemember('partner.cal', cal);
+    else if (target === 'hp') { homeRemember('partner.cal', cal); homeRemember('partner.leap', false); }
     if (cal === 'lunar') {
       loadLunar().then(() => updateBirthNote(target)).catch(() => {
         d.toast('음력 계산을 불러오지 못했어요 · 연결을 확인해 주세요', { ms: 2800 });
@@ -1245,7 +1249,11 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'leap') {
     const target = el.dataset.target;
-    setCalendar(target, 'lunar', el.dataset.value === '1');
+    const leap = el.dataset.value === '1';
+    setCalendar(target, 'lunar', leap);
+    if (HOME_TWIN[target]) setCalendar(HOME_TWIN[target], 'lunar', leap);
+    if (HOME_TWIN[target]) homeRemember('me.leap', leap);
+    else if (target === 'hp') homeRemember('partner.leap', leap);
     return;
   }
 
