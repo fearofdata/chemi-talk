@@ -23,6 +23,7 @@ import { sampleByKey } from './content/samples.js';
 import { drawChemiPoster, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper } from './ui/paper.js';
+import { paperDetailHtml } from './ui/paperDetail.js';
 import * as d from './ui/dom.js';
 
 const KEY = 'chemitalk.v1';
@@ -638,9 +639,12 @@ function setCalendar(prefix, cal, leap) {
 }
 
 /* ---------------- 시트 ---------------- */
+/* 닫기 아이콘 — 글꼴에 없는 글자(✕·‹·›)를 쓰면 iOS에서 빈 동그라미가 된다. 선으로 그린다 */
+const ICON_X = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5 L11.5 11.5 M11.5 2.5 L2.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
 function openSheet(html, opts = {}) {
   const root = document.getElementById('sheet-root');
-  root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="닫기">✕</button><div class="sheet-grip"></div>${html}</div></div>`;
+  root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="닫기">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div>${html}</div></div>`;
   document.body.style.overflow = 'hidden';
   sheetOpen = true;
   /* 시트도 뒤로가기 한 칸 — 뒤로 가면 앱이 아니라 시트가 닫힌다 */
@@ -1288,11 +1292,19 @@ function shiftMonth(delta) {
   render();
 }
 
+/* 카드(div)도 키보드로 열린다 — Enter·Space는 클릭과 같게 */
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  const el = ev.target.closest('[data-act][role="button"]');
+  if (!el) return;
+  ev.preventDefault();
+  el.click();
+});
+
 document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
-
   if (act === 'tab') {
     /* 탭은 늘 그 탭의 첫 화면으로 — 케미는 목록부터 */
     navigate(el.dataset.tab);
@@ -1309,6 +1321,12 @@ document.addEventListener('click', async (ev) => {
   if (act === 'start') { navigate(app.me ? 'today' : 'home'); return; }
   if (act === 'go-home') { navigate('home'); return; }
   if (act === 'open-flow-sheet') { sheetTimeFlow(); return; }
+  /* 지면 카드를 누르면 종이 상세 시트 — 한 줄짜리 카드의 풀이를 여기서 펼친다 */
+  if (act === 'detail') {
+    const html = paperDetailHtml(app, el.dataset.key || '', el.dataset.arg || '');
+    if (html) openSheet(html);
+    return;
+  }
   if (act === 'topic-shuffle') {
     const list = paperTopics(app);
     if (!list.length) return;
@@ -2024,7 +2042,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '12.0.0',
+  version: '12.1.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

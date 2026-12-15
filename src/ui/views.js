@@ -772,8 +772,8 @@ export function renderCalendar(app) {
   const sel = app.calendarDay;
   const who = `${app.state.me.name} 님의 사주`;
   const nav = `<div class="cal-nav">
-    <button class="mini" data-act="month-prev" aria-label="이전 달">‹</button>
-    <button class="mini" data-act="month-next" aria-label="다음 달">›</button>
+    <button class="mini" data-act="month-prev" aria-label="이전 달"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style="display:block;margin:0 auto"><path d="M7.5 2 L3.5 6 L7.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="mini" data-act="month-next" aria-label="다음 달"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style="display:block;margin:0 auto"><path d="M4.5 2 L8.5 6 L4.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="mini" data-act="year-sheet">12달</button>
   </div>`;
   return `${themeMeta(app, '달력', { who })}

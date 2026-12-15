@@ -128,6 +128,19 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, .08); z-index: 4; pointer-events: none;
 }
 
+/* 누를 수 있는 카드 — 종이 오른쪽 아래 파란 펜 힌트 (절대 위치라 카드 높이가 안 변한다) */
+.pt-card[data-act="detail"] { cursor: pointer; }
+.pt-card[data-act="detail"]:not(.pt-tall) { padding-bottom: 20px; }
+.pt-card[data-act="detail"]:active { transform: translate(1px, 1px) rotate(0deg); box-shadow: 1px 1px 0 rgba(41, 37, 36, .14); }
+.pt-tap {
+  position: absolute; right: 10px; bottom: 4px; font-family: var(--pt-hand);
+  font-size: 13px; line-height: 1; color: var(--pt-pen); transform: rotate(-1.5deg);
+  pointer-events: none; white-space: nowrap;
+}
+.pt-tap.l { right: auto; left: 10px; }
+/* 같은 카드 안에 손글씨 코너(부적·격)가 있으면 폭을 나눠 쓴다 — 두 글씨가 겹치지 않게 */
+.pt-card[data-act="detail"] .pt-hand-corner { max-width: 64%; }
+
 /* 카드 기울어짐 */
 .pt-tilt-l { transform: rotate(-1.2deg); }
 .pt-tilt-l2 { transform: rotate(-.8deg); }
@@ -282,7 +295,8 @@
 .pt-dot.care { background: var(--pt-stamp); }
 .pt-dot.today { background: var(--pt-ink); }
 .pt-days { word-break: break-all; line-height: 1.35; }
-.pt-daycard { margin-top: 6px; border-top: 1.5px dashed rgba(41, 37, 36, .22); padding-top: 6px; }
+.pt-daycard { margin-top: 6px; border-top: 1.5px dashed rgba(41, 37, 36, .22); padding-top: 6px; padding-bottom: 16px; position: relative; cursor: pointer; }
+.pt-daycard:active { opacity: .75; }
 .pt-dayrow { display: flex; align-items: baseline; gap: 3px; }
 .pt-dayrow b { font-size: 22px; font-weight: 900; line-height: 1; }
 .pt-dayrow span { font-size: 10px; font-weight: 800; }
@@ -347,24 +361,351 @@
 }
 .pt-tabbar button.on { color: #fff; text-decoration: underline; text-underline-offset: 5px; }
 
-/* ── 시트(모달)도 같은 종이 톤으로 ───────────────────────── */
-#sheet-root .sheet {
-  background: var(--pt-card, #fffefa);
-  border-top: 1.5px solid #292524;
-  border-radius: 16px 16px 0 0;
+/* ══════════════════════════════════════════════════════════
+   시트·모달 — 화면과 같은 종이 톤 (v12.1)
+   지면(.pt-*)이 쓰는 값 그대로: 흰 종이 #fffefa · 잉크 1.5px · 그림자 3px 4px 0
+   · 파란 펜 손글씨 · 빨간 도장 · 오행 파스텔 · 마스킹 테이프.
+   시트 속 마크업은 옛 지면 클래스(.btn·.chip·.input·.fstep-pill…)를 그대로 쓰므로
+   여기서 한 번에 종이 옷을 입힌다(클래스마다 손대지 않는다).
+   ========================================================== */
+#sheet-root {
+  --sh-bg: #fffefa;
+  --sh-ink: #292524;
+  --sh-muted: #57534e;
+  --sh-pen: #2563eb;
+  --sh-stamp: #dc2626;
+  --sh-line: rgba(41, 37, 36, .22);
+  --sh-shadow: 2px 3px 0 rgba(41, 37, 36, .12);
+  --sh-border: 1.5px solid #292524;
+  --sh-hand: 'Gaegu', 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', cursive;
+  --sh-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.30'/%3E%3C/svg%3E");
 }
-#sheet-root h2 { font-size: 18px; font-weight: 900; letter-spacing: -.01em; }
-#sheet-root .btn.primary, #sheet-root .btn:not(.ghost) { border-radius: 11px; }
+#sheet-root .sheet-back { background: rgba(41, 37, 36, .42); }
+#sheet-root .sheet {
+  background-color: var(--sh-bg);
+  background-image: var(--sh-grain);
+  background-repeat: repeat;
+  border: var(--sh-border);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 0 rgba(41, 37, 36, .10);
+  color: var(--sh-ink);
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  font-family: 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  scrollbar-width: none;
+}
+#sheet-root .sheet::-webkit-scrollbar { display: none; }
+
+/* 위쪽 마스킹 테이프 — 종이를 붙여 둔 것처럼 */
+#sheet-root .sheet-grip {
+  display: block; width: 96px; height: 17px; margin: -6px auto 10px;
+  background: rgba(254, 249, 195, .92);
+  border-left: 1px dashed rgba(41, 37, 36, .28);
+  border-right: 1px dashed rgba(41, 37, 36, .28);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  transform: rotate(-1.4deg);
+}
+
+/* 닫기 — 종이 위 작은 스탬프 버튼 */
+#sheet-root .sheet-x {
+  top: 12px; right: 12px; width: 36px; height: 34px;
+  border: var(--sh-border); border-radius: 10px; background: var(--sh-bg);
+  box-shadow: var(--sh-shadow); color: var(--sh-ink); font-size: 0;
+}
+#sheet-root .sheet-x svg { width: 13px; height: 13px; display: block; margin: 0 auto; }
+#sheet-root .sheet-x:active { color: var(--sh-stamp); border-color: var(--sh-stamp); box-shadow: 1px 1px 0 rgba(41, 37, 36, .2); }
+
+/* 제목 — 라벨 한 줄 + 또렷한 제목 */
+#sheet-root .sheet h2 {
+  font-family: inherit; font-size: 19px; font-weight: 900; letter-spacing: -.02em;
+  color: var(--sh-ink); padding-right: 44px; line-height: 1.25;
+}
+#sheet-root .sheet h2::before {
+  content: 'SAJU-CHEMI · 종이 한 장';
+  display: block; font-size: 9px; font-weight: 800; letter-spacing: .16em;
+  color: #65a30d; margin-bottom: 4px;
+}
+#sheet-root .sheet h2 + .sub { margin-top: 4px; }
+
+/* 글 — 손글씨는 힌트에만, 본문은 읽기 좋은 고딕 */
+#sheet-root .sheet .sub { font-size: 11.5px; color: var(--sh-muted); line-height: 1.55; margin: 3px 0 12px; }
+#sheet-root .sheet .small { font-size: 10.5px; line-height: 1.5; }
+#sheet-root .sheet .muted { color: var(--sh-muted); }
+#sheet-root .sheet .colophon,
+#sheet-root .sheet .foot-note,
+#sheet-root .sheet .input-guide { font-size: 10px; line-height: 1.55; color: var(--sh-muted); }
+#sheet-root .sheet .divider { height: 0; border-top: 1.5px dashed var(--sh-line); background: none; margin: 14px 0; }
+
+/* 버튼 — 잉크 버튼 / 종이 버튼 */
+#sheet-root .sheet .btn {
+  height: 46px; border: var(--sh-border); border-radius: 11px;
+  background: var(--sh-ink); color: #fffefa; font-size: 13.5px; font-weight: 900;
+  box-shadow: var(--sh-shadow); font-family: inherit;
+}
+#sheet-root .sheet .btn.primary { background: var(--sh-ink); color: #fffefa; }
+#sheet-root .sheet .btn.ghost,
+#sheet-root .sheet .btn:not(.primary) {
+  background: var(--sh-bg); color: var(--sh-ink); border: var(--sh-border);
+}
+#sheet-root .sheet .btn:active { opacity: 1; transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(41, 37, 36, .18); }
+#sheet-root .sheet .btn:disabled { opacity: .38; box-shadow: none; }
+#sheet-root .sheet .btn.sm { height: 32px; font-size: 11px; padding: 0 11px; width: auto; }
+
+/* 칩 — 지면과 같은 알약 */
+#sheet-root .chip,
+#sheet-root .achip {
+  display: inline-flex; align-items: center; border: var(--sh-border); border-radius: 99px;
+  background: var(--sh-bg); color: var(--sh-ink); padding: 3px 8px;
+  font-size: 9.8px; font-weight: 800; line-height: 1.3;
+}
+#sheet-root .chip.ac { color: var(--sh-stamp); border-color: var(--sh-stamp); }
+#sheet-root .chips { gap: 5px; }
+#sheet-root .rx-chips { gap: 5px; }
+
+/* 입력 — 종이 위에 연필로 쓰는 밑줄 한 줄 */
+#sheet-root .field { margin-top: 14px; }
+#sheet-root .label {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: 10px; font-weight: 800; letter-spacing: .02em; color: var(--sh-muted);
+  text-transform: none; margin-bottom: 5px; font-family: inherit;
+}
+#sheet-root .label .opt { font-size: 9.8px; font-weight: 700; color: #a8a29e; letter-spacing: 0; }
+#sheet-root .inputwrap {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 46px;
+  border: 0; border-bottom: 1.5px dashed rgba(41, 37, 36, .5); border-radius: 0;
+  background: transparent; padding: 0 2px;
+}
+#sheet-root .inputwrap:focus-within { border-bottom-color: var(--sh-pen); border-bottom-style: solid; }
+#sheet-root .inputwrap .input,
+#sheet-root .input {
+  width: 100%; height: 42px; border: 0; background: transparent; outline: none;
+  font-family: inherit; font-size: 17px; font-weight: 900; color: var(--sh-ink); letter-spacing: .01em;
+}
+#sheet-root .input::placeholder { color: rgba(87, 83, 78, .42); font-weight: 600; font-size: 13px; }
+#sheet-root .input-hint {
+  flex: 0 0 auto; border: 0; padding: 0; font-size: 11px; color: var(--sh-pen);
+  font-family: var(--sh-hand); white-space: nowrap;
+}
+#sheet-root .inputwrap.err {
+  background: #fee2e2; border-bottom: 2px solid var(--sh-stamp); box-shadow: none;
+}
+#sheet-root .field-err {
+  margin-top: 7px; padding: 5px 8px; border: 1.5px solid var(--sh-stamp); border-left-width: 4px;
+  border-radius: 0 8px 8px 0; background: #fee2e2; color: #b91c1c;
+  font-size: 10.5px; font-weight: 800; line-height: 1.45; word-break: keep-all;
+}
+#sheet-root .birth-note {
+  margin-top: 8px; padding: 6px 9px; border: 0; border-left: 3px solid #d97706;
+  border-radius: 0 8px 8px 0; background: #fef3c7; color: #442c08;
+  font-size: 10.5px; line-height: 1.5;
+}
+#sheet-root .inputwrap input:not(:placeholder-shown) ~ .input-hint { display: none; }
+
+/* 고르기 — 눌러서 고르는 칩 (양력/음력·성별·관계·오전/오후) */
+#sheet-root .seg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#sheet-root .seg button {
+  border: var(--sh-border); border-radius: 99px; background: var(--sh-bg); color: var(--sh-ink);
+  font-family: inherit; font-size: 11.5px; font-weight: 800; padding: 5px 11px;
+  box-shadow: 1px 2px 0 rgba(41, 37, 36, .10);
+}
+#sheet-root .seg button.on { background: var(--sh-ink); color: #fffefa; border-color: var(--sh-ink); }
+#sheet-root .seg button:active { transform: translate(1px, 1px); }
+#sheet-root .seg-sm button { font-size: 11px; padding: 4px 10px; }
+#sheet-root .time-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+#sheet-root .time-row .inputwrap { flex: 1 1 96px; }
+#sheet-root .time-row .tgl { flex: 0 0 auto; }
+
+/* 단계 알약 — 01 이름 / 02 생년월일 / 03 시간 */
+#sheet-root .fsteps { display: flex; gap: 6px; border: 0; margin: 12px 0 6px; }
+#sheet-root .fstep-pill {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px;
+  border: 1.5px dashed rgba(41, 37, 36, .35); border-radius: 99px; background: transparent;
+  padding: 6px 4px; font-size: 10px; font-weight: 800; color: #a8a29e;
+}
+#sheet-root .fstep-pill b { font-family: inherit; font-size: 9.5px; font-weight: 900; color: inherit; }
+#sheet-root .fstep-pill.done { border-color: rgba(41, 37, 36, .45); color: var(--sh-ink); }
+#sheet-root .fstep-pill.on {
+  border: var(--sh-border) solid var(--sh-ink); background: var(--sh-ink); color: #fffefa;
+  box-shadow: var(--sh-shadow);
+}
+#sheet-root .fstep-pill.on b { color: #fde68a; }
+#sheet-root .fstep-note { margin-top: 12px; font-size: 10.5px; line-height: 1.55; color: var(--sh-muted); }
+#sheet-root .fstep-nav { display: flex; gap: 8px; margin-top: 18px; }
+#sheet-root .fstep-nav .btn { flex: 1; }
+#sheet-root .fwho { font-size: 10.5px; font-weight: 800; color: var(--sh-muted); }
+
+/* 체크 — 종이에 동그라미 치는 자리 */
+#sheet-root .chk { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; text-align: left; }
+#sheet-root .chk .box {
+  flex: 0 0 13px; width: 13px; height: 13px; margin-top: 2px; display: block;
+  border: 1.5px solid var(--sh-ink); border-radius: 4px; background: var(--sh-bg);
+}
+#sheet-root .chk.on .box { background: var(--sh-ink); }
+#sheet-root .chk .tx { font-size: 11.5px; font-weight: 700; line-height: 1.5; color: var(--sh-ink); }
+#sheet-root .chk.on .tx { color: #a8a29e; text-decoration: line-through; }
+
+/* 근거 표 — 점선 줄 + 라벨/값 */
+#sheet-root .why-lead { margin-top: 6px; font-size: 12px; font-weight: 700; line-height: 1.55; color: var(--sh-ink); word-break: keep-all; }
+#sheet-root .why-rows { margin-top: 10px; }
+#sheet-root .why-rows .br-k { flex: 0 0 74px; }
+#sheet-root .why-note {
+  margin-top: 12px; padding-top: 9px; border-top: 1.5px dashed var(--sh-line);
+  font-size: 10px; line-height: 1.55; color: var(--sh-muted); word-break: keep-all;
+}
+#sheet-root .brows { display: flex; flex-direction: column; }
+#sheet-root .brow { display: flex; gap: 9px; padding: 6px 0; border-top: 1.5px dashed var(--sh-line); }
+#sheet-root .brow:first-child { border-top: 0; }
+#sheet-root .br-k { flex: 0 0 68px; font-size: 10px; font-weight: 800; color: var(--sh-muted); padding-top: 1px; }
+#sheet-root .br-v { flex: 1; font-size: 11.5px; font-weight: 700; line-height: 1.55; color: var(--sh-ink); word-break: keep-all; }
+
+/* 오늘의 처방 */
+#sheet-root .rxg { margin-top: 16px; }
+#sheet-root .rxg:first-of-type { margin-top: 6px; }
+#sheet-root .rxg-k {
+  font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: none;
+  color: #d97706; padding-bottom: 5px; border-bottom: 1.5px solid var(--sh-ink);
+}
+#sheet-root .rx { padding: 7px 0; border-top: 1.5px dashed var(--sh-line); }
+#sheet-root .rx:first-of-type { border-top: 0; }
+#sheet-root .rx-t { font-size: 12px; font-weight: 900; color: var(--sh-ink); line-height: 1.4; }
+#sheet-root .rx-b { margin-top: 2px; font-size: 11px; font-weight: 600; line-height: 1.55; color: var(--sh-ink); word-break: keep-all; }
+#sheet-root .rx-b .k { font-size: 9.5px; color: var(--sh-muted); margin-right: 5px; font-weight: 800; }
+
+/* 십성 풀이 */
+#sheet-root .tengod { margin-top: 10px; }
+#sheet-root .tghead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#sheet-root .tgpill {
+  font-family: inherit; font-size: 9.5px; font-weight: 900; letter-spacing: .04em; text-transform: none;
+  color: var(--sh-ink); border: var(--sh-border); border-radius: 99px; background: #dcfce7; padding: 2px 8px;
+}
+#sheet-root .tgstage { font-size: 10px; font-weight: 700; color: var(--sh-muted); }
+#sheet-root .tglead { margin-top: 6px; font-size: 11.5px; font-weight: 600; color: var(--sh-ink); line-height: 1.6; }
+#sheet-root .tgrow { border-top: 1.5px dashed var(--sh-line); padding: 10px 0; }
+#sheet-root .tgtag { font-size: 9px; font-weight: 800; letter-spacing: .04em; color: #a8a29e; text-transform: none; }
+#sheet-root .tgtop { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; margin-top: 2px; }
+#sheet-root .tgname { font-size: 14px; font-weight: 900; color: var(--sh-ink); }
+#sheet-root .tgplain { font-family: var(--sh-hand); font-size: 15px; color: var(--sh-pen); }
+#sheet-root .tgdesc { margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--sh-muted); line-height: 1.55; }
+#sheet-root .tgread { margin-top: 5px; font-size: 11.5px; font-weight: 700; color: var(--sh-ink); line-height: 1.62; }
+#sheet-root .tgempty p { margin: 7px 0 8px; font-size: 11.5px; color: var(--sh-ink); line-height: 1.55; }
+#sheet-root .tgbox-t { font-size: 10px; font-weight: 900; letter-spacing: .06em; color: #d97706; margin-bottom: 6px; }
+#sheet-root .tgh { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: start; border-top: 1.5px dashed var(--sh-line); padding: 8px 0; }
+#sheet-root .tgh .tgdesc { grid-column: 1 / -1; margin: 2px 0 0; }
+#sheet-root .tgh .tghk { align-self: center; }
+#sheet-root .tghk {
+  flex: 0 0 auto; font-size: 9px; font-weight: 900; border: 1.5px solid var(--sh-ink); border-radius: 99px;
+  padding: 1px 6px; background: #dcfce7; color: var(--sh-ink);
+}
+#sheet-root .tghm { display: flex; flex-direction: column; }
+#sheet-root .tghm b { font-size: 12.5px; font-weight: 900; }
+#sheet-root .tghm span { font-family: var(--sh-hand); font-size: 15px; color: var(--sh-pen); }
+
+/* 12달 — 종이 타일 네 칸 */
+#sheet-root .ychips {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; border: 0; margin-top: 10px;
+}
+#sheet-root .ychip {
+  border: var(--sh-border); border-radius: 10px; background: var(--sh-bg); padding: 6px 6px;
+  box-shadow: 1px 2px 0 rgba(41, 37, 36, .10); text-align: left;
+}
+#sheet-root .ychip b { display: block; font-family: inherit; font-size: 12.5px; font-weight: 900; line-height: 1.1; color: var(--sh-ink); }
+#sheet-root .ychip span { display: block; font-size: 8.5px; font-weight: 700; color: var(--sh-muted); margin-top: 2px; line-height: 1.3; }
+#sheet-root .ychip.good b { color: #65a30d; }
+#sheet-root .ychip.caution b, #sheet-root .ychip.bad b { color: var(--sh-stamp); }
+#sheet-root .ychip:active { transform: translate(1px, 1px); box-shadow: none; }
+
+/* 여러 명 비교 */
+#sheet-root .rank { display: flex; flex-direction: column; margin-top: 8px; }
+#sheet-root .rank-row { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1.5px dashed var(--sh-line); }
+#sheet-root .rank-row .nm { flex: 1; font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sheet-root .rank-row .sc { font-size: 13px; font-weight: 900; color: var(--sh-stamp); }
+#sheet-root .rank-row.first .nm { font-weight: 900; }
+
+/* 링크·이미지 미리보기 */
+#sheet-root .link-box {
+  display: flex; align-items: center; gap: 8px; border: 1.5px dashed rgba(41, 37, 36, .45);
+  border-radius: 10px; background: #f7fbf2; padding: 9px 10px;
+  font-size: 10.5px; font-weight: 700; color: var(--sh-ink); overflow: hidden;
+}
+#sheet-root .link-box span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sheet-root .share-preview {
+  width: 100%; border: var(--sh-border); border-radius: 10px; box-shadow: var(--sh-shadow);
+  display: block; margin: 10px 0; background: #fff;
+}
+#sheet-root .say { border: var(--sh-border); border-radius: 10px; background: #f7fbf2; padding: 8px 9px; }
+#sheet-root .say p { font-size: 11.5px; font-weight: 700; color: var(--sh-ink); }
+
+/* ── 카드를 눌러 연 상세 시트 (v12.1) ─────────────────────── */
+#sheet-root .pd-lead {
+  font-family: var(--sh-hand); font-size: 18px; line-height: 1.25; color: var(--sh-pen);
+  margin: 2px 0 12px; display: block;
+}
+#sheet-root .pd-b {
+  border: var(--sh-border); border-radius: 12px; background: var(--sh-bg);
+  box-shadow: var(--sh-shadow); padding: 10px 11px; margin-top: 9px; position: relative;
+}
+#sheet-root .pd-k {
+  font-size: 9.5px; font-weight: 900; letter-spacing: .05em; color: #65a30d; margin-bottom: 3px;
+}
+#sheet-root .pd-v { font-size: 14px; font-weight: 900; line-height: 1.35; color: var(--sh-ink); word-break: keep-all; }
+#sheet-root .pd-v.lg { font-size: 16px; }
+#sheet-root .pd-num { font-size: 30px; font-weight: 900; line-height: 1; }
+#sheet-root .pd-num i { font-size: 11px; font-weight: 800; font-style: normal; margin-left: 2px; }
+#sheet-root .pd-p { margin-top: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.62; color: var(--sh-ink); word-break: keep-all; }
+#sheet-root .pd-p.dim { color: var(--sh-muted); }
+#sheet-root .pd-q {
+  margin-top: 5px; font-size: 12.5px; font-weight: 800; line-height: 1.5; color: var(--sh-ink);
+  word-break: keep-all;
+}
+#sheet-root .pd-rows { display: flex; flex-direction: column; margin-top: 3px; }
+#sheet-root .pd-row { display: flex; gap: 8px; padding: 5px 0; border-top: 1.5px dashed var(--sh-line); }
+#sheet-root .pd-row:first-child { border-top: 0; }
+#sheet-root .pd-rk { flex: 0 0 66px; font-size: 9.5px; font-weight: 800; color: var(--sh-muted); padding-top: 1px; }
+#sheet-root .pd-rv { flex: 1; font-size: 11.5px; font-weight: 700; line-height: 1.55; color: var(--sh-ink); word-break: keep-all; }
+#sheet-root .pd-list { margin: 4px 0 0; padding: 0; list-style: none; }
+#sheet-root .pd-list li {
+  position: relative; padding-left: 12px; font-size: 11.5px; font-weight: 700; line-height: 1.6;
+  color: var(--sh-ink); word-break: keep-all;
+}
+#sheet-root .pd-list li::before { content: '·'; position: absolute; left: 3px; color: #65a30d; font-weight: 900; }
+#sheet-root .pd-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+#sheet-root .pd-tags .pt-chip, #sheet-root .pd-tags .chip { font-size: 9.5px; }
+#sheet-root .pd-hand {
+  display: block; font-family: var(--sh-hand); font-size: 16px; line-height: 1.2;
+  color: var(--sh-pen); margin-top: 8px; transform: rotate(-.6deg);
+}
+#sheet-root .pd-stamp {
+  position: absolute; right: 9px; bottom: 7px; font-size: 9px; font-weight: 900; letter-spacing: .1em;
+  color: var(--sh-stamp); border: 2px solid var(--sh-stamp); border-radius: 6px; padding: 0 4px;
+  transform: rotate(-9deg); opacity: .85; pointer-events: none;
+}
+#sheet-root .pd-bars { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+#sheet-root .pd-bar { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 800; }
+#sheet-root .pd-bar b { flex: 0 0 22px; font-size: 10.5px; }
+#sheet-root .pd-bar i { flex: 0 0 auto; height: 7px; border-radius: 99px; display: block; }
+#sheet-root .pd-bar span { font-size: 9.5px; color: var(--sh-muted); font-weight: 800; }
+#sheet-root .pd-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+#sheet-root .pd-cols .pd-b { margin-top: 0; }
+#sheet-root .pd-actions { display: flex; gap: 8px; margin-top: 14px; }
+#sheet-root .pd-actions .btn { margin-top: 0; }
+
 #toast {
   border-radius: 10px !important;
   border: 1.5px solid #292524 !important;
   box-shadow: 3px 4px 0 rgba(41, 37, 36, .12) !important;
+  background: #292524 !important;
+  color: #fffefa !important;
+  font-weight: 800 !important;
 }
 
 /* ── 짧은 화면(375×667 등) ───────────────────────────────── */
 @media (max-height: 740px) {
   .pt-phone { --pt-pad-b: 176px; }
   .pt-pg { gap: 5px; padding-top: 8px; }
+  .pt-tap { font-size: 12px; bottom: 2px; }
+  .pt-card[data-act="detail"]:not(.pt-tall) { padding-bottom: 16px; }
+  .pt-daycard { padding-bottom: 8px; }
+  .pt-btn, .pt-btn-sub { padding: 10px; }
   .pt-hero-h { font-size: 21px; margin-top: 14px; }
   .pt-logo-box { border-radius: 34px; }
   .pt-half { min-height: clamp(74px, 12.4vh, 100px); }

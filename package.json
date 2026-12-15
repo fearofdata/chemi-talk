@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "12.0.0",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤 전면 개편(뮤즈 레퍼런스): 홈 표지 + 고정 3탭(홈·내 사주·케미) · 내 사주/케미 각 5장 scroll-snap + 하단 아치 타일 진행 표시",
+  "version": "12.1.0",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤(뮤즈 레퍼런스): 홈 + 고정 3탭 · 내 사주/케미 각 5장 scroll-snap · 아치 타일 · 시트까지 종이 톤 · 카드 상세 시트 29종",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -25,6 +25,8 @@
     "verify:v118": "python3 scripts/verify_app_v118.py",
     "shot:home": "python3 scripts/shot_home_v116.py",
     "verify:v120": "python3 scripts/verify_app_v120.py",
+    "verify:v121": "python3 scripts/verify_app_v121.py",
+    "verify:live:v121": "python3 scripts/verify_live_v121.py",
     "verify:flows": "python3 scripts/verify_flows_v120.py",
     "shot:v12": "python3 scripts/shot_v12.py"
   },
