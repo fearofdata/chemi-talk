@@ -460,12 +460,13 @@ function meDaeunPage(app) {
 /** 고른 날 하루 — 달력에서 날짜를 누르면 이 카드가 갈아끼워진다 */
 export function paperDayInner(sel) {
   if (!sel) return `${lab('고른 날')}<div class="pt-big">날짜를 눌러 보세요</div>`;
+  const tapHint = '<span class="pt-tap">이 날 자세히</span>';
   const red = sel.level === 'bad' || sel.level === 'caution';
   return `${lab(`${sel.month}월 ${sel.day}일 · ${sel.iljinLabel}`, red ? '#b91c1c' : 'var(--pt-earth)')}
     <div class="pt-dayrow"><b>${sel.score}</b><span>점</span><i>${es(sel.levelWord)}</i></div>
     <div class="pt-sub">${es(clip(sel.line, 46))}</div>
     <div class="pt-tags"><span class="pt-chip">${decMark(sel.decision.code)} ${es(sel.decision.label)}</span>
-      <span class="pt-chip">${red ? '조심할 날' : '좋은 날'}</span></div>`;
+      <span class="pt-chip">${red ? '조심할 날' : '좋은 날'}</span></div>${tapHint}`;
 }
 
 function calGrid(app, cal, sel) {
@@ -497,7 +498,7 @@ function meCalendarPage(app) {
         <span class="pt-legend"><i class="pt-dot good"></i> 좋은 날 <i class="pt-dot care"></i> 조심 <i class="pt-dot today"></i> 오늘</span>
       </div>
       ${cal ? calGrid(app, cal, sel) : '<p class="pt-sub">생일을 넣으면 하루하루 흐름이 열려요.</p>'}
-      <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0">${paperDayInner(sel)}<span class="pt-tap">이 날 자세히</span></div>`,
+      <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0">${paperDayInner(sel)}</div>`,
     { cls: 'pt-calcard' })}
     <div class="pt-grid2 pt-quad">
       ${card(`${lab('이달의 좋은 날', 'var(--pt-earth)')}

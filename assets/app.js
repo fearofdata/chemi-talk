@@ -10040,12 +10040,13 @@
   }
   function paperDayInner(sel) {
     if (!sel) return `${lab("\uACE0\uB978 \uB0A0")}<div class="pt-big">\uB0A0\uC9DC\uB97C \uB20C\uB7EC \uBCF4\uC138\uC694</div>`;
+    const tapHint = '<span class="pt-tap">\uC774 \uB0A0 \uC790\uC138\uD788</span>';
     const red = sel.level === "bad" || sel.level === "caution";
     return `${lab(`${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.iljinLabel}`, red ? "#b91c1c" : "var(--pt-earth)")}
     <div class="pt-dayrow"><b>${sel.score}</b><span>\uC810</span><i>${es4(sel.levelWord)}</i></div>
     <div class="pt-sub">${es4(clip(sel.line, 46))}</div>
     <div class="pt-tags"><span class="pt-chip">${decMark4(sel.decision.code)} ${es4(sel.decision.label)}</span>
-      <span class="pt-chip">${red ? "\uC870\uC2EC\uD560 \uB0A0" : "\uC88B\uC740 \uB0A0"}</span></div>`;
+      <span class="pt-chip">${red ? "\uC870\uC2EC\uD560 \uB0A0" : "\uC88B\uC740 \uB0A0"}</span></div>${tapHint}`;
   }
   function calGrid(app2, cal, sel) {
     const head = WEEK.map((w2) => `<div class="pt-calw">${w2}</div>`).join("");
@@ -10075,7 +10076,7 @@
         <span class="pt-legend"><i class="pt-dot good"></i> \uC88B\uC740 \uB0A0 <i class="pt-dot care"></i> \uC870\uC2EC <i class="pt-dot today"></i> \uC624\uB298</span>
       </div>
       ${cal ? calGrid(app2, cal, sel) : '<p class="pt-sub">\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694.</p>'}
-      <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0">${paperDayInner(sel)}<span class="pt-tap">\uC774 \uB0A0 \uC790\uC138\uD788</span></div>`,
+      <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0">${paperDayInner(sel)}</div>`,
       { cls: "pt-calcard" }
     )}
     <div class="pt-grid2 pt-quad">
