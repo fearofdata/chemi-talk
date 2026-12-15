@@ -803,6 +803,24 @@ ul, ol { list-style: none; }
 .vp-row:has(.vp-v.alone) { border-top: 1px solid var(--hair); }
 
 /* 작은 화면 — 부적 포스터의 큰 한자는 더 줄이고 영문 호수는 접는다 */
+@media (max-height: 800px) {
+  /* 낮은 지면에서는 포스터 안쪽 여백·글자를 줄여 본문 침범을 막는다 */
+  .vposter { padding: 12px 14px 10px; }
+  .vp-big { font-size: clamp(38px, min(16vw, 7.4vh), 60px); }
+  .vp-big.two { font-size: clamp(34px, min(13vw, 6vh), 50px); }
+  .vp-title { margin-top: 8px; font-size: 16px; }
+  .vp-row { padding: 4px 0; }
+  .vp-sub { margin-top: 7px; }
+  /* 지면 아래·발 여백도 조금 당겨 100dvh를 넘기지 않게 */
+  .page { padding-bottom: calc(var(--bar-bottom) + 24px); }
+  .p-foot { margin-top: 8px; }
+  .rx { padding: 5px 0; }
+}
+/* 한 줄 요약 줄(관계·총점)은 자리가 없으면 접는다 — 아래 본문이 같은 말을 한다 */
+@media (max-height: 780px) {
+  .vp-rows { display: none; }
+  .vposter .vp-spine { margin-top: auto; }
+}
 @media (max-height: 720px) {
   .page.tight .v-amt .vp-big { font-size: clamp(36px, 13vw, 52px); }
   .page.tight .v-amt .ven { display: none; }
@@ -834,7 +852,7 @@ ul, ol { list-style: none; }
 .vfield-bands i b { font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--ink); writing-mode: vertical-rl; opacity: .5; }
 .vfield.v-today .vfield-bands i { opacity: .34; }
 .vfield.v-today .vfield-bands i:nth-child(odd) { opacity: .22; }
-.vp-spine { flex: 0 0 auto; display: flex; gap: 3px; margin-top: 10px; }
+.vp-spine { flex: 0 0 auto; display: flex; gap: 3px; margin-top: 8px; }
 .vp-spine i { flex: 1; height: 3px; display: block; }
 
 /* 시계 지면 채우기 */
@@ -957,6 +975,8 @@ ul, ol { list-style: none; }
 
 /* ── 짧은 화면(iPhone SE 등) — 지면이 100dvh 안에 남도록 글자를 조인다 ── */
 @media (max-height: 730px) {
+  .page { padding-bottom: calc(var(--bar-bottom) + 12px); }
+  .p-kick { padding-bottom: 7px; }
   .p-h { font-size: 19px; line-height: 1.28; }
   .p-d { margin-top: 5px; font-size: 12px; }
   .p-copy { padding-top: 9px; }
@@ -977,3 +997,13 @@ ul, ol { list-style: none; }
   .vplain { font-size: 20px; }
   .toc { bottom: calc(var(--bar-bottom) + 3px + env(safe-area-inset-bottom)); }
 }
+
+/* 아주 낮은 화면(600px 이하) — 마지막 한 단계 더 조인다 */
+@media (max-height: 620px) {
+  .p-visual { min-height: 96px; }
+  .page { padding-bottom: calc(var(--bar-bottom) + 6px); }
+  .p-body { padding-top: 6px; }
+  .rx { padding: 3px 0; }
+  .btn { height: 36px; }
+}
+
