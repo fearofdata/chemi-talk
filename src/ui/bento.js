@@ -739,7 +739,7 @@ export function renderPeopleBento(app) {
   const selecting = Boolean(app.ui.selectMode);
 
   const chips = CHIP('+ 사람', 'open-add') + CHIP('초대장', 'open-invite')
-    + (all.length >= 2 ? CHIP('여러 명 비교', 'toggle-select') : '');
+    + (all.length >= 2 ? CHIP('비교', 'toggle-select') : '');
   const filters = `<div class="bn-filters">
     ${['all', ...RELATIONS].map((r) => CHIP(r === 'all' ? `전체 ${all.length}` : r, 'rel', `data-rel="${r}" data-on="${rel === r ? '1' : '0'}"`)).join('')}
   </div>`;
@@ -793,7 +793,7 @@ export function renderPeopleBento(app) {
     <div class="bn-head">
       <div class="bn-head-l">
         <h1 class="bn-h1">케미</h1>
-        <p class="bn-sub">${all.length ? `${all.length}명 · 카드를 누르면 오늘 케미가 열려요` : '생일만 알면 바로 열려요'}</p>
+        <p class="bn-sub">${all.length ? `${all.length}명 · 카드를 누르면 케미가 열려요` : '생일만 알면 바로 열려요'}</p>
       </div>
       <div class="bn-chips">${chips}</div>
     </div>

@@ -1480,6 +1480,8 @@ html, body, .app-shell { background: var(--bn-bg); }
 .bn-sec .bn-tag { line-height: 1.4; }
 
 /* ── 케미 — 사람 고르기·추가 (같은 벤토 카드) ─────────────── */
+.bento[data-page="people"] .bn-head { height: auto; min-height: var(--bn-head-h); padding-bottom: 4px; align-items: flex-start; }
+.bento[data-page="people"] .bn-head .bn-chips { max-width: 58%; }
 .bn-filters { display: flex; gap: 5px; flex-wrap: wrap; margin: 2px 2px 0; }
 .bn-filters .bn-chip { background: #fff; }
 .bn-filters .bn-chip[data-on="1"] { background: var(--bn-ink); color: #fff; }
@@ -1500,8 +1502,9 @@ html, body, .app-shell { background: var(--bn-bg); }
 }
 .bn-person.on { box-shadow: inset 0 0 0 2px var(--bn-ink), 0 6px 16px rgba(17, 24, 39, .08); }
 .bn-person .bn-k { max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; }
-.bn-add { justify-content: center; align-items: center; text-align: center; background: transparent; box-shadow: inset 0 0 0 1px rgba(17, 24, 39, .12); }
-.bn-add .bn-k { opacity: .55; }
+.bn-add { justify-content: center; align-items: center; text-align: center; background: #fafafa; box-shadow: inset 0 0 0 1px rgba(17, 24, 39, .14); }
+.bn-add .bn-k { opacity: .8; color: #3f3f46; }
+.bn-add .bn-plus { color: #71717a; }
 .bn-add .bn-big { margin: 0; }
 .bn-add .bn-plus { font-size: 26px; font-weight: 400; color: #a1a1aa; line-height: 1; }
 .bn-add .bn-s { margin-top: 6px; }

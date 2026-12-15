@@ -10035,7 +10035,7 @@
     const rel = app2.ui.rel || "all";
     const list = all.filter((p2) => rel === "all" || relOf(p2) === rel);
     const selecting = Boolean(app2.ui.selectMode);
-    const chips = CHIP("+ \uC0AC\uB78C", "open-add") + CHIP("\uCD08\uB300\uC7A5", "open-invite") + (all.length >= 2 ? CHIP("\uC5EC\uB7EC \uBA85 \uBE44\uAD50", "toggle-select") : "");
+    const chips = CHIP("+ \uC0AC\uB78C", "open-add") + CHIP("\uCD08\uB300\uC7A5", "open-invite") + (all.length >= 2 ? CHIP("\uBE44\uAD50", "toggle-select") : "");
     const filters = `<div class="bn-filters">
     ${["all", ...RELATIONS].map((r2) => CHIP(r2 === "all" ? `\uC804\uCCB4 ${all.length}` : r2, "rel", `data-rel="${r2}" data-on="${rel === r2 ? "1" : "0"}"`)).join("")}
   </div>`;
@@ -10086,7 +10086,7 @@
     <div class="bn-head">
       <div class="bn-head-l">
         <h1 class="bn-h1">\uCF00\uBBF8</h1>
-        <p class="bn-sub">${all.length ? `${all.length}\uBA85 \xB7 \uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uC624\uB298 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694` : "\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uBC14\uB85C \uC5F4\uB824\uC694"}</p>
+        <p class="bn-sub">${all.length ? `${all.length}\uBA85 \xB7 \uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694` : "\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uBC14\uB85C \uC5F4\uB824\uC694"}</p>
       </div>
       <div class="bn-chips">${chips}</div>
     </div>
