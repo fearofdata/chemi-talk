@@ -88,6 +88,8 @@ const app = {
     rel: 'all',
     pairOpen: false,
     formStep: 1,
+    /* 첫 진입 갈래 — null이면 두 갈래 고르는 화면, 'pair'면 둘이 케미, 'solo'면 내 사주만 */
+    entry: null,
   },
   tab: 'me',
   checks: loadChecks(),
@@ -279,7 +281,16 @@ function navigate(tab, pairId = '', opts = {}) {
 /** 주소가 바뀌었을 때(뒤로가기·앞으로가기) 화면도 따라간다 */
 function syncFromHash() {
   if (app.invite) return;
-  if (!app.me) { app.tab = 'today'; render(); return; }
+  if (!app.me) {
+    /* 아직 시작 전 — 주소가 #start/pair · #start/solo 를 가리키면 그 입력 화면을 다시 연다 */
+    const r0 = readHash();
+    const next = r0.tab === 'start' ? (r0.pairId === 'pair' || r0.pairId === 'solo' ? r0.pairId : null) : app.ui.entry;
+    app.ui.entry = next;
+    app.ui.formStep = 1;
+    app.tab = 'today';
+    render();
+    return;
+  }
   const route = readHash();
   const tab = route.tab === 'input' ? 'chemi' : route.tab;
   applyTabState(tab, route.pairId);
@@ -569,22 +580,51 @@ function FormStepEl(form) {
   return form ? form.querySelector('[data-fstep]') : null;
 }
 
+/** 폼이 몇 단계짜리인지 — 3단계(기본) · 6단계(내 정보 3 + 상대 정보 3) */
+function formStepMax(form) {
+  return Math.min(6, Math.max(1, Number(form?.dataset.steps) || 3));
+}
+
+/** 지금 단계가 누구 정보인지 — 둘이 케미 폼은 4단계부터 상대 */
+function stepPrefix(form, step) {
+  if (!form) return '';
+  if (form.id === 'form-start-pair') return Number(step) <= 3 ? 'me' : 'np';
+  return FORM_PREFIX[form.id] || '';
+}
+
 function setFormStep(form, n) {
   if (!form || !FormStepEl(form)) return;
-  const step = Math.min(3, Math.max(1, Number(n) || 1));
+  const max = formStepMax(form);
+  const step = Math.min(max, Math.max(1, Number(n) || 1));
   form.dataset.step = String(step);
   form.querySelectorAll('[data-fstep]').forEach((el) => { el.hidden = Number(el.dataset.fstep) !== step; });
+  /* 단계 알약은 한 벌(3칸)을 두 사람에게 되풀이해 쓴다 */
+  const sub = ((step - 1) % 3) + 1;
   form.querySelectorAll('[data-step-pill]').forEach((el) => {
     const i = Number(el.dataset.stepPill);
-    el.classList.toggle('on', i === step);
-    el.classList.toggle('done', i < step);
+    el.classList.toggle('on', i === sub);
+    el.classList.toggle('done', i < sub);
   });
+  /* 지금 누구 정보인지 — 머리말도 같이 바꿔준다 */
+  const parts = Number(form.dataset.parts) || 1;
+  const who = form.querySelector('[data-fwho-v]');
+  if (who && parts > 1) {
+    const per = Math.ceil(max / parts);
+    const part = Math.min(parts, Math.ceil(step / per));
+    who.textContent = part === 1 ? '내 정보' : '상대 정보';
+    const num = form.querySelector('[data-fwho-n]');
+    if (num) num.textContent = `${part} / ${parts}`;
+  }
   const back = form.querySelector('[data-act="step-back"]');
   const next = form.querySelector('[data-act="step-next"]');
-  const sub = form.querySelector('[type="submit"]');
-  if (back) back.disabled = step === 1;
-  if (next) next.hidden = step === 3;
-  if (sub) sub.hidden = step !== 3;
+  const subBtn = form.querySelector('[type="submit"]');
+  if (back) {
+    back.disabled = step === 1 && !form.dataset.entry;
+    /* 첫 진입 입력은 1단계에서 '처음으로' — 두 갈래 고르는 화면으로 돌아간다 */
+    if (form.dataset.entry) back.textContent = step === 1 ? '처음으로' : '이전';
+  }
+  if (next) next.hidden = step === max;
+  if (subBtn) subBtn.hidden = step !== max;
   app.ui.formStep = step;
   const focusEl = form.querySelector(`[data-fstep="${step}"] input:not([type="hidden"]):not(:disabled)`);
   if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), 40);
@@ -615,13 +655,15 @@ function formError(form, step, msg, anchorSel) {
 
 function showFormError(form, prefix, msg) {
   if (!form) { d.toast(msg); return; }
-  let step = 1;
-  if (msg.includes('생년월일')) step = 2;
-  else if (msg.includes('시간')) step = 3;
+  let sub = 1;
+  if (msg.includes('생년월일')) sub = 2;
+  else if (msg.includes('시간')) sub = 3;
+  /* 둘이 케미 폼은 상대 정보가 4단계부터라 그만큼 밀어준다 */
+  const step = (form.id === 'form-start-pair' && prefix === 'np') ? sub + 3 : sub;
   const anchorSel = msg.includes('성별') ? `#${prefix}-gender`
     : msg.includes('관계') ? `#${prefix}-relation`
-      : step === 2 ? `#${prefix}-birth`
-        : step === 3 ? `#${prefix}-time` : `#${prefix}-name`;
+      : sub === 2 ? `#${prefix}-birth`
+        : sub === 3 ? `#${prefix}-time` : `#${prefix}-name`;
   if (FormStepEl(form)) setFormStep(form, step);
   formError(form, step, msg, anchorSel);
   d.toast(msg, { ms: 2600 });
@@ -629,25 +671,28 @@ function showFormError(form, prefix, msg) {
 
 function stepNext(form) {
   const step = Number(form.dataset.step) || 1;
-  const prefix = FORM_PREFIX[form.id];
+  const prefix = stepPrefix(form, step);
   if (!prefix) return;
+  const sub = ((step - 1) % 3) + 1;
+  /* 내가 아닌 사람은 이름과 관계를 직접 받는다 (내 정보는 비우면 '나') */
+  const needsName = form.id === 'form-add-person' || (form.id === 'form-start-pair' && prefix === 'np');
   clearFormError(form);
-  if (step === 1) {
+  if (sub === 1) {
     const name = (document.getElementById(`${prefix}-name`)?.value || '').trim();
-    if (form.id === 'form-add-person' && !name) { formError(form, 1, '이름(별명)을 넣어주세요', `#${prefix}-name`); d.toast('이름(별명)을 넣어주세요'); return; }
-    if (form.id === 'form-add-person' && !document.getElementById(`${prefix}-relation`)?.value) {
-      formError(form, 1, '관계를 골라주세요', `#${prefix}-relation`); d.toast('관계를 골라주세요'); return;
+    if (needsName && !name) { formError(form, step, '이름(별명)을 넣어주세요', `#${prefix}-name`); d.toast('이름(별명)을 넣어주세요'); return; }
+    if (needsName && !document.getElementById(`${prefix}-relation`)?.value) {
+      formError(form, step, '관계를 골라주세요', `#${prefix}-relation`); d.toast('관계를 골라주세요'); return;
     }
     if (!document.getElementById(`${prefix}-gender`)?.value) {
-      formError(form, 1, '성별을 골라주세요', `#${prefix}-gender`); d.toast('성별을 골라주세요'); return;
+      formError(form, step, '성별을 골라주세요', `#${prefix}-gender`); d.toast('성별을 골라주세요'); return;
     }
   }
-  if (step === 2) {
+  if (sub === 2) {
     const raw = document.getElementById(`${prefix}-birth`)?.value || '';
     const birth = parseBirth(raw);
     if (!birth) {
       const msg = raw ? '생년월일을 다시 확인해 주세요 (예: 19920514)' : '생년월일을 넣어주세요';
-      formError(form, 2, msg, `#${prefix}-birth`); d.toast(msg); return;
+      formError(form, step, msg, `#${prefix}-birth`); d.toast(msg); return;
     }
   }
   setFormStep(form, step + 1);
@@ -867,8 +912,50 @@ async function startFromOnboarding(form) {
   app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
   save();
   app.ui.situation = 'usual';
+  app.ui.entry = null;
+  app.ui.formStep = 1;
   d.toast(`${app.state.me.name} 저장됨 — 오늘 한 줄부터 볼게요`);
   navigate('today', '', { replace: true });
+}
+
+/* 첫 진입 — 내 정보와 상대 정보를 한 번에 받고 케미 탭으로 바로 */
+async function startPairFromOnboarding(form) {
+  const me = readPerson('me');
+  const p = readPerson('np');
+  if (!(await ensureLunar(me)) || !(await ensureLunar(p))) return;
+  const errMe = validatePerson({ ...me, name: me.name || '나' });
+  if (errMe) { showFormError(form || document.getElementById('form-start-pair'), 'me', errMe); return; }
+  const errP = validatePerson(p, { needRelation: true });
+  if (errP) { showFormError(form || document.getElementById('form-start-pair'), 'np', errP); return; }
+
+  app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+  const person = {
+    id: uid(), name: p.name, birth: p.birth, time: p.time, gender: p.gender,
+    relation: p.relation, cal: p.cal, leap: p.leap, preset: null,
+  };
+  app.state.people.push(person);
+  app.state.lastPair = { aId: 'me', bId: person.id };
+  save();
+  app.ui.situation = 'usual';
+  app.ui.entry = null;
+  app.ui.formStep = 1;
+  d.toast(`${app.state.me.name} × ${p.name} 케미를 열었어요`);
+  navigate('chemi', person.id, { replace: true });
+}
+
+/* 첫 진입 갈래 — 둘이 케미 / 내 사주만 (토글이 아니라 두 버튼) */
+function startEntry(kind) {
+  app.ui.entry = kind === 'pair' ? 'pair' : 'solo';
+  app.ui.formStep = 1;
+  writeHash(`#start/${app.ui.entry}`);
+  render();
+}
+
+function backToEntry() {
+  app.ui.entry = null;
+  app.ui.formStep = 1;
+  writeHash('#start', true);
+  render();
 }
 
 /* 커버에서 카톡·인스타로 바로 던지는 2인 케미 한 줄 + 초대 링크 */
@@ -926,6 +1013,8 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'start') { navigate(app.me ? 'today' : 'today'); return; }
+  if (act === 'entry-pair') { startEntry('pair'); return; }
+  if (act === 'entry-solo') { startEntry('solo'); return; }
   if (act === 'go-me') { navigate('me'); return; }
   if (act === 'go-today') { navigate('today'); return; }
   if (act === 'go-chemi') { navigate('chemi'); return; }
@@ -941,8 +1030,10 @@ document.addEventListener('click', async (ev) => {
   if (act === 'step-next') { stepNext(el.closest('form')); return; }
   if (act === 'step-back') {
     const form = el.closest('form');
+    const step = Number(form?.dataset.step) || 1;
+    if (step <= 1 && form?.dataset.entry) { backToEntry(); return; }
     clearFormError(form);
-    setFormStep(form, (Number(form?.dataset.step) || 1) - 1);
+    setFormStep(form, step - 1);
     return;
   }
   if (act === 'save-cover') { sheetSaveCover(el.dataset.id); return; }
@@ -1349,6 +1440,8 @@ document.addEventListener('submit', async (ev) => {
 
   if (form.id === 'form-start') { await startFromOnboarding(form); return; }
 
+  if (form.id === 'form-start-pair') { await startPairFromOnboarding(form); return; }
+
   if (form.id === 'form-add-person') {
     const p = readPerson('np');
     if (!(await ensureLunar(p))) return;
@@ -1459,6 +1552,8 @@ document.addEventListener('input', (ev) => {
     derive();
     /* 앱을 열면 '오늘'부터 — 오늘 한 줄이 가장 위에 온다 */
     app.tab = app.me && HASH_TABS.includes(route.tab) ? route.tab : 'today';
+    /* 아직 내 정보가 없으면 첫 진입 — 고른 갈래가 있으면 그 화면으로 이어서 */
+    if (!app.me) app.ui.entry = route.tab === 'start' && (route.pairId === 'pair' || route.pairId === 'solo') ? route.pairId : null;
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
   if (app.tab === 'chemi' && route.pairId) {
@@ -1522,7 +1617,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '11.1.0',
+  version: '11.2.0',
   pairOpen: () => app.ui.pairOpen,
   route: () => ({ hash: location.hash, tab: app.tab, pairOpen: app.ui.pairOpen }),
   navigate: (tab, id) => navigate(tab, id),

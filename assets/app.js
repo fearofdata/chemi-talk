@@ -9122,6 +9122,16 @@
     const it2 = (_b = (_a = ((h2 == null ? void 0 : h2.chapters) || []).find((c2) => c2.key === "night")) == null ? void 0 : _a.items) == null ? void 0 : _b.find((i2) => i2.key === "checks");
     return ((it2 == null ? void 0 : it2.checks) || []).map((c2) => c2.text).filter(Boolean);
   }
+  function todayActPlan(h2) {
+    const acts = todayActions(h2);
+    const move = clip(h2.summary.move, 46).trim();
+    const clash = Boolean(acts[1] && acts[2]) && clip(acts[1], 46).trim() === move;
+    return {
+      first: acts[0] || "",
+      move: clash ? acts[2] : acts[1] || acts[0] || "",
+      amulet: clash ? acts[1] : acts[2] || acts[0] || ""
+    };
+  }
   function calmBlock(note, check, label = "\uC624\uB298 \uCC59\uAE38 \uAC83") {
     if (!note && !check) return "";
     return `<div class="p-calm">
@@ -9226,17 +9236,119 @@
     </div>
   </form>`;
   }
+  function renderEntry(app2) {
+    return `${themeMeta(app2, "\uC2DC\uC791")}
+  <main class="docpage onboard entry" data-page="entry">
+    <section class="doc-cover">
+      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uC0DD\uC77C \uD558\uB098\uB85C</span></div>
+      <h1 class="doc-h">\uB458 \uC0AC\uC774\uAC00 \uAD81\uAE08\uD558\uB2E4\uBA74,<br/>\uC0DD\uC77C \uB450 \uAC1C\uBA74 \uC5F4\uB824\uC694</h1>
+      <p class="doc-lead">\uB0B4 \uC0DD\uC77C\uACFC \uC0C1\uB300 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC624\uB298 \uB458\uC758 \uCF00\uBBF8\uBD80\uD130 \uC5F4\uB824\uC694. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
+    </section>
+    <div class="pick">
+      <button type="button" class="btn primary pick-main" data-act="entry-pair">
+        <span class="pick-t">\uB458\uC774 \uCF00\uBBF8 \uBCF4\uAE30</span>
+        <span class="pick-d">\uB098\uC640 \uC0C1\uB300 \uC0DD\uC77C \uB123\uACE0 \uBC14\uB85C \uCF00\uBBF8\uBD80\uD130</span>
+      </button>
+      <button type="button" class="btn pick-sub" data-act="entry-solo"><span>\uB0B4 \uC0AC\uC8FC\uB9CC \uBA3C\uC800 \uBCFC\uAC8C\uC694</span></button>
+    </div>
+    <p class="pick-why">\uB0B4 \uC0AC\uC8FC\uB9CC \uBA3C\uC800 \uBD10\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uCF00\uBBF8\uB294 '\uCF00\uBBF8' \uD0ED\uC5D0\uC11C \uC5B8\uC81C\uB4E0 \uC774\uC5B4\uC11C \uB123\uC744 \uC218 \uC788\uC5B4\uC694.</p>
+    <section class="pick-peek">
+      <div class="pk-k">\uB458\uC758 \uCF00\uBBF8\uB97C \uC5F4\uBA74</div>
+      <ul class="pk-list">
+        <li><span class="pk-n">01</span><span>\uC624\uB298 \uB458\uC758 \uCF00\uBBF8 \uD55C \uC904</span></li>
+        <li><span class="pk-n">02</span><span>\uC798 \uB9DE\uB294 \uAC83\uACFC \uBD80\uB52A\uD788\uB294 \uAC83</span></li>
+        <li><span class="pk-n">03</span><span>\uC2E4\uC804 \uCC98\uBC29 \uB124 \uAC00\uC9C0</span></li>
+      </ul>
+    </section>
+    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uB458\uC774 \uCF00\uBBF8 \uBCF4\uAE30\uB97C \uACE0\uB974\uBA74 \uB0B4 \uC815\uBCF4 \uB2E4\uC74C\uC5D0 \uC0C1\uB300 \uC815\uBCF4\uB97C \uD55C \uBC88 \uB354 \uBC1B\uC544\uC694.</p>
+  </main>
+  ${tabbar("today")}`;
+  }
   function renderOnboarding(app2) {
+    if (!app2.ui.entry) return renderEntry(app2);
+    if (app2.ui.entry === "pair") return renderPairOnboarding(app2);
     const me2 = app2.state.me || {};
     return `${themeMeta(app2, "\uC2DC\uC791")}
   <main class="docpage onboard" data-page="onboarding">
     <section class="doc-cover">
-      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uC0DD\uC77C \uD558\uB098\uB85C</span></div>
+      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uB0B4 \uC0AC\uC8FC\uB9CC</span></div>
       <h1 class="doc-h">\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br/>\uB0B4 \uC0AC\uC8FC\uAC00 \uD1B5\uC9F8\uB85C \uC5F4\uB824\uC694</h1>
       <p class="doc-lead">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB0B4 \uC0AC\uC8FC \uD310, \uC0AC\uB78C\uACFC\uC758 \uCF00\uBBF8\uAE4C\uC9C0. \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694.</p>
     </section>
     ${stepForm({ id: "form-start", prefix: "me", person: me2, submitLabel: "\uB0B4 \uC0AC\uC8FC \uC5F4\uAE30", step: app2.ui.formStep || 1 })}
     <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uC9C0\uAE08 \uB123\uB294 \uAC74 \uB098 \uD558\uB098 \u2014 \uC0AC\uB78C \uCF00\uBBF8\uB294 '\uCF00\uBBF8' \uD0ED\uC5D0\uC11C \uB530\uB85C \uB123\uC5B4\uC694.</p>
+  </main>
+  ${tabbar("today")}`;
+  }
+  function pairStepForm({ step = 1 } = {}) {
+    const s2 = Math.min(6, Math.max(1, Number(step) || 1));
+    const part = s2 <= 3 ? 1 : 2;
+    const sub = (s2 - 1) % 3 + 1;
+    return `<form id="form-start-pair" autocomplete="off" data-step="${s2}" data-steps="6" data-parts="2" data-entry="1">
+    <div class="fwho" data-fwho>
+      <span class="fwho-k">\uC9C0\uAE08 \uB123\uB294 \uAC74</span>
+      <b class="fwho-v" data-fwho-v>${part === 1 ? "\uB0B4 \uC815\uBCF4" : "\uC0C1\uB300 \uC815\uBCF4"}</b>
+      <span class="fwho-n" data-fwho-n>${part} / 2</span>
+    </div>
+    <div class="fsteps" data-fsteps>
+      ${STEP_LABELS.map((lab, i2) => `<span class="fstep-pill ${sub === i2 + 1 ? "on" : ""} ${sub > i2 + 1 ? "done" : ""}" data-step-pill="${i2 + 1}">
+        <b>${pad22(i2 + 1)}</b>${lab}</span>`).join("")}
+    </div>
+    <div class="fstep" data-fstep="1">
+      <div class="field">
+        <div class="label">\uC774\uB984 / \uBCC4\uBA85 <span class="opt">\uACB0\uACFC\uC5D0 \uC774 \uC774\uB984\uC73C\uB85C \uB098\uC634</span></div>
+        <div class="inputwrap">
+          <input class="input" id="me-name" placeholder="\uB098" value="\uB098" maxlength="16"/>
+          <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
+        </div>
+      </div>
+      <div class="field"><div class="label">\uC131\uBCC4 <span class="opt">\uD544\uC218 \xB7 \uB300\uC6B4\xB7\uC778\uC5F0 \uD574\uC11D\uC5D0 \uC4F0\uC5EC\uC694</span></div>${genderSeg("me", "")}</div>
+      <p class="fstep-note">\uBA3C\uC800 \uB0B4 \uC815\uBCF4\uBD80\uD130\uC608\uC694. \uB2E4\uC74C \uD654\uBA74\uC5D0\uC11C \uC0C1\uB300 \uC815\uBCF4\uB97C \uC774\uC5B4\uC11C \uBC1B\uC544\uC694.</p>
+    </div>
+    <div class="fstep" data-fstep="2" ${s2 === 2 ? "" : "hidden"}>
+      ${birthField("me", {})}
+    </div>
+    <div class="fstep" data-fstep="3" ${s2 === 3 ? "" : "hidden"}>
+      <div class="field">${timeField("me", "")}</div>
+      <p class="fstep-note">\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694. \uBAB0\uB77C\uB3C4 \uC9C0\uAE08 \uACB0\uACFC\uB294 \uB098\uC640\uC694.</p>
+    </div>
+    <div class="fstep" data-fstep="4" ${s2 === 4 ? "" : "hidden"}>
+      <div class="field">
+        <div class="label">\uC0C1\uB300 \uC774\uB984 / \uBCC4\uBA85 <span class="opt">\uACB0\uACFC\uC5D0 \uC774 \uC774\uB984\uC73C\uB85C \uB098\uC634</span></div>
+        <div class="inputwrap">
+          <input class="input" id="np-name" placeholder="\uC608: \uAE40\uB300\uB9AC" value="" maxlength="16"/>
+          <span class="input-hint">\uC5EC\uAE30\uC5D0 \uC785\uB825</span>
+        </div>
+      </div>
+      <div class="field"><div class="label">\uAD00\uACC4 <span class="opt">\uD544\uC218 \xB7 \uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</span></div>${relationSeg("np", "")}</div>
+      <div class="field"><div class="label">\uC0C1\uB300 \uC131\uBCC4 <span class="opt">\uD544\uC218 \xB7 \uB300\uC6B4\xB7\uC778\uC5F0 \uD574\uC11D\uC5D0 \uC4F0\uC5EC\uC694</span></div>${genderSeg("np", "")}</div>
+      <p class="fstep-note">\uC774\uC81C \uC0C1\uB300 \uC815\uBCF4\uC608\uC694. \uAD00\uACC4\uAE4C\uC9C0 \uACE0\uB974\uBA74 \uCF00\uBBF8 \uB9D0\uD22C\uAC00 \uB9DE\uCDB0\uC838\uC694.</p>
+    </div>
+    <div class="fstep" data-fstep="5" ${s2 === 5 ? "" : "hidden"}>
+      ${birthField("np", {})}
+    </div>
+    <div class="fstep" data-fstep="6" ${s2 === 6 ? "" : "hidden"}>
+      <div class="field">${timeField("np", "")}</div>
+      <p class="fstep-note">\uC0C1\uB300 \uC2DC\uAC04\uC744 \uBAB0\uB77C\uB3C4 \uCF00\uBBF8\uB294 \uB098\uC640\uC694. \uB123\uC73C\uBA74 \uB354 \uCD18\uCD18\uD574\uC838\uC694.</p>
+    </div>
+    <div class="fstep-nav">
+      <button type="button" class="btn ghost" data-act="step-back">${s2 === 1 ? "\uCC98\uC74C\uC73C\uB85C" : "\uC774\uC804"}</button>
+      <button type="button" class="btn primary" data-act="step-next" ${s2 === 6 ? "hidden" : ""}>\uB2E4\uC74C</button>
+      <button type="submit" class="btn primary" ${s2 === 6 ? "" : "hidden"}>\uCF00\uBBF8 \uC5F4\uAE30</button>
+    </div>
+  </form>`;
+  }
+  function renderPairOnboarding(app2) {
+    const step = app2.ui.formStep || 1;
+    return `${themeMeta(app2, "\uC2DC\uC791")}
+  <main class="docpage onboard pair" data-page="onboarding-pair">
+    <section class="doc-cover">
+      <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>\uB458\uC774 \uCF00\uBBF8</span></div>
+      <h1 class="doc-h">\uB0B4 \uC0DD\uC77C, \uC0C1\uB300 \uC0DD\uC77C<br/>\uB450 \uAC1C\uB9CC \uB123\uC73C\uBA74 \uB3FC\uC694</h1>
+      <p class="doc-lead">\uB0B4 \uC815\uBCF4\uB97C \uBA3C\uC800 \uB123\uACE0, \uC774\uC5B4\uC11C \uC0C1\uB300 \uC815\uBCF4\uB97C \uB123\uC5B4\uC694. \uB2E4 \uB123\uC73C\uBA74 \uB458\uC758 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694.</p>
+    </section>
+    ${pairStepForm({ step })}
+    <p class="colophon">\uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uC0C1\uB300 \uC0DD\uC77C\uC740 '\uCF00\uBBF8' \uD0ED\uC5D0\uC11C\uB3C4 \uC5B8\uC81C\uB4E0 \uACE0\uCE60 \uC218 \uC788\uC5B4\uC694.</p>
   </main>
   ${tabbar("today")}`;
   }
@@ -9266,7 +9378,6 @@
     var _a;
     const ij = app2.today || {};
     const glyph = `${hanjaOfStem(ij.stem)}${hanjaOfBranch(ij.branch)}`;
-    const acts = todayActions(h2);
     return page({
       no: 1,
       label: "\uC624\uB298",
@@ -9285,7 +9396,7 @@
       }),
       head: es(clip2(h2.summary.headline || `${h2.tierWord} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0\uC774\uC5D0\uC694.`, 46)),
       desc: es(dedupeLead(clip2(h2.summary.headline || "", 46), clip(h2.summary.line, 64))),
-      act: acts[0] || "",
+      act: todayActPlan(h2).first,
       body: `<div class="chips">
       <span class="chip ac">${decMark(h2.summary.decision.code)} ${es(h2.summary.decision.label)}</span>
       <span class="chip">${es(h2.golden)}</span>
@@ -9330,7 +9441,7 @@
     };
     const golden = item("day", "golden");
     const time = item("day", "time");
-    const acts = todayActions(h2);
+    const plan = todayActPlan(h2);
     return page({
       no: 3,
       label: "\uBA39\uD788\uB294 \uD55C \uC218",
@@ -9338,7 +9449,7 @@
       visual: vClock({ label: h2.golden }),
       head: es(clip(h2.summary.move, 46)),
       desc: es(clip(golden == null ? void 0 : golden.body, 64)),
-      act: acts[1] || acts[0] || "",
+      act: plan.move,
       body: [
         time ? ROWS((time.rows || []).map((r2) => ({ k: r2.k, v: clip(r2.v, 40) }))) : "",
         `<div class="chips"><span class="chip ac">${es(h2.golden)}</span>${(golden == null ? void 0 : golden.chip) ? `<span class="chip">${es(golden.chip)}</span>` : ""}</div>`
@@ -9564,7 +9675,6 @@
   ];
   function pageTodayClosing(app2, h2, sd) {
     const chapters = h2.chapters || [];
-    const acts = todayActions(h2);
     const rows = chapters.map((ch) => {
       const first = (ch.items || []).find((i2) => i2.key !== "amulet" && (i2.body || i2.rows));
       const line = (first == null ? void 0 : first.body) || ((first == null ? void 0 : first.rows) || []).map((r2) => r2.v).join(" \xB7 ") || "";
@@ -9585,7 +9695,7 @@
       }),
       head: es(clip(h2.amulet, 46)),
       desc: es("\uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694. \uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0\uB294 \uC544\uB798\uC5D0 \uC788\uC5B4\uC694."),
-      act: acts[2] || acts[0] || "",
+      act: todayActPlan(h2).amulet,
       body: rows,
       foot: `<div class="ctas">
       <button class="btn ghost" data-act="open-prescription">\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30</button>
@@ -10491,7 +10601,9 @@
       selectedDate: null,
       rel: "all",
       pairOpen: false,
-      formStep: 1
+      formStep: 1,
+      /* 첫 진입 갈래 — null이면 두 갈래 고르는 화면, 'pair'면 둘이 케미, 'solo'면 내 사주만 */
+      entry: null
     },
     tab: "me",
     checks: loadChecks(),
@@ -10664,6 +10776,10 @@
   function syncFromHash() {
     if (app.invite) return;
     if (!app.me) {
+      const r0 = readHash();
+      const next = r0.tab === "start" ? r0.pairId === "pair" || r0.pairId === "solo" ? r0.pairId : null : app.ui.entry;
+      app.ui.entry = next;
+      app.ui.formStep = 1;
       app.tab = "today";
       render();
       return;
@@ -10929,24 +11045,46 @@
   function FormStepEl(form) {
     return form ? form.querySelector("[data-fstep]") : null;
   }
+  function formStepMax(form) {
+    return Math.min(6, Math.max(1, Number(form == null ? void 0 : form.dataset.steps) || 3));
+  }
+  function stepPrefix(form, step) {
+    if (!form) return "";
+    if (form.id === "form-start-pair") return Number(step) <= 3 ? "me" : "np";
+    return FORM_PREFIX[form.id] || "";
+  }
   function setFormStep(form, n2) {
     if (!form || !FormStepEl(form)) return;
-    const step = Math.min(3, Math.max(1, Number(n2) || 1));
+    const max = formStepMax(form);
+    const step = Math.min(max, Math.max(1, Number(n2) || 1));
     form.dataset.step = String(step);
     form.querySelectorAll("[data-fstep]").forEach((el2) => {
       el2.hidden = Number(el2.dataset.fstep) !== step;
     });
+    const sub = (step - 1) % 3 + 1;
     form.querySelectorAll("[data-step-pill]").forEach((el2) => {
       const i2 = Number(el2.dataset.stepPill);
-      el2.classList.toggle("on", i2 === step);
-      el2.classList.toggle("done", i2 < step);
+      el2.classList.toggle("on", i2 === sub);
+      el2.classList.toggle("done", i2 < sub);
     });
+    const parts = Number(form.dataset.parts) || 1;
+    const who = form.querySelector("[data-fwho-v]");
+    if (who && parts > 1) {
+      const per = Math.ceil(max / parts);
+      const part = Math.min(parts, Math.ceil(step / per));
+      who.textContent = part === 1 ? "\uB0B4 \uC815\uBCF4" : "\uC0C1\uB300 \uC815\uBCF4";
+      const num = form.querySelector("[data-fwho-n]");
+      if (num) num.textContent = `${part} / ${parts}`;
+    }
     const back = form.querySelector('[data-act="step-back"]');
     const next = form.querySelector('[data-act="step-next"]');
-    const sub = form.querySelector('[type="submit"]');
-    if (back) back.disabled = step === 1;
-    if (next) next.hidden = step === 3;
-    if (sub) sub.hidden = step !== 3;
+    const subBtn = form.querySelector('[type="submit"]');
+    if (back) {
+      back.disabled = step === 1 && !form.dataset.entry;
+      if (form.dataset.entry) back.textContent = step === 1 ? "\uCC98\uC74C\uC73C\uB85C" : "\uC774\uC804";
+    }
+    if (next) next.hidden = step === max;
+    if (subBtn) subBtn.hidden = step !== max;
     app.ui.formStep = step;
     const focusEl = form.querySelector(`[data-fstep="${step}"] input:not([type="hidden"]):not(:disabled)`);
     if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), 40);
@@ -10976,10 +11114,11 @@
       toast(msg);
       return;
     }
-    let step = 1;
-    if (msg.includes("\uC0DD\uB144\uC6D4\uC77C")) step = 2;
-    else if (msg.includes("\uC2DC\uAC04")) step = 3;
-    const anchorSel = msg.includes("\uC131\uBCC4") ? `#${prefix}-gender` : msg.includes("\uAD00\uACC4") ? `#${prefix}-relation` : step === 2 ? `#${prefix}-birth` : step === 3 ? `#${prefix}-time` : `#${prefix}-name`;
+    let sub = 1;
+    if (msg.includes("\uC0DD\uB144\uC6D4\uC77C")) sub = 2;
+    else if (msg.includes("\uC2DC\uAC04")) sub = 3;
+    const step = form.id === "form-start-pair" && prefix === "np" ? sub + 3 : sub;
+    const anchorSel = msg.includes("\uC131\uBCC4") ? `#${prefix}-gender` : msg.includes("\uAD00\uACC4") ? `#${prefix}-relation` : sub === 2 ? `#${prefix}-birth` : sub === 3 ? `#${prefix}-time` : `#${prefix}-name`;
     if (FormStepEl(form)) setFormStep(form, step);
     formError(form, step, msg, anchorSel);
     toast(msg, { ms: 2600 });
@@ -10987,33 +11126,35 @@
   function stepNext(form) {
     var _a, _b, _c, _d;
     const step = Number(form.dataset.step) || 1;
-    const prefix = FORM_PREFIX[form.id];
+    const prefix = stepPrefix(form, step);
     if (!prefix) return;
+    const sub = (step - 1) % 3 + 1;
+    const needsName = form.id === "form-add-person" || form.id === "form-start-pair" && prefix === "np";
     clearFormError(form);
-    if (step === 1) {
+    if (sub === 1) {
       const name = (((_a = document.getElementById(`${prefix}-name`)) == null ? void 0 : _a.value) || "").trim();
-      if (form.id === "form-add-person" && !name) {
-        formError(form, 1, "\uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694", `#${prefix}-name`);
+      if (needsName && !name) {
+        formError(form, step, "\uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694", `#${prefix}-name`);
         toast("\uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694");
         return;
       }
-      if (form.id === "form-add-person" && !((_b = document.getElementById(`${prefix}-relation`)) == null ? void 0 : _b.value)) {
-        formError(form, 1, "\uAD00\uACC4\uB97C \uACE8\uB77C\uC8FC\uC138\uC694", `#${prefix}-relation`);
+      if (needsName && !((_b = document.getElementById(`${prefix}-relation`)) == null ? void 0 : _b.value)) {
+        formError(form, step, "\uAD00\uACC4\uB97C \uACE8\uB77C\uC8FC\uC138\uC694", `#${prefix}-relation`);
         toast("\uAD00\uACC4\uB97C \uACE8\uB77C\uC8FC\uC138\uC694");
         return;
       }
       if (!((_c = document.getElementById(`${prefix}-gender`)) == null ? void 0 : _c.value)) {
-        formError(form, 1, "\uC131\uBCC4\uC744 \uACE8\uB77C\uC8FC\uC138\uC694", `#${prefix}-gender`);
+        formError(form, step, "\uC131\uBCC4\uC744 \uACE8\uB77C\uC8FC\uC138\uC694", `#${prefix}-gender`);
         toast("\uC131\uBCC4\uC744 \uACE8\uB77C\uC8FC\uC138\uC694");
         return;
       }
     }
-    if (step === 2) {
+    if (sub === 2) {
       const raw = ((_d = document.getElementById(`${prefix}-birth`)) == null ? void 0 : _d.value) || "";
       const birth = parseBirth(raw);
       if (!birth) {
         const msg = raw ? "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB2E4\uC2DC \uD655\uC778\uD574 \uC8FC\uC138\uC694 (\uC608: 19920514)" : "\uC0DD\uB144\uC6D4\uC77C\uC744 \uB123\uC5B4\uC8FC\uC138\uC694";
-        formError(form, 2, msg, `#${prefix}-birth`);
+        formError(form, step, msg, `#${prefix}-birth`);
         toast(msg);
         return;
       }
@@ -11227,8 +11368,57 @@
     app.state.me = { name: me2.name || "\uB098", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
     save();
     app.ui.situation = "usual";
+    app.ui.entry = null;
+    app.ui.formStep = 1;
     toast(`${app.state.me.name} \uC800\uC7A5\uB428 \u2014 \uC624\uB298 \uD55C \uC904\uBD80\uD130 \uBCFC\uAC8C\uC694`);
     navigate("today", "", { replace: true });
+  }
+  async function startPairFromOnboarding(form) {
+    const me2 = readPerson("me");
+    const p2 = readPerson("np");
+    if (!await ensureLunar(me2) || !await ensureLunar(p2)) return;
+    const errMe = validatePerson({ ...me2, name: me2.name || "\uB098" });
+    if (errMe) {
+      showFormError(form || document.getElementById("form-start-pair"), "me", errMe);
+      return;
+    }
+    const errP = validatePerson(p2, { needRelation: true });
+    if (errP) {
+      showFormError(form || document.getElementById("form-start-pair"), "np", errP);
+      return;
+    }
+    app.state.me = { name: me2.name || "\uB098", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
+    const person = {
+      id: uid(),
+      name: p2.name,
+      birth: p2.birth,
+      time: p2.time,
+      gender: p2.gender,
+      relation: p2.relation,
+      cal: p2.cal,
+      leap: p2.leap,
+      preset: null
+    };
+    app.state.people.push(person);
+    app.state.lastPair = { aId: "me", bId: person.id };
+    save();
+    app.ui.situation = "usual";
+    app.ui.entry = null;
+    app.ui.formStep = 1;
+    toast(`${app.state.me.name} \xD7 ${p2.name} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
+    navigate("chemi", person.id, { replace: true });
+  }
+  function startEntry(kind) {
+    app.ui.entry = kind === "pair" ? "pair" : "solo";
+    app.ui.formStep = 1;
+    writeHash(`#start/${app.ui.entry}`);
+    render();
+  }
+  function backToEntry() {
+    app.ui.entry = null;
+    app.ui.formStep = 1;
+    writeHash("#start", true);
+    render();
   }
   async function copyChemiSummary() {
     const pair = app.pair;
@@ -11282,6 +11472,14 @@ ${pair.band.line}
       navigate(app.me ? "today" : "today");
       return;
     }
+    if (act === "entry-pair") {
+      startEntry("pair");
+      return;
+    }
+    if (act === "entry-solo") {
+      startEntry("solo");
+      return;
+    }
     if (act === "go-me") {
       navigate("me");
       return;
@@ -11318,8 +11516,13 @@ ${pair.band.line}
     }
     if (act === "step-back") {
       const form = el2.closest("form");
+      const step = Number(form == null ? void 0 : form.dataset.step) || 1;
+      if (step <= 1 && (form == null ? void 0 : form.dataset.entry)) {
+        backToEntry();
+        return;
+      }
       clearFormError(form);
-      setFormStep(form, (Number(form == null ? void 0 : form.dataset.step) || 1) - 1);
+      setFormStep(form, step - 1);
       return;
     }
     if (act === "save-cover") {
@@ -11772,6 +11975,10 @@ ${pair.band.line}
       await startFromOnboarding(form);
       return;
     }
+    if (form.id === "form-start-pair") {
+      await startPairFromOnboarding(form);
+      return;
+    }
     if (form.id === "form-add-person") {
       const p2 = readPerson("np");
       if (!await ensureLunar(p2)) return;
@@ -11889,6 +12096,7 @@ ${pair.band.line}
     } else {
       derive();
       app.tab = app.me && HASH_TABS.includes(route.tab) ? route.tab : "today";
+      if (!app.me) app.ui.entry = route.tab === "start" && (route.pairId === "pair" || route.pairId === "solo") ? route.pairId : null;
     }
     if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
     if (app.tab === "chemi" && route.pairId) {
@@ -11980,7 +12188,7 @@ ${pair.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "11.1.0",
+    version: "11.2.0",
     pairOpen: () => app.ui.pairOpen,
     route: () => ({ hash: location.hash, tab: app.tab, pairOpen: app.ui.pairOpen }),
     navigate: (tab, id) => navigate(tab, id),
