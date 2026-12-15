@@ -564,6 +564,14 @@ ul, ol { list-style: none; }
 .pk-list li { display: flex; gap: 9px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--hair); font-size: 12px; color: var(--ink-2); word-break: keep-all; }
 .pk-list li:last-child { border-bottom: 0; }
 .pk-n { font-family: var(--mono); font-size: 9px; color: var(--ink-4); }
+/* 작은 화면(360×640·375×667)에서는 첫 화면이 한 장에 들어오게 여백을 줄인다 */
+@media (max-height: 700px) {
+  .pick { margin-top: 16px; }
+  .pick-main { min-height: 72px; padding: 13px 15px; }
+  .pick-t { font-size: 20px; }
+  .pick-peek { margin-top: 14px; padding-top: 7px; }
+  .pk-list li { padding: 5px 0; }
+}
 
 /* 지금 누구 정보를 넣는지 — 단계 머리말 */
 .fwho { display: flex; align-items: baseline; gap: 8px; margin-top: 14px; padding-bottom: 7px; border-bottom: 1px solid var(--hair); }
