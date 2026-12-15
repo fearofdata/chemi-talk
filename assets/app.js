@@ -10689,7 +10689,6 @@
       ${dayCardInner(sel)}
       <span class="bn-tap" aria-hidden="true">\uFF0B</span>
     </button>`;
-    const chips12 = (app2.yearChips || []).map((m2) => `<div class="bn-row"><span class="bn-rk">${es3(m2.label)}</span><span class="bn-rv">${es3(m2.word)} \xB7 ${es3(m2.pillar)} ${es3(m2.stemGod)} \xB7 ${m2.score}\uC810</span></div>`).join("");
     const sections = flowCalendar(app2);
     return pageShell(
       app2,

@@ -1369,53 +1369,9 @@ html, body, .app-shell { background: var(--bn-bg); }
 .bn-tag.good { background: rgba(255, 255, 255, .55); }
 
 /* ══════════════════════════════════════════════════════════════
-   v11.7 — 그리드 아래로 이어지는 콘텐츠 카드
-   첫 화면은 그대로 두고, 스크롤을 내리면 그 탭의 모든 내용이 24px·10px로 이어진다
+   v11.8 — 그리드 아래 콘텐츠용 카드 조각 중 아직 쓰는 것만
+   (v11.7의 1열 흰 박스 .bn-sec 계열은 걷어냈다)
    ══════════════════════════════════════════════════════════════ */
-.bn-sections { display: flex; flex-direction: column; gap: var(--bn-gap); margin-top: var(--bn-gap); padding-bottom: 4px; }
-.bn-sec {
-  background: #fff; border-radius: var(--bn-r);
-  padding: 15px 16px 14px;
-  box-shadow: 0 1px 2px rgba(17, 24, 39, .05);
-  transition: box-shadow .18s ease;
-}
-.bn-sec.is-open { box-shadow: inset 0 0 0 2px var(--bn-ink), 0 6px 16px rgba(17, 24, 39, .08); }
-.bn-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.bn-sec-k {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 10px; font-weight: 800; letter-spacing: .01em; color: var(--bn-sub);
-}
-.bn-sec-k i {
-  font-style: normal; font-size: 9px; font-weight: 800; color: var(--bn-ink);
-  background: var(--bn-bg); border-radius: 5px; padding: 3px 4px; line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.bn-sec-t { margin-top: 6px; font-size: 15px; font-weight: 800; letter-spacing: -.03em; line-height: 1.28; color: var(--bn-ink); word-break: keep-all; }
-.bn-sec-up {
-  flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #a1a1aa;
-  background: var(--bn-bg); border-radius: 999px; width: 24px; height: 24px; line-height: 1;
-}
-.bn-sec-b { margin-top: 4px; }
-.bn-block { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--bn-line); }
-.bn-block-k { font-size: 10.5px; font-weight: 800; color: #52525b; letter-spacing: -.005em; }
-.bn-block-v { margin-top: 5px; font-size: 12.5px; font-weight: 800; letter-spacing: -.025em; line-height: 1.4; color: var(--bn-ink); word-break: keep-all; }
-.bn-block > .bn-p:first-of-type { margin-top: 5px; }
-.bn-list { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
-.bn-list li {
-  position: relative; padding-left: 9px;
-  font-size: 12px; line-height: 1.58; color: #27272a; word-break: keep-all;
-}
-.bn-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 3px; height: 3px; border-radius: 50%; background: #b9b9c0; }
-.bn-p { margin-top: 7px; font-size: 12.5px; line-height: 1.62; color: #27272a; word-break: keep-all; }
-.bn-d-t { margin-top: 7px; font-size: 12.5px; line-height: 1.62; color: #27272a; }
-.bn-dh { margin-top: 14px; font-size: 10.5px; font-weight: 800; color: var(--bn-sub); }
-.bn-rows { margin-top: 8px; }
-.bn-row { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--bn-line); align-items: flex-start; }
-.bn-rows .bn-row:first-child { border-top: 0; padding-top: 2px; }
-.bn-rk { flex: 0 0 74px; font-size: 10.5px; line-height: 1.5; color: var(--bn-sub); word-break: keep-all; }
-.bn-rv { flex: 1; min-width: 0; font-size: 12px; line-height: 1.55; color: #18181b; word-break: keep-all; }
-.bn-note { margin-top: 10px; padding: 9px 11px; border-radius: 14px; background: var(--bn-bg); font-size: 11px; line-height: 1.55; color: #52525b; word-break: keep-all; }
-.bn-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
 .bn-btn {
   font-size: 11.5px; font-weight: 700; color: var(--bn-ink); background: var(--bn-bg);
   border-radius: 999px; padding: 10px 13px; line-height: 1;
@@ -1423,27 +1379,6 @@ html, body, .app-shell { background: var(--bn-bg); }
 }
 .bn-btn:active { transform: scale(.96); }
 .bn-btn[disabled] { opacity: .4; }
-.bn-close { margin-top: 14px; font-size: 10.5px; font-weight: 700; color: #a1a1aa; }
-.bn-visual { margin-top: 12px; }
-.bn-say { margin-top: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--bn-bg); }
-.bn-say p { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #18181b; word-break: keep-all; }
-.bn-say .bn-btn { background: #fff; }
-
-/* 일할 때 vs 사석에서 — 두 칸 비교 */
-.bn-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-.bn-vs > div { padding: 11px 11px 12px; border-radius: 16px; background: var(--bn-bg); }
-.bn-vs b { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; color: #52525b; }
-.bn-vs p { margin-top: 6px; font-size: 11px; line-height: 1.52; color: #18181b; word-break: keep-all; }
-.bn-vs p.dim { color: #71717a; }
-.bn-vs p + p { margin-top: 5px; }
-
-/* 실전 처방 네 가지 */
-.bn-rx { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-.bn-rx-i { display: flex; flex-direction: column; padding: 11px 11px 12px; border-radius: 16px; background: var(--bn-bg); }
-.bn-rx-k { font-size: 9.5px; font-weight: 800; letter-spacing: .02em; color: #52525b; }
-.bn-rx-v { margin-top: 6px; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: var(--bn-ink); word-break: keep-all; }
-.bn-rx-s { margin-top: 5px; font-size: 9.5px; line-height: 1.45; color: #a1a1aa; word-break: keep-all; }
-.bn-rx-i .bn-btn { margin-top: 8px; align-self: flex-start; background: #fff; padding: 7px 10px; font-size: 10px; }
 
 /* 오늘 사람 — 이름으로 짚어주는 두 칸 */
 .bn-ppl { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
@@ -1454,30 +1389,6 @@ html, body, .app-shell { background: var(--bn-bg); }
 .bn-ppl-i.caution { border-left-color: #d9482f; }
 .bn-ppl-i b { display: block; font-size: 11.5px; font-weight: 800; color: var(--bn-ink); }
 .bn-ppl-i span { display: block; margin-top: 3px; font-size: 10.5px; line-height: 1.45; color: #52525b; word-break: keep-all; }
-
-.bn-checks { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-.bn-checks .chk { border-radius: 12px; background: var(--bn-bg); padding: 10px 12px; }
-.bn-checks .chk .tx { font-size: 12px; }
-
-/* 섹션 안에서 쓰는 기존 조각 — 모서리만 벤토에 맞춘다 */
-.bn-sec .vpillars { gap: 4px; }
-.bn-sec .vpillar-row { border-left: 0; gap: 4px; }
-.bn-sec .vpillar-row.head { border: 0; }
-.bn-sec .vpillar-head { border: 0; font-family: var(--sans); font-size: 8.5px; font-weight: 700; color: #a1a1aa; }
-.bn-sec .vpillar { border: 0; border-radius: 14px; background: var(--bn-bg); padding: 10px 2px; }
-.bn-sec .vpillar.is-day { background: #fbe3df; box-shadow: inset 0 0 0 1.5px #b23a2c; }
-.bn-sec .vp-bar { border-radius: 0 0 3px 3px; }
-.bn-sec .vp-note { color: #a1a1aa; }
-.bn-sec .vbars { border: 0; background: var(--bn-bg); border-radius: 16px; padding: 12px; }
-.bn-sec .vbar { border-radius: 5px 5px 0 0; }
-.bn-sec .vbl { font-family: var(--sans); font-weight: 700; }
-.bn-sec .sit { display: flex; gap: 5px; margin-top: 8px; border: 0; }
-.bn-sec .sit button {
-  border: 0; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 9px 12px;
-  background: var(--bn-bg); color: #52525b; line-height: 1; flex: 0 0 auto;
-}
-.bn-sec .sit button.on { background: var(--bn-ink); color: #fff; }
-.bn-sec .bn-tag { line-height: 1.4; }
 
 /* ── 케미 — 사람 고르기·추가 (같은 벤토 카드) ─────────────── */
 .bento[data-page="people"] .bn-head { height: auto; min-height: var(--bn-head-h); padding-bottom: 4px; align-items: flex-start; }

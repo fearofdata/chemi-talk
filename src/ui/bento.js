@@ -450,8 +450,6 @@ export function renderCalendarBento(app) {
       <span class="bn-tap" aria-hidden="true">＋</span>
     </button>`;
 
-  const chips12 = (app.yearChips || []).map((m) => `<div class="bn-row"><span class="bn-rk">${es(m.label)}</span><span class="bn-rv">${es(m.word)} · ${es(m.pillar)} ${es(m.stemGod)} · ${m.score}점</span></div>`).join('');
-
   const sections = flowCalendar(app);
 
   return pageShell(
