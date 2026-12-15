@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "11.4.0",
-  "description": "SAJU-CHEMI — 홈 2패널 스와이프 입력 허브(왼쪽 내 사주 · 오른쪽 케미, 케미가 기본) · 입력값 공유·재방문 프리필 · 고정 4탭(오늘·내 사주·케미·달력)",
+  "version": "11.5.0",
+  "description": "SAJU-CHEMI — 홈 커버(사주케미) + 노랑(나)·빨강(상대) 2컬럼 입력 카드 · 케미 기본 패널 · 고정 5탭(홈·오늘·내 사주·케미·달력)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -14,11 +14,13 @@
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
     "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs",
-    "verify": "python3 scripts/verify_app_v114.py && python3 scripts/verify_app_v12.py",
+    "verify": "python3 scripts/verify_app_v115.py && python3 scripts/verify_app_v12.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",
-    "verify:live": "python3 scripts/verify_live_v114.py",
-    "verify:home": "python3 scripts/verify_app_v114.py"
+    "verify:live": "python3 scripts/verify_live_v115.py",
+    "verify:home": "python3 scripts/verify_app_v115.py",
+    "verify:v115": "python3 scripts/verify_app_v115.py",
+    "shot:home": "python3 scripts/shot_home_v115.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",

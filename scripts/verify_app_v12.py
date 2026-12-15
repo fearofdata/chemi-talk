@@ -153,7 +153,7 @@ with sync_playwright() as pw:
     home0 = page.evaluate("() => ({ hash: location.hash, panel: document.querySelector('.docpage.home')?.dataset.panel, tabs: [...document.querySelectorAll('.tabbar .tab')].map((t) => t.innerText.trim()) })")
     log('첫 진입 — 홈 입력 화면', bool(home0['panel']) and home0['hash'] == '#home', str(home0))
     log('홈 — 케미가 기본 패널', home0['panel'] == 'chemi', str(home0['panel']))
-    log('홈 — 고정 4탭', home0['tabs'] == ['오늘', '내 사주', '케미', '달력'], str(home0['tabs']))
+    log('홈 — 고정 5탭', home0['tabs'] == ['홈', '오늘', '내 사주', '케미', '달력'], str(home0['tabs']))
     page.click('[data-act="home-panel"][data-panel="me"]')
     page.wait_for_timeout(400)
     log('왼쪽 내 사주 패널 열림', page.evaluate("() => document.querySelector('.docpage.home').dataset.panel") == 'me')

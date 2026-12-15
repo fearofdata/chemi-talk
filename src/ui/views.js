@@ -246,55 +246,65 @@ function homePartnerValues(app) {
   };
 }
 
-/** 홈 한 사람 입력 블록 — 이름 · 생년월일 · (관계) · 시간 · 성별 */
-function homePersonBlock({ prefix, kicker, person = {}, withRelation = false, meSync = false }) {
+/** 홈 한 사람 입력 카드 — 이름 · 생년월일 · (관계) · 시간 · 성별
+ *  카드 지면 자체가 노랑(나) / 빨강(상대)이라 입력칸은 흰 종이 한 겹으로 얹는다.
+ */
+function homeCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, note: footNote = '' }) {
   const hs = (k) => (meSync ? ` data-hs="me.${k}"` : ` data-hs="partner.${k}"`);
   const cal = person.cal === 'lunar' ? 'lunar' : 'solar';
+  const gender = person.gender || '';
   const note = cal === 'lunar' ? lunarNote({ birth: person.birthIso, cal, leap: Boolean(person.leap) }) : '';
-  return `<div class="hp" data-hp="${prefix}">
-    <div class="hp-top field">
-      <span class="hp-k">${d.esc(kicker)}</span>
-      <input class="hp-name" id="${prefix}-name" value="${d.esc(person.name || '')}" placeholder="이름" maxlength="16" autocomplete="off"${hs('name')}/>
-      ${withRelation ? `<div class="seg seg-sm hp-rel" data-rel-seg="${prefix}">
-        ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${person.relation === r ? 'on' : ''}">${r}</button>`).join('')}
-      </div>
-      <input type="hidden" id="${prefix}-relation" value="${d.esc(person.relation || '')}"/>` : ''}
+  return `<div class="hp hcard ${who}" data-hp="${prefix}">
+    <div class="hc-t">
+      <span class="hc-k">${d.esc(kicker)}</span>
+      <span class="seg seg-sm hc-cal" data-seg="${prefix}-cal">
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === 'solar' ? 'on' : ''}">양력</button>
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === 'lunar' ? 'on' : ''}">음력</button>
+      </span>
     </div>
-    <div class="field" data-birth-field="${prefix}">
-      <div class="label">
-        <span data-cal-label>${cal === 'lunar' ? '음력 생년월일' : '생년월일'}</span>
-        <span class="seg seg-sm hp-cal" data-seg="${prefix}-cal">
-          <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === 'solar' ? 'on' : ''}">양력</button>
-          <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === 'lunar' ? 'on' : ''}">음력</button>
+    <div class="field hc-f">
+      <div class="label">이름 <span class="opt">선택</span></div>
+      <input class="hp-name" id="${prefix}-name" value="${d.esc(person.name || '')}" placeholder="이름" maxlength="16" autocomplete="off"${hs('name')}/>
+    </div>
+    <div class="field hc-f" data-birth-field="${prefix}">
+      <div class="label"><span data-cal-label>${cal === 'lunar' ? '음력 생년월일' : '생년월일'}</span></div>
+      <input class="hc-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(person.birth || '')}" placeholder="1992.05.14" maxlength="10"${hs('birth')}/>
+      <div class="hc-leapwrap">
+        <span class="seg seg-sm hc-leap" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
+          <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${person.leap ? '' : 'on'}">평달</button>
+          <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${person.leap ? 'on' : ''}">윤달</button>
         </span>
-      </div>
-      <div class="inputwrap">
-        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(person.birth || '')}" placeholder="예: 1992.05.14" maxlength="10"${hs('birth')}/>
-        <span class="input-hint">입력</span>
-      </div>
-      <div class="seg seg-sm mt8 hp-leap" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
-        <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${person.leap ? '' : 'on'}">평달</button>
-        <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${person.leap ? 'on' : ''}">윤달</button>
       </div>
       <input type="hidden" id="${prefix}-cal" value="${cal}"/>
       <input type="hidden" id="${prefix}-leap" value="${person.leap ? '1' : '0'}"/>
       <p class="birth-note ${note ? '' : 'hidden'}" id="${prefix}-cal-note" data-cal-note>${d.esc(note)}</p>
     </div>
-    <div class="hp-row">
-      <div class="field hp-time">
-        <div class="label">출생시간 <span class="opt">모르면 비움</span></div>
-        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(person.time || '')}" placeholder="예: 0930" maxlength="5"${hs('time')}/>
-      </div>
-      <div class="field hp-gender">
-        <div class="label">성별</div>
-        ${genderSeg(prefix, person.gender || '')}
-      </div>
+    <div class="field hc-f">
+      <div class="label">출생시간 <span class="opt">모르면 비움</span></div>
+      <input class="hc-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(person.time || '')}" placeholder="예: 0930" maxlength="5"${hs('time')}/>
     </div>
+    <div class="field hc-f">
+      <div class="label">성별</div>
+      <span class="seg hc-seg" data-seg="${prefix}">
+        <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${gender === 'F' ? 'on' : ''}">여성</button>
+        <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${gender === 'M' ? 'on' : ''}">남성</button>
+      </span>
+      <input type="hidden" id="${prefix}-gender" value="${gender}"/>
+    </div>
+    ${withRelation ? `<div class="field hc-f">
+      <div class="label">관계 <span class="opt">필수</span></div>
+      <span class="seg hc-seg hc-rel" data-rel-seg="${prefix}">
+        ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${person.relation === r ? 'on' : ''}">${r}</button>`).join('')}
+      </span>
+      <input type="hidden" id="${prefix}-relation" value="${d.esc(person.relation || '')}"/>
+    </div>` : ''}
+    ${footNote ? `<p class="hc-note">${d.esc(footNote)}</p>` : ''}
   </div>`;
 }
 
 /**
- * 홈 — 두 패널을 좌우로 넘긴다 (오른쪽 케미가 기본, 왼쪽 내 사주).
+ * 홈 — 위에는 큰 '사주케미', 아래 절반은 입력 카드.
+ * 오른쪽 케미가 기본(나·상대 좌우 2컬럼)이고, 왼쪽은 내 사주(노란 카드 하나).
  * 저장된 값이 있으면 그대로 채워 두고, 입력 중인 내 정보는 두 패널이 같이 쓴다.
  */
 export function renderHome(app) {
@@ -302,41 +312,41 @@ export function renderHome(app) {
   const partner = homePartnerValues(app);
   const panel = app.ui.homePanel === 'me' ? 'me' : 'chemi';
   const saved = Boolean(app.state.me?.birth);
+  const note = saved ? '지난번 정보를 채워뒀어요' : '가입 없이 이 기기에만 저장돼요';
   return `${themeMeta(app, 'HOME')}
   <main class="docpage home" data-page="home" data-panel="${panel}">
-    <div class="home-seg" role="tablist" aria-label="입력 갈래">
-      <button type="button" role="tab" class="home-tab ${panel === 'me' ? 'on' : ''}" data-act="home-panel" data-panel="me" aria-selected="${panel === 'me'}">내 사주 보기</button>
-      <button type="button" role="tab" class="home-tab ${panel === 'chemi' ? 'on' : ''}" data-act="home-panel" data-panel="chemi" aria-selected="${panel === 'chemi'}">케미 보기</button>
+    <div class="home-cover">
+      <h1 class="hc-title">사주케미</h1>
+      <p class="hc-kick"><span class="hc-sq" aria-hidden="true"></span>SAJU-CHEMI</p>
+      <p class="hc-line">생일 하나로 내 사주도, 두 사람 사이도 열려요</p>
+      <div class="home-seg" role="tablist" aria-label="입력 갈래">
+        <button type="button" role="tab" class="home-tab ${panel === 'me' ? 'on' : ''}" data-act="home-panel" data-panel="me" aria-selected="${panel === 'me'}">내 사주 보기</button>
+        <button type="button" role="tab" class="home-tab ${panel === 'chemi' ? 'on' : ''}" data-act="home-panel" data-panel="chemi" aria-selected="${panel === 'chemi'}">케미 보기</button>
+      </div>
     </div>
     <div class="home-swap" data-home-swap>
       <div class="home-track" data-home-track>
         <section class="home-panel" data-panel="me"${panel === 'me' ? '' : ' inert'}>
-          <p class="home-lead">내 생일 하나면 오늘부터 내 사주까지 열려요.</p>
           <form id="form-home-me" autocomplete="off">
-            ${homePersonBlock({ prefix: 'hm', kicker: '나', person: me, meSync: true })}
+            ${homeCard({ prefix: 'hm', who: 'me', kicker: '나 · ME', person: me, meSync: true, note: '시간을 넣으면 네 번째 기둥까지 채워져요. 몰라도 지금 사주는 나와요.' })}
             <button type="submit" class="btn primary home-go">내 사주 보기</button>
+            <p class="home-save">${note}</p>
           </form>
-          <div class="home-foot">
-            <button type="button" class="home-peek" data-act="home-panel" data-panel="chemi">케미 보기 ›</button>
-            <span class="home-save">${saved ? '지난번 정보를 채워뒀어요' : '가입 없이 이 기기에만 저장돼요'}</span>
-          </div>
         </section>
         <section class="home-panel" data-panel="chemi"${panel === 'chemi' ? '' : ' inert'}>
-          <p class="home-lead">내 생일과 상대 생일, 두 개면 케미가 열려요.</p>
           <form id="form-home-chemi" autocomplete="off">
-            ${homePersonBlock({ prefix: 'hc', kicker: '나', person: me, meSync: true })}
-            ${homePersonBlock({ prefix: 'hp', kicker: '상대', person: partner, withRelation: true })}
-            <button type="submit" class="btn primary home-go">케미 보기</button>
+            <div class="home-cols">
+              ${homeCard({ prefix: 'hc', who: 'me', kicker: '나 · ME', person: me, meSync: true, note: '시간을 넣으면 네 번째 기둥까지 채워져요.' })}
+              ${homeCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true })}
+            </div>
+            <button type="submit" class="btn primary home-go">두 사람의 결 열어보기</button>
+            <p class="home-save">${note}</p>
           </form>
-          <div class="home-foot">
-            <button type="button" class="home-peek" data-act="home-panel" data-panel="me">‹ 내 사주 보기</button>
-            <span class="home-save">${saved ? '지난번 정보를 채워뒀어요' : '가입 없이 이 기기에만 저장돼요'}</span>
-          </div>
         </section>
       </div>
     </div>
   </main>
-  ${tabbar('')}`;
+  ${tabbar('home')}`;
 }
 
 /* 예전 온보딩 자리 — 이제는 홈이 첫 화면이다 */

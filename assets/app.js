@@ -8682,6 +8682,7 @@
     return `${MON[date.getMonth()]} ${date.getFullYear()}`;
   }
   var TABS = [
+    { key: "home", label: "\uD648" },
     { key: "today", label: "\uC624\uB298" },
     { key: "me", label: "\uB0B4 \uC0AC\uC8FC" },
     { key: "chemi", label: "\uCF00\uBBF8" },
@@ -9266,49 +9267,56 @@
       leap: dr.cal ? Boolean(dr.leap) : Boolean(saved.leap)
     };
   }
-  function homePersonBlock({ prefix, kicker, person = {}, withRelation = false, meSync = false }) {
+  function homeCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, note: footNote = "" }) {
     const hs = (k2) => meSync ? ` data-hs="me.${k2}"` : ` data-hs="partner.${k2}"`;
     const cal = person.cal === "lunar" ? "lunar" : "solar";
+    const gender = person.gender || "";
     const note = cal === "lunar" ? lunarNote({ birth: person.birthIso, cal, leap: Boolean(person.leap) }) : "";
-    return `<div class="hp" data-hp="${prefix}">
-    <div class="hp-top field">
-      <span class="hp-k">${esc(kicker)}</span>
-      <input class="hp-name" id="${prefix}-name" value="${esc(person.name || "")}" placeholder="\uC774\uB984" maxlength="16" autocomplete="off"${hs("name")}/>
-      ${withRelation ? `<div class="seg seg-sm hp-rel" data-rel-seg="${prefix}">
-        ${RELATIONS.map((r2) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r2}" class="${person.relation === r2 ? "on" : ""}">${r2}</button>`).join("")}
-      </div>
-      <input type="hidden" id="${prefix}-relation" value="${esc(person.relation || "")}"/>` : ""}
+    return `<div class="hp hcard ${who}" data-hp="${prefix}">
+    <div class="hc-t">
+      <span class="hc-k">${esc(kicker)}</span>
+      <span class="seg seg-sm hc-cal" data-seg="${prefix}-cal">
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === "solar" ? "on" : ""}">\uC591\uB825</button>
+        <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === "lunar" ? "on" : ""}">\uC74C\uB825</button>
+      </span>
     </div>
-    <div class="field" data-birth-field="${prefix}">
-      <div class="label">
-        <span data-cal-label>${cal === "lunar" ? "\uC74C\uB825 \uC0DD\uB144\uC6D4\uC77C" : "\uC0DD\uB144\uC6D4\uC77C"}</span>
-        <span class="seg seg-sm hp-cal" data-seg="${prefix}-cal">
-          <button type="button" data-act="cal" data-target="${prefix}" data-value="solar" class="${cal === "solar" ? "on" : ""}">\uC591\uB825</button>
-          <button type="button" data-act="cal" data-target="${prefix}" data-value="lunar" class="${cal === "lunar" ? "on" : ""}">\uC74C\uB825</button>
+    <div class="field hc-f">
+      <div class="label">\uC774\uB984 <span class="opt">\uC120\uD0DD</span></div>
+      <input class="hp-name" id="${prefix}-name" value="${esc(person.name || "")}" placeholder="\uC774\uB984" maxlength="16" autocomplete="off"${hs("name")}/>
+    </div>
+    <div class="field hc-f" data-birth-field="${prefix}">
+      <div class="label"><span data-cal-label>${cal === "lunar" ? "\uC74C\uB825 \uC0DD\uB144\uC6D4\uC77C" : "\uC0DD\uB144\uC6D4\uC77C"}</span></div>
+      <input class="hc-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${esc(person.birth || "")}" placeholder="1992.05.14" maxlength="10"${hs("birth")}/>
+      <div class="hc-leapwrap">
+        <span class="seg seg-sm hc-leap" data-leap-seg="${prefix}" ${cal === "lunar" ? "" : "hidden"}>
+          <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${person.leap ? "" : "on"}">\uD3C9\uB2EC</button>
+          <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${person.leap ? "on" : ""}">\uC724\uB2EC</button>
         </span>
-      </div>
-      <div class="inputwrap">
-        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${esc(person.birth || "")}" placeholder="\uC608: 1992.05.14" maxlength="10"${hs("birth")}/>
-        <span class="input-hint">\uC785\uB825</span>
-      </div>
-      <div class="seg seg-sm mt8 hp-leap" data-leap-seg="${prefix}" ${cal === "lunar" ? "" : "hidden"}>
-        <button type="button" data-act="leap" data-target="${prefix}" data-value="0" class="${person.leap ? "" : "on"}">\uD3C9\uB2EC</button>
-        <button type="button" data-act="leap" data-target="${prefix}" data-value="1" class="${person.leap ? "on" : ""}">\uC724\uB2EC</button>
       </div>
       <input type="hidden" id="${prefix}-cal" value="${cal}"/>
       <input type="hidden" id="${prefix}-leap" value="${person.leap ? "1" : "0"}"/>
       <p class="birth-note ${note ? "" : "hidden"}" id="${prefix}-cal-note" data-cal-note>${esc(note)}</p>
     </div>
-    <div class="hp-row">
-      <div class="field hp-time">
-        <div class="label">\uCD9C\uC0DD\uC2DC\uAC04 <span class="opt">\uBAA8\uB974\uBA74 \uBE44\uC6C0</span></div>
-        <input class="input" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${esc(person.time || "")}" placeholder="\uC608: 0930" maxlength="5"${hs("time")}/>
-      </div>
-      <div class="field hp-gender">
-        <div class="label">\uC131\uBCC4</div>
-        ${genderSeg(prefix, person.gender || "")}
-      </div>
+    <div class="field hc-f">
+      <div class="label">\uCD9C\uC0DD\uC2DC\uAC04 <span class="opt">\uBAA8\uB974\uBA74 \uBE44\uC6C0</span></div>
+      <input class="hc-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${esc(person.time || "")}" placeholder="\uC608: 0930" maxlength="5"${hs("time")}/>
     </div>
+    <div class="field hc-f">
+      <div class="label">\uC131\uBCC4</div>
+      <span class="seg hc-seg" data-seg="${prefix}">
+        <button type="button" data-act="gender" data-target="${prefix}" data-value="F" class="${gender === "F" ? "on" : ""}">\uC5EC\uC131</button>
+        <button type="button" data-act="gender" data-target="${prefix}" data-value="M" class="${gender === "M" ? "on" : ""}">\uB0A8\uC131</button>
+      </span>
+      <input type="hidden" id="${prefix}-gender" value="${gender}"/>
+    </div>
+    ${withRelation ? `<div class="field hc-f">
+      <div class="label">\uAD00\uACC4 <span class="opt">\uD544\uC218</span></div>
+      <span class="seg hc-seg hc-rel" data-rel-seg="${prefix}">
+        ${RELATIONS.map((r2) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r2}" class="${person.relation === r2 ? "on" : ""}">${r2}</button>`).join("")}
+      </span>
+      <input type="hidden" id="${prefix}-relation" value="${esc(person.relation || "")}"/>
+    </div>` : ""}
+    ${footNote ? `<p class="hc-note">${esc(footNote)}</p>` : ""}
   </div>`;
   }
   function renderHome(app2) {
@@ -9317,41 +9325,41 @@
     const partner = homePartnerValues(app2);
     const panel = app2.ui.homePanel === "me" ? "me" : "chemi";
     const saved = Boolean((_a = app2.state.me) == null ? void 0 : _a.birth);
+    const note = saved ? "\uC9C0\uB09C\uBC88 \uC815\uBCF4\uB97C \uCC44\uC6CC\uB480\uC5B4\uC694" : "\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694";
     return `${themeMeta(app2, "HOME")}
   <main class="docpage home" data-page="home" data-panel="${panel}">
-    <div class="home-seg" role="tablist" aria-label="\uC785\uB825 \uAC08\uB798">
-      <button type="button" role="tab" class="home-tab ${panel === "me" ? "on" : ""}" data-act="home-panel" data-panel="me" aria-selected="${panel === "me"}">\uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
-      <button type="button" role="tab" class="home-tab ${panel === "chemi" ? "on" : ""}" data-act="home-panel" data-panel="chemi" aria-selected="${panel === "chemi"}">\uCF00\uBBF8 \uBCF4\uAE30</button>
+    <div class="home-cover">
+      <h1 class="hc-title">\uC0AC\uC8FC\uCF00\uBBF8</h1>
+      <p class="hc-kick"><span class="hc-sq" aria-hidden="true"></span>SAJU-CHEMI</p>
+      <p class="hc-line">\uC0DD\uC77C \uD558\uB098\uB85C \uB0B4 \uC0AC\uC8FC\uB3C4, \uB450 \uC0AC\uB78C \uC0AC\uC774\uB3C4 \uC5F4\uB824\uC694</p>
+      <div class="home-seg" role="tablist" aria-label="\uC785\uB825 \uAC08\uB798">
+        <button type="button" role="tab" class="home-tab ${panel === "me" ? "on" : ""}" data-act="home-panel" data-panel="me" aria-selected="${panel === "me"}">\uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
+        <button type="button" role="tab" class="home-tab ${panel === "chemi" ? "on" : ""}" data-act="home-panel" data-panel="chemi" aria-selected="${panel === "chemi"}">\uCF00\uBBF8 \uBCF4\uAE30</button>
+      </div>
     </div>
     <div class="home-swap" data-home-swap>
       <div class="home-track" data-home-track>
         <section class="home-panel" data-panel="me"${panel === "me" ? "" : " inert"}>
-          <p class="home-lead">\uB0B4 \uC0DD\uC77C \uD558\uB098\uBA74 \uC624\uB298\uBD80\uD130 \uB0B4 \uC0AC\uC8FC\uAE4C\uC9C0 \uC5F4\uB824\uC694.</p>
           <form id="form-home-me" autocomplete="off">
-            ${homePersonBlock({ prefix: "hm", kicker: "\uB098", person: me2, meSync: true })}
+            ${homeCard({ prefix: "hm", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, note: "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694. \uBAB0\uB77C\uB3C4 \uC9C0\uAE08 \uC0AC\uC8FC\uB294 \uB098\uC640\uC694." })}
             <button type="submit" class="btn primary home-go">\uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
+            <p class="home-save">${note}</p>
           </form>
-          <div class="home-foot">
-            <button type="button" class="home-peek" data-act="home-panel" data-panel="chemi">\uCF00\uBBF8 \uBCF4\uAE30 \u203A</button>
-            <span class="home-save">${saved ? "\uC9C0\uB09C\uBC88 \uC815\uBCF4\uB97C \uCC44\uC6CC\uB480\uC5B4\uC694" : "\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694"}</span>
-          </div>
         </section>
         <section class="home-panel" data-panel="chemi"${panel === "chemi" ? "" : " inert"}>
-          <p class="home-lead">\uB0B4 \uC0DD\uC77C\uACFC \uC0C1\uB300 \uC0DD\uC77C, \uB450 \uAC1C\uBA74 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694.</p>
           <form id="form-home-chemi" autocomplete="off">
-            ${homePersonBlock({ prefix: "hc", kicker: "\uB098", person: me2, meSync: true })}
-            ${homePersonBlock({ prefix: "hp", kicker: "\uC0C1\uB300", person: partner, withRelation: true })}
-            <button type="submit" class="btn primary home-go">\uCF00\uBBF8 \uBCF4\uAE30</button>
+            <div class="home-cols">
+              ${homeCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, note: "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694." })}
+              ${homeCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true })}
+            </div>
+            <button type="submit" class="btn primary home-go">\uB450 \uC0AC\uB78C\uC758 \uACB0 \uC5F4\uC5B4\uBCF4\uAE30</button>
+            <p class="home-save">${note}</p>
           </form>
-          <div class="home-foot">
-            <button type="button" class="home-peek" data-act="home-panel" data-panel="me">\u2039 \uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
-            <span class="home-save">${saved ? "\uC9C0\uB09C\uBC88 \uC815\uBCF4\uB97C \uCC44\uC6CC\uB480\uC5B4\uC694" : "\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694"}</span>
-          </div>
         </section>
       </div>
     </div>
   </main>
-  ${tabbar("")}`;
+  ${tabbar("home")}`;
   }
   var renderOnboarding = renderHome;
   function tenGodPanelHtml(sd, key) {

@@ -17,6 +17,7 @@ export function issueStamp(date = new Date()) {
 }
 
 export const TABS = [
+  { key: 'home', label: '홈' },
   { key: 'today', label: '오늘' },
   { key: 'me', label: '내 사주' },
   { key: 'chemi', label: '케미' },
