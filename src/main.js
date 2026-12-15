@@ -22,6 +22,7 @@ import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } f
 import { sampleByKey } from './content/samples.js';
 import { drawChemiPoster, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
+import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper } from './ui/paper.js';
 import * as d from './ui/dom.js';
 
 const KEY = 'chemitalk.v1';
@@ -231,7 +232,14 @@ function derive() {
 }
 
 /* ---------------- 화면 경로 — 뒤로가기가 앱을 나가지 않게 ---------------- */
-const HASH_TABS = ['home', 'today', 'me', 'chemi', 'calendar'];
+const HASH_TABS = ['home', 'me', 'chemi'];
+/* v12 — 탭은 홈 / 내 사주 / 케미 3개. 오늘·달력은 '내 사주' 5장 안으로 들어갔다.
+   예전 주소(#today·#calendar)로 들어와도 같은 자리(내 사주)로 연다. */
+const TAB_ALIAS = { today: 'me', calendar: 'me', start: 'home' };
+function normTab(tab) {
+  const t = TAB_ALIAS[tab] || tab;
+  return HASH_TABS.includes(t) ? t : 'home';
+}
 let sheetPushed = false;
 let sheetOpen = false;
 let suppressPop = false;
@@ -239,8 +247,9 @@ let pendingAfterPop = null;
 
 function hashFor(tab, pairId) {
   if (tab === 'input') return '#input';
-  if (tab === 'chemi' && pairId) return `#chemi/${pairId}`;
-  return `#${HASH_TABS.includes(tab) ? tab : 'home'}`;
+  const t = normTab(tab);
+  if (t === 'chemi' && pairId) return `#chemi/${pairId}`;
+  return `#${t}`;
 }
 
 function readHash() {
@@ -260,7 +269,7 @@ function writeHash(hash, replace = false) {
 }
 
 function applyTabState(tab, pairId) {
-  app.tab = HASH_TABS.includes(tab) ? tab : 'home';
+  app.tab = normTab(tab);
   app.ui.groupIds = [];
   app.ui.selectMode = false;
   app.ui.selected = [];
@@ -303,7 +312,12 @@ function navigate(tab, pairId = '', opts = {}) {
   }
   applyTabState(isInput ? 'chemi' : tab, pairId);
   /* 홈으로 들어올 때는 늘 케미 패널(기본)부터 — 넘겨 보던 패널은 화면 안에서만 기억한다 */
-  if (tab === 'home') app.ui.homePanel = 'chemi';
+  if (normTab(tab) === 'home') app.ui.homePanel = 'chemi';
+  /* 어느 장에서 열지 — 케미는 사람을 골랐으면 2장(우리 케미), 아니면 1장(사람들) */
+  if (!app.ui.paperPage) app.ui.paperPage = {};
+  if (normTab(tab) === 'chemi') app.ui.paperPage.chemi = pairId && pairId !== 'people' ? 1 : 0;
+  if (normTab(tab) === 'me') app.ui.paperPage.me = Math.min(app.ui.paperPage.me || 0, 4);
+  if (normTab(tab) === 'home') { app.ui.paperPage = {}; }
   writeHash(hashFor(tab, pairId), opts.replace === true);
   render();
   if (isInput && !app.invite) openSheet(sheetAddPersonHtml(), { push: false });
@@ -345,12 +359,8 @@ window.addEventListener('popstate', () => {
 });
 
 function currentView() {
-  if (app.invite) return renderInvite(app);
-  if (!app.me || app.tab === 'home') return renderHome(app);
-  if (app.tab === 'chemi') return app.ui.pairOpen && app.pair ? renderChemiBento(app) : renderPeopleBento(app);
-  if (app.tab === 'calendar') return renderCalendarBento(app);
-  if (app.tab === 'me') return renderMeBento(app);
-  return renderTodayBento(app);
+  if (app.invite) return renderInvitePaper(app);
+  return renderApp(app);
 }
 
 /* ---------------- 풀스크린 피드 모션 ---------------- */
@@ -525,9 +535,7 @@ function render(opts = {}) {
     : null;
 
   root.innerHTML = currentView();
-  mountFeed();
-  mountBento();
-  mountHome();
+  mountPaper(app);
 
   const next = root.querySelector('.feed');
   if (next) {
@@ -985,6 +993,79 @@ function sheetTodayShare() {
   app.todayDataUrl = canvas.toDataURL('image/png');
 }
 
+/* ---------------- 종이 지면의 저장·모달 ---------------- */
+
+/** 내 사주 카드 캔버스 — 내려받기와 '길게 눌러 저장'이 같은 값을 쓴다 */
+function buildSelfCardCanvas() {
+  const sd = app.sajuDetail;
+  const r = app.self;
+  if (!sd || !r) return null;
+  const canvas = document.createElement('canvas');
+  drawSelfCard(canvas, {
+    stage: r.balance.label,
+    name: r.name,
+    nickname: r.character.nickname,
+    tag: r.character.tag,
+    fact: r.character.fact,
+    reportLabel: '내 사주',
+    label: `${sd.geukguk.name} · ${sd.strength.plain}`,
+    innate: r.innate,
+    cards: [
+      { title: '나를 살리는 기운', body: `${sd.yongsin.label} — ${sd.yongsin.how.join(', ')}` },
+      { title: '가장 강한 기운', body: sd.strong.text },
+      { title: '부족한 기운', body: sd.weak.text },
+    ],
+    balanceLabel: r.balance.label,
+    balanceTip: r.balance.tip,
+    modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
+    caption: '내 사주 전체 결과는 SAJU-CHEMI에서',
+    extra: null,
+    dateLabel: d.todayLabel(app.todayDate),
+  });
+  return canvas;
+}
+
+/** 케미 포스터 캔버스 — 지금 고른 두 사람의 실제 계산값으로 그린다 */
+function buildChemiPosterCanvas(pair = app.pair) {
+  if (!pair) return null;
+  const prevPair = app.pair;
+  app.pair = pair;
+  let poster = null;
+  try {
+    poster = chemiPosterData(app);
+  } finally {
+    app.pair = prevPair;
+  }
+  if (!poster) return null;
+  const canvas = document.createElement('canvas');
+  drawChemiPoster(canvas, poster);
+  return canvas;
+}
+
+/** 시간대별 흐름 모달 — 오늘 챕터의 오전·오후·밤 · 골든타임 · 내일을 한 장에 */
+function sheetTimeFlow() {
+  const h = app.todayHub;
+  if (!h) return;
+  const day = (h.chapters || []).find((c) => c.key === 'day') || {};
+  const item = (k) => (day.items || []).find((i) => i.key === k) || {};
+  const time = item('time');
+  const golden = item('golden');
+  const tomorrow = item('tomorrow');
+  const rows = (time.rows || []).map((r) => `<div class="brow"><span class="br-k">${d.esc(r.k)}</span><span class="br-v">${d.esc(r.v)}</span></div>`).join('');
+  openSheet(`
+    <h2>시간대별 흐름</h2>
+    <p class="sub">${d.esc(h.dateLabel)} · ${d.esc(h.iljinLabel)}</p>
+    <div class="brows why-rows">${rows}</div>
+    <div class="divider"></div>
+    <p class="sub" style="font-weight:800">${d.esc(golden.chip || h.golden || '')} — ${d.esc(golden.body || '')}</p>
+    <p class="sub" style="margin-top:10px"><b>${d.esc(tomorrow.chip || '')}</b> ${d.esc(tomorrow.body || '')}</p>
+    <div class="row mt16">
+      <button class="btn ghost" data-act="open-why" data-why="today-3">계산 근거</button>
+      <button class="btn ghost" data-act="close-sheet">닫기</button>
+    </div>
+  `);
+}
+
 /* ---------------- 동작 ---------------- */
 function go(tab) {
   navigate(tab);
@@ -1127,15 +1208,23 @@ async function submitHomeMe(form) {
 
 /* 홈 — 내 정보 + 상대 정보를 한 번에 받고 '케미'로 */
 async function submitHomeChemi(form) {
-  const me = readPerson('hc');
+  /* 내 카드가 이미 저장된 요약이면 입력 칸이 없다 — 그때는 저장값을 그대로 쓴다 */
+  const hasMeInputs = Boolean(document.getElementById('hc-birth'));
+  const me = hasMeInputs ? readPerson('hc') : null;
   const p = readPerson('hp');
-  if (!(await ensureLunar(me)) || !(await ensureLunar(p))) return;
-  const errMe = validatePerson({ ...me, name: me.name || '나' });
-  if (errMe) { showFormError(form || document.getElementById('form-home-chemi'), 'hc', errMe); return; }
+  if (me && !(await ensureLunar(me))) return;
+  if (!(await ensureLunar(p))) return;
+  if (me) {
+    const errMe = validatePerson({ ...me, name: me.name || '나' });
+    if (errMe) { showFormError(form || document.getElementById('form-home-chemi'), 'hc', errMe); return; }
+  } else if (!app.state.me?.birth) {
+    d.toast('내 생일을 먼저 넣어주세요');
+    return;
+  }
   const errP = validatePerson(p, { needName: false, needRelation: true });
   if (errP) { showFormError(form || document.getElementById('form-home-chemi'), 'hp', errP); return; }
 
-  app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+  if (me) app.state.me = { name: me.name || '나', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
   const name = p.name || '상대';
   /* 같은 생일·이름의 사람이 이미 있으면 새로 만들지 않고 그 사람 케미를 연다 */
   let person = app.state.people.find((x) => x.birth === p.birth && x.name === name && !x.preset);
@@ -1219,7 +1308,56 @@ document.addEventListener('click', async (ev) => {
   if (act === 'bento-close') { bentoApply(bentoRoot(el), ''); return; }
   if (act === 'start') { navigate(app.me ? 'today' : 'home'); return; }
   if (act === 'go-home') { navigate('home'); return; }
-  if (act === 'home-panel') { setHomePanel(el.dataset.panel); return; }
+  if (act === 'open-flow-sheet') { sheetTimeFlow(); return; }
+  if (act === 'topic-shuffle') {
+    const list = paperTopics(app);
+    if (!list.length) return;
+    app.ui.topicIdx = ((app.ui.topicIdx || 0) + 1) % list.length;
+    const box = document.getElementById('pt-topic');
+    if (box) box.textContent = `“${list[app.ui.topicIdx]}”`;
+    return;
+  }
+  if (act === 'dl-me') {
+    const canvas = buildSelfCardCanvas();
+    if (!canvas) return;
+    app.selfDataUrl = canvas.toDataURL('image/png');
+    await downloadCanvas(canvas, `saju_${app.state.me?.name || 'me'}.png`);
+    d.toast('내 사주 카드를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    return;
+  }
+  if (act === 'dl-chemi') {
+    const canvas = buildChemiPosterCanvas();
+    if (!canvas) return;
+    app.shareDataUrl = canvas.toDataURL('image/png');
+    await downloadCanvas(canvas, `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`);
+    d.toast('케미 포스터를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    return;
+  }
+  if (act === 'show-self-image') {
+    const canvas = buildSelfCardCanvas();
+    if (canvas) showImageOverlay(canvas.toDataURL('image/png'));
+    return;
+  }
+  if (act === 'show-chemi-image') {
+    const canvas = buildChemiPosterCanvas();
+    if (canvas) showImageOverlay(canvas.toDataURL('image/png'));
+    return;
+  }
+  if (act === 'arc-page') { scrollPaperTo(Number(el.dataset.no) || 0); return; }
+  if (act === 'rel-save') {
+    const person = app.state.people.find((x) => x.id === el.dataset.id);
+    if (!person) return;
+    person.relation = el.dataset.rel;
+    save();
+    render();
+    d.toast(`${person.name} · ${person.relation}으로 저장했어요`);
+    return;
+  }
+  if (act === 'home-panel') {
+    app.ui.homePanel = el.dataset.panel === 'me' ? 'me' : 'chemi';
+    render();
+    return;
+  }
   if (act === 'go-me') { navigate('me'); return; }
   if (act === 'go-today') { navigate('today'); return; }
   if (act === 'go-chemi') { navigate('chemi'); return; }
@@ -1418,6 +1556,15 @@ document.addEventListener('click', async (ev) => {
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const box = document.getElementById('cal-day');
+    if (box && box.dataset.paper === '1') {
+      /* 종이 달력 — 고른 날 카드만 갈아끼운다 */
+      box.innerHTML = paperDayInner(app.calendarDay);
+      box.classList.remove('pop');
+      void box.offsetWidth;
+      box.classList.add('pop');
+      animatePage(box);
+      return;
+    }
     if (box && box.classList.contains('bn-day')) {
       /* 벤토 달력 — 카드 안쪽과 아래 '고른 날' 섹션을 같이 갈아끼운다 */
       box.innerHTML = `${dayCardInner(app.calendarDay)}<span class="bn-tap" aria-hidden="true">＋</span>`;
@@ -1877,7 +2024,30 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '11.8.0',
+  version: '12.0.0',
+  /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
+  paper: () => {
+    const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
+    const arc = document.getElementById('pt-arcbar');
+    return {
+      tab: app.tab,
+      homePanel: app.ui.homePanel,
+      arcOn: Boolean(arc && arc.classList.contains('on')),
+      remain: (document.getElementById('pt-remain') || {}).textContent || '',
+      page: sc ? Math.round(sc.scrollTop / Math.max(1, sc.clientHeight)) : 0,
+      pages: sc ? Array.from(sc.querySelectorAll('.pt-pg')).map((pg) => ({
+        no: Number(pg.dataset.page) || 0,
+        label: pg.dataset.label || '',
+        h: pg.clientHeight,
+        scrollH: pg.scrollHeight,
+        over: pg.scrollHeight > pg.clientHeight + 1,
+        top: Math.round(pg.getBoundingClientRect().top),
+      })) : [],
+      tabs: Array.from(document.querySelectorAll('#pt-tabbar button')).map((b) => ({ k: b.dataset.tab, on: b.classList.contains('on') })),
+      tiles: Array.from(document.querySelectorAll('.pt-arcmini')).map((t) => ({ text: t.textContent, left: t.style.left, top: t.style.top, tr: t.style.transform })),
+    };
+  },
+  paperScroll: (n) => { scrollPaperTo(n); return true; },
   homePanel: () => app.ui.homePanel,
   setHomePanel: (next) => { setHomePanel(next); return app.ui.homePanel; },
   draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),

@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "11.8.0",
-  "description": "SAJU-CHEMI — 홈 표지 + 나/상대 2컬럼 입력 · 벤토 그리드(24px 카드·10px 간격) 첫 화면 + 스크롤 다운 콘텐츠까지 같은 벤토 카드 · 고정 5탭(홈·오늘·내 사주·케미·달력)",
+  "version": "12.0.0",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤 전면 개편(뮤즈 레퍼런스): 홈 표지 + 고정 3탭(홈·내 사주·케미) · 내 사주/케미 각 5장 scroll-snap + 하단 아치 타일 진행 표시",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -14,16 +14,19 @@
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
     "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs",
-    "verify": "python3 scripts/verify_app_v118.py",
+    "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",
-    "verify:live": "python3 scripts/verify_live_v118.py",
+    "verify:live": "python3 scripts/verify_live_v120.py",
     "verify:home": "python3 scripts/verify_app_v116.py",
     "verify:v115": "python3 scripts/verify_app_v115.py",
     "verify:v116": "python3 scripts/verify_app_v116.py",
     "verify:v117": "python3 scripts/verify_app_v117.py",
     "verify:v118": "python3 scripts/verify_app_v118.py",
-    "shot:home": "python3 scripts/shot_home_v116.py"
+    "shot:home": "python3 scripts/shot_home_v116.py",
+    "verify:v120": "python3 scripts/verify_app_v120.py",
+    "verify:flows": "python3 scripts/verify_flows_v120.py",
+    "shot:v12": "python3 scripts/shot_v12.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",
