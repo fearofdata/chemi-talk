@@ -170,7 +170,8 @@ export function makeLedger() {
 export function topbar(app, opts = {}) {
   const total = pad2(opts.total || 1);
   const index = pad2(opts.index || 1);
-  const meta = opts.meta || `${index} / ${total}`;
+  /* meta: false — 지면 번호 없는 화면(벤토)은 날짜만 남긴다 */
+  const meta = opts.meta === false ? '' : (opts.meta || `${index} / ${total}`);
   /* 왼쪽 제호·이름을 누르면 홈 입력으로 돌아간다 — '수정'만 내 정보 수정 */
   const brand = opts.who
     ? `<span class="mark" aria-hidden="true"></span>
@@ -182,8 +183,8 @@ export function topbar(app, opts = {}) {
     <div class="topbar-brand">${brand}</div>
     <div class="topbar-meta">
       <span class="issue">${issueStamp(app.todayDate)}</span>
-      <span class="dot" aria-hidden="true">·</span>
-      <span class="pind" id="page-ind" data-total="${total}">${meta}</span>
+      ${meta ? `<span class="dot" aria-hidden="true">·</span>
+      <span class="pind" id="page-ind" data-total="${total}">${meta}</span>` : ''}
     </div>
   </header>`;
 }

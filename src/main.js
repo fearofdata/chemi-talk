@@ -12,6 +12,9 @@ import {
   renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
   chemiPosterData,
 } from './ui/views.js';
+import {
+  renderTodayBento, renderMeBento, renderChemiBento, renderCalendarBento, dayCardInner, dayDetailInner,
+} from './ui/bento.js';
 import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
 import { evidenceSheetHtml } from './ui/evidence.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
@@ -90,6 +93,8 @@ const app = {
     formStep: 1,
     /* 홈 두 패널 — 오른쪽(케미)이 기본, 왼쪽은 내 사주 */
     homePanel: 'chemi',
+    /* 벤토 카드에서 펼쳐 둔 상세 — 탭마다 하나 (다시 그려도 열린 자리를 지킨다) */
+    bentoOpen: {},
     /* 홈에서 아직 저장하지 않은 입력 — 두 패널이 같이 쓴다 */
     draft: null,
     draftPartner: null,
@@ -258,6 +263,8 @@ function applyTabState(tab, pairId) {
   app.ui.groupIds = [];
   app.ui.selectMode = false;
   app.ui.selected = [];
+  /* 탭을 옮기면 벤토 상세는 접힌 자리에서 시작한다 (한 화면 그리드부터) */
+  app.ui.bentoOpen = {};
   if (app.tab === 'chemi' && pairId) {
     const person = app.state.people.find((p) => p.id === pairId);
     if (person) {
@@ -329,10 +336,10 @@ window.addEventListener('popstate', () => {
 function currentView() {
   if (app.invite) return renderInvite(app);
   if (!app.me || app.tab === 'home') return renderHome(app);
-  if (app.tab === 'chemi') return app.ui.pairOpen && app.pair ? renderChemi(app) : renderPeople(app);
-  if (app.tab === 'calendar') return renderCalendar(app);
-  if (app.tab === 'me') return renderMe(app);
-  return renderToday(app);
+  if (app.tab === 'chemi') return app.ui.pairOpen && app.pair ? renderChemiBento(app) : renderPeople(app);
+  if (app.tab === 'calendar') return renderCalendarBento(app);
+  if (app.tab === 'me') return renderMeBento(app);
+  return renderTodayBento(app);
 }
 
 /* ---------------- 풀스크린 피드 모션 ---------------- */
@@ -439,6 +446,60 @@ function mountFeed() {
   }
 }
 
+/* ---------------- 벤토 그리드 ---------------- */
+/* 카드 하나만 열린다 — 같은 카드를 다시 누르면 접고, 다른 카드를 누르면 자리가 바뀐다 */
+function bentoRoot(el) {
+  return el.closest('[data-bento-page]');
+}
+
+function bentoApply(root, key) {
+  if (!root) return;
+  const tab = root.dataset.bentoPage || '';
+  root.dataset.open = key || '';
+  if (!app.ui.bentoOpen) app.ui.bentoOpen = {};
+  if (key) app.ui.bentoOpen[tab] = key;
+  else delete app.ui.bentoOpen[tab];
+  root.querySelectorAll('[data-bento]').forEach((c) => {
+    const on = Boolean(key) && c.dataset.bento === key;
+    c.classList.toggle('is-open', on);
+    c.setAttribute('aria-expanded', on ? 'true' : 'false');
+  });
+  root.querySelectorAll('[data-bento-detail]').forEach((box) => {
+    const on = Boolean(key) && box.dataset.bentoDetail === key;
+    box.hidden = !on;
+    box.classList.remove('is-in');
+    if (on) {
+      void box.offsetWidth;
+      box.classList.add('is-in');
+      animatePage(box);
+    }
+  });
+  root.classList.toggle('has-detail', Boolean(key));
+}
+
+function toggleBento(el) {
+  const root = bentoRoot(el);
+  if (!root) return;
+  const key = el.dataset.bento || '';
+  const next = root.dataset.open === key ? '' : key;
+  bentoApply(root, next);
+  if (next) {
+    const box = root.querySelector(`[data-bento-detail="${next}"]`);
+    if (box) requestAnimationFrame(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  } else {
+    root.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+/* 그려진 뒤 — 저장해 둔 자리가 열려 있으면 그대로 펼쳐 두고 숫자를 올린다 */
+function mountBento() {
+  const root = document.querySelector('[data-bento-page]');
+  if (!root) return;
+  const key = app.ui.bentoOpen?.[root.dataset.bentoPage] || '';
+  if (key) bentoApply(root, key);
+  else animatePage(root);
+}
+
 function render(opts = {}) {
   derive();
   const root = document.getElementById('app');
@@ -449,6 +510,7 @@ function render(opts = {}) {
 
   root.innerHTML = currentView();
   mountFeed();
+  mountBento();
   mountHome();
 
   const next = root.querySelector('.feed');
@@ -1127,6 +1189,8 @@ document.addEventListener('click', async (ev) => {
     navigate(el.dataset.tab);
     return;
   }
+  if (act === 'bento') { toggleBento(el); return; }
+  if (act === 'bento-close') { bentoApply(bentoRoot(el), ''); return; }
   if (act === 'start') { navigate(app.me ? 'today' : 'home'); return; }
   if (act === 'go-home') { navigate('home'); return; }
   if (act === 'home-panel') { setHomePanel(el.dataset.panel); return; }
@@ -1328,7 +1392,18 @@ document.addEventListener('click', async (ev) => {
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     const box = document.getElementById('cal-day');
-    if (box) {
+    if (box && box.classList.contains('bn-day')) {
+      /* 벤토 달력 — 카드 안쪽과 상세 한 장을 같이 갈아끼운다 */
+      box.innerHTML = `${dayCardInner(app.calendarDay)}<span class="bn-tap" aria-hidden="true">＋</span>`;
+      box.classList.remove('pop');
+      void box.offsetWidth;
+      box.classList.add('pop');
+      animatePage(box);
+      const dbox = document.querySelector('[data-bento-detail="day"] .bn-d-in');
+      if (dbox) {
+        dbox.innerHTML = `<p class="bn-d-k">${app.calendarDay.month}월 ${app.calendarDay.day}일 하루</p>${dayDetailInner(app, app.calendarDay)}<button type="button" class="bn-close" data-act="bento-close" aria-label="상세 접기">접기</button>`;
+      }
+    } else if (box) {
       box.innerHTML = dayCardHtml(app, app.calendarDay);
       box.classList.remove('pop');
       void box.offsetWidth;
@@ -1545,6 +1620,14 @@ document.addEventListener('click', async (ev) => {
   }
 });
 
+/* 카드를 누르는 순간 살짝 줄어드는 손맛 — scale(0.97) */
+document.addEventListener('pointerdown', (ev) => {
+  const c = ev.target.closest('.bn-card, .bn-chip, .bn-mini');
+  if (!c) return;
+  c.classList.add('is-press');
+  setTimeout(() => c.classList.remove('is-press'), 170);
+}, true);
+
 /* 검색(내 사람들) — 포커스를 잃지 않도록 DOM만 필터 */
 document.addEventListener('input', (ev) => {
   if (ev.target.id !== 'people-search') return;
@@ -1728,6 +1811,25 @@ window.__chemi = {
     head: p.querySelector('.p-h')?.textContent || '',
     desc: p.querySelector('.p-d')?.textContent || '',
   })),
+  /* 벤토 검증용 — 지금 화면의 카드와 열린 상세 */
+  bento: () => {
+    const root = document.querySelector('[data-bento-page]');
+    if (!root) return null;
+    return {
+      tab: root.dataset.bentoPage,
+      open: root.dataset.open || '',
+      scroll: { top: root.scrollTop, height: root.scrollHeight, client: root.clientHeight },
+      cards: Array.from(root.querySelectorAll('.bn-card')).map((c) => ({
+        key: c.dataset.bento || '',
+        label: c.querySelector('.bn-k')?.textContent || '',
+        text: c.textContent.replace(/\s+/g, ' ').trim(),
+        open: c.classList.contains('is-open'),
+        area: c.getAttribute('style')?.match(/grid-area:([\w-]+)/)?.[1] || '',
+        radius: getComputedStyle(c).borderTopLeftRadius,
+        bg: getComputedStyle(c).backgroundColor,
+      })),
+    };
+  },
   feedTab: () => app.tab,
   bestPartner: () => app.bestPartner,
   goto: (t) => go(t),
@@ -1745,7 +1847,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '11.5.0',
+  version: '11.6.0',
   homePanel: () => app.ui.homePanel,
   setHomePanel: (next) => { setHomePanel(next); return app.ui.homePanel; },
   draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),

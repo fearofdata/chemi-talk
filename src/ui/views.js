@@ -313,7 +313,7 @@ export function renderHome(app) {
   const panel = app.ui.homePanel === 'me' ? 'me' : 'chemi';
   const saved = Boolean(app.state.me?.birth);
   const note = saved ? '지난번 정보를 채워뒀어요' : '가입 없이 이 기기에만 저장돼요';
-  return `${themeMeta(app, 'HOME')}
+  return `${themeMeta(app, false)}
   <main class="docpage home" data-page="home" data-panel="${panel}">
     <div class="home-cover">
       <h1 class="hc-title">사주케미</h1>
