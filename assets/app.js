@@ -12609,7 +12609,7 @@ ${pair.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "11.4.0",
+    version: "11.5.0",
     homePanel: () => app.ui.homePanel,
     setHomePanel: (next) => {
       setHomePanel(next);
