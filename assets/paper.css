@@ -796,8 +796,8 @@
   transform: rotate(-9deg); opacity: .85; pointer-events: none;
 }
 #sheet-root .pd-bars { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-#sheet-root .pd-bar { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 800; }
-#sheet-root .pd-bar b { flex: 0 0 22px; font-size: 10.5px; }
+#sheet-root .pd-bar { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 800; word-break: keep-all; }
+#sheet-root .pd-bar b { flex: 0 0 34px; font-size: 10.5px; white-space: nowrap; word-break: keep-all; }
 #sheet-root .pd-bar i { flex: 0 0 auto; height: 7px; border-radius: 99px; display: block; }
 #sheet-root .pd-bar span { font-size: 9.5px; color: var(--sh-muted); font-weight: 800; }
 #sheet-root .pd-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }

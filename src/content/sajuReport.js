@@ -129,10 +129,10 @@ export const ELEMENT_TRAIT = {
 
 /* ② 십성 묶음 표기 */
 export const GOD_GROUP_LABEL = {
-  비겁: { label: '나·동료', short: '내 힘' },
+  비겁: { label: '내 힘', short: '내 힘' },
   식상: { label: '표현', short: '내가 만드는 힘' },
   재성: { label: '돈', short: '현실을 잡는 힘' },
-  관성: { label: '일·규칙', short: '평가받는 힘' },
+  관성: { label: '규칙', short: '평가받는 힘' },
   인성: { label: '배움', short: '받아들이는 힘' },
 };
 

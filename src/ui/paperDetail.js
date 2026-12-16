@@ -8,7 +8,7 @@
  *  · 화면에 개발 용어(localStorage·JSON·payload 같은 것) 0건.
  *  · 마크업은 종이 토큰(.pd-*)만 쓴다 — 시트 껍데기는 #sheet-root 가 종이 옷을 입힌다.
  */
-import { ELEMENT_LABEL } from '../core/saju.js';
+import { ELEMENT_LABEL, elementRelationText } from '../core/saju.js';
 import { talkOf } from '../core/scoring.js';
 import { CALM, DAY_CHECK } from '../content/trust.js';
 import { SITUATIONS } from '../content/archetype.js';
@@ -201,7 +201,7 @@ function todayBody(app) {
     ${block('오늘 컨디션', v(cond.line || w.today?.line || '') + p(w.body))}
     ${meals.length ? block('오늘 끼니', meals.map((m) => `<div class="pd-row"><span class="pd-rk">${es(m.when)}</span><span class="pd-rv">${es(m.menu || m.base)}${m.extra ? ` — ${es(m.extra)}` : ''}</span></div>`).join('')) : ''}
     ${block('오늘 입에', list(eat.map((x) => `${x.name || x}${x.why ? ` — ${x.why}` : ''}`)) )}
-    ${block('잼', p(w.sleep))}
+    ${block('잠', p(w.sleep))}
     ${block('움직임', p(w.workout || (w.activity || [])[0] || ''))}
     ${block('덜어낼 것', list(w.avoid || []), 'background:#fee2e2')}
     ${block('오늘 챙길 색·방위·자리', p(h.golden || '') + p(item(h, 'night', 'bite').body, true))}
@@ -488,11 +488,11 @@ function chemiScore(app) {
   if (!s) return '';
   const { pair: pr, a, b } = s;
   const el = pr.elementRelation || {};
-  const elText = el.type === '생'
-    ? `${elLab(a.dayElement)}이 ${elLab(b.dayElement)}을 낳는 쪽${el.direction === 'theirsToMine' ? ' (상대가 내게)' : ' (내가 상대에게)'}`
-    : el.type === '극'
-      ? `${elLab(a.dayElement)}과 ${elLab(b.dayElement)}이 서로 누르는 쪽`
-      : `${elLab(a.dayElement)}·${elLab(b.dayElement)} 같은 기운`;
+  /* 생·극은 방향이 있다 — 상대가 내게 오는 날은 주어를 상대로 바꾼다 */
+  const elArrow = el.direction === 'theirsToMine' ? ' (상대가 내게)' : el.direction === 'mineToTheirs' ? ' (내가 상대에게)' : '';
+  const elText = el.type === '비'
+    ? `${elLab(a.dayElement)}·${elLab(b.dayElement)} 같은 기운`
+    : `${elementRelationText(a.dayElement, b.dayElement)}${elArrow}`;
   return `<h2>점수 구성</h2>
     <p class="sub">${pr.score}점 · ${es(pr.band.label)} · ${es(pr.how.label)}</p>
     ${hand(`오늘 ${pr.todayScore}점 · ${pr.todayBand?.label || ''}`)}

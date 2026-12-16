@@ -3,7 +3,7 @@
  * 지면(100dvh)은 접힌 채로 두고, 근거는 눌렀을 때 이 시트에서 펼친다.
  * 원칙: 계산에 실제로 쓴 값만 적는다. 화면에 없는 추측·예언은 쓰지 않는다.
  */
-import { ELEMENT_LABEL } from '../core/saju.js';
+import { ELEMENT_LABEL, elementRelationText } from '../core/saju.js';
 import * as d from './dom.js';
 
 const el = (e) => ELEMENT_LABEL[e] || e || '';
@@ -137,11 +137,11 @@ export function evidenceRows(app, key = 'today-1') {
   if (key.startsWith('chemi') && pair) {
     const { a, b } = pair;
     const rel = pair.elementRelation;
-    const relText = rel.type === '생'
-      ? `${el(a.dayElement)}이 ${el(b.dayElement)}을 낳는 쪽${rel.direction === 'theirsToMine' ? ' (상대가 내게)' : ' (내가 상대에게)'}`
-      : rel.type === '극'
-        ? `${el(a.dayElement)}과 ${el(b.dayElement)}이 서로 누르는 쪽`
-        : `${el(a.dayElement)}·${el(b.dayElement)} 같은 기운`;
+    /* 생·극은 방향이 있다 — 상대가 내게 오는 날은 주어를 상대로 바꾼다 */
+    const relArrow = rel.direction === 'theirsToMine' ? ' (상대가 내게)' : rel.direction === 'mineToTheirs' ? ' (내가 상대에게)' : '';
+    const relText = rel.type === '비'
+      ? `${el(a.dayElement)}·${el(b.dayElement)} 같은 기운`
+      : `${elementRelationText(a.dayElement, b.dayElement)}${relArrow}`;
     extra.push({ k: '두 사람', v: `나 ${a.dayStem}${a.dayElement} · ${b.name} ${b.dayStem}${b.dayElement}` });
     extra.push({ k: '오행 관계', v: relText });
     extra.push({ k: '일지 관계', v: `${a.dayBranch} · ${b.dayBranch} → ${pair.branchRelation}` });
