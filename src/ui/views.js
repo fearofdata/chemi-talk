@@ -1156,7 +1156,130 @@ function iljuOf(p) {
   };
 }
 
-export function chemiPosterData(app) {
+/* ── 롱 이미지 데이터 (v12.5) ─────────────────────────────
+ * 저장 버튼 한 번에 지면 다섯 장을 세로로 길게 담기 위한 값 묶음.
+ * 지면 카드처럼 잘라 쓰지 않고, 문장은 끝까지 담는다(줄바꿈·카드 높이는 그릴 때 계산).
+ */
+
+/** 내 사주 다섯 장 — 오늘 · 내 일주 · 오행과 성향 · 일/재물/연애/대인 · 올해/이달 */
+export function selfLongData(app) {
+  const sd = app.sajuDetail;
+  const r = app.self;
+  const h = app.todayHub;
+  const f = app.todayFortune;
+  if (!sd || !r || !h) return null;
+  const me = app.state.me || {};
+  const day = sd.pillars.find((p) => p.isDay) || {};
+  const byKey = Object.fromEntries(sd.pillars.map((p) => [p.key, p]));
+  const cells = ['hour', 'day', 'month', 'year'].map((k) => {
+    const p = byKey[k];
+    if (!p) return { key: k, label: '시주', empty: true };
+    return {
+      key: k,
+      label: p.label,
+      hanja: `${p.stemHanja}${p.branchHanja}`,
+      ganji: `${p.stem}${p.branch}`,
+      god: p.stemGod,
+      isDay: p.isDay,
+    };
+  });
+  const checks = ((h.chapters.find((c) => c.key === 'night')?.items || []).find((i) => i.key === 'checks')?.checks || []).map((c) => c.text);
+  const cal = app.calendar;
+  const cells30 = (cal?.rows || []).flat().filter((c) => c.date);
+  const goodDays = cells30.filter((c) => c.level === 'good').map((c) => c.day);
+  const careDays = cells30.filter((c) => c.level === 'bad' || c.level === 'caution').map((c) => c.day);
+  const el = app.today?.stemElement || sd.dayElement;
+  const yongHow = (sd.yongsin.how || []).filter(Boolean);
+
+  return {
+    name: me.name || '나',
+    dateLabel: d.todayLabel(app.todayDate),
+    nickname: r.character.nickname,
+    tag: r.character.tag,
+    modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
+    chips: [sd.geukguk.name, sd.strength.label, `${sd.dayElementLabel} 일간`].filter(Boolean),
+    meLine: [
+      me.name || '나',
+      birthText(me.birth) || '',
+      me.time || '시간 모름',
+      me.gender === 'M' ? '남성' : '여성',
+      me.cal === 'lunar' ? '음력' : '양력',
+    ].filter(Boolean).join(' · '),
+    today: {
+      element: el,
+      elementLabel: elLabel(el),
+      iljinLabel: h.iljinLabel,
+      score: h.score,
+      tierWord: h.tierWord,
+      line: h.summary.line,
+      amulet: h.amulet,
+      decision: h.summary.decision,
+      mistake: h.summary.mistake,
+      move: h.summary.move,
+      golden: h.golden,
+      lucky: {
+        color: f?.lucky?.color || '',
+        direction: f?.lucky?.direction || '',
+        place: f?.lucky?.place || '',
+      },
+      points: (f?.points || []).map((p) => ({ k: p.k, v: p.v })),
+      checks: checks.filter(Boolean),
+    },
+    ilju: {
+      hanja: `${day.stemHanja || ''}${day.branchHanja || ''}`,
+      ko: `${day.stem || ''}${day.branch || ''}일주`,
+      dayPoint: sd.dayPoint,
+      nickname: r.character.nickname,
+      tag: r.character.tag,
+      fact: r.character.fact,
+      innate: r.innate,
+      stem: day.stem || '',
+      stemHanja: day.stemHanja || '',
+      stemElement: elLabel(day.stemElement),
+      stemImage: day.stemImage || '',
+      tags: [`${sd.strong.label} 기운`, `${sd.weak.label} 부족`, sd.geukguk.name].filter(Boolean),
+      geukgukPlain: sd.geukguk.plain,
+      geukgukDesc: sd.geukguk.desc,
+      geukgukBasis: sd.geukguk.basis,
+      cells,
+      hasHour: sd.hasHour,
+    },
+    element: {
+      bars: sd.bars,
+      overflowing: sd.overflowing || [],
+      emptyEls: sd.emptyEls || [],
+      strengthScore: sd.strength.score,
+      strengthLabel: sd.strength.label,
+      strengthDesc: sd.strength.desc,
+      strong: sd.strong,
+      strongLife: sd.strong.life || {},
+      weak: sd.weak,
+      weakLife: sd.weak.life || {},
+      fit: String(sd.geukguk.fit || '').split(' · ').filter(Boolean),
+      geukgukName: sd.geukguk.name,
+      godTopLabel: sd.godTopLabel,
+      yongsin: { label: sd.yongsin.label, why: sd.yongsin.why, how: yongHow },
+    },
+    areas: (sd.areas || []).map((a) => ({ key: a.key, title: a.title, head: a.head, body: a.body, tip: a.tip })),
+    flow: {
+      daeun: sd.daeun.current,
+      daeunList: (sd.daeun.list || []).slice(0, 8),
+      daeunStart: sd.daeun.startAge,
+      year: sd.year,
+      month: sd.month,
+      cal: {
+        label: cal?.label || '',
+        goodDays,
+        careDays,
+        careCount: careDays.length,
+      },
+    },
+    caption: '재미로 보는 콘텐츠예요 · 내 정보는 이 기기에만 저장돼요',
+  };
+}
+
+/** 케미 다섯 장 — 오늘 케미 · 기본 궁합 · 잘 맞는 점 · 부딪히는 점 · 실전 처방 */
+export function chemiLongData(app) {
   if (!app.pair) return null;
   const v = pairView(app);
   const { pair, a, b, meta, day, rem, voice } = v;
@@ -1177,33 +1300,52 @@ export function chemiPosterData(app) {
     todayScore: pair.todayScore,
     todayBandLabel: pair.todayBand?.label || '',
     howLabel: pair.how?.label || '',
-    todayHead: clip(between.head, 60),
-    todayLine: clip(state.line, 96),
-    todayBonds: clip(between.bonds, 110),
-    todayTopic: clip(talk.topic, 60),
-    todayPlace: v.golden || clip(talk.place, 60),
-    todayAvoid: clip(between.avoid, 110),
-    meetTitle: clip(v.meet.title, 46),
-    meetLine: clip(v.meet.line, 110),
-    meetTip: clip(v.meet.tip, 110),
-    fill: (v.origin.fill || []).slice(0, 2).map((t) => clip(t, 100)),
-    fitHead: clip(v.point, 96),
-    fitTogether: clip(v.together, 96),
-    fitCheats: v.cheats.map((t) => clip(t, 96)).filter(Boolean),
-    fitBans: v.bans.slice(0, 1).map((t) => clip(t, 96)).filter(Boolean),
-    clashHead: clip(v.fightPoint, 96),
-    clashLine: clip(between.advice, 96),
-    clashBans: v.fightBans.map((t) => clip(t, 96)).filter(Boolean),
-    clashCheats: v.fightCheats.map((t) => clip(t, 96)).filter(Boolean),
-    lensMy: clip(voice.lens.myLens, 96),
-    lensTheir: clip(voice.lens.theirLens, 96),
-    lensTranslated: clip(voice.lens.translated, 96),
+    howBadge: pair.how?.badge || '',
+    relLabel: relationOf(b),
+    stemLine: pair.stemLine || pair.stemRelation || '',
+    stemRelation: pair.stemRelation || '',
+    branchRelation: pair.branchRelation || '',
+    dayStem: { a: a.dayStem || '', b: b.dayStem || '' },
+    dayBranch: { a: a.dayBranch || '', b: b.dayBranch || '' },
+    roleLine: v.roleLine || {},
+    today: {
+      head: between.head || '',
+      line: state.line || '',
+      bonds: between.bonds || '',
+      advice: between.advice || '',
+      avoid: between.avoid || '',
+      topic: talk.topic || '',
+      place: talk.place || '',
+      golden: v.golden || '',
+      verdict: day?.verdict || '',
+    },
+    meet: { title: v.meet?.title || '', line: v.meet?.line || '', tip: v.meet?.tip || '' },
+    fill: (v.origin?.fill || []).filter(Boolean),
+    fit: {
+      point: v.point || '',
+      fitPoint: v.fitPoint || '',
+      together: v.together || '',
+      closer: v.closerPoint || '',
+      cheats: (v.cheats || []).filter(Boolean),
+      bans: (v.bans || []).filter(Boolean),
+    },
+    clash: {
+      point: v.fightPoint || '',
+      bans: (v.fightBans || []).filter(Boolean),
+      cheats: (v.fightCheats || []).filter(Boolean),
+      after: v.fightAfter || '',
+      myLens: voice.lens?.myLens || '',
+      theirLens: voice.lens?.theirLens || '',
+      translated: voice.lens?.translated || '',
+    },
     rx: [
-      { k: '01 지뢰', s: '꺼내면 안 되는 말', v: clip(between.avoid, 96) },
-      { k: '02 첫 마디', s: '오늘 바로 던질 한마디', v: clip(rem.opener, 120) },
-      { k: '03 한 방', s: '기분 풀리는 말', v: clip(v.praiseLine, 96) },
-      { k: '04 자리', s: '어울리는 곳 · 피할 약속', v: clip(rem.place, 96) },
-    ].filter((r) => r.v),
+      { k: '01', t: '지뢰', s: '오늘 피해야 할 자리', v: between.avoid || '' },
+      { k: '02', t: '첫 마디', s: '오늘 바로 던질 한마디', v: rem.opener || '' },
+      { k: '03', t: '한 방', s: '기분 풀리는 말', v: v.praiseLine || '' },
+      { k: '04', t: '자리', s: '어울리는 곳 · 피할 약속', v: rem.place || '' },
+    ].filter((x) => x.v),
+    els: { a: a.elementCount || {}, b: b.elementCount || {}, aEl: a.dayElement, bEl: b.dayElement },
+    caption: '재미로 보는 콘텐츠예요 · 사람을 단정하지 않아요',
   };
 }
 

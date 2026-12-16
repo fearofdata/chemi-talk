@@ -1284,14 +1284,14 @@
         const M2 = 357.52911 + 35999.05029 * T2 - 1537e-7 * T2 * T2;
         const e2 = 0.016708634 - 42037e-9 * T2 - 1267e-10 * T2 * T2;
         const Mrad = M2 * DEG2RAD;
-        const C3 = (1.914602 - 4817e-6 * T2 - 14e-6 * T2 * T2) * Math.sin(Mrad) + (0.019993 - 101e-6 * T2) * Math.sin(2 * Mrad) + 289e-6 * Math.sin(3 * Mrad);
+        const C4 = (1.914602 - 4817e-6 * T2 - 14e-6 * T2 * T2) * Math.sin(Mrad) + (0.019993 - 101e-6 * T2) * Math.sin(2 * Mrad) + 289e-6 * Math.sin(3 * Mrad);
         const epsilon0 = 23 + 26 / 60 + 21.448 / 3600 - 46.815 / 3600 * T2 - 59e-5 / 3600 * T2 * T2 + 1813e-6 / 3600 * T2 * T2 * T2;
-        return { L0, M: M2, e: e2, C: C3, epsilon: epsilon0, T: T2 };
+        return { L0, M: M2, e: e2, C: C4, epsilon: epsilon0, T: T2 };
       }
       function apparentSolarLongitude(ms) {
         const jd = julianDayFromMs(ms);
-        const { L0, C: C3, T: T2 } = solarElements(jd);
-        const trueLong = L0 + C3;
+        const { L0, C: C4, T: T2 } = solarElements(jd);
+        const trueLong = L0 + C4;
         const omega = 125.04 - 1934.136 * T2;
         const apparent = trueLong - 569e-5 - 478e-5 * Math.sin(omega * DEG2RAD);
         return normalizeDegrees(apparent);
@@ -2876,12 +2876,12 @@
         y3 >= 70 ? f2 = "strong" : y3 <= 30 && (f2 = "weak");
         let g3 = null;
         return y3 >= 88 && u4 + h4 < 30 && a3 && i4 && (g3 = "strong"), y3 <= 15 && m2 < 20 && !a3 && !o3 && (g3 = "weak"), { strength: f2, score: y3, detail: { deukryeong: a3, deukji: o3, deukse: i4, deuksi: l3, rootStrength: s3, drainPressure: u4, controlPressure: h4, supportPressure: m2, jonggyeokCandidate: g3 } };
-      })({ dayStem: s2.stem, monthBranch: l2.branch, hourBranch: u3.branch, pillarDetails: c3, tenGods: S3, fiveElements: A2, get12Stage: (e3, t3) => We(e3, t3, "bong") }), K2 = { strength: P2.strength, score: P2.score }, F2 = (function(e3, t3, n3) {
+      })({ dayStem: s2.stem, monthBranch: l2.branch, hourBranch: u3.branch, pillarDetails: c3, tenGods: S3, fiveElements: A2, get12Stage: (e3, t3) => We(e3, t3, "bong") }), K2 = { strength: P2.strength, score: P2.score }, F3 = (function(e3, t3, n3) {
         return "strong" === n3 || t3 >= 85 ? "\uC885\uC655\uACA9" : "weak" === n3 || t3 <= 15 ? "\uC885\uC57D\uACA9" : ["\uC815\uAD00", "\uD3B8\uAD00"].includes(e3) ? "\uAD00\uACA9" : ["\uC815\uC7AC", "\uD3B8\uC7AC"].includes(e3) ? "\uC7AC\uACA9" : ["\uC815\uC778", "\uD3B8\uC778"].includes(e3) ? "\uC778\uC218\uACA9" : ["\uC2DD\uC2E0", "\uC0C1\uAD00"].includes(e3) ? "\uC2DD\uC0C1\uACA9" : ["\uBE44\uACAC", "\uAC81\uC7AC"].includes(e3) ? "\uBE44\uAC81\uACA9" : "\uAE30\uD0C0";
       })(S3.month.stem, K2.score, P2.detail.jonggyeokCandidate), L2 = (function(e3, t3, n3) {
         let r3 = k[e3];
         return r3 ? "\uC885\uC655\uACA9" === n3 ? r3.weak : "\uC885\uC57D\uACA9" === n3 ? r3.strong : "strong" === t3 ? r3.weak : r3.strong : [];
-      })(y2, K2.strength, F2), R2 = (function(e3) {
+      })(y2, K2.strength, F3), R2 = (function(e3) {
         return { johu: _e({ dayStem: e3.dayStem, monthBranch: e3.monthBranch, baseYongsin: e3.baseYongsin }), eokbu: Xe(e3) };
       })({ dayStem: y2, monthBranch: l2.branch, dayStrength: K2.strength, dayStrengthDetail: P2.detail, fiveElements: A2, baseYongsin: L2 }), _2 = (function(e3, t3, n3, r3, a3) {
         let o3, i4 = /* @__PURE__ */ new Set(), l3 = /* @__PURE__ */ new Set(), s3 = [e3, t3, n3, r3], u4 = (e4) => {
@@ -2936,8 +2936,8 @@
         return t3 += `
 \uAC00\uC7A5 \uAC15\uD55C \uC624\uD589\uC740 ${n3}(${e3.fiveElements[n3]}\uAC1C)\uC774\uBA70, ${{ \uBAA9: "\uC131\uC7A5\xB7\uD655\uC7A5 \uC9C0\uD5A5", \uD654: "\uD45C\uD604\xB7\uCD94\uC9C4 \uC9C0\uD5A5", \uD1A0: "\uC548\uC815\xB7\uC911\uC7AC \uC9C0\uD5A5", \uAE08: "\uC6D0\uCE59\xB7\uACB0\uB2E8 \uC9C0\uD5A5", \uC218: "\uD1B5\uCC30\xB7\uC720\uC5F0 \uC9C0\uD5A5" }[n3]} \uC131\uD5A5\uC774 \uB450\uB4DC\uB7EC\uC9D1\uB2C8\uB2E4.`, e3.sinsal.names.length && (t3 += `
 \uC2E0\uC0B4: ${e3.sinsal.names.join(", ")}`), t3;
-      })({ geukguk: F2, fiveElements: A2, sinsal: _2.sinsal });
-      return { pillars: h3, pillarDetails: c3, dayStem: y2, dayBranch: g2, gongmang: w3, fiveElements: A2, tenGods: S3, stages12: T3, stemRelations: j3, branchRelations: U3, sals: O2, currentAge: Y2, currentYear: o2, daeun: G2, seyun: I2, wolun: N2, advanced: { dayStrength: K2, dayStrengthDetail: P2.detail, geukguk: F2, yongsin: L2, yongsinDetail: R2, sinsal: _2.sinsal, sinsalDetail: _2.sinsalDetail, interpretation: X2 } };
+      })({ geukguk: F3, fiveElements: A2, sinsal: _2.sinsal });
+      return { pillars: h3, pillarDetails: c3, dayStem: y2, dayBranch: g2, gongmang: w3, fiveElements: A2, tenGods: S3, stages12: T3, stemRelations: j3, branchRelations: U3, sals: O2, currentAge: Y2, currentYear: o2, daeun: G2, seyun: I2, wolun: N2, advanced: { dayStrength: K2, dayStrengthDetail: P2.detail, geukguk: F3, yongsin: L2, yongsinDetail: R2, sinsal: _2.sinsal, sinsalDetail: _2.sinsalDetail, interpretation: X2 } };
     })({ fourPillars: w2, normalizedBirth: h2, normalizedInput: u2, currentDate: T2 }), j2 = (function(e2) {
       let t2 = K(e2, s), n2 = new Date(e2.getTime() + 31968e6), r2 = new Date(e2.getTime() + 27648e5), a2 = new Date(e2.getTime() + 864e5), o2 = K(n2, s), i3 = K(r2, s), l2 = K(a2, s), u3 = re({ year: t2.year, month: t2.month, day: t2.day, hour: t2.hour, minute: t2.minute }), h3 = re({ year: o2.year, month: o2.month, day: o2.day, hour: o2.hour, minute: o2.minute }), m2 = re({ year: i3.year, month: i3.month, day: i3.day, hour: i3.hour, minute: i3.minute }), c3 = re({ year: l2.year, month: l2.month, day: l2.day, hour: l2.hour, minute: l2.minute });
       return { now: `${t2.year}-${String(t2.month).padStart(2, "0")}-${String(t2.day).padStart(2, "0")} ${String(t2.hour).padStart(2, "0")}:${String(t2.minute).padStart(2, "0")} KST`, codes: { thisYear: `${y[u3.year.heavenlyStem]}${g[u3.year.earthlyBranch]}`, nextYear: `${y[h3.year.heavenlyStem]}${g[h3.year.earthlyBranch]}`, thisMonth: `${y[u3.month.heavenlyStem]}${g[u3.month.earthlyBranch]}`, nextMonth: `${y[m2.month.heavenlyStem]}${g[m2.month.earthlyBranch]}`, today: `${y[u3.day.heavenlyStem]}${g[u3.day.earthlyBranch]}`, tomorrow: `${y[c3.day.heavenlyStem]}${g[c3.day.earthlyBranch]}` } };
@@ -8054,7 +8054,7 @@
       return null;
     }
   }
-  var APP_VERSION = "12.4.1";
+  var APP_VERSION = "12.5.0";
   function inviteUrl(payload) {
     const base2 = location.protocol === "file:" ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
     return `${base2}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
@@ -8222,7 +8222,7 @@
   }
 
   // src/core/lunar.js
-  var LUNAR_SRC = "assets/lunar.js?v=12.4.1";
+  var LUNAR_SRC = "assets/lunar.js?v=12.5.0";
   var loading = null;
   function bridge() {
     return typeof window !== "undefined" && window.__lunarBridge || null;
@@ -9234,8 +9234,123 @@
       element: `${EL_NAME[p3.dayElement] || elLabel2(p3.dayElement)}${p3.dayBranchElement && p3.dayBranchElement !== p3.dayElement ? ` \xB7 ${EL_NAME[p3.dayBranchElement] || elLabel2(p3.dayBranchElement)}` : ""}`
     };
   }
-  function chemiPosterData(app2) {
-    var _a, _b, _c;
+  function selfLongData(app2) {
+    var _a, _b, _c, _d, _e2, _f;
+    const sd = app2.sajuDetail;
+    const r2 = app2.self;
+    const h2 = app2.todayHub;
+    const f2 = app2.todayFortune;
+    if (!sd || !r2 || !h2) return null;
+    const me2 = app2.state.me || {};
+    const day = sd.pillars.find((p3) => p3.isDay) || {};
+    const byKey = Object.fromEntries(sd.pillars.map((p3) => [p3.key, p3]));
+    const cells = ["hour", "day", "month", "year"].map((k2) => {
+      const p3 = byKey[k2];
+      if (!p3) return { key: k2, label: "\uC2DC\uC8FC", empty: true };
+      return {
+        key: k2,
+        label: p3.label,
+        hanja: `${p3.stemHanja}${p3.branchHanja}`,
+        ganji: `${p3.stem}${p3.branch}`,
+        god: p3.stemGod,
+        isDay: p3.isDay
+      };
+    });
+    const checks = (((_b = (((_a = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _a.items) || []).find((i2) => i2.key === "checks")) == null ? void 0 : _b.checks) || []).map((c2) => c2.text);
+    const cal = app2.calendar;
+    const cells30 = ((cal == null ? void 0 : cal.rows) || []).flat().filter((c2) => c2.date);
+    const goodDays = cells30.filter((c2) => c2.level === "good").map((c2) => c2.day);
+    const careDays = cells30.filter((c2) => c2.level === "bad" || c2.level === "caution").map((c2) => c2.day);
+    const el2 = ((_c = app2.today) == null ? void 0 : _c.stemElement) || sd.dayElement;
+    const yongHow = (sd.yongsin.how || []).filter(Boolean);
+    return {
+      name: me2.name || "\uB098",
+      dateLabel: todayLabel(app2.todayDate),
+      nickname: r2.character.nickname,
+      tag: r2.character.tag,
+      modeLabel: sd.hasHour ? "\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uBCF8 \uC0AC\uC8FC" : "\uC0DD\uB144\uC6D4\uC77C\uB85C \uBCF8 \uC0AC\uC8FC",
+      chips: [sd.geukguk.name, sd.strength.label, `${sd.dayElementLabel} \uC77C\uAC04`].filter(Boolean),
+      meLine: [
+        me2.name || "\uB098",
+        birthText(me2.birth) || "",
+        me2.time || "\uC2DC\uAC04 \uBAA8\uB984",
+        me2.gender === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131",
+        me2.cal === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"
+      ].filter(Boolean).join(" \xB7 "),
+      today: {
+        element: el2,
+        elementLabel: elLabel2(el2),
+        iljinLabel: h2.iljinLabel,
+        score: h2.score,
+        tierWord: h2.tierWord,
+        line: h2.summary.line,
+        amulet: h2.amulet,
+        decision: h2.summary.decision,
+        mistake: h2.summary.mistake,
+        move: h2.summary.move,
+        golden: h2.golden,
+        lucky: {
+          color: ((_d = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _d.color) || "",
+          direction: ((_e2 = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _e2.direction) || "",
+          place: ((_f = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _f.place) || ""
+        },
+        points: ((f2 == null ? void 0 : f2.points) || []).map((p3) => ({ k: p3.k, v: p3.v })),
+        checks: checks.filter(Boolean)
+      },
+      ilju: {
+        hanja: `${day.stemHanja || ""}${day.branchHanja || ""}`,
+        ko: `${day.stem || ""}${day.branch || ""}\uC77C\uC8FC`,
+        dayPoint: sd.dayPoint,
+        nickname: r2.character.nickname,
+        tag: r2.character.tag,
+        fact: r2.character.fact,
+        innate: r2.innate,
+        stem: day.stem || "",
+        stemHanja: day.stemHanja || "",
+        stemElement: elLabel2(day.stemElement),
+        stemImage: day.stemImage || "",
+        tags: [`${sd.strong.label} \uAE30\uC6B4`, `${sd.weak.label} \uBD80\uC871`, sd.geukguk.name].filter(Boolean),
+        geukgukPlain: sd.geukguk.plain,
+        geukgukDesc: sd.geukguk.desc,
+        geukgukBasis: sd.geukguk.basis,
+        cells,
+        hasHour: sd.hasHour
+      },
+      element: {
+        bars: sd.bars,
+        overflowing: sd.overflowing || [],
+        emptyEls: sd.emptyEls || [],
+        strengthScore: sd.strength.score,
+        strengthLabel: sd.strength.label,
+        strengthDesc: sd.strength.desc,
+        strong: sd.strong,
+        strongLife: sd.strong.life || {},
+        weak: sd.weak,
+        weakLife: sd.weak.life || {},
+        fit: String(sd.geukguk.fit || "").split(" \xB7 ").filter(Boolean),
+        geukgukName: sd.geukguk.name,
+        godTopLabel: sd.godTopLabel,
+        yongsin: { label: sd.yongsin.label, why: sd.yongsin.why, how: yongHow }
+      },
+      areas: (sd.areas || []).map((a2) => ({ key: a2.key, title: a2.title, head: a2.head, body: a2.body, tip: a2.tip })),
+      flow: {
+        daeun: sd.daeun.current,
+        daeunList: (sd.daeun.list || []).slice(0, 8),
+        daeunStart: sd.daeun.startAge,
+        year: sd.year,
+        month: sd.month,
+        cal: {
+          label: (cal == null ? void 0 : cal.label) || "",
+          goodDays,
+          careDays,
+          careCount: careDays.length
+        }
+      },
+      caption: "\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694"
+    };
+  }
+  function chemiLongData(app2) {
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k;
     if (!app2.pair) return null;
     const v3 = pairView(app2);
     const { pair: pair2, a: a2, b: b2, meta, day, rem, voice } = v3;
@@ -9256,33 +9371,52 @@
       todayScore: pair2.todayScore,
       todayBandLabel: ((_b = pair2.todayBand) == null ? void 0 : _b.label) || "",
       howLabel: ((_c = pair2.how) == null ? void 0 : _c.label) || "",
-      todayHead: clip(between.head, 60),
-      todayLine: clip(state.line, 96),
-      todayBonds: clip(between.bonds, 110),
-      todayTopic: clip(talk.topic, 60),
-      todayPlace: v3.golden || clip(talk.place, 60),
-      todayAvoid: clip(between.avoid, 110),
-      meetTitle: clip(v3.meet.title, 46),
-      meetLine: clip(v3.meet.line, 110),
-      meetTip: clip(v3.meet.tip, 110),
-      fill: (v3.origin.fill || []).slice(0, 2).map((t2) => clip(t2, 100)),
-      fitHead: clip(v3.point, 96),
-      fitTogether: clip(v3.together, 96),
-      fitCheats: v3.cheats.map((t2) => clip(t2, 96)).filter(Boolean),
-      fitBans: v3.bans.slice(0, 1).map((t2) => clip(t2, 96)).filter(Boolean),
-      clashHead: clip(v3.fightPoint, 96),
-      clashLine: clip(between.advice, 96),
-      clashBans: v3.fightBans.map((t2) => clip(t2, 96)).filter(Boolean),
-      clashCheats: v3.fightCheats.map((t2) => clip(t2, 96)).filter(Boolean),
-      lensMy: clip(voice.lens.myLens, 96),
-      lensTheir: clip(voice.lens.theirLens, 96),
-      lensTranslated: clip(voice.lens.translated, 96),
+      howBadge: ((_d = pair2.how) == null ? void 0 : _d.badge) || "",
+      relLabel: relationOf(b2),
+      stemLine: pair2.stemLine || pair2.stemRelation || "",
+      stemRelation: pair2.stemRelation || "",
+      branchRelation: pair2.branchRelation || "",
+      dayStem: { a: a2.dayStem || "", b: b2.dayStem || "" },
+      dayBranch: { a: a2.dayBranch || "", b: b2.dayBranch || "" },
+      roleLine: v3.roleLine || {},
+      today: {
+        head: between.head || "",
+        line: state.line || "",
+        bonds: between.bonds || "",
+        advice: between.advice || "",
+        avoid: between.avoid || "",
+        topic: talk.topic || "",
+        place: talk.place || "",
+        golden: v3.golden || "",
+        verdict: (day == null ? void 0 : day.verdict) || ""
+      },
+      meet: { title: ((_e2 = v3.meet) == null ? void 0 : _e2.title) || "", line: ((_f = v3.meet) == null ? void 0 : _f.line) || "", tip: ((_g = v3.meet) == null ? void 0 : _g.tip) || "" },
+      fill: (((_h = v3.origin) == null ? void 0 : _h.fill) || []).filter(Boolean),
+      fit: {
+        point: v3.point || "",
+        fitPoint: v3.fitPoint || "",
+        together: v3.together || "",
+        closer: v3.closerPoint || "",
+        cheats: (v3.cheats || []).filter(Boolean),
+        bans: (v3.bans || []).filter(Boolean)
+      },
+      clash: {
+        point: v3.fightPoint || "",
+        bans: (v3.fightBans || []).filter(Boolean),
+        cheats: (v3.fightCheats || []).filter(Boolean),
+        after: v3.fightAfter || "",
+        myLens: ((_i = voice.lens) == null ? void 0 : _i.myLens) || "",
+        theirLens: ((_j = voice.lens) == null ? void 0 : _j.theirLens) || "",
+        translated: ((_k = voice.lens) == null ? void 0 : _k.translated) || ""
+      },
       rx: [
-        { k: "01 \uC9C0\uB8B0", s: "\uAEBC\uB0B4\uBA74 \uC548 \uB418\uB294 \uB9D0", v: clip(between.avoid, 96) },
-        { k: "02 \uCCAB \uB9C8\uB514", s: "\uC624\uB298 \uBC14\uB85C \uB358\uC9C8 \uD55C\uB9C8\uB514", v: clip(rem.opener, 120) },
-        { k: "03 \uD55C \uBC29", s: "\uAE30\uBD84 \uD480\uB9AC\uB294 \uB9D0", v: clip(v3.praiseLine, 96) },
-        { k: "04 \uC790\uB9AC", s: "\uC5B4\uC6B8\uB9AC\uB294 \uACF3 \xB7 \uD53C\uD560 \uC57D\uC18D", v: clip(rem.place, 96) }
-      ].filter((r2) => r2.v)
+        { k: "01", t: "\uC9C0\uB8B0", s: "\uC624\uB298 \uD53C\uD574\uC57C \uD560 \uC790\uB9AC", v: between.avoid || "" },
+        { k: "02", t: "\uCCAB \uB9C8\uB514", s: "\uC624\uB298 \uBC14\uB85C \uB358\uC9C8 \uD55C\uB9C8\uB514", v: rem.opener || "" },
+        { k: "03", t: "\uD55C \uBC29", s: "\uAE30\uBD84 \uD480\uB9AC\uB294 \uB9D0", v: v3.praiseLine || "" },
+        { k: "04", t: "\uC790\uB9AC", s: "\uC5B4\uC6B8\uB9AC\uB294 \uACF3 \xB7 \uD53C\uD560 \uC57D\uC18D", v: rem.place || "" }
+      ].filter((x2) => x2.v),
+      els: { a: a2.elementCount || {}, b: b2.elementCount || {}, aEl: a2.dayElement, bEl: b2.dayElement },
+      caption: "\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uC0AC\uB78C\uC744 \uB2E8\uC815\uD558\uC9C0 \uC54A\uC544\uC694"
     };
   }
   function stepFormHtml(o2) {
@@ -9508,287 +9642,6 @@
     ctx.fillText(right, W2 - PAD, bottom);
     ctx.textAlign = "left";
   }
-  function drawChemiPoster(canvas, data) {
-    const ctx = canvas.getContext("2d");
-    const CW = W2 - PAD * 2;
-    const TOP = 122;
-    const BOT = 96;
-    const blocks = [];
-    const add = (h2, draw) => {
-      if (h2 > 0) blocks.push({ h: h2, draw });
-    };
-    const textBlock = (str, opt = {}) => {
-      const font = opt.font || `400 32px ${SANS}`;
-      const lh = opt.lh || Math.round((opt.size || 32) * 1.55);
-      ctx.font = font;
-      const lines = wrapText(ctx, str || "", opt.max || CW, opt.maxLines || 6);
-      if (!lines.length) return;
-      const padTop = opt.padTop || 0;
-      const padBottom = opt.padBottom || 0;
-      add(padTop + lines.length * lh + padBottom, (y3) => {
-        ctx.font = font;
-        ctx.fillStyle = opt.color || C2.ink2;
-        ctx.textAlign = "left";
-        ctx.fillText("", PAD, y3);
-        drawLines(ctx, lines, PAD, y3 + padTop + Math.round(lh * 0.74), lh);
-      });
-    };
-    const labelBlock = (str, opt = {}) => {
-      if (!str) return;
-      const h2 = opt.h || 34;
-      add(h2, (y3) => {
-        ctx.font = opt.font || `600 21px ${MONO}`;
-        ctx.fillStyle = opt.color || C2.accent;
-        ctx.textAlign = "left";
-        ctx.fillText(str, PAD, y3 + h2 - 10);
-      });
-    };
-    const sectionHead = (no, title, sub) => {
-      const gapTop = no === "01" ? 44 : 62;
-      add(gapTop + 46 + (sub ? 34 : 0), (y3) => {
-        const baseY = y3 + gapTop;
-        rule(ctx, baseY - 18, C2.ink, 2);
-        ctx.textAlign = "left";
-        ctx.fillStyle = C2.accent;
-        ctx.font = `600 22px ${MONO}`;
-        ctx.fillText(no, PAD, baseY + 30);
-        ctx.fillStyle = C2.ink;
-        ctx.font = `700 30px ${SERIF}`;
-        ctx.fillText(title, PAD + 60, baseY + 30);
-        if (sub) {
-          ctx.fillStyle = C2.ink4;
-          ctx.font = `500 20px ${MONO}`;
-          ctx.textAlign = "right";
-          ctx.fillText(sub, W2 - PAD, baseY + 30);
-          ctx.textAlign = "left";
-        }
-      });
-    };
-    const duoBlock = () => {
-      const h2 = 208;
-      add(h2, (y3) => {
-        const half = CW / 2;
-        const card2 = (p3, x2, ac) => {
-          ctx.textAlign = "left";
-          ctx.fillStyle = C2.ink3;
-          ctx.font = `500 20px ${MONO}`;
-          ctx.fillText(p3.name, x2, y3 + 24);
-          ctx.fillStyle = ac ? C2.accent : C2.ink;
-          ctx.font = `700 64px ${SERIF}`;
-          ctx.fillText(p3.hanja || "", x2, y3 + 96);
-          ctx.fillStyle = C2.ink;
-          ctx.font = `600 30px ${SANS}`;
-          ctx.fillText(`${p3.ko}${p3.animal ? ` \xB7 ${p3.animal}\uB760` : ""}`, x2, y3 + 140);
-          ctx.fillStyle = C2.ink4;
-          ctx.font = `400 24px ${SANS}`;
-          ctx.fillText(p3.element || "", x2, y3 + 178);
-        };
-        card2(data.a, PAD, true);
-        ctx.strokeStyle = C2.hair;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(PAD + half, y3 + 2);
-        ctx.lineTo(PAD + half, y3 + h2 - 14);
-        ctx.stroke();
-        card2(data.b, PAD + half + 36, false);
-      });
-    };
-    const scoreBlock = () => {
-      ctx.font = `700 190px ${MONO}`;
-      const scoreW = ctx.measureText(String(data.score)).width;
-      ctx.font = `400 27px ${SANS}`;
-      const bandLines = wrapText(ctx, data.bandLine || "", CW - scoreW - 60, 5);
-      const h2 = Math.max(230, 40 + bandLines.length * 40 + 40);
-      add(h2, (y3) => {
-        ctx.textAlign = "left";
-        ctx.fillStyle = C2.accent;
-        ctx.font = `700 190px ${MONO}`;
-        ctx.fillText(String(data.score), PAD - 4, y3 + 168);
-        ctx.fillStyle = C2.ink4;
-        ctx.font = `500 22px ${MONO}`;
-        ctx.fillText("\uCF00\uBBF8 \uC9C0\uC218", PAD + 4, y3 + 208);
-        const x2 = PAD + scoreW + 48;
-        ctx.fillStyle = C2.ink;
-        ctx.font = `700 44px ${SANS}`;
-        ctx.fillText(data.bandLabel || "", x2, y3 + 96);
-        ctx.fillStyle = C2.ink2;
-        ctx.font = `400 27px ${SANS}`;
-        drawLines(ctx, bandLines, x2, y3 + 146, 40);
-      });
-    };
-    const labeled = (label, str, opt = {}) => {
-      if (!label && !str) return;
-      if (label) textBlock(label, { font: `600 21px ${MONO}`, lh: 32, color: opt.labelColor || C2.accent, padTop: opt.padTop == null ? 18 : opt.padTop });
-      if (str) textBlock(str, { font: opt.font || `400 30px ${SANS}`, lh: opt.lh || 44, color: opt.color || C2.ink2, padBottom: opt.padBottom || 6 });
-    };
-    const rowsBlock = (rows2) => {
-      const list2 = (rows2 || []).filter((r2) => r2 && r2.v);
-      if (!list2.length) return;
-      const lh = 40;
-      const measured = list2.map((r2) => {
-        ctx.font = `400 27px ${SANS}`;
-        const lines = wrapText(ctx, r2.v, CW - 210, 3);
-        return { ...r2, lines };
-      });
-      const h2 = measured.reduce((a2, r2) => a2 + 18 + r2.lines.length * lh + 16, 0);
-      add(h2, (y3) => {
-        let yy = y3;
-        measured.forEach((r2) => {
-          rule(ctx, yy, C2.hair, 1);
-          ctx.textAlign = "left";
-          ctx.fillStyle = C2.ink4;
-          ctx.font = `500 20px ${MONO}`;
-          ctx.fillText(r2.k, PAD, yy + 34);
-          ctx.fillStyle = C2.ink2;
-          ctx.font = `400 27px ${SANS}`;
-          drawLines(ctx, r2.lines, PAD + 196, yy + 34, lh);
-          yy += 18 + r2.lines.length * lh + 16;
-        });
-      });
-    };
-    const rxBlock = (rows2) => {
-      const list2 = (rows2 || []).filter((r2) => r2 && r2.v);
-      if (!list2.length) return;
-      const lh = 42;
-      const measured = list2.map((r2) => {
-        ctx.font = `400 30px ${SANS}`;
-        return { ...r2, lines: wrapText(ctx, r2.v, CW - 240, 4) };
-      });
-      const h2 = measured.reduce((a2, r2) => a2 + 26 + r2.lines.length * lh + 20, 0);
-      add(h2, (y3) => {
-        let yy = y3;
-        measured.forEach((r2) => {
-          rule(ctx, yy, C2.hair, 1);
-          ctx.textAlign = "left";
-          ctx.fillStyle = C2.accent;
-          ctx.font = `700 26px ${MONO}`;
-          ctx.fillText(r2.k, PAD, yy + 40);
-          ctx.fillStyle = C2.ink3;
-          ctx.font = `500 20px ${SANS}`;
-          ctx.fillText(r2.s || "", PAD, yy + 72);
-          ctx.fillStyle = C2.ink;
-          ctx.font = `400 30px ${SANS}`;
-          drawLines(ctx, r2.lines, PAD + 220, yy + 40, lh);
-          yy += 26 + r2.lines.length * lh + 20;
-        });
-      });
-    };
-    textBlock(`${data.kicker || ""}${data.howLabel ? ` \xB7 ${data.howLabel}` : ""}`, {
-      font: `600 22px ${MONO}`,
-      lh: 34,
-      color: C2.ink3,
-      padTop: 40
-    });
-    textBlock(data.nickname, { font: `700 84px ${SERIF}`, lh: 100, color: C2.ink, maxLines: 3, padTop: 14 });
-    textBlock(data.tag, { font: `400 32px ${SANS}`, lh: 46, color: C2.ink3, padTop: 8, padBottom: 10 });
-    duoBlock();
-    scoreBlock();
-    labeled("\uC624\uB298 \uB458\uC758 \uCF00\uBBF8", `${data.todayScore}\uC810 \xB7 ${data.todayBandLabel}`, { labelColor: C2.accent });
-    sectionHead("01", "\uC0AC\uC8FC\uB85C \uBCF8 \uB450 \uC0AC\uB78C", "");
-    textBlock(data.meetTitle, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
-    textBlock(data.meetLine, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padTop: 8 });
-    labeled("\uC774 \uC0AC\uC774\uC758 \uC694\uB839", data.meetTip, { padTop: 20 });
-    (data.fill || []).slice(0, 2).forEach((t2, i2) => labeled(i2 === 0 ? "\uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC" : "", t2, { padTop: i2 === 0 ? 20 : 8, labelColor: C2.ink4 }));
-    sectionHead("02", "\uC624\uB298 \uB458\uC758 \uCF00\uBBF8", data.dateLabel);
-    textBlock(data.todayHead, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
-    textBlock(data.todayLine, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padTop: 8 });
-    rowsBlock([
-      { k: "\uB458 \uC0AC\uC774", v: data.todayBonds },
-      { k: "\uB300\uD654 \uC8FC\uC81C", v: data.todayTopic },
-      { k: "\uACE8\uB4E0\uD0C0\uC784", v: data.todayPlace }
-    ]);
-    sectionHead("03", "\uC798 \uB9DE\uB294 \uC810", data.situationLabel);
-    textBlock(data.fitHead, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
-    labeled("\uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", data.fitTogether, { padTop: 18 });
-    labeled("\uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694", null, { padTop: 20 });
-    (data.fitCheats || []).forEach((t2) => textBlock(`\u2014 ${t2}`, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padBottom: 2 }));
-    (data.fitBans || []).forEach((t2) => labeled("\uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", t2, { padTop: 18 }));
-    sectionHead("04", "\uBD80\uB52A\uD788\uB294 \uC810", "");
-    textBlock(data.clashHead, { font: `700 40px ${SERIF}`, lh: 54, color: C2.ink, maxLines: 2, padTop: 22 });
-    textBlock(data.clashLine, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padTop: 8 });
-    labeled("\uC774 \uB9D0\uC740 \uAE08\uC9C0", null, { padTop: 20 });
-    (data.clashBans || []).forEach((t2) => textBlock(`\u2014 ${t2}`, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padBottom: 2 }));
-    labeled("\uC870\uC728\uBC95", null, { padTop: 20 });
-    (data.clashCheats || []).forEach((t2) => textBlock(`\u2014 ${t2}`, { font: `400 30px ${SANS}`, lh: 44, color: C2.ink2, padBottom: 2 }));
-    sectionHead("05", "\uC11C\uB85C\uB97C \uBCF4\uB294 \uC2DC\uC120", "BOTH LENSES");
-    labeled("\uB0B4\uAC00 \uBCF4\uB294 \uCABD", data.lensMy, { padTop: 22, color: C2.ink });
-    labeled("\uC800\uCABD \uB208\uC5D0 \uBE44\uCE5C \uB098", data.lensTheir, { padTop: 20 });
-    labeled("\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74", data.lensTranslated, { padTop: 20, color: C2.ink });
-    sectionHead("06", "\uC2E4\uC804 \uCC98\uBC29", "\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0");
-    rxBlock(data.rx);
-    const bodyH = blocks.reduce((a2, b2) => a2 + b2.h, 0);
-    const totalH = TOP + bodyH + BOT + 120;
-    canvas.width = W2;
-    canvas.height = totalH;
-    ctx.fillStyle = C2.bg;
-    ctx.fillRect(0, 0, W2, totalH);
-    masthead(ctx, data.dateLabel, "SAJU-CHEMI TALK");
-    let y2 = TOP + 8;
-    blocks.forEach((b2) => {
-      b2.draw(y2);
-      y2 += b2.h;
-    });
-    footer(ctx, `${data.a.name} \xD7 ${data.b.name} \xB7 ${data.kicker} \xB7 \uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694`, "SAJU-CHEMI TALK", totalH - 86);
-    return totalH;
-  }
-  function drawSelfCard(canvas, data) {
-    const ctx = canvas.getContext("2d");
-    base(ctx);
-    masthead(ctx, data.dateLabel, "SAJU-CHEMI ME");
-    ctx.fillStyle = C2.ink3;
-    ctx.font = `500 24px ${MONO}`;
-    ctx.fillText(`${data.name} \xB7 \uB0B4 \uC0AC\uC8FC`, PAD, 196);
-    ctx.fillStyle = C2.ink;
-    ctx.font = `700 78px ${SERIF}`;
-    const nickLines = wrapText(ctx, data.nickname, W2 - PAD * 2, 2);
-    drawLines(ctx, nickLines, PAD, 300, 92);
-    let y2 = 300 + (nickLines.length - 1) * 92;
-    ctx.fillStyle = C2.ink3;
-    ctx.font = `400 30px ${SANS}`;
-    ctx.fillText(data.tag || "", PAD, y2 + 54);
-    if (data.label) {
-      ctx.fillStyle = C2.accent;
-      ctx.font = `500 22px ${MONO}`;
-      ctx.textAlign = "right";
-      ctx.fillText(data.label, W2 - PAD, y2 + 50);
-      ctx.textAlign = "left";
-    }
-    y2 += 96;
-    rule(ctx, y2, C2.ink, 2);
-    y2 += 54;
-    if (data.innate) {
-      ctx.fillStyle = C2.ink3;
-      ctx.font = `500 20px ${MONO}`;
-      ctx.fillText("\uD0C0\uACE0\uB09C \uACB0", PAD, y2);
-      ctx.fillStyle = C2.ink2;
-      ctx.font = `400 28px ${SANS}`;
-      const innateLines = wrapText(ctx, data.innate, W2 - PAD * 2, 3);
-      drawLines(ctx, innateLines, PAD, y2 + 42, 38);
-      y2 += 42 + innateLines.length * 38 + 34;
-    }
-    (data.cards || []).slice(0, 3).forEach((c2) => {
-      ctx.fillStyle = C2.accent;
-      ctx.fillRect(PAD, y2 - 4, 6, 20);
-      ctx.fillStyle = C2.ink3;
-      ctx.font = `500 20px ${MONO}`;
-      ctx.fillText(c2.title, PAD + 20, y2 + 12);
-      ctx.fillStyle = C2.ink;
-      ctx.font = `400 30px ${SANS}`;
-      const lines = wrapText(ctx, c2.body || "", W2 - PAD * 2 - 20, 2);
-      drawLines(ctx, lines, PAD + 20, y2 + 54, 38);
-      y2 += 54 + lines.length * 38 + 18;
-      rule(ctx, y2 - 8, C2.hair, 1);
-    });
-    y2 += 18;
-    ctx.fillStyle = C2.accent;
-    ctx.font = `500 20px ${MONO}`;
-    ctx.fillText(`\uC624\uB298 \uCEE8\uB514\uC158 \xB7 ${data.balanceLabel || ""}`, PAD, y2 + 10);
-    ctx.fillStyle = C2.ink2;
-    ctx.font = `400 28px ${SANS}`;
-    const tipLines = wrapText(ctx, data.balanceTip || "", W2 - PAD * 2, 2);
-    drawLines(ctx, tipLines, PAD, y2 + 52, 38);
-    footer(ctx, data.caption || "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uACB0\uACFC\uB294 CHEMI\uC5D0\uC11C", "SAJU-CHEMI ME");
-  }
   function drawTodayCard(canvas, data) {
     const ctx = canvas.getContext("2d");
     base(ctx);
@@ -9873,13 +9726,1037 @@
     });
   }
 
+  // src/ui/shareLong.js
+  var W3 = 1080;
+  var PAD2 = 56;
+  var GAP = 22;
+  var CARD_R = 26;
+  var CARD_PAD_X = 32;
+  var CARD_PAD_Y = 28;
+  var BORDER = 3;
+  var F2 = {
+    sans: "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', BlinkMacSystemFont, sans-serif",
+    hand: "'Gaegu', 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"
+  };
+  var C3 = {
+    paper: "#f3efe4",
+    card: "#fffefa",
+    ink: "#292524",
+    muted: "#57534e",
+    faint: "#8a8378",
+    wood: "#65a30d",
+    woodBg: "#dcfce7",
+    fire: "#ef4444",
+    fireInk: "#b91c1c",
+    fireBg: "#fee2e2",
+    earth: "#d97706",
+    earthBg: "#fef3c7",
+    metalBg: "#f5f5f4",
+    water: "#38bdf8",
+    waterInk: "#1d4ed8",
+    waterBg: "#dbeafe",
+    pen: "#2563eb",
+    stamp: "#dc2626",
+    tape: "rgba(254, 249, 195, .9)",
+    track: "#e6dfd0",
+    fluoro: "#bbf7d0"
+  };
+  var EL_LINE = { \uBAA9: "#65a30d", \uD654: "#ef4444", \uD1A0: "#d97706", \uAE08: "#a8a29e", \uC218: "#38bdf8" };
+  var EL_INK = { \uBAA9: "#4d7c0f", \uD654: "#b91c1c", \uD1A0: "#b45309", \uAE08: "#78716c", \uC218: "#1d4ed8" };
+  var EL_BG = { \uBAA9: C3.woodBg, \uD654: C3.fireBg, \uD1A0: C3.earthBg, \uAE08: C3.metalBg, \uC218: C3.waterBg };
+  var ELS = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
+  var EL_NAME2 = { \uBAA9: "\uB098\uBB34", \uD654: "\uBD88", \uD1A0: "\uD759", \uAE08: "\uC1E0", \uC218: "\uBB3C" };
+  var EL_HANJA2 = { \uBAA9: "\u6728", \uD654: "\u706B", \uD1A0: "\u571F", \uAE08: "\u91D1", \uC218: "\u6C34" };
+  var DEC_MARK = { O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" };
+  var widthCache = /* @__PURE__ */ new Map();
+  function charW(ctx, ch) {
+    const key = `${ctx.font}|${ch}`;
+    let w2 = widthCache.get(key);
+    if (w2 === void 0) {
+      w2 = ctx.measureText(ch).width;
+      widthCache.set(key, w2);
+    }
+    return w2;
+  }
+  function strW(ctx, str) {
+    let total = 0;
+    for (const ch of String(str)) total += charW(ctx, ch);
+    return total;
+  }
+  function wrapText2(ctx, text, maxWidth) {
+    const out = [];
+    String(text == null ? "" : text).split("\n").forEach((para) => {
+      const chars = Array.from(para);
+      if (!chars.length) return;
+      let line = "";
+      let width = 0;
+      let lastSpace = -1;
+      for (const ch of chars) {
+        const cw = charW(ctx, ch);
+        if (width + cw > maxWidth && line) {
+          if (lastSpace > 0 && line.length - lastSpace < 16) {
+            out.push(line.slice(0, lastSpace).trimEnd());
+            line = line.slice(lastSpace + 1) + ch;
+            width = strW(ctx, line);
+          } else {
+            out.push(line.trimEnd());
+            line = ch === " " ? "" : ch;
+            width = strW(ctx, line);
+          }
+          lastSpace = -1;
+        } else {
+          line += ch;
+          width += cw;
+          if (ch === " ") lastSpace = line.length - 1;
+        }
+      }
+      if (line.trim()) out.push(line.trimEnd());
+    });
+    return out.length ? out : [""];
+  }
+  function safeLines(ctx, lines, maxWidth) {
+    const out = [];
+    lines.forEach((line) => {
+      let cur = line;
+      while (ctx.measureText(cur).width > maxWidth && cur.length > 1) {
+        let cut = cur.length - 1;
+        while (cut > 1 && ctx.measureText(cur.slice(0, cut)).width > maxWidth) cut -= 1;
+        out.push(cur.slice(0, cut));
+        cur = cur.slice(cut).trimStart();
+      }
+      out.push(cur);
+    });
+    return out;
+  }
+  function setFont(ctx, size, weight, family) {
+    ctx.font = `${weight} ${size}px ${family || F2.sans}`;
+  }
+  function rr(ctx, x2, y2, w2, h2, r2) {
+    const rad = Math.max(0, Math.min(r2, w2 / 2, h2 / 2));
+    ctx.beginPath();
+    ctx.moveTo(x2 + rad, y2);
+    ctx.arcTo(x2 + w2, y2, x2 + w2, y2 + h2, rad);
+    ctx.arcTo(x2 + w2, y2 + h2, x2, y2 + h2, rad);
+    ctx.arcTo(x2, y2 + h2, x2, y2, rad);
+    ctx.arcTo(x2, y2, x2 + w2, y2, rad);
+    ctx.closePath();
+  }
+  function hairline(ctx, x1, y2, x2, color = "rgba(41,37,36,.16)", width = 2) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x1, y2);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function penText(ctx, text, x2, y2, size = 32, align = "left", rotate = 0) {
+    setFont(ctx, size, 400, F2.hand);
+    ctx.save();
+    ctx.fillStyle = C3.pen;
+    ctx.textAlign = align;
+    ctx.textBaseline = "alphabetic";
+    if (rotate) {
+      ctx.translate(x2, y2);
+      ctx.rotate(rotate * Math.PI / 180);
+      ctx.fillText(String(text), 0, 0);
+    } else {
+      ctx.fillText(String(text), x2, y2);
+    }
+    ctx.restore();
+  }
+  function drawTape(ctx, x2, y2, rotate = -6) {
+    ctx.save();
+    ctx.translate(x2, y2);
+    ctx.rotate(rotate * Math.PI / 180);
+    ctx.fillStyle = C3.tape;
+    ctx.fillRect(-80, -21, 160, 42);
+    ctx.strokeStyle = "rgba(41,37,36,.22)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(-80, -21);
+    ctx.lineTo(-80, 21);
+    ctx.moveTo(80, -21);
+    ctx.lineTo(80, 21);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  function drawStamp(ctx, text, x2, y2, size = 38, rotate = -10) {
+    setFont(ctx, size, 800, F2.sans);
+    const w2 = ctx.measureText(String(text)).width + size * 1.1;
+    const h2 = size * 1.7;
+    ctx.save();
+    ctx.translate(x2, y2);
+    ctx.rotate(rotate * Math.PI / 180);
+    ctx.globalAlpha = 0.92;
+    ctx.strokeStyle = C3.stamp;
+    ctx.fillStyle = C3.stamp;
+    ctx.lineWidth = 4;
+    rr(ctx, -w2 / 2, -h2 / 2, w2, h2, 12);
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(text), 0, 2);
+    ctx.restore();
+  }
+  function drawSticker(ctx, text, x2, y2, rotate = 7) {
+    setFont(ctx, 30, 800, F2.sans);
+    const w2 = ctx.measureText(String(text)).width + 44;
+    const h2 = 54;
+    ctx.save();
+    ctx.translate(x2, y2);
+    ctx.rotate(rotate * Math.PI / 180);
+    ctx.fillStyle = "#fef9c3";
+    ctx.strokeStyle = C3.ink;
+    ctx.lineWidth = 3;
+    rr(ctx, -w2 / 2, -h2 / 2, w2, h2, 27);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = C3.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(text), 0, 2);
+    ctx.restore();
+  }
+  var Flow = class {
+    constructor(ctx, { x: x2, y: y2, w: w2, measure }) {
+      this.ctx = ctx;
+      this.x = x2;
+      this.y0 = y2;
+      this.w = w2;
+      this.measure = measure;
+      this.y = 0;
+    }
+    _drawLines(lines, { x: x2 = this.x, color = C3.ink, lh, align = "left", width = this.w }) {
+      const ctx = this.ctx;
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = "alphabetic";
+      const left = align === "right" ? x2 + width : x2;
+      lines.forEach((line, i2) => {
+        ctx.fillText(line, left, this.y0 + this.y + Math.round(lh * 0.78) + i2 * lh);
+      });
+    }
+    text(str, o2 = {}) {
+      const raw = String(str == null ? "" : str);
+      const mt = o2.mt || 0;
+      if (mt) this.y += mt;
+      if (!raw.trim()) return this;
+      const size = o2.size || 32;
+      const lh = o2.lh || Math.round(size * 1.5);
+      const width = o2.w || this.w;
+      setFont(this.ctx, size, o2.weight || 400, o2.family);
+      const lines = safeLines(this.ctx, wrapText2(this.ctx, raw, width), width);
+      if (!this.measure) {
+        this._drawLines(lines, { color: o2.color || C3.ink, lh, align: o2.align || "left", width, x: o2.x == null ? this.x : o2.x });
+      }
+      this.y += lines.length * lh + (o2.mb || 0);
+      return this;
+    }
+    /** 작은 라벨 — 지면 .pt-lab */
+    lab(str, color = C3.wood) {
+      return this.text(str, { size: 24, weight: 800, lh: 34, color, mb: 4 });
+    }
+    /** 큰 제목 — 지면 .pt-big */
+    big(str, o2 = {}) {
+      return this.text(str, { size: o2.size || 40, weight: 900, lh: Math.round((o2.size || 40) * 1.36), color: o2.color || C3.ink, mt: o2.mt, mb: o2.mb });
+    }
+    /** 설명 — 지면 .pt-sub */
+    sub(str, o2 = {}) {
+      return this.text(str, { size: o2.size || 30, weight: 400, lh: Math.round((o2.size || 30) * 1.5), color: o2.color || C3.muted, mt: o2.mt, mb: o2.mb });
+    }
+    /** 손글씨 한 줄 */
+    hand(str, o2 = {}) {
+      if (!String(str || "").trim()) return this;
+      const size = o2.size || 32;
+      const lh = Math.round(size * 1.5);
+      if (o2.mt) this.y += o2.mt;
+      if (!String(str || "").trim()) return this;
+      setFont(this.ctx, size, 400, F2.hand);
+      const lines = safeLines(this.ctx, wrapText2(this.ctx, str, this.w), this.w);
+      if (!this.measure) {
+        const ctx = this.ctx;
+        ctx.fillStyle = o2.color || C3.pen;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        lines.forEach((line, i2) => ctx.fillText(line, this.x, this.y0 + this.y + Math.round(lh * 0.76) + i2 * lh));
+      }
+      this.y += lines.length * lh + (o2.mb || 0);
+      return this;
+    }
+    /** 점수 — 큰 숫자 + 단위 */
+    score(num, o2 = {}) {
+      const size = o2.size || 108;
+      const color = o2.color || C3.ink;
+      const mt = o2.mt || 0;
+      this.y += mt;
+      setFont(this.ctx, size, 900, F2.sans);
+      const numText = String(num == null ? "-" : num);
+      const numW = this.ctx.measureText(numText).width;
+      setFont(this.ctx, Math.round(size * 0.32), 800, F2.sans);
+      const unitW = this.ctx.measureText(o2.unit || "\uC810").width;
+      const h2 = Math.round(size * 1.08);
+      if (!this.measure) {
+        const ctx = this.ctx;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = color;
+        setFont(ctx, size, 900, F2.sans);
+        ctx.fillText(numText, this.x, this.y0 + this.y + Math.round(size * 0.82));
+        ctx.fillStyle = C3.muted;
+        setFont(ctx, Math.round(size * 0.32), 800, F2.sans);
+        ctx.fillText(o2.unit || "\uC810", this.x + numW + 4, this.y0 + this.y + Math.round(size * 0.82));
+      }
+      this.y += h2;
+      if (o2.label) this.text(o2.label, { size: 24, weight: 800, lh: 34, color: C3.muted, mb: o2.mb || 0 });
+      void unitW;
+      return this;
+    }
+    /** 칩 — 지면 .pt-chip (테두리 알약). 문자열 또는 { t, on }
+     *  한 줄에 다 안 들어가는 긴 문장은 알약 안에서 줄바꿈한다 (카드 밖으로 넘치지 않게) */
+    chips(items, o2 = {}) {
+      const list2 = (items || []).map((it2) => it2 && typeof it2 === "object" ? { t: String(it2.t == null ? "" : it2.t), on: Boolean(it2.on) } : { t: String(it2 == null ? "" : it2), on: false }).filter((it2) => it2.t);
+      if (!list2.length) return this;
+      const size = o2.size || 25;
+      const padX = 17;
+      const chipH = Math.round(size * 2);
+      const gapX = 12;
+      const gapY = 12;
+      const lh = Math.round(size * 1.5);
+      setFont(this.ctx, size, 800, F2.sans);
+      const rows2 = [];
+      let row = [];
+      let rowW = 0;
+      const flush = () => {
+        if (row.length) rows2.push({ pills: row });
+        row = [];
+        rowW = 0;
+      };
+      list2.forEach((c2) => {
+        const cw = strW(this.ctx, c2.t) + padX * 2;
+        if (cw > this.w) {
+          flush();
+          setFont(this.ctx, size, 800, F2.sans);
+          const lines = safeLines(this.ctx, wrapText2(this.ctx, c2.t, this.w - padX * 2), this.w - padX * 2);
+          rows2.push({ block: { lines } });
+          return;
+        }
+        if (row.length && rowW + cw > this.w) {
+          rows2.push({ pills: row });
+          row = [];
+          rowW = 0;
+        }
+        row.push({ ...c2, w: cw });
+        rowW += cw + gapX;
+      });
+      flush();
+      if (o2.mt) this.y += o2.mt;
+      let total = 0;
+      rows2.forEach((r2) => {
+        total += r2.block ? r2.block.lines.length * lh + 24 : chipH;
+        total += gapY;
+      });
+      if (total) total -= gapY;
+      if (!this.measure) {
+        const ctx = this.ctx;
+        let cursor = 0;
+        rows2.forEach((r2) => {
+          const y2 = this.y0 + this.y + cursor;
+          if (r2.block) {
+            const h2 = r2.block.lines.length * lh + 24;
+            ctx.fillStyle = C3.card;
+            ctx.strokeStyle = C3.ink;
+            ctx.lineWidth = 2.5;
+            rr(ctx, this.x, y2, this.w, h2, 20);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = C3.ink;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "alphabetic";
+            setFont(ctx, size, 800, F2.sans);
+            r2.block.lines.forEach((line, i2) => ctx.fillText(line, this.x + padX, y2 + 12 + Math.round(lh * 0.78) + i2 * lh));
+            cursor += h2 + gapY;
+            return;
+          }
+          let x2 = this.x;
+          r2.pills.forEach((c2) => {
+            ctx.fillStyle = c2.on ? C3.ink : C3.card;
+            ctx.strokeStyle = C3.ink;
+            ctx.lineWidth = 2.5;
+            rr(ctx, x2, y2, c2.w, chipH, chipH / 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = c2.on ? "#fff" : C3.ink;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = `${800} ${size}px ${F2.sans}`;
+            ctx.fillText(c2.t, x2 + c2.w / 2, y2 + chipH / 2 + 1);
+            x2 += c2.w + gapX;
+          });
+          cursor += chipH + gapY;
+        });
+      }
+      this.y += total + (o2.mb || 0);
+      return this;
+    }
+    /** 키 · 값 줄 */
+    rows(list2, o2 = {}) {
+      const items = (list2 || []).filter((r2) => r2 && r2.v);
+      if (!items.length) return this;
+      const keyW = o2.keyW || 168;
+      const valueW = this.w - keyW;
+      items.forEach((r2, i2) => {
+        if (o2.divider !== false) {
+          if (i2) {
+            if (!this.measure) hairline(this.ctx, this.x, this.y0 + this.y, this.x + this.w, "rgba(41,37,36,.14)", 2);
+            this.y += 20;
+          }
+        }
+        setFont(this.ctx, 30, 400, F2.sans);
+        const lines = safeLines(this.ctx, wrapText2(this.ctx, r2.v, valueW), valueW);
+        const lineH = 44;
+        const h2 = Math.max(46, lines.length * lineH);
+        if (!this.measure) {
+          this.ctx.fillStyle = C3.faint;
+          setFont(this.ctx, 24, 800, F2.sans);
+          this.ctx.textAlign = "left";
+          this.ctx.textBaseline = "alphabetic";
+          this.ctx.fillText(String(r2.k), this.x, this.y0 + this.y + 32);
+          this.ctx.fillStyle = C3.ink;
+          setFont(this.ctx, 30, 400, F2.sans);
+          lines.forEach((line, j2) => this.ctx.fillText(line, this.x + keyW, this.y0 + this.y + 32 + j2 * lineH));
+        }
+        this.y += h2 + 16;
+      });
+      return this;
+    }
+    /** 글머리 목록 — '— ' 또는 번호 */
+    list(items, o2 = {}) {
+      const list2 = (items || []).filter(Boolean);
+      if (!list2.length) return this;
+      const mark = o2.mark || "\u2014";
+      list2.forEach((t2) => {
+        const markW = o2.markW || 46;
+        const textW = this.w - markW;
+        setFont(this.ctx, o2.size || 30, 400, F2.sans);
+        const lines = safeLines(this.ctx, wrapText2(this.ctx, t2, textW), textW);
+        const lh = o2.lh || Math.round((o2.size || 30) * 1.5);
+        if (!this.measure) {
+          this.ctx.fillStyle = C3.wood;
+          setFont(this.ctx, o2.size || 30, 800, F2.sans);
+          this.ctx.textAlign = "left";
+          this.ctx.textBaseline = "alphabetic";
+          this.ctx.fillText(mark, this.x, this.y0 + this.y + Math.round(lh * 0.78));
+          this.ctx.fillStyle = C3.ink;
+          setFont(this.ctx, o2.size || 30, 400, F2.sans);
+          lines.forEach((line, i2) => this.ctx.fillText(line, this.x + markW, this.y0 + this.y + Math.round(lh * 0.78) + i2 * lh));
+        }
+        this.y += lines.length * lh + (o2.gap == null ? 12 : o2.gap);
+      });
+      return this;
+    }
+    /** 오행 막대 */
+    bars(list2, o2 = {}) {
+      const items = (list2 || []).filter(Boolean);
+      if (!items.length) return this;
+      const max = Math.max(1, ...items.map((b2) => b2.n || 0));
+      const labelW = 70;
+      const countW = 46;
+      const noteW = items.some((b2) => b2.note) ? 250 : 0;
+      const trackX = this.x + labelW;
+      const trackW = this.w - labelW - countW - noteW - 28;
+      const rowH = 62;
+      items.forEach((b2, i2) => {
+        const y2 = this.y0 + this.y + i2 * rowH;
+        const color = b2.n ? EL_LINE[b2.e] || C3.wood : "#d6d3d1";
+        if (!this.measure) {
+          const ctx = this.ctx;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = C3.ink;
+          setFont(ctx, 28, 800, F2.sans);
+          ctx.fillText(b2.label, this.x, y2 + rowH / 2 + 1);
+          ctx.fillStyle = C3.track;
+          rr(ctx, trackX, y2 + rowH / 2 - 13, trackW, 26, 13);
+          ctx.fill();
+          if (b2.n) {
+            const fw = Math.max(26, Math.round(b2.n / max * trackW));
+            ctx.fillStyle = color;
+            rr(ctx, trackX, y2 + rowH / 2 - 13, fw, 26, 13);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(41,37,36,.35)";
+            ctx.lineWidth = 1.5;
+            rr(ctx, trackX, y2 + rowH / 2 - 13, fw, 26, 13);
+            ctx.stroke();
+          }
+          ctx.fillStyle = b2.n ? C3.ink : C3.faint;
+          setFont(ctx, 28, 800, F2.sans);
+          ctx.fillText(String(b2.n), trackX + trackW + 12, y2 + rowH / 2 + 1);
+          if (b2.note) penText(ctx, b2.note, trackX + trackW + countW + 8, y2 + rowH / 2 + 10, 28);
+        }
+      });
+      this.y += items.length * rowH;
+      return this;
+    }
+    /** 사주 여덟 글자 — 시 · 일 · 월 · 년 네 칸 */
+    pillars(cells, o2 = {}) {
+      const list2 = (cells || []).filter(Boolean);
+      if (!list2.length) return this;
+      const gap = 14;
+      const boxW = (this.w - gap * (list2.length - 1)) / list2.length;
+      const boxH = o2.height || 196;
+      if (o2.mt) this.y += o2.mt;
+      if (!this.measure) {
+        const ctx = this.ctx;
+        list2.forEach((c2, i2) => {
+          const x2 = this.x + i2 * (boxW + gap);
+          const y2 = this.y0 + this.y;
+          ctx.fillStyle = c2.isDay ? C3.woodBg : C3.card;
+          ctx.strokeStyle = C3.ink;
+          ctx.lineWidth = 2.5;
+          rr(ctx, x2, y2, boxW, boxH, 18);
+          ctx.fill();
+          ctx.stroke();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = C3.faint;
+          setFont(ctx, 23, 800, F2.sans);
+          ctx.fillText(c2.empty ? "\uC2DC\uC8FC" : c2.label, x2 + boxW / 2, y2 + 34);
+          ctx.fillStyle = c2.empty ? C3.faint : C3.ink;
+          setFont(ctx, c2.empty ? 46 : 58, 900, F2.sans);
+          ctx.fillText(c2.empty ? "?" : c2.hanja, x2 + boxW / 2, y2 + boxH / 2 + 4);
+          ctx.fillStyle = C3.muted;
+          setFont(ctx, 23, 700, F2.sans);
+          ctx.fillText(c2.empty ? "\uC2DC\uAC04 \uBAA8\uB984" : c2.ganji, x2 + boxW / 2, y2 + boxH - 58);
+          ctx.fillStyle = C3.wood;
+          setFont(ctx, 22, 800, F2.sans);
+          ctx.fillText(c2.empty ? "" : c2.god || "", x2 + boxW / 2, y2 + boxH - 24);
+        });
+      }
+      this.y += boxH + (o2.mb || 0);
+      return this;
+    }
+    /** 두 사람 오행 비교 — 나는 왼쪽에서, 상대는 오른쪽에서 차오른다 */
+    duoBars(aCount, bCount, o2 = {}) {
+      const max = Math.max(1, ...ELS.map((e2) => Math.max((aCount == null ? void 0 : aCount[e2]) || 0, (bCount == null ? void 0 : bCount[e2]) || 0)));
+      const rowH = 108;
+      if (o2.mt) this.y += o2.mt;
+      const labelW = 128;
+      const numW = 54;
+      const trackW = this.w - labelW - numW * 2 - 20;
+      ELS.forEach((e2, i2) => {
+        const y2 = this.y0 + this.y + i2 * rowH;
+        const na = (aCount == null ? void 0 : aCount[e2]) || 0;
+        const nb = (bCount == null ? void 0 : bCount[e2]) || 0;
+        if (!this.measure) {
+          const ctx = this.ctx;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = C3.ink;
+          setFont(ctx, 28, 800, F2.sans);
+          ctx.fillText(`${EL_NAME2[e2] || e2}`, this.x, y2 + 34);
+          ctx.fillStyle = C3.faint;
+          setFont(ctx, 22, 800, F2.sans);
+          ctx.fillText(`${EL_HANJA2[e2] || ""}`, this.x + 92, y2 + 34);
+          const baseX = this.x + labelW;
+          const barH = 24;
+          const trackY = y2 + 22;
+          ctx.fillStyle = C3.track;
+          rr(ctx, baseX, trackY, trackW, barH, barH / 2);
+          ctx.fill();
+          if (na) {
+            ctx.fillStyle = EL_LINE[e2] || C3.wood;
+            rr(ctx, baseX, trackY, Math.max(24, na / max * trackW), barH, barH / 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = C3.track;
+          rr(ctx, baseX, trackY + 36, trackW, barH, barH / 2);
+          ctx.fill();
+          if (nb) {
+            ctx.fillStyle = EL_LINE[e2] || C3.wood;
+            ctx.globalAlpha = 0.42;
+            rr(ctx, baseX, trackY + 36, Math.max(24, nb / max * trackW), barH, barH / 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.fillStyle = C3.muted;
+          setFont(ctx, 24, 800, F2.sans);
+          ctx.fillText(String(na), baseX + trackW + 10, trackY + barH / 2);
+          ctx.fillText(String(nb), baseX + trackW + 10, trackY + 36 + barH / 2);
+        }
+      });
+      this.y += ELS.length * rowH + (o2.mb || 0);
+      return this;
+    }
+  };
+  function makeCard(ctx, spec, body) {
+    const x2 = spec.x == null ? PAD2 : spec.x;
+    const w2 = spec.w == null ? W3 - PAD2 * 2 : spec.w;
+    const innerW = w2 - CARD_PAD_X * 2;
+    const m2 = new Flow(ctx, { x: x2 + CARD_PAD_X, y: 0, w: innerW, measure: true });
+    body(m2);
+    const padBottom = CARD_PAD_Y + (spec.stamp ? 86 : 0);
+    const h2 = CARD_PAD_Y + m2.y + padBottom;
+    const bg = spec.bg || C3.card;
+    return {
+      h: h2 + (spec.tilt ? 8 : 0),
+      draw(y2) {
+        const ctx2 = ctx;
+        ctx2.save();
+        if (spec.tilt) {
+          const cx = x2 + w2 / 2;
+          const cy = y2 + h2 / 2;
+          ctx2.translate(cx, cy);
+          ctx2.rotate(spec.tilt * Math.PI / 180);
+          ctx2.translate(-cx, -cy);
+        }
+        ctx2.fillStyle = "rgba(41,37,36,.10)";
+        rr(ctx2, x2 + 5, y2 + 7, w2, h2, CARD_R);
+        ctx2.fill();
+        ctx2.fillStyle = bg;
+        rr(ctx2, x2, y2, w2, h2, CARD_R);
+        ctx2.fill();
+        ctx2.strokeStyle = C3.ink;
+        ctx2.lineWidth = BORDER;
+        rr(ctx2, x2 + BORDER / 2, y2 + BORDER / 2, w2 - BORDER, h2 - BORDER, CARD_R - BORDER / 2);
+        ctx2.stroke();
+        const f2 = new Flow(ctx2, { x: x2 + CARD_PAD_X, y: y2 + CARD_PAD_Y, w: innerW, measure: false });
+        body(f2);
+        if (spec.tape) drawTape(ctx2, x2 + 96, y2 + 2, -7);
+        if (spec.stamp) drawStamp(ctx2, spec.stamp, x2 + w2 - 158, y2 + h2 - 62, 34, -9);
+        if (spec.sticker) drawSticker(ctx2, spec.sticker, x2 + w2 - 150, y2 + 10, 7);
+        ctx2.restore();
+      }
+    };
+  }
+  function makeHeader(ctx, data, kind) {
+    const x2 = PAD2;
+    const w2 = W3 - PAD2 * 2;
+    const m2 = new Flow(ctx, { x: x2, y: 0, w: w2, measure: true });
+    const build = (f2) => {
+      f2.text("SAJU-CHEMI", { size: 28, weight: 900, lh: 38, color: C3.ink });
+      f2.text(data.dateLabel, { size: 26, weight: 700, lh: 36, color: C3.faint, align: "right", mt: -38 });
+      f2.text(kind === "me" ? "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4" : "\uCF00\uBBF8 \uC804\uCCB4", { size: 30, weight: 800, lh: 42, color: C3.wood, mt: 6 });
+      f2.big(data.nickname, { size: 74, mt: 10, mb: 4 });
+      if (kind === "chemi") {
+        f2.text(`\uB098 \xD7 ${data.b.name}`, { size: 44, weight: 900, lh: 58, color: C3.ink, mt: 4 });
+      }
+      f2.sub(kind === "me" ? data.tag : `${data.kicker} \xB7 ${data.tag}`, { size: 32, mt: 6 });
+      f2.chips(kind === "me" ? [...data.chips, data.modeLabel] : [data.relLabel, `\uC624\uB298 ${data.todayScore}\uC810`, `\uAE30\uBCF8 \uAD81\uD569 ${data.score}\uC810`], { size: 25, mt: 16 });
+      f2.hand(kind === "me" ? "\uC0DD\uC77C \uD558\uB098\uB85C \uBCF8 \uB0B4 \uC0AC\uC8FC, \uB2E4\uC12F \uC7A5 \uADF8\uB300\uB85C" : "\uB450 \uC0AC\uB78C \uC0AC\uC774, \uB2E4\uC12F \uC7A5 \uADF8\uB300\uB85C", { size: 32, mt: 18 });
+    };
+    build(m2);
+    const h2 = m2.y;
+    return {
+      h: h2 + 26,
+      draw(y2) {
+        const f2 = new Flow(ctx, { x: x2, y: y2, w: w2, measure: false });
+        build(f2);
+        hairline(ctx, PAD2, y2 + h2 + 12, W3 - PAD2, C3.ink, 3);
+      }
+    };
+  }
+  function makeSection(ctx, no, title, sub) {
+    const h2 = 118;
+    return {
+      h: h2,
+      draw(y2) {
+        const yy = y2 + 44;
+        hairline(ctx, PAD2, yy - 16, W3 - PAD2, C3.ink, 3);
+        setFont(ctx, 26, 800, F2.sans);
+        ctx.fillStyle = C3.wood;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(no, PAD2, yy + 32);
+        setFont(ctx, 42, 900, F2.sans);
+        ctx.fillStyle = C3.ink;
+        ctx.fillText(title, PAD2 + 74, yy + 34);
+        if (sub) {
+          setFont(ctx, 26, 700, F2.sans);
+          ctx.fillStyle = C3.faint;
+          ctx.textAlign = "right";
+          ctx.fillText(sub, W3 - PAD2, yy + 32);
+          ctx.textAlign = "left";
+        }
+      }
+    };
+  }
+  function makeFooter(ctx, caption, watermark) {
+    const h2 = 176;
+    return {
+      h: h2,
+      draw(y2) {
+        hairline(ctx, PAD2, y2 + 34, W3 - PAD2, "rgba(41,37,36,.25)", 2);
+        setFont(ctx, 34, 800, F2.sans);
+        ctx.fillStyle = C3.ink;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(watermark, W3 / 2, y2 + 96);
+        setFont(ctx, 24, 400, F2.sans);
+        ctx.fillStyle = C3.faint;
+        ctx.fillText(caption, W3 / 2, y2 + 136);
+        ctx.textAlign = "left";
+      }
+    };
+  }
+  function paperGrain(ctx, w2, h2) {
+    const tile = document.createElement("canvas");
+    tile.width = 160;
+    tile.height = 160;
+    const tc = tile.getContext("2d");
+    const img = tc.createImageData(160, 160);
+    for (let i2 = 0; i2 < img.data.length; i2 += 4) {
+      const v3 = 90 + Math.round(Math.random() * 120);
+      img.data[i2] = v3;
+      img.data[i2 + 1] = v3;
+      img.data[i2 + 2] = v3;
+      img.data[i2 + 3] = Math.round(Math.random() * 26);
+    }
+    tc.putImageData(img, 0, 0);
+    const pattern = ctx.createPattern(tile, "repeat");
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, w2, h2);
+    ctx.restore();
+  }
+  function renderBlocks(canvas, blocks) {
+    const totalH = blocks.reduce((a2, b2) => a2 + b2.h, 0) + 24;
+    canvas.width = W3;
+    canvas.height = totalH;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = C3.paper;
+    ctx.fillRect(0, 0, W3, totalH);
+    let y2 = 24;
+    blocks.forEach((b2) => {
+      b2.draw(y2);
+      y2 += b2.h;
+    });
+    paperGrain(ctx, W3, totalH);
+    return totalH;
+  }
+  function pushBlk(list2, blk, gap = GAP) {
+    if (!blk) return;
+    if (list2.length) list2[list2.length - 1].h += gap;
+    list2.push({ h: blk.h, draw: blk.draw });
+  }
+  function drawSelfLong(canvas, data) {
+    var _a;
+    if (!data) return 0;
+    const ctx = canvas.getContext("2d");
+    const CW = W3 - PAD2 * 2;
+    const blocks = [];
+    const t2 = data.today;
+    blocks.push(makeHeader(ctx, data, "me"));
+    blocks.push(makeSection(ctx, "01", "\uC624\uB298", `${t2.iljinLabel} \xB7 ${data.dateLabel}`));
+    pushBlk(blocks, makeCard(ctx, { bg: EL_BG[t2.element] || C3.woodBg, tape: true, tilt: -0.6 }, (f2) => {
+      var _a2, _b;
+      f2.lab(`\uC624\uB298\uC758 \uAE30\uC6B4 \xB7 ${t2.elementLabel}\uC758 \uB0A0`, EL_INK[t2.element] || C3.wood);
+      f2.score(t2.score, { label: "\uC624\uB298 \uC9C0\uC218", color: C3.ink });
+      f2.big(t2.line, { size: 42, mt: 6 });
+      f2.chips([t2.tierWord, `${DEC_MARK[(_a2 = t2.decision) == null ? void 0 : _a2.code] || ""} ${((_b = t2.decision) == null ? void 0 : _b.label) || ""}`.trim()]);
+      f2.hand(t2.amulet, { mt: 16 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg, tilt: 0.4 }, (f2) => {
+      f2.lab("\uD589\uC6B4 3\uC885", C3.earth);
+      f2.rows([
+        { k: "\uC0C9", v: t2.lucky.color },
+        { k: "\uBC29\uD5A5", v: t2.lucky.direction },
+        { k: "\uC790\uB9AC", v: t2.lucky.place },
+        { k: "\uC2DC\uAC04", v: t2.golden }
+      ]);
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uBD84\uC57C\uBCC4 \uC6B4\uC138");
+      f2.rows(t2.points.map((p3) => ({ k: p3.k, v: p3.v })));
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.fireBg, tilt: 0.5, stamp: "\uC8FC\uC758" }, (f2) => {
+      f2.lab("\uC624\uB298 \uC870\uC2EC\uD560 \uAC83", C3.fireInk);
+      f2.text(t2.mistake, { size: 34, weight: 800, lh: 50 });
+      f2.sub(t2.move, { size: 30, mt: 10 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tilt: -0.4 }, (f2) => {
+      f2.lab("\uCC59\uAE38 \uAC83", C3.wood);
+      f2.list(t2.checks, { mark: "\u25A1", markW: 44, size: 30, gap: 10 });
+    }));
+    blocks.push(makeSection(ctx, "02", "\uB0B4 \uC77C\uC8FC", data.ilju.hasHour ? "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601" : "\uC2DC\uAC04 \uBAA8\uB984"));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tape: true, tilt: -0.7 }, (f2) => {
+      f2.lab("\uC77C\uC8FC");
+      f2.text(data.ilju.hanja, { size: 104, weight: 900, lh: 124, color: C3.ink });
+      f2.big(data.ilju.ko, { size: 42, mt: 2 });
+      f2.sub(data.ilju.dayPoint, { size: 30, mt: 4 });
+      f2.chips(data.ilju.tags);
+      f2.hand(data.ilju.geukgukPlain, { mt: 16 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uC77C\uAC04 \xB7 \uBCC4\uBA85");
+      f2.big(`${data.ilju.stem} ${data.ilju.stemHanja}`, { size: 40 });
+      f2.sub(`${data.ilju.stemElement} \xB7 ${data.ilju.stemImage}`, { size: 30, mt: 2 });
+      f2.big(data.ilju.nickname, { size: 40, mt: 18 });
+      f2.sub(data.ilju.tag, { size: 30, mt: 2 });
+      f2.sub(data.ilju.fact, { size: 30, mt: 10 });
+      f2.lab("\uD0C0\uACE0\uB09C \uACB0", C3.earth);
+      f2.text(data.ilju.innate, { size: 32, lh: 48, mb: 4 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab(`\uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790${data.ilju.hasHour ? "" : " \xB7 \uC2DC\uC8FC \uBE44\uC5B4 \uC788\uC74C"}`);
+      f2.pillars(data.ilju.cells, { mt: 6 });
+      f2.sub(data.ilju.geukgukBasis || data.ilju.geukgukDesc, { size: 26, mt: 14 });
+    }));
+    const el2 = data.element;
+    blocks.push(makeSection(ctx, "03", "\uC624\uD589\uACFC \uC131\uD5A5", el2.strengthScore != null ? `\uADE0\uD615 ${el2.strengthScore}\uC810` : el2.strengthLabel));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uC624\uD589 \uBD84\uD3EC");
+      f2.bars(el2.bars.map((b2) => ({
+        ...b2,
+        note: (el2.emptyEls || []).includes(b2.e) && b2.n <= 1 ? "\uBE44\uC5B4 \uC788\uC5B4\uC694" : (el2.overflowing || []).includes(b2.e) ? "\uB118\uCE58\uB294 \uAE30\uC6B4!" : ""
+      })), { mt: 6 });
+      f2.hand(`${el2.strengthLabel} \xB7 ${el2.godTopLabel}`, { mt: 10 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tilt: -0.4 }, (f2) => {
+      var _a2, _b;
+      f2.lab("\uC131\uACA9 \xB7 \uAC15\uC810");
+      f2.big(el2.strong.text, { size: 38 });
+      f2.sub((_a2 = el2.strongLife) == null ? void 0 : _a2.personality, { size: 30, mt: 10 });
+      f2.hand((_b = el2.strongLife) == null ? void 0 : _b.relation, { mt: 12 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.fireBg, tilt: 0.4 }, (f2) => {
+      var _a2;
+      f2.lab("\uC57D\uC810 \xB7 \uC870\uC2EC", C3.fireInk);
+      f2.big(`${el2.weak.label}\uC774 \uBE44\uBA74 \u2014 ${el2.weak.text}`, { size: 38 });
+      f2.sub((_a2 = el2.weakLife) == null ? void 0 : _a2.work, { size: 30, mt: 10 });
+      f2.lab("\uCC44\uC6B0\uB294 \uBC95", C3.fireInk);
+      f2.list(el2.weak.fills, { mark: "\xB7", markW: 28, size: 28, gap: 8 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg }, (f2) => {
+      f2.lab("\uC798 \uB9DE\uB294 \uC77C", C3.earth);
+      f2.list(el2.fit, { mark: "\xB7", markW: 28, size: 30 });
+      f2.sub(el2.strengthDesc, { size: 28, mt: 10 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.waterBg }, (f2) => {
+      f2.lab("\uCC44\uC6B8 \uAE30\uC6B4", C3.waterInk);
+      f2.big(el2.yongsin.label, { size: 40 });
+      f2.sub(el2.yongsin.why, { size: 30, mt: 6 });
+      f2.list(el2.yongsin.how, { mark: "\xB7", markW: 28, size: 30, gap: 8 });
+    }));
+    blocks.push(makeSection(ctx, "04", "\uC77C \xB7 \uC7AC\uBB3C \xB7 \uC5F0\uC560 \xB7 \uB300\uC778", "\uBD84\uC57C\uBCC4\uB85C \uAE4A\uAC8C"));
+    const AREA_BG = { work: C3.woodBg, money: C3.earthBg, love: C3.fireBg, people: C3.waterBg };
+    const AREA_INK = { work: C3.wood, money: C3.earth, love: C3.fireInk, people: C3.waterInk };
+    (data.areas || []).forEach((a2, i2) => {
+      pushBlk(blocks, makeCard(ctx, { bg: AREA_BG[a2.key] || C3.card, tilt: i2 % 2 ? 0.4 : -0.4 }, (f2) => {
+        f2.lab(a2.title, AREA_INK[a2.key] || C3.wood);
+        f2.big(a2.head, { size: 38 });
+        f2.sub(a2.body, { size: 30, mt: 8 });
+        f2.hand(a2.tip, { mt: 14 });
+      }));
+    });
+    const fl = data.flow;
+    blocks.push(makeSection(ctx, "05", "\uB300\uC6B4\uACFC \uC62C\uD574", ((_a = fl.year) == null ? void 0 : _a.label) || ""));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tape: true, tilt: -0.5 }, (f2) => {
+      const cur = fl.daeun;
+      f2.lab(cur ? `\uC9C0\uAE08 \uB300\uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138` : "\uB300\uC6B4");
+      if (cur) {
+        f2.text(cur.ganzhi || "", { size: 76, weight: 900, lh: 92, color: C3.ink });
+        f2.big(`${cur.stemGod} \uB300\uC6B4`, { size: 40, mt: 2 });
+        f2.sub(cur.tip || "", { size: 30, mt: 4 });
+      } else {
+        f2.big("\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB300\uC6B4\uC774 \uC5F4\uB824\uC694", { size: 38 });
+      }
+      if (fl.daeunStart != null) f2.hand(`\uB300\uC6B4 \uC2DC\uC791 ${fl.daeunStart}\uC138`, { mt: 12 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uB300\uC6B4 \uD750\uB984");
+      f2.chips((fl.daeunList || []).map((x2) => ({
+        t: `${x2.startAge}~${x2.endAge} ${x2.ganzhi || ""}`.trim(),
+        on: Boolean(fl.daeun && x2.startAge === fl.daeun.startAge)
+      })));
+      f2.sub("\uAC80\uC740 \uCE69\uC774 \uC9C0\uAE08 \uB300\uC6B4\uC774\uC5D0\uC694", { size: 26, mt: 12 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg, tilt: 0.4 }, (f2) => {
+      var _a2, _b, _c, _d, _e2, _f, _g;
+      f2.lab(`\uC62C\uD574 \uD750\uB984 \xB7 ${((_a2 = fl.year) == null ? void 0 : _a2.label) || ""}`, C3.earth);
+      f2.big(((_b = fl.year) == null ? void 0 : _b.head) || "", { size: 40 });
+      f2.sub(((_c = fl.year) == null ? void 0 : _c.body) || "", { size: 30, mt: 8 });
+      f2.chips([`${((_d = fl.year) == null ? void 0 : _d.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
+      if ((_e2 = fl.year) == null ? void 0 : _e2.chance) f2.hand(`\uAE30\uD68C \u2014 ${fl.year.chance}`, { mt: 12 });
+      if ((_f = fl.year) == null ? void 0 : _f.caution) f2.sub(`\uC870\uC2EC \u2014 ${fl.year.caution}`, { size: 28, mt: 8 });
+      f2.sub((_g = fl.year) == null ? void 0 : _g.branchLine, { size: 28, mt: 8 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.waterBg, tilt: -0.4 }, (f2) => {
+      var _a2, _b, _c, _d, _e2, _f, _g;
+      f2.lab(`\uC774\uB2EC \uD750\uB984 \xB7 ${((_a2 = fl.month) == null ? void 0 : _a2.label) || ""}`, C3.waterInk);
+      f2.big(((_b = fl.month) == null ? void 0 : _b.head) || "", { size: 40 });
+      f2.sub(((_c = fl.month) == null ? void 0 : _c.body) || "", { size: 30, mt: 8 });
+      f2.chips([`${((_d = fl.month) == null ? void 0 : _d.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
+      if ((_e2 = fl.month) == null ? void 0 : _e2.chance) f2.hand(`\uAE30\uD68C \u2014 ${fl.month.chance}`, { mt: 12 });
+      if ((_f = fl.month) == null ? void 0 : _f.caution) f2.sub(`\uC870\uC2EC \u2014 ${fl.month.caution}`, { size: 28, mt: 8 });
+      f2.sub((_g = fl.month) == null ? void 0 : _g.branchLine, { size: 28, mt: 8 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      var _a2, _b, _c, _d, _e2, _f;
+      f2.lab(`\uC774\uB2EC\uC758 \uC88B\uC740 \uB0A0 \xB7 ${((_a2 = fl.cal) == null ? void 0 : _a2.label) || ""}`);
+      f2.big(((_c = (_b = fl.cal) == null ? void 0 : _b.goodDays) == null ? void 0 : _c.length) ? fl.cal.goodDays.slice(0, 12).join(" \xB7 ") + "\uC77C" : "\uC774\uBC88 \uB2EC\uC740 \uB208\uC5D0 \uB744\uAC8C \uC88B\uC740 \uB0A0\uC774 \uC801\uC5B4\uC694", { size: 34 });
+      f2.sub(`\uC88B\uC740 \uB0A0 ${((_e2 = (_d = fl.cal) == null ? void 0 : _d.goodDays) == null ? void 0 : _e2.length) || 0}\uAC1C \xB7 \uC870\uC2EC\uD560 \uB0A0 ${((_f = fl.cal) == null ? void 0 : _f.careCount) || 0}\uAC1C`, { size: 28, mt: 8 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uACC4\uC0B0 \uAE30\uC900");
+      f2.sub(data.meLine, { size: 28 });
+      f2.sub(`${data.modeLabel} \xB7 \uB9CC\uC138\uB825\uC73C\uB85C \uC138\uC6B4 \uC6D0\uAD6D\uC774\uC5D0\uC694`, { size: 26, mt: 6 });
+    }));
+    blocks.push(makeFooter(ctx, data.caption, "chemitalk.kr"));
+    return renderBlocks(canvas, blocks);
+  }
+  function drawChemiLong(canvas, data) {
+    if (!data) return 0;
+    const ctx = canvas.getContext("2d");
+    const blocks = [];
+    const t2 = data.today;
+    blocks.push(makeHeader(ctx, data, "chemi"));
+    blocks.push(makeSection(ctx, "01", "\uC624\uB298 \uCF00\uBBF8", data.dateLabel));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.waterBg, tape: true, tilt: -0.6, sticker: "\uC624\uB298!" }, (f2) => {
+      f2.lab("\uC624\uB298 \uCF00\uBBF8 \uC9C0\uC218", C3.waterInk);
+      f2.score(data.todayScore, { color: C3.ink });
+      f2.chips([data.todayBandLabel], { mt: 4 });
+      f2.big(t2.head, { size: 42, mt: 8 });
+      f2.sub(t2.line, { size: 30, mt: 8 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uC624\uB298 \uB458 \uC0AC\uC774");
+      f2.rows([
+        { k: "\uB458 \uC0AC\uC774", v: t2.bonds },
+        { k: "\uB300\uD654 \uC8FC\uC81C", v: t2.topic ? `\u201C${t2.topic}\u201D` : "" },
+        { k: "\uACE8\uB4E0\uD0C0\uC784", v: t2.golden }
+      ]);
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4");
+      f2.sub(t2.advice, { size: 30 });
+      f2.hand("\uB04A\uC9C0 \uB9D0\uACE0 \uB05D\uAE4C\uC9C0 \uB4E3\uAE30", { mt: 14 });
+    }));
+    blocks.push(makeSection(ctx, "02", "\uAE30\uBCF8 \uAD81\uD569", data.howLabel));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.fluo, tape: true, tilt: -0.5, stamp: data.score >= 80 ? "\uCF00\uBBF8 \uC778\uC99D" : null }, (f2) => {
+      f2.lab("\uAE30\uBCF8 \uAD81\uD569");
+      f2.score(data.score, { label: data.bandLabel, color: C3.ink });
+      f2.big(data.bandLine, { size: 38, mt: 6 });
+      f2.chips([`\uC624\uB298 ${data.todayScore}\uC810`, data.howBadge || data.howLabel].filter(Boolean));
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      var _a;
+      f2.lab("\uC810\uC218 \uAD6C\uC131");
+      f2.rows([
+        { k: "\uC77C\uAC04", v: `${data.dayStem.a} \xB7 ${data.dayStem.b} \u2192 ${data.stemLine}` },
+        { k: "\uC77C\uC9C0", v: `${data.dayBranch.a} \xB7 ${data.dayBranch.b} \u2192 ${data.branchRelation}` },
+        { k: "\uAD00\uACC4", v: data.relLabel },
+        { k: "\uC8FC\uB3C4\uAD8C", v: ((_a = data.roleLine) == null ? void 0 : _a.line) || "" }
+      ]);
+      f2.hand(`\uB098 ${data.a.ko} \xB7 ${data.b.name} ${data.b.ko}`, { mt: 14 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab(`\uC624\uD589 \uBE44\uAD50 \xB7 \uB098 vs ${data.b.name}`);
+      f2.sub(`\uC704 \uC9C4\uD55C \uB9C9\uB300\uAC00 ${data.a.name}, \uC544\uB798 \uC5F0\uD55C \uB9C9\uB300\uAC00 ${data.b.name}`, { size: 26, mb: 4 });
+      f2.duoBars(data.els.a, data.els.b, { mt: 14 });
+      f2.chips(ELS.map((e2) => {
+        var _a, _b;
+        return `${e2} ${((_a = data.els.a) == null ? void 0 : _a[e2]) || 0} : ${((_b = data.els.b) == null ? void 0 : _b[e2]) || 0}`;
+      }), { size: 22, mt: 6 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg, tilt: 0.4 }, (f2) => {
+      f2.lab("\uC0AC\uC8FC\uB85C \uBCF8 \uB450 \uC0AC\uB78C", C3.earth);
+      f2.big(data.meet.title, { size: 40 });
+      f2.sub(data.meet.line, { size: 30, mt: 8 });
+      if (data.meet.tip) f2.hand(`\uC694\uB839 \u2014 ${data.meet.tip}`, { mt: 14 });
+      if (data.fill.length) {
+        f2.lab("\uBE44\uC5B4 \uC788\uB294 \uC790\uB9AC", C3.earth);
+        f2.list(data.fill, { mark: "\xB7", markW: 28, size: 30 });
+      }
+    }));
+    blocks.push(makeSection(ctx, "03", "\uC798 \uB9DE\uB294 \uC810", data.situationLabel || ""));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tape: true, tilt: -0.5 }, (f2) => {
+      f2.lab("\uC798 \uB9DE\uB294 \uC810");
+      f2.big(data.fit.point || data.fit.fitPoint, { size: 40 });
+      if (data.fit.closer) f2.sub(data.fit.closer, { size: 30, mt: 10 });
+      if (data.fit.together) f2.hand(`\uAC19\uC774 \uD558\uBA74 \u2014 ${String(data.fit.together).split(" \u2014 ")[0]}`, { mt: 14 });
+    }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uC774\uB807\uAC8C \uB9D0\uD558\uBA74 \uD1B5\uD574\uC694");
+      f2.list(data.fit.cheats, { mark: "\u2014", markW: 46, size: 30 });
+    }));
+    if ((data.fit.bans || []).length) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+        f2.lab("\uC624\uB298\uC740 \uC544\uAEF4\uB458 \uB9D0", C3.fireInk);
+        f2.list(data.fit.bans, { mark: "\u2014", markW: 46, size: 30 });
+      }));
+    }
+    blocks.push(makeSection(ctx, "04", "\uBD80\uB52A\uD788\uB294 \uC810", data.today.verdict === "caution" ? "\uC624\uB298\uC740 \uC870\uC2EC" : ""));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.fireBg, tape: true, tilt: 0.5, stamp: "\uC8FC\uC758" }, (f2) => {
+      f2.lab("\uBD80\uB52A\uD788\uB294 \uC810", C3.fireInk);
+      f2.big(data.clash.point, { size: 40 });
+      if (data.clash.after) f2.hand(`\uC815\uB9AC\uD55C \uB2E4\uC74C \u2014 ${data.clash.after}`, { mt: 14 });
+    }));
+    if ((data.clash.bans || []).length) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+        f2.lab("\uC774 \uB9D0\uC740 \uAE08\uC9C0", C3.fireInk);
+        f2.list(data.clash.bans, { mark: "\u2715", markW: 46, size: 30 });
+      }));
+    }
+    if ((data.clash.cheats || []).length) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+        f2.lab("\uC870\uC728\uBC95");
+        f2.list(data.clash.cheats, { mark: "\u2014", markW: 46, size: 30 });
+      }));
+    }
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uC11C\uB85C\uB97C \uBCF4\uB294 \uC2DC\uC120");
+      f2.big("\uB0B4\uAC00 \uBCF4\uB294 \uCABD", { size: 32 });
+      f2.sub(data.clash.myLens, { size: 30, mt: 2 });
+      f2.big(`${data.b.name} \uB208\uC5D0 \uBE44\uCE5C \uB098`, { size: 32, mt: 16 });
+      f2.sub(data.clash.theirLens, { size: 30, mt: 2 });
+      f2.hand(`\uC774 \uB9D0\uB85C \uC62E\uAE30\uBA74 \u2014 ${data.clash.translated}`, { mt: 16 });
+    }));
+    blocks.push(makeSection(ctx, "05", "\uC2E4\uC804 \uCC98\uBC29", "\uC624\uB298 \uC4F8 \uB124 \uAC00\uC9C0"));
+    data.rx.forEach((r2, i2) => {
+      pushBlk(blocks, makeCard(ctx, { bg: i2 % 2 ? C3.earthBg : C3.woodBg, tilt: i2 % 2 ? 0.4 : -0.4 }, (f2) => {
+        f2.text(r2.k, { size: 30, weight: 900, lh: 40, color: C3.wood });
+        f2.big(r2.t, { size: 38, mt: 2 });
+        f2.lab(r2.s, C3.muted);
+        f2.text(r2.v, { size: 32, lh: 48, mt: 6 });
+      }));
+    });
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
+      f2.lab("\uB450 \uC0AC\uB78C");
+      f2.sub(`\uB098 ${data.a.ko} \xB7 ${data.b.name} ${data.b.ko} (${data.relLabel})`, { size: 28 });
+      f2.sub(`\uAE30\uBCF8 \uAD81\uD569 ${data.score}\uC810 \xB7 \uC624\uB298 ${data.todayScore}\uC810 \xB7 ${data.howLabel}`, { size: 26, mt: 6 });
+    }));
+    blocks.push(makeFooter(ctx, data.caption, "chemitalk.kr"));
+    return renderBlocks(canvas, blocks);
+  }
+  async function warmShareFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const specs = [
+      "400 32px Gaegu",
+      "700 32px Gaegu",
+      "400 30px Pretendard",
+      "700 30px Pretendard",
+      "800 30px Pretendard",
+      "900 40px Pretendard"
+    ];
+    try {
+      await Promise.all(specs.map((s2) => document.fonts.load(s2).catch(() => null)));
+    } catch (e2) {
+    }
+  }
+
   // src/ui/paper.js
   var es4 = (t2) => esc(safe(t2));
   var elLab = (e2) => ELEMENT_LABEL[e2] || e2 || "";
-  var ELS = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
-  var EL_LINE = { \uBAA9: "var(--pt-wood)", \uD654: "var(--pt-fire)", \uD1A0: "var(--pt-earth)", \uAE08: "var(--pt-metal)", \uC218: "var(--pt-water)" };
-  var EL_BG = { \uBAA9: "var(--pt-wood-bg)", \uD654: "var(--pt-fire-bg)", \uD1A0: "var(--pt-earth-bg)", \uAE08: "var(--pt-metal-bg)", \uC218: "var(--pt-water-bg)" };
-  var EL_INK = { \uBAA9: "var(--pt-wood)", \uD654: "#b91c1c", \uD1A0: "var(--pt-earth)", \uAE08: "#78716c", \uC218: "#1d4ed8" };
+  var ELS2 = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
+  var EL_LINE2 = { \uBAA9: "var(--pt-wood)", \uD654: "var(--pt-fire)", \uD1A0: "var(--pt-earth)", \uAE08: "var(--pt-metal)", \uC218: "var(--pt-water)" };
+  var EL_BG2 = { \uBAA9: "var(--pt-wood-bg)", \uD654: "var(--pt-fire-bg)", \uD1A0: "var(--pt-earth-bg)", \uAE08: "var(--pt-metal-bg)", \uC218: "var(--pt-water-bg)" };
+  var EL_INK2 = { \uBAA9: "var(--pt-wood)", \uD654: "#b91c1c", \uD1A0: "var(--pt-earth)", \uAE08: "#78716c", \uC218: "#1d4ed8" };
   var EL_SOFT = { \uBAA9: "#a3e635", \uD654: "#fca5a5", \uD1A0: "#fbbf24", \uAE08: "#78716c", \uC218: "#7dd3fc" };
   var WEEK = ["\uC77C", "\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0"];
   var arrowSvg = (dir) => `<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style="display:block;margin:0 auto"><path d="M${dir === "l" ? 7.5 : 4.5} 2 L${dir === "l" ? 3.5 : 8.5} 6 L${dir === "l" ? 7.5 : 4.5} 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -10037,7 +10914,7 @@
     <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${kind}">\u{1F4F8} \uACB0\uACFC \uC774\uBBF8\uC9C0 \uC800\uC7A5\uD558\uACE0 \uACF5\uC720\uD558\uAE30</button>
     <div class="pt-share-sub">
       <button type="button" class="pt-share-subbtn" data-act="open-invite">\u{1F517} \uCD08\uB300 \uB9C1\uD06C \uBCF4\uB0B4\uAE30</button>
-      ${isMe ? '<button type="button" class="pt-share-subbtn" data-act="open-self-share">\u{1F4AC} \uCE74\uD1A1\xB7\uC778\uC2A4\uD0C0\uC6A9 \uCE74\uB4DC</button>' : '<button type="button" class="pt-share-subbtn" data-act="copy-chemi">\u{1F4AC} \uCE74\uD1A1\xB7\uC778\uC2A4\uD0C0\uC6A9 \uCE74\uB4DC</button>'}
+      ${isMe ? '<button type="button" class="pt-share-subbtn" data-act="open-self-share">\u{1F5BC} \uC804\uCCB4 \uC774\uBBF8\uC9C0 \uBBF8\uB9AC\uBCF4\uAE30</button>' : '<button type="button" class="pt-share-subbtn" data-act="open-share">\u{1F5BC} \uC804\uCCB4 \uC774\uBBF8\uC9C0 \uBBF8\uB9AC\uBCF4\uAE30</button>'}
     </div>
   </div>`;
   }
@@ -10167,12 +11044,12 @@
     <div class="pt-grid2 pt-grow">
       ${card(
       `${tape("left:16px;top:-11px;transform:rotate(-6deg)")}
-        ${lab(`\uC624\uB298\uC758 \uAE30\uC6B4 \xB7 ${elLab(el2)}\uC758 \uB0A0`, EL_INK[el2] || "")}
+        ${lab(`\uC624\uB298\uC758 \uAE30\uC6B4 \xB7 ${elLab(el2)}\uC758 \uB0A0`, EL_INK2[el2] || "")}
         <div class="pt-score">${h2.score}<span>\uC810</span></div>
         <div class="pt-big">${es4(clip(h2.summary.line, 34))}</div>
         <div class="pt-tags"><span class="pt-chip">${es4(h2.tierWord)}</span><span class="pt-chip">${decMark4(dec.code)} ${es4(dec.label)}</span></div>
         <div class="pt-hand-corner pt-hand-left">${hand(clip(h2.amulet, 16), 17)}</div>`,
-      { tilt: "l2", cls: "pt-tall", tap: "today-energy", tapLabel: "\uC790\uC138\uD788", style: `background:${EL_BG[el2] || "var(--pt-water-bg)"}` }
+      { tilt: "l2", cls: "pt-tall", tap: "today-energy", tapLabel: "\uC790\uC138\uD788", style: `background:${EL_BG2[el2] || "var(--pt-water-bg)"}` }
     )}
       ${card(
       `${lab("\uD589\uC6B4 3\uC885", "var(--pt-earth)")}
@@ -10260,7 +11137,7 @@
       const over = (sd.overflowing || []).includes(b2.e);
       const empty = (sd.emptyEls || []).includes(b2.e) && b2.n <= 1;
       const note = empty ? "\uBE44\uC5B4 \uC788\uC5B4\uC694" : over ? "\uB118\uCE58\uB294 \uAE30\uC6B4!" : "";
-      return barLine(b2.label, b2.n, EL_LINE[b2.e], max, note);
+      return barLine(b2.label, b2.n, EL_LINE2[b2.e], max, note);
     }).join("");
     const fit = String(sd.geukguk.fit || "").split(" \xB7 ").filter(Boolean);
     return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC624\uD589\uACFC \uC131\uD5A5">
@@ -10371,7 +11248,7 @@
       ${card(
       `${lab("\uB0B4 \uC815\uBCF4")}
         <div class="pt-mini-body">${es4(me2.name || "\uB098")} \xB7 ${es4(birthText2(me2.birth) || "")} \xB7 ${es4(me2.time || "\uC2DC\uAC04 \uBAA8\uB984")}<br>${me2.gender === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131"} \xB7 ${me2.cal === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"}</div>
-        <div class="pt-tags"><button type="button" class="pt-chip" data-act="dl-me">\uC774\uBBF8\uC9C0 \uC800\uC7A5</button><button type="button" class="pt-chip" data-act="open-edit-me">\uC815\uBCF4 \uC218\uC815</button></div>`,
+        <div class="pt-tags"><button type="button" class="pt-chip" data-act="dl-me">\uC804\uCCB4 \uC774\uBBF8\uC9C0</button><button type="button" class="pt-chip" data-act="open-edit-me">\uC815\uBCF4 \uC218\uC815</button></div>`,
       { tilt: "r2", cls: "pt-third", tap: "me-basic", style: "" }
     )}
     </div>
@@ -10390,7 +11267,7 @@
     const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p3.id]) == null ? void 0 : _b.score;
     const rel = relationOf(p3);
     return `<button type="button" class="pt-person" data-act="open-person" data-id="${p3.id}">
-    <span class="pt-ava" style="background:${EL_BG[p3.dayElement] || "var(--pt-water-bg)"}">${es4(initials(p3.name))}</span>
+    <span class="pt-ava" style="background:${EL_BG2[p3.dayElement] || "var(--pt-water-bg)"}">${es4(initials(p3.name))}</span>
     <span class="pt-pinfo"><b>${es4(p3.name)}${p3.preset ? ' <i class="pt-tagx">\uC608\uC2DC</i>' : ""}</b>
       <span class="pt-sub">${es4(rel)} \xB7 ${es4(birthLabel(p3.raw))}</span></span>
     <span class="pt-pscore-wrap"><b class="pt-pscore">${score != null ? score : "\u2013"}</b><i class="pt-pscore-k">\uC624\uB298</i></span>
@@ -10407,7 +11284,7 @@
       `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
       ${lab("\uAC00\uC7A5 \uC798 \uB9DE\uB294 \uC0AC\uB78C \xB7 \uC624\uB298")}
       <div class="pt-hero-person" data-act="open-person" data-id="${best.person.id}" role="button" tabindex="0">
-        <span class="pt-ava pt-ava-lg" style="background:${EL_BG[best.person.dayElement] || "var(--pt-earth-bg)"}">${es4(initials(best.person.name))}</span>
+        <span class="pt-ava pt-ava-lg" style="background:${EL_BG2[best.person.dayElement] || "var(--pt-earth-bg)"}">${es4(initials(best.person.name))}</span>
         <span class="pt-pinfo"><b>${es4(best.person.name)}</b>
           <span class="pt-sub">${es4(relationOf(best.person))} \xB7 ${es4(birthLabel(best.person.raw))}</span>
           <span class="pt-sub">\uC624\uB298 ${es4(((_a = best.pair.todayBand) == null ? void 0 : _a.label) || "")} \xB7 \uAE30\uBCF8 \uAD81\uD569 ${best.pair.score}\uC810</span></span>
@@ -10468,21 +11345,21 @@
     const topics = paperTopics(app2);
     const idx = (app2.ui.topicIdx || 0) % Math.max(1, topics.length);
     const tags2 = (pair2.chips || []).slice(0, 3).map((t2) => String(t2).replace(/^#/, "").replace(/^(일간|일지|중심|부족)_/, "").replace(/_/g, " "));
-    const maxA = Math.max(1, ...ELS.map((e2) => {
+    const maxA = Math.max(1, ...ELS2.map((e2) => {
       var _a2;
       return ((_a2 = a2.elementCount) == null ? void 0 : _a2[e2]) || 0;
     }));
-    const maxB = Math.max(1, ...ELS.map((e2) => {
+    const maxB = Math.max(1, ...ELS2.map((e2) => {
       var _a2;
       return ((_a2 = b2.elementCount) == null ? void 0 : _a2[e2]) || 0;
     }));
     const maxBoth = Math.max(maxA, maxB, 1);
-    const twoBars = ELS.map((e2) => {
+    const twoBars = ELS2.map((e2) => {
       var _a2, _b2;
       const na = ((_a2 = a2.elementCount) == null ? void 0 : _a2[e2]) || 0;
       const nb = ((_b2 = b2.elementCount) == null ? void 0 : _b2[e2]) || 0;
       return `<div class="pt-barline pt-two"><b>${elLab(e2)}</b><span class="pt-bk">\uB098</span>
-      <span class="pt-bar" style="width:${na ? Math.round(6 + na / maxBoth * 50) : 4}px;background:${na ? EL_LINE[e2] : "#d6d3d1"}"></span>
+      <span class="pt-bar" style="width:${na ? Math.round(6 + na / maxBoth * 50) : 4}px;background:${na ? EL_LINE2[e2] : "#d6d3d1"}"></span>
       <span class="pt-barn">${na}</span><span class="pt-bsep">\xB7</span><span class="pt-bk">${es4(initials(b2.name))}</span>
       <span class="pt-bar" style="width:${nb ? Math.round(6 + nb / maxBoth * 50) : 4}px;background:${nb ? EL_SOFT[e2] : "#d6d3d1"}"></span>
       <span class="pt-barn">${nb}</span></div>`;
@@ -10615,7 +11492,7 @@
       { cls: "pt-slim" }
     )}
     <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="dl-chemi">\uC774\uBBF8\uC9C0 \uB2E4\uC6B4\uB85C\uB4DC</button>
+      <button type="button" class="pt-btn" data-act="dl-chemi">\uC804\uCCB4 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
       <button type="button" class="pt-btn-sub" data-act="open-edit-person" data-id="${esc(b2.id)}">\uC0C1\uB300 \uC815\uBCF4 \uC218\uC815</button>
     </div>
     <div class="pt-handcenter">${hand(voiceLabelFor(rel, pair2.score) || "\uC800\uC7A5\uC774 \uC548 \uB418\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", 15)}</div>
@@ -10751,7 +11628,7 @@
   // src/ui/paperDetail.js
   var es5 = (t2) => esc(safe(t2));
   var elLab2 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
-  var EL_LINE2 = { \uBAA9: "#65a30d", \uD654: "#ef4444", \uD1A0: "#d97706", \uAE08: "#a8a29e", \uC218: "#38bdf8" };
+  var EL_LINE3 = { \uBAA9: "#65a30d", \uD654: "#ef4444", \uD1A0: "#d97706", \uAE08: "#a8a29e", \uC218: "#38bdf8" };
   var block = (label, inner, style = "") => `<div class="pd-b"${style ? ` style="${style}"` : ""}>` + (label ? `<div class="pd-k">${es5(label)}</div>` : "") + inner + "</div>";
   var v2 = (t2, cls = "") => `<div class="pd-v${cls ? ` ${cls}` : ""}">${es5(t2)}</div>`;
   var p2 = (t2, dim = false) => t2 ? `<p class="pd-p${dim ? " dim" : ""}">${es5(t2)}</p>` : "";
@@ -11006,7 +11883,7 @@
     const barHtml = bars((sd.bars || []).map((b2) => ({
       k: b2.label,
       n: b2.n,
-      color: EL_LINE2[b2.e],
+      color: EL_LINE3[b2.e],
       /* 같은 개수면 같은 표기 — 넘침/부족 모두 개수 기준 */
       note: (sd.emptyEls || []).includes(b2.e) && b2.n <= 1 ? "\uBD80\uC871" : (sd.overflowing || []).includes(b2.e) ? "\uB118\uCE68" : ""
     })));
@@ -12320,29 +13197,29 @@
     if (!pair2) return;
     const prevPair = app.pair;
     app.pair = pair2;
-    let poster = null;
+    let data = null;
     try {
-      poster = chemiPosterData(app);
+      data = chemiLongData(app);
     } finally {
       app.pair = prevPair;
     }
-    if (!poster) return;
+    if (!data) return;
     const v3 = shareVoiceFor(pair2);
     openSheet(`
-    <h2>\uCF00\uBBF8 \uD3EC\uC2A4\uD130</h2>
-    <p class="sub">\uCF00\uBBF8 \uD0ED\uC758 \uB0B4\uC6A9\uC744 \uD55C \uC7A5\uC5D0 \uB2E4 \uB2F4\uC558\uC5B4\uC694 \u2014 \uB450 \uC0AC\uB78C \uC77C\uC8FC\xB7\uC810\uC218\xB7\uC624\uB298\uC758 \uCF00\uBBF8\xB7\uC798 \uB9DE\uB294 \uC810\xB7\uBD80\uB52A\uD788\uB294 \uC810\xB7\uC2E4\uC804 \uCC98\uBC29 \uB124 \uAC00\uC9C0\uAE4C\uC9C0. \uAE38\uC774\uB294 \uB0B4\uC6A9\uC5D0 \uB9DE\uCDB0 \uB298\uC5B4\uB098\uC694.</p>
+    <h2>\uC6B0\uB9AC \uCF00\uBBF8 \uC804\uCCB4 \uC800\uC7A5</h2>
+    <p class="sub">\uC624\uB298 \uCF00\uBBF8\uBD80\uD130 \uC2E4\uC804 \uCC98\uBC29\uAE4C\uC9C0, \uCF00\uBBF8 \uB2E4\uC12F \uC7A5\uC744 \uD55C \uC7A5\uC758 \uAE34 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uD574\uC694. \uB0B4\uC6A9\uC774 \uB9CE\uC73C\uBA74 \uC774\uBBF8\uC9C0\uB3C4 \uADF8\uB9CC\uD07C \uAE38\uC5B4\uC838\uC694.</p>
     <form id="form-share" style="position:relative;margin:0">
-      <canvas id="share-canvas" class="share-preview tall" style="position:relative"></canvas>
+      <div class="long-preview"><canvas id="share-canvas" style="position:relative"></canvas></div>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">\uB2EB\uAE30</button>
-        <button type="submit" class="btn primary">\uD3EC\uC2A4\uD130 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
+        <button type="submit" class="btn primary">\uC804\uCCB4 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">\uC800\uC7A5\uC774 \uC548 \uB418\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5</button>
     </form>
     <p class="foot-note">${esc(v3.kicker)} \xB7 ${esc(pair2.how.label)}</p>
   `);
     const canvas = document.getElementById("share-canvas");
-    drawChemiPoster(canvas, poster);
+    drawChemiLong(canvas, data);
     app.shareDataUrl = canvas.toDataURL("image/png");
     app.shareHeight = canvas.height;
   }
@@ -12352,44 +13229,23 @@
     sheetShare(analyzePair(app.me, person, app.today));
   }
   function sheetSelfShare() {
-    const sd = app.sajuDetail;
-    const r2 = app.self;
-    if (!sd || !r2) return;
+    const data = selfLongData(app);
+    if (!data) return;
     openSheet(`
-    <h2>\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC</h2>
-    <p class="sub">\uCE74\uD1A1 \uD504\uB85C\uD544\xB7\uC2A4\uD1A0\uB9AC\uC5D0 \uADF8\uB300\uB85C \uC62C\uB9AC\uB294 4:5 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uB3FC\uC694</p>
+    <h2>\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uC800\uC7A5</h2>
+    <p class="sub">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uC62C\uD574\xB7\uC774\uB2EC \uD750\uB984\uAE4C\uC9C0, \uB0B4 \uC0AC\uC8FC \uB2E4\uC12F \uC7A5\uC744 \uD55C \uC7A5\uC758 \uAE34 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uD574\uC694. \uB0B4\uC6A9\uC774 \uB9CE\uC73C\uBA74 \uC774\uBBF8\uC9C0\uB3C4 \uADF8\uB9CC\uD07C \uAE38\uC5B4\uC838\uC694.</p>
     <form id="form-share-self" style="position:relative;margin:0">
-      <canvas id="self-share-canvas" class="share-preview" style="position:relative"></canvas>
+      <div class="long-preview"><canvas id="self-share-canvas" style="position:relative"></canvas></div>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">\uB2EB\uAE30</button>
-        <button type="submit" class="btn primary">\uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
+        <button type="submit" class="btn primary">\uC804\uCCB4 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">\uC800\uC7A5\uC774 \uC548 \uB418\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5</button>
     </form>
-    <p class="foot-note">\uB0B4 \uBCC4\uBA85\xB7\uD575\uC2EC \uACB0\xB7\uC624\uB298 \uCEE8\uB514\uC158\uAE4C\uC9C0 \uD55C \uC7A5\uC5D0 \uB2F4\uC558\uC5B4\uC694.</p>
+    <p class="foot-note">\uBBF8\uB9AC\uBCF4\uAE30\uB97C \uC704\uC544\uB798\uB85C \uB118\uACA8 \uC804\uCCB4 \uB0B4\uC6A9\uC744 \uD655\uC778\uD560 \uC218 \uC788\uC5B4\uC694.</p>
   `);
     const canvas = document.getElementById("self-share-canvas");
-    drawSelfCard(canvas, {
-      stage: r2.balance.label,
-      name: r2.name,
-      nickname: r2.character.nickname,
-      tag: r2.character.tag,
-      fact: r2.character.fact,
-      reportLabel: "\uB0B4 \uC0AC\uC8FC",
-      label: `${sd.geukguk.name} \xB7 ${sd.strength.plain}`,
-      innate: r2.innate,
-      cards: [
-        { title: "\uB098\uB97C \uC0B4\uB9AC\uB294 \uAE30\uC6B4", body: `${sd.yongsin.label} \u2014 ${sd.yongsin.how.join(", ")}` },
-        { title: "\uAC00\uC7A5 \uAC15\uD55C \uAE30\uC6B4", body: sd.strong.text },
-        { title: "\uBD80\uC871\uD55C \uAE30\uC6B4", body: sd.weak.text }
-      ],
-      balanceLabel: r2.balance.label,
-      balanceTip: r2.balance.tip,
-      modeLabel: sd.hasHour ? "\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uBCF8 \uC0AC\uC8FC" : "\uC0DD\uB144\uC6D4\uC77C\uB85C \uBCF8 \uC0AC\uC8FC",
-      caption: "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uACB0\uACFC\uB294 SAJU-CHEMI\uC5D0\uC11C",
-      extra: null,
-      dateLabel: todayLabel(app.todayDate)
-    });
+    drawSelfLong(canvas, data);
     app.selfDataUrl = canvas.toDataURL("image/png");
   }
   function sheetTodayShare() {
@@ -12424,46 +13280,25 @@
     app.todayDataUrl = canvas.toDataURL("image/png");
   }
   function buildSelfCardCanvas() {
-    const sd = app.sajuDetail;
-    const r2 = app.self;
-    if (!sd || !r2) return null;
+    const data = selfLongData(app);
+    if (!data) return null;
     const canvas = document.createElement("canvas");
-    drawSelfCard(canvas, {
-      stage: r2.balance.label,
-      name: r2.name,
-      nickname: r2.character.nickname,
-      tag: r2.character.tag,
-      fact: r2.character.fact,
-      reportLabel: "\uB0B4 \uC0AC\uC8FC",
-      label: `${sd.geukguk.name} \xB7 ${sd.strength.plain}`,
-      innate: r2.innate,
-      cards: [
-        { title: "\uB098\uB97C \uC0B4\uB9AC\uB294 \uAE30\uC6B4", body: `${sd.yongsin.label} \u2014 ${sd.yongsin.how.join(", ")}` },
-        { title: "\uAC00\uC7A5 \uAC15\uD55C \uAE30\uC6B4", body: sd.strong.text },
-        { title: "\uBD80\uC871\uD55C \uAE30\uC6B4", body: sd.weak.text }
-      ],
-      balanceLabel: r2.balance.label,
-      balanceTip: r2.balance.tip,
-      modeLabel: sd.hasHour ? "\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uBCF8 \uC0AC\uC8FC" : "\uC0DD\uB144\uC6D4\uC77C\uB85C \uBCF8 \uC0AC\uC8FC",
-      caption: "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uACB0\uACFC\uB294 SAJU-CHEMI\uC5D0\uC11C",
-      extra: null,
-      dateLabel: todayLabel(app.todayDate)
-    });
+    drawSelfLong(canvas, data);
     return canvas;
   }
   function buildChemiPosterCanvas(pair2 = app.pair) {
     if (!pair2) return null;
     const prevPair = app.pair;
     app.pair = pair2;
-    let poster = null;
+    let data = null;
     try {
-      poster = chemiPosterData(app);
+      data = chemiLongData(app);
     } finally {
       app.pair = prevPair;
     }
-    if (!poster) return null;
+    if (!data) return null;
     const canvas = document.createElement("canvas");
-    drawChemiPoster(canvas, poster);
+    drawChemiLong(canvas, data);
     return canvas;
   }
   function sheetTimeFlow() {
@@ -12707,25 +13542,28 @@ ${pair2.band.line}
       return;
     }
     if (act === "dl-me") {
+      await warmShareFonts();
       const canvas = buildSelfCardCanvas();
       if (!canvas) return;
       app.selfDataUrl = canvas.toDataURL("image/png");
       track("share_image_click", { kind: "me" });
       await downloadCanvas(canvas, `saju_${((_a = app.state.me) == null ? void 0 : _a.name) || "me"}.png`);
-      toast("\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC\uB97C \uC800\uC7A5\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", { ms: 3e3 });
+      toast("\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uC774\uBBF8\uC9C0\uB97C \uC800\uC7A5\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", { ms: 3e3 });
       return;
     }
     if (act === "dl-chemi") {
+      await warmShareFonts();
       const canvas = buildChemiPosterCanvas();
       if (!canvas) return;
       app.shareDataUrl = canvas.toDataURL("image/png");
       track("share_image_click", { kind: "chemi" });
       await downloadCanvas(canvas, `chemi_${(_b = app.pair) == null ? void 0 : _b.a.name}_${(_c = app.pair) == null ? void 0 : _c.b.name}.png`);
-      toast("\uCF00\uBBF8 \uD3EC\uC2A4\uD130\uB97C \uC800\uC7A5\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", { ms: 3e3 });
+      toast("\uCF00\uBBF8 \uC804\uCCB4 \uC774\uBBF8\uC9C0\uB97C \uC800\uC7A5\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", { ms: 3e3 });
       return;
     }
     if (act === "share-image") {
       const kind = el2.dataset.kind === "me" ? "me" : "chemi";
+      await warmShareFonts();
       const canvas = kind === "me" ? buildSelfCardCanvas() : buildChemiPosterCanvas();
       if (!canvas) return;
       const url = canvas.toDataURL("image/png");
@@ -12739,7 +13577,7 @@ ${pair2.band.line}
           const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
           const file = blob ? new File([blob], filename, { type: "image/png" }) : null;
           if (file && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: kind === "me" ? "\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC" : "\uC6B0\uB9AC \uCF00\uBBF8 \uD3EC\uC2A4\uD130" });
+            await navigator.share({ files: [file], title: kind === "me" ? "\uB0B4 \uC0AC\uC8FC \uC804\uCCB4" : "\uC6B0\uB9AC \uCF00\uBBF8 \uC804\uCCB4" });
             shared = true;
           }
         }
@@ -12751,11 +13589,13 @@ ${pair2.band.line}
       return;
     }
     if (act === "show-self-image") {
+      await warmShareFonts();
       const canvas = buildSelfCardCanvas();
       if (canvas) showImageOverlay(canvas.toDataURL("image/png"));
       return;
     }
     if (act === "show-chemi-image") {
+      await warmShareFonts();
       const canvas = buildChemiPosterCanvas();
       if (canvas) showImageOverlay(canvas.toDataURL("image/png"));
       return;
@@ -13575,6 +14415,17 @@ ${pair2.band.line}
       sheetSaveCover(id);
       return app.shareDataUrl;
     },
+    /* v12.5 롱 이미지 검증용 — 저장 버튼이 만드는 바로 그 캔버스 */
+    longMe: () => {
+      const c2 = buildSelfCardCanvas();
+      return c2 ? { url: c2.toDataURL("image/png"), w: c2.width, h: c2.height } : null;
+    },
+    longChemi: (id) => {
+      const person = id ? app.people.find((p3) => p3.id === id) : null;
+      const pair2 = person && app.me ? analyzePair(app.me, person, app.today) : app.pair;
+      const c2 = buildChemiPosterCanvas(pair2);
+      return c2 ? { url: c2.toDataURL("image/png"), w: c2.width, h: c2.height } : null;
+    },
     relate: (id, relation) => {
       const p3 = app.state.people.find((x2) => x2.id === id);
       if (!p3) return null;
@@ -13589,7 +14440,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "12.4.1",
+    version: "12.5.0",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

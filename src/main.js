@@ -10,7 +10,7 @@ import { buildMonth, buildYearChips, dayOf } from './core/calendarMonth.js';
 import {
   renderHome, dayCardHtml, prescriptionSheetHtml,
   renderInvite, yearSheetHtml, tenGodPanelHtml, birthField, timeField, stepFormHtml, shareVoiceFor,
-  chemiPosterData,
+  selfLongData, chemiLongData,
 } from './ui/views.js';
 import {
   renderTodayBento, renderMeBento, renderChemiBento, renderCalendarBento, renderPeopleBento,
@@ -20,7 +20,8 @@ import { parseBirth, formatBirthTyping, parseTime } from './core/parseInput.js';
 import { evidenceSheetHtml } from './ui/evidence.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
-import { drawChemiPoster, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
+import { drawTodayCard, downloadCanvas } from './ui/share.js';
+import { drawSelfLong, drawChemiLong, warmShareFonts } from './ui/shareLong.js';
 import { SITUATIONS } from './content/archetype.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
@@ -1069,32 +1070,32 @@ function sheetInvite(url, title = '케미 초대장') {  openSheet(`
 
 function sheetShare(pair = app.pair) {
   if (!pair) return;
-  /* 지금 보고 있는 케미로 포스터를 만든다 — 목록 카드에서 열면 그 사람으로 */
+  /* 지금 보고 있는 케미로 만든다 — 목록 카드에서 열면 그 사람으로 */
   const prevPair = app.pair;
   app.pair = pair;
-  let poster = null;
+  let data = null;
   try {
-    poster = chemiPosterData(app);
+    data = chemiLongData(app);
   } finally {
     app.pair = prevPair;
   }
-  if (!poster) return;
+  if (!data) return;
   const v = shareVoiceFor(pair);
   openSheet(`
-    <h2>케미 포스터</h2>
-    <p class="sub">케미 탭의 내용을 한 장에 다 담았어요 — 두 사람 일주·점수·오늘의 케미·잘 맞는 점·부딪히는 점·실전 처방 네 가지까지. 길이는 내용에 맞춰 늘어나요.</p>
+    <h2>우리 케미 전체 저장</h2>
+    <p class="sub">오늘 케미부터 실전 처방까지, 케미 다섯 장을 한 장의 긴 이미지로 저장해요. 내용이 많으면 이미지도 그만큼 길어져요.</p>
     <form id="form-share" style="position:relative;margin:0">
-      <canvas id="share-canvas" class="share-preview tall" style="position:relative"></canvas>
+      <div class="long-preview"><canvas id="share-canvas" style="position:relative"></canvas></div>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
-        <button type="submit" class="btn primary">포스터 이미지 저장</button>
+        <button type="submit" class="btn primary">전체 이미지 저장</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
     <p class="foot-note">${d.esc(v.kicker)} · ${d.esc(pair.how.label)}</p>
   `);
   const canvas = document.getElementById('share-canvas');
-  drawChemiPoster(canvas, poster);
+  drawChemiLong(canvas, data);
   app.shareDataUrl = canvas.toDataURL('image/png');
   app.shareHeight = canvas.height;
 }
@@ -1107,44 +1108,23 @@ function sheetSaveCover(id) {
 }
 
 function sheetSelfShare() {
-  const sd = app.sajuDetail;
-  const r = app.self;
-  if (!sd || !r) return;
+  const data = selfLongData(app);
+  if (!data) return;
   openSheet(`
-    <h2>내 사주 카드</h2>
-    <p class="sub">카톡 프로필·스토리에 그대로 올리는 4:5 이미지로 저장돼요</p>
+    <h2>내 사주 전체 저장</h2>
+    <p class="sub">오늘 운세부터 올해·이달 흐름까지, 내 사주 다섯 장을 한 장의 긴 이미지로 저장해요. 내용이 많으면 이미지도 그만큼 길어져요.</p>
     <form id="form-share-self" style="position:relative;margin:0">
-      <canvas id="self-share-canvas" class="share-preview" style="position:relative"></canvas>
+      <div class="long-preview"><canvas id="self-share-canvas" style="position:relative"></canvas></div>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
-        <button type="submit" class="btn primary">이미지 저장</button>
+        <button type="submit" class="btn primary">전체 이미지 저장</button>
       </div>
       <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
     </form>
-    <p class="foot-note">내 별명·핵심 결·오늘 컨디션까지 한 장에 담았어요.</p>
+    <p class="foot-note">미리보기를 위아래로 넘겨 전체 내용을 확인할 수 있어요.</p>
   `);
   const canvas = document.getElementById('self-share-canvas');
-  drawSelfCard(canvas, {
-    stage: r.balance.label,
-    name: r.name,
-    nickname: r.character.nickname,
-    tag: r.character.tag,
-    fact: r.character.fact,
-    reportLabel: '내 사주',
-    label: `${sd.geukguk.name} · ${sd.strength.plain}`,
-    innate: r.innate,
-    cards: [
-      { title: '나를 살리는 기운', body: `${sd.yongsin.label} — ${sd.yongsin.how.join(', ')}` },
-      { title: '가장 강한 기운', body: sd.strong.text },
-      { title: '부족한 기운', body: sd.weak.text },
-    ],
-    balanceLabel: r.balance.label,
-    balanceTip: r.balance.tip,
-    modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
-    caption: '내 사주 전체 결과는 SAJU-CHEMI에서',
-    extra: null,
-    dateLabel: d.todayLabel(app.todayDate),
-  });
+  drawSelfLong(canvas, data);
   app.selfDataUrl = canvas.toDataURL('image/png');
 }
 
@@ -1182,50 +1162,29 @@ function sheetTodayShare() {
 
 /* ---------------- 종이 지면의 저장·모달 ---------------- */
 
-/** 내 사주 카드 캔버스 — 내려받기와 '길게 눌러 저장'이 같은 값을 쓴다 */
+/** 내 사주 롱 이미지 캔버스 — 내려받기와 '길게 눌러 저장'이 같은 값을 쓴다 */
 function buildSelfCardCanvas() {
-  const sd = app.sajuDetail;
-  const r = app.self;
-  if (!sd || !r) return null;
+  const data = selfLongData(app);
+  if (!data) return null;
   const canvas = document.createElement('canvas');
-  drawSelfCard(canvas, {
-    stage: r.balance.label,
-    name: r.name,
-    nickname: r.character.nickname,
-    tag: r.character.tag,
-    fact: r.character.fact,
-    reportLabel: '내 사주',
-    label: `${sd.geukguk.name} · ${sd.strength.plain}`,
-    innate: r.innate,
-    cards: [
-      { title: '나를 살리는 기운', body: `${sd.yongsin.label} — ${sd.yongsin.how.join(', ')}` },
-      { title: '가장 강한 기운', body: sd.strong.text },
-      { title: '부족한 기운', body: sd.weak.text },
-    ],
-    balanceLabel: r.balance.label,
-    balanceTip: r.balance.tip,
-    modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
-    caption: '내 사주 전체 결과는 SAJU-CHEMI에서',
-    extra: null,
-    dateLabel: d.todayLabel(app.todayDate),
-  });
+  drawSelfLong(canvas, data);
   return canvas;
 }
 
-/** 케미 포스터 캔버스 — 지금 고른 두 사람의 실제 계산값으로 그린다 */
+/** 케미 롱 이미지 캔버스 — 지금 고른 두 사람의 실제 계산값으로 그린다 */
 function buildChemiPosterCanvas(pair = app.pair) {
   if (!pair) return null;
   const prevPair = app.pair;
   app.pair = pair;
-  let poster = null;
+  let data = null;
   try {
-    poster = chemiPosterData(app);
+    data = chemiLongData(app);
   } finally {
     app.pair = prevPair;
   }
-  if (!poster) return null;
+  if (!data) return null;
   const canvas = document.createElement('canvas');
-  drawChemiPoster(canvas, poster);
+  drawChemiLong(canvas, data);
   return canvas;
 }
 
@@ -1523,25 +1482,28 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'dl-me') {
+    await warmShareFonts();
     const canvas = buildSelfCardCanvas();
     if (!canvas) return;
     app.selfDataUrl = canvas.toDataURL('image/png');
     track('share_image_click', { kind: 'me' });
     await downloadCanvas(canvas, `saju_${app.state.me?.name || 'me'}.png`);
-    d.toast('내 사주 카드를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    d.toast('내 사주 전체 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
     return;
   }
   if (act === 'dl-chemi') {
+    await warmShareFonts();
     const canvas = buildChemiPosterCanvas();
     if (!canvas) return;
     app.shareDataUrl = canvas.toDataURL('image/png');
     track('share_image_click', { kind: 'chemi' });
     await downloadCanvas(canvas, `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`);
-    d.toast('케미 포스터를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    d.toast('케미 전체 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
     return;
   }
   if (act === 'share-image') {
     const kind = el.dataset.kind === 'me' ? 'me' : 'chemi';
+    await warmShareFonts();
     const canvas = kind === 'me' ? buildSelfCardCanvas() : buildChemiPosterCanvas();
     if (!canvas) return;
     const url = canvas.toDataURL('image/png');
@@ -1557,7 +1519,7 @@ document.addEventListener('click', async (ev) => {
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
         if (file && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: kind === 'me' ? '내 사주 카드' : '우리 케미 포스터' });
+          await navigator.share({ files: [file], title: kind === 'me' ? '내 사주 전체' : '우리 케미 전체' });
           shared = true;
         }
       }
@@ -1569,11 +1531,13 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'show-self-image') {
+    await warmShareFonts();
     const canvas = buildSelfCardCanvas();
     if (canvas) showImageOverlay(canvas.toDataURL('image/png'));
     return;
   }
   if (act === 'show-chemi-image') {
+    await warmShareFonts();
     const canvas = buildChemiPosterCanvas();
     if (canvas) showImageOverlay(canvas.toDataURL('image/png'));
     return;
@@ -2295,6 +2259,17 @@ window.__chemi = {
   goto: (t) => go(t),
   openPerson: (id) => { navigate('chemi', id); },
   shareFor: (id) => { sheetSaveCover(id); return app.shareDataUrl; },
+  /* v12.5 롱 이미지 검증용 — 저장 버튼이 만드는 바로 그 캔버스 */
+  longMe: () => {
+    const c = buildSelfCardCanvas();
+    return c ? { url: c.toDataURL('image/png'), w: c.width, h: c.height } : null;
+  },
+  longChemi: (id) => {
+    const person = id ? app.people.find((p) => p.id === id) : null;
+    const pair = person && app.me ? analyzePair(app.me, person, app.today) : app.pair;
+    const c = buildChemiPosterCanvas(pair);
+    return c ? { url: c.toDataURL('image/png'), w: c.width, h: c.height } : null;
+  },
   relate: (id, relation) => {
     const p = app.state.people.find((x) => x.id === id);
     if (!p) return null;
@@ -2307,7 +2282,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '12.4.1',
+  version: '12.5.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

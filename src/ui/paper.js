@@ -221,8 +221,8 @@ function shareCta(kind) {
     <div class="pt-share-sub">
       <button type="button" class="pt-share-subbtn" data-act="open-invite">🔗 초대 링크 보내기</button>
       ${isMe
-    ? '<button type="button" class="pt-share-subbtn" data-act="open-self-share">💬 카톡·인스타용 카드</button>'
-    : '<button type="button" class="pt-share-subbtn" data-act="copy-chemi">💬 카톡·인스타용 카드</button>'}
+    ? '<button type="button" class="pt-share-subbtn" data-act="open-self-share">🖼 전체 이미지 미리보기</button>'
+    : '<button type="button" class="pt-share-subbtn" data-act="open-share">🖼 전체 이미지 미리보기</button>'}
     </div>
   </div>`;
 }
@@ -558,7 +558,7 @@ function meCalendarPage(app) {
         <div class="pt-sub">좋은 날 ${goodDays.length}개 · 조심할 날 ${busy}개</div>`, { tilt: 'l3', cls: 'pt-third', tap: 'cal-month', tapLabel: '이달 흐름', style: 'background:var(--pt-earth-bg)' })}
       ${card(`${lab('내 정보')}
         <div class="pt-mini-body">${es(me.name || '나')} · ${es(birthText(me.birth) || '')} · ${es(me.time || '시간 모름')}<br>${me.gender === 'M' ? '남성' : '여성'} · ${me.cal === 'lunar' ? '음력' : '양력'}</div>
-        <div class="pt-tags"><button type="button" class="pt-chip" data-act="dl-me">이미지 저장</button><button type="button" class="pt-chip" data-act="open-edit-me">정보 수정</button></div>`,
+        <div class="pt-tags"><button type="button" class="pt-chip" data-act="dl-me">전체 이미지</button><button type="button" class="pt-chip" data-act="open-edit-me">정보 수정</button></div>`,
     { tilt: 'r2', cls: 'pt-third', tap: 'me-basic', style: '' })}
     </div>
   </section>`;
@@ -774,7 +774,7 @@ function chemiPairPages(app) {
       <div class="pt-mini-body">${es(b.name)} · ${es(birthText(b.raw?.birth) || '')} · ${es(b.raw?.time || '시간 모름')}<br>${b.raw?.gender === 'M' ? '남성' : '여성'} · ${es(rel)} · ${b.raw?.cal === 'lunar' ? '음력' : '양력'}</div>`,
     { cls: 'pt-slim' })}
     <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="dl-chemi">이미지 다운로드</button>
+      <button type="button" class="pt-btn" data-act="dl-chemi">전체 이미지 저장</button>
       <button type="button" class="pt-btn-sub" data-act="open-edit-person" data-id="${d.esc(b.id)}">상대 정보 수정</button>
     </div>
     <div class="pt-handcenter">${hand(voiceLabelFor(rel, pair.score) || '저장이 안 되면 길게 눌러 저장', 15)}</div>
