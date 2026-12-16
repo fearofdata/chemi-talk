@@ -86,12 +86,20 @@ function homeMeValues(app) {
   const dr = app.ui.draft || {};
   return {
     name: dr.name ?? st.name ?? '',
-    birth: dr.birth ?? st.birth ?? '',
+    birth: normBirth(dr.birth ?? st.birth ?? ''),
     time: dr.time ?? (st.time || ''),
     gender: dr.gender ?? st.gender ?? '',
     cal: dr.cal ?? (st.cal === 'lunar' ? 'lunar' : 'solar'),
     leap: dr.cal ? Boolean(dr.leap) : Boolean(st.leap),
   };
+}
+
+/** '1987.06.17' · '19870617' · '1987-06-17' → '1987-06-17' (초안 값이 패널을 옮겨도 살아남게) */
+function normBirth(v) {
+  const s = String(v || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const digits = s.replace(/\D/g, '');
+  return digits.length === 8 ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}` : s;
 }
 
 function homePartnerValues(app) {
@@ -100,7 +108,7 @@ function homePartnerValues(app) {
   const dr = app.ui.draftPartner || {};
   return {
     name: dr.name ?? saved.name ?? '',
-    birth: dr.birth ?? saved.birth ?? '',
+    birth: normBirth(dr.birth ?? saved.birth ?? ''),
     time: dr.time ?? (saved.time || ''),
     gender: dr.gender ?? saved.gender ?? '',
     relation: dr.relation ?? saved.relation ?? '친구',
@@ -119,8 +127,9 @@ const birthText = (iso) => {
 function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, tilt = 'l3', bg = '', note = '' }) {
   const cal = person.cal === 'lunar' ? 'lunar' : 'solar';
   const hs = (k) => (meSync ? ` data-hs="me.${k}"` : ` data-hs="partner.${k}"`);
+  const tapeStyle = who === 'you' ? 'right:14px;top:-15px;transform:rotate(4deg)' : 'left:14px;top:-15px;transform:rotate(-5deg)';
   return card(
-    `${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
+    `${tape(tapeStyle)}
     <div class="pt-lab">${es(kicker)} ${meSync && person.birth ? hand('지난번 정보 채워뒀어요', 15) : ''}</div>
     <div class="pt-frow">
       <label class="pt-f"><span class="pt-fk">이름 <span class="pt-fopt">선택 · 16자까지</span></span>
@@ -168,7 +177,8 @@ function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false
 /** 저장된 사람 한 장 — 이름·생일·시간을 종이에 적어 두고 '수정' 칩만 남긴다 */
 function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation, id, tilt, bg, note }) {
   const meta = [gender === 'M' ? '남성' : '여성', cal === 'lunar' ? '음력' : '양력'].filter(Boolean).join(' · ');
-  return card(`${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
+  const tapeStyle = who === 'you' ? 'right:14px;top:-15px;transform:rotate(4deg)' : 'left:14px;top:-15px;transform:rotate(-5deg)';
+  return card(`${tape(tapeStyle)}
     <div class="pt-lab">${es(kicker)} ${note ? hand(note, 15) : ''}</div>
     <div class="pt-frow pt-namerow" style="align-items:center">
       <span class="pt-pname">${es(name)}</span>
@@ -184,32 +194,61 @@ function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation
   { tilt, style: bg ? `background:${bg}` : '' });
 }
 
-/** 홈 — 큰 케미 로고 · 두 갈래 토글 · 나/상대 종이 카드 */
+/** 홈 미리보기 — 계산값이 없을 때는 안내 문구, 있을 때는 실제 엔진 계산값 */
+export function homePreviewInner(kind, info) {
+  if (kind === 'me') {
+    if (!info) {
+      return `<div class="pt-pv-k">☀️ 오늘의 한 줄 미리보기</div>
+        <div class="pt-pv-t">생일을 넣으면 오늘 점수와 한 줄을 바로 미리 보여드려요.</div>`;
+    }
+    return `<div class="pt-pv-k">☀️ 오늘의 한 줄 미리보기 · ${es(String(info.score))}점</div>
+      <div class="pt-pv-t">“${es(info.line || '')}”</div>
+      <button type="button" class="pt-pv-link" data-act="home-panel" data-panel="chemi">친구나 연인과 케미도 바로 맞춰볼까요? →</button>`;
+  }
+  if (!info) {
+    return `<div class="pt-pv-k">💞 오늘의 케미 미리보기</div>
+      <div class="pt-pv-t">두 사람 생일을 넣으면 오늘 케미 점수와 한 줄을 미리 보여드려요.</div>`;
+  }
+  return `<div class="pt-pv-k">💞 ${es(info.title || '')} · 오늘 케미 ${es(String(info.score))}점</div>
+    <div class="pt-pv-t">“${es(info.line || '')}”</div>`;
+}
+
+/** 결과 화면 큰 공유 CTA — 포스터 PNG 저장 · 초대 링크 · 카톡·인스타용 카드 */
+function shareCta(kind) {
+  const isMe = kind === 'me';
+  return `<div class="pt-share ${isMe ? 'me' : 'chemi'}" data-share="${kind}">
+    <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${kind}">📸 결과 이미지 저장하고 공유하기</button>
+    <div class="pt-share-sub">
+      <button type="button" class="pt-share-subbtn" data-act="open-invite">🔗 초대 링크 보내기</button>
+      ${isMe
+    ? '<button type="button" class="pt-share-subbtn" data-act="open-self-share">💬 카톡·인스타용 카드</button>'
+    : '<button type="button" class="pt-share-subbtn" data-act="copy-chemi">💬 카톡·인스타용 카드</button>'}
+    </div>
+  </div>`;
+}
+
+/** 홈 — 두 갈래 모드 필 · 안심 배너 · 나/상대 종이 카드 · 오늘 미리보기 */
 export function renderHome(app) {
   const me = homeMeValues(app);
   const partner = homePartnerValues(app);
   const panel = app.ui.homePanel === 'me' ? 'me' : 'chemi';
+  const isMe = panel === 'me';
   const meSaved = Boolean(app.state.me?.birth);
   const partnerId = app.state.lastPair?.bId || '';
   const partnerSaved = Boolean(partnerId && app.state.people.find((p) => p.id === partnerId)?.birth);
-  const h = app.todayHub;
-  const el = app.today?.stemElement || '';
   const now = app.todayDate || new Date();
   const meName = app.state.me?.name || '나';
-
-  const logoStickers = `${stamp('인증', 'right:-22px;top:12px;font-size:12px')}
-    <span class="pt-sticker" style="left:-24px;bottom:18px;transform:rotate(-9deg);background:#fef9c3">★</span>
-    <span class="pt-sticker" style="right:-12px;bottom:-11px;transform:rotate(8deg);background:var(--pt-water-bg)">${meSaved ? `오늘 ${h ? h.score : '–'}점` : '생일만 넣으면'}</span>`;
 
   /* 내 사주 패널 — 저장돼 있으면 요약 카드 + 열어보기, 처음이면 입력 카드 */
   const meBlock = meSaved
     ? `${savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3', note: '지난번 정보 채워뒀어요' })}
       <button type="button" class="pt-btn" data-act="go-me">내 사주 열어보기</button>
+      <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner('me', null)}</div>
       <p class="pt-note">바꾸면 오늘 운세부터 다시 계산돼요</p>`
     : `<form id="form-home-me" autocomplete="off">
       ${homePersonCard({ prefix: 'hm', who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3' })}
       <button type="submit" class="pt-btn">내 사주 열어보기</button>
-      <p class="pt-note">가입 없이 이 기기에만 저장돼요</p>
+      <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner('me', null)}</div>
     </form>`;
 
   /* 케미 패널 — 나와 상대는 위아래가 아니라 왼쪽·오른쪽 두 열로 나란히 놓는다 */
@@ -218,7 +257,8 @@ export function renderHome(app) {
         ${savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })}
         ${savedPersonCard({ who: 'you', kicker: '상대 · YOU', name: partner.name, birth: birthText(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
       </div>
-      <button type="button" class="pt-btn" data-act="go-chemi">두 사람의 결 열어보기</button>
+      <button type="button" class="pt-btn" data-act="go-chemi">우리 케미 열어보기</button>
+      <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner('chemi', null)}</div>
       ${app.people.length ? `<div class="pt-handcenter">${hand('상대를 바꾸려면 사람 카드를 눌러요', 15)}</div>` : ''}`
     : `<form id="form-home-chemi" autocomplete="off">
       <div class="pt-hcols">
@@ -226,31 +266,32 @@ export function renderHome(app) {
     : homePersonCard({ prefix: 'hc', who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3' })}
         ${homePersonCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
       </div>
-      <button type="submit" class="pt-btn">두 사람의 결 열어보기</button>
+      <button type="submit" class="pt-btn">우리 케미 열어보기</button>
+      <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner('chemi', null)}</div>
       <div class="pt-handcenter">${hand(app.people.length ? '시간을 넣으면 네 번째 기둥까지!' : '상대 생일을 넣으면 케미가 바로 열려요', 15)}</div>
     </form>`;
 
   return `<div class="pt-view on" id="pt-v-home">
-  <div class="pt-home pt-grain">
+  <div class="pt-home pt-grain" data-mode="${panel}">
     <div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad2(now.getMonth() + 1)}</span></div>
     <div class="pt-hero">
-      <div class="pt-logo-wrap" data-act="go-chemi">
-        <div class="pt-logo-box">
-          <div class="pt-logo-word">케미</div>
-          <div class="pt-logo-hand">생일 하나로</div>
-        </div>
-        ${logoStickers}
-      </div>
-      <div class="pt-hero-h">생일 하나로,<br>내 사주 전부.</div>
-      <div class="pt-sub pt-hero-sub">내 사주도, 두 사람 사이도 생일 하나로 열려요.</div>
-      <div class="pt-handcenter">${hand(meSaved && el ? `오늘은 ${elLab(el)}의 날!` : '생일만 있으면 돼요 · 시간은 몰라도 돼요', 18)}</div>
+      <div class="pt-hero-h">${isMe ? '생일 하나로,<br>내 사주 전부.' : '둘의 생일로,<br>우리 사이 전부.'}</div>
+      <div class="pt-sub pt-hero-sub">${isMe ? '가입 없이 오늘 운세부터 타고난 결까지 바로 열려요.' : '친구·동료·연인, 두 사람 결이 어디서 통하는지 바로 봐요.'}</div>
     </div>
-    <div class="pt-modes">
-      ${chip('내 사주 보기', 'home-panel', 'data-panel="me"', panel === 'me')}
-      ${chip('케미 보기', 'home-panel', 'data-panel="chemi"', panel === 'chemi')}
+    <div class="pt-modes" role="tablist" aria-label="입력 갈래">
+      <button type="button" role="tab" class="pt-chip pt-mode ${isMe ? 'on on-me' : 'off'}" data-act="home-panel" data-panel="me" aria-selected="${isMe}">👤 내 사주 보기</button>
+      <button type="button" role="tab" class="pt-chip pt-mode ${isMe ? 'off' : 'on on-chemi'}" data-act="home-panel" data-panel="chemi" aria-selected="${!isMe}">💞 케미 보기</button>
     </div>
-    <section class="pt-hpanel" data-hpanel="me" ${panel === 'me' ? '' : 'hidden'}>${meBlock}</section>
-    <section class="pt-hpanel" data-hpanel="chemi" ${panel === 'chemi' ? '' : 'hidden'}>${pairBlock}</section>
+    <div class="pt-privacy">🔒 가입 없이 이 기기에만 안전하게 저장돼요</div>
+    <section class="pt-hpanel" data-hpanel="me" ${isMe ? '' : 'hidden'}>${meBlock}</section>
+    <section class="pt-hpanel" data-hpanel="chemi" ${isMe ? 'hidden' : ''}>${pairBlock}</section>
+    <nav class="pt-seo-links" aria-label="사주 가이드">
+      <span class="pt-seo-k">사주 가이드</span>
+      <a href="./today/">오늘의 사주 운세</a>
+      <a href="./couple/">커플 사주 궁합</a>
+      <a href="./work/">직장 동료 케미</a>
+      <a href="./friend/">친구 케미</a>
+    </nav>
   </div>
   </div>`;
 }
@@ -345,6 +386,7 @@ function meTodayPage(app) {
         <div class="pt-tags">${chip('오늘 몸', 'detail', 'data-key="today-body"')}</div>`,
     { tilt: 'l2', cls: 'pt-tall', tap: 'today-lucky', tapLabel: '여기로!', style: 'background:var(--pt-earth-bg)' })}
     </div>
+    ${shareCta('me')}
     ${card(`${lab('분야별 운세')}<div class="pt-rows">${pts.map(ptLine).join('')}</div>`,
     { cls: 'pt-slim', tap: 'today-areas', tapLabel: '분야별로 더 보기' })}
     <div class="pt-grid2 pt-quad">
@@ -355,9 +397,6 @@ function meTodayPage(app) {
         ${sticker('할 일', 'right:8px;top:-11px;transform:rotate(6deg);background:#fef9c3')}`,
     { tilt: 'r2', cls: 'pt-third', style: 'background:var(--pt-wood-bg)' })}
     </div>
-    ${card(`${lab('오늘의 한마디')}<div class="pt-big pt-quote">“${es(clip(h.summary.headline || h.amulet, 44))}”</div>
-      <div class="pt-tags">${chip('시간대별 흐름 보기', 'open-flow-sheet')}${chip('사주 근거', 'open-why', 'data-why="today-1"')}</div>`,
-    { cls: 'pt-slim', tap: 'today-quote', tapLabel: '한마디 자세히' })}
   </section>`;
 }
 
@@ -657,6 +696,7 @@ function chemiPairPages(app) {
     { tilt: 'l2', cls: 'pt-half', tap: 'chemi-score', tapAt: 'l', tapLabel: '점수 읽기' })}
       </div>
     </div>
+    ${shareCta('chemi')}
     ${card(`${lab('점수 구성')}
       <div class="pt-rows">
         <div class="pt-rowline"><b>일간</b><span>${es(a.dayStem)} · ${es(b.dayStem)} → ${es(pair.stemLine || pair.stemRelation)}</span></div>

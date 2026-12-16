@@ -1,6 +1,6 @@
 import { computeSaju, computeTodayIljin, computeFlow } from './core/saju.js';
 import { computeAdvanced } from './core/sajuEngine.js';
-import { analyzePair, dailyMatches, analyzeGroup, bestPartner, talkOf } from './core/scoring.js';
+import { analyzePair, dailyMatches, analyzeGroup, bestPartner, talkOf, todayPairView, pairGolden } from './core/scoring.js';
 import { buildSelfReport } from './core/selfReport.js';
 import { buildSajuDetail } from './core/sajuDetail.js';
 import { buildToday } from './core/todayFortune.js';
@@ -22,7 +22,7 @@ import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } f
 import { sampleByKey } from './content/samples.js';
 import { drawChemiPoster, drawSelfCard, drawTodayCard, downloadCanvas } from './ui/share.js';
 import { SITUATIONS } from './content/archetype.js';
-import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper } from './ui/paper.js';
+import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
 import * as d from './ui/dom.js';
 
@@ -158,6 +158,114 @@ function save() {
 
 function uid() {
   return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+/* GA4 핵심 이벤트 — gtag가 없으면 조용히 넘어간다 */
+function track(name, params = {}) {
+  try {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') window.gtag('event', name, params);
+  } catch (e) { /* noop */ }
+}
+
+/* SEO 페이지에서 넘어올 때 주소의 mode · rel을 읽는다 (예: ?mode=chemi&rel=couple) */
+function readEntryParams() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const rawMode = String(q.get('mode') || '').toLowerCase();
+    const rawRel = String(q.get('rel') || '').trim().toLowerCase();
+    const REL_MAP = {
+      couple: '연인', love: '연인', 연인: '연인',
+      work: '동료', coworker: '동료', colleague: '동료', 동료: '동료',
+      friend: '친구', 친구: '친구',
+    };
+    return {
+      mode: rawMode === 'me' ? 'me' : (rawMode === 'chemi' ? 'chemi' : ''),
+      rel: REL_MAP[rawRel] || '',
+    };
+  } catch (e) {
+    return { mode: '', rel: '' };
+  }
+}
+
+/* ---------------- 홈 — 실제 엔진 계산 기반 오늘의 한 줄 미리보기 ---------------- */
+function previewMeRaw(prefix) {
+  const el = document.getElementById(`${prefix}-birth`);
+  if (el) {
+    const p = readPerson(prefix);
+    if (!p.birth) return null;
+    return { ...p, name: p.name || '나' };
+  }
+  const me = app.state.me;
+  if (me?.birth) return { ...me, name: me.name || '나' };
+  return null;
+}
+
+function previewPartnerRaw() {
+  const el = document.getElementById('hp-birth');
+  if (el) {
+    const p = readPerson('hp');
+    if (!p.birth) return null;
+    return { ...p, name: p.name || '상대', relation: p.relation || app.ui.draftPartner?.relation || '친구' };
+  }
+  const id = app.state.lastPair?.bId;
+  const saved = (id && app.state.people.find((x) => x.id === id)) || app.state.people[app.state.people.length - 1];
+  if (saved?.birth) return { ...saved, name: saved.name || '상대', relation: app.ui.draftPartner?.relation ?? saved.relation };
+  return null;
+}
+
+function previewMeInfo(raw) {
+  if (!raw || !raw.birth) return null;
+  if (raw.cal === 'lunar' && !bridge()) return null;
+  try {
+    const person = decorate({
+      id: 'preview-me', name: raw.name || '나', birth: raw.birth, time: raw.time || '',
+      gender: raw.gender || 'F', cal: raw.cal === 'lunar' ? 'lunar' : 'solar', leap: Boolean(raw.leap), raw: { ...raw },
+    });
+    const self = buildSelfReport(person, app.today);
+    const fortune = buildToday(person, app.today, self.balance, app.todayDate);
+    const hub = buildTodayHub(person, app.today, self, null, fortune, app.todayDate);
+    return { score: hub.score, line: hub.summary.headline || hub.summary.line };
+  } catch (e) {
+    return null;
+  }
+}
+
+function previewChemiInfo(meRaw, partnerRaw) {
+  if (!meRaw || !partnerRaw || !meRaw.birth || !partnerRaw.birth) return null;
+  if ((meRaw.cal === 'lunar' || partnerRaw.cal === 'lunar') && !bridge()) return null;
+  try {
+    const a = decorate({
+      id: 'preview-me', name: meRaw.name || '나', birth: meRaw.birth, time: meRaw.time || '',
+      gender: meRaw.gender || 'F', cal: meRaw.cal === 'lunar' ? 'lunar' : 'solar', leap: Boolean(meRaw.leap), raw: { ...meRaw },
+    });
+    const b = decorate({
+      id: 'preview-you', name: partnerRaw.name || '상대', birth: partnerRaw.birth, time: partnerRaw.time || '',
+      gender: partnerRaw.gender || 'F', cal: partnerRaw.cal === 'lunar' ? 'lunar' : 'solar', leap: Boolean(partnerRaw.leap), raw: { ...partnerRaw },
+    });
+    const pair = analyzePair(a, b, app.today);
+    const day = todayPairView(pair, app.today, pairGolden(pair, app.today).label);
+    return {
+      title: `${a.name} × ${b.name}`,
+      score: pair.todayScore,
+      line: day.between?.head || day.between?.advice || pair.todayBand?.line || '',
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function refreshHomePreview() {
+  const meBox = document.getElementById('home-pv-me');
+  if (meBox) meBox.innerHTML = homePreviewInner('me', previewMeInfo(previewMeRaw('hm')));
+  const chBox = document.getElementById('home-pv-chemi');
+  if (chBox) chBox.innerHTML = homePreviewInner('chemi', previewChemiInfo(previewMeRaw('hc'), previewPartnerRaw()));
+}
+
+let previewTimer = 0;
+function scheduleHomePreview() {
+  if (!document.getElementById('pt-v-home')) return;
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(refreshHomePreview, 180);
 }
 
 function derive() {
@@ -327,6 +435,8 @@ function navigate(tab, pairId = '', opts = {}) {
     return;
   }
   applyTabState(isInput ? 'chemi' : tab, pairId);
+  if (normTab(tab) === 'me') track('view_me_saju', { via: 'navigate' });
+  else if (normTab(tab) === 'chemi') track('view_chemi', { via: 'navigate' });
   /* 홈으로 들어올 때는 늘 케미 패널(기본)부터 — 넘겨 보던 패널은 화면 안에서만 기억한다 */
   if (normTab(tab) === 'home') app.ui.homePanel = 'chemi';
   /* 어느 장에서 열지 — 케미는 사람을 골랐으면 2장(우리 케미), 아니면 1장(사람들) */
@@ -552,6 +662,7 @@ function render(opts = {}) {
 
   root.innerHTML = currentView();
   mountPaper(app);
+  if (app.tab === 'home' && !app.invite) refreshHomePreview();
 
   const next = root.querySelector('.feed');
   if (next) {
@@ -1326,6 +1437,7 @@ async function copyChemiSummary() {
   if (!pair) return;
   const text = `${pair.a.name} × ${pair.b.name} 케미 ${pair.score}점 · ${pair.nickname}\n${pair.band.line}\n오늘 케미 ${pair.todayScore}점. 우리 케미 보기: ${inviteLinkForMe()}`;
   const ok = await d.copyText(text);
+  track('chemi_summary_copy', { score: pair.score });
   d.toast(ok === false ? '복사가 안 됐어요 · 길게 눌러 복사해 주세요' : '케미 요약을 복사했어요', { ms: 2600 });
 }
 
@@ -1335,6 +1447,7 @@ async function copyUrl(url) {
     d.toast('복사가 안 됐어요 · 링크를 길게 눌러 복사해 주세요', { ms: 3000 });
     return;
   }
+  track('invite_link_copy', { source: 'invite' });
   d.toast('링크를 복사했어요 · 붙여넣기로 보내면 돼요');
 }
 
@@ -1378,6 +1491,7 @@ document.addEventListener('click', async (ev) => {
   const el = ev.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
+  if (el.closest('.pt-home')) scheduleHomePreview();
   if (act === 'tab') {
     /* 탭은 늘 그 탭의 첫 화면으로 — 케미는 목록부터 */
     navigate(el.dataset.tab);
@@ -1412,6 +1526,7 @@ document.addEventListener('click', async (ev) => {
     const canvas = buildSelfCardCanvas();
     if (!canvas) return;
     app.selfDataUrl = canvas.toDataURL('image/png');
+    track('share_image_click', { kind: 'me' });
     await downloadCanvas(canvas, `saju_${app.state.me?.name || 'me'}.png`);
     d.toast('내 사주 카드를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
     return;
@@ -1420,8 +1535,37 @@ document.addEventListener('click', async (ev) => {
     const canvas = buildChemiPosterCanvas();
     if (!canvas) return;
     app.shareDataUrl = canvas.toDataURL('image/png');
+    track('share_image_click', { kind: 'chemi' });
     await downloadCanvas(canvas, `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`);
     d.toast('케미 포스터를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    return;
+  }
+  if (act === 'share-image') {
+    const kind = el.dataset.kind === 'me' ? 'me' : 'chemi';
+    const canvas = kind === 'me' ? buildSelfCardCanvas() : buildChemiPosterCanvas();
+    if (!canvas) return;
+    const url = canvas.toDataURL('image/png');
+    if (kind === 'me') app.selfDataUrl = url; else app.shareDataUrl = url;
+    track('share_image_click', { kind });
+    const filename = kind === 'me'
+      ? `saju_${app.state.me?.name || 'me'}.png`
+      : `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`;
+    /* 휴대폰에서는 공유 창으로 바로 보내고, 안 되면 파일로 저장한다 */
+    let shared = false;
+    try {
+      if (navigator.canShare && typeof window.File === 'function') {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
+        if (file && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: kind === 'me' ? '내 사주 카드' : '우리 케미 포스터' });
+          shared = true;
+        }
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+    if (!shared) await downloadCanvas(canvas, filename);
+    d.toast(shared ? '공유 창을 열었어요' : '결과 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
     return;
   }
   if (act === 'show-self-image') {
@@ -1439,19 +1583,31 @@ document.addEventListener('click', async (ev) => {
     const person = app.state.people.find((x) => x.id === el.dataset.id);
     if (!person) return;
     person.relation = el.dataset.rel;
+    app.ui.draftPartner = { ...(app.ui.draftPartner || {}), relation: person.relation };
     save();
     render();
     d.toast(`${person.name} · ${person.relation}으로 저장했어요`);
     return;
   }
   if (act === 'home-panel') {
-    app.ui.homePanel = el.dataset.panel === 'me' ? 'me' : 'chemi';
+    const prevPanel = app.ui.homePanel === 'me' ? 'me' : 'chemi';
+    const nextPanel = el.dataset.panel === 'me' ? 'me' : 'chemi';
+    app.ui.homePanel = nextPanel;
+    if (prevPanel !== nextPanel) track('mode_switch', { from: prevPanel, to: nextPanel });
     render();
     return;
   }
   if (act === 'go-me') { navigate('me'); return; }
   if (act === 'go-today') { navigate('today'); return; }
-  if (act === 'go-chemi') { navigate('chemi'); return; }
+  if (act === 'go-chemi') {
+    /* SEO 링크·홈에서 고른 관계가 있으면 그 관계로 열어 준다 */
+    const rel = app.ui.draftPartner?.relation;
+    const pid = app.state.lastPair?.bId;
+    const person = pid && pid !== PREVIEW_ID ? app.state.people.find((p) => p.id === pid) : null;
+    if (rel && person && person.relation !== rel) { person.relation = rel; save(); }
+    navigate('chemi');
+    return;
+  }
   if (act === 'go-calendar') { navigate('calendar'); return; }
   if (act === 'close-pair') { navigate('chemi', 'people'); return; }
   if (act === 'who-me') { sheetEditMe(); return; }
@@ -1971,6 +2127,7 @@ document.addEventListener('submit', async (ev) => {
       ? `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`
       : form.id === 'form-share-today' ? `today_${app.state.me?.name || 'me'}.png` : `saju_${app.state.me?.name || 'me'}.png`;
     await downloadCanvas(canvas, fname);
+    track('share_image_click', { kind: form.id === 'form-share' ? 'chemi' : 'me' });
     d.toast('이미지 저장을 시작했어요 · 안 보이면 아래 버튼으로 길게 눌러 저장해 주세요', { ms: 3200 });
     return;
   }
@@ -2014,6 +2171,11 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('input', (ev) => {
   const el = ev.target;
   if (el && el.dataset && el.dataset.hs) homeSyncField(el);
+  if (el && el.closest && el.closest('.pt-home')) scheduleHomePreview();
+});
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (el && el.closest && el.closest('.pt-home')) scheduleHomePreview();
 });
 
 /* 다시 입력하기 시작하면 칸 옆에 붙은 오류는 지운다 */
@@ -2035,6 +2197,7 @@ document.addEventListener('input', (ev) => {
     try { await loadLunar(); } catch (e) { /* 아래에서 양력으로 열화 */ }
   }
   const route = readHash();
+  const entry = readEntryParams();
   let badRoute = false;
   if (inv && inv.b) {
     app.invite = inv;
@@ -2049,6 +2212,14 @@ document.addEventListener('input', (ev) => {
     if (app.tab === 'chemi') app.ui.pairOpen = route.pairId !== 'people';
   }
   if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
+  /* SEO 개별 페이지에서 온 링크 — 모드(내 사주/케미)와 관계를 바로 골라 둔다 */
+  if (!app.invite) {
+    if (entry.mode) app.ui.homePanel = entry.mode;
+    if (entry.rel) app.ui.draftPartner = { ...(app.ui.draftPartner || {}), relation: entry.rel };
+    if (entry.mode || entry.rel) {
+      track('seo_page_view', { surface: 'app_landing', mode: entry.mode || 'chemi', rel: entry.rel || '' });
+    }
+  }
   if (app.tab === 'chemi' && route.pairId && route.pairId !== 'people' && route.pairId !== PREVIEW_ID) {
     const person = app.state.people.find((p) => p.id === route.pairId);
     if (person) {
@@ -2136,7 +2307,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '12.3.0',
+  version: '12.4.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

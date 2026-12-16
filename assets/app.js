@@ -8054,7 +8054,7 @@
       return null;
     }
   }
-  var APP_VERSION = "12.3.0";
+  var APP_VERSION = "12.4.0";
   function inviteUrl(payload) {
     const base2 = location.protocol === "file:" ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
     return `${base2}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
@@ -8221,7 +8221,7 @@
   }
 
   // src/core/lunar.js
-  var LUNAR_SRC = "assets/lunar.js?v=12.3.0";
+  var LUNAR_SRC = "assets/lunar.js?v=12.4.0";
   var loading = null;
   function bridge() {
     return typeof window !== "undefined" && window.__lunarBridge || null;
@@ -9914,12 +9914,18 @@
     const dr = app2.ui.draft || {};
     return {
       name: (_b = (_a = dr.name) != null ? _a : st2.name) != null ? _b : "",
-      birth: (_d = (_c = dr.birth) != null ? _c : st2.birth) != null ? _d : "",
+      birth: normBirth((_d = (_c = dr.birth) != null ? _c : st2.birth) != null ? _d : ""),
       time: (_e2 = dr.time) != null ? _e2 : st2.time || "",
       gender: (_g = (_f = dr.gender) != null ? _f : st2.gender) != null ? _g : "",
       cal: (_h = dr.cal) != null ? _h : st2.cal === "lunar" ? "lunar" : "solar",
       leap: dr.cal ? Boolean(dr.leap) : Boolean(st2.leap)
     };
+  }
+  function normBirth(v3) {
+    const s2 = String(v3 || "");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s2)) return s2;
+    const digits = s2.replace(/\D/g, "");
+    return digits.length === 8 ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}` : s2;
   }
   function homePartnerValues(app2) {
     var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k;
@@ -9928,7 +9934,7 @@
     const dr = app2.ui.draftPartner || {};
     return {
       name: (_c = (_b = dr.name) != null ? _b : saved.name) != null ? _c : "",
-      birth: (_e2 = (_d = dr.birth) != null ? _d : saved.birth) != null ? _e2 : "",
+      birth: normBirth((_e2 = (_d = dr.birth) != null ? _d : saved.birth) != null ? _e2 : ""),
       time: (_f = dr.time) != null ? _f : saved.time || "",
       gender: (_h = (_g = dr.gender) != null ? _g : saved.gender) != null ? _h : "",
       relation: (_j = (_i = dr.relation) != null ? _i : saved.relation) != null ? _j : "\uCE5C\uAD6C",
@@ -9944,8 +9950,9 @@
   function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, tilt = "l3", bg = "", note = "" }) {
     const cal = person.cal === "lunar" ? "lunar" : "solar";
     const hs = (k2) => meSync ? ` data-hs="me.${k2}"` : ` data-hs="partner.${k2}"`;
+    const tapeStyle = who === "you" ? "right:14px;top:-15px;transform:rotate(4deg)" : "left:14px;top:-15px;transform:rotate(-5deg)";
     return card(
-      `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
+      `${tape(tapeStyle)}
     <div class="pt-lab">${es4(kicker)} ${meSync && person.birth ? hand("\uC9C0\uB09C\uBC88 \uC815\uBCF4 \uCC44\uC6CC\uB480\uC5B4\uC694", 15) : ""}</div>
     <div class="pt-frow">
       <label class="pt-f"><span class="pt-fk">\uC774\uB984 <span class="pt-fopt">\uC120\uD0DD \xB7 16\uC790\uAE4C\uC9C0</span></span>
@@ -9990,8 +9997,9 @@
   }
   function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation, id, tilt, bg, note }) {
     const meta = [gender === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131", cal === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"].filter(Boolean).join(" \xB7 ");
+    const tapeStyle = who === "you" ? "right:14px;top:-15px;transform:rotate(4deg)" : "left:14px;top:-15px;transform:rotate(-5deg)";
     return card(
-      `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
+      `${tape(tapeStyle)}
     <div class="pt-lab">${es4(kicker)} ${note ? hand(note, 15) : ""}</div>
     <div class="pt-frow pt-namerow" style="align-items:center">
       <span class="pt-pname">${es4(name)}</span>
@@ -10005,62 +10013,88 @@
       { tilt, style: bg ? `background:${bg}` : "" }
     );
   }
+  function homePreviewInner(kind, info) {
+    if (kind === "me") {
+      if (!info) {
+        return `<div class="pt-pv-k">\u2600\uFE0F \uC624\uB298\uC758 \uD55C \uC904 \uBBF8\uB9AC\uBCF4\uAE30</div>
+        <div class="pt-pv-t">\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uC810\uC218\uC640 \uD55C \uC904\uC744 \uBC14\uB85C \uBBF8\uB9AC \uBCF4\uC5EC\uB4DC\uB824\uC694.</div>`;
+      }
+      return `<div class="pt-pv-k">\u2600\uFE0F \uC624\uB298\uC758 \uD55C \uC904 \uBBF8\uB9AC\uBCF4\uAE30 \xB7 ${es4(String(info.score))}\uC810</div>
+      <div class="pt-pv-t">\u201C${es4(info.line || "")}\u201D</div>
+      <button type="button" class="pt-pv-link" data-act="home-panel" data-panel="chemi">\uCE5C\uAD6C\uB098 \uC5F0\uC778\uACFC \uCF00\uBBF8\uB3C4 \uBC14\uB85C \uB9DE\uCDB0\uBCFC\uAE4C\uC694? \u2192</button>`;
+    }
+    if (!info) {
+      return `<div class="pt-pv-k">\u{1F49E} \uC624\uB298\uC758 \uCF00\uBBF8 \uBBF8\uB9AC\uBCF4\uAE30</div>
+      <div class="pt-pv-t">\uB450 \uC0AC\uB78C \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uCF00\uBBF8 \uC810\uC218\uC640 \uD55C \uC904\uC744 \uBBF8\uB9AC \uBCF4\uC5EC\uB4DC\uB824\uC694.</div>`;
+    }
+    return `<div class="pt-pv-k">\u{1F49E} ${es4(info.title || "")} \xB7 \uC624\uB298 \uCF00\uBBF8 ${es4(String(info.score))}\uC810</div>
+    <div class="pt-pv-t">\u201C${es4(info.line || "")}\u201D</div>`;
+  }
+  function shareCta(kind) {
+    const isMe = kind === "me";
+    return `<div class="pt-share ${isMe ? "me" : "chemi"}" data-share="${kind}">
+    <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${kind}">\u{1F4F8} \uACB0\uACFC \uC774\uBBF8\uC9C0 \uC800\uC7A5\uD558\uACE0 \uACF5\uC720\uD558\uAE30</button>
+    <div class="pt-share-sub">
+      <button type="button" class="pt-share-subbtn" data-act="open-invite">\u{1F517} \uCD08\uB300 \uB9C1\uD06C \uBCF4\uB0B4\uAE30</button>
+      ${isMe ? '<button type="button" class="pt-share-subbtn" data-act="open-self-share">\u{1F4AC} \uCE74\uD1A1\xB7\uC778\uC2A4\uD0C0\uC6A9 \uCE74\uB4DC</button>' : '<button type="button" class="pt-share-subbtn" data-act="copy-chemi">\u{1F4AC} \uCE74\uD1A1\xB7\uC778\uC2A4\uD0C0\uC6A9 \uCE74\uB4DC</button>'}
+    </div>
+  </div>`;
+  }
   function renderHome2(app2) {
-    var _a, _b, _c, _d, _e2;
+    var _a, _b, _c, _d;
     const me2 = homeMeValues(app2);
     const partner = homePartnerValues(app2);
     const panel = app2.ui.homePanel === "me" ? "me" : "chemi";
+    const isMe = panel === "me";
     const meSaved = Boolean((_a = app2.state.me) == null ? void 0 : _a.birth);
     const partnerId = ((_b = app2.state.lastPair) == null ? void 0 : _b.bId) || "";
     const partnerSaved = Boolean(partnerId && ((_c = app2.state.people.find((p3) => p3.id === partnerId)) == null ? void 0 : _c.birth));
-    const h2 = app2.todayHub;
-    const el2 = ((_d = app2.today) == null ? void 0 : _d.stemElement) || "";
     const now = app2.todayDate || /* @__PURE__ */ new Date();
-    const meName = ((_e2 = app2.state.me) == null ? void 0 : _e2.name) || "\uB098";
-    const logoStickers = `${stamp("\uC778\uC99D", "right:-22px;top:12px;font-size:12px")}
-    <span class="pt-sticker" style="left:-24px;bottom:18px;transform:rotate(-9deg);background:#fef9c3">\u2605</span>
-    <span class="pt-sticker" style="right:-12px;bottom:-11px;transform:rotate(8deg);background:var(--pt-water-bg)">${meSaved ? `\uC624\uB298 ${h2 ? h2.score : "\u2013"}\uC810` : "\uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74"}</span>`;
+    const meName = ((_d = app2.state.me) == null ? void 0 : _d.name) || "\uB098";
     const meBlock = meSaved ? `${savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3", note: "\uC9C0\uB09C\uBC88 \uC815\uBCF4 \uCC44\uC6CC\uB480\uC5B4\uC694" })}
       <button type="button" class="pt-btn" data-act="go-me">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>
+      <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner("me", null)}</div>
       <p class="pt-note">\uBC14\uAFB8\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694</p>` : `<form id="form-home-me" autocomplete="off">
       ${homePersonCard({ prefix: "hm", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
       <button type="submit" class="pt-btn">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>
-      <p class="pt-note">\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>
+      <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner("me", null)}</div>
     </form>`;
     const pairBlock = meSaved && partnerSaved ? `<div class="pt-hcols">
         ${savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" })}
         ${savedPersonCard({ who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", name: partner.name, birth: birthText2(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: "r3", bg: "var(--pt-earth-bg)" })}
       </div>
-      <button type="button" class="pt-btn" data-act="go-chemi">\uB450 \uC0AC\uB78C\uC758 \uACB0 \uC5F4\uC5B4\uBCF4\uAE30</button>
+      <button type="button" class="pt-btn" data-act="go-chemi">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
+      <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner("chemi", null)}</div>
       ${app2.people.length ? `<div class="pt-handcenter">${hand("\uC0C1\uB300\uB97C \uBC14\uAFB8\uB824\uBA74 \uC0AC\uB78C \uCE74\uB4DC\uB97C \uB20C\uB7EC\uC694", 15)}</div>` : ""}` : `<form id="form-home-chemi" autocomplete="off">
       <div class="pt-hcols">
         ${meSaved ? savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" }) : homePersonCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
         ${homePersonCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true, tilt: "r3", bg: "var(--pt-earth-bg)" })}
       </div>
-      <button type="submit" class="pt-btn">\uB450 \uC0AC\uB78C\uC758 \uACB0 \uC5F4\uC5B4\uBCF4\uAE30</button>
+      <button type="submit" class="pt-btn">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
+      <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner("chemi", null)}</div>
       <div class="pt-handcenter">${hand(app2.people.length ? "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0!" : "\uC0C1\uB300 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694", 15)}</div>
     </form>`;
     return `<div class="pt-view on" id="pt-v-home">
-  <div class="pt-home pt-grain">
+  <div class="pt-home pt-grain" data-mode="${panel}">
     <div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad24(now.getMonth() + 1)}</span></div>
     <div class="pt-hero">
-      <div class="pt-logo-wrap" data-act="go-chemi">
-        <div class="pt-logo-box">
-          <div class="pt-logo-word">\uCF00\uBBF8</div>
-          <div class="pt-logo-hand">\uC0DD\uC77C \uD558\uB098\uB85C</div>
-        </div>
-        ${logoStickers}
-      </div>
-      <div class="pt-hero-h">\uC0DD\uC77C \uD558\uB098\uB85C,<br>\uB0B4 \uC0AC\uC8FC \uC804\uBD80.</div>
-      <div class="pt-sub pt-hero-sub">\uB0B4 \uC0AC\uC8FC\uB3C4, \uB450 \uC0AC\uB78C \uC0AC\uC774\uB3C4 \uC0DD\uC77C \uD558\uB098\uB85C \uC5F4\uB824\uC694.</div>
-      <div class="pt-handcenter">${hand(meSaved && el2 ? `\uC624\uB298\uC740 ${elLab(el2)}\uC758 \uB0A0!` : "\uC0DD\uC77C\uB9CC \uC788\uC73C\uBA74 \uB3FC\uC694 \xB7 \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694", 18)}</div>
+      <div class="pt-hero-h">${isMe ? "\uC0DD\uC77C \uD558\uB098\uB85C,<br>\uB0B4 \uC0AC\uC8FC \uC804\uBD80." : "\uB458\uC758 \uC0DD\uC77C\uB85C,<br>\uC6B0\uB9AC \uC0AC\uC774 \uC804\uBD80."}</div>
+      <div class="pt-sub pt-hero-sub">${isMe ? "\uAC00\uC785 \uC5C6\uC774 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uD0C0\uACE0\uB09C \uACB0\uAE4C\uC9C0 \uBC14\uB85C \uC5F4\uB824\uC694." : "\uCE5C\uAD6C\xB7\uB3D9\uB8CC\xB7\uC5F0\uC778, \uB450 \uC0AC\uB78C \uACB0\uC774 \uC5B4\uB514\uC11C \uD1B5\uD558\uB294\uC9C0 \uBC14\uB85C \uBD10\uC694."}</div>
     </div>
-    <div class="pt-modes">
-      ${chip("\uB0B4 \uC0AC\uC8FC \uBCF4\uAE30", "home-panel", 'data-panel="me"', panel === "me")}
-      ${chip("\uCF00\uBBF8 \uBCF4\uAE30", "home-panel", 'data-panel="chemi"', panel === "chemi")}
+    <div class="pt-modes" role="tablist" aria-label="\uC785\uB825 \uAC08\uB798">
+      <button type="button" role="tab" class="pt-chip pt-mode ${isMe ? "on on-me" : "off"}" data-act="home-panel" data-panel="me" aria-selected="${isMe}">\u{1F464} \uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
+      <button type="button" role="tab" class="pt-chip pt-mode ${isMe ? "off" : "on on-chemi"}" data-act="home-panel" data-panel="chemi" aria-selected="${!isMe}">\u{1F49E} \uCF00\uBBF8 \uBCF4\uAE30</button>
     </div>
-    <section class="pt-hpanel" data-hpanel="me" ${panel === "me" ? "" : "hidden"}>${meBlock}</section>
-    <section class="pt-hpanel" data-hpanel="chemi" ${panel === "chemi" ? "" : "hidden"}>${pairBlock}</section>
+    <div class="pt-privacy">\u{1F512} \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC548\uC804\uD558\uAC8C \uC800\uC7A5\uB3FC\uC694</div>
+    <section class="pt-hpanel" data-hpanel="me" ${isMe ? "" : "hidden"}>${meBlock}</section>
+    <section class="pt-hpanel" data-hpanel="chemi" ${isMe ? "hidden" : ""}>${pairBlock}</section>
+    <nav class="pt-seo-links" aria-label="\uC0AC\uC8FC \uAC00\uC774\uB4DC">
+      <span class="pt-seo-k">\uC0AC\uC8FC \uAC00\uC774\uB4DC</span>
+      <a href="./today/">\uC624\uB298\uC758 \uC0AC\uC8FC \uC6B4\uC138</a>
+      <a href="./couple/">\uCEE4\uD50C \uC0AC\uC8FC \uAD81\uD569</a>
+      <a href="./work/">\uC9C1\uC7A5 \uB3D9\uB8CC \uCF00\uBBF8</a>
+      <a href="./friend/">\uCE5C\uAD6C \uCF00\uBBF8</a>
+    </nav>
   </div>
   </div>`;
   }
@@ -10151,6 +10185,7 @@
       { tilt: "l2", cls: "pt-tall", tap: "today-lucky", tapLabel: "\uC5EC\uAE30\uB85C!", style: "background:var(--pt-earth-bg)" }
     )}
     </div>
+    ${shareCta("me")}
     ${card(
       `${lab("\uBD84\uC57C\uBCC4 \uC6B4\uC138")}<div class="pt-rows">${pts.map(ptLine).join("")}</div>`,
       { cls: "pt-slim", tap: "today-areas", tapLabel: "\uBD84\uC57C\uBCC4\uB85C \uB354 \uBCF4\uAE30" }
@@ -10170,11 +10205,6 @@
       { tilt: "r2", cls: "pt-third", style: "background:var(--pt-wood-bg)" }
     )}
     </div>
-    ${card(
-      `${lab("\uC624\uB298\uC758 \uD55C\uB9C8\uB514")}<div class="pt-big pt-quote">\u201C${es4(clip(h2.summary.headline || h2.amulet, 44))}\u201D</div>
-      <div class="pt-tags">${chip("\uC2DC\uAC04\uB300\uBCC4 \uD750\uB984 \uBCF4\uAE30", "open-flow-sheet")}${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}</div>`,
-      { cls: "pt-slim", tap: "today-quote", tapLabel: "\uD55C\uB9C8\uB514 \uC790\uC138\uD788" }
-    )}
   </section>`;
   }
   function meIljuPage(app2) {
@@ -10484,6 +10514,7 @@
     )}
       </div>
     </div>
+    ${shareCta("chemi")}
     ${card(
       `${lab("\uC810\uC218 \uAD6C\uC131")}
       <div class="pt-rows">
@@ -11519,6 +11550,130 @@
   function uid() {
     return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   }
+  function track(name, params = {}) {
+    try {
+      if (typeof window !== "undefined" && typeof window.gtag === "function") window.gtag("event", name, params);
+    } catch (e2) {
+    }
+  }
+  function readEntryParams() {
+    try {
+      const q3 = new URLSearchParams(location.search);
+      const rawMode = String(q3.get("mode") || "").toLowerCase();
+      const rawRel = String(q3.get("rel") || "").trim().toLowerCase();
+      const REL_MAP = {
+        couple: "\uC5F0\uC778",
+        love: "\uC5F0\uC778",
+        \uC5F0\uC778: "\uC5F0\uC778",
+        work: "\uB3D9\uB8CC",
+        coworker: "\uB3D9\uB8CC",
+        colleague: "\uB3D9\uB8CC",
+        \uB3D9\uB8CC: "\uB3D9\uB8CC",
+        friend: "\uCE5C\uAD6C",
+        \uCE5C\uAD6C: "\uCE5C\uAD6C"
+      };
+      return {
+        mode: rawMode === "me" ? "me" : rawMode === "chemi" ? "chemi" : "",
+        rel: REL_MAP[rawRel] || ""
+      };
+    } catch (e2) {
+      return { mode: "", rel: "" };
+    }
+  }
+  function previewMeRaw(prefix) {
+    const el2 = document.getElementById(`${prefix}-birth`);
+    if (el2) {
+      const p3 = readPerson(prefix);
+      if (!p3.birth) return null;
+      return { ...p3, name: p3.name || "\uB098" };
+    }
+    const me2 = app.state.me;
+    if (me2 == null ? void 0 : me2.birth) return { ...me2, name: me2.name || "\uB098" };
+    return null;
+  }
+  function previewPartnerRaw() {
+    var _a, _b, _c, _d;
+    const el2 = document.getElementById("hp-birth");
+    if (el2) {
+      const p3 = readPerson("hp");
+      if (!p3.birth) return null;
+      return { ...p3, name: p3.name || "\uC0C1\uB300", relation: p3.relation || ((_a = app.ui.draftPartner) == null ? void 0 : _a.relation) || "\uCE5C\uAD6C" };
+    }
+    const id = (_b = app.state.lastPair) == null ? void 0 : _b.bId;
+    const saved = id && app.state.people.find((x2) => x2.id === id) || app.state.people[app.state.people.length - 1];
+    if (saved == null ? void 0 : saved.birth) return { ...saved, name: saved.name || "\uC0C1\uB300", relation: (_d = (_c = app.ui.draftPartner) == null ? void 0 : _c.relation) != null ? _d : saved.relation };
+    return null;
+  }
+  function previewMeInfo(raw) {
+    if (!raw || !raw.birth) return null;
+    if (raw.cal === "lunar" && !bridge()) return null;
+    try {
+      const person = decorate({
+        id: "preview-me",
+        name: raw.name || "\uB098",
+        birth: raw.birth,
+        time: raw.time || "",
+        gender: raw.gender || "F",
+        cal: raw.cal === "lunar" ? "lunar" : "solar",
+        leap: Boolean(raw.leap),
+        raw: { ...raw }
+      });
+      const self = buildSelfReport(person, app.today);
+      const fortune = buildToday(person, app.today, self.balance, app.todayDate);
+      const hub = buildTodayHub(person, app.today, self, null, fortune, app.todayDate);
+      return { score: hub.score, line: hub.summary.headline || hub.summary.line };
+    } catch (e2) {
+      return null;
+    }
+  }
+  function previewChemiInfo(meRaw, partnerRaw) {
+    var _a, _b, _c;
+    if (!meRaw || !partnerRaw || !meRaw.birth || !partnerRaw.birth) return null;
+    if ((meRaw.cal === "lunar" || partnerRaw.cal === "lunar") && !bridge()) return null;
+    try {
+      const a2 = decorate({
+        id: "preview-me",
+        name: meRaw.name || "\uB098",
+        birth: meRaw.birth,
+        time: meRaw.time || "",
+        gender: meRaw.gender || "F",
+        cal: meRaw.cal === "lunar" ? "lunar" : "solar",
+        leap: Boolean(meRaw.leap),
+        raw: { ...meRaw }
+      });
+      const b2 = decorate({
+        id: "preview-you",
+        name: partnerRaw.name || "\uC0C1\uB300",
+        birth: partnerRaw.birth,
+        time: partnerRaw.time || "",
+        gender: partnerRaw.gender || "F",
+        cal: partnerRaw.cal === "lunar" ? "lunar" : "solar",
+        leap: Boolean(partnerRaw.leap),
+        raw: { ...partnerRaw }
+      });
+      const pair2 = analyzePair(a2, b2, app.today);
+      const day = todayPairView(pair2, app.today, pairGolden(pair2, app.today).label);
+      return {
+        title: `${a2.name} \xD7 ${b2.name}`,
+        score: pair2.todayScore,
+        line: ((_a = day.between) == null ? void 0 : _a.head) || ((_b = day.between) == null ? void 0 : _b.advice) || ((_c = pair2.todayBand) == null ? void 0 : _c.line) || ""
+      };
+    } catch (e2) {
+      return null;
+    }
+  }
+  function refreshHomePreview() {
+    const meBox = document.getElementById("home-pv-me");
+    if (meBox) meBox.innerHTML = homePreviewInner("me", previewMeInfo(previewMeRaw("hm")));
+    const chBox = document.getElementById("home-pv-chemi");
+    if (chBox) chBox.innerHTML = homePreviewInner("chemi", previewChemiInfo(previewMeRaw("hc"), previewPartnerRaw()));
+  }
+  var previewTimer = 0;
+  function scheduleHomePreview() {
+    if (!document.getElementById("pt-v-home")) return;
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(refreshHomePreview, 180);
+  }
   function derive() {
     var _a, _b;
     app.todayDate = /* @__PURE__ */ new Date();
@@ -11664,6 +11819,8 @@
       return;
     }
     applyTabState(isInput ? "chemi" : tab, pairId);
+    if (normTab(tab) === "me") track("view_me_saju", { via: "navigate" });
+    else if (normTab(tab) === "chemi") track("view_chemi", { via: "navigate" });
     if (normTab(tab) === "home") app.ui.homePanel = "chemi";
     if (!app.ui.paperPage) app.ui.paperPage = {};
     if (normTab(tab) === "chemi") app.ui.paperPage.chemi = pairId && pairId !== "people" ? 1 : 0;
@@ -11782,6 +11939,7 @@
     const keepBento = opts.keep === true && prevBento ? { top: prevBento.scrollTop, page: prevBento.dataset.bentoPage || "" } : null;
     root.innerHTML = currentView();
     mountPaper(app);
+    if (app.tab === "home" && !app.invite) refreshHomePreview();
     const next = root.querySelector(".feed");
     if (next) {
       const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
@@ -12380,10 +12538,10 @@
       p3.toggleAttribute("inert", !on);
       p3.setAttribute("aria-hidden", on ? "false" : "true");
     });
-    const track = main.querySelector("[data-home-track]");
-    if (track) {
-      track.style.transition = opts.animate === false ? "none" : "transform .26s cubic-bezier(.22,.61,.36,1)";
-      track.style.transform = `translate3d(${panel === "me" ? "0%" : "-50%"}, 0, 0)`;
+    const track2 = main.querySelector("[data-home-track]");
+    if (track2) {
+      track2.style.transition = opts.animate === false ? "none" : "transform .26s cubic-bezier(.22,.61,.36,1)";
+      track2.style.transform = `translate3d(${panel === "me" ? "0%" : "-50%"}, 0, 0)`;
     }
   }
   async function submitHomeMe(form) {
@@ -12456,6 +12614,7 @@
 ${pair2.band.line}
 \uC624\uB298 \uCF00\uBBF8 ${pair2.todayScore}\uC810. \uC6B0\uB9AC \uCF00\uBBF8 \uBCF4\uAE30: ${inviteLinkForMe()}`;
     const ok = await copyText(text);
+    track("chemi_summary_copy", { score: pair2.score });
     toast(ok === false ? "\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694" : "\uCF00\uBBF8 \uC694\uC57D\uC744 \uBCF5\uC0AC\uD588\uC5B4\uC694", { ms: 2600 });
   }
   async function copyUrl(url) {
@@ -12464,6 +12623,7 @@ ${pair2.band.line}
       toast("\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uB9C1\uD06C\uB97C \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694", { ms: 3e3 });
       return;
     }
+    track("invite_link_copy", { source: "invite" });
     toast("\uB9C1\uD06C\uB97C \uBCF5\uC0AC\uD588\uC5B4\uC694 \xB7 \uBD99\uC5EC\uB123\uAE30\uB85C \uBCF4\uB0B4\uBA74 \uB3FC\uC694");
   }
   function showImageOverlay(url) {
@@ -12496,10 +12656,11 @@ ${pair2.band.line}
     el2.click();
   });
   document.addEventListener("click", async (ev) => {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v;
     const el2 = ev.target.closest("[data-act]");
     if (!el2) return;
     const act = el2.dataset.act;
+    if (el2.closest(".pt-home")) scheduleHomePreview();
     if (act === "tab") {
       navigate(el2.dataset.tab);
       return;
@@ -12547,6 +12708,7 @@ ${pair2.band.line}
       const canvas = buildSelfCardCanvas();
       if (!canvas) return;
       app.selfDataUrl = canvas.toDataURL("image/png");
+      track("share_image_click", { kind: "me" });
       await downloadCanvas(canvas, `saju_${((_a = app.state.me) == null ? void 0 : _a.name) || "me"}.png`);
       toast("\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC\uB97C \uC800\uC7A5\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", { ms: 3e3 });
       return;
@@ -12555,8 +12717,35 @@ ${pair2.band.line}
       const canvas = buildChemiPosterCanvas();
       if (!canvas) return;
       app.shareDataUrl = canvas.toDataURL("image/png");
+      track("share_image_click", { kind: "chemi" });
       await downloadCanvas(canvas, `chemi_${(_b = app.pair) == null ? void 0 : _b.a.name}_${(_c = app.pair) == null ? void 0 : _c.b.name}.png`);
       toast("\uCF00\uBBF8 \uD3EC\uC2A4\uD130\uB97C \uC800\uC7A5\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", { ms: 3e3 });
+      return;
+    }
+    if (act === "share-image") {
+      const kind = el2.dataset.kind === "me" ? "me" : "chemi";
+      const canvas = kind === "me" ? buildSelfCardCanvas() : buildChemiPosterCanvas();
+      if (!canvas) return;
+      const url = canvas.toDataURL("image/png");
+      if (kind === "me") app.selfDataUrl = url;
+      else app.shareDataUrl = url;
+      track("share_image_click", { kind });
+      const filename = kind === "me" ? `saju_${((_d = app.state.me) == null ? void 0 : _d.name) || "me"}.png` : `chemi_${(_e2 = app.pair) == null ? void 0 : _e2.a.name}_${(_f = app.pair) == null ? void 0 : _f.b.name}.png`;
+      let shared = false;
+      try {
+        if (navigator.canShare && typeof window.File === "function") {
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+          const file = blob ? new File([blob], filename, { type: "image/png" }) : null;
+          if (file && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: kind === "me" ? "\uB0B4 \uC0AC\uC8FC \uCE74\uB4DC" : "\uC6B0\uB9AC \uCF00\uBBF8 \uD3EC\uC2A4\uD130" });
+            shared = true;
+          }
+        }
+      } catch (e2) {
+        if (e2 && e2.name === "AbortError") return;
+      }
+      if (!shared) await downloadCanvas(canvas, filename);
+      toast(shared ? "\uACF5\uC720 \uCC3D\uC744 \uC5F4\uC5C8\uC5B4\uC694" : "\uACB0\uACFC \uC774\uBBF8\uC9C0\uB97C \uC800\uC7A5\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", { ms: 3e3 });
       return;
     }
     if (act === "show-self-image") {
@@ -12577,13 +12766,17 @@ ${pair2.band.line}
       const person = app.state.people.find((x2) => x2.id === el2.dataset.id);
       if (!person) return;
       person.relation = el2.dataset.rel;
+      app.ui.draftPartner = { ...app.ui.draftPartner || {}, relation: person.relation };
       save();
       render();
       toast(`${person.name} \xB7 ${person.relation}\uC73C\uB85C \uC800\uC7A5\uD588\uC5B4\uC694`);
       return;
     }
     if (act === "home-panel") {
-      app.ui.homePanel = el2.dataset.panel === "me" ? "me" : "chemi";
+      const prevPanel = app.ui.homePanel === "me" ? "me" : "chemi";
+      const nextPanel = el2.dataset.panel === "me" ? "me" : "chemi";
+      app.ui.homePanel = nextPanel;
+      if (prevPanel !== nextPanel) track("mode_switch", { from: prevPanel, to: nextPanel });
       render();
       return;
     }
@@ -12596,6 +12789,13 @@ ${pair2.band.line}
       return;
     }
     if (act === "go-chemi") {
+      const rel = (_g = app.ui.draftPartner) == null ? void 0 : _g.relation;
+      const pid = (_h = app.state.lastPair) == null ? void 0 : _h.bId;
+      const person = pid && pid !== PREVIEW_ID ? app.state.people.find((p3) => p3.id === pid) : null;
+      if (rel && person && person.relation !== rel) {
+        person.relation = rel;
+        save();
+      }
       navigate("chemi");
       return;
     }
@@ -12633,7 +12833,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "next-person") {
-      const cur = (_d = app.state.lastPair) == null ? void 0 : _d.bId;
+      const cur = (_i = app.state.lastPair) == null ? void 0 : _i.bId;
       const idx = app.people.findIndex((p3) => p3.id === cur);
       if (app.people.length < 2) {
         toast("\uB2E4\uB978 \uC0AC\uB78C\uC744 \uBA3C\uC800 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694");
@@ -12644,7 +12844,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "compare-others") {
-      const cur = (_e2 = app.state.lastPair) == null ? void 0 : _e2.bId;
+      const cur = (_j = app.state.lastPair) == null ? void 0 : _j.bId;
       const others = app.people.filter((p3) => p3.id !== cur).slice(0, 2).map((p3) => p3.id);
       if (!others.length) {
         navigate("input");
@@ -12668,8 +12868,8 @@ ${pair2.band.line}
       const sd = app.sajuDetail;
       if (!sd) return;
       app.ui.pillar = key;
-      const p3 = (_f = sd.panels) == null ? void 0 : _f[key];
-      const salGroup = (_h = (_g = sd.sinsalStory) == null ? void 0 : _g.groups) == null ? void 0 : _h.find((g2) => g2.key === key);
+      const p3 = (_k = sd.panels) == null ? void 0 : _k[key];
+      const salGroup = (_m = (_l = sd.sinsalStory) == null ? void 0 : _l.groups) == null ? void 0 : _m.find((g2) => g2.key === key);
       const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
       const salBlock = salList.length ? `<div class="divider"></div>
       <div class="tgbox">
@@ -12803,7 +13003,7 @@ ${pair2.band.line}
     }
     if (act === "jump-month") {
       const m2 = Number(el2.dataset.month);
-      app.ui.month = { y: (_j = (_i = app.ui.month) == null ? void 0 : _i.y) != null ? _j : app.todayDate.getFullYear(), m: m2 };
+      app.ui.month = { y: (_o = (_n = app.ui.month) == null ? void 0 : _n.y) != null ? _o : app.todayDate.getFullYear(), m: m2 };
       const first = new Date(app.ui.month.y, m2 - 1, 1);
       app.ui.selectedDate = isoOf2(first);
       closeSheet();
@@ -12955,7 +13155,7 @@ ${pair2.band.line}
     }
     if (act === "toggle-acc") {
       app.ui.accOpen = !app.ui.accOpen;
-      (_k = document.querySelector(".acc")) == null ? void 0 : _k.classList.toggle("open", app.ui.accOpen);
+      (_p = document.querySelector(".acc")) == null ? void 0 : _p.classList.toggle("open", app.ui.accOpen);
       return;
     }
     if (act === "open-today-share") {
@@ -12975,7 +13175,7 @@ ${pair2.band.line}
         const total = wrap.querySelectorAll('[data-act="check-item"]').length;
         const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
         count.textContent = `${now}/${total}`;
-        const chapTag = (_l = el2.closest("[data-hub-chapter]")) == null ? void 0 : _l.querySelector("[data-chap-check]");
+        const chapTag = (_q = el2.closest("[data-hub-chapter]")) == null ? void 0 : _q.querySelector("[data-chap-check]");
         if (chapTag) chapTag.textContent = ` \xB7 \uCCB4\uD06C ${now}/${total}`;
       }
       return;
@@ -13032,14 +13232,14 @@ ${pair2.band.line}
     if (act === "remove-person") {
       const id = el2.dataset.id;
       app.state.people = app.state.people.filter((p3) => p3.id !== id);
-      const wasOpen = ((_m = app.state.lastPair) == null ? void 0 : _m.bId) === id;
+      const wasOpen = ((_r = app.state.lastPair) == null ? void 0 : _r.bId) === id;
       if (wasOpen) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
       save();
       toast("\uC0AD\uC81C\uD588\uC5B4\uC694");
       if (app.tab === "chemi" && app.ui.pairOpen) {
-        const nextId = wasOpen ? ((_n = app.state.lastPair) == null ? void 0 : _n.bId) || "" : ((_o = app.state.lastPair) == null ? void 0 : _o.bId) || "";
+        const nextId = wasOpen ? ((_s = app.state.lastPair) == null ? void 0 : _s.bId) || "" : ((_t = app.state.lastPair) == null ? void 0 : _t.bId) || "";
         closeSheetTo("chemi", nextId);
         return;
       }
@@ -13065,7 +13265,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "invite-save") {
-      if (!app.state.me && ((_p = app.inviteSaved) == null ? void 0 : _p.me)) app.state.me = app.inviteSaved.me;
+      if (!app.state.me && ((_u = app.inviteSaved) == null ? void 0 : _u.me)) app.state.me = app.inviteSaved.me;
       const inv = app.invite;
       const invName = String((inv == null ? void 0 : inv.n) || "").trim() || "\uCE5C\uAD6C";
       if (inv && !app.state.people.some((p3) => p3.birth === inv.b && p3.name === invName)) {
@@ -13087,7 +13287,7 @@ ${pair2.band.line}
       app.invite = null;
       app.inviteSaved = null;
       app.ui.pairOpen = true;
-      navigate("chemi", ((_q = app.state.lastPair) == null ? void 0 : _q.bId) || "", { replace: true });
+      navigate("chemi", ((_v = app.state.lastPair) == null ? void 0 : _v.bId) || "", { replace: true });
       return;
     }
     if (act === "invite-restart") {
@@ -13176,6 +13376,7 @@ ${pair2.band.line}
       const canvas = document.getElementById(canvasId);
       const fname = form.id === "form-share" ? `chemi_${(_a = app.pair) == null ? void 0 : _a.a.name}_${(_b = app.pair) == null ? void 0 : _b.b.name}.png` : form.id === "form-share-today" ? `today_${((_c = app.state.me) == null ? void 0 : _c.name) || "me"}.png` : `saju_${((_d = app.state.me) == null ? void 0 : _d.name) || "me"}.png`;
       await downloadCanvas(canvas, fname);
+      track("share_image_click", { kind: form.id === "form-share" ? "chemi" : "me" });
       toast("\uC774\uBBF8\uC9C0 \uC800\uC7A5\uC744 \uC2DC\uC791\uD588\uC5B4\uC694 \xB7 \uC548 \uBCF4\uC774\uBA74 \uC544\uB798 \uBC84\uD2BC\uC73C\uB85C \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5\uD574 \uC8FC\uC138\uC694", { ms: 3200 });
       return;
     }
@@ -13221,6 +13422,11 @@ ${pair2.band.line}
   document.addEventListener("input", (ev) => {
     const el2 = ev.target;
     if (el2 && el2.dataset && el2.dataset.hs) homeSyncField(el2);
+    if (el2 && el2.closest && el2.closest(".pt-home")) scheduleHomePreview();
+  });
+  document.addEventListener("change", (ev) => {
+    const el2 = ev.target;
+    if (el2 && el2.closest && el2.closest(".pt-home")) scheduleHomePreview();
   });
   document.addEventListener("input", (ev) => {
     const form = ev.target.closest("form");
@@ -13244,6 +13450,7 @@ ${pair2.band.line}
       }
     }
     const route = readHash();
+    const entry = readEntryParams();
     let badRoute = false;
     if (inv && inv.b) {
       app.invite = inv;
@@ -13256,6 +13463,13 @@ ${pair2.band.line}
       if (app.tab === "chemi") app.ui.pairOpen = route.pairId !== "people";
     }
     if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
+    if (!app.invite) {
+      if (entry.mode) app.ui.homePanel = entry.mode;
+      if (entry.rel) app.ui.draftPartner = { ...app.ui.draftPartner || {}, relation: entry.rel };
+      if (entry.mode || entry.rel) {
+        track("seo_page_view", { surface: "app_landing", mode: entry.mode || "chemi", rel: entry.rel || "" });
+      }
+    }
     if (app.tab === "chemi" && route.pairId && route.pairId !== "people" && route.pairId !== PREVIEW_ID) {
       const person = app.state.people.find((p3) => p3.id === route.pairId);
       if (person) {
@@ -13373,7 +13587,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "12.3.0",
+    version: "12.4.0",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

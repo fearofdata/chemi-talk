@@ -247,6 +247,74 @@
 .pt-hcols .pt-pmeta { flex: 1 0 100%; order: 3; margin-top: 0; }
 .pt-hcols .pt-birthline { margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* ── v12.4 홈 — 모드 필 · 안심 배너 · 미리보기 · 가이드 링크 ── */
+.pt-phone { --pt-me: #15803d; --pt-chemi: #be185d; }
+.pt-home .pt-hero { margin-top: 8px; margin-bottom: 6px; }
+.pt-home .pt-hero-h { margin-top: 4px; font-size: 26px; line-height: 1.25; }
+.pt-home .pt-hero-sub { margin-top: 4px; }
+.pt-modes { justify-content: center; margin: 12px 0 10px; }
+.pt-modes .pt-mode {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 14px;
+  font-size: 13px; font-weight: 800; border: 1.5px solid var(--pt-ink);
+  background: rgba(255, 255, 255, .65); color: var(--pt-muted); opacity: .48; transition: opacity .15s, background .15s;
+}
+.pt-modes .pt-mode.on { opacity: 1; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.pt-modes .pt-mode.on-me { background: var(--pt-me); border-color: var(--pt-me); box-shadow: 0 3px 0 var(--pt-ink); }
+.pt-modes .pt-mode.on-chemi { background: var(--pt-chemi); border-color: var(--pt-chemi); box-shadow: 0 3px 0 var(--pt-ink); }
+.pt-privacy {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  background: #fdf2f8; border: 1.5px solid #db2777; border-radius: 10px;
+  padding: 6px 10px; margin: 0 0 10px; font-size: 12px; font-weight: 700; color: #9d174d;
+  position: relative; z-index: 2;
+}
+.pt-home[data-mode="me"] .pt-privacy { background: #ecfdf5; border-color: #16a34a; color: #166534; }
+.pt-home .pt-hcols { align-items: stretch; }
+.pt-home .pt-hcols > .pt-card { display: flex; flex-direction: column; }
+.pt-home .pt-hcols > .pt-card .pt-tags { margin-top: auto; padding-top: 5px; }
+.pt-home .pt-f:focus-within { background: rgba(21, 128, 61, .06); border-radius: 5px 5px 0 0; }
+.pt-home[data-mode="chemi"] .pt-f:focus-within { background: rgba(190, 24, 93, .06); }
+.pt-home .pt-f:focus-within .pt-fk { color: var(--pt-me); font-weight: 800; }
+.pt-home[data-mode="chemi"] .pt-f:focus-within .pt-fk { color: var(--pt-chemi); }
+.pt-in:focus { border-bottom: 2px solid var(--pt-me); }
+.pt-home[data-mode="chemi"] .pt-in:focus { border-bottom-color: var(--pt-chemi); }
+.pt-preview {
+  margin-top: 10px; padding: 11px 13px; background: #fffefa;
+  border: 1.5px dashed #78716c; border-radius: 12px; position: relative; z-index: 2;
+}
+.pt-home[data-mode="chemi"] .pt-preview { border-color: var(--pt-chemi); }
+.pt-pv-k { font-size: 11px; font-weight: 800; color: var(--pt-me); margin-bottom: 4px; }
+.pt-home[data-mode="chemi"] .pt-pv-k { color: var(--pt-chemi); }
+.pt-pv-t { font-size: 13px; font-weight: 700; color: var(--pt-ink); line-height: 1.45; word-break: keep-all; }
+.pt-pv-link {
+  display: inline-block; margin-top: 6px; padding: 0; border: 0; background: none;
+  font-family: inherit; font-size: 12px; font-weight: 800; color: var(--pt-chemi);
+  text-decoration: underline; cursor: pointer;
+}
+.pt-seo-links {
+  margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+  font-size: 11px; font-weight: 700; position: relative; z-index: 2;
+}
+.pt-seo-k { color: var(--pt-muted); font-weight: 800; width: 100%; font-size: 10px; letter-spacing: .04em; }
+.pt-seo-links a { color: #57534e; text-decoration: underline; text-underline-offset: 2px; }
+
+/* 결과 화면 큰 공유 CTA */
+.pt-share { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
+.pt-share-hero {
+  width: 100%; border: 2px solid var(--pt-ink); border-radius: 14px; background: var(--pt-ink); color: #fff;
+  font-family: inherit; font-size: 14.5px; font-weight: 900; line-height: 1.25; padding: 10px 12px;
+  display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+  box-shadow: 0 4px 0 var(--pt-chemi);
+}
+.pt-share.me .pt-share-hero { box-shadow: 0 4px 0 var(--pt-me); }
+.pt-share-hero:active { transform: translate(1px, 1px); box-shadow: none; }
+.pt-share-sub { display: flex; gap: 7px; }
+.pt-share-subbtn {
+  flex: 1; min-width: 0; border: 1.5px solid var(--pt-ink); background: var(--pt-card); color: var(--pt-ink);
+  border-radius: 10px; padding: 8px 5px; font-family: inherit; font-size: 11.5px; font-weight: 800;
+  line-height: 1.25; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pt-share-subbtn:active { transform: translate(1px, 1px); }
+
 
 /* ── 내 사주 · 케미 지면 ─────────────────────────────────── */
 .pt-grid2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; align-items: stretch; position: relative; z-index: 2; }
@@ -783,4 +851,15 @@
   .pt-logo-word { font-size: 32px; }
   .pt-logo-hand { font-size: 16px; margin-top: 0; }
   .pt-home { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  /* v12.4 — 짧은 화면에서 홈·결과 첫 장이 넘치지 않게 공유 CTA를 다이어트한다 */
+  .pt-home .pt-hero-h { font-size: 22px; }
+  .pt-modes { margin: 8px 0 8px; }
+  .pt-modes .pt-mode { padding: 6px 11px; font-size: 12px; }
+  .pt-privacy { padding: 5px 8px; font-size: 11px; margin-bottom: 8px; }
+  .pt-preview { margin-top: 8px; padding: 9px 11px; }
+  .pt-pv-t { font-size: 12px; }
+  .pt-share { gap: 5px; }
+  .pt-share-hero { padding: 8px 10px; font-size: 13.5px; border-radius: 12px; }
+  .pt-share-subbtn { padding: 6px 4px; font-size: 11px; }
+  .pt-pg[data-page="1"] .pt-grid2 .pt-hand-corner { display: none; }
 }
