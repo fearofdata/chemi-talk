@@ -8054,7 +8054,7 @@
       return null;
     }
   }
-  var APP_VERSION = "12.5.0";
+  var APP_VERSION = "12.5.1";
   function inviteUrl(payload) {
     const base2 = location.protocol === "file:" ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
     return `${base2}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
@@ -8222,7 +8222,7 @@
   }
 
   // src/core/lunar.js
-  var LUNAR_SRC = "assets/lunar.js?v=12.5.0";
+  var LUNAR_SRC = "assets/lunar.js?v=12.5.1";
   var loading = null;
   function bridge() {
     return typeof window !== "undefined" && window.__lunarBridge || null;
@@ -9235,7 +9235,7 @@
     };
   }
   function selfLongData(app2) {
-    var _a, _b, _c, _d, _e2, _f;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j;
     const sd = app2.sajuDetail;
     const r2 = app2.self;
     const h2 = app2.todayHub;
@@ -9263,6 +9263,29 @@
     const careDays = cells30.filter((c2) => c2.level === "bad" || c2.level === "caution").map((c2) => c2.day);
     const el2 = ((_c = app2.today) == null ? void 0 : _c.stemElement) || sd.dayElement;
     const yongHow = (sd.yongsin.how || []).filter(Boolean);
+    const itemOf = (ch, k2) => {
+      var _a2;
+      return (((_a2 = (h2.chapters || []).find((c2) => c2.key === ch)) == null ? void 0 : _a2.items) || []).find((i2) => i2.key === k2) || {};
+    };
+    const nightItem = (k2) => itemOf("night", k2);
+    const peopleItem = (k2) => itemOf("people", k2);
+    const workItems = ["worktime", "money", "focus", "distract"].map((k2) => {
+      const it2 = itemOf("work", k2);
+      return { title: it2.title || "", body: it2.body || "" };
+    }).filter((x2) => x2.body);
+    const bite = nightItem("bite");
+    const wb = app2.dailyWellbeing;
+    const wellbeing = sd.hasHour && wb ? {
+      label: wb.label || "",
+      body: wb.body || "",
+      condLabel: ((_e2 = (_d = wb.today) == null ? void 0 : _d.condition) == null ? void 0 : _e2.label) || "",
+      condLine: ((_g = (_f = wb.today) == null ? void 0 : _f.condition) == null ? void 0 : _g.line) || "",
+      meals: (wb.meals || []).map((m2) => ({ when: m2.when || "", menu: m2.menu || m2.base || "" })),
+      eat: (wb.eat || []).map((x2) => typeof x2 === "string" ? { name: x2, why: "" } : { name: x2.name || "", why: x2.why || "" }).filter((x2) => x2.name),
+      sleep: wb.sleep || "",
+      workout: wb.workout || (wb.activity || [])[0] || "",
+      avoid: (wb.avoid || []).filter(Boolean)
+    } : null;
     return {
       name: me2.name || "\uB098",
       dateLabel: todayLabel(app2.todayDate),
@@ -9284,16 +9307,37 @@
         score: h2.score,
         tierWord: h2.tierWord,
         line: h2.summary.line,
+        headline: h2.summary.headline || "",
         amulet: h2.amulet,
         decision: h2.summary.decision,
         mistake: h2.summary.mistake,
         move: h2.summary.move,
         golden: h2.golden,
         lucky: {
-          color: ((_d = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _d.color) || "",
-          direction: ((_e2 = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _e2.direction) || "",
-          place: ((_f = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _f.place) || ""
+          color: ((_h = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _h.color) || "",
+          direction: ((_i = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _i.direction) || "",
+          place: ((_j = f2 == null ? void 0 : f2.lucky) == null ? void 0 : _j.place) || ""
         },
+        luckyDetail: {
+          color: "\uAC00\uBC29\xB7\uC9C0\uAC11\xB7\uC785\uB294 \uC637 \uD55C \uC870\uAC01\uC774\uBA74 \uCDA9\uBD84\uD574\uC694.",
+          direction: "\uC549\uB294 \uC790\uB9AC\uB098 \uAC77\uB294 \uCF54\uC2A4\uB97C \uADF8\uCABD\uC73C\uB85C \uC7A1\uC544\uBCF4\uC138\uC694.",
+          place: "\uCEE4\uD53C \uD55C \uC794\uC744 \uB4E4\uACE0 \uC549\uC744 \uACF3\uC744 \uC774 \uC790\uB9AC\uB85C \uC815\uD574\uB450\uBA74 \uC88B\uC544\uC694.",
+          time: itemOf("day", "golden").body || ""
+        },
+        bite: { body: bite.body || "", chips: bite.chips || [] },
+        work: workItems,
+        people: {
+          talk: peopleItem("talk").body || "",
+          handle: peopleItem("handle").body || "",
+          words: peopleItem("words").body || ""
+        },
+        night: {
+          empty: nightItem("empty").body || "",
+          chance: nightItem("chance").body || "",
+          night: nightItem("night").body || ""
+        },
+        wellbeing,
+        wellbeingNote: "\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uBAB8\uC758 \uB9AC\uB4EC\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694.",
         points: ((f2 == null ? void 0 : f2.points) || []).map((p3) => ({ k: p3.k, v: p3.v })),
         checks: checks.filter(Boolean)
       },
@@ -9382,13 +9426,18 @@
       today: {
         head: between.head || "",
         line: state.line || "",
+        tip: state.tip || "",
         bonds: between.bonds || "",
         advice: between.advice || "",
         avoid: between.avoid || "",
         topic: talk.topic || "",
         place: talk.place || "",
         golden: v3.golden || "",
-        verdict: (day == null ? void 0 : day.verdict) || ""
+        verdict: (day == null ? void 0 : day.verdict) || "",
+        action1: (v3.cheats || [])[0] || "",
+        action2: v3.action2 || v3.together || "",
+        remAction: rem.action || "",
+        remPlace: rem.place || ""
       },
       meet: { title: ((_e2 = v3.meet) == null ? void 0 : _e2.title) || "", line: ((_f = v3.meet) == null ? void 0 : _f.line) || "", tip: ((_g = v3.meet) == null ? void 0 : _g.tip) || "" },
       fill: (((_h = v3.origin) == null ? void 0 : _h.fill) || []).filter(Boolean),
@@ -10444,8 +10493,13 @@
     if (list2.length) list2[list2.length - 1].h += gap;
     list2.push({ h: blk.h, draw: blk.draw });
   }
+  function miniBlock(f2, title, body, color = C3.ink, size = 28) {
+    if (!body) return;
+    if (title) f2.text(title, { size, weight: 800, lh: Math.round(size * 1.4), color, mb: 2 });
+    f2.sub(body, { size, mt: 0, mb: 14 });
+  }
   function drawSelfLong(canvas, data) {
-    var _a;
+    var _a, _b, _c, _d, _e2, _f, _g;
     if (!data) return 0;
     const ctx = canvas.getContext("2d");
     const CW = W3 - PAD2 * 2;
@@ -10454,35 +10508,88 @@
     blocks.push(makeHeader(ctx, data, "me"));
     blocks.push(makeSection(ctx, "01", "\uC624\uB298", `${t2.iljinLabel} \xB7 ${data.dateLabel}`));
     pushBlk(blocks, makeCard(ctx, { bg: EL_BG[t2.element] || C3.woodBg, tape: true, tilt: -0.6 }, (f2) => {
-      var _a2, _b;
+      var _a2, _b2;
       f2.lab(`\uC624\uB298\uC758 \uAE30\uC6B4 \xB7 ${t2.elementLabel}\uC758 \uB0A0`, EL_INK[t2.element] || C3.wood);
       f2.score(t2.score, { label: "\uC624\uB298 \uC9C0\uC218", color: C3.ink });
       f2.big(t2.line, { size: 42, mt: 6 });
-      f2.chips([t2.tierWord, `${DEC_MARK[(_a2 = t2.decision) == null ? void 0 : _a2.code] || ""} ${((_b = t2.decision) == null ? void 0 : _b.label) || ""}`.trim()]);
-      f2.hand(t2.amulet, { mt: 16 });
+      f2.chips([t2.tierWord, `${DEC_MARK[(_a2 = t2.decision) == null ? void 0 : _a2.code] || ""} ${((_b2 = t2.decision) == null ? void 0 : _b2.label) || ""}`.trim()]);
+      if (t2.headline) miniBlock(f2, "\uADF8\uB798\uC11C \uC624\uB298", t2.headline, EL_INK[t2.element] || C3.wood, 30);
+      f2.hand(t2.amulet, { mt: 12 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg, tilt: 0.4 }, (f2) => {
+      var _a2, _b2, _c2, _d2, _e3;
       f2.lab("\uD589\uC6B4 3\uC885", C3.earth);
       f2.rows([
-        { k: "\uC0C9", v: t2.lucky.color },
-        { k: "\uBC29\uD5A5", v: t2.lucky.direction },
-        { k: "\uC790\uB9AC", v: t2.lucky.place },
-        { k: "\uC2DC\uAC04", v: t2.golden }
+        { k: "\uC0C9", v: [t2.lucky.color, (_a2 = t2.luckyDetail) == null ? void 0 : _a2.color].filter(Boolean).join(" \u2014 ") },
+        { k: "\uBC29\uD5A5", v: [t2.lucky.direction, (_b2 = t2.luckyDetail) == null ? void 0 : _b2.direction].filter(Boolean).join(" \u2014 ") },
+        { k: "\uC790\uB9AC", v: [t2.lucky.place, (_c2 = t2.luckyDetail) == null ? void 0 : _c2.place].filter(Boolean).join(" \u2014 ") },
+        { k: "\uC2DC\uAC04", v: [t2.golden, (_d2 = t2.luckyDetail) == null ? void 0 : _d2.time].filter(Boolean).join(" \u2014 ") }
       ]);
+      if ((_e3 = t2.bite) == null ? void 0 : _e3.body) {
+        f2.lab("\uAE30\uBD84 \uD480\uB9AC\uB294 \uD55C \uC785", C3.earth);
+        f2.sub(t2.bite.body, { size: 28, mt: 2 });
+      }
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
       f2.lab("\uBD84\uC57C\uBCC4 \uC6B4\uC138");
       f2.rows(t2.points.map((p3) => ({ k: p3.k, v: p3.v })));
     }));
+    if ((t2.work || []).length) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.card, tilt: 0.3 }, (f2) => {
+        f2.lab("\uC77C \xB7 \uB3C8", C3.wood);
+        t2.work.forEach((x2) => miniBlock(f2, x2.title, x2.body));
+      }));
+    }
+    if (((_a = t2.people) == null ? void 0 : _a.talk) || ((_b = t2.people) == null ? void 0 : _b.handle) || ((_c = t2.people) == null ? void 0 : _c.words)) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.waterBg, tilt: -0.3 }, (f2) => {
+        f2.lab("\uC0AC\uB78C \uB9CC\uB0A0 \uB54C", C3.waterInk);
+        miniBlock(f2, "\uC624\uB298 \uC798 \uBA39\uD788\uB294 \uB9D0\uD22C", t2.people.talk);
+        miniBlock(f2, "\uB204\uAC00 \uAC74\uB4DC\uB824\uB3C4 \uB118\uAE30\uB294 \uBC95", t2.people.handle);
+        miniBlock(f2, "\uC785 \uBC16\uC5D0 \uB0B4\uC9C0 \uB9D0 \uB9D0", t2.people.words, C3.fireInk);
+      }));
+    }
     pushBlk(blocks, makeCard(ctx, { bg: C3.fireBg, tilt: 0.5, stamp: "\uC8FC\uC758" }, (f2) => {
       f2.lab("\uC624\uB298 \uC870\uC2EC\uD560 \uAC83", C3.fireInk);
       f2.text(t2.mistake, { size: 34, weight: 800, lh: 50 });
       f2.sub(t2.move, { size: 30, mt: 10 });
     }));
+    pushBlk(blocks, makeCard(ctx, { bg: C3.card, tilt: 0.3 }, (f2) => {
+      f2.lab("\uC624\uB298 \uBAB8", C3.wood);
+      const wb = t2.wellbeing;
+      if (wb) {
+        f2.text(`${wb.label} \uCCB4\uC9C8 \xB7 ${wb.condLabel}`, { size: 30, weight: 800, lh: 42, mb: 2 });
+        f2.sub(wb.condLine, { size: 28, mt: 2, mb: 6 });
+        if (wb.body) f2.sub(wb.body, { size: 28, mb: 12 });
+        if ((wb.meals || []).length) {
+          f2.text("\uC624\uB298 \uB07C\uB2C8", { size: 28, weight: 800, lh: 38, color: C3.wood, mb: 2 });
+          f2.rows(wb.meals.map((m2) => ({ k: m2.when, v: m2.menu })), { divider: false });
+        }
+        if ((wb.eat || []).length) {
+          f2.text("\uC624\uB298 \uC785\uC5D0", { size: 28, weight: 800, lh: 38, color: C3.wood, mt: 4, mb: 4 });
+          f2.list(wb.eat.map((x2) => `${x2.name}${x2.why ? ` \u2014 ${x2.why}` : ""}`), { mark: "\xB7", markW: 28, size: 28, gap: 8 });
+        }
+        miniBlock(f2, "\uC7A0", wb.sleep);
+        miniBlock(f2, "\uC6C0\uC9C1\uC784", wb.workout);
+        if ((wb.avoid || []).length) {
+          f2.text("\uB35C\uC5B4\uB0BC \uAC83", { size: 28, weight: 800, lh: 38, color: C3.fireInk, mb: 4 });
+          f2.list(wb.avoid, { mark: "\xB7", markW: 28, size: 28, gap: 8 });
+        }
+      } else {
+        f2.sub(t2.wellbeingNote, { size: 28 });
+      }
+    }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tilt: -0.4 }, (f2) => {
       f2.lab("\uCC59\uAE38 \uAC83", C3.wood);
       f2.list(t2.checks, { mark: "\u25A1", markW: 44, size: 30, gap: 10 });
     }));
+    if (((_d = t2.night) == null ? void 0 : _d.empty) || ((_e2 = t2.night) == null ? void 0 : _e2.chance) || ((_f = t2.night) == null ? void 0 : _f.night)) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.card, tilt: 0.4 }, (f2) => {
+        f2.lab("\uC790\uAE30 \uC804\uC5D0 \uC815\uB9AC", C3.waterInk);
+        miniBlock(f2, "\uBE44\uC6B8 \uAC83 \uD558\uB098", t2.night.empty);
+        miniBlock(f2, "\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", t2.night.chance);
+        miniBlock(f2, "\uC7A0\uB4E4\uAE30 \uC804\uC5D0 \uD138\uACE0 \uAC08 \uC0DD\uAC01", t2.night.night);
+      }));
+    }
     blocks.push(makeSection(ctx, "02", "\uB0B4 \uC77C\uC8FC", data.ilju.hasHour ? "\uCD9C\uC0DD\uC2DC\uAC04 \uBC18\uC601" : "\uC2DC\uAC04 \uBAA8\uB984"));
     pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tape: true, tilt: -0.7 }, (f2) => {
       f2.lab("\uC77C\uC8FC");
@@ -10518,11 +10625,11 @@
       f2.hand(`${el2.strengthLabel} \xB7 ${el2.godTopLabel}`, { mt: 10 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tilt: -0.4 }, (f2) => {
-      var _a2, _b;
+      var _a2, _b2;
       f2.lab("\uC131\uACA9 \xB7 \uAC15\uC810");
       f2.big(el2.strong.text, { size: 38 });
       f2.sub((_a2 = el2.strongLife) == null ? void 0 : _a2.personality, { size: 30, mt: 10 });
-      f2.hand((_b = el2.strongLife) == null ? void 0 : _b.relation, { mt: 12 });
+      f2.hand((_b2 = el2.strongLife) == null ? void 0 : _b2.relation, { mt: 12 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.fireBg, tilt: 0.4 }, (f2) => {
       var _a2;
@@ -10555,7 +10662,7 @@
       }));
     });
     const fl = data.flow;
-    blocks.push(makeSection(ctx, "05", "\uB300\uC6B4\uACFC \uC62C\uD574", ((_a = fl.year) == null ? void 0 : _a.label) || ""));
+    blocks.push(makeSection(ctx, "05", "\uB300\uC6B4\uACFC \uC62C\uD574", ((_g = fl.year) == null ? void 0 : _g.label) || ""));
     pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tape: true, tilt: -0.5 }, (f2) => {
       const cur = fl.daeun;
       f2.lab(cur ? `\uC9C0\uAE08 \uB300\uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138` : "\uB300\uC6B4");
@@ -10577,30 +10684,30 @@
       f2.sub("\uAC80\uC740 \uCE69\uC774 \uC9C0\uAE08 \uB300\uC6B4\uC774\uC5D0\uC694", { size: 26, mt: 12 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg, tilt: 0.4 }, (f2) => {
-      var _a2, _b, _c, _d, _e2, _f, _g;
+      var _a2, _b2, _c2, _d2, _e3, _f2, _g2;
       f2.lab(`\uC62C\uD574 \uD750\uB984 \xB7 ${((_a2 = fl.year) == null ? void 0 : _a2.label) || ""}`, C3.earth);
-      f2.big(((_b = fl.year) == null ? void 0 : _b.head) || "", { size: 40 });
-      f2.sub(((_c = fl.year) == null ? void 0 : _c.body) || "", { size: 30, mt: 8 });
-      f2.chips([`${((_d = fl.year) == null ? void 0 : _d.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
-      if ((_e2 = fl.year) == null ? void 0 : _e2.chance) f2.hand(`\uAE30\uD68C \u2014 ${fl.year.chance}`, { mt: 12 });
-      if ((_f = fl.year) == null ? void 0 : _f.caution) f2.sub(`\uC870\uC2EC \u2014 ${fl.year.caution}`, { size: 28, mt: 8 });
-      f2.sub((_g = fl.year) == null ? void 0 : _g.branchLine, { size: 28, mt: 8 });
+      f2.big(((_b2 = fl.year) == null ? void 0 : _b2.head) || "", { size: 40 });
+      f2.sub(((_c2 = fl.year) == null ? void 0 : _c2.body) || "", { size: 30, mt: 8 });
+      f2.chips([`${((_d2 = fl.year) == null ? void 0 : _d2.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
+      if ((_e3 = fl.year) == null ? void 0 : _e3.chance) f2.hand(`\uAE30\uD68C \u2014 ${fl.year.chance}`, { mt: 12 });
+      if ((_f2 = fl.year) == null ? void 0 : _f2.caution) f2.sub(`\uC870\uC2EC \u2014 ${fl.year.caution}`, { size: 28, mt: 8 });
+      f2.sub((_g2 = fl.year) == null ? void 0 : _g2.branchLine, { size: 28, mt: 8 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.waterBg, tilt: -0.4 }, (f2) => {
-      var _a2, _b, _c, _d, _e2, _f, _g;
+      var _a2, _b2, _c2, _d2, _e3, _f2, _g2;
       f2.lab(`\uC774\uB2EC \uD750\uB984 \xB7 ${((_a2 = fl.month) == null ? void 0 : _a2.label) || ""}`, C3.waterInk);
-      f2.big(((_b = fl.month) == null ? void 0 : _b.head) || "", { size: 40 });
-      f2.sub(((_c = fl.month) == null ? void 0 : _c.body) || "", { size: 30, mt: 8 });
-      f2.chips([`${((_d = fl.month) == null ? void 0 : _d.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
-      if ((_e2 = fl.month) == null ? void 0 : _e2.chance) f2.hand(`\uAE30\uD68C \u2014 ${fl.month.chance}`, { mt: 12 });
-      if ((_f = fl.month) == null ? void 0 : _f.caution) f2.sub(`\uC870\uC2EC \u2014 ${fl.month.caution}`, { size: 28, mt: 8 });
-      f2.sub((_g = fl.month) == null ? void 0 : _g.branchLine, { size: 28, mt: 8 });
+      f2.big(((_b2 = fl.month) == null ? void 0 : _b2.head) || "", { size: 40 });
+      f2.sub(((_c2 = fl.month) == null ? void 0 : _c2.body) || "", { size: 30, mt: 8 });
+      f2.chips([`${((_d2 = fl.month) == null ? void 0 : _d2.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
+      if ((_e3 = fl.month) == null ? void 0 : _e3.chance) f2.hand(`\uAE30\uD68C \u2014 ${fl.month.chance}`, { mt: 12 });
+      if ((_f2 = fl.month) == null ? void 0 : _f2.caution) f2.sub(`\uC870\uC2EC \u2014 ${fl.month.caution}`, { size: 28, mt: 8 });
+      f2.sub((_g2 = fl.month) == null ? void 0 : _g2.branchLine, { size: 28, mt: 8 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
-      var _a2, _b, _c, _d, _e2, _f;
+      var _a2, _b2, _c2, _d2, _e3, _f2;
       f2.lab(`\uC774\uB2EC\uC758 \uC88B\uC740 \uB0A0 \xB7 ${((_a2 = fl.cal) == null ? void 0 : _a2.label) || ""}`);
-      f2.big(((_c = (_b = fl.cal) == null ? void 0 : _b.goodDays) == null ? void 0 : _c.length) ? fl.cal.goodDays.slice(0, 12).join(" \xB7 ") + "\uC77C" : "\uC774\uBC88 \uB2EC\uC740 \uB208\uC5D0 \uB744\uAC8C \uC88B\uC740 \uB0A0\uC774 \uC801\uC5B4\uC694", { size: 34 });
-      f2.sub(`\uC88B\uC740 \uB0A0 ${((_e2 = (_d = fl.cal) == null ? void 0 : _d.goodDays) == null ? void 0 : _e2.length) || 0}\uAC1C \xB7 \uC870\uC2EC\uD560 \uB0A0 ${((_f = fl.cal) == null ? void 0 : _f.careCount) || 0}\uAC1C`, { size: 28, mt: 8 });
+      f2.big(((_c2 = (_b2 = fl.cal) == null ? void 0 : _b2.goodDays) == null ? void 0 : _c2.length) ? fl.cal.goodDays.slice(0, 12).join(" \xB7 ") + "\uC77C" : "\uC774\uBC88 \uB2EC\uC740 \uB208\uC5D0 \uB744\uAC8C \uC88B\uC740 \uB0A0\uC774 \uC801\uC5B4\uC694", { size: 34 });
+      f2.sub(`\uC88B\uC740 \uB0A0 ${((_e3 = (_d2 = fl.cal) == null ? void 0 : _d2.goodDays) == null ? void 0 : _e3.length) || 0}\uAC1C \xB7 \uC870\uC2EC\uD560 \uB0A0 ${((_f2 = fl.cal) == null ? void 0 : _f2.careCount) || 0}\uAC1C`, { size: 28, mt: 8 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
       f2.lab("\uACC4\uC0B0 \uAE30\uC900");
@@ -10622,8 +10729,14 @@
       f2.score(data.todayScore, { color: C3.ink });
       f2.chips([data.todayBandLabel], { mt: 4 });
       f2.big(t2.head, { size: 42, mt: 8 });
-      f2.sub(t2.line, { size: 30, mt: 8 });
     }));
+    if (t2.line || t2.tip) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.card, tilt: 0.3 }, (f2) => {
+        f2.lab(`\uC624\uB298 ${data.b.name} \uCEE8\uB514\uC158`, C3.wood);
+        if (t2.line) f2.text(t2.line, { size: 32, weight: 800, lh: 46 });
+        if (t2.tip) f2.sub(t2.tip, { size: 28, mt: 6 });
+      }));
+    }
     pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
       f2.lab("\uC624\uB298 \uB458 \uC0AC\uC774");
       f2.rows([
@@ -10632,9 +10745,33 @@
         { k: "\uACE8\uB4E0\uD0C0\uC784", v: t2.golden }
       ]);
     }));
+    const actions = [t2.action1, t2.action2].filter(Boolean).filter((x2, i2, arr) => arr.indexOf(x2) === i2);
+    if (actions.length) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.woodBg, tilt: -0.3 }, (f2) => {
+        f2.lab("\uC624\uB298 \uCD94\uCC9C \uD589\uB3D9", C3.wood);
+        actions.forEach((a2, i2) => {
+          f2.text(`\uCD94\uCC9C \uD589\uB3D9 ${i2 + 1}`, { size: 24, weight: 800, lh: 34, color: C3.wood, mt: i2 ? 8 : 0, mb: 2 });
+          f2.text(a2, { size: 30, lh: 46, mb: 6 });
+        });
+      }));
+    }
+    const placeLine = t2.remPlace && t2.place && t2.place !== t2.remPlace ? `${t2.remPlace} / \uB300\uD654\uB294 ${t2.place}` : t2.remPlace || t2.place || "";
+    if (t2.remAction || placeLine) {
+      pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg, tilt: 0.3 }, (f2) => {
+        f2.lab("\uC624\uB298 \uD574\uBCFC \uAC83 \xB7 \uC5B4\uC6B8\uB9AC\uB294 \uC790\uB9AC", C3.earth);
+        f2.rows([
+          { k: "\uD574\uBCFC \uAC83", v: t2.remAction },
+          { k: "\uC5B4\uC6B8\uB9AC\uB294 \uC790\uB9AC", v: placeLine }
+        ]);
+      }));
+    }
     pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
       f2.lab("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4");
       f2.sub(t2.advice, { size: 30 });
+      if (t2.avoid) {
+        f2.lab("\uC624\uB298 \uC870\uC2EC\uD560 \uAC83", C3.fireInk);
+        f2.sub(`\uD53C\uD560 \uAC83 \u2014 ${t2.avoid}`, { size: 28, mt: 2 });
+      }
       f2.hand("\uB04A\uC9C0 \uB9D0\uACE0 \uB05D\uAE4C\uC9C0 \uB4E3\uAE30", { mt: 14 });
     }));
     blocks.push(makeSection(ctx, "02", "\uAE30\uBCF8 \uAD81\uD569", data.howLabel));
@@ -14426,6 +14563,18 @@ ${pair2.band.line}
       const c2 = buildChemiPosterCanvas(pair2);
       return c2 ? { url: c2.toDataURL("image/png"), w: c2.width, h: c2.height } : null;
     },
+    /* v12.5.1 검증용 — 롱 이미지에 넘기는 값 묶음 그대로 */
+    longMeData: () => selfLongData(app),
+    longChemiData: (id) => {
+      const person = id ? app.people.find((p3) => p3.id === id) : null;
+      const prev = app.pair;
+      if (person && app.me) app.pair = analyzePair(app.me, person, app.today);
+      try {
+        return chemiLongData(app);
+      } finally {
+        app.pair = prev;
+      }
+    },
     relate: (id, relation) => {
       const p3 = app.state.people.find((x2) => x2.id === id);
       if (!p3) return null;
@@ -14440,7 +14589,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "12.5.0",
+    version: "12.5.1",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

@@ -2270,6 +2270,18 @@ window.__chemi = {
     const c = buildChemiPosterCanvas(pair);
     return c ? { url: c.toDataURL('image/png'), w: c.width, h: c.height } : null;
   },
+  /* v12.5.1 검증용 — 롱 이미지에 넘기는 값 묶음 그대로 */
+  longMeData: () => selfLongData(app),
+  longChemiData: (id) => {
+    const person = id ? app.people.find((p) => p.id === id) : null;
+    const prev = app.pair;
+    if (person && app.me) app.pair = analyzePair(app.me, person, app.today);
+    try {
+      return chemiLongData(app);
+    } finally {
+      app.pair = prev;
+    }
+  },
   relate: (id, relation) => {
     const p = app.state.people.find((x) => x.id === id);
     if (!p) return null;
@@ -2282,7 +2294,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '12.5.0',
+  version: '12.5.1',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

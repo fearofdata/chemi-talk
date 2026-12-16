@@ -1190,6 +1190,26 @@ export function selfLongData(app) {
   const careDays = cells30.filter((c) => c.level === 'bad' || c.level === 'caution').map((c) => c.day);
   const el = app.today?.stemElement || sd.dayElement;
   const yongHow = (sd.yongsin.how || []).filter(Boolean);
+  /* v12.5.1 — 01 오늘을 웹 상세(paperDetail) 수준으로: 밤 챕터·일·사람 챕터·오늘 몸 */
+  const itemOf = (ch, k) => ((h.chapters || []).find((c) => c.key === ch)?.items || []).find((i) => i.key === k) || {};
+  const nightItem = (k) => itemOf('night', k);
+  const peopleItem = (k) => itemOf('people', k);
+  const workItems = ['worktime', 'money', 'focus', 'distract']
+    .map((k) => { const it = itemOf('work', k); return { title: it.title || '', body: it.body || '' }; })
+    .filter((x) => x.body);
+  const bite = nightItem('bite');
+  const wb = app.dailyWellbeing;
+  const wellbeing = sd.hasHour && wb ? {
+    label: wb.label || '',
+    body: wb.body || '',
+    condLabel: wb.today?.condition?.label || '',
+    condLine: wb.today?.condition?.line || '',
+    meals: (wb.meals || []).map((m) => ({ when: m.when || '', menu: m.menu || m.base || '' })),
+    eat: (wb.eat || []).map((x) => (typeof x === 'string' ? { name: x, why: '' } : { name: x.name || '', why: x.why || '' })).filter((x) => x.name),
+    sleep: wb.sleep || '',
+    workout: wb.workout || (wb.activity || [])[0] || '',
+    avoid: (wb.avoid || []).filter(Boolean),
+  } : null;
 
   return {
     name: me.name || '나',
@@ -1212,6 +1232,7 @@ export function selfLongData(app) {
       score: h.score,
       tierWord: h.tierWord,
       line: h.summary.line,
+      headline: h.summary.headline || '',
       amulet: h.amulet,
       decision: h.summary.decision,
       mistake: h.summary.mistake,
@@ -1222,6 +1243,26 @@ export function selfLongData(app) {
         direction: f?.lucky?.direction || '',
         place: f?.lucky?.place || '',
       },
+      luckyDetail: {
+        color: '가방·지갑·입는 옷 한 조각이면 충분해요.',
+        direction: '앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.',
+        place: '커피 한 잔을 들고 앉을 곳을 이 자리로 정해두면 좋아요.',
+        time: itemOf('day', 'golden').body || '',
+      },
+      bite: { body: bite.body || '', chips: bite.chips || [] },
+      work: workItems,
+      people: {
+        talk: peopleItem('talk').body || '',
+        handle: peopleItem('handle').body || '',
+        words: peopleItem('words').body || '',
+      },
+      night: {
+        empty: nightItem('empty').body || '',
+        chance: nightItem('chance').body || '',
+        night: nightItem('night').body || '',
+      },
+      wellbeing,
+      wellbeingNote: '출생시간을 넣으면 오늘 몸의 리듬까지 맞춰 드려요.',
       points: (f?.points || []).map((p) => ({ k: p.k, v: p.v })),
       checks: checks.filter(Boolean),
     },
@@ -1311,6 +1352,7 @@ export function chemiLongData(app) {
     today: {
       head: between.head || '',
       line: state.line || '',
+      tip: state.tip || '',
       bonds: between.bonds || '',
       advice: between.advice || '',
       avoid: between.avoid || '',
@@ -1318,6 +1360,10 @@ export function chemiLongData(app) {
       place: talk.place || '',
       golden: v.golden || '',
       verdict: day?.verdict || '',
+      action1: (v.cheats || [])[0] || '',
+      action2: v.action2 || v.together || '',
+      remAction: rem.action || '',
+      remPlace: rem.place || '',
     },
     meet: { title: v.meet?.title || '', line: v.meet?.line || '', tip: v.meet?.tip || '' },
     fill: (v.origin?.fill || []).filter(Boolean),

@@ -789,6 +789,13 @@ function pushBlk(list, blk, gap = GAP) {
   list.push({ h: blk.h, draw: blk.draw });
 }
 
+/** 카드 안 작은 항목 — 굵은 소제목 한 줄 + 설명 (v12.5.1 상세 보강용) */
+function miniBlock(f, title, body, color = C.ink, size = 28) {
+  if (!body) return;
+  if (title) f.text(title, { size, weight: 800, lh: Math.round(size * 1.4), color, mb: 2 });
+  f.sub(body, { size, mt: 0, mb: 14 });
+}
+
 /* ── 내 사주 롱 이미지 ────────────────────────────────── */
 
 export function drawSelfLong(canvas, data) {
@@ -807,30 +814,82 @@ export function drawSelfLong(canvas, data) {
     f.score(t.score, { label: '오늘 지수', color: C.ink });
     f.big(t.line, { size: 42, mt: 6 });
     f.chips([t.tierWord, `${DEC_MARK[t.decision?.code] || ''} ${t.decision?.label || ''}`.trim()]);
-    f.hand(t.amulet, { mt: 16 });
+    if (t.headline) miniBlock(f, '그래서 오늘', t.headline, EL_INK[t.element] || C.wood, 30);
+    f.hand(t.amulet, { mt: 12 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.earthBg, tilt: 0.4 }, (f) => {
     f.lab('행운 3종', C.earth);
     f.rows([
-      { k: '색', v: t.lucky.color },
-      { k: '방향', v: t.lucky.direction },
-      { k: '자리', v: t.lucky.place },
-      { k: '시간', v: t.golden },
+      { k: '색', v: [t.lucky.color, t.luckyDetail?.color].filter(Boolean).join(' — ') },
+      { k: '방향', v: [t.lucky.direction, t.luckyDetail?.direction].filter(Boolean).join(' — ') },
+      { k: '자리', v: [t.lucky.place, t.luckyDetail?.place].filter(Boolean).join(' — ') },
+      { k: '시간', v: [t.golden, t.luckyDetail?.time].filter(Boolean).join(' — ') },
     ]);
+    if (t.bite?.body) {
+      f.lab('기분 풀리는 한 입', C.earth);
+      f.sub(t.bite.body, { size: 28, mt: 2 });
+    }
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('분야별 운세');
     f.rows(t.points.map((p) => ({ k: p.k, v: p.v })));
   }));
+  if ((t.work || []).length) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.card, tilt: 0.3 }, (f) => {
+      f.lab('일 · 돈', C.wood);
+      t.work.forEach((x) => miniBlock(f, x.title, x.body));
+    }));
+  }
+  if (t.people?.talk || t.people?.handle || t.people?.words) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.waterBg, tilt: -0.3 }, (f) => {
+      f.lab('사람 만날 때', C.waterInk);
+      miniBlock(f, '오늘 잘 먹히는 말투', t.people.talk);
+      miniBlock(f, '누가 건드려도 넘기는 법', t.people.handle);
+      miniBlock(f, '입 밖에 내지 말 말', t.people.words, C.fireInk);
+    }));
+  }
   pushBlk(blocks, makeCard(ctx, { bg: C.fireBg, tilt: 0.5, stamp: '주의' }, (f) => {
     f.lab('오늘 조심할 것', C.fireInk);
     f.text(t.mistake, { size: 34, weight: 800, lh: 50 });
     f.sub(t.move, { size: 30, mt: 10 });
   }));
+  pushBlk(blocks, makeCard(ctx, { bg: C.card, tilt: 0.3 }, (f) => {
+    f.lab('오늘 몸', C.wood);
+    const wb = t.wellbeing;
+    if (wb) {
+      f.text(`${wb.label} 체질 · ${wb.condLabel}`, { size: 30, weight: 800, lh: 42, mb: 2 });
+      f.sub(wb.condLine, { size: 28, mt: 2, mb: 6 });
+      if (wb.body) f.sub(wb.body, { size: 28, mb: 12 });
+      if ((wb.meals || []).length) {
+        f.text('오늘 끼니', { size: 28, weight: 800, lh: 38, color: C.wood, mb: 2 });
+        f.rows(wb.meals.map((m) => ({ k: m.when, v: m.menu })), { divider: false });
+      }
+      if ((wb.eat || []).length) {
+        f.text('오늘 입에', { size: 28, weight: 800, lh: 38, color: C.wood, mt: 4, mb: 4 });
+        f.list(wb.eat.map((x) => `${x.name}${x.why ? ` — ${x.why}` : ''}`), { mark: '·', markW: 28, size: 28, gap: 8 });
+      }
+      miniBlock(f, '잠', wb.sleep);
+      miniBlock(f, '움직임', wb.workout);
+      if ((wb.avoid || []).length) {
+        f.text('덜어낼 것', { size: 28, weight: 800, lh: 38, color: C.fireInk, mb: 4 });
+        f.list(wb.avoid, { mark: '·', markW: 28, size: 28, gap: 8 });
+      }
+    } else {
+      f.sub(t.wellbeingNote, { size: 28 });
+    }
+  }));
   pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tilt: -0.4 }, (f) => {
     f.lab('챙길 것', C.wood);
     f.list(t.checks, { mark: '□', markW: 44, size: 30, gap: 10 });
   }));
+  if (t.night?.empty || t.night?.chance || t.night?.night) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.card, tilt: 0.4 }, (f) => {
+      f.lab('자기 전에 정리', C.waterInk);
+      miniBlock(f, '비울 것 하나', t.night.empty);
+      miniBlock(f, '은근히 들어오는 기회', t.night.chance);
+      miniBlock(f, '잠들기 전에 털고 갈 생각', t.night.night);
+    }));
+  }
 
   /* 02 · 내 일주 */
   blocks.push(makeSection(ctx, '02', '내 일주', data.ilju.hasHour ? '출생시간 반영' : '시간 모름'));
@@ -981,8 +1040,14 @@ export function drawChemiLong(canvas, data) {
     f.score(data.todayScore, { color: C.ink });
     f.chips([data.todayBandLabel], { mt: 4 });
     f.big(t.head, { size: 42, mt: 8 });
-    f.sub(t.line, { size: 30, mt: 8 });
   }));
+  if (t.line || t.tip) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.card, tilt: 0.3 }, (f) => {
+      f.lab(`오늘 ${data.b.name} 컨디션`, C.wood);
+      if (t.line) f.text(t.line, { size: 32, weight: 800, lh: 46 });
+      if (t.tip) f.sub(t.tip, { size: 28, mt: 6 });
+    }));
+  }
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('오늘 둘 사이');
     f.rows([
@@ -991,9 +1056,35 @@ export function drawChemiLong(canvas, data) {
       { k: '골든타임', v: t.golden },
     ]);
   }));
+  const actions = [t.action1, t.action2].filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i);
+  if (actions.length) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tilt: -0.3 }, (f) => {
+      f.lab('오늘 추천 행동', C.wood);
+      actions.forEach((a, i) => {
+        f.text(`추천 행동 ${i + 1}`, { size: 24, weight: 800, lh: 34, color: C.wood, mt: i ? 8 : 0, mb: 2 });
+        f.text(a, { size: 30, lh: 46, mb: 6 });
+      });
+    }));
+  }
+  const placeLine = t.remPlace && t.place && t.place !== t.remPlace
+    ? `${t.remPlace} / 대화는 ${t.place}`
+    : (t.remPlace || t.place || '');
+  if (t.remAction || placeLine) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.earthBg, tilt: 0.3 }, (f) => {
+      f.lab('오늘 해볼 것 · 어울리는 자리', C.earth);
+      f.rows([
+        { k: '해볼 것', v: t.remAction },
+        { k: '어울리는 자리', v: placeLine },
+      ]);
+    }));
+  }
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('오늘 둘의 기운');
     f.sub(t.advice, { size: 30 });
+    if (t.avoid) {
+      f.lab('오늘 조심할 것', C.fireInk);
+      f.sub(`피할 것 — ${t.avoid}`, { size: 28, mt: 2 });
+    }
     f.hand('끊지 말고 끝까지 듣기', { mt: 14 });
   }));
 
