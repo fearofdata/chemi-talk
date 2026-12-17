@@ -15,7 +15,7 @@
  */
 import { ELEMENT_LABEL } from '../core/saju.js';
 import { STEM_IMAGE } from '../content/sajuReport.js';
-import { RELATIONS, relationOf, voiceLabelFor } from '../content/relation.js';
+import { RELATIONS, relationOf, voiceLabelFor, relationSelectHtml } from '../content/relation.js';
 import { talkOf } from '../core/scoring.js';
 import { dayOf } from '../core/calendarMonth.js';
 import { pairView } from './views.js';
@@ -164,11 +164,7 @@ function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false
       </span>
     </div>
     ${withRelation ? `<div class="pt-frow pt-relrow"><span class="pt-fk">관계 <span class="pt-fopt">필수</span></span>
-      <span class="pt-seg" data-rel-seg="${prefix}">
-        ${RELATIONS.map((r) => `<button type="button" class="pt-chip${person.relation === r ? ' on' : ''}" data-act="relation" data-target="${prefix}" data-value="${r}" aria-pressed="${person.relation === r ? 'true' : 'false'}">${r}</button>`).join('')}
-      </span>
-      ${person.relation ? '' : hand('관계 골라 주세요', 16)}
-      <input type="hidden" id="${prefix}-relation" value="${d.esc(person.relation || '')}"/>
+      ${relationSelectHtml({ value: person.relation || '', act: 'relation-select', target: prefix, id: `${prefix}-relation`, cls: 'pt-sel', placeholder: '관계 고르기' })}
     </div>` : ''}
     <input type="hidden" id="${prefix}-cal" value="${cal}"/>
     <input type="hidden" id="${prefix}-leap" value="${person.leap ? '1' : '0'}"/>
@@ -193,8 +189,9 @@ function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation
     : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${d.esc(id || '')}">수정</button>`}
     </div>
     <div class="pt-sub pt-birthline">${es(birth || '')}${time ? ` · ${es(time)}` : ' · 시간 모름'}</div>
-    ${relation ? `<div class="pt-tags" data-rel-save="${d.esc(id || '')}">
-      ${RELATIONS.map((r) => `<button type="button" class="pt-chip${relation === r ? ' on' : ''}" data-act="rel-save" data-id="${d.esc(id || '')}" data-rel="${r}" aria-pressed="${relation === r ? 'true' : 'false'}">${r}</button>`).join('')}
+    ${relation ? `<div class="pt-tags pt-relsave" data-rel-save="${d.esc(id || '')}">
+      <span class="pt-fk">관계</span>
+      ${relationSelectHtml({ value: relation, act: 'rel-change', idData: d.esc(id || ''), cls: 'pt-sel pt-sel-sm', aria: '관계 바꾸기' })}
     </div>` : ''}`,
   { tilt, style: bg ? `background:${bg}` : '' });
 }
@@ -309,7 +306,7 @@ export function renderHome(app) {
     <div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad2(now.getMonth() + 1)}</span></div>
     <div class="pt-hero">
       <div class="pt-hero-h">${isMe ? '생일 하나로,<br>내 사주 전부.' : '둘의 생일로,<br>우리 사이 전부.'}</div>
-      <div class="pt-sub pt-hero-sub">${isMe ? '가입 없이 오늘 운세부터 타고난 결까지 바로 열려요.' : '친구·동료·연인, 두 사람 결이 어디서 통하는지 바로 봐요.'}</div>
+      <div class="pt-sub pt-hero-sub">${isMe ? '가입 없이 오늘 운세부터 타고난 결까지 바로 열려요.' : '상사·연인·가족·친구, 13가지 관계로 두 사람 결을 봐요.'}</div>
     </div>
     <div class="pt-modes" role="tablist" aria-label="입력 갈래">
       <button type="button" role="tab" class="pt-chip pt-mode ${isMe ? 'on on-me' : 'off'}" data-act="home-panel" data-panel="me" aria-selected="${isMe}">👤 내 사주 보기</button>
@@ -793,8 +790,8 @@ function pairTodayPage(app) {
       <div class="pt-big">${es(clip(daily.head, 34))}</div>
       <div>${hand(golden ? `${daily.timeLabel} ${golden}` : clip(daily.stateTip, 20), 17)}</div>
       <div class="pt-tags">
-        <span class="pt-chip">나 · ${es(between.bondA || '')}</span>
-        <span class="pt-chip">${es(b.name)} · ${es(between.bondB || '')}</span>
+        <span class="pt-chip">나 · ${es(daily.bondA || between.bondA || '')}</span>
+        <span class="pt-chip">${es(b.name)} · ${es(daily.bondB || between.bondB || '')}</span>
       </div>
       ${sticker('오늘!', 'right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3')}`,
     { tilt: 'l2', tap: 'chemi-today', tapLabel: `${daily.pageLabel} 자세히`, style: 'background:var(--pt-water-bg)' })}
@@ -836,7 +833,7 @@ function pairTodayPlanPage(app) {
         ${rowLine(daily.rowLabels.place, daily.place, 40)}
         ${rowLine(daily.rowLabels.mood, daily.mood, 44)}
       </div>`,
-    { cls: 'pt-slim', tap: 'chemi-action2', tapLabel: '행동 자세히', style: 'background:var(--pt-water-bg)' })}
+    { cls: 'pt-slim', tap: 'chemi-action2', tapLabel: '챙길 점 자세히', style: 'background:var(--pt-water-bg)' })}
     ${card(`${lab(`${daily.topicLabel}`)}
       <div class="pt-big pt-quote" id="pt-topic">“${es(clip(topic, 44))}”</div>
       <div class="pt-tags">${chip('다른 주제 ↻', 'topic-shuffle')}${hand(v.rel === '동료' ? '끝까지 듣고 한 번만 되묻기' : '끊지 말고 끝까지 듣기', 15)}</div>`,
@@ -856,22 +853,50 @@ function pairTodayPlanPage(app) {
   </section>`;
 }
 
+/** 보기 방식 두 칸 — 직장 4종은 '일할 때/사석에서', 나머지는 '편하게/조심스럽게'(기본이 앞) */
+function modeTabsFor(rel, mode, modeDefault) {
+  const work = ['상사', '동료', '부하직원', '거래처'];
+  if (work.includes(rel)) return [['work', '일할 때'], ['life', '사석에서']];
+  if (['썸', '연인', '배우자'].includes(rel)) return [['life', '사석에서'], ['work', '마주 앉았을 때']];
+  return [['life', '편하게'], ['work', '예의 갖춰서']];
+}
+
+/** '미영 쪽은 …' 앞의 이름을 덜어 낸다 — 줄 라벨에 이미 이름이 있다 */
+function speakText(text, name) {
+  const t = String(text || '');
+  const n = String(name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!n) return t;
+  return t.replace(new RegExp(`^${n}\\s*(님은|님께는|님께|쪽은|쪽 말투는)?\\s*`), '');
+}
+
 /** 3장 — 관계 모드. 동료는 [일할 때], 친구·연인은 [사석에서]가 기본으로 열린다 */
 function pairModePage(app) {
   const v = pairView(app);
   const { a, b, rel, daily, golden, avoidHour, mode } = v;
   const rows = mode === 'work' ? daily.workRows : daily.lifeRows;
-  const timeLabels = rel === '동료'
-    ? { best: '일할 때 잘 맞는 때', worst: '피할 때' }
-    : rel === '연인'
-      ? { best: '마음이 열리는 때', worst: '부딪히기 쉬운 때' }
-      : { best: '분위기 좋은 때', worst: '어색해지기 쉬운 때' };
+  /* 3장 첫 줄 — 관계 13종마다 다른 때 이름을 쓴다 */
+  const TIME_LABELS = {
+    상사: { best: '보고하기 좋은 때', worst: '말 아껴야 할 때' },
+    동료: { best: '일할 때 잘 맞는 때', worst: '업무로 부딪히는 때' },
+    부하직원: { best: '말 걸기 좋은 때', worst: '피드백 피할 때' },
+    거래처: { best: '연락하기 좋은 때', worst: '조건이 어긋나는 때' },
+    썸: { best: '연락이 닿는 때', worst: '답장이 늦는 때' },
+    연인: { best: '마음이 열리는 때', worst: '부딪히기 쉬운 때' },
+    배우자: { best: '말이 통하는 때', worst: '피곤이 올라오는 때' },
+    부모님: { best: '통화가 이어지는 때', worst: '말이 어긋나는 때' },
+    '형제·자매': { best: '연락이 닿는 때', worst: '티격태격하는 때' },
+    '장인·장모': { best: '인사드리기 좋은 때', worst: '조심해야 할 때' },
+    시부모님: { best: '연락 올리기 좋은 때', worst: '눈치 보이는 때' },
+    친척: { best: '안부하기 좋은 때', worst: '어색해지기 쉬운 때' },
+    친구: { best: '분위기 좋은 때', worst: '농담이 세지는 때' },
+  };
+  const timeLabels = TIME_LABELS[rel] || TIME_LABELS.친구;
 
   return `<section class="pt-pg pt-grain" data-page="3" data-label="어떻게 볼까">
     ${topRow('어떻게 볼까', handSide(rel, 18))}
     ${card(`${lab('관계 모드')}${hand(mode === v.modeDefault ? '이 관계는 여기부터 봐요' : '눌러서 바로 바꿔요', 15)}
       <div class="pt-tags" role="tablist" aria-label="보는 방식">
-        ${[['work', '일할 때'], ['life', '사석에서']].map(([k, l]) => `<button type="button" class="pt-chip${mode === k ? ' on' : ''}" data-act="pair-mode" data-key="${k}" role="tab" aria-selected="${mode === k}">${l}</button>`).join('')}
+        ${modeTabsFor(rel, mode, v.modeDefault).map(([k, l]) => `<button type="button" class="pt-chip${mode === k ? ' on' : ''}" data-act="pair-mode" data-key="${k}" role="tab" aria-selected="${mode === k}">${l}</button>`).join('')}
       </div>
       <div class="pt-rows">
         ${rowLine(timeLabels.best, golden || daily.planSide, 24)}
@@ -882,10 +907,10 @@ function pairModePage(app) {
     { cls: '', tilt: 'l2', tap: 'chemi-us', tapLabel: '사주로 본 두 사람', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab(daily.talkCardLabel, 'var(--pt-earth)')}
       <div class="pt-rows">
-        ${rowLine(a.name, v.origin.life.talkA.replace(`${a.name} 쪽 말투는 `, ''), 56)}
-        ${rowLine(b.name, v.origin.life.talkB.replace(`${b.name} 쪽 말투는 `, ''), 56)}
+        ${rowLine(a.name, speakText(daily.talkA, a.name), 56)}
+        ${rowLine(b.name, speakText(daily.talkB, b.name), 56)}
       </div>
-      <div class="pt-tags"><span class="pt-chip">${es(clip(v.origin.life.comfort, 26))}</span></div>`,
+      <div class="pt-tags"><span class="pt-chip">${es(clip(daily.comfort, 30))}</span></div>`,
     { tilt: 'r2', cls: 'pt-slim', tap: 'chemi-talk', style: 'background:var(--pt-earth-bg)' })}
     <div class="pt-btnrow">
       <button type="button" class="pt-btn" data-act="go-chemi-fit">케미궁합 자세히 보기</button>
@@ -973,11 +998,11 @@ function pairElementPage(app) {
     </div>
     ${card(`${lab('실전 처방', '#1d4ed8')}
       <div class="pt-rows">
-        ${rowLine('지뢰', (rem.mines || [])[0] || '', 52)}
-        ${rowLine('하나 더', (rem.mines || [])[1] || '', 52)}
-        ${rowLine('첫 마디', rem.opener || '', 52)}
-        ${rowLine('한 방', rem.praise?.say || '', 52)}
-        ${rowLine('자리', rem.place || '', 40)}
+        ${rowLine('피할 말', (rem.mines || [])[0] || '', 52)}
+        ${rowLine('피할 행동', (rem.mines || [])[1] || '', 52)}
+        ${rowLine('건넬 말', rem.opener || '', 52)}
+        ${rowLine('기분 풀기', rem.praise?.say || '', 52)}
+        ${rowLine('어울리는 곳', rem.place || '', 40)}
       </div>
       <div class="pt-tags">${chip('처방 자세히', 'open-prescription')}</div>`,
     { cls: 'pt-slim pt-grow', tap: 'chemi-action2', tapLabel: '실전 처방 더 보기', style: 'background:var(--pt-water-bg)' })}
@@ -1121,7 +1146,7 @@ function arcSetFor(app, view) {
       const two = (label) => String(label || '').replace(/^오늘\s+/, '오늘<br>');
       return [
         { label: two(daily.pageLabel), bg: '#dbeafe' },
-        { label: daily.rel === '동료' ? '일할 때' : '만날 때', bg: '#fef3c7' },
+        { label: daily.modeDefault === 'work' ? '일할 때' : '만날 때', bg: '#fef3c7' },
         { label: '어떻게<br>볼까', bg: '#fee2e2' },
       ];
     } catch (e) { /* noop */ }

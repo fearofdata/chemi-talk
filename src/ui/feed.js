@@ -285,7 +285,7 @@ export function vPoster(o) {
   </div>`;
 }
 
-/** 네 가지 수 — 지뢰 · 첫 마디 · 한 방 · 자리 */
+/** 네 가지 수 — 피할 말 · 건넬 말 · 기분 풀기 · 어울리는 곳 */
 export function vMoves(rows, sub) {
   return `<div class="vmoves">
     ${rows.map((r) => `<div class="vm-row"><span class="vm-no">${d.esc(r.no)}</span><span class="vm-k">${d.esc(r.k)}</span><span class="vm-s">${d.esc(r.s || '')}</span></div>`).join('')}

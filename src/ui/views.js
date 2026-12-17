@@ -13,8 +13,9 @@ import { lunarNote } from '../core/lunar.js';
 import { STEM_IMAGE, BRANCH_IMAGE, ELEMENT_TRAIT, GOD_GROUP_LABEL } from '../content/sajuReport.js';
 import {
   RELATIONS, RELATION_META, relationOf, metaOf, defaultModeFor, WORK_GROUP, WORK_VOICE, WORK_ROLE,
-  WORK_MEET, WORK_PRAISE, FRIEND_LABEL, LOVE_LINE, friendTone,
+  WORK_MEET, WORK_PRAISE, FRIEND_LABEL, LOVE_LINE, friendTone, relationSelectHtml,
 } from '../content/relation.js';
+import { voicePackOf, fixOf } from '../content/relationVoice.js';
 import { pairDailyOf } from '../content/pairDaily.js';
 import {
   page, vField, vTodayScore, vNum, vGlyph, vDuo, vBars, vPillars, vMonth, vSplit, vFlow, vClock, vMoves, vPoster,
@@ -127,10 +128,7 @@ function genderSeg(prefix, value = '') {
 }
 
 function relationSeg(prefix, value = '') {
-  return `<div class="seg" role="group" aria-label="관계" data-rel-seg="${prefix}">
-    ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${value === r ? 'on' : ''}" aria-pressed="${value === r ? 'true' : 'false'}">${r}</button>`).join('')}
-  </div>
-  <input type="hidden" id="${prefix}-relation" value="${value}"/>`;
+  return `${relationSelectHtml({ value, act: 'relation-select', target: prefix, id: `${prefix}-relation`, cls: 'pt-sel sel-rel', placeholder: '관계를 골라 주세요' })}`;
 }
 
 export function timeField(prefix, value = '') {
@@ -293,11 +291,8 @@ function homeCard({ prefix, who, kicker, person = {}, withRelation = false, meSy
       <input type="hidden" id="${prefix}-gender" value="${gender}"/>
     </div>
     ${withRelation ? `<div class="field hc-f">
-      <div class="label">관계 <span class="opt">필수</span></div>
-      <span class="seg hc-seg hc-rel" data-rel-seg="${prefix}">
-        ${RELATIONS.map((r) => `<button type="button" data-act="relation" data-target="${prefix}" data-value="${r}" class="${person.relation === r ? 'on' : ''}">${r}</button>`).join('')}
-      </span>
-      <input type="hidden" id="${prefix}-relation" value="${d.esc(person.relation || '')}"/>
+      <div class="label">관계 <span class="opt">필수 · 13종</span></div>
+      ${relationSelectHtml({ value: person.relation || '', act: 'relation-select', target: prefix, id: `${prefix}-relation`, cls: 'pt-sel', placeholder: '관계 고르기' })}
     </div>` : ''}
     ${footNote ? `<p class="hc-note">${d.esc(footNote)}</p>` : ''}
   </div>`;
@@ -835,40 +830,24 @@ const CLASH_GLYPH = {
   tension: { g: '緊', en: 'TIGHT' },
 };
 
-/** 같은 결이라도 관계에 따라 다른 목소리 — 동료는 업무 톤 전용 풀을 쓴다 */
+/** 같은 결이라도 관계에 따라 다른 목소리 — 관계 13종 전용 팩(relationVoice)에서 고른다 */
 function voiceOf(pair, relation, L) {
   const arch = pair.arch;
   const seed = pair.pairKey;
-  if (relation === '동료') {
-    const g = WORK_VOICE[WORK_GROUP[pair.archKey] || 'fit'];
-    return {
-      nickname: g.nickname,
-      tag: g.tag,
-      fact: L.pick(g.fact, `${seed}|wfact`),
-      fit: L.pick(g.fit || [], `${seed}|wfit`),
-      lens: {
-        myLens: L.pick(g.lens.myLens, `${seed}|wmy`),
-        theirLens: L.pick(g.lens.theirLens, `${seed}|wtheir`),
-        translated: L.pick(g.lens.translated, `${seed}|wtr`),
-        experiment: L.pick(g.lens.experiment, `${seed}|wexp`),
-      },
-      sit: (key) => g[key] || g.usual,
-    };
-  }
-  const fix = relation === '친구' ? friendTone : (t) => t;
-  const label = relation === '친구' ? FRIEND_LABEL[pair.archKey] : null;
+  const pack = voicePackOf(relation);
+  const archKey = pair.archKey;
   return {
-    nickname: label ? label.nickname : arch.nickname,
-    tag: label ? label.tag : arch.tag,
-    fact: fix(L.pick(arch.factBomb, `${seed}|fact`)),
-    fit: fix(L.pick(arch.fit || [], `${seed}|fit`)),
+    pack,
+    nickname: (pack.nickname && pack.nickname[archKey]) || arch.nickname,
+    tag: L.pick(pack.tag, `${seed}|tag`) || arch.tag,
+    fact: L.pick(pack.fact, `${seed}|fact`) || arch.factBomb,
+    fit: L.pick(pack.fit, `${seed}|fit`),
     lens: {
-      myLens: fix(L.pick(arch.lens.myLens, `${seed}|my`)),
-      theirLens: fix(L.pick(arch.lens.theirLens, `${seed}|their`)),
-      translated: fix(L.pick(arch.lens.translated, `${seed}|tr`)),
-      experiment: fix(L.pick(arch.lens.experiment, `${seed}|exp`)),
+      myLens: L.pick(pack.myLens, `${seed}|my`),
+      theirLens: L.pick(pack.theirLens, `${seed}|their`),
+      translated: L.pick(pack.translated, `${seed}|tr`),
+      experiment: L.pick(pack.experiment, `${seed}|exp`),
     },
-    sit: (key) => arch[key] || arch.usual,
   };
 }
 
@@ -887,23 +866,22 @@ export function pairView(app) {
   const meta = metaOf(rel);
   const L = makeLedger();
   const voice = voiceOf(pair, rel, L);
+  const pack = voice.pack;
+  const seed = pair.pairKey;
   const sit = app.ui.situation || 'usual';
-  const sitPool = voice.sit(sit) || voice.sit('usual');
-  const fightPool = voice.sit('fight');
-  const closerPool = voice.sit('closer');
-  const fightPoint = L.pick(fightPool.point, `${pair.pairKey}|fight|p`);
-
-  const point = L.pick(sitPool.point, `${pair.pairKey}|${sit}|p`);
-  /* '잘 맞는 점'에는 부정 문장이 들어가지 않는다 — 결마다 따로 쓴 긍정 문장을 먼저 쓴다 */
+  /* 13종 관계 전용 문구 — 결(arch) 풀 대신 관계 팩에서 고른다 */
+  const fillB = (t) => String(t || '').replace(/\{b\}/g, b.name).replace(/\{a\}/g, a.name);
+  const point = voice.fit || '';
   const fitPoint = voice.fit || '';
-  const bans = L.pickMany(sitPool.ban, 2, `${pair.pairKey}|${sit}|ban`);
-  const cheatsRaw = L.pickMany(sitPool.cheat, 2, `${pair.pairKey}|${sit}|cheat`);
-  const together = L.pick(sitPool.doTogether, `${pair.pairKey}|${sit}|do`);
-  const fightBans = L.pickMany(fightPool.ban, 2, `${pair.pairKey}|fight|ban`);
-  const fightCheats = L.pickMany(fightPool.cheat, 2, `${pair.pairKey}|fight|cheat`);
-  const fightAfter = L.pick(fightPool.doTogether || fightPool.fightTogether, `${pair.pairKey}|fight|after`);
-  const closerPoint = L.pick(closerPool.point, `${pair.pairKey}|closer|p`);
-  const closerCheats = L.pickMany(closerPool.cheat, 2, `${pair.pairKey}|closer|cheat`);
+  const fightPoint = L.pick(pack.clash, `${seed}|fight|p`);
+  const bans = L.pickMany(pack.avoidWords, 2, `${seed}|${sit}|ban`);
+  const cheatsRaw = L.pickMany(pack.say, 2, `${seed}|${sit}|cheat`).map(fillB);
+  const together = L.pick(pack.together, `${seed}|${sit}|do`);
+  const fightBans = L.pickMany(pack.avoidActs, 2, `${seed}|fight|ban`);
+  const fightCheats = L.pickMany(fixOf(rel), 2, `${seed}|fight|cheat`);
+  const fightAfter = L.pick(pack.closer, `${seed}|fight|after`);
+  const closerPoint = L.pick(pack.closer, `${seed}|closer|p`);
+  const closerCheats = L.pickMany(pack.say, 2, `${seed}|closer|cheat`).map(fillB);
 
   const role = powerDynamic(a, b);
   const roleLine = rel === '동료'
@@ -928,17 +906,51 @@ export function pairView(app) {
   const clean = cheatsRaw.filter((t) => !contra.some((w) => String(t).includes(w)));
   const contraCheats = cheatsRaw.filter((t) => contra.some((w) => String(t).includes(w)));
   const cheats = [...clean, ...contraCheats].slice(0, 2);
-  const rem = remedyOf(pair, day.verdict);
+  const rem = {
+    ...remedyOf(pair, day.verdict),
+    mines: pack.avoidWords.slice(0, 2),
+    opener: daily.opener,
+    praise: { point: daily.praisePoint, say: daily.praiseSay },
+    place: daily.place,
+    avoid: daily.avoidText,
+    action: daily.action,
+  };
   /* 두 번째 행동은 오늘 결론과 부딪히지 않는 문장으로 채운다 */
   const action2 = clean[1] || together || rem.action || cheats[1] || '';
   const fit = FIT_GLYPH[pair.archKey] || { g: '速', en: 'SAME SPEED' };
   const clash = CLASH_GLYPH[pair.archKey] || { g: '異', en: 'DIFFERENT' };
-  const praise = rel === '동료' ? (WORK_PRAISE[b.godDominant] || WORK_PRAISE.비겁) : rem.praise;
+  const praise = { point: daily.praisePoint, say: daily.praiseSay };
   const praiseLine = String(praise.say || '').replace(/\{b\}/g, b.name);
   const loveLine = rel === '연인' ? LOVE_LINE[pair.archKey] || '' : '';
 
+  /* 상황 탭 — 관계 팩의 문장을 관계별 상황 이름에 맞춰 채운다 */
+  const sitBlocks = (meta.situations || SITUATIONS).map((s) => {
+    if (s.key === 'fight') {
+      return {
+        ...s,
+        point: L.pick(pack.clash, `${seed}|sb|fight`),
+        doTogether: L.pick(fixOf(rel), `${seed}|sb|fix`),
+        cheats: L.pickMany(pack.say, 2, `${seed}|sb|fsay`).map(fillB),
+      };
+    }
+    if (s.key === 'closer') {
+      return {
+        ...s,
+        point: L.pick(pack.closer, `${seed}|sb|closer`),
+        doTogether: L.pick(pack.together, `${seed}|sb|tog`),
+        cheats: L.pickMany(pack.say, 2, `${seed}|sb|csay`).map(fillB),
+      };
+    }
+    return {
+      ...s,
+      point: L.pick(pack.fit, `${seed}|sb|usual`),
+      doTogether: L.pick(pack.together, `${seed}|sb|usualdo`),
+      cheats: L.pickMany(pack.say, 2, `${seed}|sb|usay`).map(fillB),
+    };
+  });
+
   return {
-    pair, a, b, rel, meta, sit, voice, fightPoint, point, fitPoint, bans, cheats, action2, together,
+    pair, a, b, rel, meta, sit, sitBlocks, voice, pack, fightPoint, point, fitPoint, bans, cheats, action2, together,
     fightBans, fightCheats, fightAfter, closerPoint, closerCheats, roleLine, origin, meet,
     golden, avoidHour, mode, modeDefault, daily, day, rem, praise, fit, clash, praiseLine, loveLine,
   };
@@ -1116,19 +1128,19 @@ export function renderPairFeed(app) {
       label: '실전 처방',
       why: 'chemi-7',
       visual: vMoves([
-        { no: '01', k: '지뢰', s: '꺼내면 안 되는 말' },
-        { no: '02', k: '첫 마디', s: '오늘 바로 던질 한마디' },
-        { no: '03', k: '한 방', s: '기분 풀리는 말' },
-        { no: '04', k: '자리', s: '어울리는 곳·피할 약속' },
+        { no: '01', k: '피할 말', s: '꺼내면 안 되는 말' },
+        { no: '02', k: '건넬 말', s: '오늘 바로 던질 한마디' },
+        { no: '03', k: '기분 풀기', s: '기분이 상했을 때 쓰는 말' },
+        { no: '04', k: '어울리는 곳', s: '만나면 편한 곳·피할 약속' },
       ], '오늘 쓸 네 가지만'),
       head: es(clip(closerCheats[0] || closerPoint, 46)),
       desc: es(clip('오늘 쓸 네 가지만 한 장에 모았어요.', 40)),
       act: nextOf(NEXT.pairRx, `${pair.pairKey}|rx`),
       body: [
-        `<div class="rx"><p class="rx-k">01 지뢰</p><p class="rx-b">${es(clip(day.between.avoid, 62))}</p></div>`,
-        `<div class="rx"><p class="rx-k">02 첫 마디</p><div class="say"><p>${es(rem.opener)}</p><button class="mini" data-act="copy-first" data-text="${es(rem.opener)}">복사</button></div></div>`,
-        `<div class="rx"><p class="rx-k">03 한 방</p><p class="rx-b">${es(clip(praiseLine, 62))}</p></div>`,
-        `<div class="rx"><p class="rx-k">04 자리</p><p class="rx-b">${es(clip(rem.place, 62))}</p></div>`,
+        `<div class="rx"><p class="rx-k">01 피할 말</p><p class="rx-b">${es(clip(day.between.avoid, 62))}</p></div>`,
+        `<div class="rx"><p class="rx-k">02 건넬 말</p><div class="say"><p>${es(rem.opener)}</p><button class="mini" data-act="copy-first" data-text="${es(rem.opener)}">복사</button></div></div>`,
+        `<div class="rx"><p class="rx-k">03 기분 풀기</p><p class="rx-b">${es(clip(praiseLine, 62))}</p></div>`,
+        `<div class="rx"><p class="rx-k">04 어울리는 곳</p><p class="rx-b">${es(clip(rem.place, 62))}</p></div>`,
       ].join(''),
       foot: `<div class="ctas">
         <button class="btn primary" data-act="open-share">포스터 이미지 저장</button>
@@ -1394,10 +1406,10 @@ export function chemiLongData(app) {
       translated: voice.lens?.translated || '',
     },
     rx: [
-      { k: '01', t: '지뢰', s: '오늘 피해야 할 자리', v: between.avoid || '' },
-      { k: '02', t: '첫 마디', s: '오늘 바로 던질 한마디', v: rem.opener || '' },
-      { k: '03', t: '한 방', s: '기분 풀리는 말', v: v.praiseLine || '' },
-      { k: '04', t: '자리', s: '어울리는 곳 · 피할 약속', v: rem.place || '' },
+      { k: '01', t: '피할 말', s: '오늘 피해야 할 말·자리', v: between.avoid || '' },
+      { k: '02', t: '건넬 말', s: '오늘 바로 던질 한마디', v: rem.opener || '' },
+      { k: '03', t: '기분 풀기', s: '기분이 상했을 때 쓰는 말', v: v.praiseLine || '' },
+      { k: '04', t: '어울리는 곳', s: '만나면 편한 곳 · 피할 약속', v: rem.place || '' },
     ].filter((x) => x.v),
     els: { a: a.elementCount || {}, b: b.elementCount || {}, aEl: a.dayElement, bEl: b.dayElement },
     caption: '재미로 보는 콘텐츠예요 · 사람을 단정하지 않아요',

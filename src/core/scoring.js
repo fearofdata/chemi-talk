@@ -272,9 +272,15 @@ export function todayVerdict(pair, today) {
 export function todayPairView(pair, today, golden = '') {
   const { a, b } = pair;
   const deltaB = pair.today?.deltaB || 0;
-  const bondOf = (p) => PD.TODAY_BOND[branchRelation(today.branch, p.dayBranch)] || PD.TODAY_BOND.무관;
+  const bondKeyOf = (p) => {
+    const k = branchRelation(today.branch, p.dayBranch);
+    return PD.TODAY_BOND[k] ? k : '무관';
+  };
+  const bondOf = (p) => PD.TODAY_BOND[bondKeyOf(p)] || PD.TODAY_BOND.무관;
   const bondA = bondOf(a);
   const bondB = bondOf(b);
+  const bondKeyA = bondKeyOf(a);
+  const bondKeyB = bondKeyOf(b);
   const verdict = todayVerdict(pair, today);
   const between = PD.BETWEEN[verdict];
   /* 오늘 결론과 상대 컨디션이 서로 반대 말을 하지 않게 톤을 맞춘다 */
@@ -291,9 +297,12 @@ export function todayPairView(pair, today, golden = '') {
     between: {
       head: between.head,
       bonds: `오늘 ${a.name} 쪽은 ${bondA}, ${b.name} 쪽은 ${bondB} — 이렇게 갈려요.`,
-      /* 카드에 짧은 키워드 두 개로 바로 보여준다 — 각자 오늘 어떤 자리인지 */
+      /* 카드에 짧은 키워드 두 개로 바로 보여준다 — 각자 오늘 어떤 자리인지
+         (관계별 문구는 pairDaily가 이 키로 다시 쓴다) */
       bondA,
       bondB,
+      bondKeyA,
+      bondKeyB,
       advice: soft && verdict === 'mixed' ? '오늘은 길게 붙지 말고 짧게 안부만 나눠 보세요.' : between.line,
       avoid: soft ? PD.BETWEEN.caution.avoid : between.avoid,
     },
@@ -307,7 +316,7 @@ export function todayPairView(pair, today, golden = '') {
 }
 
 /**
- * 07 실전 처방 — 지뢰 · 첫 마디 · 기분 풀리는 한 방 · 오늘 어울리는 자리
+ * 07 실전 처방 — 피할 말 · 건넬 말 · 기분 풀기 · 오늘 어울리는 곳
  */
 export function remedyOf(pair, verdict = 'mixed') {
   const { b } = pair;

@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "13.2.0",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 하단 고정 5탭(홈·오늘·내사주·오늘케미·케미궁합) · 탭마다 scroll-snap 지면 · 저장하면 한 장의 세로 롱 이미지로 (v13.2.0)",
+  "version": "14.0.0",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 관계 13종 드롭다운(직장·연애·가족·친척) · 전 화면 관계 전용 문구 · 오늘케미/케미궁합 라벨 교체 (v14.0.0)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs",
     "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",
@@ -30,7 +30,7 @@
     "verify:live:v123": "python3 scripts/verify_live_v123.py",
     "verify:flows": "python3 scripts/verify_flows_v120.py",
     "shot:v12": "python3 scripts/shot_v12.py",
-    "test:qa122": "node scripts/test-qa-v122.mjs",
+    "test:qa122": "node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs",
     "verify:v122": "python3 scripts/verify_app_v122.py",
     "verify:v123": "python3 scripts/verify_app_v123.py",
     "shot:home:v123": "python3 scripts/shot_home_v123.py",

@@ -121,7 +121,7 @@ export function base64UrlDecode(str) {
 }
 
 /* 앱 버전 — 초대 링크에도 같은 값을 붙여 예전 캐시본이 열리지 않게 한다 */
-export const APP_VERSION = '13.2.0';
+export const APP_VERSION = '14.0.0';
 
 export function inviteUrl(payload) {
   const base = location.protocol === 'file:' ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;

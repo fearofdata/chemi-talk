@@ -1071,10 +1071,10 @@ export function drawChemiLong(canvas, data) {
     : (t.remPlace || t.place || '');
   if (t.remAction || placeLine) {
     pushBlk(blocks, makeCard(ctx, { bg: C.earthBg, tilt: 0.3 }, (f) => {
-      f.lab('오늘 해볼 것 · 어울리는 자리', C.earth);
+      f.lab('오늘 해볼 것 · 어울리는 곳', C.earth);
       f.rows([
         { k: '해볼 것', v: t.remAction },
-        { k: '어울리는 자리', v: placeLine },
+        { k: '어울리는 곳', v: placeLine },
       ]);
     }));
   }
@@ -1151,7 +1151,7 @@ export function drawChemiLong(canvas, data) {
   }));
   if ((data.clash.bans || []).length) {
     pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
-      f.lab('이 말은 금지', C.fireInk);
+      f.lab('피할 말', C.fireInk);
       f.list(data.clash.bans, { mark: '✕', markW: 46, size: 30 });
     }));
   }

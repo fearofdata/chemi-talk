@@ -8,7 +8,7 @@
  *  · 카드 안은 라벨(작게) → 핵심 한 줄(크게) → 보조 설명(작게) 순서.
  *  · 색은 첫 화면과 같은 토큰을 성격에 맞춰 되풀이한다.
  *      연두 #A3E635 — 점수·긍정 포인트·좋은 날 / 연보라 #C4B5FD — 시간대·대화 팁·조언
- *      블랙 #111827 — 핵심 행동·경고·지뢰 / 오행색·노랑·빨강 — 기운·대비·조심
+ *      블랙 #111827 — 핵심 행동·경고·피할 말 / 오행색·노랑·빨강 — 기운·대비·조심
  *      흰색 — 원국표·복사·상세 버튼
  *  · 콘텐츠는 접지 않는다. 카드를 눌러야 보이는 숨김 없음 — 스크롤로 다 읽힌다.
  *  · 카드 하나가 곧 버튼인 자리(체크리스트)는 카드 전체가 눌린다.
@@ -745,7 +745,7 @@ export function flowChemi(app) {
       big: `<span class="bn-cv lg">${es(day.talk.topic)}</span>`,
       body: CP(day.state?.tip),
     }),
-    fcard({ tone: 'c-white', label: '어울리는 자리', big: `<span class="bn-cv sm">${es(clip(day.talk.place, 44))}</span>`, body: CP('') }),
+    fcard({ tone: 'c-white', label: '어울리는 곳', big: `<span class="bn-cv sm">${es(clip(day.talk.place, 44))}</span>`, body: CP('') }),
     golden ? fcard({ tone: 'c-lime', label: '골든타임', big: `<span class="bn-cv sm">${es(golden)}</span>`, body: CP('이 시간에 말을 걸면 잘 붙어요.') }) : '',
     fcard({ tone: 'c-white', span: 'wide', label: '둘 사이', big: `<span class="bn-cv sm">${es(splitSent(day.between.bonds)[0])}</span>`, body: CP(splitSent(day.between.bonds)[1]) }),
     fcard({ tone: 'c-ink', span: 'wide', label: '오늘은 아낄 말', big: `<span class="bn-cv sm">${es(clip(day.between.avoid, 60))}</span>`, body: CP(splitSent(day.between.avoid)[1]) }),
@@ -802,7 +802,7 @@ export function flowChemi(app) {
   const g6 = group('talk', '06', '상황별 대화 팁', [
     ...talkCards,
     fcard({ tone: 'c-white', span: 'wide', label: '더 보기',
-      big: '대화 팁 복사하기', body: CACT([FBTN('케미 요약 복사', 'copy-chemi'), FBTN('첫 마디 복사', 'copy-first', `data-text="${es(rem.opener)}"`)]) }),
+      big: '대화 팁 복사하기', body: CACT([FBTN('케미 요약 복사', 'copy-chemi'), FBTN('건넬 말 복사', 'copy-first', `data-text="${es(rem.opener)}"`)]) }),
   ]);
 
   /* 07 부딪히는 점과 조율법 */
@@ -823,10 +823,10 @@ export function flowChemi(app) {
 
   /* 08 실전 처방 4가지 */
   const rx = [
-    { k: '01 지뢰', s: '이 말은 오늘 특히 세게 박혀요', v: (rem.mines || [])[0], tone: 'c-care' },
-    { k: '02 첫 마디', s: '이 한 줄로 말을 걸어 보세요', v: rem.opener, tone: 'c-lime', copy: true },
-    { k: '03 기분 풀리는 한 방', s: '기분이 상했을 때 쓰는 말', v: praiseLine, tone: 'c-lav' },
-    { k: '04 어울리는 자리', s: '이 자리에서 만나면 편해요', v: rem.place, tone: 'c-white' },
+    { k: '01 피할 말', s: '이 말은 오늘 특히 세게 박혀요', v: (rem.mines || [])[0], tone: 'c-care' },
+    { k: '02 건넬 말', s: '이 한 줄로 말을 걸어 보세요', v: rem.opener, tone: 'c-lime', copy: true },
+    { k: '03 기분 풀기', s: '기분이 상했을 때 쓰는 말', v: praiseLine, tone: 'c-lav' },
+    { k: '04 어울리는 곳', s: '이 자리에서 만나면 편해요', v: rem.place, tone: 'c-white' },
   ].filter((x) => x.v);
   const g8 = group('rx', '08', '실전 처방 4가지', [
     ...rx.map((x) => fcard({
@@ -843,7 +843,7 @@ export function flowChemi(app) {
     fcard({
       tone: 'c-ink',
       span: 'wide',
-      label: '오늘 바로 던질 첫 마디',
+      label: '오늘 바로 건넬 말',
       big: `<span class="bn-cv">${es(rem.opener)}</span>`,
       body: CACT([FBTN('복사', 'copy-first', `data-text="${es(rem.opener)}"`)]),
     }),
@@ -989,7 +989,7 @@ export function flowPeople(app) {
     group('guide', '02', '이렇게 읽으면 돼요', [
       fcard({ tone: 'c-lime', span: 'wide', label: '오늘 케미', big: '<span class="bn-cv sm">매일 새로 계산해요</span>', body: CP('두 사람 기운이 오늘 날짜와 만나는 방식으로 봐요.') }),
       fcard({ tone: 'c-white', label: '잘 맞는 것 · 부딪히는 것', big: '<span class="bn-cv sm">안 맞는다는 뜻은 아니에요</span>', body: CP('일주와 오행이 만나는 자리에서 갈려요.') }),
-      fcard({ tone: 'c-lav', label: '실전 처방', big: '<span class="bn-cv sm">바로 쓸 네 가지</span>', body: CP('첫 마디와 아낄 말을 네 갈래로 정리해 드려요.') }),
+      fcard({ tone: 'c-lav', label: '실전 처방', big: '<span class="bn-cv sm">바로 쓸 네 가지</span>', body: CP('건넬 말과 아낄 말을 네 갈래로 정리해 드려요.') }),
     ]),
     group('invite', '03', '초대 링크 보내기', [
       fcard({

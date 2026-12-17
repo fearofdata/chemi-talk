@@ -1870,7 +1870,7 @@ document.addEventListener('click', async (ev) => {
     const text = el.dataset.text || '';
     if (!text) return;
     const ok = await d.copyText(text);
-    d.toast(ok === false ? '복사가 안 됐어요 · 길게 눌러 복사해 주세요' : '첫 마디를 복사했어요');
+    d.toast(ok === false ? '복사가 안 됐어요 · 길게 눌러 복사해 주세요' : '건넬 말을 복사했어요');
     return;
   }
 
@@ -2122,6 +2122,32 @@ document.addEventListener('submit', async (ev) => {
   }
 });
 
+/* 관계 드롭다운(13종) — 고르면 숨은 값·저장된 사람 관계에 바로 반영한다 */
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (!el || !el.dataset) return;
+  if (el.dataset.act === 'relation-select') {
+    const target = el.dataset.target || '';
+    const hidden = document.getElementById(`${target}-relation`);
+    if (hidden) hidden.value = el.value;
+    if (target === 'hp') homeRemember('partner.relation', el.value);
+    if (el.closest('.pt-home')) scheduleHomePreview();
+    return;
+  }
+  if (el.dataset.act === 'rel-change') {
+    const person = app.state.people.find((x) => x.id === el.dataset.id);
+    if (!person || !el.value) return;
+    person.relation = el.value;
+    app.ui.draftPartner = { ...(app.ui.draftPartner || {}), relation: person.relation };
+    /* 관계를 바꿨으면 보기 방식도 그 관계의 기본값부터 (직장=일할 때, 나머지=사석에서) */
+    app.ui.pairModeRel = null;
+    save();
+    render();
+    d.toast(`${person.name} · ${person.relation}으로 저장했어요`);
+    return;
+  }
+});
+
 /* 생년월일이 바뀌면 양력 환산 안내를 바로 갱신 */
 document.addEventListener('change', (ev) => {
   const id = ev.target.id || '';
@@ -2312,7 +2338,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '13.2.0',
+  version: '14.0.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

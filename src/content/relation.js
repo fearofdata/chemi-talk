@@ -1,56 +1,133 @@
 /**
- * 관계별 말투 — 같은 사주 결과라도 상대가 친구인지·동료인지·연인인지에 따라 문장을 바꾼다.
+ * 관계 13종 — 같은 사주 결과라도 상사·거래처·썸·장인·장모·친구에 따라 문장·호칭·존댓말이 통째로 갈린다.
  * 규칙:
- *  - 동료: 업무 협업·파트너십·사회적 매너 톤. 사랑·설렘·연인 같은 연애 어휘 0건.
- *  - 친구: 편하게 티키타카. 연애 어휘 0건(단짝 톤).
- *  - 연인: 감정선 톤. 지금 마음을 먼저 꺼내는 쪽으로.
- * 결(archetype) 9종은 동료에서 3묶음(fit · friction · pull)으로 묶어 쓴다.
+ *  - 직장(상사·동료·부하직원·거래처): 업무 톤. 사랑·설렘 어휘 0건. 존댓말 톡.
+ *  - 연애(썸·연인·배우자): 감정선 톤.
+ *  - 가족·친척(부모님·형제·자매·장인·장모·시부모님·친척): 예의와 거리감이 관계마다 다르다.
+ *  - 일상(친구): 편하게 티키타카. 연애 어휘 0건.
+ * 결(archetype) 9종은 직장에서 3묶음(fit · friction · pull)으로 묶어 쓰던 것을 13종 전용 문구로 대체했다.
  */
 
-export const RELATIONS = ['친구', '동료', '연인'];
+/* 고른 순서 = 드롭다운에 보이는 순서 (직장 → 연애 → 가족·친척 → 일상) */
+export const RELATION_GROUPS = [
+  { label: '직장', mode: 'work', items: ['상사', '동료', '부하직원', '거래처'] },
+  { label: '연애', mode: 'life', items: ['썸', '연인', '배우자'] },
+  { label: '가족·친척', mode: 'life', items: ['부모님', '형제·자매', '장인·장모', '시부모님', '친척'] },
+  { label: '일상', mode: 'life', items: ['친구'] },
+];
+
+export const RELATIONS = RELATION_GROUPS.flatMap((g) => g.items);
+
+const sit = (fightLabel, closerLabel) => [
+  { key: 'usual', label: '평소' },
+  { key: 'fight', label: fightLabel },
+  { key: 'closer', label: closerLabel },
+];
 
 export const RELATION_META = {
-  친구: {
-    key: '친구',
-    label: '친구',
-    tone: 'friend',
-    kicker: '친구 사이',
-    coverLabel: '친구로 본 케미',
-    voiceLabel: '편하게 오래 가는 사이',
+  상사: {
+    key: '상사', label: '상사', group: '직장', tone: 'work', mode: 'work',
+    kicker: '보고로 이어지는 사이',
+    coverLabel: '상사로 본 케미',
+    voiceLabel: '일로 신뢰를 쌓는 사이',
     next: '다른 사람 보기',
-    situations: [
-      { key: 'usual', label: '평소' },
-      { key: 'fight', label: '싸웠을 때' },
-      { key: 'closer', label: '친해지고 싶을 때' },
-    ],
+    situations: sit('어긋났을 때', '더 신임받고 싶을 때'),
   },
   동료: {
-    key: '동료',
-    label: '동료',
-    tone: 'work',
+    key: '동료', label: '동료', group: '직장', tone: 'work', mode: 'work',
     kicker: '일로 만난 사이',
     coverLabel: '동료로 본 케미',
     voiceLabel: '일할 때 맞춰 가는 사이',
     next: '다른 사람 보기',
-    situations: [
-      { key: 'usual', label: '평소' },
-      { key: 'fight', label: '부딪혔을 때' },
-      { key: 'closer', label: '가까워지고 싶을 때' },
-    ],
+    situations: sit('부딪혔을 때', '가까워지고 싶을 때'),
+  },
+  부하직원: {
+    key: '부하직원', label: '부하직원', group: '직장', tone: 'work', mode: 'work',
+    kicker: '키워 주는 사이',
+    coverLabel: '부하직원으로 본 케미',
+    voiceLabel: '일하면서 같이 크는 사이',
+    next: '다른 사람 보기',
+    situations: sit('피드백할 때', '더 가까워지고 싶을 때'),
+  },
+  거래처: {
+    key: '거래처', label: '거래처', group: '직장', tone: 'work', mode: 'work',
+    kicker: '일로 오가는 사이',
+    coverLabel: '거래처로 본 케미',
+    voiceLabel: '일로 예의를 지키는 사이',
+    next: '다른 사람 보기',
+    situations: sit('일이 틀어졌을 때', '더 가까워지고 싶을 때'),
+  },
+  썸: {
+    key: '썸', label: '썸', group: '연애', tone: 'love', mode: 'life',
+    kicker: '마음을 재는 사이',
+    coverLabel: '썸으로 본 케미',
+    voiceLabel: '한 발씩 다가가는 사이',
+    next: '다른 사람 보기',
+    situations: sit('어색해졌을 때', '한 발 더 가고 싶을 때'),
   },
   연인: {
-    key: '연인',
-    label: '연인',
-    tone: 'love',
+    key: '연인', label: '연인', group: '연애', tone: 'love', mode: 'life',
     kicker: '마음을 나누는 사이',
     coverLabel: '연인으로 본 케미',
     voiceLabel: '마음이 오가는 사이',
     next: '다른 사람 보기',
-    situations: [
-      { key: 'usual', label: '평소' },
-      { key: 'fight', label: '다퉜을 때' },
-      { key: 'closer', label: '더 가까워지고 싶을 때' },
-    ],
+    situations: sit('다퉜을 때', '더 가까워지고 싶을 때'),
+  },
+  배우자: {
+    key: '배우자', label: '배우자', group: '연애', tone: 'love', mode: 'life',
+    kicker: '한집에서 사는 사이',
+    coverLabel: '배우자로 본 케미',
+    voiceLabel: '살림을 같이하는 사이',
+    next: '다른 사람 보기',
+    situations: sit('다퉜을 때', '처음처럼 가까워지고 싶을 때'),
+  },
+  부모님: {
+    key: '부모님', label: '부모님', group: '가족·친척', tone: 'family', mode: 'life',
+    kicker: '기를 나눠 받은 사이',
+    coverLabel: '부모님과의 케미',
+    voiceLabel: '말없이 챙기는 사이',
+    next: '다른 사람 보기',
+    situations: sit('서운하게 했을 때', '더 다정해지고 싶을 때'),
+  },
+  '형제·자매': {
+    key: '형제·자매', label: '형제·자매', group: '가족·친척', tone: 'family', mode: 'life',
+    kicker: '한집에서 자란 사이',
+    coverLabel: '형제·자매로 본 케미',
+    voiceLabel: '욕하면서 챙기는 사이',
+    next: '다른 사람 보기',
+    situations: sit('틀어졌을 때', '더 가까워지고 싶을 때'),
+  },
+  '장인·장모': {
+    key: '장인·장모', label: '장인·장모', group: '가족·친척', tone: 'family', mode: 'life',
+    kicker: '예를 갖추는 사이',
+    coverLabel: '장인·장모와의 케미',
+    voiceLabel: '조심스레 가까워지는 사이',
+    next: '다른 사람 보기',
+    situations: sit('어색했을 때', '더 가까워지고 싶을 때'),
+  },
+  시부모님: {
+    key: '시부모님', label: '시부모님', group: '가족·친척', tone: 'family', mode: 'life',
+    kicker: '시집에서 만난 사이',
+    coverLabel: '시부모님과의 케미',
+    voiceLabel: '겨우 친해지는 사이',
+    next: '다른 사람 보기',
+    situations: sit('어색했을 때', '더 가까워지고 싶을 때'),
+  },
+  친척: {
+    key: '친척', label: '친척', group: '가족·친척', tone: 'family', mode: 'life',
+    kicker: '명절에 만나는 사이',
+    coverLabel: '친척과의 케미',
+    voiceLabel: '적당히 반가운 사이',
+    next: '다른 사람 보기',
+    situations: sit('서먹했을 때', '더 가까워지고 싶을 때'),
+  },
+  친구: {
+    key: '친구', label: '친구', group: '일상', tone: 'friend', mode: 'life',
+    kicker: '친구 사이',
+    coverLabel: '친구로 본 케미',
+    voiceLabel: '편하게 오래 가는 사이',
+    next: '다른 사람 보기',
+    situations: sit('싸웠을 때', '친해지고 싶을 때'),
   },
 };
 
@@ -59,8 +136,8 @@ export function relationOf(person) {
   return RELATIONS.includes(r) ? r : '친구';
 }
 
-/** 관계별로 먼저 열어 주는 보기 방식 — 동료는 일할 때, 친구·연인은 사석에서 */
-export const RELATION_MODE = { 동료: 'work', 친구: 'life', 연인: 'life' };
+/** 관계별로 먼저 열어 주는 보기 방식 — 직장 4종은 일할 때, 나머지는 사석에서 */
+export const RELATION_MODE = Object.fromEntries(RELATIONS.map((r) => [r, RELATION_META[r].mode]));
 
 export function defaultModeFor(relation) {
   return RELATION_MODE[relation] || 'life';
@@ -68,6 +145,16 @@ export function defaultModeFor(relation) {
 
 export function metaOf(relation) {
   return RELATION_META[relation] || RELATION_META.친구;
+}
+
+/** 드롭다운 한 벌 — 그룹(optgroup)으로 묶어 13종을 한 번에 고르게 한다 */
+export function relationSelectHtml({ value = '', act = 'relation-select', target = '', id = '', idData = '', cls = 'pt-sel', aria = '관계', placeholder = '' } = {}) {
+  const v = RELATIONS.includes(value) ? value : '';
+  const opts = RELATION_GROUPS.map((g) => `<optgroup label="${g.label}">${
+    g.items.map((r) => `<option value="${r}"${v === r ? ' selected' : ''}>${r}</option>`).join('')
+  }</optgroup>`).join('');
+  const blank = !v && placeholder ? `<option value="" selected>${placeholder}</option>` : '';
+  return `<select class="${cls}" data-act="${act}"${target ? ` data-target="${target}"` : ''}${id ? ` id="${id}"` : ''}${idData ? ` data-id="${idData}"` : ''} aria-label="${aria}">${blank}${opts}</select>`;
 }
 
 /** 포스터·한 줄에 쓰는 사이 이름 — 점수가 낮은 쌍에 '편하게 오래 가는 사이'를 붙이지 않는다 */

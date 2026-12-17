@@ -525,22 +525,20 @@ function pairGlossKey(pr) {
 function chemiFit(app) {
   const s = pair(app);
   if (!s) return '';
-  const { b, point, fitPoint, together, cheats, bans, voice, meta } = s;
+  const { b, point, fitPoint, together, cheats, bans, meta } = s;
   const sits = meta?.situations || SITUATIONS;
+  const blocks = s.sitBlocks || sits.map((x) => ({ ...x, point: '', doTogether: '', cheats: [] }));
   return `<h2>잘 맞는 점</h2>
-    <p class="sub">나 × ${es(b.name)} · 지금은 '${es((sits.find((x) => x.key === s.sit) || {}).label || '')}' 기준</p>
+    <p class="sub">나 × ${es(b.name)} · ${es(s.rel)} · 지금은 '${es((sits.find((x) => x.key === s.sit) || {}).label || '')}' 기준</p>
     ${hand('같이 있을 때 살아나는 쪽')}
     ${block('이 사이가 잘 맞는 지점', v(fitPoint || point))}
     ${block('같이 하면 좋은 것', p(together))}
     ${block('이렇게 말하면 통해요', list(cheats))}
     ${bans?.length ? block('오늘은 아껴둘 말', list(bans.slice(0, 1)), 'background:#fee2e2') : ''}
-    ${sits.map((sit) => {
-    let t = null;
-    try { t = talkOf(app.pair, sit.key); } catch (e) { t = null; }
-    if (!t) return '';
-    const inner = v(t.point)
-      + p(`같이 — ${t.doTogether || t.fightTogether || ''}`)
-      + list(t.cheats || []);
+    ${blocks.map((sit) => {
+    const inner = v(sit.point)
+      + p(`같이 — ${sit.doTogether || ''}`)
+      + list(sit.cheats || []);
     return block(`${sit.label}일 때`, inner);
   }).join('')}
     ${acts([action('부딪히는 점', 'detail', 'data-key="chemi-fight"'), action('대화 방식', 'detail', 'data-key="chemi-talk"')])}
@@ -550,15 +548,12 @@ function chemiFit(app) {
 function chemiFight(app) {
   const s = pair(app);
   if (!s) return '';
-  const { b, fightPoint, fightBans, fightCheats, fightAfter, day, voice } = s;
-  const sit = SITUATIONS.find((x) => x.key === 'fight');
-  let t = null;
-  try { t = talkOf(app.pair, 'fight'); } catch (e) { t = null; }
+  const { b, fightPoint, fightBans, fightCheats, fightAfter, day } = s;
+  const sit = (s.meta?.situations || SITUATIONS).find((x) => x.key === 'fight');
   return `<h2>부딪히는 점</h2>
     <p class="sub">나 × ${es(b.name)} · ${es(sit?.label || '')} 기준</p>
     ${hand('부딪히는 지점이 있단 뜻이지, 안 맞는 사인은 아니에요')}
     ${block('어디서 부딪히나', v(fightPoint), 'background:#fee2e2')}
-    ${t?.point ? block('싸웠을 때 이렇게 나와요', p(t.point)) : ''}
     ${block('이 말은 금지', list(fightBans))}
     ${block('조율법', list(fightCheats))}
     ${fightAfter ? block('정리한 다음', p(fightAfter)) : ''}
@@ -580,7 +575,7 @@ function chemiTalk(app) {
     ${block(`${b.name}이(가) 보는 것`, p(lens.theirLens))}
     ${block('통역하면', v(lens.translated, 'lg'), 'background:#fef3c7')}
     ${lens.experiment ? block('한 번 해볼 실험', p(lens.experiment), 'background:#dcfce7') : ''}
-    ${day?.talk?.topic ? block('오늘의 대화 주제', q(day.talk.topic) + p(`자리 — ${day.talk.place || ''}`, true)) : ''}
+    ${day?.talk?.topic ? block('오늘의 대화 주제', q(day.talk.topic) + p(`어울리는 곳 — ${day.talk.place || ''}`, true)) : ''}
     ${day?.talk?.mood ? block('오늘 이 사이 공기', p(day.talk.mood)) : ''}
     ${block('이 사이 한 가지', p(voice.fact))}
     ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"'), action('부딪히는 점', 'detail', 'data-key="chemi-fight"')])}
@@ -598,7 +593,7 @@ function chemiTogether(app) {
     ${block('이렇게 말하면 통해요', list(cheats))}
     ${closerPoint ? block('더 가까워지고 싶을 때', v(closerPoint) + list(closerCheats)) : ''}
     ${(origin?.fill || []).length ? block('서로 채워주는 자리', list(origin.fill)) : ''}
-    ${block('만나는 자리', p(s.rem?.place || '') + p(`피할 것 — ${s.rem?.avoid || ''}`, true))}
+    ${block('어울리는 곳', p(s.rem?.place || '') + p(`피할 것 — ${s.rem?.avoid || ''}`, true))}
     ${acts([action('오늘의 우리', 'detail', 'data-key="chemi-today"'), action('잘 맞는 점', 'detail', 'data-key="chemi-fit"')])}
     ${close}`;
 }
@@ -606,19 +601,19 @@ function chemiTogether(app) {
 function chemiToday(app) {
   const s = pair(app);
   if (!s) return '';
-  const { pair: pr, b, day, golden, rem } = s;
+  const { pair: pr, b, day, golden, rem, daily } = s;
   const between = day?.between || {};
   const state = day?.state || {};
   const talk = day?.talk || {};
   return `<h2>오늘의 우리</h2>
     <p class="sub">${es(b.name)} × 나 · ${es(d.todayLabel(app.todayDate))} · ${pr.todayScore}점</p>
     ${hand(golden ? `골든타임 ${golden}` : state.tip || '')}
-    ${block('오늘 둘 사이', `<div class="pd-num">${pr.todayScore}<i>점</i></div>` + v(between.head || '') + p(between.bonds), 'background:#dbeafe')}
-    ${block('오늘 이 사람 컨디션', p(state.line) + p(state.tip, true))}
-    ${block('오늘 조심할 것', p(between.advice) + p(`피할 것 — ${between.avoid || ''}`, true), 'background:#fee2e2')}
+    ${block('오늘 둘 사이', `<div class="pd-num">${pr.todayScore}<i>점</i></div>` + v(between.head || '') + p(daily?.bondsText || between.bonds), 'background:#dbeafe')}
+    ${block('오늘 이 사람 컨디션', p(daily?.stateLine || state.line) + p(daily?.stateTip || state.tip, true))}
+    ${block('오늘 조심할 것', p(daily?.caution || between.advice) + p(`피할 것 — ${daily?.avoidText || between.avoid || ''}`, true), 'background:#fee2e2')}
     ${talk.topic ? block('오늘의 대화 주제', q(talk.topic)) : ''}
-    ${block('오늘 실전 처방', list([rem?.opener ? `첫 마디 — ${rem.opener}` : '', rem?.action ? `해볼 것 — ${rem.action}` : ''])
-    + (rem?.place ? p(`어울리는 자리 — ${rem.place}${talk.place && talk.place !== rem.place ? ` / 대화는 ${talk.place}` : ''}`, true) : ''))}
+    ${block('오늘 실전 처방', list([rem?.mines?.[0] ? `피할 말 — ${rem.mines[0]}` : '', rem?.opener ? `건넬 말 — ${rem.opener}` : '', rem?.action ? `해볼 것 — ${rem.action}` : ''])
+    + (rem?.place ? p(`어울리는 곳 — ${rem.place}${talk.place && talk.place !== rem.place ? ` / 대화는 ${talk.place}` : ''}`, true) : ''))}
     ${pr.todayScore < 60 ? block('범위를 좁혀 두면', p(CALM.pair, true)) : ''}
     ${acts([action('오늘 대화 주제 더', 'detail', 'data-key="chemi-topics"'), action('사주 근거', 'open-why', 'data-why="chemi-3"')])}
     ${close}`;
@@ -631,11 +626,11 @@ function chemiAction2(app) {
   const second = action2 || together || '';
   const verdict = day?.verdict || 'mixed';
   const tone = verdict === 'caution' ? '오늘은 한 번 더 두고 하는 쪽이 좋아요.' : verdict === 'smooth' ? '오늘은 바로 해봐도 잘 붙어요.' : '오늘은 짧게 한 번만 해보세요.';
-  return `<h2>추천 행동</h2>
-    <p class="sub">나 × ${es(b.name)} · 오늘 두 번째로 해볼 것</p>
+  return `<h2>오늘 챙길 점</h2>
+    <p class="sub">나 × ${es(b.name)} · ${es(s.rel)} · 오늘 챙길 점</p>
     ${hand('말보다 행동 하나가 오늘을 바꿔요')}
-    ${block('이 행동', v(second || '짧게 한 번 안부를 나눠 보세요'))}
-    ${block('왜 이 행동인가', p(fitPoint || point))}
+    ${block('오늘 챙길 점', v(second || '짧게 한 번 안부를 나눠 보세요'))}
+    ${block('왜 이걸 챙기나', p(fitPoint || point))}
     ${block('오늘 이렇게 하면', p(`${tone} ${rem?.action ? `같이 해볼 것 — ${rem.action}` : ''}`.trim()))}
     ${block('다음에 또 쓸 수 있게', p(`오늘 반응이 어땠는지 한 줄만 남겨 보세요. ${es(b.name)} 쪽이 편해하는 지점이 보이면 그게 이 사이의 규칙이 돼요.`), 'background:#fef3c7')}
     ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"'), action('오늘의 우리', 'detail', 'data-key="chemi-today"')])}
@@ -649,14 +644,9 @@ function chemiTopics(app) {
   const seen = new Set();
   const push = (label, t) => { if (t && !seen.has(t)) { seen.add(t); out.push(`<div class="pd-row"><span class="pd-rk">${es(label)}</span><span class="pd-rv">${es(t)}</span></div>`); } };
   push('오늘', s.day?.talk?.topic || '');
-  SITUATIONS.forEach((sit) => {
-    try {
-      const t = talkOf(app.pair, sit.key);
-      push(sit.label, t?.point || '');
-    } catch (e) { /* noop */ }
-  });
+  (s.daily?.topics || []).forEach((t, i) => push(`주제 ${i + 1}`, t));
   return `<h2>대화 주제</h2>
-    <p class="sub">나 × ${es(s.b.name)} · 오늘 꺼내기 좋은 말</p>
+    <p class="sub">나 × ${es(s.b.name)} · ${es(s.rel)} · 오늘 꺼내기 좋은 말</p>
     ${hand('질문 하나면 대화가 풀려요')}
     ${out.length ? `<div class="pd-rows">${out.join('')}</div>` : block('아직 주제가 없어요', p('사람을 한 명 더 넣으면 대화 주제가 열려요.'))}
     ${block('오늘의 이 한 마디', q(s.day?.talk?.topic || s.point || ''))}
