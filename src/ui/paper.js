@@ -547,7 +547,7 @@ function todayPeoplePage(app) {
       </div>
       ${meals.length ? `<div class="pt-sep" aria-hidden="true"></div>
         ${lab('오늘 끼니', 'var(--pt-earth)')}
-        <div class="pt-rows">${meals.map((m) => rowLine(m.when, m.menu, 34)).join('')}</div>` : ''}`,
+        <div class="pt-rows">${meals.map((m) => rowLine(m.when, m.menu, 46)).join('')}</div>` : ''}`,
     { tilt: 'l2', cls: 'pt-slim', tap: 'today-body', tapLabel: '오늘 컨디션 자세히', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab('오늘 해치울 것')}
       <div class="pt-checks">${checks.map((c) => `<button type="button" class="pt-check${app.checks?.[c.id] ? ' on' : ''}" data-act="check-item" data-check="${c.id}">${es(c.text)}</button>`).join('')}</div>

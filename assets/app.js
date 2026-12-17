@@ -11387,7 +11387,7 @@
       </div>
       ${meals.length ? `<div class="pt-sep" aria-hidden="true"></div>
         ${lab("\uC624\uB298 \uB07C\uB2C8", "var(--pt-earth)")}
-        <div class="pt-rows">${meals.map((m2) => rowLine(m2.when, m2.menu, 34)).join("")}</div>` : ""}`,
+        <div class="pt-rows">${meals.map((m2) => rowLine(m2.when, m2.menu, 46)).join("")}</div>` : ""}`,
       { tilt: "l2", cls: "pt-slim", tap: "today-body", tapLabel: "\uC624\uB298 \uCEE8\uB514\uC158 \uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
