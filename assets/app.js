@@ -12136,7 +12136,7 @@
     return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
     <p class="sub">${es5(w2.label)} \uCCB4\uC9C8 \xB7 ${es5(cond.label || "\uC624\uB298 \uCEE8\uB514\uC158")}</p>
     ${hand2("\uC624\uB298\uC740 \uBAB8\uC774 \uBA3C\uC800\uC608\uC694 \u2014 \uD558\uB098\uB9CC \uCC59\uACA8\uB3C4 \uB2EC\uB77C\uC694")}
-    ${block("\uC624\uB298 \uCEE8\uB514\uC158", v2(cond.line || ((_b = w2.today) == null ? void 0 : _b.line) || "") + p2(w2.body))}
+    ${block("\uC624\uB298 \uC0C1\uD0DC", v2(cond.line || ((_b = w2.today) == null ? void 0 : _b.line) || "") + p2(w2.body))}
     ${meals.length ? block("\uC624\uB298 \uB07C\uB2C8", meals.map((m2) => `<div class="pd-row"><span class="pd-rk">${es5(m2.when)}</span><span class="pd-rv">${es5(m2.menu || m2.base)}${m2.extra ? ` \u2014 ${es5(m2.extra)}` : ""}</span></div>`).join("")) : ""}
     ${block("\uC624\uB298 \uC785\uC5D0", list(eat.map((x2) => `${x2.name || x2}${x2.why ? ` \u2014 ${x2.why}` : ""}`)))}
     ${block("\uC7A0", p2(w2.sleep))}
