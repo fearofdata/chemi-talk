@@ -294,6 +294,9 @@
   margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
   font-size: 11px; font-weight: 700; position: relative; z-index: 2;
 }
+/* v13 — 내 사람들 목록은 홈에 모인다 (누르면 그 사람 오늘 케미로) */
+.pt-home-people { margin-top: 16px; position: relative; z-index: 2; }
+.pt-home-people .pt-people { margin-top: 7px; }
 .pt-seo-k { color: var(--pt-muted); font-weight: 800; width: 100%; font-size: 10px; letter-spacing: .04em; }
 .pt-seo-links a { color: #57534e; text-decoration: underline; text-underline-offset: 2px; }
 
@@ -327,6 +330,9 @@
 .pt-main { flex: 0 0 auto; }
 /* 남는 세로 자리는 페이지마다 큰 카드 하나가 흡수한다 (가로로 늘어난 종이 한 장) */
 .pt-grow { flex: 1 1 auto; min-height: 0; max-height: 38vh; }
+/* 남는 세로 자리를 끝까지 채우는 카드 — 짧은 장에서 종이가 비지 않게 (v13) */
+.pt-fill { flex: 1 1 auto; min-height: 0; }
+.pt-card.pt-fill { display: flex; flex-direction: column; }
 
 .pt-rows { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; }
 .pt-rowline { display: flex; gap: 5px; align-items: baseline; font-size: 10.8px; font-weight: 800; color: var(--pt-ink); }
@@ -466,17 +472,22 @@
   border-radius: 99px; padding: 3px 10px;
 }
 
-/* ── 하단 탭 3개 ─────────────────────────────────────────── */
+/* ── 하단 고정 5탭 — 홈 · 오늘 · 내사주 · 오늘케미 · 케미궁합 (390px에서 라벨 한 줄) ── */
 .pt-tabbar {
   position: absolute; left: 12px; right: 12px; bottom: 12px; background: var(--pt-ink);
-  border-radius: 15px; display: flex; justify-content: space-around; padding: 8px 4px; z-index: 9;
-  transform: rotate(-.4deg);
+  border-radius: 15px; display: flex; justify-content: space-between; align-items: stretch;
+  padding: 7px 3px; z-index: 9; transform: rotate(-.4deg);
 }
 .pt-tabbar button {
-  border: 0; background: transparent; color: #a8a29e; cursor: pointer; padding: 2px 14px;
-  font-family: 'Gaegu', 'Noto Sans KR', sans-serif; font-size: 22px; line-height: 1.1;
+  flex: 1 1 0; min-width: 0; border: 0; background: transparent; color: #a8a29e; cursor: pointer;
+  padding: 1px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  font-family: 'Gaegu', 'Noto Sans KR', sans-serif; font-size: 15px; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: clip;
 }
-.pt-tabbar button.on { color: #fff; text-decoration: underline; text-underline-offset: 5px; }
+.pt-tabbar .ti { font-size: 13px; line-height: 1; font-family: 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.pt-tabbar .tn { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.pt-tabbar button.on { color: #fff; }
+.pt-tabbar button.on .tn { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 
 /* ══════════════════════════════════════════════════════════
    시트·모달 — 화면과 같은 종이 톤 (v12.1)
@@ -839,7 +850,8 @@
   .pt-third { min-height: clamp(62px, 10vh, 88px); }
   .pt-score { font-size: clamp(28px, 5.4vh, 46px); }
   .pt-hanja { font-size: clamp(34px, 7vh, 52px); }
-  .pt-tabbar button { font-size: 20px; padding: 2px 12px; }
+  .pt-tabbar .tn { font-size: 14px; }
+  .pt-tabbar .ti { font-size: 12px; }
   .pt-card { padding: 9px 10px; }
   .pt-big { font-size: 14px; }
   .pt-rowline { font-size: 10px; }
@@ -869,4 +881,6 @@
   .pt-share-hero { padding: 8px 10px; font-size: 13.5px; border-radius: 12px; }
   .pt-share-subbtn { padding: 6px 4px; font-size: 11px; }
   .pt-pg[data-page="1"] .pt-grid2 .pt-hand-corner { display: none; }
+  /* 짧은 화면 — 설명 카드는 접고 알맹이 카드만 남긴다 (v13) */
+  .pt-hideshort { display: none !important; }
 }

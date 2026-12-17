@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "12.5.1",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 홈 + 고정 3탭 · 내 사주/케미 각 5장 scroll-snap · 저장하면 다섯 장을 한 장의 세로 롱 이미지로 (v12.5.1)",
+  "version": "13.0.0",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 하단 고정 5탭(홈·오늘·내사주·오늘케미·케미궁합) · 탭마다 scroll-snap 지면 · 저장하면 한 장의 세로 롱 이미지로 (v13.0.0)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -34,7 +34,8 @@
     "verify:v122": "python3 scripts/verify_app_v122.py",
     "verify:v123": "python3 scripts/verify_app_v123.py",
     "shot:home:v123": "python3 scripts/shot_home_v123.py",
-    "verify:v124": "python3 scripts/verify_app_v124.py"
+    "verify:v124": "python3 scripts/verify_app_v124.py",
+    "verify:v13": "python3 scripts/verify_app_v13.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",
