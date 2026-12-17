@@ -779,123 +779,113 @@ function pairEmptyPage(label, page) {
   </section>`;
 }
 
-/** 1장 — 오늘 케미 지수 · 상대 컨디션 · 둘의 오늘 기운 */
+/** 1장 — 오늘 지수 · 상대 컨디션 · 둘의 오늘 기운 (동료/연인/친구별로 문구가 갈린다) */
 function pairTodayPage(app) {
   const v = pairView(app);
-  const { pair, a, b, rel, golden, day, rem, bans } = v;
+  const { pair, a, b, daily, golden, day } = v;
   const between = day.between || {};
-  const state = day.state || {};
-  /* 피할 말 — 오늘 아껴둘 말에서 인용한 짧은 한 마디만 골라 낸다 */
-  const quoted = (s) => {
-    const m = String(s || '').match(/["“]([^"”]{2,26})["”]/);
-    if (m) return `“${m[1]}”`;
-    /* 인용이 없는 문장은 첫 문장만 — 중간에서 잘린 말은 남기지 않는다 */
-    const first = String(s || '').match(/^(.{4,52}?[.!?])(\s|$)/);
-    return clip(first ? first[1] : String(s || ''), 40);
-  };
-  const avoidWords = quoted((bans || [])[0]) || '오늘은 말을 고르는 게 좋아요';
 
-  return `<section class="pt-pg pt-grain" data-page="1" data-label="오늘 케미">
-    ${topRow('오늘 케미', dateSide(`${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()} · 나 × ${b.name}`))}
+  return `<section class="pt-pg pt-grain" data-page="1" data-label="${daily.pageLabel}">
+    ${topRow(daily.pageLabel, dateSide(`${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()} · 나 × ${b.name}`))}
     ${card(`${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
-      ${lab('오늘 케미 지수', '#1d4ed8')}
+      ${lab(daily.scoreLabel, '#1d4ed8')}
       <div class="pt-score">${pair.todayScore}<span>점</span></div>
-      <div class="pt-big">${es(clip(between.head, 34))}</div>
-      <div>${hand(golden ? `골든타임 ${golden}` : clip(state.tip, 20), 17)}</div>
+      <div class="pt-big">${es(clip(daily.head, 34))}</div>
+      <div>${hand(golden ? `${daily.timeLabel} ${golden}` : clip(daily.stateTip, 20), 17)}</div>
       <div class="pt-tags">
         <span class="pt-chip">나 · ${es(between.bondA || '')}</span>
         <span class="pt-chip">${es(b.name)} · ${es(between.bondB || '')}</span>
       </div>
       ${sticker('오늘!', 'right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3')}`,
-    { tilt: 'l2', tap: 'chemi-today', tapLabel: '오늘 둘 사이 자세히', style: 'background:var(--pt-water-bg)' })}
+    { tilt: 'l2', tap: 'chemi-today', tapLabel: `${daily.pageLabel} 자세히`, style: 'background:var(--pt-water-bg)' })}
     <div class="pt-grid2 pt-quad">
-      ${card(`${lab(`${b.name} 오늘 컨디션`)}
-        <div class="pt-mini-body">${es(clip(state.line, 46))}</div>
-        <div class="pt-sub">${es(clip(state.tip, 40))}</div>`,
+      ${card(`${lab(daily.stateLabel)}
+        <div class="pt-mini-body">${es(clip(daily.stateLine, 46))}</div>
+        <div class="pt-sub">${es(clip(daily.stateTip, 40))}</div>`,
     { tilt: 'l2', cls: 'pt-third', tap: 'chemi-today', style: 'background:var(--pt-wood-bg)' })}
-      ${card(`${lab('오늘 둘의 기운', 'var(--pt-earth)')}
-        <div class="pt-mini-body">${es(clip(between.bonds, 52))}</div>
+      ${card(`${lab(daily.bondsLabel, 'var(--pt-earth)')}
+        <div class="pt-mini-body">${es(clip(daily.bondsText, 52))}</div>
         <div class="pt-rows">
-          ${rowLine('먼저 건넬 말', rem.opener, 34)}
-          ${rowLine('피할 말', avoidWords, 46)}
+          ${rowLine(daily.openLabel, daily.opener, 34)}
+          ${rowLine(daily.avoidLabel, daily.avoidText, 46)}
         </div>`,
     { tilt: 'r2', cls: 'pt-third', tap: 'chemi-talk', style: 'background:var(--pt-earth-bg)' })}
     </div>
-    ${card(`${lab('오늘 케미 한 줄')}
-      <div class="pt-big pt-quote">“${es(clip(pair.todayBand?.line || pair.band.line, 54))}”</div>
-      <div class="pt-tags"><span class="pt-chip">${es(rel)}</span><span class="pt-chip">기본 궁합 ${pair.score}점</span>
+    ${card(`${lab(daily.lineLabel)}
+      <div class="pt-big pt-quote">“${es(clip(daily.lineQuote, 54))}”</div>
+      <div class="pt-tags"><span class="pt-chip">${es(v.rel)}</span><span class="pt-chip">기본 궁합 ${pair.score}점</span>
         ${chip('케미궁합 보기', 'go-chemi-fit')}</div>`,
     { cls: 'pt-slim' })}
   </section>`;
 }
 
-/** 2장 — 오늘 만날 때: 추천 행동 1·2 · 자리 · 대화 주제 · 조심할 점 */
+/** 2장 — 오늘 만날 때/협업할 때: 할 것 1·2 · 자리 · 대화 주제 · 조심할 점 · 바로 보낼 톡 */
 function pairTodayPlanPage(app) {
   const v = pairView(app);
-  const { pair, b, cheats, action2, together, golden, day, rem } = v;
-  const between = day.between || {};
+  const { pair, a, b, daily, golden } = v;
   const topics = paperTopics(app);
   const idx = (app.ui.topicIdx || 0) % Math.max(1, topics.length);
-  const action1 = (cheats || [])[0] || '';
+  const topic = topics[idx] || daily.topic;
 
-  return `<section class="pt-pg pt-grain" data-page="2" data-label="오늘 만날 때">
-    ${topRow('오늘 만날 때', handSide(golden ? `골든타임 ${golden}` : '짧게', 18))}
-    ${card(`${lab('오늘 만날 때')}
+  return `<section class="pt-pg pt-grain" data-page="2" data-label="${daily.planLabel}">
+    ${topRow(daily.planLabel, handSide(golden ? `${daily.timeLabel} ${golden}` : daily.planSide, 18))}
+    ${card(`${lab(daily.planLabel)}
       <div class="pt-rows">
-        ${rowLine('행동', action1, 52)}
-        ${rowLine('하나 더', action2 || together, 52)}
-        ${rowLine('자리', rem.place || day.talk?.place || '', 40)}
-        ${rowLine('분위기', day.talk?.mood || between.head || '', 44)}
+        ${rowLine(daily.rowLabels.action, daily.action, 52)}
+        ${rowLine(daily.rowLabels.more, daily.action2, 52)}
+        ${rowLine(daily.rowLabels.place, daily.place, 40)}
+        ${rowLine(daily.rowLabels.mood, daily.mood, 44)}
       </div>`,
     { cls: 'pt-slim', tap: 'chemi-action2', tapLabel: '행동 자세히', style: 'background:var(--pt-water-bg)' })}
-    ${card(`${lab('오늘의 대화 주제')}
-      <div class="pt-big pt-quote" id="pt-topic">“${es(clip(topics[idx] || day.talk?.topic || '', 44))}”</div>
-      <div class="pt-tags">${chip('다른 주제 ↻', 'topic-shuffle')}${hand('끊지 말고 끝까지 듣기', 15)}</div>`,
+    ${card(`${lab(`${daily.topicLabel}`)}
+      <div class="pt-big pt-quote" id="pt-topic">“${es(clip(topic, 44))}”</div>
+      <div class="pt-tags">${chip('다른 주제 ↻', 'topic-shuffle')}${hand(v.rel === '동료' ? '끝까지 듣고 한 번만 되묻기' : '끊지 말고 끝까지 듣기', 15)}</div>`,
     { cls: 'pt-slim', tap: 'chemi-topics', tapAt: 'l', tapLabel: '주제 더 보기' })}
-    ${card(`${lab('조심할 점', '#b91c1c')}
-      <div class="pt-mini-body">${es(clip(between.advice, 58))}</div>
+    ${card(`${lab(daily.cautionLabel, '#b91c1c')}
+      <div class="pt-mini-body">${es(clip(daily.caution, 58))}</div>
       <div class="pt-tags"><span class="pt-chip">특정 사건을 예언하는 게 아니에요</span></div>`,
     { tilt: 'r2', cls: 'pt-slim', tap: 'chemi-fight', tapAt: 'l', tapLabel: '어디서 부딪히나', style: 'background:var(--pt-fire-bg)' })}
     ${card(`${lab('이렇게 말해보세요', 'var(--pt-earth)')}
-      <div class="pt-big pt-quote">“${es(clip(rem.praise?.say || '', 52))}”</div>
-      <div class="pt-sub">${es(clip(rem.praise?.point || '', 52))}</div>
+      <div class="pt-big pt-quote">“${es(clip(v.praiseLine || v.rem.praise?.say || '', 52))}”</div>
+      <div class="pt-sub">${es(clip(v.praise?.point || '', 52))}</div>
       <div class="pt-sep" aria-hidden="true"></div>
-      ${lab('지금 바로 보낼 톡', 'var(--pt-earth)')}
-      <div class="pt-say">“${es(clip(rem.opener || '', 54))}”</div>
-      <div class="pt-tags">${chip('톡 그대로 복사', 'copy-first', `data-text="${d.esc(rem.opener || '')}"`)}${hand('한 번에 한 마디만', 14)}</div>`,
+      ${lab(daily.talkLead, 'var(--pt-earth)')}
+      <div class="pt-say">“${es(clip(daily.talkSay, 54))}”</div>
+      <div class="pt-tags">${chip('톡 그대로 복사', 'copy-first', `data-text="${d.esc(daily.talkSay)}"`)}${hand(v.rel === '동료' ? '한 번에 한 가지 요청만' : '한 번에 한 마디만', 14)}</div>`,
     { tilt: 'l3', cls: 'pt-slim', style: 'background:var(--pt-earth-bg)' })}
   </section>`;
 }
 
-/** 3장 — 관계 모드 [일할 때/사석에서] · 자세히 보기로 */
+/** 3장 — 관계 모드. 동료는 [일할 때], 친구·연인은 [사석에서]가 기본으로 열린다 */
 function pairModePage(app) {
   const v = pairView(app);
-  const { a, b, rel, origin, mode, golden, avoidHour } = v;
-  /* 문장이 이미 이름으로 시작하면 앞의 이름표를 덜어 낸다 (미영 미영 쪽은 … 금지) */
-  const stripName = (text, name) => String(text || '').replace(new RegExp(`^${String(name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*`), '');
-  const modeBody = mode === 'work'
-    ? [rowLine('나', stripName(origin.work.a, a.name), 58), rowLine(b.name, stripName(origin.work.b, b.name), 58), rowLine('부딪히는 지점', origin.work.diff, 58), rowLine('요령', origin.meet.tip || origin.meet.line, 58)].join('')
-    : [rowLine('나', stripName(origin.life.a, a.name), 52), rowLine(b.name, stripName(origin.life.b, b.name), 52), rowLine('서운한 날', origin.life.diff, 56), rowLine('편해지는 법', origin.life.comfort, 52), rowLine('요령', origin.meet.tip || origin.meet.line, 52)].join('');
+  const { a, b, rel, daily, golden, avoidHour, mode } = v;
+  const rows = mode === 'work' ? daily.workRows : daily.lifeRows;
+  const timeLabels = rel === '동료'
+    ? { best: '일할 때 잘 맞는 때', worst: '피할 때' }
+    : rel === '연인'
+      ? { best: '마음이 열리는 때', worst: '부딪히기 쉬운 때' }
+      : { best: '분위기 좋은 때', worst: '어색해지기 쉬운 때' };
 
   return `<section class="pt-pg pt-grain" data-page="3" data-label="어떻게 볼까">
     ${topRow('어떻게 볼까', handSide(rel, 18))}
-    ${card(`${lab('관계 모드')}${hand('눌러서 바로 바꿔요', 15)}
+    ${card(`${lab('관계 모드')}${hand(mode === v.modeDefault ? '이 관계는 여기부터 봐요' : '눌러서 바로 바꿔요', 15)}
       <div class="pt-tags" role="tablist" aria-label="보는 방식">
         ${[['work', '일할 때'], ['life', '사석에서']].map(([k, l]) => `<button type="button" class="pt-chip${mode === k ? ' on' : ''}" data-act="pair-mode" data-key="${k}" role="tab" aria-selected="${mode === k}">${l}</button>`).join('')}
       </div>
       <div class="pt-rows">
-        ${rowLine('잘 맞는 때', golden || '짧게', 24)}
-        ${rowLine('피할 때', avoidHour || '길게 붙는 약속', 24)}
+        ${rowLine(timeLabels.best, golden || daily.planSide, 24)}
+        ${rowLine(timeLabels.worst, avoidHour || '길게 붙는 약속', 24)}
       </div>
-      <div class="pt-rows">${modeBody}</div>
-      <div class="pt-handcenter" style="margin-top:6px">${hand(mode === 'work' ? '일할 땐 결론부터, 한 줄로' : '사석에선 한 박자 천천히', 15)}</div>`,
+      <div class="pt-rows">${rows.map((r) => rowLine(r.k, r.v, 54)).join('')}</div>
+      <div class="pt-handcenter" style="margin-top:6px">${hand(mode === 'work' ? daily.handMode : daily.handLife, 15)}</div>`,
     { cls: '', tilt: 'l2', tap: 'chemi-us', tapLabel: '사주로 본 두 사람', style: 'background:var(--pt-wood-bg)' })}
-    ${card(`${lab('말투가 통하는 자리', 'var(--pt-earth)')}
+    ${card(`${lab(daily.talkCardLabel, 'var(--pt-earth)')}
       <div class="pt-rows">
-        ${rowLine('나', stripName(origin.life.talkA, a.name), 56)}
-        ${rowLine(b.name, stripName(origin.life.talkB, b.name), 56)}
+        ${rowLine(a.name, v.origin.life.talkA.replace(`${a.name} 쪽 말투는 `, ''), 56)}
+        ${rowLine(b.name, v.origin.life.talkB.replace(`${b.name} 쪽 말투는 `, ''), 56)}
       </div>
-      <div class="pt-tags"><span class="pt-chip">${es(clip(origin.life.comfort, 26))}</span></div>`,
+      <div class="pt-tags"><span class="pt-chip">${es(clip(v.origin.life.comfort, 26))}</span></div>`,
     { tilt: 'r2', cls: 'pt-slim', tap: 'chemi-talk', style: 'background:var(--pt-earth-bg)' })}
     <div class="pt-btnrow">
       <button type="button" class="pt-btn" data-act="go-chemi-fit">케미궁합 자세히 보기</button>
@@ -1034,10 +1024,15 @@ export function renderChemi(app) {
   </div>`;
 }
 
-/** 대화 주제 셔플 — 오늘 주제 + 평소·싸웠을 때·가까워질 때 풀에서 실제 계산된 문장만 */
+/** 대화 주제 셔플 — 관계별 오늘 주제가 먼저, 그다음 평소·싸움·친해질 때 풀 */
 export function paperTopics(app) {
   if (!app.pair) return [];
   const out = [];
+  try {
+    const v = pairView(app);
+    if (v?.daily?.topic) out.push(v.daily.topic);
+    (v?.daily?.topics || []).forEach((t) => { if (t && !out.includes(t)) out.push(t); });
+  } catch (e) { /* noop */ }
   const day = app.pair.today?.topic;
   if (day) out.push(day);
   ['usual', 'closer', 'fight'].forEach((k) => {
@@ -1118,6 +1113,22 @@ export function renderApp(app) {
 
 let rafId = 0;
 
+/** 아치 타일 한 벌 — 오늘케미는 지금 관계(동료·연인·친구)의 장 이름을 쓴다 */
+function arcSetFor(app, view) {
+  if (view === 'todaychemi' && app?.pair) {
+    try {
+      const daily = pairView(app).daily;
+      const two = (label) => String(label || '').replace(/^오늘\s+/, '오늘<br>');
+      return [
+        { label: two(daily.pageLabel), bg: '#dbeafe' },
+        { label: daily.rel === '동료' ? '일할 때' : '만날 때', bg: '#fef3c7' },
+        { label: '어떻게<br>볼까', bg: '#fee2e2' },
+      ];
+    } catch (e) { /* noop */ }
+  }
+  return ARC_SETS[view];
+}
+
 function pageHeight(sc) {
   return sc ? sc.clientHeight || 1 : 1;
 }
@@ -1130,7 +1141,7 @@ export function mountPaper(app) {
   if (!sc || !arc || !minisEl || !arc.classList.contains('on')) return;
 
   const view = ARC_SETS[arc.dataset.arc] ? arc.dataset.arc : 'me';
-  const set = ARC_SETS[view];
+  const set = arcSetFor(app, view);
   const lastPos = Math.max(0, set.length - 1);
   minisEl.innerHTML = set.map((it, i) => `<button type="button" class="pt-arcmini" data-arc-page="${i}" style="background:${it.bg}">${it.label}</button>`).join('');
   const minis = Array.from(minisEl.children);

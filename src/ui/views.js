@@ -12,9 +12,10 @@ import { calcBasis } from './evidence.js';
 import { lunarNote } from '../core/lunar.js';
 import { STEM_IMAGE, BRANCH_IMAGE, ELEMENT_TRAIT, GOD_GROUP_LABEL } from '../content/sajuReport.js';
 import {
-  RELATIONS, RELATION_META, relationOf, metaOf, WORK_GROUP, WORK_VOICE, WORK_ROLE,
+  RELATIONS, RELATION_META, relationOf, metaOf, defaultModeFor, WORK_GROUP, WORK_VOICE, WORK_ROLE,
   WORK_MEET, WORK_PRAISE, FRIEND_LABEL, LOVE_LINE, friendTone,
 } from '../content/relation.js';
+import { pairDailyOf } from '../content/pairDaily.js';
 import {
   page, vField, vTodayScore, vNum, vGlyph, vDuo, vBars, vPillars, vMonth, vSplit, vFlow, vClock, vMoves, vPoster,
   feedShell, topbar, tabbar, clip, clip2, clipLines, safe, makeLedger, pad2, colorHex, colorSoft, hjNote,
@@ -914,8 +915,14 @@ export function pairView(app) {
   const goldenInfo = pairGolden(pair, app.today);
   const golden = goldenInfo.label;
   const avoidHour = goldenInfo.avoid || '';
-  const mode = app.ui.pairMode === 'life' ? 'life' : 'work';
+  /* 보기 방식 — 손대지 않았으면 관계 기본값(동료=일할 때, 친구·연인=사석에서)부터 */
+  const modeDefault = defaultModeFor(rel);
+  const mode = app.ui.pairModeRel === rel && (app.ui.pairMode === 'work' || app.ui.pairMode === 'life')
+    ? app.ui.pairMode
+    : modeDefault;
   const day = todayPairView(pair, app.today, golden);
+  /* 오늘케미 문구 — 같은 사람이라도 동료·연인·친구가 다르면 통째로 갈아 끼운다 */
+  const daily = pairDailyOf({ rel, a, b, pair, day, golden, origin, roleLine });
   /* 오늘 결론과 반대되는 행동을 앞세우지 않는다 (좋은 날에 '연락을 줄이면', 조심할 날에 '먼저') */
   const contra = day.verdict === 'caution' ? ['먼저 다가', '먼저 연락', '먼저 말'] : ['줄이면', '기다려', '비워'];
   const clean = cheatsRaw.filter((t) => !contra.some((w) => String(t).includes(w)));
@@ -933,7 +940,7 @@ export function pairView(app) {
   return {
     pair, a, b, rel, meta, sit, voice, fightPoint, point, fitPoint, bans, cheats, action2, together,
     fightBans, fightCheats, fightAfter, closerPoint, closerCheats, roleLine, origin, meet,
-    golden, avoidHour, mode, day, rem, fit, clash, praiseLine, loveLine,
+    golden, avoidHour, mode, modeDefault, daily, day, rem, praise, fit, clash, praiseLine, loveLine,
   };
 }
 

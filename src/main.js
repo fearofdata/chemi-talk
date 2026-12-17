@@ -23,6 +23,7 @@ import { sampleByKey } from './content/samples.js';
 import { drawTodayCard, downloadCanvas } from './ui/share.js';
 import { drawSelfLong, drawChemiLong, warmShareFonts } from './ui/shareLong.js';
 import { SITUATIONS } from './content/archetype.js';
+import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
 import * as d from './ui/dom.js';
@@ -386,6 +387,7 @@ function writeHash(hash, replace = false) {
 
 function applyTabState(tab, pairId) {
   /* 탭을 옮기면 이전 화면의 알림이 남지 않게 지운다 */
+  const prevB = app.state.lastPair?.bId || '';
   const toastEl = document.getElementById('toast');
   if (toastEl) {
     toastEl.textContent = '';
@@ -411,6 +413,8 @@ function applyTabState(tab, pairId) {
     if (fallback) {
       app.state.lastPair = { aId: 'me', bId: fallback.id };
       app.ui.pairOpen = true;
+      /* 다른 사람으로 넘어가면 그 사람 관계의 기본 보기 방식부터 */
+      if (prevB !== fallback.id) app.ui.pairModeRel = null;
       save();
     } else {
       app.ui.pairOpen = false;
@@ -1547,6 +1551,8 @@ document.addEventListener('click', async (ev) => {
     if (!person) return;
     person.relation = el.dataset.rel;
     app.ui.draftPartner = { ...(app.ui.draftPartner || {}), relation: person.relation };
+    /* 관계를 바꿨으면 보기 방식도 그 관계의 기본값부터 (동료=일할 때, 친구·연인=사석에서) */
+    app.ui.pairModeRel = null;
     save();
     render();
     d.toast(`${person.name} · ${person.relation}으로 저장했어요`);
@@ -1567,7 +1573,7 @@ document.addEventListener('click', async (ev) => {
     const rel = app.ui.draftPartner?.relation;
     const pid = app.state.lastPair?.bId;
     const person = pid && pid !== PREVIEW_ID ? app.state.people.find((p) => p.id === pid) : null;
-    if (rel && person && person.relation !== rel) { person.relation = rel; save(); }
+    if (rel && person && person.relation !== rel) { person.relation = rel; app.ui.pairModeRel = null; save(); }
     navigate('todaychemi');
     return;
   }
@@ -1852,6 +1858,8 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'pair-mode') {
     app.ui.pairMode = el.dataset.key === 'life' ? 'life' : 'work';
+    /* 고른 방식은 지금 보고 있는 관계에만 기억한다 */
+    app.ui.pairModeRel = relationOf(app.pair?.b);
     render({ keep: true });
     return;
   }
@@ -2295,6 +2303,7 @@ window.__chemi = {
     const p = app.state.people.find((x) => x.id === id);
     if (!p) return null;
     p.relation = relation;
+    app.ui.pairModeRel = null;
     save();
     render();
     return p.relation;
@@ -2303,7 +2312,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '13.1.0',
+  version: '13.2.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

@@ -59,6 +59,13 @@ export function relationOf(person) {
   return RELATIONS.includes(r) ? r : '친구';
 }
 
+/** 관계별로 먼저 열어 주는 보기 방식 — 동료는 일할 때, 친구·연인은 사석에서 */
+export const RELATION_MODE = { 동료: 'work', 친구: 'life', 연인: 'life' };
+
+export function defaultModeFor(relation) {
+  return RELATION_MODE[relation] || 'life';
+}
+
 export function metaOf(relation) {
   return RELATION_META[relation] || RELATION_META.친구;
 }
