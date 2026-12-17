@@ -4337,6 +4337,9 @@
       between: {
         head: between.head,
         bonds: `\uC624\uB298 ${a2.name} \uCABD\uC740 ${bondA}, ${b2.name} \uCABD\uC740 ${bondB} \u2014 \uC774\uB807\uAC8C \uAC08\uB824\uC694.`,
+        /* 카드에 짧은 키워드 두 개로 바로 보여준다 — 각자 오늘 어떤 자리인지 */
+        bondA,
+        bondB,
         advice: soft && verdict === "mixed" ? "\uC624\uB298\uC740 \uAE38\uAC8C \uBD99\uC9C0 \uB9D0\uACE0 \uC9E7\uAC8C \uC548\uBD80\uB9CC \uB098\uB220 \uBCF4\uC138\uC694." : between.line,
         avoid: soft ? BETWEEN.caution.avoid : between.avoid
       },
@@ -4390,9 +4393,7 @@
   }
   function pairGolden(pair2, today) {
     const { a: a2, b: b2 } = pair2;
-    let bestIdx = 0;
-    let bestVal = -99;
-    BRANCHES.forEach((br, i2) => {
+    const scores = BRANCHES.map((br, i2) => {
       let s2 = 0;
       [a2, b2].forEach((p3) => {
         const rel = branchRelation(br, p3.dayBranch);
@@ -4402,17 +4403,37 @@
       if (el2 === a2.lacking) s2 += 1;
       if (el2 === b2.lacking) s2 += 1;
       if (today && br === today.branch) s2 += 1;
+      return s2;
+    });
+    let bestIdx = 0;
+    let bestVal = -99;
+    scores.forEach((s2, i2) => {
       if (s2 > bestVal) {
         bestVal = s2;
         bestIdx = i2;
       }
     });
+    let worstIdx = (bestIdx + 6) % 12;
+    let worstVal = 99;
+    scores.forEach((s2, i2) => {
+      if (i2 === bestIdx) return;
+      if (s2 < worstVal) {
+        worstVal = s2;
+        worstIdx = i2;
+      }
+    });
     const start = BRANCH_HOUR_START(bestIdx);
     const end = (start + 2) % 24;
+    const wStart = BRANCH_HOUR_START(worstIdx);
+    const wEnd = (wStart + 2) % 24;
+    const tone = (v3) => v3 >= 4 ? "good" : v3 >= 1 ? "ok" : "low";
     return {
       label: hourRangeLabel(start, end),
       branch: BRANCHES[bestIdx],
-      tone: bestVal >= 4 ? "good" : bestVal >= 1 ? "ok" : "low"
+      tone: tone(bestVal),
+      avoid: hourRangeLabel(wStart, wEnd),
+      avoidBranch: BRANCHES[worstIdx],
+      avoidTone: tone(worstVal)
     };
   }
   function dailyMatches(me2, people, today) {
@@ -7564,6 +7585,14 @@
         move: pickFor(HUB_MOVE[key], "move")
       },
       chapters,
+      /* 2장 '내일은 미리 보면' 카드 — 점수·등급·한 줄을 카드 안에 바로 채운다 */
+      tomorrow: {
+        label: tomorrowLabel,
+        score: tm.score,
+        tier: tm.tier,
+        tierWord: TIER_WORD[tm.tier],
+        line: pickFor(TOMORROW[tm.key], "tomorrow")
+      },
       golden: timeRangeLabel(golden[0], golden[1]),
       amulet: pickFor(AMULET[key], "amulet"),
       share: {
@@ -8054,7 +8083,7 @@
       return null;
     }
   }
-  var APP_VERSION = "13.0.1";
+  var APP_VERSION = "13.1.0";
   function inviteUrl(payload) {
     const base2 = location.protocol === "file:" ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
     return `${base2}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
@@ -9160,7 +9189,9 @@
     const roleLine = rel === "\uB3D9\uB8CC" ? { ...role, ...WORK_ROLE[role.god] || WORK_ROLE.\uBE44\uACAC } : role;
     const origin = originOf(a2, b2);
     const meet = rel === "\uB3D9\uB8CC" ? WORK_MEET[origin.elementKey] || WORK_MEET.same : origin.meet;
-    const golden = pairGolden(pair2, app2.today).label;
+    const goldenInfo = pairGolden(pair2, app2.today);
+    const golden = goldenInfo.label;
+    const avoidHour = goldenInfo.avoid || "";
     const mode = app2.ui.pairMode === "life" ? "life" : "work";
     const day = todayPairView(pair2, app2.today, golden);
     const contra = day.verdict === "caution" ? ["\uBA3C\uC800 \uB2E4\uAC00", "\uBA3C\uC800 \uC5F0\uB77D", "\uBA3C\uC800 \uB9D0"] : ["\uC904\uC774\uBA74", "\uAE30\uB2E4\uB824", "\uBE44\uC6CC"];
@@ -9198,6 +9229,7 @@
       origin,
       meet,
       golden,
+      avoidHour,
       mode,
       day,
       rem,
@@ -11236,9 +11268,11 @@
     const lucky = (f2 == null ? void 0 : f2.lucky) || {};
     const dec = h2.summary.decision || {};
     const ptLine = (p3) => rowLine(p3.k, p3.v, 44);
+    const timeRows = hubItem(app2, "day", "time").rows || [];
+    const bite = hubItem(app2, "night", "bite").body || "";
     return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC624\uB298">
     ${topRow("\uC624\uB298", dateSide(`${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()} ${WEEK[app2.todayDate.getDay()]}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
-    <div class="pt-grid2 pt-grow">
+    <div class="pt-grid2">
       ${card(
       `${tape("left:16px;top:-11px;transform:rotate(-6deg)")}
         ${lab(`\uC624\uB298\uC758 \uAE30\uC6B4 \xB7 ${elLab(el2)}\uC758 \uB0A0`, EL_INK2[el2] || "")}
@@ -11253,14 +11287,19 @@
         <div class="pt-rows">
           ${rowLine("\uC0C9", lucky.color || "", 20)}
           ${rowLine("\uBC29\uD5A5", lucky.direction || "", 20)}
-          ${rowLine("\uC790\uB9AC", lucky.place || "", 26)}
-          ${rowLine("\uC2DC\uAC04", h2.golden || "", 22)}
+          ${rowLine("\uC790\uB9AC", lucky.place || "", 24)}
+          ${rowLine("\uC2DC\uAC04", h2.golden || "", 20)}
         </div>
-        <div class="pt-tags">${chip("\uC624\uB298 \uCEE8\uB514\uC158", "detail", 'data-key="today-body"')}</div>
-        <div class="pt-hand-corner">${hand(h2.golden ? `${h2.golden.split("~")[0]}` : "\uC9C0\uAE08\uC774 \uC88B\uC544\uC694", 15)}</div>`,
+        ${bite ? `<div class="pt-tip">${hand("\uD55C \uC785", 14)}<span>${es4(clip(bite, 30))}</span></div>` : ""}`,
       { tilt: "l2", cls: "pt-tall", tap: "today-lucky", tapLabel: "\uC5EC\uAE30\uB85C!", style: "background:var(--pt-earth-bg)" }
     )}
     </div>
+    ${card(
+      `${lab("\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24", "var(--pt-earth)")}
+      <div class="pt-rows">${timeRows.map((r2) => rowLine(r2.k, r2.v, 62)).join("")}</div>
+      <div class="pt-tags">${chip("\uC2DC\uAC04\uB300 \uB354 \uBCF4\uAE30", "open-flow-sheet")}</div>`,
+      { tilt: "r2", cls: "pt-slim", style: "background:var(--pt-earth-bg)" }
+    )}
     ${shareCta("me")}
     ${card(
       `${lab("\uBD84\uC57C\uBCC4 \uC6B4\uC138")}<div class="pt-rows">${pts.map(ptLine).join("")}</div>`,
@@ -11269,12 +11308,13 @@
     ${card(
       `${lab("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", "var(--pt-earth)")}
       <div class="pt-mini-body">${es4(clip(hubItem(app2, "day", "week").body, 84))}</div>`,
-      { tilt: "r2", cls: "pt-slim", tap: "today-quote", tapAt: "l", tapLabel: "\uC774\uBC88 \uC8FC \uC6B4\uC138", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r2", cls: "pt-slim pt-hidemid", tap: "today-quote", tapAt: "l", tapLabel: "\uC774\uBC88 \uC8FC \uC6B4\uC138", style: "background:var(--pt-earth-bg)" }
     )}
     <div class="pt-handcenter">${hand(clip(h2.summary.move, 30), 16)}</div>
   </section>`;
   }
   function todayWorkPage(app2) {
+    var _a;
     const h2 = app2.todayHub;
     const dec = h2.summary.decision || {};
     const work = hubItem(app2, "work", "worktime");
@@ -11282,6 +11322,7 @@
     const focus = hubItem(app2, "work", "focus");
     const distract = hubItem(app2, "work", "distract");
     const tomorrow = hubItem(app2, "day", "tomorrow");
+    const tm = h2.tomorrow || {};
     return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC77C \xB7 \uB3C8">
     ${topRow("\uC77C \xB7 \uB3C8", handSide(`${decMark4(dec.code)} ${dec.label}`, 18))}
     ${card(
@@ -11308,10 +11349,11 @@
     )}
     ${card(
       `${lab("\uB0B4\uC77C\uC740 \uBBF8\uB9AC \uBCF4\uBA74", "var(--pt-earth)")}
-      <div class="pt-big pt-big-2">${es4(tomorrow.chip || "\uB0B4\uC77C")}</div>
-      <div class="pt-sub">${es4(clip(tomorrow.body, 92))}</div>
-      <div class="pt-handcenter" style="margin-top:auto; padding-top:10px">${hand("\uC624\uB298\uBCF4\uB2E4 \uCC9C\uCC9C\uD788 \uAC00\uB3C4 \uB3FC\uC694", 15)}</div>`,
-      { tilt: "l3", cls: "pt-slim pt-fill", style: "background:var(--pt-earth-bg)" }
+      <div class="pt-big pt-big-2">\uB0B4\uC77C ${(_a = tm.score) != null ? _a : "\u2013"}\uC810</div>
+      <div class="pt-tags"><span class="pt-chip">${es4(tm.tierWord || "")}</span><span class="pt-chip">${es4(tm.label || tomorrow.chip || "\uB0B4\uC77C")}</span></div>
+      <div class="pt-sub">${es4(clip(tm.line || tomorrow.body, 92))}</div>
+      <div class="pt-handcenter" style="margin-top:5px">${hand("\uC624\uB298\uBCF4\uB2E4 \uCC9C\uCC9C\uD788 \uAC00\uB3C4 \uB3FC\uC694", 15)}</div>`,
+      { tilt: "l3", cls: "pt-slim", style: "background:var(--pt-earth-bg)" }
     )}
   </section>`;
   }
@@ -11321,6 +11363,7 @@
     const w2 = app2.dailyWellbeing;
     const talk = hubItem(app2, "people", "talk");
     const words = hubItem(app2, "people", "words");
+    const meals = (w2 == null ? void 0 : w2.meals) || [];
     const checks = ((_b = (((_a = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _a.items) || []).find((i2) => i2.key === "checks")) == null ? void 0 : _b.checks) || [];
     return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC0AC\uB78C \xB7 \uCEE8\uB514\uC158">
     ${topRow("\uC0AC\uB78C \xB7 \uCEE8\uB514\uC158", handSide((w2 == null ? void 0 : w2.label) ? `${w2.label} \uCCB4\uC9C8` : "\uAC00\uBCCD\uAC8C", 18))}
@@ -11341,8 +11384,11 @@
         ${(w2 == null ? void 0 : w2.sleep) ? rowLine("\uC7A0", w2.sleep, 36) : ""}
         ${((_i = w2 == null ? void 0 : w2.today) == null ? void 0 : _i.activity) ? rowLine("\uC6C0\uC9C1\uC784", w2.today.activity, 36) : ""}
         ${(w2 == null ? void 0 : w2.rhythm) ? rowLine("\uC0DD\uD65C \uD328\uD134", w2.rhythm, 34) : ""}
-      </div>`,
-      { tilt: "l2", cls: "pt-slim pt-fill", tap: "today-body", tapLabel: "\uC624\uB298 \uCEE8\uB514\uC158 \uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
+      </div>
+      ${meals.length ? `<div class="pt-sep" aria-hidden="true"></div>
+        ${lab("\uC624\uB298 \uB07C\uB2C8", "var(--pt-earth)")}
+        <div class="pt-rows">${meals.map((m2) => rowLine(m2.when, m2.menu, 34)).join("")}</div>` : ""}`,
+      { tilt: "l2", cls: "pt-slim", tap: "today-body", tapLabel: "\uC624\uB298 \uCEE8\uB514\uC158 \uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
       `${lab("\uC624\uB298 \uD574\uCE58\uC6B8 \uAC83")}
@@ -11584,9 +11630,16 @@
   function pairTodayPage(app2) {
     var _a;
     const v3 = pairView(app2);
-    const { pair: pair2, a: a2, b: b2, rel, golden, day } = v3;
+    const { pair: pair2, a: a2, b: b2, rel, golden, day, rem, bans } = v3;
     const between = day.between || {};
     const state = day.state || {};
+    const quoted = (s2) => {
+      const m2 = String(s2 || "").match(/["“]([^"”]{2,26})["”]/);
+      if (m2) return `\u201C${m2[1]}\u201D`;
+      const first = String(s2 || "").match(/^(.{4,52}?[.!?])(\s|$)/);
+      return clip(first ? first[1] : String(s2 || ""), 40);
+    };
+    const avoidWords = quoted((bans || [])[0]) || "\uC624\uB298\uC740 \uB9D0\uC744 \uACE0\uB974\uB294 \uAC8C \uC88B\uC544\uC694";
     return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC624\uB298 \uCF00\uBBF8">
     ${topRow("\uC624\uB298 \uCF00\uBBF8", dateSide(`${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()} \xB7 \uB098 \xD7 ${b2.name}`))}
     ${card(
@@ -11595,8 +11648,12 @@
       <div class="pt-score">${pair2.todayScore}<span>\uC810</span></div>
       <div class="pt-big">${es4(clip(between.head, 34))}</div>
       <div>${hand(golden ? `\uACE8\uB4E0\uD0C0\uC784 ${golden}` : clip(state.tip, 20), 17)}</div>
+      <div class="pt-tags">
+        <span class="pt-chip">\uB098 \xB7 ${es4(between.bondA || "")}</span>
+        <span class="pt-chip">${es4(b2.name)} \xB7 ${es4(between.bondB || "")}</span>
+      </div>
       ${sticker("\uC624\uB298!", "right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
-      { tilt: "l2", cls: "pt-grow", tap: "chemi-today", tapLabel: "\uC624\uB298 \uB458 \uC0AC\uC774 \uC790\uC138\uD788", style: "background:var(--pt-water-bg)" }
+      { tilt: "l2", tap: "chemi-today", tapLabel: "\uC624\uB298 \uB458 \uC0AC\uC774 \uC790\uC138\uD788", style: "background:var(--pt-water-bg)" }
     )}
     <div class="pt-grid2 pt-quad">
       ${card(
@@ -11608,7 +11665,10 @@
       ${card(
       `${lab("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4", "var(--pt-earth)")}
         <div class="pt-mini-body">${es4(clip(between.bonds, 52))}</div>
-        <div class="pt-sub">${es4(clip(between.advice, 40))}</div>`,
+        <div class="pt-rows">
+          ${rowLine("\uBA3C\uC800 \uAC74\uB12C \uB9D0", rem.opener, 34)}
+          ${rowLine("\uD53C\uD560 \uB9D0", avoidWords, 46)}
+        </div>`,
       { tilt: "r2", cls: "pt-third", tap: "chemi-talk", style: "background:var(--pt-earth-bg)" }
     )}
     </div>
@@ -11622,7 +11682,7 @@
   </section>`;
   }
   function pairTodayPlanPage(app2) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e2;
     const v3 = pairView(app2);
     const { pair: pair2, b: b2, cheats, action2, together, golden, day, rem } = v3;
     const between = day.between || {};
@@ -11631,24 +11691,15 @@
     const action1 = (cheats || [])[0] || "";
     return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC624\uB298 \uB9CC\uB0A0 \uB54C">
     ${topRow("\uC624\uB298 \uB9CC\uB0A0 \uB54C", handSide(golden ? `\uACE8\uB4E0\uD0C0\uC784 ${golden}` : "\uC9E7\uAC8C", 18))}
-    <div class="pt-grid2 pt-quad">
-      ${card(
-      `${lab("\uCD94\uCC9C \uD589\uB3D9 1")}<div class="pt-mini-body">${es4(clip(action1, 46))}</div>`,
-      { tilt: "l2", cls: "pt-third", tap: "chemi-action2", style: "background:var(--pt-wood-bg)" }
-    )}
-      ${card(
-      `${lab("\uCD94\uCC9C \uD589\uB3D9 2", "var(--pt-earth)")}<div class="pt-mini-body">${es4(clip(action2 || together, 46))}</div>`,
-      { tilt: "r2", cls: "pt-third", tap: "chemi-together", style: "background:var(--pt-earth-bg)" }
-    )}
-    </div>
     ${card(
-      `${lab("\uC5B4\uC6B8\uB9AC\uB294 \uC790\uB9AC", "#1d4ed8")}
-      <div class="pt-big">${es4(clip(rem.place || ((_a = day.talk) == null ? void 0 : _a.place) || "", 26))}</div>
+      `${lab("\uC624\uB298 \uB9CC\uB0A0 \uB54C")}
       <div class="pt-rows">
-        ${rowLine("\uC2DC\uAC04", golden || "\uC9E7\uAC8C", 22)}
-        ${rowLine("\uBD84\uC704\uAE30", ((_b = day.talk) == null ? void 0 : _b.mood) || between.head || "", 34)}
+        ${rowLine("\uD589\uB3D9", action1, 52)}
+        ${rowLine("\uD558\uB098 \uB354", action2 || together, 52)}
+        ${rowLine("\uC790\uB9AC", rem.place || ((_a = day.talk) == null ? void 0 : _a.place) || "", 40)}
+        ${rowLine("\uBD84\uC704\uAE30", ((_b = day.talk) == null ? void 0 : _b.mood) || between.head || "", 44)}
       </div>`,
-      { cls: "pt-slim", tap: "chemi-together", tapLabel: "\uC774 \uC790\uB9AC \uC790\uC138\uD788", style: "background:var(--pt-water-bg)" }
+      { cls: "pt-slim", tap: "chemi-action2", tapLabel: "\uD589\uB3D9 \uC790\uC138\uD788", style: "background:var(--pt-water-bg)" }
     )}
     ${card(
       `${lab("\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C")}
@@ -11664,16 +11715,19 @@
     )}
     ${card(
       `${lab("\uC774\uB807\uAC8C \uB9D0\uD574\uBCF4\uC138\uC694", "var(--pt-earth)")}
-      <div class="pt-big pt-quote">\u201C${es4(clip(((_d = rem.praise) == null ? void 0 : _d.say) || rem.opener || "", 52))}\u201D</div>
-      <div class="pt-sub">${es4(clip(rem.opener, 60))}</div>
-      <div class="pt-handcenter" style="margin-top:auto; padding-top:10px">${hand("\uB9D0\uC774 \uC624\uAC00\uBA74 \uB9C8\uC74C\uC774 \uD480\uB824\uC694", 15)}</div>`,
-      { tilt: "l3", cls: "pt-slim pt-fill", tap: "chemi-action2", tapLabel: "\uC774 \uD589\uB3D9 \uC790\uC138\uD788", style: "background:var(--pt-earth-bg)" }
+      <div class="pt-big pt-quote">\u201C${es4(clip(((_d = rem.praise) == null ? void 0 : _d.say) || "", 52))}\u201D</div>
+      <div class="pt-sub">${es4(clip(((_e2 = rem.praise) == null ? void 0 : _e2.point) || "", 52))}</div>
+      <div class="pt-sep" aria-hidden="true"></div>
+      ${lab("\uC9C0\uAE08 \uBC14\uB85C \uBCF4\uB0BC \uD1A1", "var(--pt-earth)")}
+      <div class="pt-say">\u201C${es4(clip(rem.opener || "", 54))}\u201D</div>
+      <div class="pt-tags">${chip("\uD1A1 \uADF8\uB300\uB85C \uBCF5\uC0AC", "copy-first", `data-text="${esc(rem.opener || "")}"`)}${hand("\uD55C \uBC88\uC5D0 \uD55C \uB9C8\uB514\uB9CC", 14)}</div>`,
+      { tilt: "l3", cls: "pt-slim", style: "background:var(--pt-earth-bg)" }
     )}
   </section>`;
   }
   function pairModePage(app2) {
     const v3 = pairView(app2);
-    const { a: a2, b: b2, rel, origin, mode } = v3;
+    const { a: a2, b: b2, rel, origin, mode, golden, avoidHour } = v3;
     const stripName = (text, name) => String(text || "").replace(new RegExp(`^${String(name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`), "");
     const modeBody = mode === "work" ? [rowLine("\uB098", stripName(origin.work.a, a2.name), 58), rowLine(b2.name, stripName(origin.work.b, b2.name), 58), rowLine("\uBD80\uB52A\uD788\uB294 \uC9C0\uC810", origin.work.diff, 58), rowLine("\uC694\uB839", origin.meet.tip || origin.meet.line, 58)].join("") : [rowLine("\uB098", stripName(origin.life.a, a2.name), 52), rowLine(b2.name, stripName(origin.life.b, b2.name), 52), rowLine("\uC11C\uC6B4\uD55C \uB0A0", origin.life.diff, 56), rowLine("\uD3B8\uD574\uC9C0\uB294 \uBC95", origin.life.comfort, 52), rowLine("\uC694\uB839", origin.meet.tip || origin.meet.line, 52)].join("");
     return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC5B4\uB5BB\uAC8C \uBCFC\uAE4C">
@@ -11683,9 +11737,13 @@
       <div class="pt-tags" role="tablist" aria-label="\uBCF4\uB294 \uBC29\uC2DD">
         ${[["work", "\uC77C\uD560 \uB54C"], ["life", "\uC0AC\uC11D\uC5D0\uC11C"]].map(([k2, l2]) => `<button type="button" class="pt-chip${mode === k2 ? " on" : ""}" data-act="pair-mode" data-key="${k2}" role="tab" aria-selected="${mode === k2}">${l2}</button>`).join("")}
       </div>
+      <div class="pt-rows">
+        ${rowLine("\uC798 \uB9DE\uB294 \uB54C", golden || "\uC9E7\uAC8C", 24)}
+        ${rowLine("\uD53C\uD560 \uB54C", avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D", 24)}
+      </div>
       <div class="pt-rows">${modeBody}</div>
-      <div class="pt-handcenter" style="margin-top:auto; padding-top:8px">${hand(mode === "work" ? "\uC77C\uD560 \uB550 \uACB0\uB860\uBD80\uD130, \uD55C \uC904\uB85C" : "\uC0AC\uC11D\uC5D0\uC120 \uD55C \uBC15\uC790 \uCC9C\uCC9C\uD788", 15)}</div>`,
-      { cls: "pt-fill", tilt: "l2", tap: "chemi-us", tapLabel: "\uC0AC\uC8FC\uB85C \uBCF8 \uB450 \uC0AC\uB78C", style: "background:var(--pt-wood-bg)" }
+      <div class="pt-handcenter" style="margin-top:6px">${hand(mode === "work" ? "\uC77C\uD560 \uB550 \uACB0\uB860\uBD80\uD130, \uD55C \uC904\uB85C" : "\uC0AC\uC11D\uC5D0\uC120 \uD55C \uBC15\uC790 \uCC9C\uCC9C\uD788", 15)}</div>`,
+      { cls: "", tilt: "l2", tap: "chemi-us", tapLabel: "\uC0AC\uC8FC\uB85C \uBCF8 \uB450 \uC0AC\uB78C", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
       `${lab("\uB9D0\uD22C\uAC00 \uD1B5\uD558\uB294 \uC790\uB9AC", "var(--pt-earth)")}
@@ -12137,7 +12195,7 @@
     <p class="sub">${es5(w2.label)} \uCCB4\uC9C8 \xB7 ${es5(cond.label || "\uC624\uB298 \uCEE8\uB514\uC158")}</p>
     ${hand2("\uC624\uB298\uC740 \uBAB8\uC774 \uBA3C\uC800\uC608\uC694 \u2014 \uD558\uB098\uB9CC \uCC59\uACA8\uB3C4 \uB2EC\uB77C\uC694")}
     ${block("\uC624\uB298 \uC0C1\uD0DC", v2(cond.line || ((_b = w2.today) == null ? void 0 : _b.line) || "") + p2(w2.body))}
-    ${meals.length ? block("\uC624\uB298 \uB07C\uB2C8", meals.map((m2) => `<div class="pd-row"><span class="pd-rk">${es5(m2.when)}</span><span class="pd-rv">${es5(m2.menu || m2.base)}${m2.extra ? ` \u2014 ${es5(m2.extra)}` : ""}</span></div>`).join("")) : ""}
+    ${meals.length ? block("\uC624\uB298 \uB07C\uB2C8", meals.map((m2) => `<div class="pd-row"><span class="pd-rk">${es5(m2.when)}</span><span class="pd-rv">${es5(m2.menu || m2.base)}${m2.extra && !String(m2.menu || "").includes(m2.extra) ? ` \u2014 ${es5(m2.extra)}` : ""}</span></div>`).join("")) : ""}
     ${block("\uC624\uB298 \uC785\uC5D0", list(eat.map((x2) => `${x2.name || x2}${x2.why ? ` \u2014 ${x2.why}` : ""}`)))}
     ${block("\uC7A0", p2(w2.sleep))}
     ${block("\uC6C0\uC9C1\uC784", p2(w2.workout || (w2.activity || [])[0] || ""))}
@@ -14809,7 +14867,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "13.0.1",
+    version: "13.1.0",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

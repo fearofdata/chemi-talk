@@ -306,6 +306,14 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
       move: pickFor(HUB_MOVE[key], 'move'),
     },
     chapters,
+    /* 2장 '내일은 미리 보면' 카드 — 점수·등급·한 줄을 카드 안에 바로 채운다 */
+    tomorrow: {
+      label: tomorrowLabel,
+      score: tm.score,
+      tier: tm.tier,
+      tierWord: TIER_WORD[tm.tier],
+      line: pickFor(TOMORROW[tm.key], 'tomorrow'),
+    },
     golden: timeRangeLabel(golden[0], golden[1]),
     amulet: pickFor(AMULET[key], 'amulet'),
     share: {

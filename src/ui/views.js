@@ -911,7 +911,9 @@ export function pairView(app) {
   const origin = originOf(a, b);
   const meet = rel === '동료' ? (WORK_MEET[origin.elementKey] || WORK_MEET.same) : origin.meet;
   /* 골든타임은 두 사람 일지·빈 기운까지 보고 고른다 — 같은 날이라도 쌍마다 달라진다 */
-  const golden = pairGolden(pair, app.today).label;
+  const goldenInfo = pairGolden(pair, app.today);
+  const golden = goldenInfo.label;
+  const avoidHour = goldenInfo.avoid || '';
   const mode = app.ui.pairMode === 'life' ? 'life' : 'work';
   const day = todayPairView(pair, app.today, golden);
   /* 오늘 결론과 반대되는 행동을 앞세우지 않는다 (좋은 날에 '연락을 줄이면', 조심할 날에 '먼저') */
@@ -931,7 +933,7 @@ export function pairView(app) {
   return {
     pair, a, b, rel, meta, sit, voice, fightPoint, point, fitPoint, bans, cheats, action2, together,
     fightBans, fightCheats, fightAfter, closerPoint, closerCheats, roleLine, origin, meet,
-    golden, mode, day, rem, fit, clash, praiseLine, loveLine,
+    golden, avoidHour, mode, day, rem, fit, clash, praiseLine, loveLine,
   };
 }
 

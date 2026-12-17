@@ -199,7 +199,7 @@ function todayBody(app) {
     <p class="sub">${es(w.label)} 체질 · ${es(cond.label || '오늘 컨디션')}</p>
     ${hand('오늘은 몸이 먼저예요 — 하나만 챙겨도 달라요')}
     ${block('오늘 상태', v(cond.line || w.today?.line || '') + p(w.body))}
-    ${meals.length ? block('오늘 끼니', meals.map((m) => `<div class="pd-row"><span class="pd-rk">${es(m.when)}</span><span class="pd-rv">${es(m.menu || m.base)}${m.extra ? ` — ${es(m.extra)}` : ''}</span></div>`).join('')) : ''}
+    ${meals.length ? block('오늘 끼니', meals.map((m) => `<div class="pd-row"><span class="pd-rk">${es(m.when)}</span><span class="pd-rv">${es(m.menu || m.base)}${m.extra && !String(m.menu || '').includes(m.extra) ? ` — ${es(m.extra)}` : ''}</span></div>`).join('')) : ''}
     ${block('오늘 입에', list(eat.map((x) => `${x.name || x}${x.why ? ` — ${x.why}` : ''}`)) )}
     ${block('잠', p(w.sleep))}
     ${block('움직임', p(w.workout || (w.activity || [])[0] || ''))}

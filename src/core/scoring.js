@@ -291,6 +291,9 @@ export function todayPairView(pair, today, golden = '') {
     between: {
       head: between.head,
       bonds: `오늘 ${a.name} 쪽은 ${bondA}, ${b.name} 쪽은 ${bondB} — 이렇게 갈려요.`,
+      /* 카드에 짧은 키워드 두 개로 바로 보여준다 — 각자 오늘 어떤 자리인지 */
+      bondA,
+      bondB,
       advice: soft && verdict === 'mixed' ? '오늘은 길게 붙지 말고 짧게 안부만 나눠 보세요.' : between.line,
       avoid: soft ? PD.BETWEEN.caution.avoid : between.avoid,
     },
@@ -356,9 +359,7 @@ function hourRangeLabel(start, end) {
  */
 export function pairGolden(pair, today) {
   const { a, b } = pair;
-  let bestIdx = 0;
-  let bestVal = -99;
-  BRANCHES.forEach((br, i) => {
+  const scores = BRANCHES.map((br, i) => {
     let s = 0;
     [a, b].forEach((p) => {
       const rel = branchRelation(br, p.dayBranch);
@@ -368,14 +369,30 @@ export function pairGolden(pair, today) {
     if (el === a.lacking) s += 1;
     if (el === b.lacking) s += 1;
     if (today && br === today.branch) s += 1;
-    if (s > bestVal) { bestVal = s; bestIdx = i; }
+    return s;
+  });
+  let bestIdx = 0;
+  let bestVal = -99;
+  scores.forEach((s, i) => { if (s > bestVal) { bestVal = s; bestIdx = i; } });
+  /* 오늘 피할 시간대 — 두 시간대가 겹치지 않게 제일 안 맞는 자리를 따로 고른다 */
+  let worstIdx = (bestIdx + 6) % 12;
+  let worstVal = 99;
+  scores.forEach((s, i) => {
+    if (i === bestIdx) return;
+    if (s < worstVal) { worstVal = s; worstIdx = i; }
   });
   const start = BRANCH_HOUR_START(bestIdx);
   const end = (start + 2) % 24;
+  const wStart = BRANCH_HOUR_START(worstIdx);
+  const wEnd = (wStart + 2) % 24;
+  const tone = (v) => (v >= 4 ? 'good' : v >= 1 ? 'ok' : 'low');
   return {
     label: hourRangeLabel(start, end),
     branch: BRANCHES[bestIdx],
-    tone: bestVal >= 4 ? 'good' : bestVal >= 1 ? 'ok' : 'low',
+    tone: tone(bestVal),
+    avoid: hourRangeLabel(wStart, wEnd),
+    avoidBranch: BRANCHES[worstIdx],
+    avoidTone: tone(worstVal),
   };
 }
 
