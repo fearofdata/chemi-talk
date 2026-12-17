@@ -1283,7 +1283,7 @@ export function selfLongData(app) {
       luckyDetail: {
         color: '가방·지갑·입는 옷 한 조각이면 충분해요.',
         direction: '앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.',
-        place: '커피 한 잔을 들고 앉을 곳을 이 자리로 정해두면 좋아요.',
+        place: '커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.',
         time: itemOf('day', 'golden').body || '',
       },
       bite: { body: bite.body || '', chips: bite.chips || [] },
