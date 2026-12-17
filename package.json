@@ -35,7 +35,9 @@
     "verify:v123": "python3 scripts/verify_app_v123.py",
     "shot:home:v123": "python3 scripts/shot_home_v123.py",
     "verify:v124": "python3 scripts/verify_app_v124.py",
-    "verify:v13": "python3 scripts/verify_app_v13.py"
+    "verify:v13": "python3 scripts/verify_app_v13.py",
+    "verify:v14": "python3 scripts/verify_app_v1400.py",
+    "verify:live:v14": "python3 scripts/verify_live_v1400.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",
