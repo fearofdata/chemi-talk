@@ -870,7 +870,23 @@ export function pairView(app) {
   const seed = pair.pairKey;
   const sit = app.ui.situation || 'usual';
   /* 13종 관계 전용 문구 — 결(arch) 풀 대신 관계 팩에서 고른다 */
-  const fillB = (t) => String(t || '').replace(/\{b\}/g, b.name).replace(/\{a\}/g, a.name);
+  /* 이름 뒤 조사를 받침에 맞춘다 — '현욱가' 같은 어색한 말이 나오지 않게 */
+  const josa = (name, w, wo) => {
+    const n = String(name || '');
+    if (!n) return '';
+    const code = n.charCodeAt(n.length - 1);
+    const final = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 !== 0 : false;
+    return `${n}${final ? w : wo}`;
+  };
+  const nameFill = (t, name) => String(t || '')
+    .replace(/\{(b|a)\}(가|이)/g, (m, who, p) => josa(who === 'b' ? b.name : a.name, '이', '가'))
+    .replace(/\{(b|a)\}(는|은)/g, (m, who, p) => josa(who === 'b' ? b.name : a.name, '은', '는'))
+    .replace(/\{(b|a)\}(를|을)/g, (m, who, p) => josa(who === 'b' ? b.name : a.name, '을', '를'))
+    .replace(/\{(b|a)\}(와|과)/g, (m, who, p) => josa(who === 'b' ? b.name : a.name, '과', '와'))
+    .replace(/\{(b|a)\}(랑)/g, (m, who) => josa(who === 'b' ? b.name : a.name, '이랑', '랑'))
+    .replace(/\{b\}/g, b.name)
+    .replace(/\{a\}/g, a.name);
+  const fillB = (t) => nameFill(t, b.name);
   const point = voice.fit || '';
   const fitPoint = voice.fit || '';
   const fightPoint = L.pick(pack.clash, `${seed}|fight|p`);

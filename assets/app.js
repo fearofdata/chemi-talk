@@ -9499,9 +9499,24 @@
   function withName(name, withParticle, withoutParticle) {
     return `${name}${hasFinal(name) ? withParticle : withoutParticle}`;
   }
-  var fill = (text, vars) => String(text || "").replace(/\{(\w+)\}/g, (m2, k2) => {
-    var _a;
-    return (_a = vars[k2]) != null ? _a : m2;
+  var fill = (text, vars) => String(text || "").replace(/\{(\w+)\}(가|이|는|은|를|을|와|과|랑)?/g, (m2, k2, p3) => {
+    const v3 = vars[k2];
+    if (v3 == null) return m2;
+    if (!p3) return v3;
+    const code = String(v3).charCodeAt(String(v3).length - 1);
+    const final = code >= 44032 && code <= 55203 ? (code - 44032) % 28 !== 0 : false;
+    const table = {
+      \uAC00: final ? "\uC774" : "\uAC00",
+      \uC774: final ? "\uC774" : "\uAC00",
+      \uB294: final ? "\uC740" : "\uB294",
+      \uC740: final ? "\uC740" : "\uB294",
+      \uB97C: final ? "\uC744" : "\uB97C",
+      \uC744: final ? "\uC744" : "\uB97C",
+      \uC640: final ? "\uACFC" : "\uC640",
+      \uACFC: final ? "\uACFC" : "\uC640",
+      \uB791: final ? "\uC774\uB791" : "\uB791"
+    };
+    return `${v3}${table[p3] || p3}`;
   });
   var STYLE_SHORT = {
     \uBE44\uAC81: "\uB9D0\uC774 \uBE60\uB978 \uD3B8",
@@ -11354,7 +11369,15 @@
     const pack = voice.pack;
     const seed = pair2.pairKey;
     const sit2 = app2.ui.situation || "usual";
-    const fillB = (t2) => String(t2 || "").replace(/\{b\}/g, b2.name).replace(/\{a\}/g, a2.name);
+    const josa = (name, w2, wo) => {
+      const n2 = String(name || "");
+      if (!n2) return "";
+      const code = n2.charCodeAt(n2.length - 1);
+      const final = code >= 44032 && code <= 55203 ? (code - 44032) % 28 !== 0 : false;
+      return `${n2}${final ? w2 : wo}`;
+    };
+    const nameFill = (t2, name) => String(t2 || "").replace(/\{(b|a)\}(가|이)/g, (m2, who, p3) => josa(who === "b" ? b2.name : a2.name, "\uC774", "\uAC00")).replace(/\{(b|a)\}(는|은)/g, (m2, who, p3) => josa(who === "b" ? b2.name : a2.name, "\uC740", "\uB294")).replace(/\{(b|a)\}(를|을)/g, (m2, who, p3) => josa(who === "b" ? b2.name : a2.name, "\uC744", "\uB97C")).replace(/\{(b|a)\}(와|과)/g, (m2, who, p3) => josa(who === "b" ? b2.name : a2.name, "\uACFC", "\uC640")).replace(/\{(b|a)\}(랑)/g, (m2, who) => josa(who === "b" ? b2.name : a2.name, "\uC774\uB791", "\uB791")).replace(/\{b\}/g, b2.name).replace(/\{a\}/g, a2.name);
+    const fillB = (t2) => nameFill(t2, b2.name);
     const point = voice.fit || "";
     const fitPoint = voice.fit || "";
     const fightPoint = L2.pick(pack.clash, `${seed}|fight|p`);

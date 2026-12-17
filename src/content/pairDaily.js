@@ -39,7 +39,22 @@ function withName(name, withParticle, withoutParticle) {
   return `${name}${hasFinal(name) ? withParticle : withoutParticle}`;
 }
 
-const fill = (text, vars) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+/** {name} · {b} 를 채운다. '{b}가'처럼 조사가 붙은 자리는 받침에 맞춰 고른다 */
+const fill = (text, vars) => String(text || '').replace(/\{(\w+)\}(가|이|는|은|를|을|와|과|랑)?/g, (m, k, p) => {
+  const v = vars[k];
+  if (v == null) return m;
+  if (!p) return v;
+  const code = String(v).charCodeAt(String(v).length - 1);
+  const final = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 !== 0 : false;
+  const table = {
+    가: final ? '이' : '가', 이: final ? '이' : '가',
+    는: final ? '은' : '는', 은: final ? '은' : '는',
+    를: final ? '을' : '를', 을: final ? '을' : '를',
+    와: final ? '과' : '와', 과: final ? '과' : '와',
+    랑: final ? '이랑' : '랑',
+  };
+  return `${v}${table[p] || p}`;
+});
 
 /** 말투 결 — 사람의 사주(십성 갈래)를 관계별 문장에 얹는 짧은 조각 */
 const STYLE_SHORT = {
