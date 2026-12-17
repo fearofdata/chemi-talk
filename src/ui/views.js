@@ -1,6 +1,6 @@
 /**
  * 화면 렌더 — 풀스크린 피드 (순수 문자열 템플릿). 이벤트는 main.js 위임 처리.
- * 탭 3개: 내 사람들(카탈로그) · 케미 토크(7쪽 피드) · 나(오늘·원국·달력·흐름 서사 피드)
+ * 탭 3개: 내 사람들(카탈로그) · 케미 토크(7쪽 피드) · 나(오늘·원국·달력·운세 서사 피드)
  * 지면 한 장은 100dvh 안에서 끝난다 — 안쪽 스크롤 없이 지면을 나눠 담는다.
  */
 import { powerDynamic, originOf, todayPairView, remedyOf, analyzeGroup, pick, pairGolden } from '../core/scoring.js';
@@ -106,7 +106,7 @@ export function renderLanding(app) {
     <section class="doc-cover">
       <div class="kick"><span>SAJU-CHEMI</span><span class="kick-sep"></span><span>생일 하나로</span></div>
       <h1 class="doc-h">오늘의 나부터,<br/>사람 사이까지</h1>
-      <p class="doc-lead">생일만 넣으면 오늘 흐름과 내 사주, 사람과의 케미가 열려요. 가입 없이 이 기기에만 저장돼요.</p>
+      <p class="doc-lead">생일만 넣으면 오늘 운세와 내 사주, 사람과의 케미가 열려요. 가입 없이 이 기기에만 저장돼요.</p>
     </section>
     <div class="stack mt24">
       <button class="btn primary" data-act="start">생일 넣고 시작하기</button>
@@ -456,9 +456,9 @@ function pageTodayMove(app, h) {
   });
 }
 
-/** 오늘 몸 — 체질 · 컨디션 · 세 끼 · 움직임을 한 장에 */
+/** 오늘 컨디션 — 체질 · 컨디션 · 세 끼 · 움직임을 한 장에 */
 function pageBodyDay(app, w, sd) {
-  if (!w) return page({ no: 4, label: '오늘 몸', visual: vGlyph({ glyph: '身', en: 'BODY' }), head: '오늘 몸을 먼저 챙겨요', desc: '생일을 넣으면 체질에 맞춰 하루를 짚어줘요.' });
+  if (!w) return page({ no: 4, label: '오늘 컨디션', visual: vGlyph({ glyph: '身', en: 'BODY' }), head: '오늘 컨디션을 먼저 챙겨요', desc: '생일을 넣으면 체질에 맞춰 하루를 짚어줘요.' });
   const tags = [
     { k: '체질', v: w.label },
     { k: '오늘', v: w.today?.label || '' },
@@ -467,7 +467,7 @@ function pageBodyDay(app, w, sd) {
   const avoid = (w.avoid || []).slice(0, 2).join(' · ');
   return page({
     no: 4,
-    label: '오늘 몸',
+    label: '오늘 컨디션',
     why: 'today-4',
     visual: vField(`
       <div class="vglyph mid" style="color:${w.color || 'var(--ink)'}">${es(EL_HANJA[w.element] || '身')}</div>
@@ -622,13 +622,13 @@ function pageFlow(app, sd) {
     why: 'me-7',
     visual: vFlow({
       rows: [
-        { k: '지금', glyph: glyphOf(cur), title: cur ? `${cur.ganzhi} · ${cur.startAge}–${cur.endAge}살` : '지금 흐름' },
+        { k: '지금', glyph: glyphOf(cur), title: cur ? `${cur.ganzhi} · ${cur.startAge}–${cur.endAge}살` : '지금 대운' },
         { k: '올해', glyph: '', title: `${year.label || ''} ${year.stemGod || ''}`.trim() },
         { k: '이달', glyph: '', title: `${month.label || ''} ${month.stemGod || ''}`.trim() },
       ],
       sub: cur ? `${cur.stemGod} · ${cur.startAge}살부터 이어진 자리` : '',
     }),
-    head: es(clip2(cur ? `지금은 ${cur.stemGod} 흐름` : `${year.label || '올해'}의 결`, 30)),
+    head: es(clip2(cur ? `지금은 ${cur.stemGod} 대운` : `${year.label || '올해'}의 결`, 30)),
     desc: es(clip(cur?.tip || year.head || '', 64)),
     act: nextOf(NEXT.flow[flowKey] || NEXT.flow.균형, `${app.me?.key}|flow`),
     body: [
@@ -790,7 +790,7 @@ export function renderCalendar(app) {
       <div class="calgrid">${monthGrid(cal, sel, { cls: 'compact' })}</div>
       <div class="cal-day" id="cal-day" aria-live="polite">${dayCardHtml(app, sel)}</div>
       <p class="foot-note">날짜를 누르면 그날 하루가 바로 아래에 열려요. 좋은 날은 금색, 조심할 날은 빨간색 칸이에요.</p>`
-      : '<p class="sub">생일을 넣으면 하루하루 흐름이 열려요.</p>'}
+      : '<p class="sub">생일을 넣으면 하루하루 운세가 열려요.</p>'}
     <p class="colophon">일진과 내 원국이 만나는 방식으로 봤어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
   </main>
   ${tabbar('calendar')}`;
@@ -802,7 +802,7 @@ export function yearSheetHtml(app) {
   const y = app.ui.month?.y ?? app.todayDate.getFullYear();
   if (!chips.length) return '<p class="sub">아직 달력을 준비하고 있어요.</p>';
   return `<h2>${y}년 12달</h2>
-    <p class="sub">달마다 흐름만 짚었어요. 달을 누르면 그 달 달력으로 가요.</p>
+    <p class="sub">달마다 운세만 짚었어요. 달을 누르면 그 달 달력으로 가요.</p>
     <div class="ychips">
       ${chips.map((c) => `<button class="ychip ${c.level}" data-act="jump-month" data-month="${c.month}"><b>${c.month}월</b><span>${es(c.word)}</span><span>${es(c.pillar)} · ${es(c.stemGod)}</span></button>`).join('')}
     </div>
@@ -1190,7 +1190,7 @@ export function selfLongData(app) {
   const careDays = cells30.filter((c) => c.level === 'bad' || c.level === 'caution').map((c) => c.day);
   const el = app.today?.stemElement || sd.dayElement;
   const yongHow = (sd.yongsin.how || []).filter(Boolean);
-  /* v12.5.1 — 01 오늘을 웹 상세(paperDetail) 수준으로: 밤 챕터·일·사람 챕터·오늘 몸 */
+  /* v12.5.1 — 01 오늘을 웹 상세(paperDetail) 수준으로: 밤 챕터·일·사람 챕터·오늘 컨디션 */
   const itemOf = (ch, k) => ((h.chapters || []).find((c) => c.key === ch)?.items || []).find((i) => i.key === k) || {};
   const nightItem = (k) => itemOf('night', k);
   const peopleItem = (k) => itemOf('people', k);
@@ -1262,7 +1262,7 @@ export function selfLongData(app) {
         night: nightItem('night').body || '',
       },
       wellbeing,
-      wellbeingNote: '출생시간을 넣으면 오늘 몸의 리듬까지 맞춰 드려요.',
+      wellbeingNote: '출생시간을 넣으면 오늘 컨디션 패턴까지 맞춰 드려요.',
       points: (f?.points || []).map((p) => ({ k: p.k, v: p.v })),
       checks: checks.filter(Boolean),
     },

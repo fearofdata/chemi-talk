@@ -88,7 +88,7 @@ function todayEnergy(app) {
     ['일간 관계', f.relationLabel || ''],
     ['지지 관계', `${f.branchRel || ''} ${f.branchLine || ''}`.trim()],
   ]))}
-    ${acts([action('사주 근거', 'open-why', 'data-why="today-1"'), action('시간대별 흐름', 'open-flow-sheet')])}
+    ${acts([action('사주 근거', 'open-why', 'data-why="today-1"'), action('시간대별 운세', 'open-flow-sheet')])}
     ${close}`;
 }
 
@@ -186,16 +186,16 @@ function todayBody(app) {
   const w = app.dailyWellbeing;
   const h = app.todayHub;
   if (!w) {
-    return `<h2>오늘 몸</h2>
+    return `<h2>오늘 컨디션</h2>
       <p class="sub">${es(h.dateLabel)} · 체질 안내</p>
-      ${block('지금도 볼 수 있는 것', v(h.summary.line) + p('출생시간을 넣으면 오늘 몸의 리듬까지 맞춰 드려요.'))}
+      ${block('지금도 볼 수 있는 것', v(h.summary.line) + p('출생시간을 넣으면 오늘 컨디션 패턴까지 맞춰 드려요.'))}
       ${acts([action('출생시간 넣기', 'edit-me-time'), action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
       ${close}`;
   }
   const cond = w.today?.condition || {};
   const meals = w.meals || [];
   const eat = w.eat || [];
-  return `<h2>오늘 몸</h2>
+  return `<h2>오늘 컨디션</h2>
     <p class="sub">${es(w.label)} 체질 · ${es(cond.label || '오늘 컨디션')}</p>
     ${hand('오늘은 몸이 먼저예요 — 하나만 챙겨도 달라요')}
     ${block('오늘 컨디션', v(cond.line || w.today?.line || '') + p(w.body))}
@@ -397,13 +397,13 @@ function meDaeun(app) {
   const list_ = sd.daeun?.list || [];
   return `<h2>10년 대운</h2>
     <p class="sub">${cur ? `${cur.ganzhi} · ${cur.stemGod} · ${cur.startAge}–${cur.endAge}살` : '대운을 보려면 출생시간이 필요해요'}</p>
-    ${hand(cur ? cur.tip : '시간을 넣으면 10년 흐름이 열려요')}
+    ${hand(cur ? cur.tip : '시간을 넣으면 10년 대운이 열려요')}
     ${cur ? block(`지금 10년 · ${cur.startAge}–${cur.endAge}살`, v(`${cur.ganzhi} ${cur.stemGod} 대운`) + p(cur.tip)
     + rows([['천간', `${cur.stem} · ${cur.stemGod}`], ['지지', `${cur.branch} · ${cur.branchGod || ''}`], ['12운성', cur.stage || ''], ['신살', (cur.sal || []).join(' · ') || '없음']]), 'background:#dcfce7') : ''}
     ${next ? block(`다음 10년 · ${next.startAge}–${next.endAge}살`, v(`${next.ganzhi} ${next.stemGod} 대운`) + p(next.tip)) : ''}
     ${block('10년마다 자리가 바뀌어요', list_.map((x) => `<div class="pd-row"><span class="pd-rk">${x.startAge}–${x.endAge}살</span><span class="pd-rv">${es(x.ganzhi)} · ${es(x.stemGod)}${x.tip ? ` — ${es(x.tip)}` : ''}</span></div>`).join(''))}
     ${block('대운 읽는 법', p('10년은 큰 방향이에요. 그 안에서 올해·이달이 실제 하루를 정해요. 그래서 대운이 좋아도 오늘을 대충 넘기면 체감이 안 나요.', true))}
-    ${acts([action('올해·이달 흐름', 'detail', 'data-key="me-year"'), action('사주 근거', 'open-why', 'data-why="me-7"')])}
+    ${acts([action('올해·이달 운세', 'detail', 'data-key="me-year"'), action('사주 근거', 'open-why', 'data-why="me-7"')])}
     ${close}`;
 }
 
@@ -412,15 +412,15 @@ function meYear(app) {
   const y = sd.year || {};
   const m = sd.month || {};
   const chips = (app.yearChips || []).slice(0, 12);
-  return `<h2>${es(y.label || '올해')} 흐름</h2>
+  return `<h2>${es(y.label || '올해')} 운세</h2>
     <p class="sub">${es(y.pillar || '')} ${es(y.stemGod || '')} · 이달 ${es(m.pillar || '')} ${es(m.stemGod || '')}</p>
-    ${hand('큰 흐름 안에서 이달을 봐요')}
+    ${hand('올해 운 안에서 이달을 봐요')}
     ${block(`올해 · ${y.label || ''}`, v(y.head) + p(y.body)
     + rows([['기둥', `${y.pillar || ''} ${y.stemGod || ''}`], ['기운', elLab(y.element)], ['기회', y.chance], ['조심', y.caution], ['아래 글자', y.branchLine]]))}
     ${block(`이달 · ${m.label || ''}`, v(m.head) + p(m.body)
     + rows([['기둥', `${m.pillar || ''} ${m.stemGod || ''}`], ['기회', m.chance], ['조심', m.caution], ['아래 글자', m.branchLine]]), 'background:#fef3c7')}
     ${chips.length ? block('12달 한눈에', `<div class="ychips">${chips.map((c) => `<button class="ychip ${c.level}" data-act="detail" data-key="cal-month" data-arg="${c.month}"><b>${c.month}월</b><span>${es(c.word)}</span><span>${es(c.pillar)} · ${es(c.stemGod)}</span></button>`).join('')}</div>` + p('달을 누르면 그 달 이야기를 더 볼 수 있어요.', true)) : ''}
-    ${acts([action('10년 대운', 'detail', 'data-key="me-daeun"'), action('흐름 근거', 'open-why', 'data-why="me-7"')])}
+    ${acts([action('10년 대운', 'detail', 'data-key="me-daeun"'), action('운세 근거', 'open-why', 'data-why="me-7"')])}
     ${close}`;
 }
 
@@ -693,7 +693,7 @@ function calMonth(app, month) {
   return `<h2>${y}년 ${c.month}월</h2>
     <p class="sub">${es(c.pillar)} ${es(c.stemGod)} · ${es(c.word)} · ${c.score}점</p>
     ${hand(c.level === 'good' ? '미뤄둔 걸 꺼내기 좋은 달' : '한 박자 두고 가는 달')}
-    ${block('이달 흐름', v(`${c.word} — ${c.pillar} ${c.stemGod}`) + p(c.level === 'good'
+    ${block('이달 운세', v(`${c.word} — ${c.pillar} ${c.stemGod}`) + p(c.level === 'good'
     ? '새로 시작하는 쪽이 잘 붙어요. 사람 만나는 자리도 이 달이 좋아요.'
     : '크게 벌이기보다 지키는 쪽이 편해요. 확답은 하루 두고 하는 게 안전해요.'))}
     ${block('이달 계산', rows([['달 기둥', `${c.pillar} ${c.stemGod}`], ['점수', `${c.score}점`], ['평가', c.word]]))}

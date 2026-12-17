@@ -83,7 +83,7 @@ export function buildMonth(me, year, month) {
   };
 }
 
-/** 올해 12개월 흐름 칩 — 월운(월주)이 내 사주와 만나는 방식 */
+/** 올해 12개월 운세 칩 — 월운(월주)이 내 사주와 만나는 방식 */
 export function buildYearChips(me, year) {
   const out = [];
   for (let m = 1; m <= 12; m += 1) {

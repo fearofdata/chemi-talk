@@ -125,7 +125,7 @@ export function renderTodayBento(app) {
         area: 'body',
         key: 'body',
         tone: 'c-tint',
-        label: '오늘 몸',
+        label: '오늘 컨디션',
         big: `<span class="bn-face">${es(w.label)} 체질</span>`,
         sub: clip(w.today?.condition?.line, 30),
       })
@@ -133,7 +133,7 @@ export function renderTodayBento(app) {
         area: 'body',
         key: 'body',
         tone: 'c-white',
-        label: '오늘 몸',
+        label: '오늘 컨디션',
         big: '<span class="bn-face">체질 보기</span>',
         sub: '시간을 넣으면 더 맞춰져요',
         glyph: 'arrow',
@@ -230,8 +230,8 @@ export function renderMeBento(app) {
       area: 'flow',
       key: 'flow',
       tone: 'c-white',
-      label: '올해 · 흐름',
-      big: `<span class="bn-q">${es(year.label || '올해 흐름')}</span>`,
+      label: '올해 · 운세',
+      big: `<span class="bn-q">${es(year.label || '올해 운세')}</span>`,
       sub: clip(year.head, 30),
       glyph: 'arrow',
     }),
@@ -439,9 +439,9 @@ export function renderCalendarBento(app) {
   const monthCard = `<div class="bn-card c-white bn-cal" data-area="month">
     <div class="bn-cal-top">
       <span class="bn-k">이달 달력</span>
-      <button type="button" class="bn-mini bn-cal-more" data-act="bento" data-bento="month" aria-controls="bn-s-month">이달 흐름 ↗</button>
+      <button type="button" class="bn-mini bn-cal-more" data-act="bento" data-bento="month" aria-controls="bn-s-month">이달 운세 ↗</button>
     </div>
-    ${cal ? `${legendHtml()}<div class="bn-calgrid">${monthGrid(cal, sel, { cls: 'compact' })}</div>` : '<p class="bn-p">생일을 넣으면 하루하루 흐름이 열려요.</p>'}
+    ${cal ? `${legendHtml()}<div class="bn-calgrid">${monthGrid(cal, sel, { cls: 'compact' })}</div>` : '<p class="bn-p">생일을 넣으면 하루하루 운세가 열려요.</p>'}
   </div>`;
 
   const dayCard = `

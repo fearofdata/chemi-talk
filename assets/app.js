@@ -3429,7 +3429,7 @@
       usual: {
         point: [
           "\uB458\uC774 \uC788\uC73C\uBA74 \uC544\uBB34\uAC83\uB3C4 \uC548 \uD574\uB3C4 \uC2DC\uAC04\uC774 \uC798 \uAC00\uC694. \uADF8\uB7F0\uB370 \uB9C9\uC0C1 \uBB58 \uD588\uB294\uC9C0 \uAE30\uC5B5\uC774 \uC548 \uB098\uC694.",
-          "\uC11C\uB85C\uC758 \uB9AC\uB4EC\uC744 \uC54C\uC544\uC11C \uAE30\uB2E4\uB824\uC918\uC694. \uADF8\uB798\uC11C \uC57D\uC18D \uC2DC\uAC04\uB3C4 \uC798 \uC548 \uD2C0\uC5B4\uC9C0\uACE0 \uB2E4\uD23C\uB3C4 \uC801\uC5B4\uC694."
+          "\uC11C\uB85C\uC758 \uC0DD\uD65C \uD328\uD134\uC744 \uC54C\uC544\uC11C \uAE30\uB2E4\uB824\uC918\uC694. \uADF8\uB798\uC11C \uC57D\uC18D \uC2DC\uAC04\uB3C4 \uC798 \uC548 \uD2C0\uC5B4\uC9C0\uACE0 \uB2E4\uD23C\uB3C4 \uC801\uC5B4\uC694."
         ],
         ban: [
           '"\uC6B0\uB9AC \uADF8\uB0E5 \uC774\uB807\uAC8C \uC9C0\uB0B4\uC790"\uB294 \uD3B8\uD55C \uB9D0\uC778\uB370, \uC0C1\uB300\uB294 \uD3EC\uAE30\uB85C \uB4E4\uC744 \uC218\uB3C4 \uC788\uC5B4\uC694.',
@@ -3548,13 +3548,13 @@
       nickname: "\uBC00\uB2F9\uC758 \uC815\uC11D",
       tag: "\uB2F9\uAE30\uBA74 \uBC00\uACE0 \uBC00\uBA74 \uB2F9\uACA8\uC694",
       fit: [
-        "\uAC00\uAE4C\uC6CC\uC84C\uB2E4 \uBA40\uC5B4\uC84C\uB2E4 \uD574\uB3C4 \uACB0\uAD6D \uB2E4\uC2DC \uB3CC\uC544\uC624\uB294 \uC0AC\uC774\uC608\uC694. \uADF8 \uC655\uBCF5\uC774 \uC774 \uAD00\uACC4\uC758 \uB9AC\uB4EC\uC774\uC5D0\uC694.",
+        "\uAC00\uAE4C\uC6CC\uC84C\uB2E4 \uBA40\uC5B4\uC84C\uB2E4 \uD574\uB3C4 \uACB0\uAD6D \uB2E4\uC2DC \uB3CC\uC544\uC624\uB294 \uC0AC\uC774\uC608\uC694. \uADF8 \uC655\uBCF5\uC774 \uC774 \uAD00\uACC4\uC758 \uD328\uD134\uC774\uC5D0\uC694.",
         "\uC11C\uB85C\uB97C \uC544\uAEF4\uC11C \uD55C \uBC1C\uC529 \uBB3C\uB7EC\uB098\uB294 \uCABD\uC774\uB77C, \uC120\uC744 \uB118\uC9C0 \uC54A\uB294 \uD3B8\uC548\uD568\uC774 \uC788\uC5B4\uC694."
       ],
       factBomb: [
         "\uB458\uC740 \uD655\uC2E4\uD788 \uB04C\uB9AC\uB294\uB370 \uC11C\uB85C \uD0C0\uC774\uBC0D\uC774 \uC548 \uB9DE\uC544\uC694. \uD55C \uC0AC\uB78C\uC774 \uB2E4\uAC00\uAC00\uBA74 \uD55C \uC0AC\uB78C\uC774 \uBB3C\uB7EC\uB098\uC694.",
         "\uC774 \uC0AC\uC774\uB294 \uAC10\uC815\uC774 \uC5C6\uB294 \uAC8C \uC544\uB2C8\uB77C \uD45C\uD604 \uD0C0\uC774\uBC0D\uC774 \uACC4\uC18D \uC5C7\uAC08\uB824\uC694.",
-        "\uAC00\uAE4C\uC6CC\uC9C0\uB294 \uC21C\uAC04 \uD55C \uC0AC\uB78C\uC774 \uD55C \uBC1C \uBE7C\uB294 \uD328\uD134\uC774 \uBC18\uBCF5\uB3FC\uC694. \uADF8\uAC8C \uC774 \uAD00\uACC4\uC758 \uB9AC\uB4EC\uC774\uC5D0\uC694."
+        "\uAC00\uAE4C\uC6CC\uC9C0\uB294 \uC21C\uAC04 \uD55C \uC0AC\uB78C\uC774 \uD55C \uBC1C \uBE7C\uB294 \uD328\uD134\uC774 \uBC18\uBCF5\uB3FC\uC694. \uADF8\uAC8C \uC774 \uAD00\uACC4\uC758 \uD328\uD134\uC774\uC5D0\uC694."
       ],
       lens: {
         myLens: ["\uB098\uB294 \uB2E4\uAC00\uAC00\uB294\uB370 \uC774 \uC0AC\uB78C\uC774 \uBB3C\uB7EC\uB098\uB2C8\uAE4C \uB354 \uB9E4\uB2EC\uB9AC\uAC8C \uB3FC\uC694. \uADF8\uAC8C \uBC18\uBCF5\uB418\uB294 \uAC8C \uB098\uB3C4 \uC9C0\uCCD0\uC694."],
@@ -4540,7 +4540,7 @@
       label: "\uCC44\uC6CC\uC9C0\uB294 \uB0A0",
       lines: [
         "\uC624\uB298\uC740 \uAE30\uC6B4\uC774 \uB0B4 \uC548\uC73C\uB85C \uBAA8\uC5EC\uC694. \uBA38\uB9AC\uAC00 \uB9D1\uACE0 \uC9D1\uC911\uC774 \uC798 \uB418\uB2C8, \uBBF8\uB904\uB454 \uC815\uB9AC \uD558\uB098\uB97C \uB05D\uB0B4\uAE30 \uC88B\uC544\uC694.",
-        "\uC624\uB298\uC740 \uD750\uB984\uC774 \uB0B4 \uD3B8\uC774\uC5D0\uC694. \uC0C8\uB85C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC815\uB9AC\uD574 \uB454 \uAC78 \uB9C8\uBB34\uB9AC\uD558\uBA74 \uACB0\uACFC\uAC00 \uB0A8\uC544\uC694.",
+        "\uC624\uB298\uC740 \uC6B4\uC774 \uB0B4 \uD3B8\uC774\uC5D0\uC694. \uC0C8\uB85C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC815\uB9AC\uD574 \uB454 \uAC78 \uB9C8\uBB34\uB9AC\uD558\uBA74 \uACB0\uACFC\uAC00 \uB0A8\uC544\uC694.",
         "\uC624\uB298\uC740 \uCC44\uC6CC\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694. \uBAB8\uC774 \uAC00\uBCCD\uACE0 \uD310\uB2E8\uC774 \uBE68\uB77C\uC9C0\uB2C8, \uBBF8\uB904\uB454 \uACB0\uC815 \uD558\uB098\uB294 \uC624\uB298 \uB0B4\uB824\uB3C4 \uB3FC\uC694."
       ]
     },
@@ -4812,7 +4812,7 @@
     \uAE30: "\uC5D0\uB108\uC9C0\uAC00 \uC8FC\uBCC0\uC744 \uAC10\uC2F8\uB294 \uCABD\uC774\uC5D0\uC694. \uD544\uC694\uD55C \uAC78 \uBA3C\uC800 \uC54C\uC544\uCC44\uACE0, \uB300\uC2E0 \uB0B4 \uBAAB\uC740 \uB4A4\uB85C \uBC00\uB824\uC694.",
     \uACBD: "\uC5D0\uB108\uC9C0\uAC00 \uCE7C\uAC19\uC774 \uC815\uB9AC\uB418\uB294 \uCABD\uC774\uC5D0\uC694. \uAE30\uC900\uC774 \uBD84\uBA85\uD558\uACE0, \uB300\uC2E0 \uC560\uB9E4\uD55C \uAC78 \uBABB \uACAC\uB38C\uC694.",
     \uC2E0: "\uC5D0\uB108\uC9C0\uAC00 \uC548\uC73C\uB85C \uC815\uB3C8\uB418\uB294 \uCABD\uC774\uC5D0\uC694. \uAC10\uC815\uBCF4\uB2E4 \uC815\uB9AC\uAC00 \uBA3C\uC800 \uB418\uACE0, \uB300\uC2E0 \uC815\uB9AC\uB418\uAE30 \uC804\uC5D4 \uB9D0\uC774 \uC548 \uB098\uC640\uC694.",
-    \uC784: "\uC5D0\uB108\uC9C0\uAC00 \uB113\uAC8C \uD37C\uC9C0\uB294 \uCABD\uC774\uC5D0\uC694. \uD070 \uD750\uB984\uC740 \uC798 \uBCF4\uB294\uB370 \uC791\uC740 \uC2E0\uD638\uB97C \uB193\uCCD0\uC694.",
+    \uC784: "\uC5D0\uB108\uC9C0\uAC00 \uB113\uAC8C \uD37C\uC9C0\uB294 \uCABD\uC774\uC5D0\uC694. \uD070 \uD310\uC740 \uC798 \uBCF4\uB294\uB370 \uC791\uC740 \uC2E0\uD638\uB97C \uB193\uCCD0\uC694.",
     \uACC4: "\uC5D0\uB108\uC9C0\uAC00 \uC544\uB798\uB85C \uC2A4\uBA70\uB4DC\uB294 \uCABD\uC774\uC5D0\uC694. \uC870\uC6A9\uD788 \uC624\uB798 \uBCF4\uACE0, \uB300\uC2E0 \uAEBC\uB0B4\uB294 \uD0C0\uC774\uBC0D\uC774 \uB2A6\uC5B4\uC694."
   };
   var SELF_BALANCE = {
@@ -4962,7 +4962,7 @@
       fills: ["\uCC45\uC0C1 \uC704\uBD80\uD130 \uC815\uB9AC\uD558\uAE30", "\uC548 \uC4F0\uB294 \uBB3C\uAC74 \uD558\uB098 \uBC84\uB9AC\uAE30", "\uD560 \uC77C\uC744 \uC21C\uC11C\uB300\uB85C \uC801\uAE30"]
     },
     \uC218: {
-      strong: "\uC77D\uB294 \uD798\uC774\uC5D0\uC694. \uD750\uB984\uC744 \uC0B4\uD53C\uACE0 \uC548\uCABD\uC73C\uB85C \uAE4A\uAC8C \uD30C\uACE0\uB4DC\uB294 \uCABD\uC774\uC8E0.",
+      strong: "\uC77D\uB294 \uD798\uC774\uC5D0\uC694. \uD310\uC744 \uC0B4\uD53C\uACE0 \uC548\uCABD\uC73C\uB85C \uAE4A\uAC8C \uD30C\uACE0\uB4DC\uB294 \uCABD\uC774\uC8E0.",
       lack: "\uC274 \uB54C\uB97C \uB193\uCCD0 \uBAB8\uC774 \uB9C8\uB974\uACE0, \uAC10\uC815\uB3C4 \uAC19\uC774 \uB9D0\uB77C\uC694.",
       overLife: {
         personality: "\uC0DD\uAC01\uC774 \uAE4A\uACE0 \uAD00\uCC30\uC774 \uB9CE\uC544\uC694. \uB300\uC2E0 \uBA38\uB9BF\uC18D\uC774 \uACC4\uC18D \uB3CC\uC544\uC11C \uACB0\uC815\uC774 \uB2A6\uC5B4\uC838\uC694.",
@@ -5015,11 +5015,11 @@
   var AREA_MONEY = {
     \uC7AC\uC131: {
       head: "\uB3C8\uC774 \uBCF4\uC774\uB294 \uCABD",
-      body: "\uB4E4\uC5B4\uC624\uACE0 \uB098\uAC00\uB294 \uD750\uB984\uC744 \uAC10\uC73C\uB85C \uC7A1\uC544\uC694. \uBC84\uB294 \uC7AC\uC8FC\uC640 \uBAA8\uC73C\uB294 \uC7AC\uC8FC\uAC00 \uAC19\uC774 \uC788\uC8E0. \uB300\uC2E0 \uC4F8 \uACF3\uC774 \uC0DD\uAE30\uBA74 \uBA3C\uC800 \uC4F0\uB294 \uC2B5\uAD00\uC774 \uC788\uC5B4\uC11C \uD1B5\uC7A5\uC744 \uB098\uB220\uB450\uB294 \uAC8C \uC548\uC804\uD574\uC694."
+      body: "\uB4E4\uC5B4\uC624\uACE0 \uB098\uAC00\uB294 \uB3C8\uC744 \uAC10\uC73C\uB85C \uC7A1\uC544\uC694. \uBC84\uB294 \uC7AC\uC8FC\uC640 \uBAA8\uC73C\uB294 \uC7AC\uC8FC\uAC00 \uAC19\uC774 \uC788\uC8E0. \uB300\uC2E0 \uC4F8 \uACF3\uC774 \uC0DD\uAE30\uBA74 \uBA3C\uC800 \uC4F0\uB294 \uC2B5\uAD00\uC774 \uC788\uC5B4\uC11C \uD1B5\uC7A5\uC744 \uB098\uB220\uB450\uB294 \uAC8C \uC548\uC804\uD574\uC694."
     },
     \uC2DD\uC0C1: {
       head: "\uB9CC\uB4E4\uC5B4\uC11C \uBC84\uB294 \uCABD",
-      body: "\uB0B4\uAC00 \uB9CC\uB4E0 \uAC78\uB85C \uB3C8\uC774 \uB418\uB294 \uD750\uB984\uC774 \uC790\uC5F0\uC2A4\uB7EC\uC6CC\uC694. \uBD80\uC5C5\uACFC \uCF58\uD150\uCE20, \uAE30\uC220 \uD310\uB9E4\uCC98\uB7FC \uACB0\uACFC\uBB3C\uC774 \uC313\uC774\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694. \uC791\uC740 \uB3C8\uC774\uB77C\uB3C4 \uC190\uC5D0 \uC7A1\uD788\uB294 \uAC83\uBD80\uD130 \uC2DC\uC791\uD574\uC57C \uAD74\uB7EC\uAC00\uC694."
+      body: "\uB0B4\uAC00 \uB9CC\uB4E0 \uAC78\uB85C \uB3C8\uC774 \uB418\uB294 \uAE38\uC774 \uC790\uC5F0\uC2A4\uB7EC\uC6CC\uC694. \uBD80\uC5C5\uACFC \uCF58\uD150\uCE20, \uAE30\uC220 \uD310\uB9E4\uCC98\uB7FC \uACB0\uACFC\uBB3C\uC774 \uC313\uC774\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694. \uC791\uC740 \uB3C8\uC774\uB77C\uB3C4 \uC190\uC5D0 \uC7A1\uD788\uB294 \uAC83\uBD80\uD130 \uC2DC\uC791\uD574\uC57C \uAD74\uB7EC\uAC00\uC694."
     },
     \uAD00\uC131: {
       head: "\uD55C \uC6B0\uBB3C\uC5D0\uC11C \uCEE4\uC9C0\uB294 \uCABD",
@@ -5323,7 +5323,7 @@
       \uAC81\uC7AC: "\uD310\uC774 \uD074\uC218\uB85D \uD798\uC774 \uB098\uB294 \uC9C1\uC7A5 \uC0DD\uD65C\uC774\uC5D0\uC694. \uC601\uC5C5\uC774\uB098 \uACBD\uC7C1, \uB3D9\uC5C5\uCC98\uB7FC \uC0AC\uB78C\uACFC \uBD80\uB52A\uD788\uB294 \uC790\uB9AC\uC5D0\uC11C \uC874\uC7AC\uAC10\uC774 \uCEE4\uC838\uC694. \uB2E4\uB9CC \uC2DC\uC791 \uC804\uC5D0 \uBAAB\uC744 \uC815\uD574\uB450\uC9C0 \uC54A\uC73C\uBA74 \uC190\uD574\uAC00 \uB0B4 \uCABD\uC73C\uB85C \uB3CC\uC544\uC640\uC694.",
       \uC2DD\uC2E0: "\uC88B\uC544\uD558\uB294 \uAC78 \uC77C\uB85C \uBC14\uAFB8\uB294 \uC790\uB9AC\uC608\uC694. \uB9CC\uB4E4\uACE0 \uC313\uB294 \uC77C\uC5D0\uC11C \uC131\uACFC\uAC00 \uB0A8\uACE0, \uC0AC\uB78C\uC5D0\uAC8C \uBA39\uC774\uACE0 \uBCF4\uC5EC\uC8FC\uB294 \uC77C\uC774 \uC798 \uBD99\uC5B4\uC694. \uD3B8\uD55C \uCABD\uB9CC \uACE0\uB974\uBA74 \uD310\uC774 \uC548 \uCEE4\uC9C0\uB2C8 \uD55C \uBC88\uC740 \uD06C\uAC8C \uB0B4\uB193\uC544\uC57C \uD574\uC694.",
       \uC0C1\uAD00: "\uC9C1\uC7A5\uC5D0\uC11C \uBB38\uC81C\uB97C \uBA3C\uC800 \uCC3E\uC544\uB0B4\uB294 \uC0AC\uB78C\uC774\uC5D0\uC694. \uB0A8\uC774 \uBABB \uBCF8 \uAC78 \uC9DA\uC5B4\uC11C \uB9D0\uD560 \uB54C \uD3C9\uAC00\uAC00 \uBD99\uC5B4\uC694. \uB2E4\uB9CC \uB9DE\uB294 \uB9D0\uB3C4 \uC138\uAC8C \uD558\uBA74 \uC0AC\uB78C\uC774 \uC0C1\uD558\uB2C8, \uACB0\uB860\uB9CC \uB9D0\uD558\uACE0 \uC774\uC720\uB294 \uBB3B\uB294 \uCABD\uC774 \uC624\uB798 \uAC00\uC694.",
-      \uD3B8\uC7AC: "\uB3C8\uC774 \uC0AC\uB78C\uACFC \uD750\uB984\uC744 \uB530\uB77C\uC624\uB294 \uC790\uB9AC\uC608\uC694. \uD55C\uC790\uB9AC\uC5D0 \uC549\uC544 \uC788\uB294 \uC77C\uBCF4\uB2E4 \uC5EC\uAE30\uC800\uAE30 \uB2E4\uB2C8\uBA70 \uD310\uC744 \uBCF4\uB294 \uC77C\uC774 \uC798 \uB9DE\uC544\uC694. \uB4E4\uC5B4\uC624\uB294 \uB9CC\uD07C \uC0C8\uB294 \uB3C8\uB3C4 \uCEE4\uC11C \uD1B5\uC7A5\uC744 \uB098\uB220\uB450\uBA74 \uD6E8\uC52C \uB0A8\uC544\uC694.",
+      \uD3B8\uC7AC: "\uB3C8\uC774 \uC0AC\uB78C\uC744 \uB530\uB77C\uC624\uB294 \uC790\uB9AC\uC608\uC694. \uD55C\uC790\uB9AC\uC5D0 \uC549\uC544 \uC788\uB294 \uC77C\uBCF4\uB2E4 \uC5EC\uAE30\uC800\uAE30 \uB2E4\uB2C8\uBA70 \uD310\uC744 \uBCF4\uB294 \uC77C\uC774 \uC798 \uB9DE\uC544\uC694. \uB4E4\uC5B4\uC624\uB294 \uB9CC\uD07C \uC0C8\uB294 \uB3C8\uB3C4 \uCEE4\uC11C \uD1B5\uC7A5\uC744 \uB098\uB220\uB450\uBA74 \uD6E8\uC52C \uB0A8\uC544\uC694.",
       \uC815\uC7AC: "\uC815\uD574\uC9C4 \uB9CC\uD07C \uAFB8\uC900\uD788 \uBC84\uB294 \uC77C\uC774 \uB9DE\uB294 \uC790\uB9AC\uC608\uC694. \uC6D4\uAE09\uACFC \uACC4\uC57D, \uAD00\uB9AC\uCC98\uB7FC \uAE30\uC900\uC774 \uC788\uB294 \uC77C\uC5D0\uC11C \uC624\uB798 \uAC00\uC694. \uD070 \uAE30\uD68C\uAC00 \uC640\uB3C4 \uC548\uC804\uD55C \uCABD\uB9CC \uACE0\uB974\uAE30 \uC26C\uC6B0\uB2C8 \uD55C \uBC88\uC740 \uACC4\uC0B0\uD574\uC11C \uD06C\uAC8C \uC7A1\uC544\uBCF4\uC138\uC694.",
       \uD3B8\uAD00: "\uC555\uBC15\uC774 \uD070 \uC790\uB9AC\uC5D0\uC11C \uC624\uD788\uB824 \uD798\uC774 \uB098\uB294 \uD3B8\uC774\uC5D0\uC694. \uC5B4\uB824\uC6B4 \uC77C\uACFC \uB9C8\uAC10, \uCC45\uC784\uC774 \uAC78\uB9B0 \uC790\uB9AC\uC5D0\uC11C \uD3C9\uAC00\uAC00 \uBD99\uC5B4\uC694. \uC2A4\uC2A4\uB85C\uB97C \uB108\uBB34 \uBAB0\uC544\uBD99\uC5EC\uC11C \uC26C\uB294 \uB54C\uB97C \uB193\uCE58\uAE30 \uC26C\uC6B0\uB2C8 \uC77C\uBD80\uB7EC \uBE44\uC6B0\uB294 \uB0A0\uC774 \uD544\uC694\uD574\uC694.",
       \uC815\uAD00: "\uADDC\uCE59\uACFC \uD3C9\uAC00\uAC00 \uC788\uB294 \uC870\uC9C1\uC5D0\uC11C \uC778\uC815\uBC1B\uB294 \uC790\uB9AC\uC608\uC694. \uC9C1\uD568\uACFC \uCC45\uC784, \uC808\uCC28\uAC00 \uC788\uB294 \uC790\uB9AC\uC5D0\uC11C \uC2E0\uB8B0\uB97C \uC5BB\uC8E0. \uB0A8\uC758 \uAE30\uC900\uC5D0 \uB9DE\uCD94\uB2E4 \uC9C0\uCE58\uAE30 \uC26C\uC6B0\uB2C8 \uB0B4\uAC00 \uC911\uC694\uD558\uAC8C \uC5EC\uAE30\uB294 \uAE30\uC900\uC744 \uB530\uB85C \uC801\uC5B4\uB450\uC138\uC694.",
@@ -5870,7 +5870,7 @@
       \uD3B8\uC7AC: {
         title: "\uB3C8\uC774 \uC0AC\uB78C\uC744 \uB530\uB77C\uC640\uC694",
         body: "\uD55C\uC790\uB9AC\uC5D0 \uC549\uC544 \uC788\uB294 \uC77C\uBCF4\uB2E4 \uC5EC\uAE30\uC800\uAE30 \uB2E4\uB2C8\uBA70 \uD310\uC744 \uBCF4\uB294 \uC77C\uC774 \uB9DE\uC544\uC694. \uB3C8\uC774 \uC0AC\uB78C\uC744 \uB530\uB77C\uC624\uB294 \uC790\uB9AC\uC8E0. \uB4E4\uC5B4\uC624\uB294 \uB9CC\uD07C \uC0C8\uB294 \uB3C8\uB3C4 \uCEE4\uC11C \uD1B5\uC7A5\uC744 \uB098\uB220\uB450\uBA74 \uD6E8\uC52C \uB0A8\uC544\uC694.",
-        clause: "\uC0AC\uB78C\uACFC \uD750\uB984\uC744 \uB530\uB77C \uB3C8\uC774 \uB3C4\uB294 \uCABD"
+        clause: "\uC0AC\uB78C\uC744 \uB530\uB77C \uB3C8\uC774 \uB3C4\uB294 \uCABD"
       },
       \uC815\uC7AC: {
         title: "\uAFB8\uC900\uD788 \uBC84\uB294 \uC77C\uC774 \uB9DE\uC544\uC694",
@@ -6068,8 +6068,8 @@
     summaryTitle: "\uADF8\uB798\uC11C \uB098\uB294 \uC5B4\uB5A4 \uC0AC\uB78C\uC778\uAC00",
     summaryHint: "\uB124 \uAE30\uB465\uC744 \uACB9\uCCD0\uC11C",
     hiddenPrefix: "\uC544\uB798 \uAE00\uC790\uC5D0 \uAE54\uB9B0 \uBCF8\uC2EC\uC740",
-    stagePrefix: "\uC774 \uC790\uB9AC\uC758 \uD750\uB984\uC740",
-    stageTag: "\uC774 \uC790\uB9AC\uC758 \uD750\uB984",
+    stagePrefix: "\uC774 \uC790\uB9AC\uC758 \uAE30\uC138\uB294",
+    stageTag: "\uC774 \uC790\uB9AC\uC758 \uAE30\uC138",
     hiddenTag: "\uC18D\uB9C8\uC74C",
     emptyHour: "\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC774 \uC790\uB9AC\uAC00 \uC5F4\uB824\uC694. \uB9D0\uB144\uC758 \uACB0\uC2E4\uACFC \uC544\uBB34\uB3C4 \uBAA8\uB97C \uB54C\uC758 \uC131\uD5A5\uAE4C\uC9C0 \uC774 \uD55C \uCE78\uC5D0\uC11C \uAC08\uB824\uC694.",
     groupName: (g2) => {
@@ -6309,7 +6309,7 @@
     \uD654: "\uC0AC\uB78C\uACFC \uCF58\uD150\uCE20\uCC98\uB7FC \uB4DC\uB7EC\uB098\uB294 \uAC83\uC5D0 \uC4F4 \uB3C8\uC774 \uC81C\uC77C \uC798 \uB3CC\uC544\uC640\uC694.",
     \uD1A0: "\uBD80\uB3D9\uC0B0\uACFC \uC0DD\uD65C \uAE30\uBC18\uCC98\uB7FC \uB208\uC5D0 \uBCF4\uC774\uB294 \uC790\uC0B0\uC774 \uB9DE\uC544\uC694.",
     \uAE08: "\uACC4\uC57D\uACFC \uAC70\uB798\uCC98\uB7FC \uC815\uB9AC\uB418\uB294 \uB3C8\uC774 \uB9DE\uC544\uC694. \uB300\uC2E0 \uC870\uAC74\uC740 \uAF2D \uBB38\uC11C\uB85C \uB0A8\uAE30\uC138\uC694.",
-    \uC218: "\uC815\uBCF4\uC640 \uD750\uB984\uC744 \uC77D\uC5B4\uC11C \uBC84\uB294 \uCABD\uC774 \uB9DE\uC544\uC694. \uB300\uC2E0 \uC0C8\uB294 \uC9C0\uCD9C\uC744 \uBA3C\uC800 \uB9C9\uC73C\uC138\uC694."
+    \uC218: "\uC815\uBCF4\uC640 \uD310\uC744 \uC77D\uC5B4\uC11C \uBC84\uB294 \uCABD\uC774 \uB9DE\uC544\uC694. \uB300\uC2E0 \uC0C8\uB294 \uC9C0\uCD9C\uC744 \uBA3C\uC800 \uB9C9\uC73C\uC138\uC694."
   };
   var PEOPLE_TIP = {
     \uBE44\uAC81: "\uB0B4 \uBAAB\uC744 \uB9D0\uB85C \uCC59\uACA8\uC57C \uC624\uB798 \uAC00\uC694. \uB9D0 \uC548 \uD558\uACE0 \uC591\uBCF4\uD558\uBA74 \uC11C\uC6B4\uD568\uC774 \uC313\uC774\uC8E0.",
@@ -6632,7 +6632,7 @@
   };
   var DECISION_WHY = {
     O: [
-      "\uC624\uB298 \uACB0\uC815\uC740 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uD558\uC138\uC694. \uD750\uB984\uC774 \uB0B4 \uD3B8\uC774\uB77C \uBC00\uBA74 \uBD99\uC5B4\uC694.",
+      "\uC624\uB298 \uACB0\uC815\uC740 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uD558\uC138\uC694. \uC6B4\uC774 \uB0B4 \uD3B8\uC774\uB77C \uBC00\uBA74 \uBD99\uC5B4\uC694.",
       "\uBD80\uD0C1\uACFC \uC5F0\uB77D, \uACC4\uC57D \uBAA8\uB450 \uAEBC\uB0B4\uB3C4 \uB3FC\uC694. \uC870\uAC74\uB9CC \uD55C \uBC88 \uD655\uC778\uD558\uC138\uC694."
     ],
     "\u25B3": [
@@ -6807,7 +6807,7 @@
   ];
   var WEEK_TAIL = {
     in: [
-      "\uC8FC \uD750\uB984\uB3C4 \uB0B4 \uCABD\uC73C\uB85C \uAE30\uC6B8\uC5B4 \uC788\uC5B4\uC11C, \uC624\uB298 \uBC8C\uC778 \uC77C\uC774 \uB2E4\uC74C \uB0A0\uAE4C\uC9C0 \uB530\uB77C\uC640\uC694.",
+      "\uC774\uBC88 \uC8FC\uB3C4 \uB0B4 \uCABD\uC73C\uB85C \uAE30\uC6B8\uC5B4 \uC788\uC5B4\uC11C, \uC624\uB298 \uBC8C\uC778 \uC77C\uC774 \uB2E4\uC74C \uB0A0\uAE4C\uC9C0 \uB530\uB77C\uC640\uC694.",
       "\uC774\uBC88 \uC8FC \uB0A8\uC740 \uB0A0 \uC911\uC5D0 \uC624\uB298 \uC190\uC774 \uC81C\uC77C \uC798 \uBD99\uC5B4\uC694. \uBBF8\uB8E8\uC9C0 \uB9C8\uC138\uC694."
     ],
     out: [
@@ -6815,16 +6815,16 @@
       "\uC774\uBC88 \uC8FC\uB294 \uB0B4\uAC00 \uAD74\uB9AC\uB294 \uCABD\uC774\uC5D0\uC694. \uC624\uB298 \uB2E4 \uC368\uBC84\uB9AC\uBA74 \uBAA9\uC694\uC77C\uC774 \uD798\uB4E4\uC5B4\uC694."
     ],
     same: [
-      "\uC8FC \uD750\uB984\uB3C4 \uD3C9\uC774\uD574\uC694. \uC624\uB298 \uD06C\uAC8C \uBC14\uAFB8\uC9C0 \uB9D0\uACE0 \uADF8\uB300\uB85C \uAC00\uB294 \uAC8C \uB9DE\uC544\uC694.",
+      "\uC774\uBC88 \uC8FC\uB3C4 \uD3C9\uC774\uD574\uC694. \uC624\uB298 \uD06C\uAC8C \uBC14\uAFB8\uC9C0 \uB9D0\uACE0 \uADF8\uB300\uB85C \uAC00\uB294 \uAC8C \uB9DE\uC544\uC694.",
       "\uC774\uBC88 \uC8FC\uB294 \uD06C\uAC8C \uD280\uB294 \uB0A0\uC774 \uC5C6\uC5B4\uC694. \uC624\uB298 \uBB34\uB09C\uD558\uAC8C \uB118\uAE30\uBA74 \uB3FC\uC694."
     ],
     press: [
       "\uC774\uBC88 \uC8FC \uC911\uAC04\uC5D0 \uD55C \uBC88 \uB20C\uB9AC\uB294 \uAD6C\uAC04\uC774 \uC788\uB294\uB370, \uC624\uB298\uC774 \uADF8\uB0A0\uC774\uC5D0\uC694. \uD798 \uBE7C\uACE0 \uAC00\uC138\uC694.",
-      "\uC8FC \uD750\uB984\uC774 \uBB34\uAC70\uC6CC\uC694. \uC624\uB298\uB9CC \uBC84\uD2F0\uBA74 \uB4A4\uAC00 \uD480\uB824\uC694."
+      "\uC774\uBC88 \uC8FC\uAC00 \uBB34\uAC70\uC6CC\uC694. \uC624\uB298\uB9CC \uBC84\uD2F0\uBA74 \uB4A4\uAC00 \uD480\uB824\uC694."
     ],
     push: [
       "\uC774\uBC88 \uC8FC\uB294 \uB0B4\uAC00 \uBC00\uC5B4\uC57C \uAD74\uB7EC\uAC00\uC694. \uC624\uB298 \uD558\uB098\uB9CC \uBC00\uC5B4\uB450\uBA74 \uB098\uBA38\uC9C0\uAC00 \uB530\uB77C\uC640\uC694.",
-      "\uC8FC \uD750\uB984\uC774 \uB0B4 \uC190\uC5D0 \uB2EC\uB824 \uC788\uC5B4\uC694. \uC624\uB298 \uBC29\uD5A5\uB9CC \uC7A1\uC73C\uBA74 \uB3FC\uC694."
+      "\uC774\uBC88 \uC8FC\uB294 \uB0B4 \uC190\uC5D0 \uB2EC\uB824 \uC788\uC5B4\uC694. \uC624\uB298 \uBC29\uD5A5\uB9CC \uC7A1\uC73C\uBA74 \uB3FC\uC694."
     ]
   };
   var HUB_TIME = {
@@ -6931,7 +6931,7 @@
   var TOMORROW = {
     in: [
       "\uB0B4\uC77C\uC740 \uBA38\uB9AC\uAC00 \uB354 \uB9D1\uC544\uC694. \uC624\uB298 \uBBF8\uB8EC \uC815\uB9AC \uD558\uB098\uB294 \uB0B4\uC77C \uB05D\uB0B4\uBA74 \uC88B\uC544\uC694.",
-      "\uB0B4\uC77C\uC740 \uD750\uB984\uC774 \uB0B4 \uCABD\uC774\uC5D0\uC694. \uC624\uB298 \uBC8C\uC778 \uAC78 \uB0B4\uC77C \uB9C8\uBB34\uB9AC\uD558\uBA74 \uC88B\uC544\uC694."
+      "\uB0B4\uC77C\uC740 \uC6B4\uC774 \uB0B4 \uCABD\uC774\uC5D0\uC694. \uC624\uB298 \uBC8C\uC778 \uAC78 \uB0B4\uC77C \uB9C8\uBB34\uB9AC\uD558\uBA74 \uC88B\uC544\uC694."
     ],
     out: [
       "\uB0B4\uC77C\uC740 \uB0B4 \uD798\uC774 \uB354 \uB098\uAC00\uC694. \uC57D\uC18D\uC740 \uD558\uB098\uB9CC \uC7A1\uC73C\uC138\uC694.",
@@ -7001,7 +7001,7 @@
     ],
     out: [
       "\uC0AC\uB78C \uB9CE\uC740 \uC790\uB9AC\uB294 \uD53C\uD558\uC138\uC694. \uBB38 \uB2EB\uACE0 \uD55C \uAC1C\uB9CC \uD558\uC138\uC694.",
-      "\uC870\uC6A9\uD55C \uAD6C\uC11D\uC5D0\uC11C \uC54C\uB9BC\uC744 \uB044\uC138\uC694. \uB204\uAC00 \uB9D0 \uAC78\uBA74 \uD750\uB984\uC774 \uB04A\uACA8\uC694."
+      "\uC870\uC6A9\uD55C \uAD6C\uC11D\uC5D0\uC11C \uC54C\uB9BC\uC744 \uB044\uC138\uC694. \uB204\uAC00 \uB9D0 \uAC78\uBA74 \uC9D1\uC911\uC774 \uB04A\uACA8\uC694."
     ],
     same: [
       "\uD3C9\uC18C \uC790\uB9AC \uADF8\uB300\uB85C \uD558\uC138\uC694. \uBC14\uAFB8\uBA74 \uC624\uD788\uB824 \uC190\uC774 \uB180\uC544\uC694.",
@@ -7618,7 +7618,7 @@
       rhythm: "\uAE30\uBCF5\uC774 \uC801\uC740 \uB300\uC2E0 \uAD7C\uB728\uB294 \uC2DC\uAC04\uB300\uAC00 \uC788\uC5B4\uC694. \uADF8 \uC2DC\uAC04\uC5D4 \uB2E8\uC21C\uD55C \uC77C\uBD80\uD130 \uC2DC\uC791\uD558\uC138\uC694."
     },
     \uAE08: {
-      body: "\uB05D\uC744 \uBABB \uB9FA\uACE0 \uBC8C\uC5EC\uB193\uAE30\uB9CC \uD558\uB294 \uACB0\uC774\uC5D0\uC694. \uC815\uB9AC\uD558\uACE0 \uB04A\uB294 \uC2B5\uAD00\uC774 \uBAB8\uC758 \uB9AC\uB4EC\uAE4C\uC9C0 \uC0B4\uB824\uC694.",
+      body: "\uB05D\uC744 \uBABB \uB9FA\uACE0 \uBC8C\uC5EC\uB193\uAE30\uB9CC \uD558\uB294 \uACB0\uC774\uC5D0\uC694. \uC815\uB9AC\uD558\uACE0 \uB04A\uB294 \uC2B5\uAD00\uC774 \uBAB8\uC758 \uCEE8\uB514\uC158\uAE4C\uC9C0 \uC0B4\uB824\uC694.",
       eat: [
         { name: "\uB2F4\uBC31\uD55C \uB2E8\uBC31\uC9C8 \uD55C \uC811\uC2DC", why: "\uAD70\uB354\uB354\uAE30 \uC5C6\uC774 \uD544\uC694\uD55C \uAC83\uB9CC \uCC59\uAE30\uB294 \uCABD\uC774\uC5D0\uC694." },
         { name: "\uBB34\xB7\uBC30 \uAC19\uC740 \uC544\uC0AD\uD55C \uCC44\uC18C", why: "\uC785\uC548\uC774 \uAC1C\uC6B4\uD574\uC9C0\uACE0 \uACFC\uC2DD\uC744 \uC904\uC5EC\uC918\uC694." },
@@ -7654,7 +7654,7 @@
       line: "\uBB34\uB9AC\uD558\uBA74 \uBC14\uB85C \uD2F0\uAC00 \uB098\uC694. \uC6B4\uB3D9\uC740 \uC9E7\uAC8C, \uC2DD\uC0AC\uB294 \uAC70\uB974\uC9C0 \uC54A\uAC8C, \uC7A0\uC740 30\uBD84 \uB354 \uCC59\uAE30\uB294 \uCABD\uC774 \uADE0\uD615\uC5D0 \uB9DE\uC544\uC694."
     },
     neutral: {
-      label: "\uB458 \uB2E4 \uB418\uB294 \uD3B8\uC774\uB77C \uB9AC\uB4EC\uC774 \uAD00\uAC74",
+      label: "\uB458 \uB2E4 \uB418\uB294 \uD3B8\uC774\uB77C \uD328\uD134\uC774 \uAD00\uAC74",
       line: "\uCEE8\uB514\uC158 \uD3B8\uCC28\uAC00 \uD070 \uD3B8\uC774\uC5D0\uC694. \uC6B4\uB3D9\xB7\uC2DD\uC0AC\xB7\uC7A0 \uC911 \uD558\uB098\uB9CC \uACE0\uC815\uD574\uB3C4 \uD754\uB4E4\uB9BC\uC774 \uD655 \uC904\uC5B4\uB4E4\uC5B4\uC694."
     }
   };
@@ -8054,7 +8054,7 @@
       return null;
     }
   }
-  var APP_VERSION = "13.0.0";
+  var APP_VERSION = "13.0.1";
   function inviteUrl(payload) {
     const base2 = location.protocol === "file:" ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
     return `${base2}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
@@ -8145,7 +8145,7 @@
       case "today-4": {
         const w2 = app2.dailyWellbeing;
         extra.push({ k: "\uCCB4\uC9C8 \uAE30\uC900", v: w2 ? `\uB0B4 \uD310\uC5D0\uC11C ${w2.from === "yongsin" ? "\uC0B4\uB9AC\uB294 \uAE30\uC6B4" : "\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4"}\uC778 ${el(w2.element)}\uC744 \uCCB4\uC9C8 \uAE30\uC900\uC73C\uB85C \uC7A1\uC558\uC5B4\uC694.` : "" });
-        if ((_h = (_g = w2 == null ? void 0 : w2.today) == null ? void 0 : _g.relation) == null ? void 0 : _h.label) extra.push({ k: "\uC624\uB298 \uBAB8\uC758 \uADFC\uAC70", v: `\uC624\uB298 \uC77C\uC9C4\uACFC \uB0B4 \uC77C\uAC04\uC758 \uAD00\uACC4\uAC00 ${w2.today.relation.label}\uC774\uB77C \uCEE8\uB514\uC158\uC744 \uADF8\uCABD\uC73C\uB85C \uBD24\uC5B4\uC694.` });
+        if ((_h = (_g = w2 == null ? void 0 : w2.today) == null ? void 0 : _g.relation) == null ? void 0 : _h.label) extra.push({ k: "\uC624\uB298 \uCEE8\uB514\uC158\uC758 \uADFC\uAC70", v: `\uC624\uB298 \uC77C\uC9C4\uACFC \uB0B4 \uC77C\uAC04\uC758 \uAD00\uACC4\uAC00 ${w2.today.relation.label}\uC774\uB77C \uCEE8\uB514\uC158\uC744 \uADF8\uCABD\uC73C\uB85C \uBD24\uC5B4\uC694.` });
         break;
       }
       case "today-5":
@@ -8179,7 +8179,7 @@
       }
       case "me-7": {
         const cur = (_l = sd == null ? void 0 : sd.daeun) == null ? void 0 : _l.current;
-        extra.push({ k: "\uC9C0\uAE08 \uD750\uB984", v: cur ? `${cur.ganzhi} \xB7 ${cur.stemGod} \xB7 ${cur.startAge}\uC0B4\uBD80\uD130` : "\uB300\uC6B4 \uC815\uBCF4\uAC00 \uC5C6\uC5B4 \uC62C\uD574\xB7\uC774\uB2EC\uB9CC \uBD24\uC5B4\uC694" });
+        extra.push({ k: "\uC9C0\uAE08 \uB300\uC6B4", v: cur ? `${cur.ganzhi} \xB7 ${cur.stemGod} \xB7 ${cur.startAge}\uC0B4\uBD80\uD130` : "\uB300\uC6B4 \uC815\uBCF4\uAC00 \uC5C6\uC5B4 \uC62C\uD574\xB7\uC774\uB2EC\uB9CC \uBD24\uC5B4\uC694" });
         extra.push({ k: "\uC62C\uD574", v: `${((_m = sd == null ? void 0 : sd.year) == null ? void 0 : _m.label) || ""} ${((_n = sd == null ? void 0 : sd.year) == null ? void 0 : _n.pillar) || ""} ${((_o = sd == null ? void 0 : sd.year) == null ? void 0 : _o.stemGod) || ""}`.trim() });
         extra.push({ k: "\uC774\uB2EC", v: `${((_p = sd == null ? void 0 : sd.month) == null ? void 0 : _p.label) || ""} ${((_q = sd == null ? void 0 : sd.month) == null ? void 0 : _q.pillar) || ""} ${((_r = sd == null ? void 0 : sd.month) == null ? void 0 : _r.stemGod) || ""}`.trim() });
         break;
@@ -8496,7 +8496,7 @@
       usual: {
         point: [
           "\uAC19\uC740 \uC790\uB8CC\uB97C \uBD10\uB3C4 \uACB0\uB860\uC774 \uB2E4\uB974\uAC8C \uB098\uC640\uC694. \uADF8\uB798\uC11C \uC774\uC57C\uAE30\uAC00 \uAE38\uC5B4\uC9C0\uACE0, \uADF8 \uC548\uC5D0\uC11C \uB2F5\uC774 \uB098\uC640\uC694.",
-          "\uC18D\uB3C4\uAC00 \uB2EC\uB77C\uC11C \uD55C \uC0AC\uB78C\uC740 \uAE30\uB2E4\uB9AC\uACE0 \uD55C \uC0AC\uB78C\uC740 \uC7AC\uCD09\uD574\uC694. \uC774 \uB9AC\uB4EC\uC774 \uACC4\uC18D \uBC18\uBCF5\uB3FC\uC694."
+          "\uC18D\uB3C4\uAC00 \uB2EC\uB77C\uC11C \uD55C \uC0AC\uB78C\uC740 \uAE30\uB2E4\uB9AC\uACE0 \uD55C \uC0AC\uB78C\uC740 \uC7AC\uCD09\uD574\uC694. \uC774 \uD328\uD134\uC774 \uACC4\uC18D \uBC18\uBCF5\uB3FC\uC694."
         ],
         ban: [
           '"\uADF8\uAC74 \uC544\uB2C8\uC8E0"\uB85C \uC2DC\uC791\uD558\uBA74 \uADF8 \uB4A4\uC5D0 \uBB50\uB77C\uACE0 \uD574\uB3C4 \uC548 \uB4E4\uB824\uC694. \uBA3C\uC800 \uB9DE\uB294 \uBD80\uBD84\uC744 \uC9DA\uC73C\uC138\uC694.',
@@ -8571,7 +8571,7 @@
       usual: {
         point: [
           "\uD55C \uC0AC\uB78C\uC774 \uB9D0\uC744 \uAC78\uBA74 \uD55C \uC0AC\uB78C\uC774 \uBC1B\uC544\uC8FC\uB294 \uAD6C\uB3C4\uAC00 \uACC4\uC18D \uBC18\uBCF5\uB3FC\uC694.",
-          "\uAC19\uC774 \uD558\uBA74 \uB9AC\uB4EC\uC774 \uBD99\uC5B4\uC694. \uD55C \uC0AC\uB78C\uC774 \uC2DC\uC791\uD558\uBA74 \uD55C \uC0AC\uB78C\uC774 \uB9C8\uBB34\uB9AC\uD558\uB294 \uC2DD\uC73C\uB85C \uB098\uB258\uC5B4\uC694."
+          "\uAC19\uC774 \uD558\uBA74 \uC190\uBC1C\uC774 \uBD99\uC5B4\uC694. \uD55C \uC0AC\uB78C\uC774 \uC2DC\uC791\uD558\uBA74 \uD55C \uC0AC\uB78C\uC774 \uB9C8\uBB34\uB9AC\uD558\uB294 \uC2DD\uC73C\uB85C \uB098\uB258\uC5B4\uC694."
         ],
         ban: [
           "\uD55C \uC0AC\uB78C\uB9CC \uACC4\uC18D \uB9DE\uCD94\uBA74 \uADF8 \uC0AC\uB78C \uC548\uC5D0\uC11C \uC870\uC6A9\uD788 \uACC4\uC0B0\uC774 \uC2DC\uC791\uB3FC\uC694. \uC911\uAC04\uC5D0 \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uC138\uC694.",
@@ -9071,7 +9071,7 @@
     const y2 = (_b = (_a = app2.ui.month) == null ? void 0 : _a.y) != null ? _b : app2.todayDate.getFullYear();
     if (!chips.length) return '<p class="sub">\uC544\uC9C1 \uB2EC\uB825\uC744 \uC900\uBE44\uD558\uACE0 \uC788\uC5B4\uC694.</p>';
     return `<h2>${y2}\uB144 12\uB2EC</h2>
-    <p class="sub">\uB2EC\uB9C8\uB2E4 \uD750\uB984\uB9CC \uC9DA\uC5C8\uC5B4\uC694. \uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uB2EC\uB825\uC73C\uB85C \uAC00\uC694.</p>
+    <p class="sub">\uB2EC\uB9C8\uB2E4 \uC6B4\uC138\uB9CC \uC9DA\uC5C8\uC5B4\uC694. \uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uB2EC\uB825\uC73C\uB85C \uAC00\uC694.</p>
     <div class="ychips">
       ${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="jump-month" data-month="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es(c2.word)}</span><span>${es(c2.pillar)} \xB7 ${es(c2.stemGod)}</span></button>`).join("")}
     </div>
@@ -9337,7 +9337,7 @@
           night: nightItem("night").body || ""
         },
         wellbeing,
-        wellbeingNote: "\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uBAB8\uC758 \uB9AC\uB4EC\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694.",
+        wellbeingNote: "\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uCEE8\uB514\uC158 \uD328\uD134\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694.",
         points: ((f2 == null ? void 0 : f2.points) || []).map((p3) => ({ k: p3.k, v: p3.v })),
         checks: checks.filter(Boolean)
       },
@@ -10554,7 +10554,7 @@
       f2.sub(t2.move, { size: 30, mt: 10 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.card, tilt: 0.3 }, (f2) => {
-      f2.lab("\uC624\uB298 \uBAB8", C3.wood);
+      f2.lab("\uC624\uB298 \uCEE8\uB514\uC158", C3.wood);
       const wb = t2.wellbeing;
       if (wb) {
         f2.text(`${wb.label} \uCCB4\uC9C8 \xB7 ${wb.condLabel}`, { size: 30, weight: 800, lh: 42, mb: 2 });
@@ -10676,7 +10676,7 @@
       if (fl.daeunStart != null) f2.hand(`\uB300\uC6B4 \uC2DC\uC791 ${fl.daeunStart}\uC138`, { mt: 12 });
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.card }, (f2) => {
-      f2.lab("\uB300\uC6B4 \uD750\uB984");
+      f2.lab("\uB300\uC6B4");
       f2.chips((fl.daeunList || []).map((x2) => ({
         t: `${x2.startAge}~${x2.endAge} ${x2.ganzhi || ""}`.trim(),
         on: Boolean(fl.daeun && x2.startAge === fl.daeun.startAge)
@@ -10685,7 +10685,7 @@
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.earthBg, tilt: 0.4 }, (f2) => {
       var _a2, _b2, _c2, _d2, _e3, _f2, _g2;
-      f2.lab(`\uC62C\uD574 \uD750\uB984 \xB7 ${((_a2 = fl.year) == null ? void 0 : _a2.label) || ""}`, C3.earth);
+      f2.lab(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${((_a2 = fl.year) == null ? void 0 : _a2.label) || ""}`, C3.earth);
       f2.big(((_b2 = fl.year) == null ? void 0 : _b2.head) || "", { size: 40 });
       f2.sub(((_c2 = fl.year) == null ? void 0 : _c2.body) || "", { size: 30, mt: 8 });
       f2.chips([`${((_d2 = fl.year) == null ? void 0 : _d2.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
@@ -10695,7 +10695,7 @@
     }));
     pushBlk(blocks, makeCard(ctx, { bg: C3.waterBg, tilt: -0.4 }, (f2) => {
       var _a2, _b2, _c2, _d2, _e3, _f2, _g2;
-      f2.lab(`\uC774\uB2EC \uD750\uB984 \xB7 ${((_a2 = fl.month) == null ? void 0 : _a2.label) || ""}`, C3.waterInk);
+      f2.lab(`\uC774\uB2EC \uC6B4\uC138 \xB7 ${((_a2 = fl.month) == null ? void 0 : _a2.label) || ""}`, C3.waterInk);
       f2.big(((_b2 = fl.month) == null ? void 0 : _b2.head) || "", { size: 40 });
       f2.sub(((_c2 = fl.month) == null ? void 0 : _c2.body) || "", { size: 30, mt: 8 });
       f2.chips([`${((_d2 = fl.month) == null ? void 0 : _d2.stemGod) || ""}\uC6B4`.trim()].filter(Boolean), { mt: 10 });
@@ -11256,7 +11256,7 @@
           ${rowLine("\uC790\uB9AC", lucky.place || "", 26)}
           ${rowLine("\uC2DC\uAC04", h2.golden || "", 22)}
         </div>
-        <div class="pt-tags">${chip("\uC624\uB298 \uBAB8", "detail", 'data-key="today-body"')}</div>
+        <div class="pt-tags">${chip("\uC624\uB298 \uCEE8\uB514\uC158", "detail", 'data-key="today-body"')}</div>
         <div class="pt-hand-corner">${hand(h2.golden ? `${h2.golden.split("~")[0]}` : "\uC9C0\uAE08\uC774 \uC88B\uC544\uC694", 15)}</div>`,
       { tilt: "l2", cls: "pt-tall", tap: "today-lucky", tapLabel: "\uC5EC\uAE30\uB85C!", style: "background:var(--pt-earth-bg)" }
     )}
@@ -11269,7 +11269,7 @@
     ${card(
       `${lab("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", "var(--pt-earth)")}
       <div class="pt-mini-body">${es4(clip(hubItem(app2, "day", "week").body, 84))}</div>`,
-      { tilt: "r2", cls: "pt-slim", tap: "today-quote", tapAt: "l", tapLabel: "\uC774\uBC88 \uC8FC \uD750\uB984", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r2", cls: "pt-slim", tap: "today-quote", tapAt: "l", tapLabel: "\uC774\uBC88 \uC8FC \uC6B4\uC138", style: "background:var(--pt-earth-bg)" }
     )}
     <div class="pt-handcenter">${hand(clip(h2.summary.move, 30), 16)}</div>
   </section>`;
@@ -11322,8 +11322,8 @@
     const talk = hubItem(app2, "people", "talk");
     const words = hubItem(app2, "people", "words");
     const checks = ((_b = (((_a = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _a.items) || []).find((i2) => i2.key === "checks")) == null ? void 0 : _b.checks) || [];
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC0AC\uB78C \xB7 \uC624\uB298 \uBAB8">
-    ${topRow("\uC0AC\uB78C \xB7 \uC624\uB298 \uBAB8", handSide((w2 == null ? void 0 : w2.label) ? `${w2.label} \uCCB4\uC9C8` : "\uAC00\uBCCD\uAC8C", 18))}
+    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC0AC\uB78C \xB7 \uCEE8\uB514\uC158">
+    ${topRow("\uC0AC\uB78C \xB7 \uCEE8\uB514\uC158", handSide((w2 == null ? void 0 : w2.label) ? `${w2.label} \uCCB4\uC9C8` : "\uAC00\uBCCD\uAC8C", 18))}
     ${card(
       `${lab("\uC0AC\uB78C \uB9CC\uB098\uACE0 \uD1A1\uD560 \uB54C")}
       <div class="pt-rows">
@@ -11333,16 +11333,16 @@
       { cls: "pt-slim", tap: "today-people", tapLabel: "\uC0AC\uB78C \uC790\uC138\uD788" }
     )}
     ${card(
-      `${lab("\uC624\uB298 \uBAB8", "var(--pt-earth)")}
+      `${lab("\uC624\uB298 \uCEE8\uB514\uC158", "var(--pt-earth)")}
       <div class="pt-mini-body">${es4(clip(((_d = (_c = w2 == null ? void 0 : w2.today) == null ? void 0 : _c.condition) == null ? void 0 : _d.line) || ((_f = (_e2 = w2 == null ? void 0 : w2.today) == null ? void 0 : _e2.condition) == null ? void 0 : _f.label) || "", 64))}</div>
       <div class="pt-rows">
         ${((_g = w2 == null ? void 0 : w2.today) == null ? void 0 : _g.dish) ? rowLine("\uC785\uC5D0", w2.today.dish, 32) : ""}
         ${((_h = w2 == null ? void 0 : w2.today) == null ? void 0 : _h.avoid) ? rowLine("\uD53C\uD558\uBA74", w2.today.avoid, 32) : ""}
         ${(w2 == null ? void 0 : w2.sleep) ? rowLine("\uC7A0", w2.sleep, 36) : ""}
         ${((_i = w2 == null ? void 0 : w2.today) == null ? void 0 : _i.activity) ? rowLine("\uC6C0\uC9C1\uC784", w2.today.activity, 36) : ""}
-        ${(w2 == null ? void 0 : w2.rhythm) ? rowLine("\uB9AC\uB4EC", w2.rhythm, 34) : ""}
+        ${(w2 == null ? void 0 : w2.rhythm) ? rowLine("\uC0DD\uD65C \uD328\uD134", w2.rhythm, 34) : ""}
       </div>`,
-      { tilt: "l2", cls: "pt-slim pt-fill", tap: "today-body", tapLabel: "\uC624\uB298 \uBAB8 \uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
+      { tilt: "l2", cls: "pt-slim pt-fill", tap: "today-body", tapLabel: "\uC624\uB298 \uCEE8\uB514\uC158 \uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
       `${lab("\uC624\uB298 \uD574\uCE58\uC6B8 \uAC83")}
@@ -11370,8 +11370,8 @@
       const label = `${dt.getMonth() + 1}\uC6D4 ${dt.getDate()}\uC77C ${WEEK[dt.getDay()]}\uC694\uC77C \xB7 ${day.score}\uC810${tone === "good" ? " \uC88B\uC740 \uB0A0" : tone === "care" ? " \uC870\uC2EC\uD560 \uB0A0" : ""}`;
       return `<button type="button" class="pt-calc vcal-cell${i2 === 0 ? " today" : ""}" data-act="day" data-date="${day.date}" aria-label="${es4(label)}"><span class="pt-calw" style="font-size:8.5px">${WEEK[dt.getDay()]}</span><span>${dt.getDate()}</span><i class="pt-mark ${tone || "none"}" aria-hidden="true">${mark}</i></button>`;
     }).join("");
-    return `<section class="pt-pg pt-grain" data-page="4" data-label="\uD750\uB984 \uB2EC\uB825">
-    ${topRow("\uD750\uB984 \uB2EC\uB825", dateSide(`${cal ? cal.label : ""} \xB7 10\uC77C`))}
+    return `<section class="pt-pg pt-grain" data-page="4" data-label="10\uC77C \xB7 \uB2EC\uB825">
+    ${topRow("10\uC77C \xB7 \uB2EC\uB825", dateSide(cal ? cal.label : "\uC55E\uC73C\uB85C 10\uC77C"))}
     ${card(
       `${lab("\uC55E\uC73C\uB85C 10\uC77C", "var(--pt-earth)")}${hand("\u25CB \uC88B\uC740 \uB0A0 \xB7 \u25B3 \uC870\uC2EC", 14)}
       <div class="pt-strip" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;text-align:center;margin-top:5px;">${strip}</div>
@@ -11386,7 +11386,7 @@
         <button type="button" class="pt-mini pt-mini-wide" data-act="year-sheet">12\uB2EC</button>
         <button type="button" class="pt-mini pt-mini-wide" data-act="today-jump" aria-label="\uC774\uBC88 \uB2EC \uC624\uB298\uB85C \uB3CC\uC544\uAC00\uAE30">\uC624\uB298\uB85C</button>
       </div>
-      ${cal ? calGrid(app2, cal, sel) : '<p class="pt-sub">\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uD750\uB984\uC774 \uC5F4\uB824\uC694.</p>'}
+      ${cal ? calGrid(app2, cal, sel) : '<p class="pt-sub">\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uC6B4\uC138\uAC00 \uC5F4\uB824\uC694.</p>'}
       <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0" style="margin-top:auto">${paperDayInner(sel)}</div>`,
       { cls: "pt-calcard pt-fill" }
     )}
@@ -11548,15 +11548,15 @@
       ${sticker("\uC9C0\uAE08!", "right:12px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
       { tilt: "l3", cls: "pt-slim", tap: "me-daeun", tapLabel: "10\uB144 \uB300\uC6B4 \uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
     )}
-    ${card(`${lab("\uB300\uC6B4 \uD750\uB984")}<div class="pt-tags">${chips}</div>
+    ${card(`${lab("\uB300\uC6B4")}<div class="pt-tags">${chips}</div>
       <div>${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')}</div>`, { cls: "pt-slim", tap: "me-daeun", tapLabel: "\uB300\uC6B4 \uD0C0\uC784\uB77C\uC778" })}
     ${card(
-      `${lab(`\uC62C\uD574 \uD750\uB984 \xB7 ${year.label || ""}`, "var(--pt-earth)")}
+      `${lab(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${year.label || ""}`, "var(--pt-earth)")}
       <div class="pt-big">${es4(clip(year.head, 24))}</div>
       <div class="pt-sub">${es4(clip(year.body, 60))}</div>
       <div class="pt-tags"><span class="pt-chip">${es4(year.pillar || "")} ${es4(year.stemGod || "")}</span>
         <span class="pt-chip">\uC774\uB2EC ${es4(((_a = sd.month) == null ? void 0 : _a.pillar) || "")} ${es4(((_b = sd.month) == null ? void 0 : _b.stemGod) || "")}</span></div>`,
-      { tilt: "r3", cls: "pt-slim", tap: "me-year", tapLabel: "\uC62C\uD574\xB7\uC774\uB2EC \uD750\uB984 \uC790\uC138\uD788", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r3", cls: "pt-slim", tap: "me-year", tapLabel: "\uC62C\uD574\xB7\uC774\uB2EC \uC6B4\uC138 \uC790\uC138\uD788", style: "background:var(--pt-earth-bg)" }
     )}
   </section>`;
   }
@@ -11860,8 +11860,8 @@
     today: [
       { label: "\uC624\uB298", bg: "#dbeafe" },
       { label: "\uC77C<br>\uB3C8", bg: "#fef3c7" },
-      { label: "\uC0AC\uB78C<br>\uC624\uB298 \uBAB8", bg: "#dcfce7" },
-      { label: "\uD750\uB984<br>\uB2EC\uB825", bg: "#e0e7ff" }
+      { label: "\uC0AC\uB78C<br>\uCEE8\uB514\uC158", bg: "#dcfce7" },
+      { label: "10\uC77C<br>\uB2EC\uB825", bg: "#e0e7ff" }
     ],
     me: [
       { label: "\uC5EC\uB35F<br>\uAE00\uC790", bg: "#dcfce7" },
@@ -12029,7 +12029,7 @@
       ["\uC77C\uAC04 \uAD00\uACC4", f2.relationLabel || ""],
       ["\uC9C0\uC9C0 \uAD00\uACC4", `${f2.branchRel || ""} ${f2.branchLine || ""}`.trim()]
     ]))}
-    ${acts([action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"'), action("\uC2DC\uAC04\uB300\uBCC4 \uD750\uB984", "open-flow-sheet")])}
+    ${acts([action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"'), action("\uC2DC\uAC04\uB300\uBCC4 \uC6B4\uC138", "open-flow-sheet")])}
     ${close}`;
   }
   function todayAreas(app2) {
@@ -12124,16 +12124,16 @@
     const w2 = app2.dailyWellbeing;
     const h2 = app2.todayHub;
     if (!w2) {
-      return `<h2>\uC624\uB298 \uBAB8</h2>
+      return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
       <p class="sub">${es5(h2.dateLabel)} \xB7 \uCCB4\uC9C8 \uC548\uB0B4</p>
-      ${block("\uC9C0\uAE08\uB3C4 \uBCFC \uC218 \uC788\uB294 \uAC83", v2(h2.summary.line) + p2("\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uBAB8\uC758 \uB9AC\uB4EC\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694."))}
+      ${block("\uC9C0\uAE08\uB3C4 \uBCFC \uC218 \uC788\uB294 \uAC83", v2(h2.summary.line) + p2("\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uCEE8\uB514\uC158 \uD328\uD134\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694."))}
       ${acts([action("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time"), action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"')])}
       ${close}`;
     }
     const cond = ((_a = w2.today) == null ? void 0 : _a.condition) || {};
     const meals = w2.meals || [];
     const eat = w2.eat || [];
-    return `<h2>\uC624\uB298 \uBAB8</h2>
+    return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
     <p class="sub">${es5(w2.label)} \uCCB4\uC9C8 \xB7 ${es5(cond.label || "\uC624\uB298 \uCEE8\uB514\uC158")}</p>
     ${hand2("\uC624\uB298\uC740 \uBAB8\uC774 \uBA3C\uC800\uC608\uC694 \u2014 \uD558\uB098\uB9CC \uCC59\uACA8\uB3C4 \uB2EC\uB77C\uC694")}
     ${block("\uC624\uB298 \uCEE8\uB514\uC158", v2(cond.line || ((_b = w2.today) == null ? void 0 : _b.line) || "") + p2(w2.body))}
@@ -12323,12 +12323,12 @@
     const list_ = ((_c = sd.daeun) == null ? void 0 : _c.list) || [];
     return `<h2>10\uB144 \uB300\uC6B4</h2>
     <p class="sub">${cur ? `${cur.ganzhi} \xB7 ${cur.stemGod} \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4` : "\uB300\uC6B4\uC744 \uBCF4\uB824\uBA74 \uCD9C\uC0DD\uC2DC\uAC04\uC774 \uD544\uC694\uD574\uC694"}</p>
-    ${hand2(cur ? cur.tip : "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uD750\uB984\uC774 \uC5F4\uB824\uC694")}
+    ${hand2(cur ? cur.tip : "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uB300\uC6B4\uC774 \uC5F4\uB824\uC694")}
     ${cur ? block(`\uC9C0\uAE08 10\uB144 \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4`, v2(`${cur.ganzhi} ${cur.stemGod} \uB300\uC6B4`) + p2(cur.tip) + rows([["\uCC9C\uAC04", `${cur.stem} \xB7 ${cur.stemGod}`], ["\uC9C0\uC9C0", `${cur.branch} \xB7 ${cur.branchGod || ""}`], ["12\uC6B4\uC131", cur.stage || ""], ["\uC2E0\uC0B4", (cur.sal || []).join(" \xB7 ") || "\uC5C6\uC74C"]]), "background:#dcfce7") : ""}
     ${next ? block(`\uB2E4\uC74C 10\uB144 \xB7 ${next.startAge}\u2013${next.endAge}\uC0B4`, v2(`${next.ganzhi} ${next.stemGod} \uB300\uC6B4`) + p2(next.tip)) : ""}
     ${block("10\uB144\uB9C8\uB2E4 \uC790\uB9AC\uAC00 \uBC14\uB00C\uC5B4\uC694", list_.map((x2) => `<div class="pd-row"><span class="pd-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="pd-rv">${es5(x2.ganzhi)} \xB7 ${es5(x2.stemGod)}${x2.tip ? ` \u2014 ${es5(x2.tip)}` : ""}</span></div>`).join(""))}
     ${block("\uB300\uC6B4 \uC77D\uB294 \uBC95", p2("10\uB144\uC740 \uD070 \uBC29\uD5A5\uC774\uC5D0\uC694. \uADF8 \uC548\uC5D0\uC11C \uC62C\uD574\xB7\uC774\uB2EC\uC774 \uC2E4\uC81C \uD558\uB8E8\uB97C \uC815\uD574\uC694. \uADF8\uB798\uC11C \uB300\uC6B4\uC774 \uC88B\uC544\uB3C4 \uC624\uB298\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uCCB4\uAC10\uC774 \uC548 \uB098\uC694.", true))}
-    ${acts([action("\uC62C\uD574\xB7\uC774\uB2EC \uD750\uB984", "detail", 'data-key="me-year"'), action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')])}
+    ${acts([action("\uC62C\uD574\xB7\uC774\uB2EC \uC6B4\uC138", "detail", 'data-key="me-year"'), action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')])}
     ${close}`;
   }
   function meYear(app2) {
@@ -12336,13 +12336,13 @@
     const y2 = sd.year || {};
     const m2 = sd.month || {};
     const chips = (app2.yearChips || []).slice(0, 12);
-    return `<h2>${es5(y2.label || "\uC62C\uD574")} \uD750\uB984</h2>
+    return `<h2>${es5(y2.label || "\uC62C\uD574")} \uC6B4\uC138</h2>
     <p class="sub">${es5(y2.pillar || "")} ${es5(y2.stemGod || "")} \xB7 \uC774\uB2EC ${es5(m2.pillar || "")} ${es5(m2.stemGod || "")}</p>
-    ${hand2("\uD070 \uD750\uB984 \uC548\uC5D0\uC11C \uC774\uB2EC\uC744 \uBD10\uC694")}
+    ${hand2("\uC62C\uD574 \uC6B4 \uC548\uC5D0\uC11C \uC774\uB2EC\uC744 \uBD10\uC694")}
     ${block(`\uC62C\uD574 \xB7 ${y2.label || ""}`, v2(y2.head) + p2(y2.body) + rows([["\uAE30\uB465", `${y2.pillar || ""} ${y2.stemGod || ""}`], ["\uAE30\uC6B4", elLab2(y2.element)], ["\uAE30\uD68C", y2.chance], ["\uC870\uC2EC", y2.caution], ["\uC544\uB798 \uAE00\uC790", y2.branchLine]]))}
     ${block(`\uC774\uB2EC \xB7 ${m2.label || ""}`, v2(m2.head) + p2(m2.body) + rows([["\uAE30\uB465", `${m2.pillar || ""} ${m2.stemGod || ""}`], ["\uAE30\uD68C", m2.chance], ["\uC870\uC2EC", m2.caution], ["\uC544\uB798 \uAE00\uC790", m2.branchLine]]), "background:#fef3c7")}
     ${chips.length ? block("12\uB2EC \uD55C\uB208\uC5D0", `<div class="ychips">${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="detail" data-key="cal-month" data-arg="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es5(c2.word)}</span><span>${es5(c2.pillar)} \xB7 ${es5(c2.stemGod)}</span></button>`).join("")}</div>` + p2("\uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uC774\uC57C\uAE30\uB97C \uB354 \uBCFC \uC218 \uC788\uC5B4\uC694.", true)) : ""}
-    ${acts([action("10\uB144 \uB300\uC6B4", "detail", 'data-key="me-daeun"'), action("\uD750\uB984 \uADFC\uAC70", "open-why", 'data-why="me-7"')])}
+    ${acts([action("10\uB144 \uB300\uC6B4", "detail", 'data-key="me-daeun"'), action("\uC6B4\uC138 \uADFC\uAC70", "open-why", 'data-why="me-7"')])}
     ${close}`;
   }
   function meBasic(app2) {
@@ -12607,7 +12607,7 @@
     return `<h2>${y2}\uB144 ${c2.month}\uC6D4</h2>
     <p class="sub">${es5(c2.pillar)} ${es5(c2.stemGod)} \xB7 ${es5(c2.word)} \xB7 ${c2.score}\uC810</p>
     ${hand2(c2.level === "good" ? "\uBBF8\uB904\uB454 \uAC78 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uB2EC" : "\uD55C \uBC15\uC790 \uB450\uACE0 \uAC00\uB294 \uB2EC")}
-    ${block("\uC774\uB2EC \uD750\uB984", v2(`${c2.word} \u2014 ${c2.pillar} ${c2.stemGod}`) + p2(c2.level === "good" ? "\uC0C8\uB85C \uC2DC\uC791\uD558\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694. \uC0AC\uB78C \uB9CC\uB098\uB294 \uC790\uB9AC\uB3C4 \uC774 \uB2EC\uC774 \uC88B\uC544\uC694." : "\uD06C\uAC8C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC9C0\uD0A4\uB294 \uCABD\uC774 \uD3B8\uD574\uC694. \uD655\uB2F5\uC740 \uD558\uB8E8 \uB450\uACE0 \uD558\uB294 \uAC8C \uC548\uC804\uD574\uC694."))}
+    ${block("\uC774\uB2EC \uC6B4\uC138", v2(`${c2.word} \u2014 ${c2.pillar} ${c2.stemGod}`) + p2(c2.level === "good" ? "\uC0C8\uB85C \uC2DC\uC791\uD558\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694. \uC0AC\uB78C \uB9CC\uB098\uB294 \uC790\uB9AC\uB3C4 \uC774 \uB2EC\uC774 \uC88B\uC544\uC694." : "\uD06C\uAC8C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC9C0\uD0A4\uB294 \uCABD\uC774 \uD3B8\uD574\uC694. \uD655\uB2F5\uC740 \uD558\uB8E8 \uB450\uACE0 \uD558\uB294 \uAC8C \uC548\uC804\uD574\uC694."))}
     ${block("\uC774\uB2EC \uACC4\uC0B0", rows([["\uB2EC \uAE30\uB465", `${c2.pillar} ${c2.stemGod}`], ["\uC810\uC218", `${c2.score}\uC810`], ["\uD3C9\uAC00", c2.word]]))}
     ${acts([action("\uC774 \uB2EC \uB2EC\uB825 \uC5F4\uAE30", "jump-month", `data-month="${c2.month}"`), action("12\uB2EC \uBCF4\uAE30", "year-sheet")])}
     ${close}`;
@@ -13578,7 +13578,7 @@
     if (!data) return;
     openSheet(`
     <h2>\uB0B4 \uC0AC\uC8FC \uC804\uCCB4 \uC800\uC7A5</h2>
-    <p class="sub">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uC62C\uD574\xB7\uC774\uB2EC \uD750\uB984\uAE4C\uC9C0, \uB0B4 \uC0AC\uC8FC \uB2E4\uC12F \uC7A5\uC744 \uD55C \uC7A5\uC758 \uAE34 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uD574\uC694. \uB0B4\uC6A9\uC774 \uB9CE\uC73C\uBA74 \uC774\uBBF8\uC9C0\uB3C4 \uADF8\uB9CC\uD07C \uAE38\uC5B4\uC838\uC694.</p>
+    <p class="sub">\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uC62C\uD574\xB7\uC774\uB2EC \uC6B4\uC138\uAE4C\uC9C0, \uB0B4 \uC0AC\uC8FC \uB2E4\uC12F \uC7A5\uC744 \uD55C \uC7A5\uC758 \uAE34 \uC774\uBBF8\uC9C0\uB85C \uC800\uC7A5\uD574\uC694. \uB0B4\uC6A9\uC774 \uB9CE\uC73C\uBA74 \uC774\uBBF8\uC9C0\uB3C4 \uADF8\uB9CC\uD07C \uAE38\uC5B4\uC838\uC694.</p>
     <form id="form-share-self" style="position:relative;margin:0">
       <div class="long-preview"><canvas id="self-share-canvas" style="position:relative"></canvas></div>
       <div class="row">
@@ -13656,7 +13656,7 @@
     const tomorrow = item2("tomorrow");
     const rows2 = (time.rows || []).map((r2) => `<div class="brow"><span class="br-k">${esc(r2.k)}</span><span class="br-v">${esc(r2.v)}</span></div>`).join("");
     openSheet(`
-    <h2>\uC2DC\uAC04\uB300\uBCC4 \uD750\uB984</h2>
+    <h2>\uC2DC\uAC04\uB300\uBCC4 \uC6B4\uC138</h2>
     <p class="sub">${esc(h2.dateLabel)} \xB7 ${esc(h2.iljinLabel)}</p>
     <div class="brows why-rows">${rows2}</div>
     <div class="divider"></div>
@@ -14809,7 +14809,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "13.0.0",
+    version: "13.0.1",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

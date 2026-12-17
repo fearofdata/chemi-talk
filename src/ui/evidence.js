@@ -90,7 +90,7 @@ export function evidenceRows(app, key = 'today-1') {
     case 'today-4': {
       const w = app.dailyWellbeing;
       extra.push({ k: '체질 기준', v: w ? `내 판에서 ${w.from === 'yongsin' ? '살리는 기운' : '비어 있는 기운'}인 ${el(w.element)}을 체질 기준으로 잡았어요.` : '' });
-      if (w?.today?.relation?.label) extra.push({ k: '오늘 몸의 근거', v: `오늘 일진과 내 일간의 관계가 ${w.today.relation.label}이라 컨디션을 그쪽으로 봤어요.` });
+      if (w?.today?.relation?.label) extra.push({ k: '오늘 컨디션의 근거', v: `오늘 일진과 내 일간의 관계가 ${w.today.relation.label}이라 컨디션을 그쪽으로 봤어요.` });
       break;
     }
     case 'today-5':
@@ -124,7 +124,7 @@ export function evidenceRows(app, key = 'today-1') {
     }
     case 'me-7': {
       const cur = sd?.daeun?.current;
-      extra.push({ k: '지금 흐름', v: cur ? `${cur.ganzhi} · ${cur.stemGod} · ${cur.startAge}살부터` : '대운 정보가 없어 올해·이달만 봤어요' });
+      extra.push({ k: '지금 대운', v: cur ? `${cur.ganzhi} · ${cur.stemGod} · ${cur.startAge}살부터` : '대운 정보가 없어 올해·이달만 봤어요' });
       extra.push({ k: '올해', v: `${sd?.year?.label || ''} ${sd?.year?.pillar || ''} ${sd?.year?.stemGod || ''}`.trim() });
       extra.push({ k: '이달', v: `${sd?.month?.label || ''} ${sd?.month?.pillar || ''} ${sd?.month?.stemGod || ''}`.trim() });
       break;

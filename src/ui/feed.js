@@ -436,7 +436,7 @@ export function vSplit(o) {
   </div>`;
 }
 
-/** 흐름 — 지금 계절 · 올해 · 이달을 세 줄 큰 글자로 */
+/** 대운·올해·이달 — 지금 계절 · 올해 · 이달을 세 줄 큰 글자로 */
 export function vFlow(o) {
   return `<div class="vflow">
     ${(o.rows || []).map((r, i) => `<div class="vflow-row ${i === 0 ? 'now' : ''}">

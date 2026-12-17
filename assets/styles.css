@@ -403,7 +403,7 @@ ul, ol { list-style: none; }
 .vsplit-core b { font-family: var(--serif); font-size: clamp(40px, 13vw, 54px); font-weight: 600; line-height: 1; color: var(--ink); }
 .vsplit-core span { font-size: 10.5px; color: var(--ink-2); }
 
-/* 흐름 */
+/* 대운·운세 */
 .vflow { height: 100%; width: 100%; display: flex; flex-direction: column; border: 1px solid var(--hair); background: var(--paper); padding: 10px 14px; }
 .vflow-row { flex: 1 1 0; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--hair); min-height: 0; }
 .vflow-row:last-of-type { border-bottom: 0; }

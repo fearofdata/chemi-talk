@@ -349,7 +349,7 @@ function derive() {
 /* ---------------- 화면 경로 — 뒤로가기가 앱을 나가지 않게 ---------------- */
 /* v13 — 하단 고정 5탭: 홈 · 오늘 · 내사주 · 오늘케미 · 케미궁합 */
 const HASH_TABS = ['home', 'today', 'me', 'todaychemi', 'chemi'];
-/* 예전 주소(#calendar)는 오늘 탭의 흐름 달력으로 연다 */
+/* 예전 주소(#calendar)는 오늘 탭의 10일 달력으로 연다 */
 const TAB_ALIAS = { calendar: 'today', start: 'home' };
 const PAIR_TABS = ['todaychemi', 'chemi'];
 function normTab(tab) {
@@ -1111,7 +1111,7 @@ function sheetSelfShare() {
   if (!data) return;
   openSheet(`
     <h2>내 사주 전체 저장</h2>
-    <p class="sub">오늘 운세부터 올해·이달 흐름까지, 내 사주 다섯 장을 한 장의 긴 이미지로 저장해요. 내용이 많으면 이미지도 그만큼 길어져요.</p>
+    <p class="sub">오늘 운세부터 올해·이달 운세까지, 내 사주 다섯 장을 한 장의 긴 이미지로 저장해요. 내용이 많으면 이미지도 그만큼 길어져요.</p>
     <form id="form-share-self" style="position:relative;margin:0">
       <div class="long-preview"><canvas id="self-share-canvas" style="position:relative"></canvas></div>
       <div class="row">
@@ -1187,7 +1187,7 @@ function buildChemiPosterCanvas(pair = app.pair) {
   return canvas;
 }
 
-/** 시간대별 흐름 모달 — 오늘 챕터의 오전·오후·밤 · 골든타임 · 내일을 한 장에 */
+/** 시간대별 운세 모달 — 오늘 챕터의 오전·오후·밤 · 골든타임 · 내일을 한 장에 */
 function sheetTimeFlow() {
   const h = app.todayHub;
   if (!h) return;
@@ -1198,7 +1198,7 @@ function sheetTimeFlow() {
   const tomorrow = item('tomorrow');
   const rows = (time.rows || []).map((r) => `<div class="brow"><span class="br-k">${d.esc(r.k)}</span><span class="br-v">${d.esc(r.v)}</span></div>`).join('');
   openSheet(`
-    <h2>시간대별 흐름</h2>
+    <h2>시간대별 운세</h2>
     <p class="sub">${d.esc(h.dateLabel)} · ${d.esc(h.iljinLabel)}</p>
     <div class="brows why-rows">${rows}</div>
     <div class="divider"></div>
@@ -2303,7 +2303,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '13.0.0',
+  version: '13.0.1',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

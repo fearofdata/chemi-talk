@@ -181,9 +181,9 @@ export function flowToday(app) {
     }),
   ]);
 
-  /* 02 시간대별 흐름 */
+  /* 02 시간대별 운세 */
   const toneOf = (i) => (i === 2 ? 'c-ink' : 'c-white');
-  const g2 = group('one', '02', '시간대별 흐름', [
+  const g2 = group('one', '02', '시간대별 운세', [
     ...timeRows.map((r, i) => fcard({
       tone: toneOf(i),
       span: i === 2 && timeRows.length === 3 ? 'wide' : '',
@@ -291,14 +291,14 @@ export function flowToday(app) {
       }),
       fcard({ tone: 'c-lime', span: 'wide', label: '기분 풀리는 한 입', big: `<span class="bn-cv sm">${es(splitSent(bite.body)[0])}</span>`, body: CP(splitSent(bite.body)[1]) }),
       fcard({ tone: 'c-white', span: 'wide', label: '더 보기',
-      big: '오늘 몸의 근거 보기', body: CACT([FBTN('사주 근거', 'open-why', 'data-why="today-4"'), FBTN('내 사주 보기', 'go-me')]) }),
+      big: '오늘 컨디션의 근거 보기', body: CACT([FBTN('사주 근거', 'open-why', 'data-why="today-4"'), FBTN('내 사주 보기', 'go-me')]) }),
     ]
     : [
       fcard({
         tone: 'c-white',
         span: 'wide',
-        label: '오늘 몸',
-        big: '<span class="bn-cv">출생시간을 넣으면 오늘 몸의 리듬까지 맞춰 드려요</span>',
+        label: '오늘 컨디션',
+        big: '<span class="bn-cv">출생시간을 넣으면 오늘 컨디션 패턴까지 맞춰 드려요</span>',
         body: CP('지금도 오늘 기운으로 충분히 볼 수 있어요. 시간을 넣으면 체질 쪽이 더 정확해져요.')
           + CACT([FBTN('출생시간 넣기', 'edit-me-time'), FBTN('사주 근거', 'open-why', 'data-why="today-4"')]),
       }),
@@ -544,13 +544,13 @@ export function flowMe(app) {
       big: '약점 근거 보기', body: CACT([FBTN('사주 근거', 'open-why', 'data-why="me-6"'), FBTN('오늘 보기', 'go-today')]) }),
   ]);
 
-  /* 06 올해 흐름 · 10년 대운 */
+  /* 06 올해 운세 · 10년 대운 */
   const daeun = (sd.daeun?.list || []).slice(0, 4);
-  const g6 = group('flow', '06', '올해 흐름 · 10년 대운', [
+  const g6 = group('flow', '06', '올해 운세 · 10년 대운', [
     fcard({
       tone: 'c-lime',
       label: '지금 10년',
-      big: `<span class="bn-cv">${es(cur ? cur.ganzhi : '지금 흐름')}</span>`,
+      big: `<span class="bn-cv">${es(cur ? cur.ganzhi : '지금 대운')}</span>`,
       body: CP(cur ? `${cur.stemGod} · ${cur.startAge}–${cur.endAge}살` : ''),
     }),
     fcard({
@@ -568,7 +568,7 @@ export function flowMe(app) {
     fcard({
       tone: 'c-lav',
       label: '다음 10년',
-      big: `<span class="bn-cv">${es(next ? next.ganzhi : '다음 흐름')}</span>`,
+      big: `<span class="bn-cv">${es(next ? next.ganzhi : '다음 대운')}</span>`,
       body: CP(next ? `${next.stemGod} · ${next.startAge}살부터` : ''),
     }),
     fcard({
@@ -947,7 +947,7 @@ export function flowCalendar(app) {
   const g1 = group('day', '01', '고른 날 하루', calDayCards(app, sel),
     sel ? `${sel.month}월 ${sel.day}일 · ${sel.levelWord}` : '');
 
-  const g2 = group('month', '02', '이달 흐름 요약', [
+  const g2 = group('month', '02', '이달 운세 요약', [
     fcard({
       tone: 'c-lime',
       span: 'wide',
@@ -961,7 +961,7 @@ export function flowCalendar(app) {
     fcard({
       tone: 'c-white',
       span: 'wide',
-      label: '12달 흐름',
+      label: '12달 운세',
       big: '달마다 결이 달라요',
       body: CROWS((app.yearChips || []).map((m) => ({ k: m.label, v: `${m.word} · ${m.pillar} ${m.stemGod} · ${m.score}점` })))
         + CACT([FBTN('12달 보기', 'year-sheet')]),

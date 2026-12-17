@@ -228,7 +228,7 @@ function drawSticker(ctx, text, x, y, rotate = 7) {
   ctx.restore();
 }
 
-/* ── 흐름(Flow): 재기와 그리기를 같은 코드로 ─────────────── */
+/* ── 대운·올해·이달 그리기 ─────────────── */
 
 class Flow {
   constructor(ctx, { x, y, w, measure }) {
@@ -854,7 +854,7 @@ export function drawSelfLong(canvas, data) {
     f.sub(t.move, { size: 30, mt: 10 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card, tilt: 0.3 }, (f) => {
-    f.lab('오늘 몸', C.wood);
+    f.lab('오늘 컨디션', C.wood);
     const wb = t.wellbeing;
     if (wb) {
       f.text(`${wb.label} 체질 · ${wb.condLabel}`, { size: 30, weight: 800, lh: 42, mb: 2 });
@@ -982,7 +982,7 @@ export function drawSelfLong(canvas, data) {
     if (fl.daeunStart != null) f.hand(`대운 시작 ${fl.daeunStart}세`, { mt: 12 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
-    f.lab('대운 흐름');
+    f.lab('대운');
     f.chips((fl.daeunList || []).map((x) => ({
       t: `${x.startAge}~${x.endAge} ${x.ganzhi || ''}`.trim(),
       on: Boolean(fl.daeun && x.startAge === fl.daeun.startAge),
@@ -990,7 +990,7 @@ export function drawSelfLong(canvas, data) {
     f.sub('검은 칩이 지금 대운이에요', { size: 26, mt: 12 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.earthBg, tilt: 0.4 }, (f) => {
-    f.lab(`올해 흐름 · ${fl.year?.label || ''}`, C.earth);
+    f.lab(`올해 운세 · ${fl.year?.label || ''}`, C.earth);
     f.big(fl.year?.head || '', { size: 40 });
     f.sub(fl.year?.body || '', { size: 30, mt: 8 });
     f.chips([`${fl.year?.stemGod || ''}운`.trim()].filter(Boolean), { mt: 10 });
@@ -999,7 +999,7 @@ export function drawSelfLong(canvas, data) {
     f.sub(fl.year?.branchLine, { size: 28, mt: 8 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.waterBg, tilt: -0.4 }, (f) => {
-    f.lab(`이달 흐름 · ${fl.month?.label || ''}`, C.waterInk);
+    f.lab(`이달 운세 · ${fl.month?.label || ''}`, C.waterInk);
     f.big(fl.month?.head || '', { size: 40 });
     f.sub(fl.month?.body || '', { size: 30, mt: 8 });
     f.chips([`${fl.month?.stemGod || ''}운`.trim()].filter(Boolean), { mt: 10 });

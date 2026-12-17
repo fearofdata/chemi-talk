@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "13.0.0",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 하단 고정 5탭(홈·오늘·내사주·오늘케미·케미궁합) · 탭마다 scroll-snap 지면 · 저장하면 한 장의 세로 롱 이미지로 (v13.0.0)",
+  "version": "13.0.1",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 하단 고정 5탭(홈·오늘·내사주·오늘케미·케미궁합) · 탭마다 scroll-snap 지면 · 저장하면 한 장의 세로 롱 이미지로 (v13.0.1)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

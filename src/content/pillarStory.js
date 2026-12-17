@@ -83,7 +83,7 @@ export const PILLAR_STORY = {
     편재: {
       title: '돈이 사람을 따라와요',
       body: '한자리에 앉아 있는 일보다 여기저기 다니며 판을 보는 일이 맞아요. 돈이 사람을 따라오는 자리죠. 들어오는 만큼 새는 돈도 커서 통장을 나눠두면 훨씬 남아요.',
-      clause: '사람과 흐름을 따라 돈이 도는 쪽',
+      clause: '사람을 따라 돈이 도는 쪽',
     },
     정재: {
       title: '꾸준히 버는 일이 맞아요',
@@ -289,8 +289,8 @@ export const STORY_LABEL = {
   summaryTitle: '그래서 나는 어떤 사람인가',
   summaryHint: '네 기둥을 겹쳐서',
   hiddenPrefix: '아래 글자에 깔린 본심은',
-  stagePrefix: '이 자리의 흐름은',
-  stageTag: '이 자리의 흐름',
+  stagePrefix: '이 자리의 기세는',
+  stageTag: '이 자리의 기세',
   hiddenTag: '속마음',
   emptyHour: '출생시간을 넣으면 이 자리가 열려요. 말년의 결실과 아무도 모를 때의 성향까지 이 한 칸에서 갈려요.',
   groupName: (g) => GOD_GROUP_LABEL[g]?.label || '균형',

@@ -4,7 +4,7 @@
  *  · 디자인 토큰: 연한 초록 배경 · 흰 종이 카드 · 잉크 테두리 1.5px · 3px 4px 그림자
  *  · 질감: SVG feTurbulence 종이 노이즈(.pt-grain) · 기울어진 카드 · 테이프 · 빨간 도장 · 스티커
  *  · 하단 고정 5탭: 홈 · 오늘 · 내사주 · 오늘케미 · 케미궁합
- *      - 오늘     : 오늘 점수·한 줄·행운 3종·일/돈·사람/몸·10일 흐름 달력
+ *      - 오늘     : 오늘 점수·한 줄·행운 3종·일/돈·사람/컨디션·10일 달력
  *      - 내사주   : 여덟 글자·십성·신살·오행·대운·계산 기준
  *      - 오늘케미 : 오늘 케미·상대 컨디션·추천 행동·자리·조심할 점·관계 모드
  *      - 케미궁합 : 케미 지수·오행의 결·실전 처방·저장/초대
@@ -388,7 +388,7 @@ export function renderInvitePaper(app) {
 
 /* ════════════════════════════════════════════════════════════
    v13.0 — 하단 고정 5탭: 홈 · 오늘 · 내사주 · 오늘케미 · 케미궁합
-   · 오늘     : 매일 오는 내 데일리 (오늘 점수·한 줄·행운 3종·일/돈·사람/몸·10일 흐름 달력)
+   · 오늘     : 매일 오는 내 데일리 (오늘 점수·한 줄·행운 3종·일/돈·사람/컨디션·10일 달력)
    · 내사주   : 한 번 깊게 보는 본질 (여덟 글자·십성·신살·오행·대운·계산 기준)
    · 오늘케미 : 매일 바뀌는 둘의 데일리 (오늘 점수·상대 컨디션·추천 행동·자리·조심할 점·관계 모드)
    · 케미궁합 : 둘의 본질 궁합 (케미 지수·인증 도장·오행 상생상극·실전 처방·저장/초대)
@@ -459,7 +459,7 @@ function todayScorePage(app) {
           ${rowLine('자리', lucky.place || '', 26)}
           ${rowLine('시간', h.golden || '', 22)}
         </div>
-        <div class="pt-tags">${chip('오늘 몸', 'detail', 'data-key="today-body"')}</div>
+        <div class="pt-tags">${chip('오늘 컨디션', 'detail', 'data-key="today-body"')}</div>
         <div class="pt-hand-corner">${hand(h.golden ? `${h.golden.split('~')[0]}` : '지금이 좋아요', 15)}</div>`,
     { tilt: 'l2', cls: 'pt-tall', tap: 'today-lucky', tapLabel: '여기로!', style: 'background:var(--pt-earth-bg)' })}
     </div>
@@ -468,7 +468,7 @@ function todayScorePage(app) {
     { cls: 'pt-slim', tap: 'today-areas', tapLabel: '분야별로 더 보기' })}
     ${card(`${lab('이번 주에서 오늘', 'var(--pt-earth)')}
       <div class="pt-mini-body">${es(clip(hubItem(app, 'day', 'week').body, 84))}</div>`,
-    { tilt: 'r2', cls: 'pt-slim', tap: 'today-quote', tapAt: 'l', tapLabel: '이번 주 흐름', style: 'background:var(--pt-earth-bg)' })}
+    { tilt: 'r2', cls: 'pt-slim', tap: 'today-quote', tapAt: 'l', tapLabel: '이번 주 운세', style: 'background:var(--pt-earth-bg)' })}
     <div class="pt-handcenter">${hand(clip(h.summary.move, 30), 16)}</div>
   </section>`;
 }
@@ -509,7 +509,7 @@ function todayWorkPage(app) {
   </section>`;
 }
 
-/** 3장 — 사람 · 오늘 몸 · 챙길 것 */
+/** 3장 — 사람 · 컨디션 · 챙길 것 */
 function todayPeoplePage(app) {
   const h = app.todayHub;
   const w = app.dailyWellbeing;
@@ -518,24 +518,24 @@ function todayPeoplePage(app) {
   const checks = (h.chapters.find((c) => c.key === 'night')?.items || [])
     .find((i) => i.key === 'checks')?.checks || [];
 
-  return `<section class="pt-pg pt-grain" data-page="3" data-label="사람 · 오늘 몸">
-    ${topRow('사람 · 오늘 몸', handSide(w?.label ? `${w.label} 체질` : '가볍게', 18))}
+  return `<section class="pt-pg pt-grain" data-page="3" data-label="사람 · 컨디션">
+    ${topRow('사람 · 컨디션', handSide(w?.label ? `${w.label} 체질` : '가볍게', 18))}
     ${card(`${lab('사람 만나고 톡할 때')}
       <div class="pt-rows">
         ${rowLine('말투', talk.body, 64)}
         ${rowLine('금기', words.body, 64)}
       </div>`,
     { cls: 'pt-slim', tap: 'today-people', tapLabel: '사람 자세히' })}
-    ${card(`${lab('오늘 몸', 'var(--pt-earth)')}
+    ${card(`${lab('오늘 컨디션', 'var(--pt-earth)')}
       <div class="pt-mini-body">${es(clip(w?.today?.condition?.line || w?.today?.condition?.label || '', 64))}</div>
       <div class="pt-rows">
         ${w?.today?.dish ? rowLine('입에', w.today.dish, 32) : ''}
         ${w?.today?.avoid ? rowLine('피하면', w.today.avoid, 32) : ''}
         ${w?.sleep ? rowLine('잠', w.sleep, 36) : ''}
         ${w?.today?.activity ? rowLine('움직임', w.today.activity, 36) : ''}
-        ${w?.rhythm ? rowLine('리듬', w.rhythm, 34) : ''}
+        ${w?.rhythm ? rowLine('생활 패턴', w.rhythm, 34) : ''}
       </div>`,
-    { tilt: 'l2', cls: 'pt-slim pt-fill', tap: 'today-body', tapLabel: '오늘 몸 자세히', style: 'background:var(--pt-wood-bg)' })}
+    { tilt: 'l2', cls: 'pt-slim pt-fill', tap: 'today-body', tapLabel: '오늘 컨디션 자세히', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab('오늘 해치울 것')}
       <div class="pt-checks">${checks.map((c) => `<button type="button" class="pt-check${app.checks?.[c.id] ? ' on' : ''}" data-act="check-item" data-check="${c.id}">${es(c.text)}</button>`).join('')}</div>
       ${sticker('할 일', 'right:8px;top:-11px;transform:rotate(6deg);background:#fef9c3')}`,
@@ -543,7 +543,7 @@ function todayPeoplePage(app) {
   </section>`;
 }
 
-/** 4장 — 10일 흐름 + 이달 달력 */
+/** 4장 — 10일 + 이달 달력 */
 function todayFlowPage(app) {
   const cal = app.calendar;
   const sel = app.calendarDay;
@@ -564,8 +564,8 @@ function todayFlowPage(app) {
       + `<i class="pt-mark ${tone || 'none'}" aria-hidden="true">${mark}</i></button>`;
   }).join('');
 
-  return `<section class="pt-pg pt-grain" data-page="4" data-label="흐름 달력">
-    ${topRow('흐름 달력', dateSide(`${cal ? cal.label : ''} · 10일`))}
+  return `<section class="pt-pg pt-grain" data-page="4" data-label="10일 · 달력">
+    ${topRow('10일 · 달력', dateSide(cal ? cal.label : '앞으로 10일'))}
     ${card(`${lab('앞으로 10일', 'var(--pt-earth)')}${hand('○ 좋은 날 · △ 조심', 14)}
       <div class="pt-strip" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;text-align:center;margin-top:5px;">${strip}</div>
       <div class="pt-sub">좋은 날 ${goodDays}개 · 조심할 날 ${busy}개${goodList.length ? ` · 이달 좋은 날 ${es(goodList.slice(0, 6).join('·'))}일` : ''}</div>`,
@@ -577,7 +577,7 @@ function todayFlowPage(app) {
         <button type="button" class="pt-mini pt-mini-wide" data-act="year-sheet">12달</button>
         <button type="button" class="pt-mini pt-mini-wide" data-act="today-jump" aria-label="이번 달 오늘로 돌아가기">오늘로</button>
       </div>
-      ${cal ? calGrid(app, cal, sel) : '<p class="pt-sub">생일을 넣으면 하루하루 흐름이 열려요.</p>'}
+      ${cal ? calGrid(app, cal, sel) : '<p class="pt-sub">생일을 넣으면 하루하루 운세가 열려요.</p>'}
       <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0" style="margin-top:auto">${paperDayInner(sel)}</div>`,
     { cls: 'pt-calcard pt-fill' })}
   </section>`;
@@ -730,14 +730,14 @@ function meDaeunPage(app) {
       <div class="pt-sub">${es(cur ? clip(cur.tip || sd.strength.desc, 52) : sd.strength.desc)}</div>
       ${sticker('지금!', 'right:12px;top:-12px;transform:rotate(7deg);background:#fef9c3')}`,
     { tilt: 'l3', cls: 'pt-slim', tap: 'me-daeun', tapLabel: '10년 대운 자세히', style: 'background:var(--pt-wood-bg)' })}
-    ${card(`${lab('대운 흐름')}<div class="pt-tags">${chips}</div>
+    ${card(`${lab('대운')}<div class="pt-tags">${chips}</div>
       <div>${chip('사주 근거', 'open-why', 'data-why="me-7"')}</div>`, { cls: 'pt-slim', tap: 'me-daeun', tapLabel: '대운 타임라인' })}
-    ${card(`${lab(`올해 흐름 · ${year.label || ''}`, 'var(--pt-earth)')}
+    ${card(`${lab(`올해 운세 · ${year.label || ''}`, 'var(--pt-earth)')}
       <div class="pt-big">${es(clip(year.head, 24))}</div>
       <div class="pt-sub">${es(clip(year.body, 60))}</div>
       <div class="pt-tags"><span class="pt-chip">${es(year.pillar || '')} ${es(year.stemGod || '')}</span>
         <span class="pt-chip">이달 ${es(sd.month?.pillar || '')} ${es(sd.month?.stemGod || '')}</span></div>`,
-    { tilt: 'r3', cls: 'pt-slim', tap: 'me-year', tapLabel: '올해·이달 흐름 자세히', style: 'background:var(--pt-earth-bg)' })}
+    { tilt: 'r3', cls: 'pt-slim', tap: 'me-year', tapLabel: '올해·이달 운세 자세히', style: 'background:var(--pt-earth-bg)' })}
   </section>`;
 }
 
@@ -1026,8 +1026,8 @@ const ARC_SETS = {
   today: [
     { label: '오늘', bg: '#dbeafe' },
     { label: '일<br>돈', bg: '#fef3c7' },
-    { label: '사람<br>오늘 몸', bg: '#dcfce7' },
-    { label: '흐름<br>달력', bg: '#e0e7ff' },
+    { label: '사람<br>컨디션', bg: '#dcfce7' },
+    { label: '10일<br>달력', bg: '#e0e7ff' },
   ],
   me: [
     { label: '여덟<br>글자', bg: '#dcfce7' },
