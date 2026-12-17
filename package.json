@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "14.0.0",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 관계 13종 드롭다운(직장·연애·가족·친척) · 전 화면 관계 전용 문구 · 오늘케미/케미궁합 라벨 교체 (v14.0.0)",
+  "version": "14.0.1",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 홈 나·ME 카드 안 수정 · 개인정보처리방침·이용약관·문의처 푸터 · 초대 링크 생일 가림 (v14.0.1)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -37,7 +37,9 @@
     "verify:v124": "python3 scripts/verify_app_v124.py",
     "verify:v13": "python3 scripts/verify_app_v13.py",
     "verify:v14": "python3 scripts/verify_app_v1400.py",
-    "verify:live:v14": "python3 scripts/verify_live_v1400.py"
+    "verify:live:v14": "python3 scripts/verify_live_v1400.py",
+    "verify:v1401": "python3 scripts/verify_app_v1401.py",
+    "verify:live:v1401": "python3 scripts/verify_live_v1401.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",

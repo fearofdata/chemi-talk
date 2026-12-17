@@ -237,7 +237,7 @@
   font-family: inherit; font-size: 14px; font-weight: 800; color: var(--pt-ink);
   padding: 2px 0; width: 100%; min-width: 0; outline: none;
 }
-.pt-in::placeholder { color: rgba(87, 83, 78, .45); font-weight: 600; font-size: 12px; }
+.pt-in::placeholder { color: rgba(120, 113, 108, .62); font-weight: 500; font-size: 12px; letter-spacing: .01em; opacity: 1; }
 .pt-in:focus { border-bottom-color: var(--pt-pen); }
 .pt-seg { display: inline-flex; gap: 4px; flex: 0 0 auto; }
 .pt-relrow { align-items: center; }
@@ -259,7 +259,7 @@
 .pt-hcols .pt-fopt { display: none; }  /* 좁은 두 열에서는 '선택 · 16자까지' 같은 곁말을 접는다 */
 .pt-hcols .pt-seg { gap: 3px; }
 .pt-hcols .pt-in { font-size: 13px; padding: 1px 0; }
-.pt-hcols .pt-in::placeholder { font-size: 11px; }
+.pt-hcols .pt-in::placeholder { font-size: 10.5px; }
 .pt-hcols .pt-chip { font-size: 9.2px; padding: 2px 6px; }
 .pt-hcols .pt-sub { font-size: 10px; line-height: 1.4; }
 .pt-hcols .pt-tags { gap: 3px; margin-top: 5px; }
@@ -657,7 +657,7 @@
   width: 100%; height: 42px; border: 0; background: transparent; outline: none;
   font-family: inherit; font-size: 17px; font-weight: 900; color: var(--sh-ink); letter-spacing: .01em;
 }
-#sheet-root .input::placeholder { color: rgba(87, 83, 78, .42); font-weight: 600; font-size: 13px; }
+#sheet-root .input::placeholder { color: rgba(120, 113, 108, .58); font-weight: 500; font-size: 13px; opacity: 1; }
 #sheet-root .input-hint {
   flex: 0 0 auto; border: 0; padding: 0; font-size: 11px; color: var(--sh-pen);
   font-family: var(--sh-hand); white-space: nowrap;
@@ -954,3 +954,85 @@
   .pt-remain-wrap { bottom: 2px; }
   .pt-remain { font-size: 10px; padding: 2px 9px; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   v14.0.1 — 하단 약관 푸터 · 약관/방침/문의처 종이 시트
+   · 홈: .pt-legal 링크 줄 (앱 시트로 열림)
+   · SEO 가이드 페이지: .leg-wrap 모달 (assets/legal.js)
+   ============================================================ */
+
+/* 홈 하단 푸터 — 사주 가이드 아래 한 줄 */
+.pt-legal {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 4px 8px; margin: 10px 0 2px; position: relative; z-index: 6;
+}
+.pt-legal button {
+  border: 0; background: none; padding: 2px 0; font: inherit;
+  font-size: 11px; font-weight: 800; color: var(--pt-muted);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+  text-decoration-color: rgba(41, 37, 36, .28); cursor: pointer;
+}
+.pt-legal button:active { color: var(--pt-ink); }
+.pt-legal .pt-legal-dot { color: rgba(41, 37, 36, .3); font-size: 10px; }
+.pt-legal-copy { flex: 1 0 100%; text-align: center; font-size: 10px; color: var(--pt-muted); margin: 2px 0 0; }
+
+/* 시트·모달 안 본문 — 두 화면이 같은 클래스를 쓴다 */
+.leg-lead { font-size: 12.5px; line-height: 1.6; color: #44403c; margin: 2px 0 12px; }
+.leg-body { display: flex; flex-direction: column; gap: 12px; }
+.leg-sec { border-top: 1.5px dashed rgba(41, 37, 36, .22); padding-top: 9px; }
+.leg-h { font-size: 12.5px; font-weight: 900; color: var(--pt-ink); margin: 0 0 4px; letter-spacing: -.01em; }
+.leg-p { font-size: 12px; line-height: 1.62; color: #57534e; margin: 3px 0; }
+.leg-list { margin: 4px 0 4px; padding-left: 15px; }
+.leg-list li { font-size: 12px; line-height: 1.6; color: #57534e; margin: 2px 0; }
+.leg-date { margin: 14px 0 0; font-size: 10.5px; color: var(--pt-muted); text-align: right; }
+
+/* SEO 페이지 모달 — 종이 한 장이 화면 가운데 뜬다 */
+.leg-wrap { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; }
+.leg-wrap[hidden] { display: none; }
+.leg-back { position: absolute; inset: 0; background: rgba(20, 19, 16, .5); }
+.leg-sheet {
+  position: relative; z-index: 1; width: min(94vw, 430px); max-height: 86dvh; overflow-y: auto;
+  background: #fffdf7; border: 1.5px solid var(--pt-ink); border-radius: 4px;
+  box-shadow: 3px 4px 0 rgba(41, 37, 36, .18);
+  padding: 16px 18px 14px; font-family: inherit;
+}
+.leg-kicker { font-size: 9px; font-weight: 900; letter-spacing: .12em; color: var(--pt-muted); text-transform: uppercase; margin: 0; }
+.leg-title { font-family: var(--serif, 'Noto Serif KR', serif); font-size: 20px; font-weight: 700; color: var(--pt-ink); margin: 3px 0 10px; padding-right: 34px; }
+.leg-x {
+  position: absolute; top: 12px; right: 12px; width: 30px; height: 30px;
+  border: 1.5px solid rgba(41, 37, 36, .3); border-radius: 50%; background: #fff;
+  font-size: 16px; line-height: 1; font-weight: 700; color: var(--pt-ink); cursor: pointer;
+}
+.leg-done {
+  width: 100%; margin-top: 14px; padding: 10px 12px; border: 1.5px solid var(--pt-ink);
+  border-radius: 12px; background: var(--pt-ink); color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+body.leg-open { overflow: hidden; }
+
+/* SEO 하단 푸터의 약관 줄 — 기존 .seo-foot nav 아래 */
+.seo-legal { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 6px 0 8px; }
+.seo-legal a { color: #292524; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(41, 37, 36, .3); font-size: 12px; }
+.seo-legal span { color: rgba(41, 37, 36, .3); }
+
+/* v14.0.1 — 카드 안 수정(저장·취소·시간 모름)과 초대 안내 · 요약 복사 상자 */
+.pt-editrow { gap: 5px; margin-top: 6px; align-items: center; }
+.pt-chip-go { background: var(--pt-ink); color: #fff; border-color: var(--pt-ink); }
+.pt-err { color: #b91c1c; font-weight: 800; margin-top: 4px; }
+.pt-err.hidden { display: none; }
+.pt-hcols .pt-editrow .pt-chip { font-size: 9.5px; }
+.pt-hpanel > .pt-err { margin-top: 2px; }
+
+.pt-invite-notice {
+  border: 1.5px solid var(--pt-ink); border-radius: 3px; background: #fef9c3;
+  padding: 9px 10px; margin-top: 10px; box-shadow: 2px 2px 0 rgba(41, 37, 36, .14);
+}
+.pt-invite-notice b { display: block; font-size: 12px; font-weight: 900; color: var(--pt-ink); margin-bottom: 3px; }
+.pt-invite-notice p { font-size: 11.5px; line-height: 1.58; color: #44403c; margin: 2px 0; }
+.pt-invite-notice p b { display: inline; font-size: 11.5px; margin: 0; }
+
+.pt-copybox {
+  margin: 10px 0 0; padding: 9px 10px; border: 1.5px dashed rgba(41, 37, 36, .35);
+  border-radius: 3px; background: #fffdf7; color: #44403c;
+  font: inherit; font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
+}
+.leg-mail { color: var(--pt-pen, #1d4ed8); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }

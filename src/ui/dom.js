@@ -121,11 +121,92 @@ export function base64UrlDecode(str) {
 }
 
 /* 앱 버전 — 초대 링크에도 같은 값을 붙여 예전 캐시본이 열리지 않게 한다 */
-export const APP_VERSION = '14.0.0';
+export const APP_VERSION = '14.0.1';
+
+/* ── 초대 링크 토큰 (v14.0.1) ────────────────────────────────
+ * 주소창에 이름·생년월일이 평문으로 읽히지 않게 UTF-8 바이트를 섞어서(xor) Base64URL로 담는다.
+ * 진짜 암호는 아니에요(서버 없이 기기끼리 주고받는 링크라 열쇠를 같이 실어야 함).
+ * 그래서 ① 평문으로 그대로 보이지 않게, ② 보내기 전 안내를 한 번 거치게 하는 두 가지로 막는다.
+ */
+const INVITE_TAG = 'ic1.';
+const INVITE_KEY = 'chemi-talk/invite/v1';
+
+function xorBytes(bytes, key) {
+  const k = new TextEncoder().encode(key);
+  const out = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 1) out[i] = bytes[i] ^ k[i % k.length];
+  return out;
+}
+
+function bytesToB64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function b64UrlToBytes(str) {
+  const b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+  const bin = atob(b64 + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/** 초대 값 → 링크에 실을 토큰 (ic1. + 섞은 바이트) */
+export function encodeInvite(payload = {}) {
+  const slim = {
+    n: payload.n || '',
+    b: payload.b || '',
+    t: payload.t || '',
+    g: payload.g || 'F',
+    c: payload.c === 'lunar' ? 'lunar' : 'solar',
+    l: payload.l ? 1 : 0,
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(slim));
+  return INVITE_TAG + bytesToB64Url(xorBytes(bytes, INVITE_KEY));
+}
+
+/** 들어온 값을 초대 값으로 다듬는다 — 생일이 없으면 초대장이 아니다 */
+function cleanInvite(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const digits = String(raw.b || '').replace(/\D/g, '');
+  if (digits.length !== 8) return null;
+  const birth = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
+  return {
+    n: String(raw.n || '').slice(0, 16),
+    b: birth,
+    t: String(raw.t || '').slice(0, 5),
+    g: raw.g === 'M' ? 'M' : raw.g === 'F' ? 'F' : '',
+    c: raw.c === 'lunar' ? 'lunar' : 'solar',
+    l: raw.l === 1 || raw.l === '1' || raw.l === true ? 1 : 0,
+  };
+}
+
+/** 토큰 → 초대 값. ic1(새 방식) → 예전 Base64URL JSON → 예전 평문 JSON 순서로 읽는다 */
+export function decodeInvite(token) {
+  if (!token) return null;
+  const str = String(token).trim();
+  if (str.startsWith(INVITE_TAG)) {
+    try {
+      const json = new TextDecoder().decode(xorBytes(b64UrlToBytes(str.slice(INVITE_TAG.length)), INVITE_KEY));
+      return cleanInvite(JSON.parse(json));
+    } catch (e) { return null; }
+  }
+  /* 예전 링크(하위 호환) — Base64URL에 담은 JSON */
+  const legacy = base64UrlDecode(str);
+  const fromLegacy = cleanInvite(legacy);
+  if (fromLegacy) return fromLegacy;
+  /* 예전 링크(하위 호환) — 주소에 그대로 실린 JSON */
+  if (str.startsWith('{')) {
+    try { return cleanInvite(JSON.parse(decodeURIComponent(str))); } catch (e) { return null; }
+  }
+  return null;
+}
 
 export function inviteUrl(payload) {
   const base = location.protocol === 'file:' ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
-  return `${base}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
+  return `${base}?invite=${encodeInvite(payload)}&v=${APP_VERSION}`;
 }
 
 export function hasInviteParam() {
@@ -135,10 +216,19 @@ export function hasInviteParam() {
   return /[?&#]invite=/.test(`${location.search}${location.hash}`);
 }
 
+/** 주소에서 초대 값 읽기 — 새 토큰 / 예전 Base64URL / 예전 평문(n·b·t·g 쿼리) 모두 */
 export function readInvite() {
-  const q = new URLSearchParams(location.search).get('invite');
-  if (q) return base64UrlDecode(q);
+  let params = null;
+  try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
+  const q = params ? params.get('invite') : null;
   const hash = location.hash.match(/invite=([^&]+)/);
-  if (hash) return base64UrlDecode(hash[1]);
+  const token = q || (hash ? decodeURIComponent(hash[1]) : '');
+  const fromToken = decodeInvite(token);
+  if (fromToken) return fromToken;
+  /* 예전 평문 쿼리 — ?invite=1&n=이름&b=1992-05-14 처럼 들어오던 링크 */
+  if (params && params.get('b')) {
+    const plain = cleanInvite({ n: params.get('n'), b: params.get('b'), t: params.get('t'), g: params.get('g'), c: params.get('c'), l: params.get('l') });
+    if (plain) return plain;
+  }
   return null;
 }

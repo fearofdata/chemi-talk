@@ -34,6 +34,15 @@ const lunarOpts = {
   banner: { js: '/* 오늘의 사주 — 음력 변환(음력 생일이 있을 때만 불러옴) */' },
 };
 
+/* 약관·방침 모달 — 정적 SEO 가이드 페이지에서만 쓰는 작은 번들 */
+const legalOpts = {
+  ...common,
+  entryPoints: ['src/legalEntry.js'],
+  outfile: 'assets/legal.js',
+  minify: true,
+  banner: { js: '/* 오늘의 사주 — 개인정보처리방침·이용약관·문의처 모달 (SEO 페이지용) */' },
+};
+
 const watch = process.argv.includes('--watch');
 
 function report(file) {
@@ -42,7 +51,7 @@ function report(file) {
 }
 
 if (watch) {
-  for (const opts of [appOpts, lunarOpts]) {
+  for (const opts of [appOpts, lunarOpts, legalOpts]) {
     const ctx = await context(opts);
     await ctx.watch();
   }
@@ -54,4 +63,7 @@ if (watch) {
   await build(lunarOpts);
   execFileSync(process.execPath, ['--check', 'assets/lunar.js'], { stdio: 'inherit' });
   report('assets/lunar.js');
+  await build(legalOpts);
+  execFileSync(process.execPath, ['--check', 'assets/legal.js'], { stdio: 'inherit' });
+  report('assets/legal.js');
 }

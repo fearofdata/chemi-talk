@@ -8078,11 +8078,6 @@
     document.body.removeChild(ta);
     return ok;
   }
-  function base64UrlEncode(obj) {
-    const json = JSON.stringify(obj);
-    const b64 = btoa(unescape(encodeURIComponent(json)));
-    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
   function base64UrlDecode(str) {
     try {
       const b64 = str.replace(/-/g, "+").replace(/_/g, "/");
@@ -8092,10 +8087,80 @@
       return null;
     }
   }
-  var APP_VERSION = "14.0.0";
+  var APP_VERSION = "14.0.1";
+  var INVITE_TAG = "ic1.";
+  var INVITE_KEY = "chemi-talk/invite/v1";
+  function xorBytes(bytes, key) {
+    const k2 = new TextEncoder().encode(key);
+    const out = new Uint8Array(bytes.length);
+    for (let i2 = 0; i2 < bytes.length; i2 += 1) out[i2] = bytes[i2] ^ k2[i2 % k2.length];
+    return out;
+  }
+  function bytesToB64Url(bytes) {
+    let bin = "";
+    for (let i2 = 0; i2 < bytes.length; i2 += 1) bin += String.fromCharCode(bytes[i2]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64UrlToBytes(str) {
+    const b64 = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 ? "=".repeat(4 - b64.length % 4) : "";
+    const bin = atob(b64 + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i2 = 0; i2 < bin.length; i2 += 1) out[i2] = bin.charCodeAt(i2);
+    return out;
+  }
+  function encodeInvite(payload = {}) {
+    const slim = {
+      n: payload.n || "",
+      b: payload.b || "",
+      t: payload.t || "",
+      g: payload.g || "F",
+      c: payload.c === "lunar" ? "lunar" : "solar",
+      l: payload.l ? 1 : 0
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(slim));
+    return INVITE_TAG + bytesToB64Url(xorBytes(bytes, INVITE_KEY));
+  }
+  function cleanInvite(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const digits = String(raw.b || "").replace(/\D/g, "");
+    if (digits.length !== 8) return null;
+    const birth = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
+    return {
+      n: String(raw.n || "").slice(0, 16),
+      b: birth,
+      t: String(raw.t || "").slice(0, 5),
+      g: raw.g === "M" ? "M" : raw.g === "F" ? "F" : "",
+      c: raw.c === "lunar" ? "lunar" : "solar",
+      l: raw.l === 1 || raw.l === "1" || raw.l === true ? 1 : 0
+    };
+  }
+  function decodeInvite(token) {
+    if (!token) return null;
+    const str = String(token).trim();
+    if (str.startsWith(INVITE_TAG)) {
+      try {
+        const json = new TextDecoder().decode(xorBytes(b64UrlToBytes(str.slice(INVITE_TAG.length)), INVITE_KEY));
+        return cleanInvite(JSON.parse(json));
+      } catch (e2) {
+        return null;
+      }
+    }
+    const legacy = base64UrlDecode(str);
+    const fromLegacy = cleanInvite(legacy);
+    if (fromLegacy) return fromLegacy;
+    if (str.startsWith("{")) {
+      try {
+        return cleanInvite(JSON.parse(decodeURIComponent(str)));
+      } catch (e2) {
+        return null;
+      }
+    }
+    return null;
+  }
   function inviteUrl(payload) {
     const base2 = location.protocol === "file:" ? location.href.split(/[?#]/)[0] : `${location.origin}${location.pathname}`;
-    return `${base2}?invite=${base64UrlEncode(payload)}&v=${APP_VERSION}`;
+    return `${base2}?invite=${encodeInvite(payload)}&v=${APP_VERSION}`;
   }
   function hasInviteParam() {
     try {
@@ -8105,10 +8170,21 @@
     return /[?&#]invite=/.test(`${location.search}${location.hash}`);
   }
   function readInvite() {
-    const q3 = new URLSearchParams(location.search).get("invite");
-    if (q3) return base64UrlDecode(q3);
+    let params = null;
+    try {
+      params = new URLSearchParams(location.search);
+    } catch (e2) {
+      params = null;
+    }
+    const q3 = params ? params.get("invite") : null;
     const hash2 = location.hash.match(/invite=([^&]+)/);
-    if (hash2) return base64UrlDecode(hash2[1]);
+    const token = q3 || (hash2 ? decodeURIComponent(hash2[1]) : "");
+    const fromToken = decodeInvite(token);
+    if (fromToken) return fromToken;
+    if (params && params.get("b")) {
+      const plain = cleanInvite({ n: params.get("n"), b: params.get("b"), t: params.get("t"), g: params.get("g"), c: params.get("c"), l: params.get("l") });
+      if (plain) return plain;
+    }
     return null;
   }
 
@@ -13236,13 +13312,19 @@
     const m2 = s2.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     return m2 ? `${m2[1]}.${m2[2]}.${m2[3]}` : "";
   };
-  function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, tilt = "l3", bg = "", note = "" }) {
+  function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, tilt = "l3", bg = "", note = "", editing = false }) {
     const cal = person.cal === "lunar" ? "lunar" : "solar";
     const hs = (k2) => meSync ? ` data-hs="me.${k2}"` : ` data-hs="partner.${k2}"`;
     const tapeStyle = who === "you" ? "right:14px;top:-15px;transform:rotate(4deg)" : "left:14px;top:-15px;transform:rotate(-5deg)";
+    const editRow = editing ? `<div class="pt-frow pt-editrow">
+        <button type="button" class="pt-chip pt-chip-go" data-act="home-me-save" data-target="${prefix}">\uC800\uC7A5</button>
+        <button type="button" class="pt-chip" data-act="home-me-cancel" data-target="${prefix}">\uCDE8\uC18C</button>
+        <button type="button" class="pt-chip" data-act="home-me-time-none" data-target="${prefix}" data-time-none="1" aria-pressed="false">\uC2DC\uAC04 \uBAA8\uB984</button>
+      </div>
+      <p class="pt-note pt-err hidden" id="${prefix}-err" role="alert"></p>` : "";
     return card(
       `${tape(tapeStyle)}
-    <div class="pt-lab">${es4(kicker)} ${meSync && person.birth ? hand("\uC9C0\uB09C\uBC88 \uC815\uBCF4 \uCC44\uC6CC\uB480\uC5B4\uC694", 15) : ""}</div>
+    <div class="pt-lab">${es4(kicker)} ${editing ? hand("\uACE0\uCE5C \uB4A4 \uC800\uC7A5\uC744 \uB20C\uB7EC\uC694", 15) : meSync && person.birth ? hand("\uC9C0\uB09C\uBC88 \uC815\uBCF4 \uCC44\uC6CC\uB480\uC5B4\uC694", 15) : ""}</div>
     <div class="pt-frow">
       <label class="pt-f"><span class="pt-fk">\uC774\uB984 <span class="pt-fopt">\uC120\uD0DD \xB7 16\uC790\uAE4C\uC9C0</span></span>
         <input class="pt-in" type="text" id="${prefix}-name" value="${esc(person.name || "")}" placeholder="\uC774\uB984" maxlength="16" autocomplete="off" aria-label="\uC774\uB984 \uB610\uB294 \uBCC4\uBA85 (\uC120\uD0DD, 16\uC790\uAE4C\uC9C0)"${hs("name")}/>
@@ -13254,7 +13336,7 @@
     </div>
     <div class="pt-frow" data-birth-field="${prefix}">
       <label class="pt-f"><span class="pt-fk" data-cal-label>${cal === "lunar" ? "\uC74C\uB825 \uC0DD\uB144\uC6D4\uC77C" : "\uC0DD\uB144\uC6D4\uC77C"}</span>
-        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${esc(birthText2(person.birth) || "")}" placeholder="1992.05.14" maxlength="10" aria-label="\uC0DD\uB144\uC6D4\uC77C (\uC608: 1992.05.14)"${hs("birth")}/>
+        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${esc(birthText2(person.birth) || "")}" placeholder="\uC608: 1992.05.14" maxlength="10" aria-label="\uC0DD\uB144\uC6D4\uC77C (\uC608: 1992.05.14)"${hs("birth")}/>
       </label>
       <span class="pt-seg" data-leap-seg="${prefix}" ${cal === "lunar" ? "" : "hidden"}>
         <button type="button" class="pt-chip${person.leap ? "" : " on"}" data-act="leap" data-target="${prefix}" data-value="0" aria-pressed="${person.leap ? "false" : "true"}">\uD3C9\uB2EC</button>
@@ -13262,8 +13344,8 @@
       </span>
     </div>
     <div class="pt-frow">
-      <label class="pt-f"><span class="pt-fk">\uCD9C\uC0DD\uC2DC\uAC04</span>
-        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${esc(person.time || "")}" placeholder="\uBAA8\uB974\uBA74 \uBE44\uC6C0" maxlength="5" aria-label="\uCD9C\uC0DD\uC2DC\uAC04 (\uBAA8\uB974\uBA74 \uBE44\uC6CC \uB450\uC138\uC694)"${hs("time")}/>
+      <label class="pt-f"><span class="pt-fk">\uCD9C\uC0DD\uC2DC\uAC04 <span class="pt-fopt">\xB7 \uBAA8\uB974\uBA74 \uBE44\uC6C0</span></span>
+        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${esc(person.time || "")}" placeholder="\uC608: 0930" maxlength="5" aria-label="\uCD9C\uC0DD\uC2DC\uAC04 (\uBAA8\uB974\uBA74 \uBE44\uC6CC \uB450\uC138\uC694)"${hs("time")}/>
       </label>
       <span class="pt-seg" data-seg="${prefix}">
         <button type="button" class="pt-chip${person.gender === "F" ? " on" : ""}" data-act="gender" data-target="${prefix}" data-value="F" aria-pressed="${person.gender === "F" ? "true" : "false"}">\uC5EC\uC131</button>
@@ -13273,6 +13355,7 @@
     ${withRelation ? `<div class="pt-frow pt-relrow"><span class="pt-fk">\uAD00\uACC4 <span class="pt-fopt">\uD544\uC218</span></span>
       ${relationSelectHtml({ value: person.relation || "", act: "relation-select", target: prefix, id: `${prefix}-relation`, cls: "pt-sel", placeholder: "\uAD00\uACC4 \uACE0\uB974\uAE30" })}
     </div>` : ""}
+    ${editRow}
     <input type="hidden" id="${prefix}-cal" value="${cal}"/>
     <input type="hidden" id="${prefix}-leap" value="${person.leap ? "1" : "0"}"/>
     <input type="hidden" id="${prefix}-gender" value="${esc(person.gender || "")}"/>
@@ -13289,7 +13372,7 @@
     <div class="pt-frow pt-namerow" style="align-items:center">
       <span class="pt-pname">${es4(name)}</span>
       <span class="pt-sub pt-pmeta" style="margin:0">${es4(meta)}</span>
-      ${who === "me" ? '<button type="button" class="pt-chip" data-act="open-edit-me">\uC218\uC815</button>' : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${esc(id || "")}">\uC218\uC815</button>`}
+      ${who === "me" ? '<button type="button" class="pt-chip" data-act="home-me-edit" data-target="me">\uC218\uC815</button>' : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${esc(id || "")}">\uC218\uC815</button>`}
     </div>
     <div class="pt-sub pt-birthline">${es4(birth || "")}${time ? ` \xB7 ${es4(time)}` : " \xB7 \uC2DC\uAC04 \uBAA8\uB984"}</div>
     ${relation ? `<div class="pt-tags pt-relsave" data-rel-save="${esc(id || "")}">
@@ -13364,23 +13447,25 @@
     const partnerSaved = Boolean(partnerId && ((_c = app2.state.people.find((p3) => p3.id === partnerId)) == null ? void 0 : _c.birth));
     const now = app2.todayDate || /* @__PURE__ */ new Date();
     const meName = ((_d = app2.state.me) == null ? void 0 : _d.name) || "\uB098";
-    const meBlock = meSaved ? `${savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3", note: "\uC9C0\uB09C\uBC88 \uC815\uBCF4 \uCC44\uC6CC\uB480\uC5B4\uC694" })}
-      <button type="button" class="pt-btn" data-act="go-me">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>
+    const editingMe = Boolean(app2.ui.homeEditMe);
+    const meCol = (prefix) => editingMe ? homePersonCard({ prefix, who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3", editing: true }) : savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3", note: prefix === "hm" ? "\uC9C0\uB09C\uBC88 \uC815\uBCF4 \uCC44\uC6CC\uB480\uC5B4\uC694" : "" });
+    const meBlock = meSaved ? `${meCol("hm")}
+      ${editingMe ? "" : '<button type="button" class="pt-btn" data-act="go-me">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>'}
       <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner("me", null)}</div>
-      <p class="pt-note">\uBC14\uAFB8\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694</p>` : `<form id="form-home-me" autocomplete="off">
+      <p class="pt-note">${editingMe ? "\uACE0\uCE5C \uB4A4 \uC800\uC7A5\uC744 \uB204\uB974\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694" : "\uBC14\uAFB8\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694"}</p>` : `<form id="form-home-me" autocomplete="off">
       ${homePersonCard({ prefix: "hm", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
       <button type="submit" class="pt-btn">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>
       <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner("me", null)}</div>
     </form>`;
     const pairBlock = meSaved && partnerSaved ? `<div class="pt-hcols">
-        ${savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" })}
+        ${meCol("hc")}
         ${savedPersonCard({ who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", name: partner.name, birth: birthText2(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: "r3", bg: "var(--pt-earth-bg)" })}
       </div>
       <button type="button" class="pt-btn" data-act="go-chemi">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
       <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner("chemi", null)}</div>
       ${app2.people.length ? `<div class="pt-handcenter">${hand("\uC0C1\uB300\uB97C \uBC14\uAFB8\uB824\uBA74 \uC0AC\uB78C \uCE74\uB4DC\uB97C \uB20C\uB7EC\uC694", 15)}</div>` : ""}` : `<form id="form-home-chemi" autocomplete="off">
       <div class="pt-hcols">
-        ${meSaved ? savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3" }) : homePersonCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
+        ${meSaved ? meCol("hc") : homePersonCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
         ${homePersonCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true, tilt: "r3", bg: "var(--pt-earth-bg)" })}
       </div>
       <button type="submit" class="pt-btn">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
@@ -13408,6 +13493,13 @@
       <a href="./couple/">\uCEE4\uD50C \uC0AC\uC8FC \uAD81\uD569</a>
       <a href="./work/">\uC9C1\uC7A5 \uB3D9\uB8CC \uCF00\uBBF8</a>
       <a href="./friend/">\uCE5C\uAD6C \uCF00\uBBF8</a>
+    </nav>
+    <nav class="pt-legal" aria-label="\uC57D\uAD00\uACFC \uBC29\uCE68">
+      <button type="button" data-act="legal" data-kind="privacy">\uAC1C\uC778\uC815\uBCF4\uCC98\uB9AC\uBC29\uCE68</button>
+      <span class="pt-legal-dot" aria-hidden="true">\xB7</span>
+      <button type="button" data-act="legal" data-kind="terms">\uC774\uC6A9\uC57D\uAD00</button>
+      <span class="pt-legal-dot" aria-hidden="true">\xB7</span>
+      <button type="button" data-act="legal" data-kind="contact">\uBB38\uC758\uCC98</button>
     </nav>
   </div>
   </div>`;
@@ -14970,6 +15062,159 @@
     return fn(app2, arg);
   }
 
+  // src/content/legal.js
+  var LEGAL_UPDATED = "2026.12.18";
+  var CONTACT_EMAIL = "help@chemitalk.kr";
+  var LEGAL = {
+    privacy: {
+      title: "\uAC1C\uC778\uC815\uBCF4\uCC98\uB9AC\uBC29\uCE68",
+      lead: "SAJU-CHEMI\uB294 \uC0DD\uC77C \uD558\uB098\uB85C \uB0B4 \uC0AC\uC8FC\uC640 \uB450 \uC0AC\uB78C \uCF00\uBBF8\uB97C \uBCF4\uB294 \uC0DD\uD65C \uC0AC\uC8FC \uB3C4\uAD6C\uC608\uC694. \uC11C\uBC84\uC5D0 \uC544\uBB34\uAC83\uB3C4 \uC313\uC9C0 \uC54A\uACE0, \uB123\uC73C\uC2E0 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30 \uBE0C\uB77C\uC6B0\uC800\uC5D0\uB9CC \uB0A8\uACA8\uC694.",
+      sections: [
+        {
+          h: "\uBC1B\uB294 \uC815\uBCF4",
+          p: ["\uACB0\uACFC\uB97C \uACC4\uC0B0\uD558\uB824\uACE0 \uC9C1\uC811 \uB123\uC73C\uC2E0 \uAC12\uB9CC \uBC1B\uC544\uC694."],
+          list: [
+            "\uC774\uB984(\uBCC4\uBA85) \u2014 \uBE44\uC6CC\uB3C4 \uB3FC\uC694",
+            "\uC0DD\uB144\uC6D4\uC77C, \uC591\uB825\xB7\uC74C\uB825\uACFC \uC724\uB2EC \uC5EC\uBD80",
+            "\uCD9C\uC0DD\uC2DC\uAC04 \u2014 \uB123\uC740 \uACBD\uC6B0\uC5D0\uB9CC",
+            "\uC131\uBCC4, \uC0C1\uB300\uC640\uC758 \uAD00\uACC4"
+          ],
+          tail: "\uC8FC\uBBFC\uB4F1\uB85D\uBC88\uD638, \uC804\uD654\uBC88\uD638, \uC8FC\uC18C, \uACC4\uC815 \uBE44\uBC00\uBC88\uD638 \uAC19\uC740 \uC815\uBCF4\uB294 \uBC1B\uC9C0 \uC54A\uC544\uC694."
+        },
+        {
+          h: "\uC5B4\uB514\uC5D0 \uC800\uC7A5\uB418\uB098\uC694",
+          p: [
+            "\uC11C\uBC84\uB3C4 \uB370\uC774\uD130\uBCA0\uC774\uC2A4\uB3C4 \uC4F0\uC9C0 \uC54A\uC544\uC694. \uB123\uC73C\uC2E0 \uAC12\uC740 \uC774 \uAE30\uAE30 \uBE0C\uB77C\uC6B0\uC800\uC758 \uC800\uC7A5 \uACF5\uAC04\uC5D0\uB9CC \uB0A8\uACE0, \uB2E4\uB978 \uACF3\uC73C\uB85C \uBCF4\uB0B4\uC9C0 \uC54A\uC544\uC694.",
+            "\uADF8\uB798\uC11C \uBE0C\uB77C\uC6B0\uC800 \uAE30\uB85D\uC5D0\uC11C \uC0AC\uC774\uD2B8 \uB370\uC774\uD130\uB97C \uC9C0\uC6B0\uBA74 \uB123\uC5B4 \uB454 \uC815\uBCF4\uB3C4 \uAC19\uC774 \uC9C0\uC6CC\uC838\uC694. \uAE30\uAE30\uB97C \uBC14\uAFB8\uBA74 \uC0C8\uB85C \uB123\uC5B4\uC57C \uD574\uC694."
+          ]
+        },
+        {
+          h: "\uCD08\uB300 \uB9C1\uD06C\uC5D0 \uB300\uD574",
+          p: [
+            "\uB0B4 \uCD08\uB300 \uB9C1\uD06C\uC5D0\uB294 \uC81C\uAC00 \uB123\uC740 \uC774\uB984\xB7\uC0DD\uB144\uC6D4\uC77C\xB7\uCD9C\uC0DD\uC2DC\uAC04\xB7\uC131\uBCC4\uC774 \uB2F4\uACA8\uC694. \uB9C1\uD06C\uB97C \uBC1B\uC740 \uC0AC\uB78C \uD654\uBA74\uC5D0\uC11C\uB294 \uADF8 \uB0B4\uC6A9\uC774 \uC5F4\uB824\uC11C, \uC0C1\uB300\uAC00 \uC0DD\uC77C\uC744 \uB2E4\uC2DC \uB123\uC9C0 \uC54A\uC544\uB3C4 \uCF00\uBBF8\uAC00 \uBCF4\uC5EC\uC694.",
+            "\uADF8\uB798\uC11C \uBCF4\uB0B4\uAE30 \uC804\uC5D0 \uD55C \uBC88 \uD655\uC778\uD574 \uC8FC\uC138\uC694. \uACC4\uC815 \uC815\uBCF4\uB098 \uB2E4\uB978 \uAE30\uAE30\uC5D0 \uC800\uC7A5\uB41C \uC0AC\uB78C\uB4E4\uC740 \uB9C1\uD06C\uC5D0 \uB2F4\uAE30\uC9C0 \uC54A\uC544\uC694."
+          ]
+        },
+        {
+          h: "\uBC29\uBB38 \uD1B5\uACC4",
+          p: [
+            "\uC5BC\uB9C8\uB098 \uB9CE\uC774 \uCC3E\uC544\uC624\uC2DC\uB294\uC9C0 \uBCF4\uB824\uACE0 \uAD6C\uAE00 \uC560\uB110\uB9AC\uD2F1\uC2A4\uB97C \uC368\uC694. \uD398\uC774\uC9C0 \uBC29\uBB38, \uAE30\uAE30 \uC885\uB958, \uB300\uB7B5\uC758 \uC9C0\uC5ED \uC815\uB3C4\uB97C \uBAA8\uC544\uC694.",
+            "\uB123\uC73C\uC2E0 \uC0DD\uC77C\xB7\uC774\uB984\uC740 \uD1B5\uACC4\uB85C \uBCF4\uB0B4\uC9C0 \uC54A\uC544\uC694."
+          ]
+        },
+        {
+          h: "\uBCF4\uAD00\uACFC \uC0AD\uC81C",
+          p: [
+            "\uBCF4\uAD00 \uAE30\uAC04\uC740 \uC774 \uAE30\uAE30\uC5D0 \uB0A8\uC544 \uC788\uB294 \uB3D9\uC548\uC774\uC5D0\uC694. \uC571 \uC548\uC5D0\uC11C \uC0AC\uB78C \uCE74\uB4DC\uB97C \uC9C0\uC6B0\uAC70\uB098, \uBE0C\uB77C\uC6B0\uC800\uC758 \uC0AC\uC774\uD2B8 \uB370\uC774\uD130\uB97C \uC9C0\uC6B0\uBA74 \uBC14\uB85C \uC0AC\uB77C\uC838\uC694.",
+            "\uC9C0\uC6B4 \uAC12\uC740 \uC800\uD76C \uCABD\uC5D0 \uB0A8\uB294 \uC0AC\uBCF8\uC774 \uC5C6\uC5B4\uC11C \uB530\uB85C \uBCF5\uAD6C\uD560 \uAC83\uB3C4 \uC5C6\uC5B4\uC694."
+          ]
+        },
+        {
+          h: "\uB9CC 14\uC138 \uBBF8\uB9CC",
+          p: ["\uBCF4\uD638\uC790 \uB3D9\uC758 \uC5C6\uC774 \uC4F0\uB294 \uAC74 \uAD8C\uD558\uC9C0 \uC54A\uC544\uC694. \uBCF4\uD638\uC790\uC640 \uD568\uAED8 \uBCFC \uB54C\uB9CC \uC368 \uC8FC\uC138\uC694."]
+        },
+        {
+          h: "\uBC29\uCE68\uC774 \uBC14\uB00C\uBA74",
+          p: ["\uB0B4\uC6A9\uC774 \uBC14\uB00C\uBA74 \uC774 \uD654\uBA74\uC5D0 \uBC14\uB010 \uB0A0\uC9DC\uC640 \uD568\uAED8 \uC62C\uB824\uC694. \uC911\uC694\uD55C \uBCC0\uD654\uB294 \uBA3C\uC800 \uC54C\uB824\uB4DC\uB824\uC694."]
+        }
+      ]
+    },
+    terms: {
+      title: "\uC774\uC6A9\uC57D\uAD00",
+      lead: "SAJU-CHEMI\uB294 \uAC00\uC785 \uC5C6\uC774 \uC0DD\uC77C\uB9CC \uB123\uC5B4 \uC0AC\uC8FC\uC640 \uCF00\uBBF8\uB97C \uBCF4\uB294 \uB3C4\uAD6C\uC608\uC694. \uC4F0\uAE30 \uC804\uC5D0 \uC544\uB798 \uBA87 \uAC00\uC9C0\uB9CC \uD655\uC778\uD574 \uC8FC\uC138\uC694.",
+      sections: [
+        {
+          h: "\uC11C\uBE44\uC2A4",
+          p: [
+            "\uC0DD\uC77C\uB85C \uB0B4 \uC0AC\uC8FC\uC640 \uB450 \uC0AC\uB78C \uC0AC\uC774\uB97C \uD480\uC5B4 \uBCF4\uB294 \uC624\uB77D\xB7\uCC38\uACE0\uC6A9 \uB3C4\uAD6C\uC608\uC694. \uC9C0\uAE08\uC740 \uBB34\uB8CC\uB85C \uC5F4\uB824 \uC788\uACE0 \uAC00\uC785\uB3C4 \uD544\uC694 \uC5C6\uC5B4\uC694."
+          ]
+        },
+        {
+          h: "\uACB0\uACFC\uB97C \uC5B4\uB5BB\uAC8C \uBD10\uC57C \uD558\uB098\uC694",
+          p: [
+            "\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uC0DD\uD65C \uC0AC\uC8FC\uC608\uC694. \uC758\uD559\xB7\uBC95\uB960\xB7\uD22C\uC790\xB7\uC7AC\uBB34\xB7\uC9C4\uB85C \uAC19\uC740 \uD310\uB2E8\uC744 \uB300\uC2E0\uD574 \uB4DC\uB9AC\uB294 \uAC8C \uC544\uB2C8\uC5D0\uC694.",
+            "\uACB0\uACFC\uB97C \uCC38\uACE0\uD574\uC11C \uB0B4\uB9B0 \uACB0\uC815\uACFC \uADF8 \uACB0\uACFC\uB294 \uC774\uC6A9\uC790 \uBAAB\uC774\uC5D0\uC694. \uD070\uC77C\uC740 \uC804\uBB38\uAC00\uC640 \uC0C1\uC758\uD574 \uC8FC\uC138\uC694."
+          ]
+        },
+        {
+          h: "\uC0C1\uB300 \uC815\uBCF4\uB97C \uB123\uC744 \uB54C",
+          p: [
+            "\uC0C1\uB300\uC758 \uC0DD\uC77C\uC740 \uADF8 \uC0AC\uB78C\uC774 \uC54C\uB824\uC900 \uAC83\uC774\uAC70\uB098, \uC54C\uB824\uC918\uB3C4 \uB41C\uB2E4\uACE0 \uB3D9\uC758\uB97C \uBC1B\uC740 \uAC83\uB9CC \uB123\uC5B4 \uC8FC\uC138\uC694.",
+            "\uB3D9\uC758 \uC5C6\uC774 \uB2E4\uB978 \uC0AC\uB78C \uC815\uBCF4\uB97C \uB123\uAC70\uB098 \uCD08\uB300 \uB9C1\uD06C\uB85C \uD37C\uB728\uB9AC\uB294 \uAC74 \uC548 \uB3FC\uC694."
+          ]
+        },
+        {
+          h: "\uD558\uBA74 \uC548 \uB418\uB294 \uC77C",
+          list: [
+            "\uB2E4\uB978 \uC0AC\uB78C\uC778 \uCC99\uD558\uAC70\uB098 \uB0A8\uC758 \uC815\uBCF4\uB97C \uB300\uC2E0 \uB123\uAE30",
+            "\uC571\uC744 \uC790\uB3D9\uC73C\uB85C \uAE01\uC5B4\uAC00\uAC70\uB098 \uACFC\uD558\uAC8C \uC694\uCCAD\uD574 \uC11C\uBE44\uC2A4\uB97C \uB9C9\uAE30",
+            "\uACB0\uACFC \uD654\uBA74\uACFC \uBB38\uAD6C\uB97C \uADF8\uB300\uB85C \uBCF5\uC81C\uD574 \uB2E4\uB978 \uC11C\uBE44\uC2A4\uB85C \uD30C\uB294 \uC77C"
+          ]
+        },
+        {
+          h: "\uB9CC\uB4E0 \uAC83\uC758 \uAD8C\uB9AC",
+          p: [
+            "\uD654\uBA74, \uBB38\uAD6C, \uADF8\uB9BC, \uACC4\uC0B0 \uBC29\uC2DD\uC740 \uB9CC\uB4E0 \uC0AC\uB78C \uAC83\uC774\uC5D0\uC694. \uC800\uC7A5\uD55C \uC774\uBBF8\uC9C0\uB97C \uAC1C\uC778\uC801\uC73C\uB85C \uBCF4\uAC70\uB098 \uBCF4\uB0B4\uB294 \uAC74 \uC790\uC720\uC608\uC694."
+          ]
+        },
+        {
+          h: "\uC11C\uBE44\uC2A4\uAC00 \uBC14\uB00C\uAC70\uB098 \uBA48\uCD9C \uB54C",
+          p: [
+            "\uB0B4\uC6A9\uC744 \uACE0\uCE58\uAC70\uB098 \uC7A0\uC2DC \uBA48\uCD9C \uC218 \uC788\uC5B4\uC694. \uC624\uB798 \uBA48\uCD94\uAC70\uB098 \uD06C\uAC8C \uBC14\uB00C\uBA74 \uC774 \uD654\uBA74\uC5D0 \uBA3C\uC800 \uC54C\uB824\uB4DC\uB824\uC694."
+          ]
+        },
+        {
+          h: "\uC900\uAC70\uBC95",
+          p: ["\uB300\uD55C\uBBFC\uAD6D \uBC95\uC744 \uB530\uB974\uACE0, \uBB38\uC81C\uAC00 \uC0DD\uAE30\uBA74 \uBA3C\uC800 \uB300\uD654\uB85C \uD480\uC5B4\uC694."]
+        }
+      ]
+    },
+    contact: {
+      title: "\uBB38\uC758\uCC98",
+      lead: "\uC4F0\uB2E4\uAC00 \uB9C9\uD788\uB294 \uAC83, \uACB0\uACFC\uAC00 \uC774\uC0C1\uD55C \uAC83, \uACE0\uCCE4\uC73C\uBA74 \uD558\uB294 \uC810\uC744 \uC54C\uB824 \uC8FC\uC138\uC694. \uD558\uB098\uC529 \uC77D\uACE0 \uACE0\uCE60\uAC8C\uC694.",
+      sections: [
+        {
+          h: "\uC774\uBA54\uC77C",
+          contact: true
+        },
+        {
+          h: "\uC774\uC0C1\uD55C \uBD80\uBD84\uC744 \uC54C\uB824 \uC8FC\uC2E4 \uB54C",
+          p: [
+            "\uC5B4\uB290 \uD654\uBA74\uC5D0\uC11C \uBB34\uC5C7\uC774 \uC5B4\uB5BB\uAC8C \uC774\uC0C1\uD588\uB294\uC9C0 \uC801\uC5B4 \uC8FC\uC2DC\uBA74 \uBE68\uB9AC \uD655\uC778\uD560 \uC218 \uC788\uC5B4\uC694.",
+            "\uC0DD\uC77C\uC740 \uAF2D \uB123\uC9C0 \uC54A\uC544\uB3C4 \uB3FC\uC694. \uB123\uC73C\uC2E4 \uB54C\uB294 \uD0DC\uC5B4\uB09C \uB0A0\uC9DC\uB9CC \uC788\uC73C\uBA74 \uCDA9\uBD84\uD574\uC694."
+          ]
+        },
+        {
+          h: "\uC6B4\uC601",
+          p: ["SAJU-CHEMI \xB7 chemitalk.kr"]
+        }
+      ]
+    }
+  };
+  function legalBodyHtml(kind) {
+    const doc = LEGAL[kind];
+    if (!doc) return "";
+    const blocks = doc.sections.map((s2) => {
+      if (s2.contact) {
+        return `<section class="leg-sec">
+        <h3 class="leg-h">${esc(s2.h)}</h3>
+        ${CONTACT_EMAIL ? `<p class="leg-p"><a class="leg-mail" href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a></p>
+      <p class="leg-p">\uBA54\uC77C \uC81C\uBAA9\uC5D0 \uBB34\uC5C7\uC5D0 \uB300\uD55C \uBB38\uC758\uC778\uC9C0 \uD55C \uB2E8\uC5B4\uB9CC \uC801\uC5B4 \uC8FC\uC2DC\uBA74 \uCC3E\uAE30 \uC26C\uC6CC\uC694. \uD655\uC778\uD558\uB294 \uB300\uB85C \uB2F5\uC7A5\uB4DC\uB824\uC694.</p>` : '<p class="leg-p">\uBC1B\uB294 \uCC3D\uAD6C\uB97C \uC900\uBE44\uD558\uACE0 \uC788\uC5B4\uC694. \uC900\uBE44\uB418\uB294 \uB300\uB85C \uC774 \uD654\uBA74\uC5D0 \uC8FC\uC18C\uB97C \uC62C\uB9B4\uAC8C\uC694.</p>'}
+      </section>`;
+      }
+      const p3 = (s2.p || []).map((t2) => `<p class="leg-p">${esc(t2)}</p>`).join("");
+      const list2 = s2.list ? `<ul class="leg-list">${s2.list.map((t2) => `<li>${esc(t2)}</li>`).join("")}</ul>` : "";
+      const tail = s2.tail ? `<p class="leg-p">${esc(s2.tail)}</p>` : "";
+      return `<section class="leg-sec">
+        <h3 class="leg-h">${esc(s2.h)}</h3>
+        ${p3}${list2}${tail}
+      </section>`;
+    }).join("");
+    return `<p class="leg-lead">${esc(doc.lead)}</p>
+    <div class="leg-body">${blocks}</div>
+    <p class="leg-date">\uBC14\uB010 \uB0A0 ${esc(LEGAL_UPDATED)}</p>`;
+  }
+
   // src/main.js
   var KEY = "chemitalk.v1";
   var PREVIEW_ID = "preview";
@@ -15333,6 +15578,7 @@
       toastEl.classList.remove("on");
     }
     app.tab = normTab(tab);
+    if (app.tab !== "home") app.ui.homeEditMe = false;
     app.ui.groupIds = [];
     app.ui.selectMode = false;
     app.ui.selected = [];
@@ -15496,6 +15742,13 @@
       bento.scrollTop = keepBento.top;
     }
     window.scrollTo(0, 0);
+    if (app.tab === "home" && !app.invite && app.ui.homeEditMe) {
+      const prefix = app.ui.homePanel === "me" ? "hm" : "hc";
+      setTimeout(() => {
+        const field = document.getElementById(`${prefix}-name`);
+        if (field) field.focus({ preventScroll: true });
+      }, 40);
+    }
   }
   function readPerson(prefix) {
     var _a, _b, _c, _d;
@@ -15851,13 +16104,46 @@
     <button class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>
   `);
   }
-  function sheetInvite(url, title = "\uCF00\uBBF8 \uCD08\uB300\uC7A5") {
+  function sheetInvite(url) {
     openSheet(`
     <h2>\uCF00\uBBF8 \uCD08\uB300\uC7A5</h2>
     <p class="sub">\uC0C1\uB300\uAC00 \uB9C1\uD06C\uB97C \uC5F4\uBA74 \uC0DD\uC77C\uB9CC \uB123\uACE0 \uBC14\uB85C \uCF00\uBBF8\uB97C \uBD10\uC694.</p>
-    <div class="link-box" style="margin-top:12px"><span>${esc(url)}</span></div>
-    <button class="btn primary mt16" data-act="copy-url" data-url="${esc(url)}">\uB9C1\uD06C \uBCF5\uC0AC</button>
+    <div class="pt-invite-notice">
+      <b>\uBCF4\uB0B4\uAE30 \uC804\uC5D0 \uD655\uC778\uD574 \uC8FC\uC138\uC694</b>
+      <p>\uB9C1\uD06C\uB97C \uC5F0 \uC0C1\uB300 \uD654\uBA74\uC5D0 <b>\uB0B4\uAC00 \uB123\uC740 \uC774\uB984\xB7\uC0DD\uB144\uC6D4\uC77C\xB7\uCD9C\uC0DD\uC2DC\uAC04\xB7\uC131\uBCC4</b>\uC774 \uC5F4\uB824\uC694. \uC0C1\uB300\uB294 \uC0DD\uC77C\uC744 \uB2E4\uC2DC \uB123\uC9C0 \uC54A\uC544\uB3C4 \uCF00\uBBF8\uAC00 \uBCF4\uC5EC\uC694.</p>
+      <p>\uACC4\uC815 \uC815\uBCF4\uB098 \uC774 \uAE30\uAE30\uC5D0 \uC800\uC7A5\uD574 \uB454 \uB2E4\uB978 \uC0AC\uB78C\uB4E4\uC740 \uB9C1\uD06C\uC5D0 \uB2F4\uAE30\uC9C0 \uC54A\uC544\uC694.</p>
+    </div>
+    <div class="link-box" style="margin-top:10px"><span>${esc(url)}</span></div>
+    <button class="btn primary mt16" data-act="copy-url" data-url="${esc(url)}">\uD655\uC778\uD588\uC5B4\uC694 \xB7 \uB9C1\uD06C \uBCF5\uC0AC</button>
     <p class="colophon" style="margin-top:14px">\uB9C1\uD06C\uC5D0\uB294 \uB0B4\uAC00 \uB123\uC740 \uC774\uB984\xB7\uC0DD\uC77C\xB7\uCD9C\uC0DD\uC2DC\uAC04\xB7\uC131\uBCC4\uB9CC \uB2F4\uACA8\uC694. \uACC4\uC815 \uC815\uBCF4\uB294 \uC5C6\uC5B4\uC694.</p>
+  `);
+  }
+  function sheetLegal(kind) {
+    const doc = LEGAL[kind];
+    if (!doc) return;
+    openSheet(`
+    <h2>${esc(doc.title)}</h2>
+    <p class="sub">SAJU-CHEMI \xB7 chemitalk.kr</p>
+    ${legalBodyHtml(kind)}
+    <button type="button" class="btn ghost mt16" data-act="close-sheet">\uB2EB\uAE30</button>
+  `);
+  }
+  function sheetCopySummary() {
+    const pair2 = app.pair;
+    if (!pair2) return;
+    const text = `${pair2.a.name} \xD7 ${pair2.b.name} \uCF00\uBBF8 ${pair2.score}\uC810 \xB7 ${pair2.nickname}
+${pair2.band.line}
+\uC624\uB298 \uCF00\uBBF8 ${pair2.todayScore}\uC810. \uC6B0\uB9AC \uCF00\uBBF8 \uBCF4\uAE30: ${inviteLinkForMe()}`;
+    openSheet(`
+    <h2>\uCF00\uBBF8 \uC694\uC57D \uBCF4\uB0B4\uAE30</h2>
+    <p class="sub">\uC774 \uAE00\uC5D0 \uCD08\uB300 \uB9C1\uD06C\uAC00 \uD568\uAED8 \uB2F4\uACA8\uC694.</p>
+    <div class="pt-invite-notice">
+      <b>\uBCF4\uB0B4\uAE30 \uC804\uC5D0 \uD655\uC778\uD574 \uC8FC\uC138\uC694</b>
+      <p>\uB9C1\uD06C\uB97C \uC5F0 \uC0C1\uB300 \uD654\uBA74\uC5D0 <b>\uB0B4\uAC00 \uB123\uC740 \uC774\uB984\xB7\uC0DD\uB144\uC6D4\uC77C\xB7\uCD9C\uC0DD\uC2DC\uAC04\xB7\uC131\uBCC4</b>\uC774 \uC5F4\uB824\uC694.</p>
+    </div>
+    <pre class="pt-copybox">${esc(text)}</pre>
+    <button class="btn primary mt16" data-act="copy-chemi-now" data-text="${esc(text)}">\uD655\uC778\uD588\uC5B4\uC694 \xB7 \uC694\uC57D \uBCF5\uC0AC</button>
+    <button class="btn ghost" data-act="close-sheet">\uB2EB\uAE30</button>
   `);
   }
   function sheetShare(pair2 = app.pair) {
@@ -16111,15 +16397,32 @@
     toast(`${app.state.me.name} \xD7 ${person.name} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
     navigate("todaychemi", person.id, { replace: true });
   }
-  async function copyChemiSummary() {
-    const pair2 = app.pair;
-    if (!pair2) return;
-    const text = `${pair2.a.name} \xD7 ${pair2.b.name} \uCF00\uBBF8 ${pair2.score}\uC810 \xB7 ${pair2.nickname}
-${pair2.band.line}
-\uC624\uB298 \uCF00\uBBF8 ${pair2.todayScore}\uC810. \uC6B0\uB9AC \uCF00\uBBF8 \uBCF4\uAE30: ${inviteLinkForMe()}`;
-    const ok = await copyText(text);
-    track("chemi_summary_copy", { score: pair2.score });
-    toast(ok === false ? "\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694" : "\uCF00\uBBF8 \uC694\uC57D\uC744 \uBCF5\uC0AC\uD588\uC5B4\uC694", { ms: 2600 });
+  async function saveInlineMe(prefix = "hc") {
+    var _a;
+    const me2 = readPerson(prefix);
+    if (!await ensureLunar(me2)) return;
+    const err = validatePerson({ ...me2, name: me2.name || "\uB098" }, { needName: false, who: "\uB0B4" });
+    if (err) {
+      inlineFormError(prefix, err);
+      return;
+    }
+    const birthChanged = (((_a = app.state.me) == null ? void 0 : _a.birth) || "") !== me2.birth;
+    app.state.me = { name: me2.name || "", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
+    app.ui.draft = null;
+    app.ui.homeEditMe = false;
+    save();
+    toast(birthChanged ? "\uC0DD\uC77C\uC744 \uBC14\uAFD4\uC11C \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB2E4\uC2DC \uACC4\uC0B0\uD588\uC5B4\uC694" : "\uB0B4 \uC815\uBCF4\uB97C \uC800\uC7A5\uD588\uC5B4\uC694");
+    render();
+  }
+  function inlineFormError(prefix, msg) {
+    const el2 = document.getElementById(`${prefix}-err`);
+    if (!el2) {
+      toast(msg);
+      return;
+    }
+    el2.textContent = msg;
+    el2.classList.remove("hidden");
+    el2.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   async function copyUrl(url) {
     const ok = await copyText(url);
@@ -16620,7 +16923,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "copy-chemi") {
-      copyChemiSummary();
+      sheetCopySummary();
       return;
     }
     if (act === "copy-first") {
@@ -16742,7 +17045,53 @@ ${pair2.band.line}
       return;
     }
     if (act === "copy-invite") {
-      copyUrl(el2.dataset.url || inviteLinkForMe());
+      sheetInvite(el2.dataset.url || inviteLinkForMe());
+      return;
+    }
+    if (act === "legal") {
+      sheetLegal(el2.dataset.kind || "privacy");
+      return;
+    }
+    if (act === "home-me-edit") {
+      app.ui.homeEditMe = true;
+      app.ui.draft = null;
+      render();
+      return;
+    }
+    if (act === "home-me-cancel") {
+      app.ui.homeEditMe = false;
+      app.ui.draft = null;
+      render();
+      toast("\uACE0\uCE5C \uB0B4\uC6A9\uC740 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uC5B4\uC694");
+      return;
+    }
+    if (act === "home-me-save") {
+      saveInlineMe(el2.dataset.target === "hm" ? "hm" : "hc");
+      return;
+    }
+    if (act === "home-me-time-none") {
+      const prefix = el2.dataset.target || "hc";
+      homeRemember("me.time", "");
+      document.querySelectorAll('[data-hs="me.time"]').forEach((n2) => {
+        n2.value = "";
+      });
+      const input = document.getElementById(`${prefix}-time`);
+      if (input) {
+        input.value = "";
+        input.focus({ preventScroll: true });
+      }
+      el2.setAttribute("aria-pressed", "true");
+      toast("\uCD9C\uC0DD\uC2DC\uAC04\uC740 \uBE44\uC6CC \uB458\uAC8C\uC694");
+      return;
+    }
+    if (act === "copy-chemi-now") {
+      const text = el2.dataset.text || "";
+      closeSheet();
+      copyText(text).then((ok) => {
+        var _a2;
+        track("chemi_summary_copy", { score: ((_a2 = app.pair) == null ? void 0 : _a2.score) || 0 });
+        toast(ok === false ? "\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694" : "\uCF00\uBBF8 \uC694\uC57D\uC744 \uBCF5\uC0AC\uD588\uC5B4\uC694", { ms: 2600 });
+      });
       return;
     }
     if (act === "remove-person") {
@@ -17158,7 +17507,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.0.0",
+    version: "14.0.1",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

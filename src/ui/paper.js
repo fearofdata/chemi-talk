@@ -129,13 +129,22 @@ const birthText = (iso) => {
 };
 
 /** 홈 한 사람 카드 — 종이 위에 이름·생년월일·시간을 손으로 적는 자리 */
-function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, tilt = 'l3', bg = '', note = '' }) {
+function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false, meSync = false, tilt = 'l3', bg = '', note = '', editing = false }) {
   const cal = person.cal === 'lunar' ? 'lunar' : 'solar';
   const hs = (k) => (meSync ? ` data-hs="me.${k}"` : ` data-hs="partner.${k}"`);
   const tapeStyle = who === 'you' ? 'right:14px;top:-15px;transform:rotate(4deg)' : 'left:14px;top:-15px;transform:rotate(-5deg)';
+  /* 고치는 자리 — 저장·취소를 카드 안에 두고, 시간은 '시간 모름'으로 비울 수 있다 */
+  const editRow = editing
+    ? `<div class="pt-frow pt-editrow">
+        <button type="button" class="pt-chip pt-chip-go" data-act="home-me-save" data-target="${prefix}">저장</button>
+        <button type="button" class="pt-chip" data-act="home-me-cancel" data-target="${prefix}">취소</button>
+        <button type="button" class="pt-chip" data-act="home-me-time-none" data-target="${prefix}" data-time-none="1" aria-pressed="false">시간 모름</button>
+      </div>
+      <p class="pt-note pt-err hidden" id="${prefix}-err" role="alert"></p>`
+    : '';
   return card(
     `${tape(tapeStyle)}
-    <div class="pt-lab">${es(kicker)} ${meSync && person.birth ? hand('지난번 정보 채워뒀어요', 15) : ''}</div>
+    <div class="pt-lab">${es(kicker)} ${editing ? hand('고친 뒤 저장을 눌러요', 15) : meSync && person.birth ? hand('지난번 정보 채워뒀어요', 15) : ''}</div>
     <div class="pt-frow">
       <label class="pt-f"><span class="pt-fk">이름 <span class="pt-fopt">선택 · 16자까지</span></span>
         <input class="pt-in" type="text" id="${prefix}-name" value="${d.esc(person.name || '')}" placeholder="이름" maxlength="16" autocomplete="off" aria-label="이름 또는 별명 (선택, 16자까지)"${hs('name')}/>
@@ -147,7 +156,7 @@ function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false
     </div>
     <div class="pt-frow" data-birth-field="${prefix}">
       <label class="pt-f"><span class="pt-fk" data-cal-label>${cal === 'lunar' ? '음력 생년월일' : '생년월일'}</span>
-        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(birthText(person.birth) || '')}" placeholder="1992.05.14" maxlength="10" aria-label="생년월일 (예: 1992.05.14)"${hs('birth')}/>
+        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-birth" value="${d.esc(birthText(person.birth) || '')}" placeholder="예: 1992.05.14" maxlength="10" aria-label="생년월일 (예: 1992.05.14)"${hs('birth')}/>
       </label>
       <span class="pt-seg" data-leap-seg="${prefix}" ${cal === 'lunar' ? '' : 'hidden'}>
         <button type="button" class="pt-chip${person.leap ? '' : ' on'}" data-act="leap" data-target="${prefix}" data-value="0" aria-pressed="${person.leap ? 'false' : 'true'}">평달</button>
@@ -155,8 +164,8 @@ function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false
       </span>
     </div>
     <div class="pt-frow">
-      <label class="pt-f"><span class="pt-fk">출생시간</span>
-        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(person.time || '')}" placeholder="모르면 비움" maxlength="5" aria-label="출생시간 (모르면 비워 두세요)"${hs('time')}/>
+      <label class="pt-f"><span class="pt-fk">출생시간 <span class="pt-fopt">· 모르면 비움</span></span>
+        <input class="pt-in" type="text" inputmode="numeric" autocomplete="off" id="${prefix}-time" value="${d.esc(person.time || '')}" placeholder="예: 0930" maxlength="5" aria-label="출생시간 (모르면 비워 두세요)"${hs('time')}/>
       </label>
       <span class="pt-seg" data-seg="${prefix}">
         <button type="button" class="pt-chip${person.gender === 'F' ? ' on' : ''}" data-act="gender" data-target="${prefix}" data-value="F" aria-pressed="${person.gender === 'F' ? 'true' : 'false'}">여성</button>
@@ -166,6 +175,7 @@ function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false
     ${withRelation ? `<div class="pt-frow pt-relrow"><span class="pt-fk">관계 <span class="pt-fopt">필수</span></span>
       ${relationSelectHtml({ value: person.relation || '', act: 'relation-select', target: prefix, id: `${prefix}-relation`, cls: 'pt-sel', placeholder: '관계 고르기' })}
     </div>` : ''}
+    ${editRow}
     <input type="hidden" id="${prefix}-cal" value="${cal}"/>
     <input type="hidden" id="${prefix}-leap" value="${person.leap ? '1' : '0'}"/>
     <input type="hidden" id="${prefix}-gender" value="${d.esc(person.gender || '')}"/>
@@ -185,7 +195,7 @@ function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation
       <span class="pt-pname">${es(name)}</span>
       <span class="pt-sub pt-pmeta" style="margin:0">${es(meta)}</span>
       ${who === 'me'
-    ? '<button type="button" class="pt-chip" data-act="open-edit-me">수정</button>'
+    ? '<button type="button" class="pt-chip" data-act="home-me-edit" data-target="me">수정</button>'
     : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${d.esc(id || '')}">수정</button>`}
     </div>
     <div class="pt-sub pt-birthline">${es(birth || '')}${time ? ` · ${es(time)}` : ' · 시간 모름'}</div>
@@ -268,13 +278,19 @@ export function renderHome(app) {
   const partnerSaved = Boolean(partnerId && app.state.people.find((p) => p.id === partnerId)?.birth);
   const now = app.todayDate || new Date();
   const meName = app.state.me?.name || '나';
+  /* v14.0.1 — 홈 왼쪽 `나 · ME`의 `수정`은 별도 시트 대신 그 카드가 입력 칸으로 바뀐다.
+     오른쪽 `상대 · YOU` 카드와 같은 종이 톤·같은 칸 순서를 쓴다. */
+  const editingMe = Boolean(app.ui.homeEditMe);
+  const meCol = (prefix) => (editingMe
+    ? homePersonCard({ prefix, who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3', editing: true })
+    : savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3', note: prefix === 'hm' ? '지난번 정보 채워뒀어요' : '' }));
 
   /* 내 사주 패널 — 저장돼 있으면 요약 카드 + 열어보기, 처음이면 입력 카드 */
   const meBlock = meSaved
-    ? `${savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3', note: '지난번 정보 채워뒀어요' })}
-      <button type="button" class="pt-btn" data-act="go-me">내 사주 열어보기</button>
+    ? `${meCol('hm')}
+      ${editingMe ? '' : '<button type="button" class="pt-btn" data-act="go-me">내 사주 열어보기</button>'}
       <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner('me', null)}</div>
-      <p class="pt-note">바꾸면 오늘 운세부터 다시 계산돼요</p>`
+      <p class="pt-note">${editingMe ? '고친 뒤 저장을 누르면 오늘 운세부터 다시 계산돼요' : '바꾸면 오늘 운세부터 다시 계산돼요'}</p>`
     : `<form id="form-home-me" autocomplete="off">
       ${homePersonCard({ prefix: 'hm', who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3' })}
       <button type="submit" class="pt-btn">내 사주 열어보기</button>
@@ -284,7 +300,7 @@ export function renderHome(app) {
   /* 케미 패널 — 나와 상대는 위아래가 아니라 왼쪽·오른쪽 두 열로 나란히 놓는다 */
   const pairBlock = (meSaved && partnerSaved)
     ? `<div class="pt-hcols">
-        ${savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })}
+        ${meCol('hc')}
         ${savedPersonCard({ who: 'you', kicker: '상대 · YOU', name: partner.name, birth: birthText(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
       </div>
       <button type="button" class="pt-btn" data-act="go-chemi">우리 케미 열어보기</button>
@@ -292,7 +308,7 @@ export function renderHome(app) {
       ${app.people.length ? `<div class="pt-handcenter">${hand('상대를 바꾸려면 사람 카드를 눌러요', 15)}</div>` : ''}`
     : `<form id="form-home-chemi" autocomplete="off">
       <div class="pt-hcols">
-        ${meSaved ? savedPersonCard({ who: 'me', kicker: '나 · ME', name: meName, birth: birthText(app.state.me.birth), time: app.state.me.time, gender: app.state.me.gender, cal: app.state.me.cal, tilt: 'l3' })
+        ${meSaved ? meCol('hc')
     : homePersonCard({ prefix: 'hc', who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3' })}
         ${homePersonCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
       </div>
@@ -322,6 +338,13 @@ export function renderHome(app) {
       <a href="./couple/">커플 사주 궁합</a>
       <a href="./work/">직장 동료 케미</a>
       <a href="./friend/">친구 케미</a>
+    </nav>
+    <nav class="pt-legal" aria-label="약관과 방침">
+      <button type="button" data-act="legal" data-kind="privacy">개인정보처리방침</button>
+      <span class="pt-legal-dot" aria-hidden="true">·</span>
+      <button type="button" data-act="legal" data-kind="terms">이용약관</button>
+      <span class="pt-legal-dot" aria-hidden="true">·</span>
+      <button type="button" data-act="legal" data-kind="contact">문의처</button>
     </nav>
   </div>
   </div>`;

@@ -26,6 +26,7 @@ import { SITUATIONS } from './content/archetype.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
+import { LEGAL, legalBodyHtml } from './content/legal.js';
 import * as d from './ui/dom.js';
 
 const KEY = 'chemitalk.v1';
@@ -394,6 +395,8 @@ function applyTabState(tab, pairId) {
     toastEl.classList.remove('on');
   }
   app.tab = normTab(tab);
+  /* 홈을 벗어나면 카드 안 수정은 접는다 (저장 안 한 값은 버린다) */
+  if (app.tab !== 'home') app.ui.homeEditMe = false;
   app.ui.groupIds = [];
   app.ui.selectMode = false;
   app.ui.selected = [];
@@ -678,6 +681,14 @@ function render(opts = {}) {
     bento.scrollTop = keepBento.top;
   }
   window.scrollTo(0, 0);
+  /* 홈에서 '수정'을 눌러 카드가 입력 칸으로 바뀌면 바로 이름 칸에 커서를 둔다 */
+  if (app.tab === 'home' && !app.invite && app.ui.homeEditMe) {
+    const prefix = app.ui.homePanel === 'me' ? 'hm' : 'hc';
+    setTimeout(() => {
+      const field = document.getElementById(`${prefix}-name`);
+      if (field) field.focus({ preventScroll: true });
+    }, 40);
+  }
 }
 
 /* ---------------- 폼 값 읽기 ---------------- */
@@ -1062,12 +1073,47 @@ function sheetCompare(ids) {
   `);
 }
 
-function sheetInvite(url, title = '케미 초대장') {  openSheet(`
+/* 초대 링크 — 복사하기 전에 무엇이 열리는지 한 번 보여준다 (v14.0.1) */
+function sheetInvite(url) {  openSheet(`
     <h2>케미 초대장</h2>
     <p class="sub">상대가 링크를 열면 생일만 넣고 바로 케미를 봐요.</p>
-    <div class="link-box" style="margin-top:12px"><span>${d.esc(url)}</span></div>
-    <button class="btn primary mt16" data-act="copy-url" data-url="${d.esc(url)}">링크 복사</button>
+    <div class="pt-invite-notice">
+      <b>보내기 전에 확인해 주세요</b>
+      <p>링크를 연 상대 화면에 <b>내가 넣은 이름·생년월일·출생시간·성별</b>이 열려요. 상대는 생일을 다시 넣지 않아도 케미가 보여요.</p>
+      <p>계정 정보나 이 기기에 저장해 둔 다른 사람들은 링크에 담기지 않아요.</p>
+    </div>
+    <div class="link-box" style="margin-top:10px"><span>${d.esc(url)}</span></div>
+    <button class="btn primary mt16" data-act="copy-url" data-url="${d.esc(url)}">확인했어요 · 링크 복사</button>
     <p class="colophon" style="margin-top:14px">링크에는 내가 넣은 이름·생일·출생시간·성별만 담겨요. 계정 정보는 없어요.</p>
+  `);}
+
+/* 개인정보처리방침 · 이용약관 · 문의처 — 홈·가이드 하단에서 연다 */
+function sheetLegal(kind) {
+  const doc = LEGAL[kind];
+  if (!doc) return;
+  openSheet(`
+    <h2>${d.esc(doc.title)}</h2>
+    <p class="sub">SAJU-CHEMI · chemitalk.kr</p>
+    ${legalBodyHtml(kind)}
+    <button type="button" class="btn ghost mt16" data-act="close-sheet">닫기</button>
+  `);
+}
+
+/* 케미 요약 복사 — 초대 링크가 함께 담기니 보내기 전에 내용을 보여준다 */
+function sheetCopySummary() {
+  const pair = app.pair;
+  if (!pair) return;
+  const text = `${pair.a.name} × ${pair.b.name} 케미 ${pair.score}점 · ${pair.nickname}\n${pair.band.line}\n오늘 케미 ${pair.todayScore}점. 우리 케미 보기: ${inviteLinkForMe()}`;
+  openSheet(`
+    <h2>케미 요약 보내기</h2>
+    <p class="sub">이 글에 초대 링크가 함께 담겨요.</p>
+    <div class="pt-invite-notice">
+      <b>보내기 전에 확인해 주세요</b>
+      <p>링크를 연 상대 화면에 <b>내가 넣은 이름·생년월일·출생시간·성별</b>이 열려요.</p>
+    </div>
+    <pre class="pt-copybox">${d.esc(text)}</pre>
+    <button class="btn primary mt16" data-act="copy-chemi-now" data-text="${d.esc(text)}">확인했어요 · 요약 복사</button>
+    <button class="btn ghost" data-act="close-sheet">닫기</button>
   `);
 }
 
@@ -1391,6 +1437,30 @@ async function submitHomeChemi(form) {
   app.ui.situation = 'usual';
   d.toast(`${app.state.me.name} × ${person.name} 케미를 열었어요`);
   navigate('todaychemi', person.id, { replace: true });
+}
+
+/* 홈 카드 안에서 고친 내 정보 저장 — 시트 없이 그 자리에서 (v14.0.1) */
+async function saveInlineMe(prefix = 'hc') {
+  const me = readPerson(prefix);
+  if (!(await ensureLunar(me))) return;
+  const err = validatePerson({ ...me, name: me.name || '나' }, { needName: false, who: '내' });
+  if (err) { inlineFormError(prefix, err); return; }
+  const birthChanged = (app.state.me?.birth || '') !== me.birth;
+  app.state.me = { name: me.name || '', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+  app.ui.draft = null;
+  app.ui.homeEditMe = false;
+  save();
+  d.toast(birthChanged ? '생일을 바꿔서 오늘 운세부터 다시 계산했어요' : '내 정보를 저장했어요');
+  render();
+}
+
+/** 카드 안 저장에서 걸린 것 — 그 카드 아래에 바로 짚어 준다 */
+function inlineFormError(prefix, msg) {
+  const el = document.getElementById(`${prefix}-err`);
+  if (!el) { d.toast(msg); return; }
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 /* 커버에서 카톡·인스타로 바로 던지는 2인 케미 한 줄 + 초대 링크 */
@@ -1864,7 +1934,7 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
-  if (act === 'copy-chemi') { copyChemiSummary(); return; }
+  if (act === 'copy-chemi') { sheetCopySummary(); return; }
 
   if (act === 'copy-first') {
     const text = el.dataset.text || '';
@@ -1958,7 +2028,42 @@ document.addEventListener('click', async (ev) => {
   if (act === 'open-invite') { sheetInvite(inviteLinkForMe()); return; }
   if (act === 'close-sheet') { closeSheet(); return; }
   if (act === 'copy-url') { copyUrl(el.dataset.url); return; }
-  if (act === 'copy-invite') { copyUrl(el.dataset.url || inviteLinkForMe()); return; }
+  /* 초대 링크는 바로 복사하지 않고, 무엇이 열리는지 확인한 뒤 복사한다 */
+  if (act === 'copy-invite') { sheetInvite(el.dataset.url || inviteLinkForMe()); return; }
+  if (act === 'legal') { sheetLegal(el.dataset.kind || 'privacy'); return; }
+  if (act === 'home-me-edit') {
+    app.ui.homeEditMe = true;
+    app.ui.draft = null;
+    render();
+    return;
+  }
+  if (act === 'home-me-cancel') {
+    app.ui.homeEditMe = false;
+    app.ui.draft = null;
+    render();
+    d.toast('고친 내용은 저장하지 않았어요');
+    return;
+  }
+  if (act === 'home-me-save') { saveInlineMe(el.dataset.target === 'hm' ? 'hm' : 'hc'); return; }
+  if (act === 'home-me-time-none') {
+    const prefix = el.dataset.target || 'hc';
+    homeRemember('me.time', '');
+    document.querySelectorAll('[data-hs="me.time"]').forEach((n) => { n.value = ''; });
+    const input = document.getElementById(`${prefix}-time`);
+    if (input) { input.value = ''; input.focus({ preventScroll: true }); }
+    el.setAttribute('aria-pressed', 'true');
+    d.toast('출생시간은 비워 둘게요');
+    return;
+  }
+  if (act === 'copy-chemi-now') {
+    const text = el.dataset.text || '';
+    closeSheet();
+    d.copyText(text).then((ok) => {
+      track('chemi_summary_copy', { score: app.pair?.score || 0 });
+      d.toast(ok === false ? '복사가 안 됐어요 · 길게 눌러 복사해 주세요' : '케미 요약을 복사했어요', { ms: 2600 });
+    });
+    return;
+  }
 
   if (act === 'remove-person') {
     const id = el.dataset.id;
@@ -2338,7 +2443,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '14.0.0',
+  version: '14.0.1',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
