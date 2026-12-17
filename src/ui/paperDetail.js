@@ -132,13 +132,13 @@ function todayLucky(app) {
   const l = f.lucky || {};
   const bite = item(h, 'night', 'bite');
   return `<h2>행운 3종</h2>
-    <p class="sub">오늘 손에 쥐면 좋은 색·방향·자리·시간</p>
+    <p class="sub">오늘 손에 쥐면 좋은 색·방향·장소·시간</p>
     ${hand('크게 바꾸지 않아도, 하나만 바꿔보세요')}
     ${block('색', v(l.color || '–')
     + `<div class="pd-tags"><span class="pt-chip" style="background:${l.colorHex || '#fffefa'}">오늘의 색</span></div>`
     + p('가방·지갑·입는 옷 한 조각이면 충분해요.'))}
     ${block('방향', v(l.direction || '–') + p('앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.'))}
-    ${block('자리', v(l.place || '–') + p('커피 한 잔을 들고 앉을 곳을 이 자리로 정해두면 좋아요.'))}
+    ${block('장소', v(l.place || '–') + p('커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.'))}
     ${block('시간', v(h.golden || '–') + p(item(h, 'day', 'golden').body))}
     ${bite.body ? block('기분 풀리는 한 입', p(bite.body) + tags((bite.chips || []).map((c) => `${c.k} ${c.v}`))) : ''}
     ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"'), action('사주 근거', 'open-why', 'data-why="today-3"')])}
@@ -204,7 +204,7 @@ function todayBody(app) {
     ${block('잠', p(w.sleep))}
     ${block('움직임', p(w.workout || (w.activity || [])[0] || ''))}
     ${block('덜어낼 것', list(w.avoid || []), 'background:#fee2e2')}
-    ${block('오늘 챙길 색·방위·자리', p(h.golden || '') + p(item(h, 'night', 'bite').body, true))}
+    ${block('오늘 챙길 색·방위·장소', p(h.golden || '') + p(item(h, 'night', 'bite').body, true))}
     ${acts([action('사주 근거', 'open-why', 'data-why="today-4"'), action('행운 3종', 'detail', 'data-key="today-lucky"')])}
     ${close}`;
 }

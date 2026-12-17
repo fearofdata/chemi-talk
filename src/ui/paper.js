@@ -480,7 +480,7 @@ function todayScorePage(app) {
         <div class="pt-rows">
           ${rowLine('색', lucky.color || '', 20)}
           ${rowLine('방향', lucky.direction || '', 20)}
-          ${rowLine('자리', lucky.place || '', 24)}
+          ${rowLine('장소', lucky.place || '', 24)}
           ${rowLine('시간', h.golden || '', 20)}
         </div>
         ${bite ? `<div class="pt-tip">${hand('한 입', 14)}<span>${es(clip(bite, 30))}</span></div>` : ''}`,
@@ -490,13 +490,13 @@ function todayScorePage(app) {
       <div class="pt-rows">${timeRows.map((r) => rowLine(r.k, r.v, 62)).join('')}</div>
       <div class="pt-tags">${chip('시간대 더 보기', 'open-flow-sheet')}</div>`,
     { tilt: 'r2', cls: 'pt-slim', style: 'background:var(--pt-earth-bg)' })}
-    ${shareCta('me')}
     ${card(`${lab('분야별 운세')}<div class="pt-rows">${pts.map(ptLine).join('')}</div>`,
     { cls: 'pt-slim', tap: 'today-areas', tapLabel: '분야별로 더 보기' })}
     ${card(`${lab('이번 주에서 오늘', 'var(--pt-earth)')}
       <div class="pt-mini-body">${es(clip(hubItem(app, 'day', 'week').body, 84))}</div>`,
     { tilt: 'r2', cls: 'pt-slim pt-hidemid', tap: 'today-quote', tapAt: 'l', tapLabel: '이번 주 운세', style: 'background:var(--pt-earth-bg)' })}
     <div class="pt-handcenter">${hand(clip(h.summary.move, 30), 16)}</div>
+    ${shareCta('me')}
   </section>`;
 }
 
@@ -1050,14 +1050,11 @@ function pairSavePage(app) {
       ${pair.score >= 80 ? stamp('케미 인증', 'right:14px;top:-12px;font-size:12px') : ''}
       ${sticker('★', 'left:10px;top:-13px;transform:rotate(-8deg);background:#fef9c3')}`,
     { tilt: 'l2', cls: 'pt-poster pt-grow', style: 'background:var(--pt-wood-bg)' })}
-    ${shareCta('chemi')}
     ${card(`${lab('상대 정보')}
-      <div class="pt-mini-body">${es(b.name)} · ${es(birthText(b.raw?.birth) || '')} · ${es(b.raw?.time || '시간 모름')}<br>${b.raw?.gender === 'M' ? '남성' : '여성'} · ${es(rel)} · ${b.raw?.cal === 'lunar' ? '음력' : '양력'}</div>`,
+      <div class="pt-mini-body">${es(b.name)} · ${es(birthText(b.raw?.birth) || '')} · ${es(b.raw?.time || '시간 모름')}<br>${b.raw?.gender === 'M' ? '남성' : '여성'} · ${es(rel)} · ${b.raw?.cal === 'lunar' ? '음력' : '양력'}</div>
+      <div class="pt-tags">${chip('상대 정보 수정', 'open-edit-person', `data-id="${d.esc(b.id)}"`)}</div>`,
     { cls: 'pt-slim' })}
-    <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="dl-chemi">전체 이미지 저장</button>
-      <button type="button" class="pt-btn-sub" data-act="open-edit-person" data-id="${d.esc(b.id)}">상대 정보 수정</button>
-    </div>
+    ${shareCta('chemi')}
     <div class="pt-handcenter">${hand(voiceLabelFor(rel, pair.score) || '저장이 안 되면 길게 눌러 저장', 15)}</div>
   </section>`;
 }

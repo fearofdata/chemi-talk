@@ -121,7 +121,7 @@ export function base64UrlDecode(str) {
 }
 
 /* 앱 버전 — 초대 링크에도 같은 값을 붙여 예전 캐시본이 열리지 않게 한다 */
-export const APP_VERSION = '14.0.1';
+export const APP_VERSION = '14.0.2';
 
 /* ── 초대 링크 토큰 (v14.0.1) ────────────────────────────────
  * 주소창에 이름·생년월일이 평문으로 읽히지 않게 UTF-8 바이트를 섞어서(xor) Base64URL로 담는다.

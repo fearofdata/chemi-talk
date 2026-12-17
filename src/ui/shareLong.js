@@ -822,7 +822,7 @@ export function drawSelfLong(canvas, data) {
     f.rows([
       { k: '색', v: [t.lucky.color, t.luckyDetail?.color].filter(Boolean).join(' — ') },
       { k: '방향', v: [t.lucky.direction, t.luckyDetail?.direction].filter(Boolean).join(' — ') },
-      { k: '자리', v: [t.lucky.place, t.luckyDetail?.place].filter(Boolean).join(' — ') },
+      { k: '장소', v: [t.lucky.place, t.luckyDetail?.place].filter(Boolean).join(' — ') },
       { k: '시간', v: [t.golden, t.luckyDetail?.time].filter(Boolean).join(' — ') },
     ]);
     if (t.bite?.body) {

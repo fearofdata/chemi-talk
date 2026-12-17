@@ -267,7 +267,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
           chips: [
             { k: '색', v: fortune?.lucky?.color || '파랑' },
             { k: '방향', v: fortune?.lucky?.direction || '북쪽' },
-            { k: '자리', v: fortune?.lucky?.place || '조용한 자리' },
+            { k: '장소', v: fortune?.lucky?.place || '조용한 자리' },
           ],
         },
         {

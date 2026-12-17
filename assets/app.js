@@ -7556,7 +7556,7 @@
             chips: [
               { k: "\uC0C9", v: ((_k = fortune == null ? void 0 : fortune.lucky) == null ? void 0 : _k.color) || "\uD30C\uB791" },
               { k: "\uBC29\uD5A5", v: ((_l = fortune == null ? void 0 : fortune.lucky) == null ? void 0 : _l.direction) || "\uBD81\uCABD" },
-              { k: "\uC790\uB9AC", v: ((_m = fortune == null ? void 0 : fortune.lucky) == null ? void 0 : _m.place) || "\uC870\uC6A9\uD55C \uC790\uB9AC" }
+              { k: "\uC7A5\uC18C", v: ((_m = fortune == null ? void 0 : fortune.lucky) == null ? void 0 : _m.place) || "\uC870\uC6A9\uD55C \uC790\uB9AC" }
             ]
           },
           {
@@ -8087,7 +8087,7 @@
       return null;
     }
   }
-  var APP_VERSION = "14.0.1";
+  var APP_VERSION = "14.0.2";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -12873,7 +12873,7 @@
       f2.rows([
         { k: "\uC0C9", v: [t2.lucky.color, (_a2 = t2.luckyDetail) == null ? void 0 : _a2.color].filter(Boolean).join(" \u2014 ") },
         { k: "\uBC29\uD5A5", v: [t2.lucky.direction, (_b2 = t2.luckyDetail) == null ? void 0 : _b2.direction].filter(Boolean).join(" \u2014 ") },
-        { k: "\uC790\uB9AC", v: [t2.lucky.place, (_c2 = t2.luckyDetail) == null ? void 0 : _c2.place].filter(Boolean).join(" \u2014 ") },
+        { k: "\uC7A5\uC18C", v: [t2.lucky.place, (_c2 = t2.luckyDetail) == null ? void 0 : _c2.place].filter(Boolean).join(" \u2014 ") },
         { k: "\uC2DC\uAC04", v: [t2.golden, (_d2 = t2.luckyDetail) == null ? void 0 : _d2.time].filter(Boolean).join(" \u2014 ") }
       ]);
       if ((_e3 = t2.bite) == null ? void 0 : _e3.body) {
@@ -13619,7 +13619,7 @@
         <div class="pt-rows">
           ${rowLine("\uC0C9", lucky.color || "", 20)}
           ${rowLine("\uBC29\uD5A5", lucky.direction || "", 20)}
-          ${rowLine("\uC790\uB9AC", lucky.place || "", 24)}
+          ${rowLine("\uC7A5\uC18C", lucky.place || "", 24)}
           ${rowLine("\uC2DC\uAC04", h2.golden || "", 20)}
         </div>
         ${bite ? `<div class="pt-tip">${hand("\uD55C \uC785", 14)}<span>${es4(clip(bite, 30))}</span></div>` : ""}`,
@@ -13632,7 +13632,6 @@
       <div class="pt-tags">${chip("\uC2DC\uAC04\uB300 \uB354 \uBCF4\uAE30", "open-flow-sheet")}</div>`,
       { tilt: "r2", cls: "pt-slim", style: "background:var(--pt-earth-bg)" }
     )}
-    ${shareCta("me")}
     ${card(
       `${lab("\uBD84\uC57C\uBCC4 \uC6B4\uC138")}<div class="pt-rows">${pts.map(ptLine).join("")}</div>`,
       { cls: "pt-slim", tap: "today-areas", tapLabel: "\uBD84\uC57C\uBCC4\uB85C \uB354 \uBCF4\uAE30" }
@@ -13643,6 +13642,7 @@
       { tilt: "r2", cls: "pt-slim pt-hidemid", tap: "today-quote", tapAt: "l", tapLabel: "\uC774\uBC88 \uC8FC \uC6B4\uC138", style: "background:var(--pt-earth-bg)" }
     )}
     <div class="pt-handcenter">${hand(clip(h2.summary.move, 30), 16)}</div>
+    ${shareCta("me")}
   </section>`;
   }
   function todayWorkPage(app2) {
@@ -14228,16 +14228,13 @@
       ${sticker("\u2605", "left:10px;top:-13px;transform:rotate(-8deg);background:#fef9c3")}`,
       { tilt: "l2", cls: "pt-poster pt-grow", style: "background:var(--pt-wood-bg)" }
     )}
-    ${shareCta("chemi")}
     ${card(
       `${lab("\uC0C1\uB300 \uC815\uBCF4")}
-      <div class="pt-mini-body">${es4(b2.name)} \xB7 ${es4(birthText2((_a = b2.raw) == null ? void 0 : _a.birth) || "")} \xB7 ${es4(((_b = b2.raw) == null ? void 0 : _b.time) || "\uC2DC\uAC04 \uBAA8\uB984")}<br>${((_c = b2.raw) == null ? void 0 : _c.gender) === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131"} \xB7 ${es4(rel)} \xB7 ${((_d = b2.raw) == null ? void 0 : _d.cal) === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"}</div>`,
+      <div class="pt-mini-body">${es4(b2.name)} \xB7 ${es4(birthText2((_a = b2.raw) == null ? void 0 : _a.birth) || "")} \xB7 ${es4(((_b = b2.raw) == null ? void 0 : _b.time) || "\uC2DC\uAC04 \uBAA8\uB984")}<br>${((_c = b2.raw) == null ? void 0 : _c.gender) === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131"} \xB7 ${es4(rel)} \xB7 ${((_d = b2.raw) == null ? void 0 : _d.cal) === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"}</div>
+      <div class="pt-tags">${chip("\uC0C1\uB300 \uC815\uBCF4 \uC218\uC815", "open-edit-person", `data-id="${esc(b2.id)}"`)}</div>`,
       { cls: "pt-slim" }
     )}
-    <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="dl-chemi">\uC804\uCCB4 \uC774\uBBF8\uC9C0 \uC800\uC7A5</button>
-      <button type="button" class="pt-btn-sub" data-act="open-edit-person" data-id="${esc(b2.id)}">\uC0C1\uB300 \uC815\uBCF4 \uC218\uC815</button>
-    </div>
+    ${shareCta("chemi")}
     <div class="pt-handcenter">${hand(voiceLabelFor(rel, pair2.score) || "\uC800\uC7A5\uC774 \uC548 \uB418\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", 15)}</div>
   </section>`;
   }
@@ -14504,11 +14501,11 @@
     const l2 = f2.lucky || {};
     const bite = item(h2, "night", "bite");
     return `<h2>\uD589\uC6B4 3\uC885</h2>
-    <p class="sub">\uC624\uB298 \uC190\uC5D0 \uC950\uBA74 \uC88B\uC740 \uC0C9\xB7\uBC29\uD5A5\xB7\uC790\uB9AC\xB7\uC2DC\uAC04</p>
+    <p class="sub">\uC624\uB298 \uC190\uC5D0 \uC950\uBA74 \uC88B\uC740 \uC0C9\xB7\uBC29\uD5A5\xB7\uC7A5\uC18C\xB7\uC2DC\uAC04</p>
     ${hand2("\uD06C\uAC8C \uBC14\uAFB8\uC9C0 \uC54A\uC544\uB3C4, \uD558\uB098\uB9CC \uBC14\uAFD4\uBCF4\uC138\uC694")}
     ${block("\uC0C9", v2(l2.color || "\u2013") + `<div class="pd-tags"><span class="pt-chip" style="background:${l2.colorHex || "#fffefa"}">\uC624\uB298\uC758 \uC0C9</span></div>` + p2("\uAC00\uBC29\xB7\uC9C0\uAC11\xB7\uC785\uB294 \uC637 \uD55C \uC870\uAC01\uC774\uBA74 \uCDA9\uBD84\uD574\uC694."))}
     ${block("\uBC29\uD5A5", v2(l2.direction || "\u2013") + p2("\uC549\uB294 \uC790\uB9AC\uB098 \uAC77\uB294 \uCF54\uC2A4\uB97C \uADF8\uCABD\uC73C\uB85C \uC7A1\uC544\uBCF4\uC138\uC694."))}
-    ${block("\uC790\uB9AC", v2(l2.place || "\u2013") + p2("\uCEE4\uD53C \uD55C \uC794\uC744 \uB4E4\uACE0 \uC549\uC744 \uACF3\uC744 \uC774 \uC790\uB9AC\uB85C \uC815\uD574\uB450\uBA74 \uC88B\uC544\uC694."))}
+    ${block("\uC7A5\uC18C", v2(l2.place || "\u2013") + p2("\uCEE4\uD53C \uD55C \uC794\uC744 \uB4E4\uACE0 \uC549\uC744 \uACF3\uC744 \uC5EC\uAE30\uB85C \uC815\uD574\uB450\uBA74 \uC88B\uC544\uC694."))}
     ${block("\uC2DC\uAC04", v2(h2.golden || "\u2013") + p2(item(h2, "day", "golden").body))}
     ${bite.body ? block("\uAE30\uBD84 \uD480\uB9AC\uB294 \uD55C \uC785", p2(bite.body) + tags((bite.chips || []).map((c2) => `${c2.k} ${c2.v}`))) : ""}
     ${acts([action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"'), action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-3"')])}
@@ -14572,7 +14569,7 @@
     ${block("\uC7A0", p2(w2.sleep))}
     ${block("\uC6C0\uC9C1\uC784", p2(w2.workout || (w2.activity || [])[0] || ""))}
     ${block("\uB35C\uC5B4\uB0BC \uAC83", list(w2.avoid || []), "background:#fee2e2")}
-    ${block("\uC624\uB298 \uCC59\uAE38 \uC0C9\xB7\uBC29\uC704\xB7\uC790\uB9AC", p2(h2.golden || "") + p2(item(h2, "night", "bite").body, true))}
+    ${block("\uC624\uB298 \uCC59\uAE38 \uC0C9\xB7\uBC29\uC704\xB7\uC7A5\uC18C", p2(h2.golden || "") + p2(item(h2, "night", "bite").body, true))}
     ${acts([action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-4"'), action("\uD589\uC6B4 3\uC885", "detail", 'data-key="today-lucky"')])}
     ${close}`;
   }
@@ -17507,7 +17504,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.0.1",
+    version: "14.0.2",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
