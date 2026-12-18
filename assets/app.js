@@ -13356,7 +13356,7 @@
   var pad24 = (n2) => String(n2).padStart(2, "0");
   var decMark4 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   function card(inner, opt = {}) {
-    const { cls = "", style = "", tilt = "", id = "", attrs = "", tap = "", tapLabel = "\uC790\uC138\uD788", tapAt = "r" } = opt;
+    const { cls = "", style = "", tilt = "", id = "", attrs = "", tap = "", tapLabel = "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", tapAt = "r" } = opt;
     const tapAttr = tap ? ` data-act="detail" data-key="${tap}" role="button" tabindex="0"` : "";
     return `<div class="pt-card${tilt ? ` pt-tilt-${tilt}` : ""}${cls ? ` ${cls}` : ""}"${style ? ` style="${style}"` : ""}${id ? ` id="${id}"` : ""}${attrs ? ` ${attrs}` : ""}${tapAttr}>${inner}` + (tap ? `<div class="pt-tap${tapAt === "l" ? " l" : ""}">${tapText(tapLabel)}</div>` : "") + "</div>";
   }
@@ -13685,7 +13685,7 @@
   var rowLine = (k2, v3, n2 = 46) => `<div class="pt-rowline"><b>${es4(k2)}</b><span>${es4(clip(v3, n2))}</span></div>`;
   function paperDayInner(sel) {
     if (!sel) return `${lab("\uACE0\uB978 \uB0A0")}<div class="pt-big">\uB0A0\uC9DC\uB97C \uB20C\uB7EC \uBCF4\uC138\uC694</div>`;
-    const tapHint = `<span class="pt-tap">${tapText("\uC790\uC138\uD788")}</span>`;
+    const tapHint = `<span class="pt-tap">${tapText("\uD3BC\uCCD0\uC11C \uBCF4\uAE30")}</span>`;
     const red = sel.level === "bad" || sel.level === "caution";
     return `${lab(`${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.iljinLabel}`, red ? "#b91c1c" : "var(--pt-earth)")}
     <div class="pt-dayrow"><b>${sel.score}</b><span>\uC810</span><i>${es4(sel.levelWord)}</i></div>
@@ -13726,7 +13726,7 @@
         <div class="pt-big">${es4(clip(h2.summary.line, 34))}</div>
         <div class="pt-tags"><span class="pt-chip">${es4(h2.tierWord)}</span><span class="pt-chip">${decMark4(dec.code)} ${es4(dec.label)}</span></div>
         <div class="pt-hand-corner pt-hand-left">${hand(clip(h2.amulet, 16), 17)}</div>`,
-      { tilt: "l2", cls: "pt-tall", tap: "today-energy", tapLabel: "\uC790\uC138\uD788", style: `background:${EL_BG2[el2] || "var(--pt-water-bg)"}` }
+      { tilt: "l2", cls: "pt-tall", tap: "today-energy", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: `background:${EL_BG2[el2] || "var(--pt-water-bg)"}` }
     )}
       ${card(
       `${lab("\uD589\uC6B4 3\uC885", "var(--pt-earth)")}
@@ -13737,7 +13737,7 @@
           ${rowLine("\uC2DC\uAC04", h2.golden || "", 20)}
         </div>
         ${bite ? `<div class="pt-tip">${hand("\uD55C \uC785", 14)}<span>${es4(clip(bite, 30))}</span></div>` : ""}`,
-      { tilt: "l2", cls: "pt-tall", tap: "today-lucky", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-earth-bg)" }
+      { tilt: "l2", cls: "pt-tall", tap: "today-lucky", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
     )}
     </div>
     ${card(
@@ -13748,12 +13748,12 @@
     )}
     ${card(
       `${lab("\uBD84\uC57C\uBCC4 \uC6B4\uC138")}<div class="pt-rows">${pts.map(ptLine).join("")}</div>`,
-      { cls: "pt-slim", tap: "today-areas", tapLabel: "\uC790\uC138\uD788" }
+      { cls: "pt-slim", tap: "today-areas", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     ${card(
       `${lab("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", "var(--pt-earth)")}
       <div class="pt-mini-body">${es4(clip(hubItem(app2, "day", "week").body, 84))}</div>`,
-      { tilt: "r2", cls: "pt-slim pt-hidemid", tap: "today-quote", tapAt: "l", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r2", cls: "pt-slim pt-hidemid", tap: "today-quote", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
     )}
     <div class="pt-handcenter">${hand(clip(h2.summary.move, 30), 16)}</div>
     ${shareCta("today")}
@@ -13779,7 +13779,7 @@
         ${rowLine("\uC9D1\uC911", focus.body, 62)}
         ${rowLine("\uB534\uAE38", distract.body, 62)}
       </div>`,
-      { cls: "pt-slim", tap: "today-work", tapLabel: "\uC790\uC138\uD788" }
+      { cls: "pt-slim", tap: "today-work", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     ${card(
       `${lab("\uC624\uB298 \uACB0\uC815 \uC2E0\uD638\uB4F1", "#1d4ed8")}
@@ -13791,7 +13791,7 @@
       `${lab("\uC870\uC2EC\uD560 \uAC83", "#b91c1c")}
       <div class="pt-mini-body">${es4(clip(h2.summary.mistake, 62))}</div>
       ${stamp("\uC8FC\uC758", "right:8px;bottom:8px;font-size:10px;border-width:2px")}`,
-      { tilt: "r2", cls: "pt-slim", tap: "today-caution", tapAt: "l", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-fire-bg)" }
+      { tilt: "r2", cls: "pt-slim", tap: "today-caution", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fire-bg)" }
     )}
     ${card(
       `${lab("\uB0B4\uC77C\uC740 \uBBF8\uB9AC \uBCF4\uBA74", "var(--pt-earth)")}
@@ -13819,7 +13819,7 @@
         ${rowLine("\uB9D0\uD22C", talk.body, 64)}
         ${rowLine("\uAE08\uAE30", words.body, 64)}
       </div>`,
-      { cls: "pt-slim", tap: "today-people", tapLabel: "\uC790\uC138\uD788" }
+      { cls: "pt-slim", tap: "today-people", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     ${card(
       `${lab("\uC624\uB298 \uCEE8\uB514\uC158", "var(--pt-earth)")}
@@ -13834,7 +13834,7 @@
       ${meals.length ? `<div class="pt-sep" aria-hidden="true"></div>
         ${lab("\uC624\uB298 \uB07C\uB2C8", "var(--pt-earth)")}
         <div class="pt-rows">${meals.map((m2) => rowLine(m2.when, m2.menu, 46)).join("")}</div>` : ""}`,
-      { tilt: "l2", cls: "pt-slim", tap: "today-body", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
+      { tilt: "l2", cls: "pt-slim", tap: "today-body", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
       `${lab("\uC624\uB298 \uD574\uCE58\uC6B8 \uAC83")}
@@ -13921,13 +13921,13 @@
         <div class="pt-sub">${es4(sd.dayPoint)}</div>
         <div class="pt-tags">${tags2.map((t2) => `<span class="pt-chip">#${es4(t2)}</span>`).join("")}</div>
         <div class="pt-hand-corner">${hand(clip(sd.geukguk.plain, 14), 15)}</div>`,
-      { tilt: "l2", cls: "pt-tall", tap: "me-ilju", tapAt: "l", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
+      { tilt: "l2", cls: "pt-tall", tap: "me-ilju", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
     )}
       <div class="pt-col">
         ${card(`${lab("\uC77C\uAC04")}<div class="pt-big">${es4(day.stem)} ${es4(day.stemHanja)}</div>
-          <div class="pt-sub">${es4(elLab(day.stemElement))} \xB7 ${es4(stemImg.image || "")}</div>`, { tilt: "r2", cls: "pt-half", tap: "me-daystem", tapLabel: "\uC790\uC138\uD788" })}
+          <div class="pt-sub">${es4(elLab(day.stemElement))} \xB7 ${es4(stemImg.image || "")}</div>`, { tilt: "r2", cls: "pt-half", tap: "me-daystem", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" })}
         ${card(`${lab("\uBCC4\uBA85", "var(--pt-earth)")}<div class="pt-big">${es4(r2.character.nickname)}</div>
-          <div class="pt-sub">${es4(clip(r2.character.tag, 18))}</div>`, { tilt: "l2", cls: "pt-half", tap: "me-nickname", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-earth-bg)" })}
+          <div class="pt-sub">${es4(clip(r2.character.tag, 18))}</div>`, { tilt: "l2", cls: "pt-half", tap: "me-nickname", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" })}
       </div>
     </div>
     ${card(
@@ -13969,7 +13969,7 @@
     )}
     ${card(
       `${lab("\uB124 \uAE30\uB465\uC758 \uC2ED\uC131")}<div class="pt-rows">${pillarRows}</div>`,
-      { tilt: "l2", cls: "pt-slim", tap: "me-ilju", tapAt: "l", tapLabel: "\uC790\uC138\uD788" }
+      { tilt: "l2", cls: "pt-slim", tap: "me-ilju", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     ${card(
       `${lab("\uC2E0\uC0B4 \xB7 \uD575\uC2EC", "var(--pt-earth)")}
@@ -13998,7 +13998,7 @@
     return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC624\uD589\uACFC \uC131\uD5A5">
     ${topRow("\uC624\uD589\uACFC \uC131\uD5A5", handSide(sd.strength.innerPct != null ? `\uB0B4 \uD3B8 ${sd.strength.innerPct}%` : sd.strength.plain, 19))}
     ${card(`${lab("\uC624\uD589 \uBD84\uD3EC")}<div class="pt-bars">${bars2}</div>
-      <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-4"')}</div>`, { cls: "pt-slim", tap: "me-element", tapLabel: "\uC790\uC138\uD788" })}
+      <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-4"')}</div>`, { cls: "pt-slim", tap: "me-element", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" })}
     <div class="pt-grid2 pt-quad pt-grow">
       ${card(
       `${lab("\uC131\uACA9 \xB7 \uAC15\uC810")}<div class="pt-mini-body">${es4(clip(sd.strong.text, 44))}</div>`,
@@ -14038,17 +14038,17 @@
       <div class="pt-big">${es4(cur ? `${cur.stemGod} \uB300\uC6B4` : "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB300\uC6B4\uC774 \uC5F4\uB824\uC694")}</div>
       <div class="pt-sub">${es4(cur ? clip(cur.tip || sd.strength.desc, 52) : sd.strength.desc)}</div>
       ${sticker("\uC9C0\uAE08!", "right:12px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
-      { tilt: "l3", cls: "pt-slim", tap: "me-daeun", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
+      { tilt: "l3", cls: "pt-slim", tap: "me-daeun", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(`${lab("\uB300\uC6B4")}<div class="pt-tags">${chips}</div>
-      <div>${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')}</div>`, { cls: "pt-slim", tap: "me-daeun", tapLabel: "\uC790\uC138\uD788" })}
+      <div>${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')}</div>`, { cls: "pt-slim", tap: "me-daeun", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" })}
     ${card(
       `${lab(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${year.label || ""}`, "var(--pt-earth)")}
       <div class="pt-big">${es4(clip(year.head, 24))}</div>
       <div class="pt-sub">${es4(clip(year.body, 60))}</div>
       <div class="pt-tags"><span class="pt-chip">${es4(year.pillar || "")} ${es4(year.stemGod || "")}</span>
         <span class="pt-chip">\uC774\uB2EC ${es4(((_a = sd.month) == null ? void 0 : _a.pillar) || "")} ${es4(((_b = sd.month) == null ? void 0 : _b.stemGod) || "")}</span></div>`,
-      { tilt: "r3", cls: "pt-slim", tap: "me-year", tapAt: "l", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r3", cls: "pt-slim", tap: "me-year", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
     )}
     ${shareCta("me")}
   </section>`;
@@ -14091,7 +14091,7 @@
         <span class="pt-chip">${es4(b2.name)} \xB7 ${es4(daily.bondB || between.bondB || "")}</span>
       </div>
       ${sticker("\uC624\uB298!", "right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
-      { tilt: "l2", tap: "chemi-today", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-water-bg)" }
+      { tilt: "l2", tap: "chemi-today", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
     )}
     <div class="pt-grid2 pt-quad">
       ${card(
@@ -14136,19 +14136,19 @@
         ${rowLine(daily.rowLabels.place, daily.place, 40)}
         ${rowLine(daily.rowLabels.mood, daily.mood, 44)}
       </div>`,
-      { cls: "pt-slim", tap: "chemi-action2", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-water-bg)" }
+      { cls: "pt-slim", tap: "chemi-action2", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
     )}
     ${card(
       `${lab(`${daily.topicLabel}`)}
       <div class="pt-big pt-quote" id="pt-topic">\u201C${es4(clip(topic, 44))}\u201D</div>
       <div class="pt-tags">${chip("\uB2E4\uB978 \uC8FC\uC81C \u21BB", "topic-shuffle")}${hand(v3.rel === "\uB3D9\uB8CC" ? "\uB05D\uAE4C\uC9C0 \uB4E3\uACE0 \uD55C \uBC88\uB9CC \uB418\uBB3B\uAE30" : "\uB04A\uC9C0 \uB9D0\uACE0 \uB05D\uAE4C\uC9C0 \uB4E3\uAE30", 15)}</div>`,
-      { cls: "pt-slim", tap: "chemi-topics", tapAt: "l", tapLabel: "\uC790\uC138\uD788" }
+      { cls: "pt-slim", tap: "chemi-topics", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     ${card(
       `${lab(daily.cautionLabel, "#b91c1c")}
       <div class="pt-mini-body">${es4(clip(daily.caution, 58))}</div>
       <div class="pt-tags"><span class="pt-chip">\uD2B9\uC815 \uC0AC\uAC74\uC744 \uC608\uC5B8\uD558\uB294 \uAC8C \uC544\uB2C8\uC5D0\uC694</span></div>`,
-      { tilt: "r2", cls: "pt-slim", tap: "chemi-fight", tapAt: "l", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-fire-bg)" }
+      { tilt: "r2", cls: "pt-slim", tap: "chemi-fight", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fire-bg)" }
     )}
     ${card(
       `${lab("\uC774\uB807\uAC8C \uB9D0\uD574\uBCF4\uC138\uC694", "var(--pt-earth)")}
@@ -14207,7 +14207,7 @@
       </div>
       <div class="pt-rows">${rows2.map((r2) => rowLine(r2.k, r2.v, 54)).join("")}</div>
       <div class="pt-handcenter" style="margin-top:6px">${hand(mode === "work" ? daily.handMode : daily.handLife, 15)}</div>`,
-      { cls: "", tilt: "l2", tap: "chemi-us", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
+      { cls: "", tilt: "l2", tap: "chemi-us", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
       `${lab(daily.talkCardLabel, "var(--pt-earth)")}
@@ -14244,7 +14244,7 @@
       <div class="pt-big pt-big-2">${es4(a2.dayStem)}${es4(a2.dayBranch)} \xD7 ${es4(b2.dayStem)}${es4(b2.dayBranch)}</div>
       <div class="pt-sub">\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uC5EC\uB35F \uAE00\uC790\uB85C \uB450 \uC0AC\uB78C \uACB0\uC774 \uC5B4\uB514\uC11C \uD1B5\uD558\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uBD10\uC694. \uC624\uB298 \uAE30\uC6B4\uC740 \u2018\uC624\uB298\uCF00\uBBF8\u2019 \uD0ED\uC5D0 \uB530\uB85C \uB2F4\uC558\uC5B4\uC694.</div>
       <div class="pt-tags">${tags2.map((t2) => `<span class="pt-chip">#${es4(t2)}</span>`).join("")}<span class="pt-chip">${es4(rel)}</span></div>`,
-      { tilt: "l2", cls: "pt-slim", tap: "chemi-us", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-wood-bg)" }
+      { tilt: "l2", cls: "pt-slim", tap: "chemi-us", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
       `${lab("\uCF00\uBBF8 \uC9C0\uC218")}
@@ -14254,7 +14254,7 @@
       ${pair2.score >= 80 ? stamp("\uCF00\uBBF8 \uC778\uC99D", "right:14px;top:-12px;font-size:12px") : ""}
       <div class="pt-tags"><span class="pt-chip">${es4(pair2.how.badge || pair2.how.label)}</span></div>
       <div class="pt-handcenter" style="margin-top:auto; padding-top:8px">${hand("\uC22B\uC790\uBCF4\uB2E4 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0\uAC00 \uBA3C\uC800\uC608\uC694", 14)}</div>`,
-      { tilt: "r2", cls: "pt-slim pt-fill", tap: "chemi-score", tapAt: "l", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-fluoro)" }
+      { tilt: "r2", cls: "pt-slim pt-fill", tap: "chemi-score", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fluoro)" }
     )}
     ${card(
       `${lab("\uC810\uC218 \uAD6C\uC131")}
@@ -14264,7 +14264,7 @@
         ${rowLine("\uC624\uD589", pair2.elementLine || "", 44)}
       </div>
       <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-2"')}</div>`,
-      { cls: "pt-slim", tap: "chemi-score", tapLabel: "\uC790\uC138\uD788" }
+      { cls: "pt-slim", tap: "chemi-score", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
   </section>`;
   }
@@ -14299,7 +14299,7 @@
       <div class="pt-bars">${twoBars}</div>
       <div class="pt-sub">${es4(clip(pair2.elementLine || "", 60))}</div>
       ${fill2 ? `<div>${hand(clip(fill2, 30), 15)}</div>` : ""}`,
-      { cls: "pt-slim", tap: "chemi-us", tapLabel: "\uC790\uC138\uD788" }
+      { cls: "pt-slim", tap: "chemi-us", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     <div class="pt-grid2 pt-quad">
       ${card(
@@ -14309,7 +14309,7 @@
       ${card(
       `${lab("\uBD80\uB52A\uD788\uB294 \uC810", "#b91c1c")}<div class="pt-mini-body">${es4(clip(fightPoint, 48))}</div>
         ${stamp("\uC8FC\uC758", "right:8px;bottom:8px;font-size:10px;border-width:2px")}`,
-      { tilt: "r2", cls: "pt-third", tap: "chemi-fight", tapAt: "l", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-fire-bg)" }
+      { tilt: "r2", cls: "pt-third", tap: "chemi-fight", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fire-bg)" }
     )}
     </div>
     ${card(
@@ -14322,7 +14322,7 @@
         ${rowLine("\uC5B4\uC6B8\uB9AC\uB294 \uACF3", rem.place || "", 40)}
       </div>
       <div class="pt-tags">${chip("\uCC98\uBC29 \uC790\uC138\uD788", "open-prescription")}</div>`,
-      { cls: "pt-slim pt-grow", tap: "chemi-action2", tapLabel: "\uC790\uC138\uD788", style: "background:var(--pt-water-bg)" }
+      { cls: "pt-slim pt-grow", tap: "chemi-action2", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
     )}
   </section>`;
   }
@@ -17743,7 +17743,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.1.2",
+    version: "14.1.3",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
