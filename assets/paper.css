@@ -142,6 +142,11 @@
   font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   font-style: normal; font-size: 12px; line-height: 1; margin-left: 1px; transform: translateY(-1px);
 }
+/* '↻' — 저장된 사람 카드의 새로 입력 버튼. 손글씨 폰트에 글리프가 없어 산세리프로 그린다 */
+.pt-refresh-ar {
+  font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Apple Symbols', sans-serif;
+  font-style: normal; font-size: 12px; line-height: 1; display: inline-block; transform: translateY(.5px);
+}
 .pt-tap.l { right: auto; left: 10px; }
 /* 같은 카드 안에 손글씨 코너(부적·격)가 있으면 폭을 나눠 쓴다 — 두 글씨가 겹치지 않게 */
 .pt-card[data-act="detail"] .pt-hand-corner { max-width: 64%; }

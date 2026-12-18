@@ -13343,6 +13343,7 @@
   // src/ui/paper.js
   var es4 = (t2) => esc(safe(t2));
   var TAP_ARROW = '<i class="pt-tap-ar" aria-hidden="true"> \u203A</i>';
+  var REFRESH_ICON = '<i class="pt-refresh-ar" aria-hidden="true">\u21BB</i>';
   var tapText = (label) => `${es4(label)}${TAP_ARROW}`;
   var elLab = (e2) => ELEMENT_LABEL[e2] || e2 || "";
   var ELS2 = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
@@ -13399,7 +13400,7 @@
   function homePartnerValues(app2) {
     var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k;
     const id = (_a = app2.state.lastPair) == null ? void 0 : _a.bId;
-    const saved = id && app2.state.people.find((p3) => p3.id === id) || app2.state.people[app2.state.people.length - 1] || {};
+    const saved = id && app2.state.people.find((p3) => p3.id === id) || {};
     const dr = app2.ui.draftPartner || {};
     return {
       name: (_c = (_b = dr.name) != null ? _b : saved.name) != null ? _c : "",
@@ -13476,7 +13477,7 @@
     <div class="pt-frow pt-namerow" style="align-items:center">
       <span class="pt-pname">${es4(name)}</span>
       <span class="pt-sub pt-pmeta" style="margin:0">${es4(meta)}</span>
-      ${who === "me" ? '<button type="button" class="pt-chip" data-act="home-me-edit" data-target="me">\uC218\uC815</button>' : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${esc(id || "")}">\uC218\uC815</button>`}
+      ${who === "me" ? `<button type="button" class="pt-chip" data-act="home-me-reset" aria-label="\uC0C8\uB85C \uC785\uB825" title="\uC0C8\uB85C \uC785\uB825">${REFRESH_ICON}</button>` : `<button type="button" class="pt-chip" data-act="home-you-reset" data-id="${esc(id || "")}" aria-label="\uC0C8\uB85C \uC785\uB825" title="\uC0C8\uB85C \uC785\uB825">${REFRESH_ICON}</button>`}
     </div>
     <div class="pt-sub pt-birthline">${es4(birth || "")}${time ? ` \xB7 ${es4(time)}` : " \xB7 \uC2DC\uAC04 \uBAA8\uB984"}</div>
     ${relation ? `<div class="pt-tags pt-relsave" data-rel-save="${esc(id || "")}">
@@ -15619,7 +15620,9 @@
       app.yearChips = [];
     }
     let lp = app.state.lastPair;
-    if (!lp && app.me && app.people[0]) {
+    const noAutoPair = app.ui.noAutoPair === true;
+    app.ui.noAutoPair = false;
+    if (!lp && app.me && app.people[0] && !noAutoPair) {
       lp = { aId: "me", bId: app.people[0].id };
       app.state.lastPair = lp;
     }
@@ -15630,7 +15633,7 @@
     } else {
       app.pair = null;
     }
-    if (!app.pair && app.me && app.people[0]) {
+    if (!app.pair && app.me && app.people[0] && !noAutoPair) {
       app.state.lastPair = { aId: "me", bId: app.people[0].id };
       app.pair = analyzePair(app.me, app.people[0], app.today);
     }
@@ -16586,7 +16589,7 @@ ${pair2.band.line}
     el2.click();
   });
   document.addEventListener("click", async (ev) => {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
     const el2 = ev.target.closest("[data-act]");
     if (!el2) return;
     const act = el2.dataset.act;
@@ -17203,6 +17206,47 @@ ${pair2.band.line}
       render();
       return;
     }
+    if (act === "home-me-reset") {
+      app.state.me = null;
+      app.ui.draft = null;
+      app.ui.homeEditMe = false;
+      app.self = null;
+      app.flow = null;
+      app.sajuDetail = null;
+      app.todayFortune = null;
+      app.todayHub = null;
+      app.wellbeing = null;
+      app.dailyWellbeing = null;
+      app.calendar = null;
+      app.calendarDay = null;
+      app.yearChips = [];
+      app.selfDataUrl = null;
+      app.todayDataUrl = null;
+      app.longDataUrl = {};
+      save();
+      toast("\uB0B4 \uC815\uBCF4\uB97C \uBE44\uC6E0\uC5B4\uC694 \xB7 \uC0C8\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694");
+      render();
+      return;
+    }
+    if (act === "home-you-reset") {
+      const id = el2.dataset.id || ((_m = app.state.lastPair) == null ? void 0 : _m.bId) || "";
+      if (id === PREVIEW_ID) {
+        toast("\uC608\uC2DC\uB294 \uC800\uC7A5\uB418\uC9C0 \uC54A\uC544\uC694 \xB7 \uC0AC\uB78C \uCD94\uAC00\uB85C \uC9C1\uC811 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694", { ms: 2800 });
+        return;
+      }
+      if (id) app.state.people = app.state.people.filter((p3) => p3.id !== id);
+      app.state.lastPair = null;
+      app.ui.draftPartner = null;
+      app.ui.noAutoPair = true;
+      app.pair = null;
+      if (app.scores && id) delete app.scores[id];
+      app.shareDataUrl = null;
+      app.longDataUrl = {};
+      save();
+      toast("\uC0C1\uB300 \uC815\uBCF4\uB97C \uBE44\uC6E0\uC5B4\uC694 \xB7 \uC0C8\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694");
+      render();
+      return;
+    }
     if (act === "home-me-cancel") {
       app.ui.homeEditMe = false;
       app.ui.draft = null;
@@ -17242,14 +17286,14 @@ ${pair2.band.line}
     if (act === "remove-person") {
       const id = el2.dataset.id;
       app.state.people = app.state.people.filter((p3) => p3.id !== id);
-      const wasOpen = ((_m = app.state.lastPair) == null ? void 0 : _m.bId) === id;
+      const wasOpen = ((_n = app.state.lastPair) == null ? void 0 : _n.bId) === id;
       if (wasOpen) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
       save();
       toast("\uC0AD\uC81C\uD588\uC5B4\uC694");
       if (PAIR_TABS2.includes(app.tab) && app.ui.pairOpen) {
-        const nextId = wasOpen ? ((_n = app.state.lastPair) == null ? void 0 : _n.bId) || "" : ((_o = app.state.lastPair) == null ? void 0 : _o.bId) || "";
+        const nextId = wasOpen ? ((_o = app.state.lastPair) == null ? void 0 : _o.bId) || "" : ((_p = app.state.lastPair) == null ? void 0 : _p.bId) || "";
         closeSheetTo(app.tab, nextId);
         return;
       }
@@ -17275,7 +17319,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "invite-save") {
-      if (!app.state.me && ((_p = app.inviteSaved) == null ? void 0 : _p.me)) app.state.me = app.inviteSaved.me;
+      if (!app.state.me && ((_q = app.inviteSaved) == null ? void 0 : _q.me)) app.state.me = app.inviteSaved.me;
       const inv = app.invite;
       const invName = String((inv == null ? void 0 : inv.n) || "").trim() || "\uCE5C\uAD6C";
       if (inv && !app.state.people.some((p3) => p3.birth === inv.b && p3.name === invName)) {
@@ -17297,7 +17341,7 @@ ${pair2.band.line}
       app.invite = null;
       app.inviteSaved = null;
       app.ui.pairOpen = true;
-      navigate("todaychemi", ((_q = app.state.lastPair) == null ? void 0 : _q.bId) || "", { replace: true });
+      navigate("todaychemi", ((_r = app.state.lastPair) == null ? void 0 : _r.bId) || "", { replace: true });
       return;
     }
     if (act === "invite-restart") {
@@ -17679,7 +17723,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.1.0",
+    version: "14.1.1",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

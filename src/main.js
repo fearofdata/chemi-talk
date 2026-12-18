@@ -325,7 +325,10 @@ function derive() {
   }
 
   let lp = app.state.lastPair;
-  if (!lp && app.me && app.people[0]) {
+  /* v14.1.1 — `상대 ↻`로 비운 직후 한 번은 남은 사람을 자동으로 다시 물리지 않는다 */
+  const noAutoPair = app.ui.noAutoPair === true;
+  app.ui.noAutoPair = false;
+  if (!lp && app.me && app.people[0] && !noAutoPair) {
     lp = { aId: 'me', bId: app.people[0].id };
     app.state.lastPair = lp;
   }
@@ -337,7 +340,7 @@ function derive() {
     app.pair = null;
   }
   /* 마지막으로 보던 사람이 지워졌으면 첫 사람으로 */
-  if (!app.pair && app.me && app.people[0]) {
+  if (!app.pair && app.me && app.people[0] && !noAutoPair) {
     app.state.lastPair = { aId: 'me', bId: app.people[0].id };
     app.pair = analyzePair(app.me, app.people[0], app.today);
   }
@@ -2089,6 +2092,49 @@ document.addEventListener('click', async (ev) => {
     render();
     return;
   }
+  /* v14.1.1 — 홈 `나 · ME` ↻: 내 정보·캐시·미리보기를 모두 지우고 빈 입력 칸으로 */
+  if (act === 'home-me-reset') {
+    app.state.me = null;
+    app.ui.draft = null;
+    app.ui.homeEditMe = false;
+    app.self = null;
+    app.flow = null;
+    app.sajuDetail = null;
+    app.todayFortune = null;
+    app.todayHub = null;
+    app.wellbeing = null;
+    app.dailyWellbeing = null;
+    app.calendar = null;
+    app.calendarDay = null;
+    app.yearChips = [];
+    app.selfDataUrl = null;
+    app.todayDataUrl = null;
+    app.longDataUrl = {};
+    save();
+    d.toast('내 정보를 비웠어요 · 새로 입력해 주세요');
+    render();
+    return;
+  }
+  /* v14.1.1 — 홈 `상대 · YOU` ↻: 그 사람을 목록·현재 케미·캐시에서 지우고 빈 입력 칸으로 */
+  if (act === 'home-you-reset') {
+    const id = el.dataset.id || app.state.lastPair?.bId || '';
+    if (id === PREVIEW_ID) {
+      d.toast('예시는 저장되지 않아요 · 사람 추가로 직접 등록해 주세요', { ms: 2800 });
+      return;
+    }
+    if (id) app.state.people = app.state.people.filter((p) => p.id !== id);
+    app.state.lastPair = null;
+    app.ui.draftPartner = null;
+    app.ui.noAutoPair = true;
+    app.pair = null;
+    if (app.scores && id) delete app.scores[id];
+    app.shareDataUrl = null;
+    app.longDataUrl = {};
+    save();
+    d.toast('상대 정보를 비웠어요 · 새로 입력해 주세요');
+    render();
+    return;
+  }
   if (act === 'home-me-cancel') {
     app.ui.homeEditMe = false;
     app.ui.draft = null;
@@ -2521,7 +2567,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '14.1.0',
+  version: '14.1.1',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "14.1.0",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 카드 `자세히` 통일 · 대화 주제 풀 정리 · 강약·격 일치 · 형제·자매 성별 호칭 · 탭별 저장 이미지 4분리 (v14.1.0)",
+  "version": "14.1.1",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 홈 나·상대 카드 ↻ 새로 입력 — 누르면 저장값·캐시를 비우고 빈 입력 칸으로 (v14.1.1)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

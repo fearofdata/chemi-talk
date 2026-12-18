@@ -26,6 +26,8 @@ const es = (t) => d.esc(safe(t));
 /* 누를 수 있는 카드의 화살표 — Gaegu·Nanum Pen Script에 '›' 글리프가 없어
    화살표만 시스템 산세리프로 그린다 (화면에는 `자세히 ›`) */
 const TAP_ARROW = '<i class="pt-tap-ar" aria-hidden="true"> ›</i>';
+/* ↻(새로 입력) — 손글씨 폰트에 글리프가 없어 시스템 산세리프로 그린다 */
+const REFRESH_ICON = '<i class="pt-refresh-ar" aria-hidden="true">↻</i>';
 const tapText = (label) => `${es(label)}${TAP_ARROW}`;
 const elLab = (e) => ELEMENT_LABEL[e] || e || '';
 const ELS = ['목', '화', '토', '금', '수'];
@@ -113,8 +115,9 @@ function normBirth(v) {
 }
 
 function homePartnerValues(app) {
+  /* v14.1.1 — `상대 ↻`로 비운 뒤에는 남은 사람의 저장값으로 카드를 다시 채우지 않는다 */
   const id = app.state.lastPair?.bId;
-  const saved = (id && app.state.people.find((p) => p.id === id)) || app.state.people[app.state.people.length - 1] || {};
+  const saved = (id && app.state.people.find((p) => p.id === id)) || {};
   const dr = app.ui.draftPartner || {};
   return {
     name: dr.name ?? saved.name ?? '',
@@ -190,7 +193,7 @@ function homePersonCard({ prefix, who, kicker, person = {}, withRelation = false
 }
 
 /** 홈 — 큰 케미 로고 · 두 갈래 토글 · 나/상대 종이 카드 */
-/** 저장된 사람 한 장 — 이름·생일·시간을 종이에 적어 두고 '수정' 칩만 남긴다 */
+/** 저장된 사람 한 장 — 이름·생일·시간을 종이에 적어 두고 '↻ 새로 입력' 칩만 남긴다 */
 function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation, id, tilt, bg, note }) {
   const meta = [gender === 'M' ? '남성' : '여성', cal === 'lunar' ? '음력' : '양력'].filter(Boolean).join(' · ');
   const tapeStyle = who === 'you' ? 'right:14px;top:-15px;transform:rotate(4deg)' : 'left:14px;top:-15px;transform:rotate(-5deg)';
@@ -200,8 +203,8 @@ function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation
       <span class="pt-pname">${es(name)}</span>
       <span class="pt-sub pt-pmeta" style="margin:0">${es(meta)}</span>
       ${who === 'me'
-    ? '<button type="button" class="pt-chip" data-act="home-me-edit" data-target="me">수정</button>'
-    : `<button type="button" class="pt-chip" data-act="open-edit-person" data-id="${d.esc(id || '')}">수정</button>`}
+    ? `<button type="button" class="pt-chip" data-act="home-me-reset" aria-label="새로 입력" title="새로 입력">${REFRESH_ICON}</button>`
+    : `<button type="button" class="pt-chip" data-act="home-you-reset" data-id="${d.esc(id || '')}" aria-label="새로 입력" title="새로 입력">${REFRESH_ICON}</button>`}
     </div>
     <div class="pt-sub pt-birthline">${es(birth || '')}${time ? ` · ${es(time)}` : ' · 시간 모름'}</div>
     ${relation ? `<div class="pt-tags pt-relsave" data-rel-save="${d.esc(id || '')}">
@@ -292,7 +295,8 @@ export function renderHome(app) {
   const now = app.todayDate || new Date();
   const meName = app.state.me?.name || '나';
   /* v14.0.1 — 홈 왼쪽 `나 · ME`의 `수정`은 별도 시트 대신 그 카드가 입력 칸으로 바뀐다.
-     오른쪽 `상대 · YOU` 카드와 같은 종이 톤·같은 칸 순서를 쓴다. */
+     오른쪽 `상대 · YOU` 카드와 같은 종이 톤·같은 칸 순서를 쓴다.
+     v14.1.1 — 저장된 카드의 버튼은 `↻`(새로 입력): 누르면 저장값·캐시를 지우고 빈 입력 칸으로 돌아간다. */
   const editingMe = Boolean(app.ui.homeEditMe);
   const meCol = (prefix) => (editingMe
     ? homePersonCard({ prefix, who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3', editing: true })
