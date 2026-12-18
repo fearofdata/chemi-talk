@@ -16,7 +16,6 @@
 import { ELEMENT_LABEL } from '../core/saju.js';
 import { STEM_IMAGE } from '../content/sajuReport.js';
 import { RELATIONS, relationOf, voiceLabelFor, relationSelectHtml } from '../content/relation.js';
-import { talkOf } from '../core/scoring.js';
 import { dayOf } from '../core/calendarMonth.js';
 import { pairView } from './views.js';
 import { calcBasis } from './evidence.js';
@@ -45,9 +44,11 @@ const decMark = (code) => ({ O: '○', X: '×', '△': '△' }[code] || code || 
 
 /** 카드 한 장 — 종이 · 잉크 테두리 · 살짝 기울임
  *  tap: 누르면 열리는 종이 상세 시트 키(v12.1) — 카드 아래에 손글씨 힌트를 남긴다
+ *  tapLabel: 누를 수 있는 카드는 모두 `자세히`로 통일 (화살표는 CSS가 그린다 —
+ *  Gaegu·Nanum Pen Script에 '›' 글리프가 없어 iOS 사파리에서 빈칸으로 보이기 때문)
  */
 function card(inner, opt = {}) {
-  const { cls = '', style = '', tilt = '', id = '', attrs = '', tap = '', tapLabel = '자세히 보기', tapAt = 'r' } = opt;
+  const { cls = '', style = '', tilt = '', id = '', attrs = '', tap = '', tapLabel = '자세히', tapAt = 'r' } = opt;
   const tapAttr = tap ? ` data-act="detail" data-key="${tap}" role="button" tabindex="0"` : '';
   return `<div class="pt-card${tilt ? ` pt-tilt-${tilt}` : ''}${cls ? ` ${cls}` : ''}"`
     + `${style ? ` style="${style}"` : ''}${id ? ` id="${id}"` : ''}${attrs ? ` ${attrs}` : ''}${tapAttr}>${inner}`
@@ -225,16 +226,24 @@ export function homePreviewInner(kind, info) {
     <div class="pt-pv-t">“${es(info.line || '')}”</div>`;
 }
 
-/** 결과 화면 큰 공유 CTA — 포스터 PNG 저장 · 초대 링크 · 카톡·인스타용 카드 */
+/** 결과 화면 공유 CTA — 탭마다 그 탭 내용만 담은 한 장을 따로 저장한다 (v14.1)
+ *  today(오늘) · me(내사주) · todayChemi(오늘케미) · chemi(케미궁합)
+ */
+const SHARE_KINDS = {
+  today: { cls: 'today', label: '📸 오늘 결과 저장하고 공유하기', preview: '🖼 오늘 이미지 미리보기' },
+  me: { cls: 'me', label: '📸 내 사주 저장하고 공유하기', preview: '🖼 내 사주 이미지 미리보기' },
+  todayChemi: { cls: 'todaychemi', label: '📸 오늘 케미 저장하고 공유하기', preview: '🖼 오늘 케미 이미지 미리보기' },
+  chemi: { cls: 'chemi', label: '📸 케미궁합 저장하고 공유하기', preview: '🖼 케미궁합 이미지 미리보기' },
+};
+
 function shareCta(kind) {
-  const isMe = kind === 'me';
-  return `<div class="pt-share ${isMe ? 'me' : 'chemi'}" data-share="${kind}">
-    <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${kind}">📸 결과 이미지 저장하고 공유하기</button>
+  const k = SHARE_KINDS[kind] ? kind : 'chemi';
+  const L = SHARE_KINDS[k];
+  return `<div class="pt-share ${L.cls}" data-share="${k}">
+    <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${k}">${L.label}</button>
     <div class="pt-share-sub">
       <button type="button" class="pt-share-subbtn" data-act="open-invite">🔗 초대 링크 보내기</button>
-      ${isMe
-    ? '<button type="button" class="pt-share-subbtn" data-act="open-self-share">🖼 전체 이미지 미리보기</button>'
-    : '<button type="button" class="pt-share-subbtn" data-act="open-share">🖼 전체 이미지 미리보기</button>'}
+      <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k}">${L.preview}</button>
     </div>
   </div>`;
 }
@@ -424,7 +433,7 @@ const rowLine = (k, v, n = 46) => `<div class="pt-rowline"><b>${es(k)}</b><span>
 /** 고른 날 하루 — 달력에서 날짜를 누르면 이 카드가 갈아끼워진다 */
 export function paperDayInner(sel) {
   if (!sel) return `${lab('고른 날')}<div class="pt-big">날짜를 눌러 보세요</div>`;
-  const tapHint = '<span class="pt-tap">이 날 자세히</span>';
+  const tapHint = '<span class="pt-tap">자세히</span>';
   const red = sel.level === 'bad' || sel.level === 'caution';
   return `${lab(`${sel.month}월 ${sel.day}일 · ${sel.iljinLabel}`, red ? '#b91c1c' : 'var(--pt-earth)')}
     <div class="pt-dayrow"><b>${sel.score}</b><span>점</span><i>${es(sel.levelWord)}</i></div>
@@ -484,19 +493,19 @@ function todayScorePage(app) {
           ${rowLine('시간', h.golden || '', 20)}
         </div>
         ${bite ? `<div class="pt-tip">${hand('한 입', 14)}<span>${es(clip(bite, 30))}</span></div>` : ''}`,
-    { tilt: 'l2', cls: 'pt-tall', tap: 'today-lucky', tapLabel: '여기로!', style: 'background:var(--pt-earth-bg)' })}
+    { tilt: 'l2', cls: 'pt-tall', tap: 'today-lucky', tapLabel: '자세히', style: 'background:var(--pt-earth-bg)' })}
     </div>
     ${card(`${lab('오전 · 오후 · 밤', 'var(--pt-earth)')}
       <div class="pt-rows">${timeRows.map((r) => rowLine(r.k, r.v, 62)).join('')}</div>
       <div class="pt-tags">${chip('시간대 더 보기', 'open-flow-sheet')}</div>`,
     { tilt: 'r2', cls: 'pt-slim', style: 'background:var(--pt-earth-bg)' })}
     ${card(`${lab('분야별 운세')}<div class="pt-rows">${pts.map(ptLine).join('')}</div>`,
-    { cls: 'pt-slim', tap: 'today-areas', tapLabel: '분야별로 더 보기' })}
+    { cls: 'pt-slim', tap: 'today-areas', tapLabel: '자세히' })}
     ${card(`${lab('이번 주에서 오늘', 'var(--pt-earth)')}
       <div class="pt-mini-body">${es(clip(hubItem(app, 'day', 'week').body, 84))}</div>`,
-    { tilt: 'r2', cls: 'pt-slim pt-hidemid', tap: 'today-quote', tapAt: 'l', tapLabel: '이번 주 운세', style: 'background:var(--pt-earth-bg)' })}
+    { tilt: 'r2', cls: 'pt-slim pt-hidemid', tap: 'today-quote', tapAt: 'l', tapLabel: '자세히', style: 'background:var(--pt-earth-bg)' })}
     <div class="pt-handcenter">${hand(clip(h.summary.move, 30), 16)}</div>
-    ${shareCta('me')}
+    ${shareCta('today')}
   </section>`;
 }
 
@@ -520,7 +529,7 @@ function todayWorkPage(app) {
         ${rowLine('집중', focus.body, 62)}
         ${rowLine('딴길', distract.body, 62)}
       </div>`,
-    { cls: 'pt-slim', tap: 'today-work', tapLabel: '일·돈 자세히' })}
+    { cls: 'pt-slim', tap: 'today-work', tapLabel: '자세히' })}
     ${card(`${lab('오늘 결정 신호등', '#1d4ed8')}
       <div class="pt-big">${decMark(dec.code)} ${es(dec.label)}</div>
       <div class="pt-sub">${es(clip(dec.why, 76))}</div>`,
@@ -528,7 +537,7 @@ function todayWorkPage(app) {
     ${card(`${lab('조심할 것', '#b91c1c')}
       <div class="pt-mini-body">${es(clip(h.summary.mistake, 62))}</div>
       ${stamp('주의', 'right:8px;bottom:8px;font-size:10px;border-width:2px')}`,
-    { tilt: 'r2', cls: 'pt-slim', tap: 'today-caution', tapAt: 'l', tapLabel: '왜 조심?', style: 'background:var(--pt-fire-bg)' })}
+    { tilt: 'r2', cls: 'pt-slim', tap: 'today-caution', tapAt: 'l', tapLabel: '자세히', style: 'background:var(--pt-fire-bg)' })}
     ${card(`${lab('내일은 미리 보면', 'var(--pt-earth)')}
       <div class="pt-big pt-big-2">내일 ${tm.score ?? '–'}점</div>
       <div class="pt-tags"><span class="pt-chip">${es(tm.tierWord || '')}</span><span class="pt-chip">${es(tm.label || tomorrow.chip || '내일')}</span></div>
@@ -555,7 +564,7 @@ function todayPeoplePage(app) {
         ${rowLine('말투', talk.body, 64)}
         ${rowLine('금기', words.body, 64)}
       </div>`,
-    { cls: 'pt-slim', tap: 'today-people', tapLabel: '사람 자세히' })}
+    { cls: 'pt-slim', tap: 'today-people', tapLabel: '자세히' })}
     ${card(`${lab('오늘 컨디션', 'var(--pt-earth)')}
       <div class="pt-mini-body">${es(clip(w?.today?.condition?.line || w?.today?.condition?.label || '', 64))}</div>
       <div class="pt-rows">
@@ -568,7 +577,7 @@ function todayPeoplePage(app) {
       ${meals.length ? `<div class="pt-sep" aria-hidden="true"></div>
         ${lab('오늘 끼니', 'var(--pt-earth)')}
         <div class="pt-rows">${meals.map((m) => rowLine(m.when, m.menu, 46)).join('')}</div>` : ''}`,
-    { tilt: 'l2', cls: 'pt-slim', tap: 'today-body', tapLabel: '오늘 컨디션 자세히', style: 'background:var(--pt-wood-bg)' })}
+    { tilt: 'l2', cls: 'pt-slim', tap: 'today-body', tapLabel: '자세히', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab('오늘 해치울 것')}
       <div class="pt-checks">${checks.map((c) => `<button type="button" class="pt-check${app.checks?.[c.id] ? ' on' : ''}" data-act="check-item" data-check="${c.id}">${es(c.text)}</button>`).join('')}</div>
       ${sticker('할 일', 'right:8px;top:-11px;transform:rotate(6deg);background:#fef9c3')}`,
@@ -658,12 +667,12 @@ function mePillarsPage(app) {
         <div class="pt-sub">${es(sd.dayPoint)}</div>
         <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}</div>
         <div class="pt-hand-corner">${hand(clip(sd.geukguk.plain, 14), 15)}</div>`,
-    { tilt: 'l2', cls: 'pt-tall', tap: 'me-ilju', tapAt: 'l', tapLabel: '일주 풀이', style: 'background:var(--pt-wood-bg)' })}
+    { tilt: 'l2', cls: 'pt-tall', tap: 'me-ilju', tapAt: 'l', tapLabel: '자세히', style: 'background:var(--pt-wood-bg)' })}
       <div class="pt-col">
         ${card(`${lab('일간')}<div class="pt-big">${es(day.stem)} ${es(day.stemHanja)}</div>
-          <div class="pt-sub">${es(elLab(day.stemElement))} · ${es(stemImg.image || '')}</div>`, { tilt: 'r2', cls: 'pt-half', tap: 'me-daystem', tapLabel: '일간 자세히' })}
+          <div class="pt-sub">${es(elLab(day.stemElement))} · ${es(stemImg.image || '')}</div>`, { tilt: 'r2', cls: 'pt-half', tap: 'me-daystem', tapLabel: '자세히' })}
         ${card(`${lab('별명', 'var(--pt-earth)')}<div class="pt-big">${es(r.character.nickname)}</div>
-          <div class="pt-sub">${es(clip(r.character.tag, 18))}</div>`, { tilt: 'l2', cls: 'pt-half', tap: 'me-nickname', tapLabel: '왜 이 별명?', style: 'background:var(--pt-earth-bg)' })}
+          <div class="pt-sub">${es(clip(r.character.tag, 18))}</div>`, { tilt: 'l2', cls: 'pt-half', tap: 'me-nickname', tapLabel: '자세히', style: 'background:var(--pt-earth-bg)' })}
       </div>
     </div>
     ${card(`${lab(`사주 여덟 글자 ${sd.hasHour ? '' : '· 시주 비어 있음'}`)}${hand('누르면 기둥 풀이', 15)}
@@ -701,7 +710,7 @@ function meTenGodPage(app) {
       <div>${hand(`${sd.godTopLabel} 쪽이 제일 두꺼워요`, 16)}</div>`,
     { cls: 'pt-slim' })}
     ${card(`${lab('네 기둥의 십성')}<div class="pt-rows">${pillarRows}</div>`,
-    { tilt: 'l2', cls: 'pt-slim', tap: 'me-ilju', tapAt: 'l', tapLabel: '기둥 풀이' })}
+    { tilt: 'l2', cls: 'pt-slim', tap: 'me-ilju', tapAt: 'l', tapLabel: '자세히' })}
     ${card(`${lab('신살 · 핵심', 'var(--pt-earth)')}
       <div class="pt-tags">${salChips || '<span class="pt-chip">눈에 띄는 신살은 없어요</span>'}</div>
       ${core[0] ? `<div class="pt-sub">${es(clip(core[0].plain, 70))}</div>` : `<div class="pt-sub">${es('이 판에서는 크게 튀는 신살 없이 담백한 편이에요.')}</div>`}`,
@@ -727,9 +736,9 @@ function meElementPage(app) {
   const fit = String(sd.geukguk.fit || '').split(' · ').filter(Boolean);
 
   return `<section class="pt-pg pt-grain" data-page="3" data-label="오행과 성향">
-    ${topRow('오행과 성향', handSide(sd.strength.score != null ? `균형 ${sd.strength.score}점` : sd.strength.plain, 19))}
+    ${topRow('오행과 성향', handSide(sd.strength.innerPct != null ? `내 편 ${sd.strength.innerPct}%` : sd.strength.plain, 19))}
     ${card(`${lab('오행 분포')}<div class="pt-bars">${bars}</div>
-      <div class="pt-tags">${chip('사주 근거', 'open-why', 'data-why="me-4"')}</div>`, { cls: 'pt-slim', tap: 'me-element', tapLabel: '오행 자세히' })}
+      <div class="pt-tags">${chip('사주 근거', 'open-why', 'data-why="me-4"')}</div>`, { cls: 'pt-slim', tap: 'me-element', tapLabel: '자세히' })}
     <div class="pt-grid2 pt-quad pt-grow">
       ${card(`${lab('성격 · 강점')}<div class="pt-mini-body">${es(clip(sd.strong.text, 44))}</div>`,
     { tilt: 'l2', cls: 'pt-third', tap: 'me-strong', style: 'background:var(--pt-wood-bg)' })}
@@ -762,15 +771,16 @@ function meDaeunPage(app) {
       <div class="pt-big">${es(cur ? `${cur.stemGod} 대운` : '시간을 넣으면 대운이 열려요')}</div>
       <div class="pt-sub">${es(cur ? clip(cur.tip || sd.strength.desc, 52) : sd.strength.desc)}</div>
       ${sticker('지금!', 'right:12px;top:-12px;transform:rotate(7deg);background:#fef9c3')}`,
-    { tilt: 'l3', cls: 'pt-slim', tap: 'me-daeun', tapLabel: '10년 대운 자세히', style: 'background:var(--pt-wood-bg)' })}
+    { tilt: 'l3', cls: 'pt-slim', tap: 'me-daeun', tapLabel: '자세히', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab('대운')}<div class="pt-tags">${chips}</div>
-      <div>${chip('사주 근거', 'open-why', 'data-why="me-7"')}</div>`, { cls: 'pt-slim', tap: 'me-daeun', tapLabel: '대운 타임라인' })}
+      <div>${chip('사주 근거', 'open-why', 'data-why="me-7"')}</div>`, { cls: 'pt-slim', tap: 'me-daeun', tapLabel: '자세히' })}
     ${card(`${lab(`올해 운세 · ${year.label || ''}`, 'var(--pt-earth)')}
       <div class="pt-big">${es(clip(year.head, 24))}</div>
       <div class="pt-sub">${es(clip(year.body, 60))}</div>
       <div class="pt-tags"><span class="pt-chip">${es(year.pillar || '')} ${es(year.stemGod || '')}</span>
         <span class="pt-chip">이달 ${es(sd.month?.pillar || '')} ${es(sd.month?.stemGod || '')}</span></div>`,
-    { tilt: 'r3', cls: 'pt-slim', tap: 'me-year', tapLabel: '올해·이달 운세 자세히', style: 'background:var(--pt-earth-bg)' })}
+    { tilt: 'r3', cls: 'pt-slim', tap: 'me-year', tapAt: 'l', tapLabel: '자세히', style: 'background:var(--pt-earth-bg)' })}
+    ${shareCta('me')}
   </section>`;
 }
 
@@ -817,7 +827,7 @@ function pairTodayPage(app) {
         <span class="pt-chip">${es(b.name)} · ${es(daily.bondB || between.bondB || '')}</span>
       </div>
       ${sticker('오늘!', 'right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3')}`,
-    { tilt: 'l2', tap: 'chemi-today', tapLabel: `${daily.pageLabel} 자세히`, style: 'background:var(--pt-water-bg)' })}
+    { tilt: 'l2', tap: 'chemi-today', tapLabel: '자세히', style: 'background:var(--pt-water-bg)' })}
     <div class="pt-grid2 pt-quad">
       ${card(`${lab(daily.stateLabel)}
         <div class="pt-mini-body">${es(clip(daily.stateLine, 46))}</div>
@@ -856,15 +866,15 @@ function pairTodayPlanPage(app) {
         ${rowLine(daily.rowLabels.place, daily.place, 40)}
         ${rowLine(daily.rowLabels.mood, daily.mood, 44)}
       </div>`,
-    { cls: 'pt-slim', tap: 'chemi-action2', tapLabel: '챙길 점 자세히', style: 'background:var(--pt-water-bg)' })}
+    { cls: 'pt-slim', tap: 'chemi-action2', tapLabel: '자세히', style: 'background:var(--pt-water-bg)' })}
     ${card(`${lab(`${daily.topicLabel}`)}
       <div class="pt-big pt-quote" id="pt-topic">“${es(clip(topic, 44))}”</div>
       <div class="pt-tags">${chip('다른 주제 ↻', 'topic-shuffle')}${hand(v.rel === '동료' ? '끝까지 듣고 한 번만 되묻기' : '끊지 말고 끝까지 듣기', 15)}</div>`,
-    { cls: 'pt-slim', tap: 'chemi-topics', tapAt: 'l', tapLabel: '주제 더 보기' })}
+    { cls: 'pt-slim', tap: 'chemi-topics', tapAt: 'l', tapLabel: '자세히' })}
     ${card(`${lab(daily.cautionLabel, '#b91c1c')}
       <div class="pt-mini-body">${es(clip(daily.caution, 58))}</div>
       <div class="pt-tags"><span class="pt-chip">특정 사건을 예언하는 게 아니에요</span></div>`,
-    { tilt: 'r2', cls: 'pt-slim', tap: 'chemi-fight', tapAt: 'l', tapLabel: '어디서 부딪히나', style: 'background:var(--pt-fire-bg)' })}
+    { tilt: 'r2', cls: 'pt-slim', tap: 'chemi-fight', tapAt: 'l', tapLabel: '자세히', style: 'background:var(--pt-fire-bg)' })}
     ${card(`${lab('이렇게 말해보세요', 'var(--pt-earth)')}
       <div class="pt-big pt-quote">“${es(clip(v.praiseLine || v.rem.praise?.say || '', 52))}”</div>
       <div class="pt-sub">${es(clip(v.praise?.point || '', 52))}</div>
@@ -927,7 +937,7 @@ function pairModePage(app) {
       </div>
       <div class="pt-rows">${rows.map((r) => rowLine(r.k, r.v, 54)).join('')}</div>
       <div class="pt-handcenter" style="margin-top:6px">${hand(mode === 'work' ? daily.handMode : daily.handLife, 15)}</div>`,
-    { cls: '', tilt: 'l2', tap: 'chemi-us', tapLabel: '사주로 본 두 사람', style: 'background:var(--pt-wood-bg)' })}
+    { cls: '', tilt: 'l2', tap: 'chemi-us', tapLabel: '자세히', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab(daily.talkCardLabel, 'var(--pt-earth)')}
       <div class="pt-rows">
         ${rowLine(a.name, speakText(daily.talkA, a.name), 56)}
@@ -939,6 +949,7 @@ function pairModePage(app) {
       <button type="button" class="pt-btn" data-act="go-chemi-fit">케미궁합 자세히 보기</button>
       <button type="button" class="pt-btn-sub" data-act="go-home">상대 바꾸기</button>
     </div>
+    ${shareCta('todayChemi')}
   </section>`;
 }
 
@@ -967,7 +978,7 @@ function pairScorePage(app) {
       <div class="pt-big pt-big-2">${es(a.dayStem)}${es(a.dayBranch)} × ${es(b.dayStem)}${es(b.dayBranch)}</div>
       <div class="pt-sub">태어난 날의 여덟 글자로 두 사람 결이 어디서 통하고 어디서 부딪히는지 봐요. 오늘 기운은 ‘오늘케미’ 탭에 따로 담았어요.</div>
       <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}<span class="pt-chip">${es(rel)}</span></div>`,
-    { tilt: 'l2', cls: 'pt-slim', tap: 'chemi-us', tapLabel: '사주로 본 두 사람', style: 'background:var(--pt-wood-bg)' })}
+    { tilt: 'l2', cls: 'pt-slim', tap: 'chemi-us', tapLabel: '자세히', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab('케미 지수')}
       <div class="pt-poster-score">${pair.score}<span style="font-size:13px;font-weight:800">점</span></div>
       <div class="pt-big">${es(pair.band.label)}</div>
@@ -975,7 +986,7 @@ function pairScorePage(app) {
       ${pair.score >= 80 ? stamp('케미 인증', 'right:14px;top:-12px;font-size:12px') : ''}
       <div class="pt-tags"><span class="pt-chip">${es(pair.how.badge || pair.how.label)}</span></div>
       <div class="pt-handcenter" style="margin-top:auto; padding-top:8px">${hand('숫자보다 어디서 부딪히는지가 먼저예요', 14)}</div>`,
-    { tilt: 'r2', cls: 'pt-slim pt-fill', tap: 'chemi-score', tapAt: 'l', tapLabel: '점수 구성', style: 'background:var(--pt-fluoro)' })}
+    { tilt: 'r2', cls: 'pt-slim pt-fill', tap: 'chemi-score', tapAt: 'l', tapLabel: '자세히', style: 'background:var(--pt-fluoro)' })}
     ${card(`${lab('점수 구성')}
       <div class="pt-rows">
         ${rowLine('일간', `${a.dayStem} · ${b.dayStem} → ${pair.stemLine || pair.stemRelation}`, 44)}
@@ -983,7 +994,7 @@ function pairScorePage(app) {
         ${rowLine('오행', pair.elementLine || '', 44)}
       </div>
       <div class="pt-tags">${chip('사주 근거', 'open-why', 'data-why="chemi-2"')}</div>`,
-    { cls: 'pt-slim', tap: 'chemi-score', tapLabel: '점수 구성 자세히' })}
+    { cls: 'pt-slim', tap: 'chemi-score', tapLabel: '자세히' })}
   </section>`;
 }
 
@@ -1011,13 +1022,13 @@ function pairElementPage(app) {
       <div class="pt-bars">${twoBars}</div>
       <div class="pt-sub">${es(clip(pair.elementLine || '', 60))}</div>
       ${fill ? `<div>${hand(clip(fill, 30), 15)}</div>` : ''}`,
-    { cls: 'pt-slim', tap: 'chemi-us', tapLabel: '오행 관계 자세히' })}
+    { cls: 'pt-slim', tap: 'chemi-us', tapLabel: '자세히' })}
     <div class="pt-grid2 pt-quad">
       ${card(`${lab('잘 맞는 점')}<div class="pt-mini-body">${es(clip(fitPoint || point, 48))}</div>`,
     { tilt: 'l2', cls: 'pt-third', tap: 'chemi-fit', style: 'background:var(--pt-wood-bg)' })}
       ${card(`${lab('부딪히는 점', '#b91c1c')}<div class="pt-mini-body">${es(clip(fightPoint, 48))}</div>
         ${stamp('주의', 'right:8px;bottom:8px;font-size:10px;border-width:2px')}`,
-    { tilt: 'r2', cls: 'pt-third', tap: 'chemi-fight', tapAt: 'l', tapLabel: '어디서 부딪히나', style: 'background:var(--pt-fire-bg)' })}
+    { tilt: 'r2', cls: 'pt-third', tap: 'chemi-fight', tapAt: 'l', tapLabel: '자세히', style: 'background:var(--pt-fire-bg)' })}
     </div>
     ${card(`${lab('실전 처방', '#1d4ed8')}
       <div class="pt-rows">
@@ -1028,7 +1039,7 @@ function pairElementPage(app) {
         ${rowLine('어울리는 곳', rem.place || '', 40)}
       </div>
       <div class="pt-tags">${chip('처방 자세히', 'open-prescription')}</div>`,
-    { cls: 'pt-slim pt-grow', tap: 'chemi-action2', tapLabel: '실전 처방 더 보기', style: 'background:var(--pt-water-bg)' })}
+    { cls: 'pt-slim pt-grow', tap: 'chemi-action2', tapLabel: '자세히', style: 'background:var(--pt-water-bg)' })}
   </section>`;
 }
 
@@ -1069,7 +1080,9 @@ export function renderChemi(app) {
   </div>`;
 }
 
-/** 대화 주제 셔플 — 관계별 오늘 주제가 먼저, 그다음 평소·싸움·친해질 때 풀 */
+/** 대화 주제 셔플 — 관계별 대화 질문만 담는다 (v14.1)
+ *  갈등 설명문(`talkOf().point`)은 `다른 주제 ↻`에 끼우지 않는다 — 주제가 아닌 문장이 나오던 원인
+ */
 export function paperTopics(app) {
   if (!app.pair) return [];
   const out = [];
@@ -1079,13 +1092,7 @@ export function paperTopics(app) {
     (v?.daily?.topics || []).forEach((t) => { if (t && !out.includes(t)) out.push(t); });
   } catch (e) { /* noop */ }
   const day = app.pair.today?.topic;
-  if (day) out.push(day);
-  ['usual', 'closer', 'fight'].forEach((k) => {
-    try {
-      const t = talkOf(app.pair, k);
-      if (t && t.point) out.push(t.point);
-    } catch (e) { /* noop */ }
-  });
+  if (day && !out.includes(day)) out.push(day);
   return [...new Set(out.filter(Boolean))];
 }
 

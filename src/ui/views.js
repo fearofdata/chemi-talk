@@ -16,7 +16,7 @@ import {
   WORK_MEET, WORK_PRAISE, FRIEND_LABEL, LOVE_LINE, friendTone, relationSelectHtml,
 } from '../content/relation.js';
 import { voicePackOf, fixOf } from '../content/relationVoice.js';
-import { pairDailyOf } from '../content/pairDaily.js';
+import { pairDailyOf, siblingWordOf } from '../content/pairDaily.js';
 import {
   page, vField, vTodayScore, vNum, vGlyph, vDuo, vBars, vPillars, vMonth, vSplit, vFlow, vClock, vMoves, vPoster,
   feedShell, topbar, tabbar, clip, clip2, clipLines, safe, makeLedger, pad2, colorHex, colorSoft, hjNote,
@@ -866,6 +866,11 @@ export function pairView(app) {
   const meta = metaOf(rel);
   const L = makeLedger();
   const voice = voiceOf(pair, rel, L);
+  /* 형제·자매는 두 사람 성별에 맞는 말로 — 자매·형제·남매 (이름표만 바꿔 끼운다) */
+  if (rel === '형제·자매') {
+    const sib = siblingWordOf(a, b);
+    if (sib !== '남매' && voice.nickname) voice.nickname = String(voice.nickname).split('남매').join(sib);
+  }
   const pack = voice.pack;
   const seed = pair.pairKey;
   const sit = app.ui.situation || 'usual';
@@ -1328,6 +1333,11 @@ export function selfLongData(app) {
       emptyEls: sd.emptyEls || [],
       strengthScore: sd.strength.score,
       strengthLabel: sd.strength.label,
+      strengthPlain: sd.strength.plain,
+      innerPct: sd.strength.innerPct,
+      outerPct: sd.strength.outerPct,
+      inner: sd.strength.inner,
+      outer: sd.strength.outer,
       strengthDesc: sd.strength.desc,
       strong: sd.strong,
       strongLife: sd.strong.life || {},
@@ -1401,6 +1411,14 @@ export function chemiLongData(app) {
       action2: v.action2 || v.together || '',
       remAction: rem.action || '',
       remPlace: rem.place || '',
+    },
+    /* 오늘케미 저장 이미지 — 탭 2·3장의 주제·말투를 그대로 담는다 */
+    topics: (v.daily?.topics || []).filter(Boolean).slice(0, 4),
+    talk: {
+      lead: v.daily?.talkLead || '',
+      say: v.daily?.talkSay || '',
+      a: v.daily?.talkA || '',
+      b: v.daily?.talkB || '',
     },
     meet: { title: v.meet?.title || '', line: v.meet?.line || '', tip: v.meet?.tip || '' },
     fill: (v.origin?.fill || []).filter(Boolean),

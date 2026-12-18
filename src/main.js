@@ -21,7 +21,7 @@ import { evidenceSheetHtml } from './ui/evidence.js';
 import { loadLunar, bridge, solarOf, lunarError, lunarNote, needsLunarBridge } from './core/lunar.js';
 import { sampleByKey } from './content/samples.js';
 import { drawTodayCard, downloadCanvas } from './ui/share.js';
-import { drawSelfLong, drawChemiLong, warmShareFonts } from './ui/shareLong.js';
+import { drawTodayLong, drawSajuLong, drawTodayChemiLong, drawChemiLong, warmShareFonts } from './ui/shareLong.js';
 import { SITUATIONS } from './content/archetype.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper, homePreviewInner } from './ui/paper.js';
@@ -129,6 +129,7 @@ const app = {
   invitePair: null,
   shareDataUrl: null,
   selfDataUrl: null,
+  longDataUrl: {},
   calendar: null,
   calendarDay: null,
   yearChips: [],
@@ -1117,53 +1118,69 @@ function sheetCopySummary() {
   `);
 }
 
-function sheetShare(pair = app.pair) {
-  if (!pair) return;
-  /* 지금 보고 있는 케미로 만든다 — 목록 카드에서 열면 그 사람으로 */
-  const prevPair = app.pair;
-  app.pair = pair;
-  let data = null;
-  try {
-    data = chemiLongData(app);
-  } finally {
-    app.pair = prevPair;
+/* ── 롱 이미지 4종 (v14.1) — 탭마다 그 탭 내용 한 장만 만든다 ──
+ *   today(오늘) · me(내사주) · todayChemi(오늘케미) · chemi(케미궁합)
+ */
+const LONG_KINDS = ['today', 'me', 'todayChemi', 'chemi'];
+const PAIR_LONG = ['todayChemi', 'chemi'];
+const LONG_TITLE = {
+  today: '오늘 결과 저장',
+  me: '내 사주 저장',
+  todayChemi: '오늘 케미 저장',
+  chemi: '케미궁합 저장',
+};
+const LONG_SUB = {
+  today: '오늘 탭의 점수·행운 3종·일·돈·사람·컨디션만 한 장의 긴 이미지로 저장해요.',
+  me: '내사주 탭의 여덟 글자·오행·성향·대운·올해만 한 장의 긴 이미지로 저장해요.',
+  todayChemi: '오늘케미 탭의 오늘 지수·대화 주제·추천 행동·바로 보낼 톡만 한 장의 긴 이미지로 저장해요.',
+  chemi: '케미궁합 탭의 케미 지수·오행의 결·잘 맞는 점·부딪히는 점·실전 처방만 한 장의 긴 이미지로 저장해요.',
+};
+
+function longFileName(kind) {
+  const me = app.state.me?.name || 'me';
+  const a = app.pair?.a.name || 'me';
+  const b = app.pair?.b.name || 'you';
+  if (kind === 'today') return `today_${me}.png`;
+  if (kind === 'me') return `saju_${me}.png`;
+  if (kind === 'todayChemi') return `today_chemi_${a}_${b}.png`;
+  return `chemi_${a}_${b}.png`;
+}
+
+/** 탭 하나의 롱 이미지 카보스 — 저장·미리보기가 같은 함수를 쓴다 */
+function buildLongCanvas(kind = 'chemi', pair = app.pair, target = null) {
+  const k = LONG_KINDS.includes(kind) ? kind : 'chemi';
+  const canvas = target || document.createElement('canvas');
+  if (PAIR_LONG.includes(k)) {
+    if (!pair) return null;
+    const prevPair = app.pair;
+    app.pair = pair;
+    let data = null;
+    try {
+      data = chemiLongData(app);
+    } finally {
+      app.pair = prevPair;
+    }
+    if (!data) return null;
+    if (k === 'todayChemi') drawTodayChemiLong(canvas, data);
+    else drawChemiLong(canvas, data);
+    return canvas;
   }
-  if (!data) return;
-  const v = shareVoiceFor(pair);
-  openSheet(`
-    <h2>우리 케미 전체 저장</h2>
-    <p class="sub">오늘 케미부터 실전 처방까지, 케미 다섯 장을 한 장의 긴 이미지로 저장해요. 내용이 많으면 이미지도 그만큼 길어져요.</p>
-    <form id="form-share" style="position:relative;margin:0">
-      <div class="long-preview"><canvas id="share-canvas" style="position:relative"></canvas></div>
-      <div class="row">
-        <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
-        <button type="submit" class="btn primary">전체 이미지 저장</button>
-      </div>
-      <button type="button" class="btn ghost sm mt8" data-act="open-image" style="width:100%">저장이 안 되면 길게 눌러 저장</button>
-    </form>
-    <p class="foot-note">${d.esc(v.kicker)} · ${d.esc(pair.how.label)}</p>
-  `);
-  const canvas = document.getElementById('share-canvas');
-  drawChemiLong(canvas, data);
-  app.shareDataUrl = canvas.toDataURL('image/png');
-  app.shareHeight = canvas.height;
-}
-
-/* 목록 카드에서 바로 표지 저장 — 그 사람 케미로 연다 */
-function sheetSaveCover(id) {
-  const person = app.people.find((p) => p.id === id);
-  if (!person || !app.me) return;
-  sheetShare(analyzePair(app.me, person, app.today));
-}
-
-function sheetSelfShare() {
   const data = selfLongData(app);
-  if (!data) return;
+  if (!data) return null;
+  if (k === 'today') drawTodayLong(canvas, data);
+  else drawSajuLong(canvas, data);
+  return canvas;
+}
+
+/** 롱 이미지 미리보기 시트 — 지금 탭의 이미지 한 장만 연다 */
+function sheetLongShare(kind = 'chemi', pair = app.pair) {
+  const k = LONG_KINDS.includes(kind) ? kind : 'chemi';
+  if (PAIR_LONG.includes(k) && !pair) return;
   openSheet(`
-    <h2>내 사주 전체 저장</h2>
-    <p class="sub">오늘 운세부터 올해·이달 운세까지, 내 사주 다섯 장을 한 장의 긴 이미지로 저장해요. 내용이 많으면 이미지도 그만큼 길어져요.</p>
-    <form id="form-share-self" style="position:relative;margin:0">
-      <div class="long-preview"><canvas id="self-share-canvas" style="position:relative"></canvas></div>
+    <h2>${d.esc(LONG_TITLE[k])}</h2>
+    <p class="sub">${d.esc(LONG_SUB[k])}</p>
+    <form id="form-share-long" data-kind="${k}" style="position:relative;margin:0">
+      <div class="long-preview"><canvas id="share-long-canvas" style="position:relative"></canvas></div>
       <div class="row">
         <button type="button" class="btn ghost" data-act="close-sheet" style="flex:0 0 88px">닫기</button>
         <button type="submit" class="btn primary">전체 이미지 저장</button>
@@ -1172,9 +1189,28 @@ function sheetSelfShare() {
     </form>
     <p class="foot-note">미리보기를 위아래로 넘겨 전체 내용을 확인할 수 있어요.</p>
   `);
-  const canvas = document.getElementById('self-share-canvas');
-  drawSelfLong(canvas, data);
-  app.selfDataUrl = canvas.toDataURL('image/png');
+  const canvas = document.getElementById('share-long-canvas');
+  if (!canvas) return;
+  if (!buildLongCanvas(k, pair, canvas)) return;
+  const url = canvas.toDataURL('image/png');
+  if (PAIR_LONG.includes(k)) app.shareDataUrl = url; else app.selfDataUrl = url;
+  app.longDataUrl[k] = url;
+  app.shareHeight = canvas.height;
+}
+
+/* 목록 카드에서 바로 표지 저장 — 그 사람 케미로 연다 */
+function sheetSaveCover(id) {
+  const person = app.people.find((p) => p.id === id);
+  if (!person || !app.me) return;
+  sheetLongShare('chemi', analyzePair(app.me, person, app.today));
+}
+
+function sheetShare(pair = app.pair) {
+  sheetLongShare('chemi', pair);
+}
+
+function sheetSelfShare() {
+  sheetLongShare('me');
 }
 
 function sheetTodayShare() {
@@ -1211,30 +1247,24 @@ function sheetTodayShare() {
 
 /* ---------------- 종이 지면의 저장·모달 ---------------- */
 
-/** 내 사주 롱 이미지 캔버스 — 내려받기와 '길게 눌러 저장'이 같은 값을 쓴다 */
+/** 내사주 롱 이미지 캔버스 — 내려받기와 '길게 눌러 저장'이 같은 값을 쓴다 */
 function buildSelfCardCanvas() {
-  const data = selfLongData(app);
-  if (!data) return null;
-  const canvas = document.createElement('canvas');
-  drawSelfLong(canvas, data);
-  return canvas;
+  return buildLongCanvas('me');
 }
 
-/** 케미 롱 이미지 캔버스 — 지금 고른 두 사람의 실제 계산값으로 그린다 */
+/** 오늘 롱 이미지 캔버스 */
+function buildTodayLongCanvas() {
+  return buildLongCanvas('today');
+}
+
+/** 케미궁합 롱 이미지 캔버스 — 지금 고른 두 사람의 실제 계산값으로 그린다 */
 function buildChemiPosterCanvas(pair = app.pair) {
-  if (!pair) return null;
-  const prevPair = app.pair;
-  app.pair = pair;
-  let data = null;
-  try {
-    data = chemiLongData(app);
-  } finally {
-    app.pair = prevPair;
-  }
-  if (!data) return null;
-  const canvas = document.createElement('canvas');
-  drawChemiLong(canvas, data);
-  return canvas;
+  return buildLongCanvas('chemi', pair);
+}
+
+/** 오늘케미 롱 이미지 캔버스 — 고른 13종 관계 문구 그대로 */
+function buildTodayChemiCanvas(pair = app.pair) {
+  return buildLongCanvas('todayChemi', pair);
 }
 
 /** 시간대별 운세 모달 — 오늘 챕터의 오전·오후·밤 · 골든타임 · 내일을 한 장에 */
@@ -1559,9 +1589,10 @@ document.addEventListener('click', async (ev) => {
     const canvas = buildSelfCardCanvas();
     if (!canvas) return;
     app.selfDataUrl = canvas.toDataURL('image/png');
+    app.longDataUrl.me = app.selfDataUrl;
     track('share_image_click', { kind: 'me' });
-    await downloadCanvas(canvas, `saju_${app.state.me?.name || 'me'}.png`);
-    d.toast('내 사주 전체 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    await downloadCanvas(canvas, longFileName('me'));
+    d.toast('내 사주 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
     return;
   }
   if (act === 'dl-chemi') {
@@ -1569,22 +1600,24 @@ document.addEventListener('click', async (ev) => {
     const canvas = buildChemiPosterCanvas();
     if (!canvas) return;
     app.shareDataUrl = canvas.toDataURL('image/png');
+    app.longDataUrl.chemi = app.shareDataUrl;
     track('share_image_click', { kind: 'chemi' });
-    await downloadCanvas(canvas, `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`);
-    d.toast('케미 전체 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    await downloadCanvas(canvas, longFileName('chemi'));
+    d.toast('케미궁합 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
     return;
   }
   if (act === 'share-image') {
-    const kind = el.dataset.kind === 'me' ? 'me' : 'chemi';
+    /* v14.1 — 탭마다 그 탭 내용한 이미지 하나 */
+    const kind = LONG_KINDS.includes(el.dataset.kind) ? el.dataset.kind : 'chemi';
     await warmShareFonts();
-    const canvas = kind === 'me' ? buildSelfCardCanvas() : buildChemiPosterCanvas();
+    const canvas = buildLongCanvas(kind);
     if (!canvas) return;
     const url = canvas.toDataURL('image/png');
-    if (kind === 'me') app.selfDataUrl = url; else app.shareDataUrl = url;
+    if (PAIR_LONG.includes(kind)) app.shareDataUrl = url; else app.selfDataUrl = url;
+    app.longDataUrl[kind] = url;
     track('share_image_click', { kind });
-    const filename = kind === 'me'
-      ? `saju_${app.state.me?.name || 'me'}.png`
-      : `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`;
+    const filename = longFileName(kind);
+    const shareTitle = kind === 'today' ? '오늘 결과' : kind === 'me' ? '내 사주' : kind === 'todayChemi' ? '오늘 케미' : '케미궁합';
     /* 휴대폰에서는 공유 창으로 바로 보내고, 안 되면 파일로 저장한다 */
     let shared = false;
     try {
@@ -1592,7 +1625,7 @@ document.addEventListener('click', async (ev) => {
         const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         const file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
         if (file && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: kind === 'me' ? '내 사주 전체' : '우리 케미 전체' });
+          await navigator.share({ files: [file], title: shareTitle });
           shared = true;
         }
       }
@@ -1601,6 +1634,25 @@ document.addEventListener('click', async (ev) => {
     }
     if (!shared) await downloadCanvas(canvas, filename);
     d.toast(shared ? '공유 창을 열었어요' : '결과 이미지를 저장했어요 · 안 보이면 길게 눌러 저장', { ms: 3000 });
+    return;
+  }
+  if (act === 'share-preview') {
+    /* `/전체 이미지 미리보기` — 그 탭의 이미지 한 장만 연다 */
+    const kind = LONG_KINDS.includes(el.dataset.kind) ? el.dataset.kind : 'chemi';
+    await warmShareFonts();
+    sheetLongShare(kind);
+    return;
+  }
+  if (act === 'show-today-image') {
+    await warmShareFonts();
+    const canvas = buildTodayLongCanvas();
+    if (canvas) showImageOverlay(canvas.toDataURL('image/png'));
+    return;
+  }
+  if (act === 'show-todaychemi-image') {
+    await warmShareFonts();
+    const canvas = buildTodayChemiCanvas();
+    if (canvas) showImageOverlay(canvas.toDataURL('image/png'));
     return;
   }
   if (act === 'show-self-image') {
@@ -2197,12 +2249,23 @@ document.addEventListener('submit', async (ev) => {
     return;
   }
 
+  if (form.id === 'form-share-long') {
+    const kind = LONG_KINDS.includes(form.dataset.kind) ? form.dataset.kind : 'chemi';
+    const canvas = document.getElementById('share-long-canvas');
+    if (!canvas) return;
+    await downloadCanvas(canvas, longFileName(kind));
+    track('share_image_click', { kind });
+    d.toast('이미지 저장을 시작했어요 · 안 보이면 아래 버튼으로 길게 눌러 저장해 주세요', { ms: 3200 });
+    return;
+  }
+
   if (form.id === 'form-share' || form.id === 'form-share-today' || form.id === 'form-share-self') {
     const canvasId = form.id === 'form-share' ? 'share-canvas' : form.id === 'form-share-today' ? 'today-share-canvas' : 'self-share-canvas';
     const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
     const fname = form.id === 'form-share'
-      ? `chemi_${app.pair?.a.name}_${app.pair?.b.name}.png`
-      : form.id === 'form-share-today' ? `today_${app.state.me?.name || 'me'}.png` : `saju_${app.state.me?.name || 'me'}.png`;
+      ? longFileName('chemi')
+      : form.id === 'form-share-today' ? longFileName('today') : longFileName('me');
     await downloadCanvas(canvas, fname);
     track('share_image_click', { kind: form.id === 'form-share' ? 'chemi' : 'me' });
     d.toast('이미지 저장을 시작했어요 · 안 보이면 아래 버튼으로 길게 눌러 저장해 주세요', { ms: 3200 });
@@ -2407,9 +2470,24 @@ window.__chemi = {
   goto: (t) => go(t),
   openPerson: (id) => { navigate('chemi', id); },
   shareFor: (id) => { sheetSaveCover(id); return app.shareDataUrl; },
-  /* v12.5 롱 이미지 검증용 — 저장 버튼이 만드는 바로 그 캔버스 */
+  sharePreview: (kind) => { sheetLongShare(kind); return app.longDataUrl[kind] || null; },
+  longFile: (kind) => longFileName(LONG_KINDS.includes(kind) ? kind : 'chemi'),
+  /* v14.1 검증용 — `다른 주제 ↻`가 도는 주제 풀 그대로 */
+  topics: () => paperTopics(app),
+  /* v12.5 롱 이미지 검증용 — 저장 버튼이 만드는 바로 그 캔버스
+     v14.1: 탭마다 따로 — longToday(오늘) · longMe(내사주) · longTodayChemi(오늘케미) · longChemi(케미궁합) */
+  longToday: () => {
+    const c = buildTodayLongCanvas();
+    return c ? { url: c.toDataURL('image/png'), w: c.width, h: c.height } : null;
+  },
   longMe: () => {
     const c = buildSelfCardCanvas();
+    return c ? { url: c.toDataURL('image/png'), w: c.width, h: c.height } : null;
+  },
+  longTodayChemi: (id) => {
+    const person = id ? app.people.find((p) => p.id === id) : null;
+    const pair = person && app.me ? analyzePair(app.me, person, app.today) : app.pair;
+    const c = buildTodayChemiCanvas(pair);
     return c ? { url: c.toDataURL('image/png'), w: c.width, h: c.height } : null;
   },
   longChemi: (id) => {
@@ -2443,7 +2521,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '14.0.2',
+  version: '14.1.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

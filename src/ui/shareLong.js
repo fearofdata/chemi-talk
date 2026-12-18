@@ -667,21 +667,43 @@ function makeCard(ctx, spec, body) {
 
 /* ── 머리글 · 꼬리말 · 장 제목 ─────────────────────────── */
 
+/* 저장 이미지 4종 — 탭마다 한 장씩 따로 만든다 */
+const HEAD_LABEL = {
+  today: '오늘 전체',
+  me: '내 사주 전체',
+  todayChemi: '오늘 케미 전체',
+  chemi: '케미궁합 전체',
+};
+const HEAD_HAND = {
+  today: '오늘 하루만 모아 한 장에',
+  me: '생일 하나로 본 내 사주, 네 갈래 그대로',
+  todayChemi: '오늘 둘 사이만 한 장에',
+  chemi: '두 사람 사이, 본질만 한 장에',
+};
+const PAIR_KINDS = ['chemi', 'todayChemi'];
+
+function headChips(kind, data) {
+  if (kind === 'today' || kind === 'me') return [...(data.chips || []), data.modeLabel].filter(Boolean);
+  if (kind === 'todayChemi') return [data.relLabel, `오늘 ${data.todayScore}점`].filter(Boolean);
+  return [data.relLabel, `기본 궁합 ${data.score}점`].filter(Boolean);
+}
+
 function makeHeader(ctx, data, kind) {
   const x = PAD;
   const w = W - PAD * 2;
   const m = new Flow(ctx, { x, y: 0, w, measure: true });
+  const pairKind = PAIR_KINDS.includes(kind);
   const build = (f) => {
     f.text('SAJU-CHEMI', { size: 28, weight: 900, lh: 38, color: C.ink });
     f.text(data.dateLabel, { size: 26, weight: 700, lh: 36, color: C.faint, align: 'right', mt: -38 });
-    f.text(kind === 'me' ? '내 사주 전체' : '케미 전체', { size: 30, weight: 800, lh: 42, color: C.wood, mt: 6 });
+    f.text(HEAD_LABEL[kind] || HEAD_LABEL.chemi, { size: 30, weight: 800, lh: 42, color: C.wood, mt: 6 });
     f.big(data.nickname, { size: 74, mt: 10, mb: 4 });
-    if (kind === 'chemi') {
+    if (pairKind) {
       f.text(`나 × ${data.b.name}`, { size: 44, weight: 900, lh: 58, color: C.ink, mt: 4 });
     }
-    f.sub(kind === 'me' ? data.tag : `${data.kicker} · ${data.tag}`, { size: 32, mt: 6 });
-    f.chips(kind === 'me' ? [...data.chips, data.modeLabel] : [data.relLabel, `오늘 ${data.todayScore}점`, `기본 궁합 ${data.score}점`], { size: 25, mt: 16 });
-    f.hand(kind === 'me' ? '생일 하나로 본 내 사주, 다섯 장 그대로' : '두 사람 사이, 다섯 장 그대로', { size: 32, mt: 18 });
+    f.sub(pairKind ? `${data.kicker} · ${data.tag}` : data.tag, { size: 32, mt: 6 });
+    f.chips(headChips(kind, data), { size: 25, mt: 16 });
+    f.hand(HEAD_HAND[kind] || HEAD_HAND.chemi, { size: 32, mt: 18 });
   };
   build(m);
   const h = m.y;
@@ -796,16 +818,16 @@ function miniBlock(f, title, body, color = C.ink, size = 28) {
   f.sub(body, { size, mt: 0, mb: 14 });
 }
 
-/* ── 내 사주 롱 이미지 ────────────────────────────────── */
+/* ── 오늘 롱 이미지 ───────────────────────────────────── */
 
-export function drawSelfLong(canvas, data) {
+/** 오늘 한 장에 — 오늘 탭 내용만 (today_{name}.png) */
+export function drawTodayLong(canvas, data) {
   if (!data) return 0;
   const ctx = canvas.getContext('2d');
-  const CW = W - PAD * 2;
   const blocks = [];
   const t = data.today;
 
-  blocks.push(makeHeader(ctx, data, 'me'));
+  blocks.push(makeHeader(ctx, data, 'today'));
 
   /* 01 · 오늘 */
   blocks.push(makeSection(ctx, '01', '오늘', `${t.iljinLabel} · ${data.dateLabel}`));
@@ -891,8 +913,22 @@ export function drawSelfLong(canvas, data) {
     }));
   }
 
-  /* 02 · 내 일주 */
-  blocks.push(makeSection(ctx, '02', '내 일주', data.ilju.hasHour ? '출생시간 반영' : '시간 모름'));
+  blocks.push(makeFooter(ctx, data.caption, 'chemitalk.kr'));
+  return renderBlocks(canvas, blocks);
+}
+
+/* ── 내 사주 롱 이미지 ────────────────────────────────── */
+
+/** 내 사주 한 장에 — 내사주 탭 내용만 (saju_{name}.png) */
+export function drawSajuLong(canvas, data) {
+  if (!data) return 0;
+  const ctx = canvas.getContext('2d');
+  const blocks = [];
+
+  blocks.push(makeHeader(ctx, data, 'me'));
+
+  /* 01 · 내 일주 */
+  blocks.push(makeSection(ctx, '01', '내 일주', data.ilju.hasHour ? '출생시간 반영' : '시간 모름'));
   pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tape: true, tilt: -0.7 }, (f) => {
     f.lab('일주');
     f.text(data.ilju.hanja, { size: 104, weight: 900, lh: 124, color: C.ink });
@@ -917,9 +953,9 @@ export function drawSelfLong(canvas, data) {
     f.sub(data.ilju.geukgukBasis || data.ilju.geukgukDesc, { size: 26, mt: 14 });
   }));
 
-  /* 03 · 오행과 성향 */
+  /* 02 · 오행과 성향 */
   const el = data.element;
-  blocks.push(makeSection(ctx, '03', '오행과 성향', el.strengthScore != null ? `균형 ${el.strengthScore}점` : el.strengthLabel));
+  blocks.push(makeSection(ctx, '02', '오행과 성향', el.innerPct != null ? `내 편 ${el.innerPct}%` : el.strengthLabel));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('오행 분포');
     f.bars(el.bars.map((b) => ({
@@ -953,8 +989,8 @@ export function drawSelfLong(canvas, data) {
     f.list(el.yongsin.how, { mark: '·', markW: 28, size: 30, gap: 8 });
   }));
 
-  /* 04 · 일 · 재물 · 연애 · 대인 */
-  blocks.push(makeSection(ctx, '04', '일 · 재물 · 연애 · 대인', '분야별로 깊게'));
+  /* 03 · 일 · 재물 · 연애 · 대인 */
+  blocks.push(makeSection(ctx, '03', '일 · 재물 · 연애 · 대인', '분야별로 깊게'));
   const AREA_BG = { work: C.woodBg, money: C.earthBg, love: C.fireBg, people: C.waterBg };
   const AREA_INK = { work: C.wood, money: C.earth, love: C.fireInk, people: C.waterInk };
   (data.areas || []).forEach((a, i) => {
@@ -966,9 +1002,9 @@ export function drawSelfLong(canvas, data) {
     }));
   });
 
-  /* 05 · 대운과 올해 · 이달 */
+  /* 04 · 대운과 올해 · 이달 */
   const fl = data.flow;
-  blocks.push(makeSection(ctx, '05', '대운과 올해', fl.year?.label || ''));
+  blocks.push(makeSection(ctx, '04', '대운과 올해', fl.year?.label || ''));
   pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tape: true, tilt: -0.5 }, (f) => {
     const cur = fl.daeun;
     f.lab(cur ? `지금 대운 · ${cur.startAge}~${cur.endAge}세` : '대운');
@@ -1023,20 +1059,21 @@ export function drawSelfLong(canvas, data) {
   return renderBlocks(canvas, blocks);
 }
 
-/* ── 케미 롱 이미지 ───────────────────────────────────── */
+/* ── 오늘 케미 롱 이미지 ─────────────────────────────── */
 
-export function drawChemiLong(canvas, data) {
+/** 오늘 케미 한 장에 — 오늘케미 탭 내용만, 고른 관계 문구 그대로 (today_chemi_{a}_{b}.png) */
+export function drawTodayChemiLong(canvas, data) {
   if (!data) return 0;
   const ctx = canvas.getContext('2d');
   const blocks = [];
   const t = data.today;
 
-  blocks.push(makeHeader(ctx, data, 'chemi'));
+  blocks.push(makeHeader(ctx, data, 'todayChemi'));
 
   /* 01 · 오늘 케미 */
-  blocks.push(makeSection(ctx, '01', '오늘 케미', data.dateLabel));
+  blocks.push(makeSection(ctx, '01', '오늘 케미', `${data.relLabel} · ${data.dateLabel}`));
   pushBlk(blocks, makeCard(ctx, { bg: C.waterBg, tape: true, tilt: -0.6, sticker: '오늘!' }, (f) => {
-    f.lab('오늘 케미 지수', C.waterInk);
+    f.lab(`${data.relLabel} 오늘 케미 지수`, C.waterInk);
     f.score(data.todayScore, { color: C.ink });
     f.chips([data.todayBandLabel], { mt: 4 });
     f.big(t.head, { size: 42, mt: 8 });
@@ -1056,6 +1093,12 @@ export function drawChemiLong(canvas, data) {
       { k: '골든타임', v: t.golden },
     ]);
   }));
+  if ((data.topics || []).length) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.earthBg, tilt: -0.3 }, (f) => {
+      f.lab('오늘 던지기 좋은 주제', C.earth);
+      f.list(data.topics, { mark: '·', markW: 28, size: 30, gap: 8 });
+    }));
+  }
   const actions = [t.action1, t.action2].filter(Boolean).filter((x, i, arr) => arr.indexOf(x) === i);
   if (actions.length) {
     pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tilt: -0.3 }, (f) => {
@@ -1085,16 +1128,40 @@ export function drawChemiLong(canvas, data) {
       f.lab('오늘 조심할 것', C.fireInk);
       f.sub(`피할 것 — ${t.avoid}`, { size: 28, mt: 2 });
     }
-    f.hand('끊지 말고 끝까지 듣기', { mt: 14 });
   }));
+  if (data.talk && (data.talk.a || data.talk.b || data.talk.say)) {
+    pushBlk(blocks, makeCard(ctx, { bg: C.waterBg, tilt: -0.4 }, (f) => {
+      f.lab('이렇게 말해보세요', C.waterInk);
+      if (data.talk.say) f.big(`“${data.talk.say}”`, { size: 36 });
+      if (data.talk.lead) f.sub(data.talk.lead, { size: 26, mt: 10 });
+      f.rows([
+        { k: '나', v: data.talk.a },
+        { k: data.b.name, v: data.talk.b },
+      ], { divider: false });
+    }));
+  }
 
-  /* 02 · 기본 궁합 */
-  blocks.push(makeSection(ctx, '02', '기본 궁합', data.howLabel));
+  blocks.push(makeFooter(ctx, data.caption, 'chemitalk.kr'));
+  return renderBlocks(canvas, blocks);
+}
+
+/* ── 케미궁합 롱 이미지 ───────────────────────────────── */
+
+/** 케미궁합 한 장에 — 케미궁합 탭 내용만 (chemi_{a}_{b}.png) */
+export function drawChemiLong(canvas, data) {
+  if (!data) return 0;
+  const ctx = canvas.getContext('2d');
+  const blocks = [];
+
+  blocks.push(makeHeader(ctx, data, 'chemi'));
+
+  /* 01 · 기본 궁합 */
+  blocks.push(makeSection(ctx, '01', '기본 궁합', data.howLabel));
   pushBlk(blocks, makeCard(ctx, { bg: C.fluo, tape: true, tilt: -0.5, stamp: data.score >= 80 ? '케미 인증' : null }, (f) => {
     f.lab('기본 궁합');
     f.score(data.score, { label: data.bandLabel, color: C.ink });
     f.big(data.bandLine, { size: 38, mt: 6 });
-    f.chips([`오늘 ${data.todayScore}점`, data.howBadge || data.howLabel].filter(Boolean));
+    f.chips([data.howBadge || data.howLabel].filter(Boolean));
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('점수 구성');
@@ -1123,8 +1190,8 @@ export function drawChemiLong(canvas, data) {
     }
   }));
 
-  /* 03 · 잘 맞는 점 */
-  blocks.push(makeSection(ctx, '03', '잘 맞는 점', data.situationLabel || ''));
+  /* 02 · 잘 맞는 점 */
+  blocks.push(makeSection(ctx, '02', '잘 맞는 점', data.situationLabel || ''));
   pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tape: true, tilt: -0.5 }, (f) => {
     f.lab('잘 맞는 점');
     f.big(data.fit.point || data.fit.fitPoint, { size: 40 });
@@ -1142,8 +1209,8 @@ export function drawChemiLong(canvas, data) {
     }));
   }
 
-  /* 04 · 부딪히는 점 */
-  blocks.push(makeSection(ctx, '04', '부딪히는 점', data.today.verdict === 'caution' ? '오늘은 조심' : ''));
+  /* 03 · 부딪히는 점 */
+  blocks.push(makeSection(ctx, '03', '부딪히는 점', ''));
   pushBlk(blocks, makeCard(ctx, { bg: C.fireBg, tape: true, tilt: 0.5, stamp: '주의' }, (f) => {
     f.lab('부딪히는 점', C.fireInk);
     f.big(data.clash.point, { size: 40 });
@@ -1170,8 +1237,8 @@ export function drawChemiLong(canvas, data) {
     f.hand(`이 말로 옮기면 — ${data.clash.translated}`, { mt: 16 });
   }));
 
-  /* 05 · 실전 처방 */
-  blocks.push(makeSection(ctx, '05', '실전 처방', '오늘 쓸 네 가지'));
+  /* 04 · 실전 처방 */
+  blocks.push(makeSection(ctx, '04', '실전 처방', '오늘 쓸 네 가지'));
   data.rx.forEach((r, i) => {
     pushBlk(blocks, makeCard(ctx, { bg: i % 2 ? C.earthBg : C.woodBg, tilt: i % 2 ? 0.4 : -0.4 }, (f) => {
       f.text(r.k, { size: 30, weight: 900, lh: 40, color: C.wood });
@@ -1184,7 +1251,7 @@ export function drawChemiLong(canvas, data) {
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('두 사람');
     f.sub(`나 ${data.a.ko} · ${data.b.name} ${data.b.ko} (${data.relLabel})`, { size: 28 });
-    f.sub(`기본 궁합 ${data.score}점 · 오늘 ${data.todayScore}점 · ${data.howLabel}`, { size: 26, mt: 6 });
+    f.sub(`기본 궁합 ${data.score}점 · ${data.howLabel}`, { size: 26, mt: 6 });
   }));
   blocks.push(makeFooter(ctx, data.caption, 'chemitalk.kr'));
 

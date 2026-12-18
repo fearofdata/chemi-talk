@@ -32,11 +32,21 @@ function baseRows(app) {
     .map((p) => `${p.label.replace('주', '')} ${p.stem}${p.branch}`)
     .join(' · ');
   rows.push({ k: '네 기둥', v: sd.hasHour ? pillarsText : `${pillarsText} (시간 미상 — 시주 없음)` });
-  rows.push({ k: '강약·격', v: `${sd.strength.plain}${sd.strength.label ? ` (${sd.strength.label})` : ''} · ${sd.geukguk.name}` });
+  /* 강약·격 — 십성 분포(내 편 vs 바깥)와 같은 자리에서 세어 모순이 없게 적는다 */
+  const st = sd.strength || {};
+  const split = st.innerPct != null ? `내 편 ${st.inner} · 바깥 ${st.outer}` : '';
+  rows.push({ k: '강약·격', v: `${st.plain}${st.label ? ` (${st.label})` : ''} · ${sd.geukguk.name}${split ? ` · ${split}` : ''}` });
   const dist = sd.bars.map((b) => `${b.label} ${b.n}`).join(' · ');
   rows.push({ k: '오행 개수', v: dist });
   const gods = [...sd.godBars].sort((a, b) => b.n - a.n).slice(0, 2).map((g) => `${g.label} ${g.pct}%`).join(' · ');
-  rows.push({ k: '십성 분포', v: `${gods} (기준: 일간 ${sd.stem})` });
+  rows.push({ k: '십성 분포', v: `${gods}${st.innerPct != null ? ` · 내 편(비겁+인성) ${st.innerPct}% : 바깥(식상·재·관) ${st.outerPct}%` : ''} (기준: 일간 ${sd.stem})` });
+  /* 엔진 값과 분포가 어긋나 강약·격을 분포 쪽으로 맞췄을 때는 그 이유를 남긴다 */
+  if (sd.strength?.adjusted) {
+    rows.push({ k: '강약을 이렇게 본 까닭', v: `십성 분포가 내 편 ${st.inner} · 바깥 ${st.outer}라서 '${st.plain}' 쪽으로 맞췄어요.` });
+  }
+  if (sd.geukguk?.adjusted) {
+    rows.push({ k: '격을 다시 잡은 까닭', v: `기운이 한쪽으로 쏠린 판이 아니라서 ${sd.geukguk.basis || '월지 본기로 다시 잡았어요'}` });
+  }
   const rel = (sd.relations || []).map((r) => r.text).join(' · ');
   rows.push({ k: '기둥 사이', v: rel || '합·충이 되는 조합이 없어요' });
   if (sd.yongsin?.element) rows.push({ k: '살리는 기운', v: `${el(sd.yongsin.element)} — ${sd.yongsin.why || ''}`.trim() });

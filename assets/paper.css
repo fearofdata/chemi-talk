@@ -99,7 +99,7 @@
 .pt-score span { font-size: 13px; margin-left: 2px; }
 .pt-score-sm { font-size: clamp(26px, 4.2vh, 40px); margin-top: 2px; }
 .pt-poster-score { font-size: clamp(36px, 6.2vh, 56px); font-weight: 900; line-height: 1.05; margin-top: 4px; }
-.pt-quote { font-size: 13.5px; line-height: 1.35; }
+.pt-quote { font-size: 13.5px; line-height: 1.35; overflow-wrap: break-word; word-break: keep-all; }
 .pt-note { font-size: 10px; color: var(--pt-muted); margin: 4px 0 0; }
 .pt-note.hidden, .hidden { display: none !important; }
 
@@ -135,7 +135,13 @@
 .pt-tap {
   position: absolute; right: 10px; bottom: 4px; font-family: var(--pt-hand);
   font-size: 13px; line-height: 1; color: var(--pt-pen); transform: rotate(-1.5deg);
-  pointer-events: none; white-space: nowrap;
+  pointer-events: none; white-space: nowrap; display: inline-flex; align-items: center;
+}
+/* '›'는 Gaegu·Nanum Pen Script에 글리프가 없어 선으로 그린다 */
+.pt-tap::after {
+  content: ''; width: 4.5px; height: 4.5px; margin-left: 3px; margin-top: -2px;
+  border-top: 1.7px solid currentColor; border-right: 1.7px solid currentColor;
+  transform: rotate(45deg); flex: 0 0 auto;
 }
 .pt-tap.l { right: auto; left: 10px; }
 /* 같은 카드 안에 손글씨 코너(부적·격)가 있으면 폭을 나눠 쓴다 — 두 글씨가 겹치지 않게 */
@@ -337,6 +343,8 @@
   box-shadow: 0 4px 0 var(--pt-chemi);
 }
 .pt-share.me .pt-share-hero { box-shadow: 0 4px 0 var(--pt-me); }
+.pt-share.today .pt-share-hero { box-shadow: 0 4px 0 #2563eb; }
+.pt-share.todaychemi .pt-share-hero { box-shadow: 0 4px 0 #7c3aed; }
 .pt-share-hero:active { transform: translate(1px, 1px); box-shadow: none; }
 .pt-share-sub { display: flex; gap: 7px; }
 .pt-share-subbtn {

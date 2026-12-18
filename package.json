@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "14.0.2",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 결과 저장 버튼 맨 아래 이동 · 행운 3종 `장소` 라벨 · `한 입` 한 줄 고정 (v14.0.2)",
+  "version": "14.1.0",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 카드 `자세히` 통일 · 대화 주제 풀 정리 · 강약·격 일치 · 형제·자매 성별 호칭 · 탭별 저장 이미지 4분리 (v14.1.0)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

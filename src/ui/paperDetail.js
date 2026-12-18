@@ -305,7 +305,7 @@ function meElement(app) {
   const life = sd.strong?.life || {};
   const wlife = sd.weak?.life || {};
   return `<h2>오행과 성향</h2>
-    <p class="sub">${es(sd.strength?.plain || '')} · 균형 ${sd.strength?.score ?? '–'}점</p>
+    <p class="sub">${es(sd.strength?.plain || '')}${sd.strength?.innerPct != null ? ` · 내 편 ${sd.strength.innerPct}%` : (sd.strength?.score != null ? ` · 균형 ${sd.strength.score}점` : '')}</p>
     ${hand(`가장 많은 기운 ${(sd.overflowing || []).map((e) => elLab(e)).join('·') || sd.strong?.label || ''} · 가장 적은 기운 ${(sd.emptyEls || []).map((e) => elLab(e)).join('·') || sd.weak?.label || ''}`)}
     ${block('오행 분포', barHtml + p(`다섯 기운을 세어 봤어요. 한쪽이 많으면 그쪽으로 삶이 기울고, 비어 있으면 그 자리에서 먼저 지쳐요.`, true))}
     ${block('십성 분포', bars((sd.godBars || []).map((g) => ({ k: g.label, n: g.n, color: '#d97706', note: `${g.pct}%` })))

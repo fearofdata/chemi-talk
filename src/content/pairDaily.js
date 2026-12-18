@@ -145,6 +145,8 @@ const SANGSA = {
     '요즘 팀에서 자주 도는 얘기가 있어요?',
     '점심은 보통 어디서 드세요?',
     '주말엔 어떻게 쉬세요?',
+    '요즘 챙기고 있는 일은 뭐예요?',
+    '팀에서 요즘 제일 중요한 건 뭐라고 보세요?',
   ],
   caution: [
     '메신저로 길게 쓰면 말투가 세게 읽혀요 — 세 줄로 끊으세요.',
@@ -253,7 +255,9 @@ const DONGNYO = {
     '이번 주에 제일 바빴던 건 뭐였어요?',
     '요즘 새로 배우는 업무 있어요?',
     '이번 주에 하나만 줄인다면 뭘 줄이고 싶어요?',
-    '점심은 보통 어디서 드세요?',
+    '요즘 점심 메뉴는 뭐가 당겨요?',
+    '요즘 점심에 자주 가는 데 있어요?',
+    '이번 주에 같이 하면 좋을 일 있어요?',
   ],
   caution: [
     '업무 갈등은 사실 확인부터 하고 추측으로 말하지 마세요.',
@@ -363,6 +367,8 @@ const BUHA = {
     '이번 주에 어려웠던 건 뭐였어요?',
     '배우고 싶은 게 있어요?',
     '어떤 방식으로 일할 때 편해요?',
+    '요즘 어디서 막히는 일 있어요?',
+    '제가 도와줄 수 있는 건 뭐예요?',
   ],
   caution: [
     '지적과 칭찬을 한 메시지에 담으면 지적만 남아요.',
@@ -472,6 +478,8 @@ const GEOHAE = {
     '이번 분기 계획은 어떻게 잡으셨어요?',
     '요즘 어려운 부분이 있으세요?',
     '다음에 현장에서 뵐 수 있을까요?',
+    '요즘 현장 분위기는 어때요?',
+    '다음에 같이 볼 자리는 언제가 편하세요?',
   ],
   caution: [
     '구두로 정한 조건은 꼭 문서로 남기세요.',
@@ -581,6 +589,8 @@ const SSEOM = {
     '주말엔 보통 뭐 해?',
     '어렸을 때 어떤 애였어?',
     '이번에 새로 해보고 싶은 거 있어?',
+    '요즘 자주 듣는 노래 있어?',
+    '이번 주말에 시간 비면 뭐 하고 싶어?',
   ],
   caution: [
     '답장 텀으로 마음을 재면 오해가 생겨요.',
@@ -690,6 +700,8 @@ const YEONIN = {
     '요즘 네가 자주 생각하는 게 뭐야?',
     '이번 주말에 같이 뭐 하고 싶어?',
     '요즘 나한테 서운한 것 있어?',
+    '요즘 네 하루 중에 제일 편한 순간은 언제야?',
+    '내가 잘 모르는 요즘 네 고민 있어?',
   ],
   caution: [
     '서운함은 오늘 하나만 꺼내세요 — 다 꺼내면 부딪혀요.',
@@ -799,6 +811,8 @@ const BAEUJA = {
     '우리 다음에 어디 가보고 싶어?',
     '요즘 네가 필요한 게 뭐야?',
     '집안일 중에 제일 부담인 건 뭐야?',
+    '이번 주에 같이 하고 싶은 거 있어?',
+    '요즘 내가 더 챙겨줬으면 하는 게 있어?',
   ],
   caution: [
     '피곤한 시간에 중요한 얘기를 꺼내면 세게 들려요.',
@@ -908,6 +922,8 @@ const BUMO = {
     '어릴 때 얘기 하나만 해 주세요.',
     '요즘 몸은 어떠세요?',
     '이번 주말에 뭐 하세요?',
+    '요즘 잠은 잘 주무세요?',
+    '요즘 재밌게 보시는 거 있어요?',
   ],
   caution: [
     '건강 얘기를 묻고 바로 화제를 돌리면 서운해하세요.',
@@ -1015,8 +1031,10 @@ const HYEONGJE = {
   topics: [
     '요즘 제일 웃겼던 일 뭐야?',
     '요즘 뭐 하고 지내?',
-    '이번 주에 뭐가 제일 힘들었어?',
+    '이번 주에 어땠어? 힘든 데 있었어?',
     '어릴 때 기억나는 거 있어?',
+    '요즘 사고 싶은 거 있어?',
+    '이번 주에 시간 되면 같이 뭐 먹을까?',
   ],
   caution: [
     '부모님 앞에서 비교하는 말은 오래 남아요.',
@@ -1126,6 +1144,8 @@ const JANGIN = {
     '이번 명절엔 뭐 하실 거예요?',
     '지난번에 해 주신 거 어떻게 만드셨어요?',
     '요즘 어디 다니고 계세요?',
+    '요즘 잠자리는 편안하세요?',
+    '댁에 필요한 거 있으면 말씀해 주세요.',
   ],
   caution: [
     '일·돈 얘기는 오늘 조심하세요.',
@@ -1231,10 +1251,12 @@ const SIBUMO = {
   place: ['집에서 명절 식사', '전화로 짧게 안부', '차로 다녀오는 길', '가까운 식당에서 점심'],
   mood: ['차분하게, 조용히가 좋아요.', '밝게 인사하는 쪽이 잘 맞아요.'],
   topics: [
-    '요즘 어떻게 지내세요?',
+    '요즘 집안은 다들 편안하시죠?',
     '명절 음식은 뭐 준비하세요?',
-    '요즘 어디 다니고 계세요?',
+    '주말엔 보통 어디 나들이 가세요?',
     '남편이 늘 걱정하더라고요. 요즘 어떠세요?',
+    '요즘 밤잠은 좀 어떠세요?',
+    '이번에 집에 들를 때 뭐 사 갈까요?',
   ],
   caution: [
     '불편한 말을 남편(아내)에게 전하게 하면 커져요.',
@@ -1340,10 +1362,12 @@ const CHINCHEOK = {
   place: ['명절 집안 자리', '가까운 식당', '경사·장례 자리에서', '카톡으로 안부'],
   mood: ['가볍게, 짧게가 좋아요.', '차분하게 인사하는 쪽이 편해요.'],
   topics: [
-    '요즘 어떻게 지내세요?',
+    '요즘 지내시는 건 좀 어떠세요?',
     '이번 명절엔 어떻게 보내세요?',
     '요즘 어디 다니세요?',
     '가족들 다 잘 지내시죠?',
+    '요즘 사시는 곳 근처는 어떠세요?',
+    '이번에 시간 되면 들를게요. 언제가 편하세요?',
   ],
   caution: [
     '결혼·직장·아이 질문은 잔소리처럼 들려요.',
@@ -1449,10 +1473,12 @@ const CHINGU = {
   place: ['동네 호프집', '집 앞 카페', '포장해서 집에서', '가볍게 걸을 수 있는 코스'],
   mood: ['시끄러운 쪽이 오늘은 잘 맞아요.', '편하게 웃을 수 있는 자리가 제일이에요.'],
   topics: [
-    '요즘 제일 웃겼던 일 뭐야?',
+    '요즘 웃긴 일 있었어?',
     '요즘 뭐 보면서 지내?',
     '이번 주에 뭐가 제일 힘들었어?',
     '우리 몇 년 됐지? 처음 만났을 때 기억나?',
+    '요즘 어디 가서 놀았어?',
+    '다음에 같이 가보고 싶은 데 있어?',
   ],
   caution: [
     '농담이 선을 넘기 쉬워요 — 상대가 웃어도 한 번은 멈추세요.',
@@ -1516,6 +1542,20 @@ export function dailyPackOf(rel) {
   return PACKS[rel] || PACKS.친구;
 }
 
+/** 두 사람 성별로 형제·자매를 부르는 말 — 자매 · 형제 · 남매 · (모르면) 형제·자매 */
+export function siblingWordOf(a, b) {
+  const g = (p) => {
+    const v = p?.raw?.gender || p?.gender || '';
+    return v === 'M' || v === 'F' ? v : '';
+  };
+  const ga = g(a);
+  const gb = g(b);
+  if (!ga || !gb) return '형제·자매';
+  if (ga === 'F' && gb === 'F') return '자매';
+  if (ga === 'M' && gb === 'M') return '형제';
+  return '남매';
+}
+
 /**
  * 그 날 · 그 쌍 · 그 관계의 오늘케미 문구 한 벌
  * @param {{rel:string, a:object, b:object, pair:object, day:object, golden:string, origin:object, roleLine:object}} ctx
@@ -1539,14 +1579,25 @@ export function pairDailyOf(ctx) {
   const statePool = pack.state[level] || pack.state.ok;
   const st = pick(statePool, `${root}|state|${level}`);
   const rowCtx = { a, b, origin, seed: root };
+  /* 형제·자매는 두 사람 성별로 부르는 말이 달라진다 (자매 · 형제 · 남매) */
+  const sib = rel === '형제·자매' ? siblingWordOf(a, b) : '';
+  const labels = sib
+    ? {
+      pageLabel: `오늘 우리 ${sib}`,
+      lineLabel: `오늘 ${sib} 한 줄`,
+      bondsLabel: `오늘 ${sib} 기운`,
+      talkLead: `지금 바로 보낼 ${sib} 톡`,
+      handLife: `오늘 우리 ${sib}지`,
+    }
+    : null;
 
   return {
     rel,
     modeDefault: pack.modeDefault,
-    pageLabel: pack.pageLabel,
+    pageLabel: labels?.pageLabel || pack.pageLabel,
     scoreLabel: pack.scoreLabel,
-    lineLabel: pack.lineLabel,
-    bondsLabel: pack.bondsLabel,
+    lineLabel: labels?.lineLabel || pack.lineLabel,
+    bondsLabel: labels?.bondsLabel || pack.bondsLabel,
     timeLabel: pack.timeLabel,
     openLabel: pack.openLabel,
     avoidLabel: pack.avoidLabel,
@@ -1554,10 +1605,10 @@ export function pairDailyOf(ctx) {
     planSide: pack.planSide,
     topicLabel: pack.topicLabel,
     cautionLabel: pack.cautionLabel,
-    talkLead: pack.talkLead,
+    talkLead: labels?.talkLead || pack.talkLead,
     talkCardLabel: pack.talkCardLabel,
     handMode: pack.handMode,
-    handLife: pack.handLife,
+    handLife: labels?.handLife || pack.handLife,
     stateLabel: pack.stateLabel(b?.name || ''),
     rowLabels: pack.rows,
 

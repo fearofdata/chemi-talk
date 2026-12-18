@@ -261,8 +261,22 @@ export function buildSajuDetail(me, flow, adv) {
   };
 
   /* ── 신강/신약 · 격국 · 용신 ── */
-  const strengthKey = advanced?.strength || 'neutral';
+  /* 내 편(비겁+인성)과 바깥(식상·재성·관성) 비율 — 십성 분포와 같은 값으로 강약·격을 판정한다.
+     엔진 값이 이 분포와 어긋나면 화면이 스스로 모순된 말을 하게 되므로, 한 자리에서 맞춘다. */
+  const innerN = g.비겁 + g.인성;
+  const outerN = g.식상 + g.재성 + g.관성;
+  const innerPct = ratioOf(innerN, total);
+  const outerPct = ratioOf(outerN, total);
+  const engineStrength = ['strong', 'weak', 'neutral'].includes(advanced?.strength) ? advanced.strength : 'neutral';
+  /* 비율로 본 강약 — 내 편이 62%를 넘으면 센 편, 38% 아래면 주변을 타는 편 */
+  const byRatio = innerPct >= 62 ? 'strong' : innerPct <= 38 ? 'weak' : 'neutral';
+  const strengthKey = engineStrength === byRatio ? engineStrength : (Math.abs(innerPct - 50) >= 12 ? byRatio : 'neutral');
   const strengthInfo = DAY_STRENGTH[strengthKey] || DAY_STRENGTH.neutral;
+  /* 강약 점수 — 엔진 값을 그대로 쓰면 '한쪽으로 안 치우친 편'에 96점이 붙는다.
+     강약을 바꿔 잡았을 때는 같은 십성 분포의 내 편 비율을 그대로 쓴다. */
+  const strengthScore = strengthKey === engineStrength
+    ? (advanced?.strengthScore ?? null)
+    : innerPct;
 
   /* 격국 — 화면에 보이는 월지 십성과 격 이름이 서로 다른 기준을 쓰지 않게 한 자리에서 정한다.
      특수격(종왕·종약)만 엔진 값을 그대로 쓰고, 나머지는 월지 본기 십성으로 잡는다. */
@@ -273,7 +287,15 @@ export function buildSajuDetail(me, flow, adv) {
   const monthPillar = (me.pillarsDetail || []).find((p) => p.key === 'month') || {};
   const monthGod = monthPillar.branchGod || '';
   const engineGeuk = String(advanced?.geukguk || '');
-  const specialGeuk = ['종왕격', '종약격'].includes(engineGeuk) ? engineGeuk : '';
+  /* 특수격(종왕·종약)은 기운이 한쪽으로 거의 다 쏠렸을 때만 쓴다.
+     엔진은 재성·관성이 하나도 없으면 종왕격으로 보내는 경우가 있어서, 십성 분포와
+     20%p 넘게 어긋나면 버리고 월지 본기 기준 정격으로 바로잡는다. */
+  const specialOk = engineGeuk === '종왕격'
+    ? (innerPct >= 70 && g.비겁 >= Math.max(1, g.인성))
+    : engineGeuk === '종약격'
+      ? (outerPct >= 80 && innerPct <= 20)
+      : false;
+  const specialGeuk = specialOk && ['종왕격', '종약격'].includes(engineGeuk) ? engineGeuk : '';
   const geukKey = specialGeuk || GEUK_BY_GOD[monthGod] || (GEUKGUK[engineGeuk] ? engineGeuk : '기타');
   const geukInfo = GEUKGUK[geukKey] || GEUKGUK.기타;
 
@@ -341,7 +363,12 @@ export function buildSajuDetail(me, flow, adv) {
       label: strengthInfo.label,
       plain: strengthInfo.plain,
       desc: strengthInfo.desc,
-      score: advanced?.strengthScore ?? null,
+      score: strengthScore,
+      inner: innerN,
+      outer: outerN,
+      innerPct,
+      outerPct,
+      adjusted: strengthKey !== engineStrength,
     },
     geukguk: {
       key: geukKey,
@@ -350,6 +377,8 @@ export function buildSajuDetail(me, flow, adv) {
       desc: geukInfo.desc,
       fit: geukInfo.fit,
       basis: monthGod ? `월지 ${monthPillar.branch} 본기 ${monthGod}으로 봤어요` : '',
+      engine: engineGeuk,
+      adjusted: Boolean(engineGeuk && !specialGeuk && ['종왕격', '종약격'].includes(engineGeuk)),
     },
     yongsin: yongInfo
       ? { element: yongEl, label: yongInfo.plain, why: yongInfo.why, how: yongInfo.how, stems: advanced?.yongsin?.stems || [] }
