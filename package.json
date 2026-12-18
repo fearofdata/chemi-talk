@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "14.1.1",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 홈 나·상대 카드 ↻ 새로 입력 — 누르면 저장값·캐시를 비우고 빈 입력 칸으로 (v14.1.1)",
+  "version": "14.1.2",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 홈 나·상대 리프레시를 서로 독립으로 (나 ↻는 왼쪽만, 상대 ↻는 오른쪽만 빈 입력) (v14.1.2)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-home-refresh-v1412.mjs",
     "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",

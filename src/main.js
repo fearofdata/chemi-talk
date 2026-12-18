@@ -325,7 +325,7 @@ function derive() {
   }
 
   let lp = app.state.lastPair;
-  /* v14.1.1 — `상대 ↻`로 비운 직후 한 번은 남은 사람을 자동으로 다시 물리지 않는다 */
+  /* v14.1.2 — `상대 ↻`로 비운 직후 한 번은 남은 사람을 자동으로 다시 물리지 않는다 */
   const noAutoPair = app.ui.noAutoPair === true;
   app.ui.noAutoPair = false;
   if (!lp && app.me && app.people[0] && !noAutoPair) {
@@ -1434,14 +1434,19 @@ async function submitHomeMe(form) {
   navigate('today', '', { replace: true });
 }
 
-/* 홈 — 내 정보 + 상대 정보를 한 번에 받고 '케미'로 */
+/* 홈 — 내 정보 + 상대 정보를 한 번에 받고 '케미'로
+   v14.1.2 — 두 열은 독립이다. 저장된 카드는 입력 칸이 없으니 그쪽은 저장값을 그대로 쓴다.
+   (`나 ↻` 뒤에는 상대만 입력, `상대 ↻` 뒤에는 나만 입력) */
 async function submitHomeChemi(form) {
   /* 내 카드가 이미 저장된 요약이면 입력 칸이 없다 — 그때는 저장값을 그대로 쓴다 */
   const hasMeInputs = Boolean(document.getElementById('hc-birth'));
+  const hasPartnerInputs = Boolean(document.getElementById('hp-birth'));
   const me = hasMeInputs ? readPerson('hc') : null;
-  const p = readPerson('hp');
+  const p = hasPartnerInputs ? readPerson('hp') : null;
+  const savedPartnerId = app.state.lastPair?.bId || '';
+  const savedPartner = savedPartnerId ? app.state.people.find((x) => x.id === savedPartnerId) : null;
   if (me && !(await ensureLunar(me))) return;
-  if (!(await ensureLunar(p))) return;
+  if (p && !(await ensureLunar(p))) return;
   if (me) {
     const errMe = validatePerson({ ...me, name: me.name || '나' }, { needName: false, who: '내' });
     if (errMe) { showFormError(form || document.getElementById('form-home-chemi'), 'hc', errMe); return; }
@@ -1449,10 +1454,26 @@ async function submitHomeChemi(form) {
     d.toast('내 생일을 먼저 넣어주세요');
     return;
   }
+  /* 내 입력값이 있으면 여기서 먼저 저장한다 — 아래 어느 갈래로 가든 `나`는 반영된다 */
+  if (me) app.state.me = { name: me.name || '', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+  if (!p) {
+    /* 상대 카드는 이미 저장된 요약 — 입력값이 아니라 그 사람을 그대로 쓴다 */
+    if (!savedPartner?.birth) {
+      d.toast('상대 생일을 먼저 넣어주세요');
+      return;
+    }
+    app.state.lastPair = { aId: 'me', bId: savedPartner.id };
+    save();
+    app.ui.draft = null;
+    app.ui.draftPartner = null;
+    app.ui.situation = 'usual';
+    d.toast(`${app.state.me.name || '나'} × ${savedPartner.name} 케미를 열었어요`);
+    navigate('todaychemi', savedPartner.id, { replace: true });
+    return;
+  }
   const errP = validatePerson(p, { needName: false, needRelation: true, who: '상대' });
   if (errP) { showFormError(form || document.getElementById('form-home-chemi'), 'hp', errP); return; }
 
-  if (me) app.state.me = { name: me.name || '', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
   const name = p.name || '상대';
   /* 같은 생일·이름의 사람이 이미 있으면 새로 만들지 않고 그 사람 케미를 연다 */
   let person = app.state.people.find((x) => x.birth === p.birth && x.name === name && !x.preset);
@@ -1467,8 +1488,9 @@ async function submitHomeChemi(form) {
   app.state.lastPair = { aId: 'me', bId: person.id };
   save();
   app.ui.draft = null;
+  app.ui.draftPartner = null;
   app.ui.situation = 'usual';
-  d.toast(`${app.state.me.name} × ${person.name} 케미를 열었어요`);
+  d.toast(`${app.state.me.name || '나'} × ${person.name} 케미를 열었어요`);
   navigate('todaychemi', person.id, { replace: true });
 }
 
@@ -2092,7 +2114,8 @@ document.addEventListener('click', async (ev) => {
     render();
     return;
   }
-  /* v14.1.1 — 홈 `나 · ME` ↻: 내 정보·캐시·미리보기를 모두 지우고 빈 입력 칸으로 */
+  /* v14.1.2 — 홈 `나 · ME` ↻: 내 정보·캐시·미리보기만 지운다.
+     사람 목록과 `lastPair.bId`(오른쪽 `상대 · YOU` 저장 상태)는 건드리지 않는다. */
   if (act === 'home-me-reset') {
     app.state.me = null;
     app.ui.draft = null;
@@ -2115,7 +2138,7 @@ document.addEventListener('click', async (ev) => {
     render();
     return;
   }
-  /* v14.1.1 — 홈 `상대 · YOU` ↻: 그 사람을 목록·현재 케미·캐시에서 지우고 빈 입력 칸으로 */
+  /* v14.1.2 — 홈 `상대 · YOU` ↻: 그 사람을 목록·현재 케미·캐시에서 지우고 빈 입력 칸으로 */
   if (act === 'home-you-reset') {
     const id = el.dataset.id || app.state.lastPair?.bId || '';
     if (id === PREVIEW_ID) {
@@ -2567,7 +2590,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '14.1.1',
+  version: '14.1.2',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

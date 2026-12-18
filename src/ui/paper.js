@@ -315,10 +315,18 @@ export function renderHome(app) {
     </form>`;
 
   /* 케미 패널 — 나와 상대는 위아래가 아니라 왼쪽·오른쪽 두 열로 나란히 놓는다 */
+  /* v14.1.2 — 두 열은 서로 독립이다. `나 ↻`는 왼쪽만, `상대 ↻`는 오른쪽만 빈 입력으로 바꾸고
+     반대쪽 저장 카드는 그대로 둔다(저장 카드에는 `↻`가 남는다). */
+  const youCol = () => (partnerSaved
+    ? savedPersonCard({ who: 'you', kicker: '상대 · YOU', name: partner.name, birth: birthText(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: 'r3', bg: 'var(--pt-earth-bg)' })
+    : homePersonCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true, tilt: 'r3', bg: 'var(--pt-earth-bg)' }));
+  const pairHint = meSaved
+    ? (app.people.length ? '상대를 바꾸려면 사람 카드를 눌러요' : '상대 생일을 넣으면 케미가 바로 열려요')
+    : (partnerSaved ? '내 생일을 넣으면 케미가 바로 열려요' : (app.people.length ? '시간을 넣으면 네 번째 기둥까지!' : '상대 생일을 넣으면 케미가 바로 열려요'));
   const pairBlock = (meSaved && partnerSaved)
     ? `<div class="pt-hcols">
         ${meCol('hc')}
-        ${savedPersonCard({ who: 'you', kicker: '상대 · YOU', name: partner.name, birth: birthText(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
+        ${youCol()}
       </div>
       <button type="button" class="pt-btn" data-act="go-chemi">우리 케미 열어보기</button>
       <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner('chemi', null)}</div>
@@ -327,11 +335,11 @@ export function renderHome(app) {
       <div class="pt-hcols">
         ${meSaved ? meCol('hc')
     : homePersonCard({ prefix: 'hc', who: 'me', kicker: '나 · ME', person: me, meSync: true, tilt: 'l3' })}
-        ${homePersonCard({ prefix: 'hp', who: 'you', kicker: '상대 · YOU', person: partner, withRelation: true, tilt: 'r3', bg: 'var(--pt-earth-bg)' })}
+        ${youCol()}
       </div>
       <button type="submit" class="pt-btn">우리 케미 열어보기</button>
       <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner('chemi', null)}</div>
-      <div class="pt-handcenter">${hand(app.people.length ? '시간을 넣으면 네 번째 기둥까지!' : '상대 생일을 넣으면 케미가 바로 열려요', 15)}</div>
+      <div class="pt-handcenter">${hand(pairHint, 15)}</div>
     </form>`;
 
   return `<div class="pt-view on" id="pt-v-home">

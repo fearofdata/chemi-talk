@@ -13569,20 +13569,22 @@
       <button type="submit" class="pt-btn">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>
       <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner("me", null)}</div>
     </form>`;
+    const youCol = () => partnerSaved ? savedPersonCard({ who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", name: partner.name, birth: birthText2(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: "r3", bg: "var(--pt-earth-bg)" }) : homePersonCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true, tilt: "r3", bg: "var(--pt-earth-bg)" });
+    const pairHint = meSaved ? app2.people.length ? "\uC0C1\uB300\uB97C \uBC14\uAFB8\uB824\uBA74 \uC0AC\uB78C \uCE74\uB4DC\uB97C \uB20C\uB7EC\uC694" : "\uC0C1\uB300 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694" : partnerSaved ? "\uB0B4 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694" : app2.people.length ? "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0!" : "\uC0C1\uB300 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694";
     const pairBlock = meSaved && partnerSaved ? `<div class="pt-hcols">
         ${meCol("hc")}
-        ${savedPersonCard({ who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", name: partner.name, birth: birthText2(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: "r3", bg: "var(--pt-earth-bg)" })}
+        ${youCol()}
       </div>
       <button type="button" class="pt-btn" data-act="go-chemi">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
       <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner("chemi", null)}</div>
       ${app2.people.length ? `<div class="pt-handcenter">${hand("\uC0C1\uB300\uB97C \uBC14\uAFB8\uB824\uBA74 \uC0AC\uB78C \uCE74\uB4DC\uB97C \uB20C\uB7EC\uC694", 15)}</div>` : ""}` : `<form id="form-home-chemi" autocomplete="off">
       <div class="pt-hcols">
         ${meSaved ? meCol("hc") : homePersonCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
-        ${homePersonCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true, tilt: "r3", bg: "var(--pt-earth-bg)" })}
+        ${youCol()}
       </div>
       <button type="submit" class="pt-btn">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
       <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner("chemi", null)}</div>
-      <div class="pt-handcenter">${hand(app2.people.length ? "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0!" : "\uC0C1\uB300 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694", 15)}</div>
+      <div class="pt-handcenter">${hand(pairHint, 15)}</div>
     </form>`;
     return `<div class="pt-view on" id="pt-v-home">
   <div class="pt-home pt-grain" data-mode="${panel}">
@@ -16476,20 +16478,38 @@ ${pair2.band.line}
     navigate("today", "", { replace: true });
   }
   async function submitHomeChemi(form) {
-    var _a;
+    var _a, _b;
     const hasMeInputs = Boolean(document.getElementById("hc-birth"));
+    const hasPartnerInputs = Boolean(document.getElementById("hp-birth"));
     const me2 = hasMeInputs ? readPerson("hc") : null;
-    const p3 = readPerson("hp");
+    const p3 = hasPartnerInputs ? readPerson("hp") : null;
+    const savedPartnerId = ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "";
+    const savedPartner = savedPartnerId ? app.state.people.find((x2) => x2.id === savedPartnerId) : null;
     if (me2 && !await ensureLunar(me2)) return;
-    if (!await ensureLunar(p3)) return;
+    if (p3 && !await ensureLunar(p3)) return;
     if (me2) {
       const errMe = validatePerson({ ...me2, name: me2.name || "\uB098" }, { needName: false, who: "\uB0B4" });
       if (errMe) {
         showFormError(form || document.getElementById("form-home-chemi"), "hc", errMe);
         return;
       }
-    } else if (!((_a = app.state.me) == null ? void 0 : _a.birth)) {
+    } else if (!((_b = app.state.me) == null ? void 0 : _b.birth)) {
       toast("\uB0B4 \uC0DD\uC77C\uC744 \uBA3C\uC800 \uB123\uC5B4\uC8FC\uC138\uC694");
+      return;
+    }
+    if (me2) app.state.me = { name: me2.name || "", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
+    if (!p3) {
+      if (!(savedPartner == null ? void 0 : savedPartner.birth)) {
+        toast("\uC0C1\uB300 \uC0DD\uC77C\uC744 \uBA3C\uC800 \uB123\uC5B4\uC8FC\uC138\uC694");
+        return;
+      }
+      app.state.lastPair = { aId: "me", bId: savedPartner.id };
+      save();
+      app.ui.draft = null;
+      app.ui.draftPartner = null;
+      app.ui.situation = "usual";
+      toast(`${app.state.me.name || "\uB098"} \xD7 ${savedPartner.name} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
+      navigate("todaychemi", savedPartner.id, { replace: true });
       return;
     }
     const errP = validatePerson(p3, { needName: false, needRelation: true, who: "\uC0C1\uB300" });
@@ -16497,7 +16517,6 @@ ${pair2.band.line}
       showFormError(form || document.getElementById("form-home-chemi"), "hp", errP);
       return;
     }
-    if (me2) app.state.me = { name: me2.name || "", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
     const name = p3.name || "\uC0C1\uB300";
     let person = app.state.people.find((x2) => x2.birth === p3.birth && x2.name === name && !x2.preset);
     if (person) {
@@ -16519,8 +16538,9 @@ ${pair2.band.line}
     app.state.lastPair = { aId: "me", bId: person.id };
     save();
     app.ui.draft = null;
+    app.ui.draftPartner = null;
     app.ui.situation = "usual";
-    toast(`${app.state.me.name} \xD7 ${person.name} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
+    toast(`${app.state.me.name || "\uB098"} \xD7 ${person.name} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
     navigate("todaychemi", person.id, { replace: true });
   }
   async function saveInlineMe(prefix = "hc") {
@@ -17723,7 +17743,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.1.1",
+    version: "14.1.2",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
