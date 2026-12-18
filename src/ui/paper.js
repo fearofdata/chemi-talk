@@ -23,6 +23,10 @@ import { safe, clip } from './feed.js';
 import * as d from './dom.js';
 
 const es = (t) => d.esc(safe(t));
+/* 누를 수 있는 카드의 화살표 — Gaegu·Nanum Pen Script에 '›' 글리프가 없어
+   화살표만 시스템 산세리프로 그린다 (화면에는 `자세히 ›`) */
+const TAP_ARROW = '<i class="pt-tap-ar" aria-hidden="true"> ›</i>';
+const tapText = (label) => `${es(label)}${TAP_ARROW}`;
 const elLab = (e) => ELEMENT_LABEL[e] || e || '';
 const ELS = ['목', '화', '토', '금', '수'];
 
@@ -52,7 +56,7 @@ function card(inner, opt = {}) {
   const tapAttr = tap ? ` data-act="detail" data-key="${tap}" role="button" tabindex="0"` : '';
   return `<div class="pt-card${tilt ? ` pt-tilt-${tilt}` : ''}${cls ? ` ${cls}` : ''}"`
     + `${style ? ` style="${style}"` : ''}${id ? ` id="${id}"` : ''}${attrs ? ` ${attrs}` : ''}${tapAttr}>${inner}`
-    + (tap ? `<div class="pt-tap${tapAt === 'l' ? ' l' : ''}">${es(tapLabel)}</div>` : '')
+    + (tap ? `<div class="pt-tap${tapAt === 'l' ? ' l' : ''}">${tapText(tapLabel)}</div>` : '')
     + '</div>';
 }
 
@@ -433,7 +437,7 @@ const rowLine = (k, v, n = 46) => `<div class="pt-rowline"><b>${es(k)}</b><span>
 /** 고른 날 하루 — 달력에서 날짜를 누르면 이 카드가 갈아끼워진다 */
 export function paperDayInner(sel) {
   if (!sel) return `${lab('고른 날')}<div class="pt-big">날짜를 눌러 보세요</div>`;
-  const tapHint = '<span class="pt-tap">자세히</span>';
+  const tapHint = `<span class="pt-tap">${tapText('자세히')}</span>`;
   const red = sel.level === 'bad' || sel.level === 'caution';
   return `${lab(`${sel.month}월 ${sel.day}일 · ${sel.iljinLabel}`, red ? '#b91c1c' : 'var(--pt-earth)')}
     <div class="pt-dayrow"><b>${sel.score}</b><span>점</span><i>${es(sel.levelWord)}</i></div>

@@ -137,11 +137,10 @@
   font-size: 13px; line-height: 1; color: var(--pt-pen); transform: rotate(-1.5deg);
   pointer-events: none; white-space: nowrap; display: inline-flex; align-items: center;
 }
-/* '›'는 Gaegu·Nanum Pen Script에 글리프가 없어 선으로 그린다 */
-.pt-tap::after {
-  content: ''; width: 4.5px; height: 4.5px; margin-left: 3px; margin-top: -2px;
-  border-top: 1.7px solid currentColor; border-right: 1.7px solid currentColor;
-  transform: rotate(45deg); flex: 0 0 auto;
+/* '›'는 Gaegu·Nanum Pen Script에 글리프가 없어 화살표만 산세리프로 그린다 */
+.pt-tap-ar {
+  font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-style: normal; font-size: 12px; line-height: 1; margin-left: 1px; transform: translateY(-1px);
 }
 .pt-tap.l { right: auto; left: 10px; }
 /* 같은 카드 안에 손글씨 코너(부적·격)가 있으면 폭을 나눠 쓴다 — 두 글씨가 겹치지 않게 */

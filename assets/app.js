@@ -13342,6 +13342,8 @@
 
   // src/ui/paper.js
   var es4 = (t2) => esc(safe(t2));
+  var TAP_ARROW = '<i class="pt-tap-ar" aria-hidden="true"> \u203A</i>';
+  var tapText = (label) => `${es4(label)}${TAP_ARROW}`;
   var elLab = (e2) => ELEMENT_LABEL[e2] || e2 || "";
   var ELS2 = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
   var EL_LINE2 = { \uBAA9: "var(--pt-wood)", \uD654: "var(--pt-fire)", \uD1A0: "var(--pt-earth)", \uAE08: "var(--pt-metal)", \uC218: "var(--pt-water)" };
@@ -13355,7 +13357,7 @@
   function card(inner, opt = {}) {
     const { cls = "", style = "", tilt = "", id = "", attrs = "", tap = "", tapLabel = "\uC790\uC138\uD788", tapAt = "r" } = opt;
     const tapAttr = tap ? ` data-act="detail" data-key="${tap}" role="button" tabindex="0"` : "";
-    return `<div class="pt-card${tilt ? ` pt-tilt-${tilt}` : ""}${cls ? ` ${cls}` : ""}"${style ? ` style="${style}"` : ""}${id ? ` id="${id}"` : ""}${attrs ? ` ${attrs}` : ""}${tapAttr}>${inner}` + (tap ? `<div class="pt-tap${tapAt === "l" ? " l" : ""}">${es4(tapLabel)}</div>` : "") + "</div>";
+    return `<div class="pt-card${tilt ? ` pt-tilt-${tilt}` : ""}${cls ? ` ${cls}` : ""}"${style ? ` style="${style}"` : ""}${id ? ` id="${id}"` : ""}${attrs ? ` ${attrs}` : ""}${tapAttr}>${inner}` + (tap ? `<div class="pt-tap${tapAt === "l" ? " l" : ""}">${tapText(tapLabel)}</div>` : "") + "</div>";
   }
   var lab = (t2, color = "") => `<div class="pt-lab"${color ? ` style="color:${color}"` : ""}>${es4(t2)}</div>`;
   var hand = (t2, size = 18, cls = "") => `<span class="pt-hand${cls ? ` ${cls}` : ""}" style="font-size:${size}px">${es4(t2)}</span>`;
@@ -13680,7 +13682,7 @@
   var rowLine = (k2, v3, n2 = 46) => `<div class="pt-rowline"><b>${es4(k2)}</b><span>${es4(clip(v3, n2))}</span></div>`;
   function paperDayInner(sel) {
     if (!sel) return `${lab("\uACE0\uB978 \uB0A0")}<div class="pt-big">\uB0A0\uC9DC\uB97C \uB20C\uB7EC \uBCF4\uC138\uC694</div>`;
-    const tapHint = '<span class="pt-tap">\uC790\uC138\uD788</span>';
+    const tapHint = `<span class="pt-tap">${tapText("\uC790\uC138\uD788")}</span>`;
     const red = sel.level === "bad" || sel.level === "caution";
     return `${lab(`${sel.month}\uC6D4 ${sel.day}\uC77C \xB7 ${sel.iljinLabel}`, red ? "#b91c1c" : "var(--pt-earth)")}
     <div class="pt-dayrow"><b>${sel.score}</b><span>\uC810</span><i>${es4(sel.levelWord)}</i></div>
