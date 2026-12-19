@@ -13519,6 +13519,10 @@
       <button type="button" class="pt-share-subbtn" data-act="open-invite">\u{1F517} \uCD08\uB300 \uB9C1\uD06C \uBCF4\uB0B4\uAE30</button>
       <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k2}">${L2.preview}</button>
     </div>
+    <div class="pt-share-sub pt-share-sns">
+      <button type="button" class="pt-share-subbtn pt-share-kakao" data-act="share-kakao" data-kind="${k2}">\u{1F4AC} \uCE74\uD1A1\uC73C\uB85C \uACF5\uC720</button>
+      <button type="button" class="pt-share-subbtn pt-share-copy" data-act="copy-link" data-kind="${k2}">\u{1F517} \uB9C1\uD06C \uBCF5\uC0AC</button>
+    </div>
   </div>`;
   }
   function homePeopleBlock(app2) {
@@ -16811,6 +16815,91 @@ ${pair2.band.line}
     track("invite_link_copy", { source: "invite" });
     toast("\uB9C1\uD06C\uB97C \uBCF5\uC0AC\uD588\uC5B4\uC694 \xB7 \uBD99\uC5EC\uB123\uAE30\uB85C \uBCF4\uB0B4\uBA74 \uB3FC\uC694");
   }
+  var KAKAO_JS_KEY = "e1f162781f4f82ecf8a054852d643a63";
+  var SHARE_LINK = "https://chemitalk.kr/";
+  var SHARE_IMAGE = "https://chemitalk.kr/assets/og-cover.png";
+  var SHARE_BUTTON_TITLE = "\uB098\uB3C4 \uC0AC\uC8FC\xB7\uCF00\uBBF8 \uBCF4\uAE30";
+  function initKakao() {
+    try {
+      if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
+    } catch (e2) {
+    }
+  }
+  function kakaoShareReady() {
+    try {
+      return Boolean(window.Kakao && window.Kakao.isInitialized() && window.Kakao.Share && typeof window.Kakao.Share.sendDefault === "function");
+    } catch (e2) {
+      return false;
+    }
+  }
+  function shareCardContent(kindRaw) {
+    var _a, _b, _c, _d, _e2, _f;
+    const kind = LONG_KINDS.includes(kindRaw) ? kindRaw : "chemi";
+    const myName = String(((_a = app.state.me) == null ? void 0 : _a.name) || "").trim() || "\uB098";
+    const partnerName = String(((_c = (_b = app.pair) == null ? void 0 : _b.b) == null ? void 0 : _c.name) || "").trim() || "\uC0C1\uB300";
+    const pair2 = app.pair;
+    let title = "";
+    let desc = "";
+    if (kind === "today") {
+      const hub = app.todayHub;
+      title = `\uC624\uB298\uC758 \uC0AC\uC8FC \u2014 ${myName}\uC758 \uC624\uB298 \uD55C \uC904`;
+      desc = [hub ? `\uC624\uB298 ${hub.score}\uC810` : "", ((_d = hub == null ? void 0 : hub.summary) == null ? void 0 : _d.line) || ""].filter(Boolean).join(" \xB7 ") || "\uC624\uB298 \uC9C0\uC218\uC640 \uD55C \uC904, \uD589\uC6B4 3\uC885\uC744 \uC0DD\uC77C \uD558\uB098\uB85C \uBC14\uB85C \uBCFC \uC218 \uC788\uC5B4\uC694.";
+    } else if (kind === "me") {
+      title = `\uB0B4 \uC0AC\uC8FC \uD55C \uC7A5 \u2014 ${myName} \uC0AC\uC8FC \uD480\uC774`;
+      desc = "\uC0DD\uC77C \uD558\uB098\uB85C \uBCF4\uB294 \uB0B4 \uC0AC\uC8FC \u2014 \uC5EC\uB35F \uAE00\uC790, \uC2ED\uC131, \uC2E0\uC0B4, \uB300\uC6B4\uACFC \uC62C\uD574 \uC6B4\uC138\uB97C \uD55C \uC7A5\uC5D0.";
+    } else if (kind === "todayChemi") {
+      title = `${myName} \xD7 ${partnerName} \uC624\uB298 \uCF00\uBBF8`;
+      desc = [pair2 && pair2.todayScore != null ? `\uC624\uB298 \uB458\uC758 \uCF00\uBBF8 ${pair2.todayScore}\uC810` : "", ((_e2 = pair2 == null ? void 0 : pair2.todayBand) == null ? void 0 : _e2.line) || ""].filter(Boolean).join(" \xB7 ") || "\uC624\uB298 \uB458 \uC0AC\uC774\uC758 \uCF00\uBBF8\uB97C \uC0DD\uC77C \uD558\uB098\uB85C \uBC14\uB85C \uBCFC \uC218 \uC788\uC5B4\uC694.";
+    } else {
+      title = `${myName} \xD7 ${partnerName} \uCF00\uBBF8 \uAD81\uD569`;
+      desc = [pair2 && pair2.score != null ? `\uCF00\uBBF8 \uC9C0\uC218 ${pair2.score}\uC810` : "", ((_f = pair2 == null ? void 0 : pair2.band) == null ? void 0 : _f.line) || (pair2 == null ? void 0 : pair2.nickname) || ""].filter(Boolean).join(" \xB7 ") || "\uB450 \uC0AC\uB78C\uC758 \uC0DD\uC77C\uB85C \uBCF4\uB294 \uC0AC\uC8FC \uCF00\uBBF8 \uAD81\uD569.";
+    }
+    return {
+      kind,
+      title,
+      description: String(desc).slice(0, 110),
+      imageUrl: SHARE_IMAGE,
+      url: SHARE_LINK
+    };
+  }
+  async function shareKakao(kindRaw) {
+    const c2 = shareCardContent(kindRaw);
+    track("share_kakao", { tab: c2.kind });
+    initKakao();
+    if (kakaoShareReady()) {
+      try {
+        window.Kakao.Share.sendDefault({
+          objectType: "feed",
+          content: {
+            title: c2.title,
+            description: c2.description,
+            imageUrl: c2.imageUrl,
+            link: { mobileWebUrl: c2.url, webUrl: c2.url }
+          },
+          buttons: [{ title: SHARE_BUTTON_TITLE, link: { mobileWebUrl: c2.url, webUrl: c2.url } }]
+        });
+        toast("\uCE74\uD1A1\uC73C\uB85C \uBCF4\uB0BC \uCE74\uB4DC\uB97C \uC5F4\uC5C8\uC5B4\uC694", { ms: 2400 });
+        return;
+      } catch (e2) {
+      }
+    }
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: c2.title, text: c2.description, url: c2.url });
+        return;
+      }
+    } catch (e2) {
+      if (e2 && e2.name === "AbortError") return;
+    }
+    await copyShareLink(c2.kind);
+  }
+  async function copyShareLink(kindRaw) {
+    const kind = LONG_KINDS.includes(kindRaw) ? kindRaw : "chemi";
+    track("copy_link", { tab: kind });
+    const ok = await copyText(SHARE_LINK);
+    toast(ok === false ? "\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uB9C1\uD06C\uB97C \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694" : "\uB9C1\uD06C\uB97C \uBCF5\uC0AC\uD588\uC5B4\uC694 \xB7 \uCE74\uD1A1\uC5D0 \uBC14\uB85C \uBD99\uC5EC\uB123\uC73C\uC138\uC694", { ms: 2800 });
+    return ok;
+  }
   function showImageOverlay(url) {
     openSheet(`
     <h2>\uC774\uBBF8\uC9C0 \uC800\uC7A5</h2>
@@ -17436,6 +17525,14 @@ ${pair2.band.line}
       sheetInvite(inviteLinkForMe());
       return;
     }
+    if (act === "share-kakao") {
+      shareKakao(el2.dataset.kind || "chemi");
+      return;
+    }
+    if (act === "copy-link") {
+      copyShareLink(el2.dataset.kind || "chemi");
+      return;
+    }
     if (act === "close-sheet") {
       closeSheet();
       return;
@@ -17772,6 +17869,8 @@ ${pair2.band.line}
   });
   (async function boot() {
     var _a;
+    initKakao();
+    if (typeof window !== "undefined") window.addEventListener("load", initKakao);
     applyTheme(app.ui.theme);
     const inv = readInvite();
     if (!(inv && inv.b) && hasInviteParam()) {
@@ -17975,7 +18074,18 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.2.5",
+    /* v14.2.6 검증용 — 카톡 카드에 실리는 값 그대로 · Kakao SDK 상태 */
+    shareCard: (kind) => shareCardContent(kind),
+    kakao: () => {
+      let initialized = false;
+      try {
+        initialized = Boolean(window.Kakao && window.Kakao.isInitialized());
+      } catch (e2) {
+        initialized = false;
+      }
+      return { loaded: Boolean(window.Kakao), initialized };
+    },
+    version: "14.2.6",
     /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

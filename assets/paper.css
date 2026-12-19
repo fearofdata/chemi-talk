@@ -361,6 +361,9 @@
   line-height: 1.25; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pt-share-subbtn:active { transform: translate(1px, 1px); }
+/* v14.2.6 — 카톡 공유(카카오 노랑) · 링크 복사 한 줄 */
+.pt-share-kakao { background: #fee500; }
+.pt-share-sns .pt-share-subbtn { font-weight: 800; }
 
 
 /* ── 내 사주 · 케미 지면 ─────────────────────────────────── */
@@ -986,9 +989,9 @@
   .pt-privacy { padding: 5px 8px; font-size: 11px; margin-bottom: 8px; }
   .pt-preview { margin-top: 8px; padding: 9px 11px; }
   .pt-pv-t { font-size: 12px; }
-  .pt-share { gap: 5px; }
-  .pt-share-hero { padding: 8px 10px; font-size: 13.5px; border-radius: 12px; }
-  .pt-share-subbtn { padding: 6px 4px; font-size: 11px; }
+  .pt-share { gap: 3px; }
+  .pt-share-hero { padding: 5px 8px; font-size: 13px; border-radius: 12px; }
+  .pt-share-subbtn { padding: 4px 4px; font-size: 10.5px; }
   .pt-pg[data-page="1"] .pt-grid2 .pt-hand-corner { display: none; }
   /* 짧은 화면 — 설명 카드는 접고 알맹이 카드만 남긴다 (v13) */
   .pt-hideshort { display: none !important; }

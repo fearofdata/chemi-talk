@@ -252,6 +252,10 @@ function shareCta(kind) {
       <button type="button" class="pt-share-subbtn" data-act="open-invite">🔗 초대 링크 보내기</button>
       <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k}">${L.preview}</button>
     </div>
+    <div class="pt-share-sub pt-share-sns">
+      <button type="button" class="pt-share-subbtn pt-share-kakao" data-act="share-kakao" data-kind="${k}">💬 카톡으로 공유</button>
+      <button type="button" class="pt-share-subbtn pt-share-copy" data-act="copy-link" data-kind="${k}">🔗 링크 복사</button>
+    </div>
   </div>`;
 }
 

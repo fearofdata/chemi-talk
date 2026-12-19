@@ -1538,6 +1538,105 @@ async function copyUrl(url) {
   d.toast('링크를 복사했어요 · 붙여넣기로 보내면 돼요');
 }
 
+/* ── v14.2.6 — 카톡으로 공유 · 링크 복사 ─────────────────────
+ *  Kakao JS SDK(2.7.9, index.html·SEO 페이지에서 load)로 피드 카드를 띄운다.
+ *  SDK가 없거나(오프라인·차단) 실패하면 navigator.share → 링크 복사로 넘어간다.
+ */
+const KAKAO_JS_KEY = 'e1f162781f4f82ecf8a054852d643a63';
+const SHARE_LINK = 'https://chemitalk.kr/';
+const SHARE_IMAGE = 'https://chemitalk.kr/assets/og-cover.png';
+const SHARE_BUTTON_TITLE = '나도 사주·케미 보기';
+
+function initKakao() {
+  try {
+    if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(KAKAO_JS_KEY);
+  } catch (e) { /* 오프라인·차단 환경에서도 앱은 계속 떠야 한다 */ }
+}
+
+function kakaoShareReady() {
+  try {
+    return Boolean(window.Kakao && window.Kakao.isInitialized()
+      && window.Kakao.Share && typeof window.Kakao.Share.sendDefault === 'function');
+  } catch (e) {
+    return false;
+  }
+}
+
+/** 탭별 카톡 카드 제목·설명 — 이름은 저장된 값, 비어 있으면 '나'·'상대' */
+function shareCardContent(kindRaw) {
+  const kind = LONG_KINDS.includes(kindRaw) ? kindRaw : 'chemi';
+  const myName = String(app.state.me?.name || '').trim() || '나';
+  const partnerName = String(app.pair?.b?.name || '').trim() || '상대';
+  const pair = app.pair;
+  let title = '';
+  let desc = '';
+  if (kind === 'today') {
+    const hub = app.todayHub;
+    title = `오늘의 사주 — ${myName}의 오늘 한 줄`;
+    desc = [hub ? `오늘 ${hub.score}점` : '', hub?.summary?.line || ''].filter(Boolean).join(' · ')
+      || '오늘 지수와 한 줄, 행운 3종을 생일 하나로 바로 볼 수 있어요.';
+  } else if (kind === 'me') {
+    title = `내 사주 한 장 — ${myName} 사주 풀이`;
+    desc = '생일 하나로 보는 내 사주 — 여덟 글자, 십성, 신살, 대운과 올해 운세를 한 장에.';
+  } else if (kind === 'todayChemi') {
+    title = `${myName} × ${partnerName} 오늘 케미`;
+    desc = [pair && pair.todayScore != null ? `오늘 둘의 케미 ${pair.todayScore}점` : '', pair?.todayBand?.line || ''].filter(Boolean).join(' · ')
+      || '오늘 둘 사이의 케미를 생일 하나로 바로 볼 수 있어요.';
+  } else {
+    title = `${myName} × ${partnerName} 케미 궁합`;
+    desc = [pair && pair.score != null ? `케미 지수 ${pair.score}점` : '', pair?.band?.line || pair?.nickname || ''].filter(Boolean).join(' · ')
+      || '두 사람의 생일로 보는 사주 케미 궁합.';
+  }
+  return {
+    kind,
+    title,
+    description: String(desc).slice(0, 110),
+    imageUrl: SHARE_IMAGE,
+    url: SHARE_LINK,
+  };
+}
+
+/** 카톡으로 공유 — Kakao.Share.sendDefault → navigator.share → 링크 복사 순서로 폴백 */
+async function shareKakao(kindRaw) {
+  const c = shareCardContent(kindRaw);
+  track('share_kakao', { tab: c.kind });
+  initKakao();
+  if (kakaoShareReady()) {
+    try {
+      window.Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: {
+          title: c.title,
+          description: c.description,
+          imageUrl: c.imageUrl,
+          link: { mobileWebUrl: c.url, webUrl: c.url },
+        },
+        buttons: [{ title: SHARE_BUTTON_TITLE, link: { mobileWebUrl: c.url, webUrl: c.url } }],
+      });
+      d.toast('카톡으로 보낼 카드를 열었어요', { ms: 2400 });
+      return;
+    } catch (e) { /* SDK 호출 실패 → 아래 폴백으로 */ }
+  }
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: c.title, text: c.description, url: c.url });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  await copyShareLink(c.kind);
+}
+
+/** 링크 복사 — https://chemitalk.kr/ 를 클립보드에 넣고 토스트로 안내 */
+async function copyShareLink(kindRaw) {
+  const kind = LONG_KINDS.includes(kindRaw) ? kindRaw : 'chemi';
+  track('copy_link', { tab: kind });
+  const ok = await d.copyText(SHARE_LINK);
+  d.toast(ok === false ? '복사가 안 됐어요 · 링크를 길게 눌러 복사해 주세요' : '링크를 복사했어요 · 카톡에 바로 붙여넣으세요', { ms: 2800 });
+  return ok;
+}
+
 /* 저장이 안 되는 기기(iOS 사파리 등)를 위해 — 화면에서 길게 눌러 저장하는 길을 열어준다 */
 function showImageOverlay(url) {
   openSheet(`
@@ -2103,6 +2202,8 @@ document.addEventListener('click', async (ev) => {
   }
   if (act === 'open-share') { sheetShare(); return; }
   if (act === 'open-invite') { sheetInvite(inviteLinkForMe()); return; }
+  if (act === 'share-kakao') { shareKakao(el.dataset.kind || 'chemi'); return; }
+  if (act === 'copy-link') { copyShareLink(el.dataset.kind || 'chemi'); return; }
   if (act === 'close-sheet') { closeSheet(); return; }
   if (act === 'copy-url') { copyUrl(el.dataset.url); return; }
   /* 초대 링크는 바로 복사하지 않고, 무엇이 열리는지 확인한 뒤 복사한다 */
@@ -2421,6 +2522,8 @@ document.addEventListener('input', (ev) => {
 
 /* 초기 실행 — 저장된 음력 생일이 있으면 변환 라이브러리를 먼저 받아둔다 */
 (async function boot() {
+  initKakao();
+  if (typeof window !== 'undefined') window.addEventListener('load', initKakao);
   applyTheme(app.ui.theme);
   const inv = d.readInvite();
   /* 잘못된 초대 링크 — 안내하고 주소에서 쿼리를 지운다 */
@@ -2590,7 +2693,14 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '14.2.5',
+  /* v14.2.6 검증용 — 카톡 카드에 실리는 값 그대로 · Kakao SDK 상태 */
+  shareCard: (kind) => shareCardContent(kind),
+  kakao: () => {
+    let initialized = false;
+    try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
+    return { loaded: Boolean(window.Kakao), initialized };
+  },
+  version: '14.2.6',
   /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
