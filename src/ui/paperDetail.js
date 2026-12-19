@@ -8,7 +8,8 @@
  *  · 화면에 개발 용어(localStorage·JSON·payload 같은 것) 0건.
  *  · 마크업은 종이 토큰(.pd-*)만 쓴다 — 시트 껍데기는 #sheet-root 가 종이 옷을 입힌다.
  */
-import { ELEMENT_LABEL, elementRelationText } from '../core/saju.js';
+import { ELEMENT_LABEL, elementRelationText, GENERATES, CONTROLS } from '../core/saju.js';
+import { FOOD } from '../content/todayHub.js';
 import { talkOf } from '../core/scoring.js';
 import { CALM, DAY_CHECK } from '../content/trust.js';
 import { SITUATIONS } from '../content/archetype.js';
@@ -44,7 +45,11 @@ const tags = (items) => {
 };
 const hand = (t) => (t ? `<span class="pd-hand">${es(t)}</span>` : '');
 const action = (label, act, attrs = '') => `<button type="button" class="btn ghost" data-act="${act}" ${attrs}>${es(label)}</button>`;
-const acts = (btns) => `<div class="pd-actions">${btns.filter(Boolean).join('')}</div>`;
+/* 버튼이 하나도 없으면 빈 줄을 남기지 않는다 (v14.2.0) */
+const acts = (btns) => {
+  const list = (btns || []).filter(Boolean);
+  return list.length ? `<div class="pd-actions">${list.join('')}</div>` : '';
+};
 const close = '<button type="button" class="btn ghost mt8" data-act="close-sheet">닫기</button>';
 
 const bars = (items) => {
@@ -59,6 +64,24 @@ const decMark = (code) => ({ O: '○', X: '×', '△': '△' }[code] || code || 
 /* 오늘 허브에서 항목 하나 꺼내기 — 없으면 빈 객체 */
 const item = (h, ch, k) => (h?.chapters || []).find((c) => c.key === ch)?.items?.find((i) => i.key === k) || {};
 
+/* ── 사주 풀이 문구 도우미 (v14.2.0) ─────────────────────────
+   팝업 본문 안에 '왜 이 풀이가 나왔는지'를 내 사주·오늘 일진의 실제 값으로 1~2문장 적는다.
+   새로운 계산은 하지 않고 core/ 가 이미 낸 값만 쓴다. */
+const whyBlock = (text) => (text ? block('사주 풀이', p(text), 'background:#f7fbf2') : '');
+const whyLine = (text) => (text ? `<p class="pd-why"><b>사주로 보면</b> ${es(text)}</p>` : '');
+const supporterEl = (el) => Object.keys(GENERATES).find((k) => GENERATES[k] === el) || '';
+const presserEl = (el) => Object.keys(CONTROLS).find((k) => CONTROLS[k] === el) || '';
+const elCount = (sd, e) => Number((sd?.bars || []).find((b) => b.e === e)?.n ?? 0);
+/* 받침에 따라 조사를 고른다 — '무진와', '국물를' 같은 어색한 글자가 나오지 않게 */
+const hasFinal = (w) => {
+  const s = String(w || '').trim();
+  if (!s) return false;
+  const c = s.charCodeAt(s.length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return false;
+  return (c - 0xac00) % 28 !== 0;
+};
+const josa = (w, withFinal, withoutFinal) => `${w}${hasFinal(w) ? withFinal : withoutFinal}`;
+
 /* ══════════════════════════════════════════════════════════
    오늘
    ══════════════════════════════════════════════════════════ */
@@ -70,6 +93,7 @@ function todayEnergy(app) {
   const t = app.today;
   const dec = h.summary.decision || {};
   const day = (sd.pillars || []).find((x) => x.isDay) || {};
+  const why = `오늘 일진 ${t?.stem || ''}${t?.branch || ''}일의 ${elLab(t?.stemElement)} 기운이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 '${f.relationLabel || ''}'으로 오는 날이에요. 여기에 내 일주 ${josa(`${day.stem || ''}${day.branch || ''}`, '과', '와')} 오늘 지지 ${t?.branch || ''}의 '${f.branchRel || ''}' 관계를 더해 ${h.score}점과 '${dec.label || ''}' 결정이 나왔어요.`;
   return `<h2>오늘의 기운</h2>
     <p class="sub">${es(h.dateLabel)} · ${es(h.iljinLabel)} · ${es(h.elementLabel || `${elLab(t?.stemElement)} 기운`)}</p>
     ${hand(`${h.tierWord} · ${h.score}점 · ${decMark(dec.code)} ${dec.label || ''}`)}
@@ -80,6 +104,7 @@ function todayEnergy(app) {
     }
     ${block('이번 주에서 오늘', p(item(h, 'day', 'week').body))}
     ${block('오늘 결정', v(`${decMark(dec.code)} ${dec.label}`) + p(dec.why))}
+    ${whyBlock(why)}
     ${block('점수 읽는 법', p(CALM.score))}
     ${block('계산에 쓴 값', rows([
     ['오늘 일진', `${t?.stem || ''}${t?.branch || ''}일 · ${elLab(t?.stemElement)}/${elLab(t?.branchElement)}`],
@@ -88,13 +113,15 @@ function todayEnergy(app) {
     ['일간 관계', f.relationLabel || ''],
     ['지지 관계', `${f.branchRel || ''} ${f.branchLine || ''}`.trim()],
   ]))}
-    ${acts([action('사주 근거', 'open-why', 'data-why="today-1"'), action('시간대별 운세', 'open-flow-sheet')])}
+    ${acts([action('시간대별 운세', 'open-flow-sheet')])}
     ${close}`;
 }
 
 function todayAreas(app) {
   const f = app.todayFortune || {};
   const h = app.todayHub;
+  const sd = app.sajuDetail;
+  const t = app.today || {};
   const pts = f.points || [];
   return `<h2>분야별 운세</h2>
     <p class="sub">${es(h.dateLabel)} · ${es(f.tierLabel || h.tierWord)} · ${h.score}점</p>
@@ -102,7 +129,7 @@ function todayAreas(app) {
     ${pts.map((x) => block(x.k, p(x.v))).join('')}
     ${f.branchLine ? block('아래 글자가 말하는 것', p(f.branchLine)) : ''}
     ${block('오늘 카드 한 장에 담긴 말', p(h.amulet), 'background:#fef3c7')}
-    ${acts([action('사주 근거', 'open-why', 'data-why="today-2"')])}
+    ${whyBlock(`오늘 일진 ${t.stem || ''}${t.branch || ''}일의 ${elLab(t.stemElement)} 기운이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 '${f.relationLabel || ''}'으로 닿는 날이에요. 일·돈·사람 세 갈래 풀이도 이 관계를 기준으로 골랐어요.`)}
     ${close}`;
 }
 
@@ -113,6 +140,8 @@ function todayCaution(app) {
   const dec = h.summary.decision || {};
   const sw = app.self?.balance;
   const level = dec.code === 'X' ? 'bad' : 'caution';
+  const sd = app.sajuDetail;
+  const t = app.today || {};
   return `<h2>오늘 조심할 것</h2>
     <p class="sub">${es(h.dateLabel)} · ${es(dec.label)} 쪽으로 기운 날</p>
     ${hand('이 하나만 피하면 하루가 편해져요')}
@@ -120,9 +149,10 @@ function todayCaution(app) {
     ${block('몸이 먼저 보내는 신호', v(sw?.label || '') + p(sw?.tip || h.summary.line))}
     ${block('오늘 덜어낼 것', list([f.lucky?.avoid, ...(app.dailyWellbeing?.avoid || [])]))}
     ${block('그래도 급하면 이렇게', list(DAY_CHECK[level]))}
+    ${whyBlock(`오늘 일진 ${t.stem || ''}${t.branch || ''}일이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 '${f.relationLabel || ''}'으로 와서 '${dec.label || ''}' 신호가 떴어요.${sw?.label ? ` 내 컨디션 기준(${sw.label})도 같이 봤어요.` : ''} 그래서 평소보다 말과 판단이 앞서기 쉬운 쪽을 조심할 것으로 골랐어요.`)}
     ${checks.length ? block('오늘 챙길 것', checks.map((c) => `<button class="chk${app.checks?.[c.id] ? ' on' : ''}" data-act="check-item" data-check="${c.id}"><span class="box" aria-hidden="true"></span><span class="tx">${es(c.text)}</span></button>`).join('')) : ''}
     ${block('범위를 좁혀 두면', p(CALM.calendar, true))}
-    ${acts([action('사주 근거', 'open-why', 'data-why="today-2"'), action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
+    ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
     ${close}`;
 }
 
@@ -131,23 +161,56 @@ function todayLucky(app) {
   const f = app.todayFortune || {};
   const l = f.lucky || {};
   const bite = item(h, 'night', 'bite');
+  const sd = app.sajuDetail || {};
+  const t = app.today || {};
+  const me = app.me || {};
+  const luckyElRaw = GENERATES[t.stemElement] || '';
+  const luckyEl = elLab(luckyElRaw);
+  const myEl = elLab(sd.dayElement);
+  const weakRaw = sd.weak?.e || me.lacking || '';
+  const strongRaw = sd.strong?.e || me.dominant || '';
+  const weakN = elCount(sd, weakRaw);
+  const lackRaw = me.lacking || weakRaw;
+  const lackN = elCount(sd, lackRaw);
+  const food = FOOD[lackRaw] || '';
+  const rel = f.relationLabel || '';
+  const iljin = `${t.stem || ''}${t.branch || ''}`;
+  const tStemEl = elLab(t.stemElement);
+  const tBranchEl = elLab(t.branchElement);
+  /* 오늘 기운(일진)이 낳아주는 기운이 오늘의 색·방향·장소 — 내 판의 빈 자리와 겹치는지도 같이 본다 */
+  const luckyBalance = weakRaw === luckyElRaw
+    ? `마침 내 판에서 ${luckyEl} 기운이 ${weakN}개로 가장 적어 비어 있는 자리인데, 오늘 이 기운을 같이 채워 줄 수 있어요.`
+    : strongRaw === luckyElRaw
+      ? `내 판에는 ${luckyEl} 기운이 넘치는 편이라, 옷 한 조각처럼 작게만 곁들이는 게 좋아요.`
+      : `내 일간 ${sd.stem}(${myEl})에게 오늘 기운이 '${rel}'으로 오는 날이라, 이 기운을 작게 곁들이면 한결 수월해요.`;
   return `<h2>행운 3종</h2>
     <p class="sub">오늘 손에 쥐면 좋은 색·방향·장소·시간</p>
     ${hand('크게 바꾸지 않아도, 하나만 바꿔보세요')}
     ${block('색', v(l.color || '–')
     + `<div class="pd-tags"><span class="pt-chip" style="background:${l.colorHex || '#fffefa'}">오늘의 색</span></div>`
-    + p('가방·지갑·입는 옷 한 조각이면 충분해요.'))}
-    ${block('방향', v(l.direction || '–') + p('앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.'))}
-    ${block('장소', v(l.place || '–') + p('커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.'))}
-    ${block('시간', v(h.golden || '–') + p(item(h, 'day', 'golden').body))}
-    ${bite.body ? block('기분 풀리는 한 입', p(bite.body) + tags((bite.chips || []).map((c) => `${c.k} ${c.v}`))) : ''}
-    ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"'), action('사주 근거', 'open-why', 'data-why="today-3"')])}
+    + p('가방·지갑·입는 옷 한 조각이면 충분해요.')
+    + whyLine(`오늘 천간 ${t.stem || ''} — ${josa(tStemEl, '이', '가')} 낳아주는 ${luckyEl} 기운에서 오늘의 색을 골랐어요. ${luckyBalance}`))}
+    ${block('방향', v(l.direction || '–')
+    + p('앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.')
+    + whyLine(`오늘 천간 ${t.stem || ''} — ${josa(tStemEl, '이', '가')} 낳아주는 ${luckyEl} 기운을 따라 고른 방향이 ${josa(l.direction || '', '이에요', '예요')}. 내 일간 ${sd.stem}(${myEl})에게 오늘 일진 ${iljin}일이 '${rel}'으로 오니, 자리나 걷는 길을 그쪽으로 잡으면 기운을 부드럽게 받아요.`))}
+    ${block('장소', v(l.place || '–')
+    + p('커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.')
+    + whyLine(`오늘 일진 ${iljin}일의 ${tStemEl}·${tBranchEl} 기운이 낳아주는 ${luckyEl} 쪽 자리라 ${josa(l.place || '', '을', '를')} 오늘의 장소로 골랐어요. ${luckyBalance}`))}
+    ${block('시간', v(h.golden || '–')
+    + p(item(h, 'day', 'golden').body)
+    + whyLine(`오늘 천간 ${t.stem || ''}(${tStemEl})의 기운이 제일 또렷하게 도는 시간대가 ${josa(h.golden || '', '이에요', '예요')}. 내 일간 ${sd.stem}(${myEl})에게 오늘 기운이 '${rel}'으로 오는 날이라, 이때 제일 중요한 일 하나를 놓으면 힘이 덜 들어요.`))}
+    ${bite.body ? block('기분 풀리는 한 입', p(bite.body) + tags((bite.chips || []).map((c) => `${c.k} ${c.v}`))
+    + whyLine(`내 판에서 ${elLab(lackRaw)} 기운이 ${lackN}개로 가장 적어서, 그 자리를 채워 줄 ${josa(food, '을', '를')} 오늘의 한 입으로 골랐어요. 오늘 일진 ${iljin}일이 '${rel}'으로 오는 날이라, 몸부터 편하게 만들어 두면 하루가 덜 힘들어요.`)) : ''}
+    ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
     ${close}`;
 }
 
 function todayQuote(app) {
   const h = app.todayHub;
   const checks = item(h, 'night', 'checks').checks || [];
+  const f = app.todayFortune || {};
+  const sd = app.sajuDetail || {};
+  const t = app.today || {};
   return `<h2>오늘의 한마디</h2>
     <p class="sub">${es(h.dateLabel)} · 하루 한 번 떠올리면 되는 한 줄</p>
     ${block('오늘의 부적', v(h.amulet, 'lg') + p('아침에 한 번, 잠들기 전에 한 번 떠올려 보세요.'), 'background:#fef3c7')}
@@ -156,12 +219,16 @@ function todayQuote(app) {
     ${block('은근히 들어오는 기회', p(item(h, 'night', 'chance').body))}
     ${block('잠들기 전에 털고 갈 생각', p(item(h, 'night', 'night').body))}
     ${checks.length ? block('오늘 하나만 챙긴다면', list(checks.map((c) => c.text))) : ''}
+    ${whyBlock(`오늘의 한마디는 오늘 일진 ${t.stem || ''}${t.branch || ''}일이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 '${f.relationLabel || ''}'으로 오는 날을 보고 골랐어요. 오늘 조심할 쪽이 '${f.lucky?.avoid || ''}'라서, 그 반대쪽을 부적으로 남긴 거예요.`)}
     ${acts([action('처방 전체 보기', 'open-prescription')])}
     ${close}`;
 }
 
 function todayPeople(app) {
   const h = app.todayHub;
+  const f = app.todayFortune || {};
+  const sd = app.sajuDetail || {};
+  const t = app.today || {};
   const talk = item(h, 'people', 'talk');
   const match = item(h, 'people', 'people-match');
   const attract = item(h, 'people', 'attract').rows || [];
@@ -178,6 +245,7 @@ function todayPeople(app) {
     ${block('누가 건드려도 넘기는 법', p(handle.body))}
     ${block('입 밖에 내지 말 말', p(words.body), 'background:#fee2e2')}
     ${gap.body ? block('겉과 속이 다른 이유', p(gap.body), 'background:#dbeafe') : ''}
+    ${whyBlock(`내 일간 ${sd.stem}(${elLab(sd.dayElement)})을 낳아주는 기운은 ${elLab(supporterEl(sd.dayElement))}, 누르는 기운은 ${josa(elLab(presserEl(sd.dayElement)), '이에요', '예요')}. 오늘 일진 ${t.stem || ''}${t.branch || ''}일이 '${f.relationLabel || ''}'으로 오는 날이라, 그 기운을 가진 사람이 평소보다 잘 붙거나 말이 엇갈리기 쉽게 봤어요.`)}
     ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
     ${close}`;
 }
@@ -185,10 +253,14 @@ function todayPeople(app) {
 function todayBody(app) {
   const w = app.dailyWellbeing;
   const h = app.todayHub;
+  const f = app.todayFortune || {};
+  const sd = app.sajuDetail || {};
+  const t = app.today || {};
   if (!w) {
     return `<h2>오늘 컨디션</h2>
       <p class="sub">${es(h.dateLabel)} · 체질 안내</p>
       ${block('지금도 볼 수 있는 것', v(h.summary.line) + p('출생시간을 넣으면 오늘 컨디션 패턴까지 맞춰 드려요.'))}
+      ${whyBlock(`출생시간이 없어서 연·월·일 세 기둥과 오늘 일진만으로 봤어요. 내 일간 ${sd.stem || ''}(${elLab(sd.dayElement)})에게 오늘 ${t.stem || ''}${t.branch || ''}일이 '${f.relationLabel || ''}'으로 오는 것까지 반영했어요.`)}
       ${acts([action('출생시간 넣기', 'edit-me-time'), action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
       ${close}`;
   }
@@ -199,26 +271,31 @@ function todayBody(app) {
     <p class="sub">${es(w.label)} 체질 · ${es(cond.label || '오늘 컨디션')}</p>
     ${hand('오늘은 몸이 먼저예요 — 하나만 챙겨도 달라요')}
     ${block('오늘 상태', v(cond.line || w.today?.line || '') + p(w.body))}
+    ${whyBlock(`내 판에서 ${w.from === 'yongsin' ? '살리는 기운' : '비어 있는 기운'}인 ${josa(elLab(w.element), '을', '를')} 체질 기준으로 잡았어요. 오늘 일진 ${t.stem || ''}${t.branch || ''}일의 ${elLab(t.stemElement)} 기운이 내 일간 ${sd.stem || ''}(${elLab(sd.dayElement)})에게 '${f.relationLabel || ''}'으로 오고, 컨디션은 '${w.today?.condition?.label || ''}' 쪽이라 둘을 겹쳐 오늘 끼니와 컨디션을 골랐어요.`)}
     ${meals.length ? block('오늘 끼니', meals.map((m) => `<div class="pd-row"><span class="pd-rk">${es(m.when)}</span><span class="pd-rv">${es(m.menu || m.base)}${m.extra && !String(m.menu || '').includes(m.extra) ? ` — ${es(m.extra)}` : ''}</span></div>`).join('')) : ''}
     ${block('오늘 입에', list(eat.map((x) => `${x.name || x}${x.why ? ` — ${x.why}` : ''}`)) )}
     ${block('잠', p(w.sleep))}
     ${block('움직임', p(w.workout || (w.activity || [])[0] || ''))}
     ${block('덜어낼 것', list(w.avoid || []), 'background:#fee2e2')}
     ${block('오늘 챙길 색·방위·장소', p(h.golden || '') + p(item(h, 'night', 'bite').body, true))}
-    ${acts([action('사주 근거', 'open-why', 'data-why="today-4"'), action('행운 3종', 'detail', 'data-key="today-lucky"')])}
+    ${acts([action('행운 3종', 'detail', 'data-key="today-lucky"')])}
     ${close}`;
 }
 
 function todayWork(app) {
   const h = app.todayHub;
+  const f = app.todayFortune || {};
+  const sd = app.sajuDetail || {};
+  const t = app.today || {};
   const it = (k) => item(h, 'work', k);
   const cards = ['worktime', 'money', 'focus', 'distract'].map((k) => it(k)).filter((x) => x.body);
   return `<h2>일하고 돈 쓸 때</h2>
     <p class="sub">${es(h.dateLabel)} · 오늘 걸리는 것들</p>
     ${hand('일 하나만 골라 끝까지')}
     ${cards.map((x) => block(x.title, p(x.body))).join('')}
+    ${whyBlock(`오늘 일진 ${t.stem || ''}${t.branch || ''}일이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 '${f.relationLabel || ''}'으로 오는 날이에요. 내 판의 ${sd.strong?.label || ''} 기운이 넘치고 ${josa(sd.weak?.label || '', '이', '가')} 비어 있는 것까지 겹쳐 일·지갑·집중·딴길 네 갈래를 골랐어요.`)}
     ${block('오늘 바로 할 것', v(h.summary.move, 'lg'), 'background:#dcfce7')}
-    ${acts([action('사주 근거', 'open-why', 'data-why="today-1"'), action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
+    ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
     ${close}`;
 }
 
@@ -246,7 +323,8 @@ function meIlju(app) {
     ${panel.stagePlain ? block('12운성', v(panel.stage || '') + p(panel.stagePlain)) : ''}
     ${story.hidden ? block('겉과 속', p(story.hidden), 'background:#dbeafe') : ''}
     ${sal.length ? block('이 자리에 앉은 신살', sal.map((s) => `<div class="tgh"><span class="tghk">${s.good ? '도움' : '조심'}</span><span class="tghm"><b>${es(s.name)}</b><span>${es(s.plain || '')}</span></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es(s.at || s.desc || '')}</p>`).join('')) : ''}
-    ${acts([action('일간 자세히', 'detail', 'data-key="me-daystem"'), action('일주 근거', 'open-why', 'data-why="me-1"')])}
+    ${whyBlock(`일주는 태어난 날의 간지(${day.stem}${day.branch})로, 사주에서 나를 뜻하는 자리예요. 일간 ${sd.stem}(${elLab(sd.dayElement)}), 아래 글자 ${day.branch}(${elLab(day.branchElement)}) 기운이 만나 '${sd.dayPoint}' 쪽으로 읽히고, ${sd.strength?.plain || ''}·${sd.geukguk?.name || ''}까지 겹친 풀이에요.`)}
+    ${acts([action('일간 자세히', 'detail', 'data-key="me-daystem"')])}
     ${close}`;
 }
 
@@ -268,7 +346,8 @@ function meDaystem(app) {
     ['격', `${sd.geukguk?.name || ''} · ${sd.geukguk?.plain || ''}`],
   ]))}
     ${block('오늘 이 글자가 받는 기운', p(`${app.todayHub?.summary?.line || ''}`))}
-    ${acts([action('오행과 성향', 'detail', 'data-key="me-element"'), action('사주 근거', 'open-why', 'data-why="me-1"')])}
+    ${whyBlock(`일간 ${josa(sd.stem, '은', '는')} 태어난 날의 천간으로, 내가 타고난 ${elLab(sd.dayElement)} 기운을 대표해요. 내 판에서 ${elLab(sd.dayElement)} 기운이 ${sd.strength?.plain || ''} 쪽이고 살리는 기운이 ${josa(sd.yongsin?.label || elLab(sd.yongsin?.element), '이라서', '라서')} 이 성향 풀이가 나왔어요.`)}
+    ${acts([action('오행과 성향', 'detail', 'data-key="me-element"')])}
     ${close}`;
 }
 
@@ -288,7 +367,8 @@ function meNickname(app) {
     ['격', `${sd.geukguk?.name || ''} · ${sd.geukguk?.plain || ''}`],
     ['강약', sd.strength?.plain || ''],
   ]))}
-    ${acts([action('일주 자세히', 'detail', 'data-key="me-ilju"'), action('성향 근거', 'open-why', 'data-why="me-1"')])}
+    ${whyBlock(`별명은 네 기둥을 겹쳐 붙인 이름이에요. 일주 ${sd.pillars.find((x) => x.isDay)?.stem || ''}${sd.pillars.find((x) => x.isDay)?.branch || ''}, 일간 ${sd.stem}(${elLab(sd.dayElement)}), 격 ${sd.geukguk?.name || ''}, 강약 ${sd.strength?.plain || ''} — 이 네 가지를 합쳐서 '${r.character.nickname}'이라는 별명이 붙었어요.`)}
+    ${acts([action('일주 자세히', 'detail', 'data-key="me-ilju"')])}
     ${close}`;
 }
 
@@ -318,7 +398,8 @@ function meElement(app) {
     ${block('채우는 법', list(sd.weak?.fills || []) + p('큰 결심보다 매일 반복되는 작은 동작이 빈칸을 채워요.', true))}
     ${block('기둥 사이 관계', list((sd.relations || []).map((r) => `${r.type} — ${r.text}`)) + p('합은 서로 붙는 자리, 충은 부딪히는 자리예요. 좋고 나쁨이 아니라 쓰는 방식이 달라요.', true))}
     ${sd.gongmangStory?.desc ? block('공망 — 비워둔 자리', p(sd.gongmangStory.desc) + p(sd.gongmangStory.metaphor, true) + list(sd.gongmangStory.how || [])) : ''}
-    ${acts([action('성격·강점', 'detail', 'data-key="me-strong"'), action('사주 근거', 'open-why', 'data-why="me-4"')])}
+    ${whyBlock(`오행 개수는 네 기둥 여덟 글자에서 ${(sd.bars || []).map((b) => `${b.label} ${b.n}`).join(' · ')} — 이렇게 셌어요. 가장 많은 ${josa(sd.strong?.label || '', '이', '가')} 넘치는 쪽, 가장 적은 ${josa(sd.weak?.label || '', '이', '가')} 빈 자리로 보고${sd.strength?.innerPct != null ? ` 내 편 ${sd.strength.innerPct}% 대 바깥 ${sd.strength.outerPct}%까지 더해` : ''} 성향을 읽었어요.`)}
+    ${acts([action('성격·강점', 'detail', 'data-key="me-strong"')])}
     ${close}`;
 }
 
@@ -338,7 +419,8 @@ function meStrong(app) {
     return a ? block(`${a.title} — ${a.head}`, p(a.body) + p(a.tip, true)) : '';
   }).join('')}
     ${block('강약 점수', `<div class="pd-num">${sd.strength?.score ?? 50}<i>점</i></div>` + p(sd.strength?.desc))}
-    ${acts([action('채울 기운', 'detail', 'data-key="me-fill"'), action('강점 근거', 'open-why', 'data-why="me-5"')])}
+    ${whyBlock(`격 ${josa(sd.geukguk?.name || '', '은', '는')} 월지 본기로 잡았고, 강약 점수 ${sd.strength?.score ?? '–'}점이 ${sd.strength?.plain || ''} 쪽이에요. 넘치는 기운 ${josa(sd.strong?.label || '', '과', '와')} 십성 분포에서 앞선 ${sd.godTopLabel || ''} 쪽을 합쳐 이 강점 풀이가 나왔어요.`)}
+    ${acts([action('채울 기운', 'detail', 'data-key="me-fill"')])}
     ${close}`;
 }
 
@@ -353,7 +435,8 @@ function meWeak(app) {
     ${block('채우는 법', list(sd.weak?.fills || []))}
     ${(sd.weak?.also || []).length ? block('겹쳐 비는 자리', v((sd.weak.also || []).join(' · '))) : ''}
     ${block('오늘 미리 막는 법', p(app.self?.balance?.tip || '') + p(CALM.score, true))}
-    ${acts([action('오늘 조심할 것', 'detail', 'data-key="today-caution"'), action('약점 근거', 'open-why', 'data-why="me-6"')])}
+    ${whyBlock(`네 기둥에서 ${sd.weak?.label || ''} 기운이 ${elCount(sd, sd.weak?.e)}개로 가장 적어 빈 자리로 봤어요. 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 ${josa(sd.weak?.label || '', '이', '가')} 약해지는 쪽이라 이 조심할 점 풀이가 붙었어요.`)}
+    ${acts([action('오늘 조심할 것', 'detail', 'data-key="today-caution"')])}
     ${close}`;
 }
 
@@ -368,7 +451,8 @@ function meFit(app) {
     ${areas.work ? block(areas.work.title, v(areas.work.head) + p(areas.work.body) + p(areas.work.tip, true)) : ''}
     ${areas.money ? block(areas.money.title, v(areas.money.head) + p(areas.money.body) + p(areas.money.tip, true)) : ''}
     ${block('일할 때 조심할 것', p(areas.work?.tip || '') + p(sd.strength?.desc, true))}
-    ${acts([action('성격·강점', 'detail', 'data-key="me-strong"'), action('강점 근거', 'open-why', 'data-why="me-5"')])}
+    ${whyBlock(`십성 분포에서 ${sd.godTopLabel || ''} 쪽이 앞서고 격이 ${sd.geukguk?.name || ''}(${sd.geukguk?.plain || ''})이에요. 그 기운을 쓰는 자리를 '잘 맞는 일'로 골랐어요.`)}
+    ${acts([action('성격·강점', 'detail', 'data-key="me-strong"')])}
     ${close}`;
 }
 
@@ -386,7 +470,8 @@ function meFill(app) {
       ? p(`비어 있는 기운은 ${sd.weak.label}, 지금 나를 살리는 순서는 ${elLab(y.element)}이에요. 채울 때는 ${elLab(y.element)}부터, 부족한 자리는 생활 습관으로 같이 메워요.`, true)
       : ''), 'background:#dbeafe')}
     ${block('오늘 바로', p(`오늘은 ${(y.how || [])[0] || '작은 하나'}부터 해보세요. 하루에 하나면 충분해요.`), 'background:#fef3c7')}
-    ${acts([action('오행과 성향', 'detail', 'data-key="me-element"'), action('사주 근거', 'open-why', 'data-why="me-4"')])}
+    ${whyBlock(`내 판에서 ${josa(sd.strong?.label || '', '이', '가')} 넘치고 ${josa(sd.weak?.label || '', '이', '가')} 비어 ${sd.strength?.plain || ''}으로 봤어요. 그래서 지금 나를 살리는 기운을 ${y.label || elLab(y.element)}으로 잡았어요.`)}
+    ${acts([action('오행과 성향', 'detail', 'data-key="me-element"')])}
     ${close}`;
 }
 
@@ -403,7 +488,10 @@ function meDaeun(app) {
     ${next ? block(`다음 10년 · ${next.startAge}–${next.endAge}살`, v(`${next.ganzhi} ${next.stemGod} 대운`) + p(next.tip)) : ''}
     ${block('10년마다 자리가 바뀌어요', list_.map((x) => `<div class="pd-row"><span class="pd-rk">${x.startAge}–${x.endAge}살</span><span class="pd-rv">${es(x.ganzhi)} · ${es(x.stemGod)}${x.tip ? ` — ${es(x.tip)}` : ''}</span></div>`).join(''))}
     ${block('대운 읽는 법', p('10년은 큰 방향이에요. 그 안에서 올해·이달이 실제 하루를 정해요. 그래서 대운이 좋아도 오늘을 대충 넘기면 체감이 안 나요.', true))}
-    ${acts([action('올해·이달 운세', 'detail', 'data-key="me-year"'), action('사주 근거', 'open-why', 'data-why="me-7"')])}
+    ${whyBlock(cur
+    ? `대운은 태어난 달을 기준으로 10년마다 바뀌는 큰 자리예요. 지금은 ${cur.ganzhi}(${cur.stemGod}) 대운이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 '${cur.stemGod}' 자리로 오는 10년이라 이렇게 풀이했어요.`
+    : `대운은 출생시간까지 있어야 열려요. 지금은 올해·이달 운세만 내 일간 ${sd.stem}(${elLab(sd.dayElement)}) 기준으로 봤어요.`)}
+    ${acts([action('올해·이달 운세', 'detail', 'data-key="me-year"')])}
     ${close}`;
 }
 
@@ -420,7 +508,8 @@ function meYear(app) {
     ${block(`이달 · ${m.label || ''}`, v(m.head) + p(m.body)
     + rows([['기둥', `${m.pillar || ''} ${m.stemGod || ''}`], ['기회', m.chance], ['조심', m.caution], ['아래 글자', m.branchLine]]), 'background:#fef3c7')}
     ${chips.length ? block('12달 한눈에', `<div class="ychips">${chips.map((c) => `<button class="ychip ${c.level}" data-act="detail" data-key="cal-month" data-arg="${c.month}"><b>${c.month}월</b><span>${es(c.word)}</span><span>${es(c.pillar)} · ${es(c.stemGod)}</span></button>`).join('')}</div>` + p('달을 누르면 그 달 이야기를 더 볼 수 있어요.', true)) : ''}
-    ${acts([action('10년 대운', 'detail', 'data-key="me-daeun"'), action('운세 근거', 'open-why', 'data-why="me-7"')])}
+    ${whyBlock(`올해 기둥 ${y.pillar || ''}(${y.stemGod || ''})의 ${elLab(y.element)} 기운과 이달 기둥 ${m.pillar || ''}의 ${m.stemGod || ''} 기운이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 오는 십성으로 봤어요.${sd.daeun?.current ? ` 지금 ${sd.daeun.current.ganzhi} ${sd.daeun.current.stemGod} 대운 위에 올린 한 해예요.` : ''}`)}
+    ${acts([action('10년 대운', 'detail', 'data-key="me-daeun"')])}
     ${close}`;
 }
 
@@ -444,6 +533,7 @@ function meBasic(app) {
     ['오늘 점수', `${app.todayHub?.score ?? '–'}점`],
   ]))}
     ${block('바꾸면', p('오늘 운세부터 케미까지 다시 계산돼요. 저장은 이 기기에만 남아요.', true))}
+    ${whyBlock(`저장된 생년월일${me.time ? '과 출생시간' : ''}을 24절기 기준으로 나눠 네 기둥을 세우고, 그 위에 오늘 일진을 겹쳐 오늘 점수 ${app.todayHub?.score ?? '–'}점이 나왔어요.`)}
     ${acts([action('정보 수정', 'open-edit-me'), action('출생시간 넣기', 'edit-me-time')])}
     ${close}`;
 }
@@ -479,7 +569,8 @@ function chemiUs(app) {
     + rows([['서운한 날', origin?.life?.diff], ['편해지는 법', origin?.life?.comfort]]))}
     ${(origin?.fill || []).length ? block('서로 채워주는 자리', list(origin.fill)) : ''}
     ${block('이 사이 한 가지', p(voice.fact))}
-    ${acts([action('점수 구성', 'detail', 'data-key="chemi-score"'), action('사주 근거', 'open-why', 'data-why="chemi-1"')])}
+    ${whyBlock(`나 ${a.dayStem}(${elLab(a.dayElement)}) 쪽 오행과 ${b.name} ${b.dayStem}(${elLab(b.dayElement)}) 쪽 오행이 ${josa(pr.elementLine || '', '으로', '로')} 만나고, 일지 ${josa(`${a.dayBranch}·${b.dayBranch}`, '이', '가')} '${pr.branchRelation || ''}', 일간이 '${pr.stemRelation || ''}'이에요. 이 셋과 상대가 내게 주는 십성 ${josa(pr.tenGod || '', '을', '를')} 합쳐 케미 ${pr.score}점(${pr.band.label || ''})과 ${josa(voice.nickname || '', '이라는', '라는')} 한 마디가 나왔어요.`)}
+    ${acts([action('점수 구성', 'detail', 'data-key="chemi-score"')])}
     ${close}`;
 }
 
@@ -487,6 +578,7 @@ function chemiScore(app) {
   const s = pair(app);
   if (!s) return '';
   const { pair: pr, a, b } = s;
+  const t = app.today || {};
   const el = pr.elementRelation || {};
   /* 생·극은 방향이 있다 — 상대가 내게 오는 날은 주어를 상대로 바꾼다 */
   const elArrow = el.direction === 'theirsToMine' ? ' (상대가 내게)' : el.direction === 'mineToTheirs' ? ' (내가 상대에게)' : '';
@@ -507,7 +599,8 @@ function chemiScore(app) {
   ]))}
     ${block('이 점수를 읽는 법', p('점수가 낮다고 안 맞는 사이가 아니에요. 손이 더 가는 사이일 뿐이에요. 오늘 점수는 하루 기운이 붙어서 매일 달라져요.', true))}
     ${(pr.chips || []).length ? block('계산에 쓴 표', tags((pr.chips || []).map((c) => String(c).replace(/^#/, '').replace(/_/g, ' ')))) : ''}
-    ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"'), action('사주 근거', 'open-why', 'data-why="chemi-2"')])}
+    ${whyBlock(`케미 점수는 오행의 생극(${pr.elementLine || ''}), 일지 '${pr.branchRelation || ''}', 일간 '${pr.stemRelation || ''}', 상대가 내게 주는 십성 ${josa(pr.tenGod || '', '을', '를')} 더해 ${pr.score}점이 됐어요. 오늘 점수 ${pr.todayScore}점은 여기에 오늘 일진 ${t.stem || ''}${t.branch || ''}일 기운이 두 사람에게 얼마나 붙는지를 더한 값이에요.`)}
+    ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"')])}
     ${close}`;
 }
 
@@ -541,6 +634,7 @@ function chemiFit(app) {
       + list(sit.cheats || []);
     return block(`${sit.label}일 때`, inner);
   }).join('')}
+    ${whyBlock(`나 ${s.a.dayStem}(${elLab(s.a.dayElement)}) 쪽과 ${b.name} ${b.dayStem}(${elLab(b.dayElement)}) 쪽의 일간 관계가 '${s.pair.stemRelation || ''}'이고 오행이 ${josa(s.pair.elementLine || '', '이라', '라')}, 이 사이가 편해지는 지점을 그 결에서 골랐어요. 지금 기준은 '${(sits.find((x) => x.key === s.sit) || {}).label || ''}' 상황이에요.`)}
     ${acts([action('부딪히는 점', 'detail', 'data-key="chemi-fight"'), action('대화 방식', 'detail', 'data-key="chemi-talk"')])}
     ${close}`;
 }
@@ -559,7 +653,8 @@ function chemiFight(app) {
     ${fightAfter ? block('정리한 다음', p(fightAfter)) : ''}
     ${day?.between?.advice ? block('오늘 둘 사이 조언', p(day.between.advice)) : ''}
     ${block('범위를 좁혀 두면', p(CALM.friction, true))}
-    ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"'), action('사주 근거', 'open-why', 'data-why="chemi-5"')])}
+    ${whyBlock(`두 사람 일지 ${josa(`${s.a.dayBranch}·${b.dayBranch}`, '이', '가')} '${s.pair.branchRelation || ''}'이고 일간 ${s.a.dayStem}·${b.dayStem}의 관계는 '${s.pair.stemRelation || ''}'이에요. 오행도 ${josa(s.pair.elementLine || '', '이라', '라')}, 이 어긋나는 자리에서 부딪히는 점을 뽑았어요.`)}
+    ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"')])}
     ${close}`;
 }
 
@@ -578,6 +673,7 @@ function chemiTalk(app) {
     ${day?.talk?.topic ? block('오늘의 대화 주제', q(day.talk.topic) + p(`어울리는 곳 — ${day.talk.place || ''}`, true)) : ''}
     ${day?.talk?.mood ? block('오늘 이 사이 공기', p(day.talk.mood)) : ''}
     ${block('이 사이 한 가지', p(voice.fact))}
+    ${whyBlock(`두 사람 일간 ${s.a.dayStem}·${b.dayStem} 사이에서 나오는 십성 '${s.pair.tenGod || ''}'과 일지 '${s.pair.branchRelation || ''}'을 말투 차이로 옮겼어요. 그래서 같은 말도 이 사이에선 다르게 들려요.`)}
     ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"'), action('부딪히는 점', 'detail', 'data-key="chemi-fight"')])}
     ${close}`;
 }
@@ -594,6 +690,7 @@ function chemiTogether(app) {
     ${closerPoint ? block('더 가까워지고 싶을 때', v(closerPoint) + list(closerCheats)) : ''}
     ${(origin?.fill || []).length ? block('서로 채워주는 자리', list(origin.fill)) : ''}
     ${block('어울리는 곳', p(s.rem?.place || '') + p(`피할 것 — ${s.rem?.avoid || ''}`, true))}
+    ${whyBlock(`두 사람 오행이 ${josa(s.pair.elementLine || '', '이고', '고')} 일지가 '${s.pair.branchRelation || ''}'이라, 같이 있을 때 서로 채워지는 자리를 그 관계에서 골랐어요. 내 일간 ${s.a.dayStem}(${elLab(s.a.dayElement)}) 쪽과 ${b.name} ${b.dayStem}(${elLab(b.dayElement)}) 쪽의 빈 기운까지 같이 봤어요.`)}
     ${acts([action('오늘의 우리', 'detail', 'data-key="chemi-today"'), action('잘 맞는 점', 'detail', 'data-key="chemi-fit"')])}
     ${close}`;
 }
@@ -602,6 +699,7 @@ function chemiToday(app) {
   const s = pair(app);
   if (!s) return '';
   const { pair: pr, b, day, golden, rem, daily } = s;
+  const t = app.today || {};
   const between = day?.between || {};
   const state = day?.state || {};
   const talk = day?.talk || {};
@@ -615,7 +713,8 @@ function chemiToday(app) {
     ${block('오늘 실전 처방', list([rem?.mines?.[0] ? `피할 말 — ${rem.mines[0]}` : '', rem?.opener ? `건넬 말 — ${rem.opener}` : '', rem?.action ? `해볼 것 — ${rem.action}` : ''])
     + (rem?.place ? p(`어울리는 곳 — ${rem.place}${talk.place && talk.place !== rem.place ? ` / 대화는 ${talk.place}` : ''}`, true) : ''))}
     ${pr.todayScore < 60 ? block('범위를 좁혀 두면', p(CALM.pair, true)) : ''}
-    ${acts([action('오늘 대화 주제 더', 'detail', 'data-key="chemi-topics"'), action('사주 근거', 'open-why', 'data-why="chemi-3"')])}
+    ${whyBlock(`오늘 일진 ${t.stem || ''}${t.branch || ''}일의 ${elLab(t.stemElement)} 기운이 내 일주 ${josa(`${s.a.dayStem}${s.a.dayBranch}`, '과', '와')} ${b.name}의 ${b.dayStem}${b.dayBranch}에 각각 닿는 방식을 더해 오늘 점수 ${pr.todayScore}점이 나왔어요. 기본 궁합 ${pr.score}점에 오늘 하루 기운을 얹은 값이에요.`)}
+    ${acts([action('오늘 대화 주제 더', 'detail', 'data-key="chemi-topics"')])}
     ${close}`;
 }
 
@@ -633,6 +732,7 @@ function chemiAction2(app) {
     ${block('왜 이걸 챙기나', p(fitPoint || point))}
     ${block('오늘 이렇게 하면', p(`${tone} ${rem?.action ? `같이 해볼 것 — ${rem.action}` : ''}`.trim()))}
     ${block('다음에 또 쓸 수 있게', p(`오늘 반응이 어땠는지 한 줄만 남겨 보세요. ${es(b.name)} 쪽이 편해하는 지점이 보이면 그게 이 사이의 규칙이 돼요.`), 'background:#fef3c7')}
+    ${whyBlock(`기본 궁합 ${s.pair.score}점에 오늘 일진 기운을 더해 오늘 점수 ${s.pair.todayScore}점이 나왔어요. 두 사람 오행이 ${josa(s.pair.elementLine || '', '이라', '라')}, 오늘 챙길 점도 그 결에서 골랐어요.`)}
     ${acts([action('잘 맞는 점', 'detail', 'data-key="chemi-fit"'), action('오늘의 우리', 'detail', 'data-key="chemi-today"')])}
     ${close}`;
 }
@@ -640,6 +740,7 @@ function chemiAction2(app) {
 function chemiTopics(app) {
   const s = pair(app);
   if (!s) return '';
+  const t = app.today || {};
   const out = [];
   const seen = new Set();
   const push = (label, t) => { if (t && !seen.has(t)) { seen.add(t); out.push(`<div class="pd-row"><span class="pd-rk">${es(label)}</span><span class="pd-rv">${es(t)}</span></div>`); } };
@@ -650,6 +751,7 @@ function chemiTopics(app) {
     ${hand('질문 하나면 대화가 풀려요')}
     ${out.length ? `<div class="pd-rows">${out.join('')}</div>` : block('아직 주제가 없어요', p('사람을 한 명 더 넣으면 대화 주제가 열려요.'))}
     ${block('오늘의 이 한 마디', q(s.day?.talk?.topic || s.point || ''))}
+    ${whyBlock(`오늘 일진 ${t.stem || ''}${t.branch || ''}일의 ${elLab(t.stemElement)} 기운이 두 사람 오행(${s.pair.elementLine || ''}) 위에 얹힌 날이라, 그 기운에 맞춰 꺼내기 좋은 주제를 골랐어요.`)}
     ${acts([action('오늘의 우리', 'detail', 'data-key="chemi-today"')])}
     ${close}`;
 }
@@ -661,6 +763,7 @@ function chemiTopics(app) {
 function calDay(app) {
   const sel = app.calendarDay;
   if (!sel) return '';
+  const sd = app.sajuDetail || {};
   const red = sel.level === 'bad' || sel.level === 'caution';
   const check = red ? (DAY_CHECK[sel.level === 'bad' ? 'bad' : 'caution'] || [])[0] : '';
   return `<h2>${sel.month}월 ${sel.day}일</h2>
@@ -669,12 +772,14 @@ function calDay(app) {
     ${block('이날 하루', v(sel.line) + p(sel.relLine), red ? 'background:#fee2e2' : 'background:#fef3c7')}
     ${block('이날 결정', v(`${decMark(sel.decision?.code)} ${sel.decision?.label || ''}`) + p(`계산은 일진 ${sel.iljin?.stem || ''}${sel.iljin?.branch || ''}일과 내 일주가 만나는 방식으로 했어요.`, true))}
     ${red ? block('이날 챙길 것', list(DAY_CHECK[sel.level === 'bad' ? 'bad' : 'caution']) + p(CALM.calendar, true)) : block('이날 쓰면 좋은 것', p('좋은 날은 미뤄둔 일을 꺼내기 좋아요. 확답은 그날 안에 하는 쪽이 잘 붙어요.'))}
-    ${acts([action('12달 보기', 'year-sheet'), action('사주 근거', 'open-why', 'data-why="today-1"')])}
+    ${whyBlock(`이날 일진 ${sel.iljin?.stem || ''}${sel.iljin?.branch || ''}일의 ${elLab(sel.iljin?.stemElement)} 기운이 내 일간 ${sd.stem || ''}(${elLab(sd.dayElement)})에게 어떻게 닿는지와 내 일지와의 '${sel.branchRel || ''}' 관계를 더해 ${sel.score}점으로 봤어요.`)}
+    ${acts([action('12달 보기', 'year-sheet')])}
     ${close}`;
 }
 
 /* 달력 달 칸 */
 function calMonth(app, month) {
+  const sd = app.sajuDetail || {};
   const chips = app.yearChips || [];
   const mNo = Number(month) || app.calendar?.month || (app.todayDate.getMonth() + 1);
   const c = chips.find((x) => x.month === mNo);
@@ -687,6 +792,7 @@ function calMonth(app, month) {
     ? '새로 시작하는 쪽이 잘 붙어요. 사람 만나는 자리도 이 달이 좋아요.'
     : '크게 벌이기보다 지키는 쪽이 편해요. 확답은 하루 두고 하는 게 안전해요.'))}
     ${block('이달 계산', rows([['달 기둥', `${c.pillar} ${c.stemGod}`], ['점수', `${c.score}점`], ['평가', c.word]]))}
+    ${whyBlock(`이달 기둥 ${c.pillar}(${c.stemGod})이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 오는 십성과 점수를 합쳐 ${c.score}점으로 봤어요.${sd.daeun?.current ? ` 지금 ${sd.daeun.current.ganzhi} ${sd.daeun.current.stemGod} 대운 위에 올린 한 달이에요.` : ''}`)}
     ${acts([action('이 달 달력 열기', 'jump-month', `data-month="${c.month}"`), action('12달 보기', 'year-sheet')])}
     ${close}`;
 }

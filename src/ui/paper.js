@@ -683,7 +683,7 @@ function mePillarsPage(app) {
         <div class="pt-hanja">${es(day.stemHanja)}${es(day.branchHanja)}</div>
         <div class="pt-big">${es(day.stem)}${es(day.branch)}일주</div>
         <div class="pt-sub">${es(sd.dayPoint)}</div>
-        <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}</div>
+        <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}${chip('사주 근거', 'open-why', 'data-why="me-1"')}</div>
         <div class="pt-hand-corner">${hand(clip(sd.geukguk.plain, 14), 15)}</div>`,
     { tilt: 'l2', cls: 'pt-tall', tap: 'me-ilju', tapAt: 'l', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-wood-bg)' })}
       <div class="pt-col">
@@ -995,7 +995,7 @@ function pairScorePage(app) {
       ${lab('사주 궁합')}
       <div class="pt-big pt-big-2">${es(a.dayStem)}${es(a.dayBranch)} × ${es(b.dayStem)}${es(b.dayBranch)}</div>
       <div class="pt-sub">태어난 날의 여덟 글자로 두 사람 결이 어디서 통하고 어디서 부딪히는지 봐요. 오늘 기운은 ‘오늘케미’ 탭에 따로 담았어요.</div>
-      <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}<span class="pt-chip">${es(rel)}</span></div>`,
+      <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}<span class="pt-chip">${es(rel)}</span>${chip('사주 근거', 'open-why', 'data-why="chemi-1"')}</div>`,
     { tilt: 'l2', cls: 'pt-slim', tap: 'chemi-us', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab('케미 지수')}
       <div class="pt-poster-score">${pair.score}<span style="font-size:13px;font-weight:800">점</span></div>

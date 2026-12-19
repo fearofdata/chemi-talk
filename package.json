@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "14.1.6",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 중간 탭 전환 버튼 2곳 제거 (v14.1.6)",
+  "version": "14.2.0",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 사주 근거 팝업 밖으로 · 전 팝업 사주 풀이 (v14.2.0)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-home-refresh-v1412.mjs && node scripts/test-tap-label-v1413.mjs && node scripts/test-chips-v1414.mjs && node scripts/test-nextbar-v1415.mjs && node scripts/test-midtap-v1416.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-home-refresh-v1412.mjs && node scripts/test-tap-label-v1413.mjs && node scripts/test-chips-v1414.mjs && node scripts/test-nextbar-v1415.mjs && node scripts/test-midtap-v1416.mjs && node scripts/test-why-v1420.mjs",
     "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",
@@ -47,7 +47,9 @@
     "verify:v1415": "python3 scripts/verify_app_v1415.py",
     "verify:live:v1415": "python3 scripts/verify_live_v1415.py",
     "verify:v1416": "python3 scripts/verify_app_v1416.py",
-    "verify:live:v1416": "python3 scripts/verify_live_v1416.py"
+    "verify:live:v1416": "python3 scripts/verify_live_v1416.py",
+    "verify:v1420": "python3 scripts/verify_app_v1420.py",
+    "verify:live:v1420": "python3 scripts/verify_live_v1420.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",

@@ -875,6 +875,13 @@
 #sheet-root .pd-num i { font-size: 11px; font-weight: 800; font-style: normal; margin-left: 2px; }
 #sheet-root .pd-p { margin-top: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.62; color: var(--sh-ink); word-break: keep-all; }
 #sheet-root .pd-p.dim { color: var(--sh-muted); }
+/* v14.2.0 — 블록마다 붙는 '사주로 보면' 한두 줄 풀이 */
+#sheet-root .pd-why {
+  margin-top: 6px; padding: 6px 8px 6px 9px; border-left: 3px solid #65a30d; border-radius: 6px;
+  background: #f7fbf2; font-size: 11px; font-weight: 600; line-height: 1.62; color: var(--sh-ink);
+  word-break: keep-all;
+}
+#sheet-root .pd-why b { font-weight: 900; color: #65a30d; margin-right: 2px; }
 #sheet-root .pd-q {
   margin-top: 5px; font-size: 12.5px; font-weight: 800; line-height: 1.5; color: var(--sh-ink);
   word-break: keep-all;
