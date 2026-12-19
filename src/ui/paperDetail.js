@@ -178,7 +178,7 @@ function todayPeople(app) {
     ${block('누가 건드려도 넘기는 법', p(handle.body))}
     ${block('입 밖에 내지 말 말', p(words.body), 'background:#fee2e2')}
     ${gap.body ? block('겉과 속이 다른 이유', p(gap.body), 'background:#dbeafe') : ''}
-    ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"'), action('케미 보기', 'go-chemi')])}
+    ${acts([action('오늘의 기운', 'detail', 'data-key="today-energy"')])}
     ${close}`;
 }
 

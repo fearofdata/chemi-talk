@@ -14115,8 +14115,7 @@
     ${card(
       `${lab(daily.lineLabel)}
       <div class="pt-big pt-quote">\u201C${es4(clip(daily.lineQuote, 54))}\u201D</div>
-      <div class="pt-tags"><span class="pt-chip">${es4(v3.rel)}</span><span class="pt-chip">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810</span>
-        ${chip("\uCF00\uBBF8\uAD81\uD569 \uBCF4\uAE30", "go-chemi-fit")}</div>`,
+      <div class="pt-tags"><span class="pt-chip">${es4(v3.rel)}</span><span class="pt-chip">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810</span></div>`,
       { cls: "pt-slim" }
     )}
   </section>`;
@@ -14647,7 +14646,7 @@
     ${block("\uB204\uAC00 \uAC74\uB4DC\uB824\uB3C4 \uB118\uAE30\uB294 \uBC95", p2(handle.body))}
     ${block("\uC785 \uBC16\uC5D0 \uB0B4\uC9C0 \uB9D0 \uB9D0", p2(words.body), "background:#fee2e2")}
     ${gap.body ? block("\uAC89\uACFC \uC18D\uC774 \uB2E4\uB978 \uC774\uC720", p2(gap.body), "background:#dbeafe") : ""}
-    ${acts([action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"'), action("\uCF00\uBBF8 \uBCF4\uAE30", "go-chemi")])}
+    ${acts([action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"')])}
     ${close}`;
   }
   function todayBody(app2) {
@@ -17738,7 +17737,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.1.5",
+    version: "14.1.6",
     /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

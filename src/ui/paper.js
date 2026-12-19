@@ -862,8 +862,7 @@ function pairTodayPage(app) {
     </div>
     ${card(`${lab(daily.lineLabel)}
       <div class="pt-big pt-quote">“${es(clip(daily.lineQuote, 54))}”</div>
-      <div class="pt-tags"><span class="pt-chip">${es(v.rel)}</span><span class="pt-chip">기본 궁합 ${pair.score}점</span>
-        ${chip('케미궁합 보기', 'go-chemi-fit')}</div>`,
+      <div class="pt-tags"><span class="pt-chip">${es(v.rel)}</span><span class="pt-chip">기본 궁합 ${pair.score}점</span></div>`,
     { cls: 'pt-slim' })}
   </section>`;
 }
