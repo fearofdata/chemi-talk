@@ -14525,11 +14525,6 @@
     return l2.length ? `<div class="pd-tags">${l2.map((t2) => `<span class="pt-chip">${es5(t2)}</span>`).join("")}</div>` : "";
   };
   var hand2 = (t2) => t2 ? `<span class="pd-hand">${es5(t2)}</span>` : "";
-  var action = (label, act, attrs = "") => `<button type="button" class="btn ghost" data-act="${act}" ${attrs}>${es5(label)}</button>`;
-  var acts = (btns) => {
-    const list2 = (btns || []).filter(Boolean);
-    return list2.length ? `<div class="pd-actions">${list2.join("")}</div>` : "";
-  };
   var close = '<button type="button" class="btn ghost mt8" data-act="close-sheet">\uB2EB\uAE30</button>';
   var bars = (items) => {
     const max = Math.max(1, ...items.map((x2) => x2.n));
@@ -14663,7 +14658,6 @@
       ["\uC77C\uAC04 \uAD00\uACC4", f2.relationLabel || ""],
       ["\uC9C0\uC9C0 \uAD00\uACC4", `${f2.branchRel || ""} ${f2.branchLine || ""}`.trim()]
     ]))}
-    ${acts([action("\uC2DC\uAC04\uB300\uBCC4 \uC6B4\uC138", "open-flow-sheet")])}
     ${close}`;
   }
   function todayAreas(app2) {
@@ -14702,7 +14696,6 @@
       return `<button class="chk${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${c2.id}"><span class="box" aria-hidden="true"></span><span class="tx">${es5(c2.text)}</span></button>`;
     }).join("")) : ""}
     ${block("\uBC94\uC704\uB97C \uC881\uD600 \uB450\uBA74", p2(CALM.calendar, true))}
-    ${acts([action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"')])}
     ${close}`;
   }
   function todayLucky(app2) {
@@ -14737,7 +14730,6 @@
     ${block("\uC7A5\uC18C", v2(l2.place || "\u2013") + p2("\uCEE4\uD53C \uD55C \uC794\uC744 \uB4E4\uACE0 \uC549\uC744 \uACF3\uC744 \uC5EC\uAE30\uB85C \uC815\uD574\uB450\uBA74 \uC88B\uC544\uC694.") + whyLine(`\uC624\uB298 ${iljin}\uC77C\uC740 ${tStemEl} \uAE30\uC6B4\uC774 ${f2.elementImage || "\uD574"}\uCC98\uB7FC \uC624\uB974\uB294 \uB0A0\uC774\uC5D0\uC694. \uADF8 \uC5F4\uAE30\uB97C \uBC1B\uC544 \uC904 ${luckyEl}\uC758 \uC790\uB9AC\uAC00 \uB9C8\uC74C\uAE4C\uC9C0 \uCC28\uBD84\uD558\uAC8C \uB20C\uB7EC \uC918\uC11C, \uC624\uB298\uC758 \uC790\uB9AC\uB294 ${josa(l2.place || "", "\uC774\uC5D0\uC694", "\uC608\uC694")}. \uADF8\uACF3\uC5D0\uC11C \uC228\uC744 \uACE0\uB974\uBA74 \uC624\uB298 \uB0B4 \uC0AC\uC8FC\uC5D0 \uD544\uC694\uD55C \uC911\uC2EC\uC774 \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uC7A1\uD600\uC694. ${luckyBalance}`))}
     ${block("\uC2DC\uAC04", v2(h2.golden || "\u2013") + p2(item(h2, "day", "golden").body) + whyLine(`\uD558\uB8E8 \uC911 \uC624\uB298 \uCC9C\uAC04 ${tStem}\uC758 \uAE30\uC6B4\uC774 \uAC00\uC7A5 \uB610\uB837\uD558\uAC8C \uC624\uB974\uB294 \uB54C\uAC00 ${josa(h2.golden || "", "\uC774\uC5D0\uC694", "\uC608\uC694")}. \uC774\uB54C \uB0B4 \uC77C\uAC04 ${sd.stem}(${myEl})\uC5D0\uAC8C \uB2FF\uB294 \uC624\uB298 \uAE30\uC6B4\uC774 \uD55C\uAECF \uC0B4\uC544\uB098\uB2C8, \uC81C\uC77C \uC911\uC694\uD55C \uC77C \uD558\uB098\uB97C \uC5EC\uAE30\uC5D0 \uB193\uC544 \uBCF4\uC138\uC694.${strongRaw === luckyElRaw ? ` \uB2E4\uB9CC \uB0B4 \uD310\uC5D0\uB294 ${luckyEl} \uAE30\uC6B4\uC774 \uB118\uCE58\uB294 \uD3B8\uC774\uB77C, \uC774 \uC2DC\uAC04\uC5D0\uB3C4 \uD55C \uBC88 \uC26C\uC5B4 \uAC00\uB294 \uAC78 \uC78A\uC9C0 \uB9C8\uC138\uC694.` : rel ? ` \uC624\uB298 \uC77C\uC9C4\uC774 \uB0B4 \uC77C\uAC04 ${sd.stem}(${myEl})\uC5D0\uAC8C ${qJosa(rel, "\uC73C\uB85C", "\uB85C")} \uB2FF\uB294 \uB0A0\uC774\uB77C, \uC774 \uD55C \uAC00\uC9C0\uBA74 \uCDA9\uBD84\uD574\uC694.` : ""}`))}
     ${bite.body ? block("\uAE30\uBD84 \uD480\uB9AC\uB294 \uD55C \uC785", p2(bite.body) + tags((bite.chips || []).map((c2) => `${c2.k} ${c2.v}`)) + whyLine(`\uB0B4 \uD310\uC5D0\uC11C ${elLab2(lackRaw)} \uAE30\uC6B4\uC774 ${lackN}\uAC1C\uB85C \uAC00\uC7A5 \uC801\uC5B4 \uB298 \uBAA9\uB9C8\uB978 \uC790\uB9AC\uC608\uC694. \uADF8 \uBE48 \uACF3\uC744 \uCC44\uC6CC \uC8FC\uB294 ${josa(food, "\uC774", "\uAC00")} \uC624\uB298 \uD55C \uC785\uC5D0 \uB531 \uB9DE\uACE0, \uBAB8\uBD80\uD130 \uD3B8\uD558\uAC8C \uB9CC\uB4E4\uC5B4 \uB450\uBA74 \uC624\uB298\uC758 \uAE30\uC6B4\uB3C4 \uD55C\uACB0 \uBD80\uB4DC\uB7FD\uAC8C \uBC1B\uC544\uC694.`)) : ""}
-    ${acts([action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"')])}
     ${close}`;
   }
   function todayQuote(app2) {
@@ -14752,7 +14744,6 @@
     ${block("\uBE44\uC6B8 \uAC83 \uD558\uB098", p2(item(h2, "night", "empty").body))}
     ${block("\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", p2(item(h2, "night", "chance").body))}
     ${block("\uC7A0\uB4E4\uAE30 \uC804\uC5D0 \uD138\uACE0 \uAC08 \uC0DD\uAC01", p2(item(h2, "night", "night").body))}
-    ${acts([action("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")])}
     ${close}`;
   }
   function todayPeople(app2) {
@@ -14776,7 +14767,6 @@
     ${block("\uB204\uAC00 \uAC74\uB4DC\uB824\uB3C4 \uB118\uAE30\uB294 \uBC95", p2(handle.body))}
     ${block("\uC785 \uBC16\uC5D0 \uB0B4\uC9C0 \uB9D0 \uB9D0", p2(words.body), "background:#fee2e2")}
     ${gap.body ? block("\uAC89\uACFC \uC18D\uC774 \uB2E4\uB978 \uC774\uC720", p2(gap.body), "background:#dbeafe") : ""}
-    ${acts([action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"')])}
     ${close}`;
   }
   function todayBody(app2) {
@@ -14790,7 +14780,6 @@
       return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
       <p class="sub">${es5(h2.dateLabel)} \xB7 \uCCB4\uC9C8 \uC548\uB0B4</p>
       ${block("\uC9C0\uAE08\uB3C4 \uBCFC \uC218 \uC788\uB294 \uAC83", v2(h2.summary.line) + p2("\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uCEE8\uB514\uC158 \uD328\uD134\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694."))}
-      ${acts([action("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time"), action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"')])}
       ${close}`;
     }
     const cond = ((_a = w2.today) == null ? void 0 : _a.condition) || {};
@@ -14805,7 +14794,6 @@
     ${block("\uC7A0", p2(w2.sleep))}
     ${block("\uC6C0\uC9C1\uC784", p2(w2.workout || (w2.activity || [])[0] || ""))}
     ${block("\uB35C\uC5B4\uB0BC \uAC83", list(w2.avoid || []), "background:#fee2e2")}
-    ${acts([action("\uD589\uC6B4 3\uC885", "detail", 'data-key="today-lucky"')])}
     ${close}`;
   }
   function todayWork(app2) {
@@ -14820,7 +14808,6 @@
     ${hand2("\uC77C \uD558\uB098\uB9CC \uACE8\uB77C \uB05D\uAE4C\uC9C0")}
     ${cards.map((x2) => block(x2.title, p2(x2.body))).join("")}
     ${block("\uC624\uB298 \uBC14\uB85C \uD560 \uAC83", v2(h2.summary.move, "lg"), "background:#dcfce7")}
-    ${acts([action("\uC624\uB298\uC758 \uAE30\uC6B4", "detail", 'data-key="today-energy"')])}
     ${close}`;
   }
   function meIlju(app2) {
@@ -14845,7 +14832,6 @@
     ${story.hidden ? block("\uAC89\uACFC \uC18D", p2(story.hidden), "background:#dbeafe") : ""}
     ${sal.length ? block("\uC774 \uC790\uB9AC\uC5D0 \uC549\uC740 \uC2E0\uC0B4", sal.map((s2) => `<div class="tgh"><span class="tghk">${s2.good ? "\uB3C4\uC6C0" : "\uC870\uC2EC"}</span><span class="tghm"><b>${es5(s2.name)}</b><span>${es5(s2.plain || "")}</span></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es5(s2.at || s2.desc || "")}</p>`).join("")) : ""}
     ${whyBlock(`\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uAC04\uC9C0 ${day.stem || ""}${day.branch || ""}${josaPart(`${day.stem || ""}${day.branch || ""}`, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uC77C\uC8FC\uC608\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab2(day.stemElement)})${josaPart(elLab2(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab2(day.branchElement)})${josaPart(elLab2(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_e2 = sd.strength) == null ? void 0 : _e2.plain) || ""}\uC774\uB77C \uACA9\uC740 ${((_f = sd.geukguk) == null ? void 0 : _f.name) || ""}, ${((_g = sd.geukguk) == null ? void 0 : _g.plain) || ""}${josaPart(((_h = sd.geukguk) == null ? void 0 : _h.plain) || "", "\uC774\uB77C", "\uB77C")} ${sd.dayPoint || ""} \uAC19\uC740 \uACB0\uC774 \uC0B6 \uC804\uBC18\uC5D0 \uAE54\uB824\uC694.`)}
-    ${acts([action("\uC77C\uAC04 \uC790\uC138\uD788", "detail", 'data-key="me-daystem"')])}
     ${close}`;
   }
   function meDaystem(app2) {
@@ -14867,7 +14853,6 @@
       ["\uACA9", `${((_g = sd.geukguk) == null ? void 0 : _g.name) || ""} \xB7 ${((_h = sd.geukguk) == null ? void 0 : _h.plain) || ""}`]
     ]))}
     ${block("\uC624\uB298 \uC774 \uAE00\uC790\uAC00 \uBC1B\uB294 \uAE30\uC6B4", p2(`${((_j = (_i = app2.todayHub) == null ? void 0 : _i.summary) == null ? void 0 : _j.line) || ""}`))}
-    ${acts([action("\uC624\uD589\uACFC \uC131\uD5A5", "detail", 'data-key="me-element"')])}
     ${close}`;
   }
   function meNickname(app2) {
@@ -14886,7 +14871,6 @@
       ["\uACA9", `${((_d = sd.geukguk) == null ? void 0 : _d.name) || ""} \xB7 ${((_e2 = sd.geukguk) == null ? void 0 : _e2.plain) || ""}`],
       ["\uAC15\uC57D", ((_f = sd.strength) == null ? void 0 : _f.plain) || ""]
     ]))}
-    ${acts([action("\uC77C\uC8FC \uC790\uC138\uD788", "detail", 'data-key="me-ilju"')])}
     ${close}`;
   }
   function meElement(app2) {
@@ -14912,7 +14896,6 @@
     ${block("\uAE30\uB465 \uC0AC\uC774 \uAD00\uACC4", list((sd.relations || []).map((r2) => `${r2.type} \u2014 ${r2.text}`)) + p2("\uD569\uC740 \uC11C\uB85C \uBD99\uB294 \uC790\uB9AC, \uCDA9\uC740 \uBD80\uB52A\uD788\uB294 \uC790\uB9AC\uC608\uC694. \uC88B\uACE0 \uB098\uC068\uC774 \uC544\uB2C8\uB77C \uC4F0\uB294 \uBC29\uC2DD\uC774 \uB2EC\uB77C\uC694.", true))}
     ${((_n = sd.gongmangStory) == null ? void 0 : _n.desc) ? block("\uACF5\uB9DD \u2014 \uBE44\uC6CC\uB454 \uC790\uB9AC", p2(sd.gongmangStory.desc) + p2(sd.gongmangStory.metaphor, true) + list(sd.gongmangStory.how || [])) : ""}
     ${whyBlock(`\uB124 \uAE30\uB465 \uC5EC\uB35F \uAE00\uC790\uC5D0\uC11C ${((_o = sd.strong) == null ? void 0 : _o.label) || ""} \uAE30\uC6B4\uC774 ${elCount(sd, (_p = sd.strong) == null ? void 0 : _p.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC138\uACE0, ${((_q = sd.weak) == null ? void 0 : _q.label) || ""} \uAE30\uC6B4\uC740 ${elCount(sd, (_r = sd.weak) == null ? void 0 : _r.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC801\uC5B4\uC694.${(((_s = sd.weak) == null ? void 0 : _s.also) || []).length ? ` \uACB9\uCCD0 \uBE44\uB294 ${(sd.weak.also || []).join("\xB7")} \uC790\uB9AC\uAE4C\uC9C0 \uD568\uAED8 \uBE44\uC5B4 \uC788\uC8E0.` : ""} \uD55C\uCABD\uC774 \uB118\uCE58\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694. \uB0B4 \uC0AC\uC8FC\uB294 \uB0B4 \uD3B8 ${(_u = (_t = sd.strength) == null ? void 0 : _t.innerPct) != null ? _u : "\u2013"}%, \uBC14\uAE65\uC73C\uB85C \uBED7\uB294 \uAE30\uC6B4 ${(_w = (_v = sd.strength) == null ? void 0 : _v.outerPct) != null ? _w : "\u2013"}%\uB77C ${((_x = sd.strength) == null ? void 0 : _x.plain) || ""}${josaPart(((_y = sd.strength) == null ? void 0 : _y.plain) || "", "\uC73C\uB85C", "\uB85C")} \uC77D\uD788\uACE0, \uC2ED\uC131\uC5D0\uC11C\uB294 ${sd.godTopLabel || ""} \uCABD\uC774 \uAC00\uC7A5 \uB450\uD130\uC6CC\uC694.`)}
-    ${acts([action("\uC131\uACA9\xB7\uAC15\uC810", "detail", 'data-key="me-strong"')])}
     ${close}`;
   }
   function meStrong(app2) {
@@ -14933,7 +14916,6 @@
       return a2 ? block(`${a2.title} \u2014 ${a2.head}`, p2(a2.body) + p2(a2.tip, true)) : "";
     }).join("")}
     ${block("\uAC15\uC57D \uC810\uC218", `<div class="pd-num">${(_j = (_i = sd.strength) == null ? void 0 : _i.score) != null ? _j : 50}<i>\uC810</i></div>` + p2((_k = sd.strength) == null ? void 0 : _k.desc))}
-    ${acts([action("\uCC44\uC6B8 \uAE30\uC6B4", "detail", 'data-key="me-fill"')])}
     ${close}`;
   }
   function meWeak(app2) {
@@ -14948,7 +14930,6 @@
     ${block("\uCC44\uC6B0\uB294 \uBC95", list(((_g = sd.weak) == null ? void 0 : _g.fills) || []))}
     ${(((_h = sd.weak) == null ? void 0 : _h.also) || []).length ? block("\uACB9\uCCD0 \uBE44\uB294 \uC790\uB9AC", v2((sd.weak.also || []).join(" \xB7 "))) : ""}
     ${block("\uC624\uB298 \uBBF8\uB9AC \uB9C9\uB294 \uBC95", p2(((_j = (_i = app2.self) == null ? void 0 : _i.balance) == null ? void 0 : _j.tip) || "") + p2(CALM.score, true))}
-    ${acts([action("\uC624\uB298 \uC870\uC2EC\uD560 \uAC83", "detail", 'data-key="today-caution"')])}
     ${close}`;
   }
   function meFit(app2) {
@@ -14963,7 +14944,6 @@
     ${areas.work ? block(areas.work.title, v2(areas.work.head) + p2(areas.work.body) + p2(areas.work.tip, true)) : ""}
     ${areas.money ? block(areas.money.title, v2(areas.money.head) + p2(areas.money.body) + p2(areas.money.tip, true)) : ""}
     ${block("\uC77C\uD560 \uB54C \uC870\uC2EC\uD560 \uAC83", p2(((_e2 = areas.work) == null ? void 0 : _e2.tip) || "") + p2((_f = sd.strength) == null ? void 0 : _f.desc, true))}
-    ${acts([action("\uC131\uACA9\xB7\uAC15\uC810", "detail", 'data-key="me-strong"')])}
     ${close}`;
   }
   function meFill(app2) {
@@ -14978,7 +14958,6 @@
     ${(y2.stems || []).length ? block("\uC774 \uAE30\uC6B4\uC758 \uAE00\uC790", tags(y2.stems.map((s2) => `${s2}`)) + p2("\uC774\uB984\xB7\uC0C9\xB7\uC18C\uC7AC\uB97C \uACE0\uB97C \uB54C \uC774\uCABD\uC744 \uBA3C\uC800 \uBCF4\uC138\uC694.", true)) : ""}
     ${block("\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4\uACFC \uAC19\uC774 \uBCF4\uBA74", v2(((_a = sd.weak) == null ? void 0 : _a.label) || "") + p2((_b = sd.weak) == null ? void 0 : _b.text) + list(((_c = sd.weak) == null ? void 0 : _c.fills) || []) + (y2.element && ((_d = sd.weak) == null ? void 0 : _d.e) && y2.element !== sd.weak.e ? p2(`\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4\uC740 ${sd.weak.label}, \uC9C0\uAE08 \uB098\uB97C \uC0B4\uB9AC\uB294 \uC21C\uC11C\uB294 ${josa(elLab2(y2.element), "\uC774\uC5D0\uC694", "\uC608\uC694")}. \uCC44\uC6B8 \uB54C\uB294 ${elLab2(y2.element)}\uBD80\uD130, \uBD80\uC871\uD55C \uC790\uB9AC\uB294 \uC0DD\uD65C \uC2B5\uAD00\uC73C\uB85C \uAC19\uC774 \uBA54\uC6CC\uC694.`, true) : ""), "background:#dbeafe")}
     ${block("\uC624\uB298 \uBC14\uB85C", p2(`\uC624\uB298\uC740 ${(y2.how || [])[0] || "\uC791\uC740 \uD558\uB098"}\uBD80\uD130 \uD574\uBCF4\uC138\uC694. \uD558\uB8E8\uC5D0 \uD558\uB098\uBA74 \uCDA9\uBD84\uD574\uC694.`), "background:#fef3c7")}
-    ${acts([action("\uC624\uD589\uACFC \uC131\uD5A5", "detail", 'data-key="me-element"')])}
     ${close}`;
   }
   function meDaeun(app2) {
@@ -14995,7 +14974,6 @@
     ${block("10\uB144\uB9C8\uB2E4 \uC790\uB9AC\uAC00 \uBC14\uB00C\uC5B4\uC694", list_.map((x2) => `<div class="pd-row"><span class="pd-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="pd-rv">${es5(x2.ganzhi)} \xB7 ${es5(x2.stemGod)}${x2.tip ? ` \u2014 ${es5(x2.tip)}` : ""}</span></div>`).join(""))}
     ${block("\uB300\uC6B4 \uC77D\uB294 \uBC95", p2("10\uB144\uC740 \uD070 \uBC29\uD5A5\uC774\uC5D0\uC694. \uADF8 \uC548\uC5D0\uC11C \uC62C\uD574\xB7\uC774\uB2EC\uC774 \uC2E4\uC81C \uD558\uB8E8\uB97C \uC815\uD574\uC694. \uADF8\uB798\uC11C \uB300\uC6B4\uC774 \uC88B\uC544\uB3C4 \uC624\uB298\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uCCB4\uAC10\uC774 \uC548 \uB098\uC694.", true))}
     ${whyBlock(cur ? `\uB300\uC6B4\uC740 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uC744 \uB530\uB77C 10\uB144\uB9C8\uB2E4 \uD070 \uC790\uB9AC\uAC00 \uBC14\uB00C\uB294 \uC6B4\uC774\uC5D0\uC694. \uC9C0\uAE08\uC740 ${cur.startAge}\u2013${cur.endAge}\uC0B4, ${cur.ganzhi}(${cur.stemGod}) \uB300\uC6B4\uC774 \uB0B4 \uC77C\uAC04 ${sd.stem}(${elLab2(sd.dayElement)})\uC5D0\uAC8C ${cur.stemGod}${josaPart(cur.stemGod, "\uC774", "\uAC00")} \uB4E4\uC5B4\uC624\uB294 10\uB144\uC774\uB77C, \uC774 10\uB144\uC758 \uC0C9\uC774 \uC62C\uD574\uC640 \uC774\uB2EC, \uC624\uB298 \uD558\uB8E8\uC758 \uD310\uB2E8\uAE4C\uC9C0 \uC740\uADFC\uD788 \uAE30\uC6B8\uC5EC\uC694.${next ? ` \uB2E4\uC74C 10\uB144\uC740 ${next.ganzhi}(${next.stemGod}) \uB300\uC6B4\uC774\uB77C \uADF8\uB54C\uB294 ${next.stemGod} \uCABD \uACB0\uC774 \uC0B6\uC758 \uC911\uC2EC\uC73C\uB85C \uC62C\uB77C\uC640\uC694.` : ""} \uC774 \uD070 \uD2C0 \uC704\uC5D0\uC11C \uC62C\uD574\uC640 \uC774\uB2EC, \uADF8\uB9AC\uACE0 \uC624\uB298 \uD558\uB8E8\uAC00 \uC6C0\uC9C1\uC774\uB294 \uAC70\uC608\uC694.` : `\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uB300\uB85C 10\uB144 \uB300\uC6B4\uC774 \uC5F4\uB824\uC694. \uC9C0\uAE08\uC740 \uB0B4 \uC77C\uAC04 ${sd.stem}(${elLab2(sd.dayElement)})\uC5D0\uAC8C \uC62C\uD574\uC640 \uC774\uB2EC\uC758 \uAE30\uC6B4\uC774 \uC5B4\uB5BB\uAC8C \uB2FF\uB294\uC9C0\uBD80\uD130 \uD480\uACE0 \uC788\uC5B4\uC694.`)}
-    ${acts([action("\uC62C\uD574\xB7\uC774\uB2EC \uC6B4\uC138", "detail", 'data-key="me-year"')])}
     ${close}`;
   }
   function meYear(app2) {
@@ -15009,7 +14987,6 @@
     ${block(`\uC62C\uD574 \xB7 ${y2.label || ""}`, v2(y2.head) + p2(y2.body) + rows([["\uAE30\uB465", `${y2.pillar || ""} ${y2.stemGod || ""}`], ["\uAE30\uC6B4", elLab2(y2.element)], ["\uAE30\uD68C", y2.chance], ["\uC870\uC2EC", y2.caution], ["\uC544\uB798 \uAE00\uC790", y2.branchLine]]))}
     ${block(`\uC774\uB2EC \xB7 ${m2.label || ""}`, v2(m2.head) + p2(m2.body) + rows([["\uAE30\uB465", `${m2.pillar || ""} ${m2.stemGod || ""}`], ["\uAE30\uD68C", m2.chance], ["\uC870\uC2EC", m2.caution], ["\uC544\uB798 \uAE00\uC790", m2.branchLine]]), "background:#fef3c7")}
     ${chips.length ? block("12\uB2EC \uD55C\uB208\uC5D0", `<div class="ychips">${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="detail" data-key="cal-month" data-arg="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es5(c2.word)}</span><span>${es5(c2.pillar)} \xB7 ${es5(c2.stemGod)}</span></button>`).join("")}</div>` + p2("\uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uC774\uC57C\uAE30\uB97C \uB354 \uBCFC \uC218 \uC788\uC5B4\uC694.", true)) : ""}
-    ${acts([action("10\uB144 \uB300\uC6B4", "detail", 'data-key="me-daeun"')])}
     ${close}`;
   }
   function meBasic(app2) {
@@ -15033,7 +15010,6 @@
       ["\uC624\uB298 \uC810\uC218", `${(_f = (_e2 = app2.todayHub) == null ? void 0 : _e2.score) != null ? _f : "\u2013"}\uC810`]
     ]))}
     ${block("\uBC14\uAFB8\uBA74", p2("\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uCF00\uBBF8\uAE4C\uC9C0 \uC0C8\uB85C \uD3BC\uCCD0\uC838\uC694. \uC800\uC7A5\uC740 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uB0A8\uC544\uC694.", true))}
-    ${acts([action("\uC815\uBCF4 \uC218\uC815", "open-edit-me"), action("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time")])}
     ${close}`;
   }
   function pair(app2) {
@@ -15063,7 +15039,6 @@
     ${((origin == null ? void 0 : origin.fill) || []).length ? block("\uC11C\uB85C \uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC", list(origin.fill)) : ""}
     ${block("\uC774 \uC0AC\uC774 \uD55C \uAC00\uC9C0", p2(voice.fact))}
     ${whyBlock(`\uB098 ${a2.dayStem}(${elLab2(a2.dayElement)})${josaPart(a2.dayStem, "\uACFC", "\uC640")} ${b2.name} ${b2.dayStem}(${elLab2(b2.dayElement)}) \uC0AC\uC774\uC5D0\uC11C\uB294 ${PAIR_EL(a2, b2, pr)}. ${pairBrLine(a2, b2, pr)}. \uAC8C\uB2E4\uAC00 ${b2.name}\uC758 \uC77C\uAC04\uC774 \uB0B4\uAC8C ${pr.tenGod || ""}${josaPart(pr.tenGod || "", "\uC73C\uB85C", "\uB85C")} \uB4E4\uC5B4\uC640 ${TG_SHORT[pr.tenGod] || "\uC11C\uB85C \uB2E4\uB978 \uAE30\uC6B4"}\uC758 \uACB0\uC774 \uC624\uAC00\uC694. \uADF8\uB798\uC11C \uB450 \uC0AC\uB78C \uC0AC\uC774\uB97C \uD55C \uB9C8\uB514\uB85C '${voice.nickname || ""}'\uC774\uB77C\uACE0 \uBD80\uB974\uB294 \uAC70\uC608\uC694.`)}
-    ${acts([action("\uC810\uC218 \uAD6C\uC131", "detail", 'data-key="chemi-score"')])}
     ${close}`;
   }
   function chemiScore(app2) {
@@ -15090,7 +15065,6 @@
     ${block("\uC774 \uC810\uC218\uB97C \uC77D\uB294 \uBC95", p2("\uC810\uC218\uAC00 \uB0AE\uB2E4\uACE0 \uC548 \uB9DE\uB294 \uC0AC\uC774\uAC00 \uC544\uB2C8\uC5D0\uC694. \uC190\uC774 \uB354 \uAC00\uB294 \uC0AC\uC774\uC77C \uBFD0\uC774\uC5D0\uC694. \uC624\uB298 \uC810\uC218\uB294 \uD558\uB8E8 \uAE30\uC6B4\uC774 \uBD99\uC5B4\uC11C \uB9E4\uC77C \uB2EC\uB77C\uC838\uC694.", true))}
     ${(pr.chips || []).length ? block("\uB450 \uC0AC\uB78C\uC744 \uC77D\uC740 \uAE00\uC790", tags((pr.chips || []).map((c2) => String(c2).replace(/^#/, "").replace(/_/g, " ")))) : ""}
     ${whyBlock(`\uB098 ${a2.dayStem}(${elLab2(a2.dayElement)})${josaPart(a2.dayStem, "\uACFC", "\uC640")} ${b2.name} ${b2.dayStem}(${elLab2(b2.dayElement)}) \uC0AC\uC774\uB294 ${PAIR_EL(a2, b2, pr)}. ${pairBrLine(a2, b2, pr)}. \uC5EC\uAE30\uC5D0 ${b2.name}${josaPart(b2.name, "\uC774", "\uAC00")} \uB0B4\uAC8C ${pr.tenGod || ""}${josaPart(pr.tenGod || "", "\uC73C\uB85C", "\uB85C")} \uB4E4\uC5B4\uC624\uB294 \uACB0\uAE4C\uC9C0 \uACB9\uCCD0 \uB450 \uC0AC\uB78C\uC758 \uAE30\uBCF8 \uCF00\uBBF8\uB294 ${pr.score}\uC810 \xB7 ${pr.band.label || ""} \uCABD\uC774\uC5D0\uC694. \uC624\uB298 ${iljinOf(t2)}\uC77C\uC758 ${elLab2(t2.stemElement)} \uAE30\uC6B4\uC774 \uB450 \uC0AC\uB78C \uC704\uC5D0 \uC5B9\uD788\uBA74 \uC624\uB298 \uD558\uB8E8\uC758 \uC628\uB3C4\uB294 ${pr.todayScore}\uC810 \xB7 ${((_c = pr.todayBand) == null ? void 0 : _c.label) || ""} \uCABD\uC73C\uB85C \uB2EC\uB77C\uC838\uC694.`)}
-    ${acts([action("\uC798 \uB9DE\uB294 \uC810", "detail", 'data-key="chemi-fit"')])}
     ${close}`;
   }
   var GLOSS = {
@@ -15119,7 +15093,6 @@
       const inner = v2(sit2.point) + p2(`\uAC19\uC774 \u2014 ${sit2.doTogether || ""}`) + list(sit2.cheats || []);
       return block(`${sit2.label}\uC77C \uB54C`, inner);
     }).join("")}
-    ${acts([action("\uBD80\uB52A\uD788\uB294 \uC810", "detail", 'data-key="chemi-fight"'), action("\uB300\uD654 \uBC29\uC2DD", "detail", 'data-key="chemi-talk"')])}
     ${close}`;
   }
   function chemiFight(app2) {
@@ -15137,7 +15110,6 @@
     ${fightAfter ? block("\uC815\uB9AC\uD55C \uB2E4\uC74C", p2(fightAfter)) : ""}
     ${((_b = day == null ? void 0 : day.between) == null ? void 0 : _b.advice) ? block("\uC624\uB298 \uB458 \uC0AC\uC774 \uC870\uC5B8", p2(day.between.advice)) : ""}
     ${block("\uBC94\uC704\uB97C \uC881\uD600 \uB450\uBA74", p2(CALM.friction, true))}
-    ${acts([action("\uC798 \uB9DE\uB294 \uC810", "detail", 'data-key="chemi-fit"')])}
     ${close}`;
   }
   function chemiTalk(app2) {
@@ -15154,7 +15126,6 @@
     ${block("\uD1B5\uC5ED\uD558\uBA74", v2(lens.translated, "lg"), "background:#fef3c7")}
     ${lens.experiment ? block("\uD55C \uBC88 \uD574\uBCFC \uC2E4\uD5D8", p2(lens.experiment), "background:#dcfce7") : ""}
     ${((_a = day == null ? void 0 : day.talk) == null ? void 0 : _a.mood) ? block("\uC624\uB298 \uC774 \uC0AC\uC774 \uACF5\uAE30", p2(day.talk.mood)) : ""}
-    ${acts([action("\uC798 \uB9DE\uB294 \uC810", "detail", 'data-key="chemi-fit"'), action("\uBD80\uB52A\uD788\uB294 \uC810", "detail", 'data-key="chemi-fight"')])}
     ${close}`;
   }
   function chemiTogether(app2) {
@@ -15167,7 +15138,6 @@
     ${hand2("\uAC19\uC774 \uD560 \uAC8C \uC815\uD574\uC9C0\uBA74 \uAD00\uACC4\uAC00 \uD3B8\uD574\uC838\uC694")}
     ${closerPoint ? block("\uB354 \uAC00\uAE4C\uC6CC\uC9C0\uACE0 \uC2F6\uC744 \uB54C", v2(closerPoint) + list(closerCheats)) : ""}
     ${block("\uC5B4\uC6B8\uB9AC\uB294 \uACF3", p2(((_a = s2.rem) == null ? void 0 : _a.place) || "") + p2(`\uD53C\uD560 \uAC83 \u2014 ${((_b = s2.rem) == null ? void 0 : _b.avoid) || ""}`, true))}
-    ${acts([action("\uC624\uB298\uC758 \uC6B0\uB9AC", "detail", 'data-key="chemi-today"'), action("\uC798 \uB9DE\uB294 \uC810", "detail", 'data-key="chemi-fit"')])}
     ${close}`;
   }
   function chemiToday(app2) {
@@ -15188,7 +15158,6 @@
     ${talk.topic ? block("\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", q2(talk.topic)) : ""}
     ${block("\uC624\uB298 \uC2E4\uC804 \uCC98\uBC29", list([((_a = rem == null ? void 0 : rem.mines) == null ? void 0 : _a[0]) ? `\uD53C\uD560 \uB9D0 \u2014 ${rem.mines[0]}` : "", (rem == null ? void 0 : rem.opener) ? `\uAC74\uB12C \uB9D0 \u2014 ${rem.opener}` : "", (rem == null ? void 0 : rem.action) ? `\uD574\uBCFC \uAC83 \u2014 ${rem.action}` : ""]) + ((rem == null ? void 0 : rem.place) ? p2(`\uC5B4\uC6B8\uB9AC\uB294 \uACF3 \u2014 ${rem.place}${talk.place && talk.place !== rem.place ? ` / \uB300\uD654\uB294 ${talk.place}` : ""}`, true) : ""))}
     ${whyBlock(`\uC624\uB298 ${iljinOf(t2)}\uC77C\uC740 ${elLab2(t2.stemElement)} \uAE30\uC6B4\uC774 \uB0B4 \uC77C\uC8FC ${josa(`${s2.a.dayStem}${s2.a.dayBranch}`, "\uACFC", "\uC640")} ${b2.name}\uC758 ${b2.dayStem}${b2.dayBranch} \uC704\uC5D0 \uAC01\uAC01 \uC5B9\uD788\uB294 \uB0A0\uC774\uC5D0\uC694. \uB450 \uC0AC\uB78C\uC740 ${PAIR_EL(s2.a, b2, pr)} \u2014 ${pairBrLine(s2.a, b2, pr)}. \uC624\uB298 \uD558\uB8E8\uC758 \uAE30\uC6B4\uAE4C\uC9C0 \uACB9\uCE58\uBA74 \uB458 \uC0AC\uC774 \uC628\uB3C4\uB294 ${pr.todayScore}\uC810 \xB7 ${((_b = pr.todayBand) == null ? void 0 : _b.label) || ""} \uCABD\uC73C\uB85C \uD758\uB7EC\uC694.`)}
-    ${acts([action("\uC624\uB298 \uB300\uD654 \uC8FC\uC81C \uB354", "detail", 'data-key="chemi-topics"')])}
     ${close}`;
   }
   function chemiAction2(app2) {
@@ -15206,7 +15175,6 @@
     ${block("\uC65C \uC774\uAC78 \uCC59\uAE30\uB098", p2(fitPoint || point))}
     ${block("\uC624\uB298 \uC774\uB807\uAC8C \uD558\uBA74", p2(`${tone} ${(rem == null ? void 0 : rem.action) ? `\uAC19\uC774 \uD574\uBCFC \uAC83 \u2014 ${rem.action}` : ""}`.trim()))}
     ${block("\uB2E4\uC74C\uC5D0 \uB610 \uC4F8 \uC218 \uC788\uAC8C", p2(`\uC624\uB298 \uBC18\uC751\uC774 \uC5B4\uB560\uB294\uC9C0 \uD55C \uC904\uB9CC \uB0A8\uACA8 \uBCF4\uC138\uC694. ${es5(b2.name)} \uCABD\uC774 \uD3B8\uD574\uD558\uB294 \uC9C0\uC810\uC774 \uBCF4\uC774\uBA74 \uADF8\uAC8C \uC774 \uC0AC\uC774\uC758 \uADDC\uCE59\uC774 \uB3FC\uC694.`), "background:#fef3c7")}
-    ${acts([action("\uC798 \uB9DE\uB294 \uC810", "detail", 'data-key="chemi-fit"'), action("\uC624\uB298\uC758 \uC6B0\uB9AC", "detail", 'data-key="chemi-today"')])}
     ${close}`;
   }
   function chemiTopics(app2) {
@@ -15229,7 +15197,6 @@
     ${hand2("\uC9C8\uBB38 \uD558\uB098\uBA74 \uB300\uD654\uAC00 \uD480\uB824\uC694")}
     ${out.length ? `<div class="pd-rows">${out.join("")}</div>` : block("\uC544\uC9C1 \uC8FC\uC81C\uAC00 \uC5C6\uC5B4\uC694", p2("\uC0AC\uB78C\uC744 \uD55C \uBA85 \uB354 \uB123\uC73C\uBA74 \uB300\uD654 \uC8FC\uC81C\uAC00 \uC5F4\uB824\uC694."))}
     ${block("\uC624\uB298\uC758 \uC774 \uD55C \uB9C8\uB514", q2(((_e2 = (_d = s2.day) == null ? void 0 : _d.talk) == null ? void 0 : _e2.topic) || s2.point || ""))}
-    ${acts([action("\uC624\uB298\uC758 \uC6B0\uB9AC", "detail", 'data-key="chemi-today"')])}
     ${close}`;
   }
   function calDay(app2) {
@@ -15245,7 +15212,6 @@
     ${block("\uC774\uB0A0 \uD558\uB8E8", v2(sel.line) + p2(sel.relLine), red ? "background:#fee2e2" : "background:#fef3c7")}
     ${block("\uC774\uB0A0 \uACB0\uC815", v2(`${decMark5((_b = sel.decision) == null ? void 0 : _b.code)} ${((_c = sel.decision) == null ? void 0 : _c.label) || ""}`) + p2(`\uC77C\uC9C4 ${sel.iljinLabel}\uC774 \uB0B4 \uC77C\uAC04 ${sd.stem || ""}(${elLab2(sd.dayElement)})\uC5D0\uAC8C \uB2FF\uB294 \uACB0\uC774\uC5D0\uC694.`, true))}
     ${red ? block("\uC774\uB0A0 \uCC59\uAE38 \uAC83", list(DAY_CHECK[sel.level === "bad" ? "bad" : "caution"]) + p2(CALM.calendar, true)) : block("\uC774\uB0A0 \uC4F0\uBA74 \uC88B\uC740 \uAC83", p2("\uC88B\uC740 \uB0A0\uC740 \uBBF8\uB904\uB454 \uC77C\uC744 \uAEBC\uB0B4\uAE30 \uC88B\uC544\uC694. \uD655\uB2F5\uC740 \uADF8\uB0A0 \uC548\uC5D0 \uD558\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694."))}
-    ${acts([action("12\uB2EC \uBCF4\uAE30", "year-sheet")])}
     ${close}`;
   }
   function calMonth(app2, month) {
@@ -15261,7 +15227,6 @@
     ${hand2(c2.level === "good" ? "\uBBF8\uB904\uB454 \uAC78 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uB2EC" : "\uD55C \uBC15\uC790 \uB450\uACE0 \uAC00\uB294 \uB2EC")}
     ${block("\uC774\uB2EC \uC6B4\uC138", v2(`${c2.word} \u2014 ${c2.pillar} ${c2.stemGod}`) + p2(c2.level === "good" ? "\uC0C8\uB85C \uC2DC\uC791\uD558\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694. \uC0AC\uB78C \uB9CC\uB098\uB294 \uC790\uB9AC\uB3C4 \uC774 \uB2EC\uC774 \uC88B\uC544\uC694." : "\uD06C\uAC8C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC9C0\uD0A4\uB294 \uCABD\uC774 \uD3B8\uD574\uC694. \uD655\uB2F5\uC740 \uD558\uB8E8 \uB450\uACE0 \uD558\uB294 \uAC8C \uC548\uC804\uD574\uC694."))}
     ${block("\uC774\uB2EC\uC758 \uAE00\uC790", rows([["\uB2EC \uAE30\uB465", `${c2.pillar} ${c2.stemGod}`], ["\uC810\uC218", `${c2.score}\uC810`], ["\uD3C9\uAC00", c2.word]]))}
-    ${acts([action("\uC774 \uB2EC \uB2EC\uB825 \uC5F4\uAE30", "jump-month", `data-month="${c2.month}"`), action("12\uB2EC \uBCF4\uAE30", "year-sheet")])}
     ${close}`;
   }
   var VIEWS = {
@@ -17877,7 +17842,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.2.2",
+    version: "14.2.3",
     /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
