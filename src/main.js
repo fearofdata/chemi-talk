@@ -171,6 +171,70 @@ function track(name, params = {}) {
   } catch (e) { /* noop */ }
 }
 
+/* ── v14.2.7 — GA4 new_combo_view: 하루에 처음 보는 조합만 센다 ─────────────
+ *  KST 오늘 날짜 키(`chemi_ga_combos_YYYY-MM-DD`)로 이미 본 조합을 localStorage에 모아 두고,
+ *  오늘 처음 보는 조합일 때만 집합에 넣은 뒤 track('new_combo_view', { tab, daily_seq, rel }).
+ *  조합 키 — me|{나} · today|{나}|{날짜} · chemi|{나}|{상대}|{관계} · todaychemi|{나}|{상대}|{관계}|{날짜}
+ *  같은 날 같은 조합 재열람 · 팝업 열기 · 다시 그리기는 집합에 이미 있어 조용히 넘어간다.
+ */
+const COMBO_PREFIX = 'chemi_ga_combos_';
+const COMBO_TABS = ['me', 'today', 'chemi', 'todaychemi'];
+
+function kstDateKey(date = new Date()) {
+  try {
+    const parts = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(date).forEach((pt) => { parts[pt.type] = pt.value; });
+    if (parts.year && parts.month && parts.day) return `${parts.year}-${parts.month}-${parts.day}`;
+  } catch (e) { /* 아래 로컬 날짜로 */ }
+  return isoOf(date);
+}
+
+function comboWhoKey(p, fallback) {
+  const name = String(p?.name || '').trim() || fallback;
+  const birth = String(p?.raw?.birth || p?.birth || '').trim();
+  return `${name}:${birth}`.replace(/\|/g, '/');
+}
+
+function readComboSet(dateKey) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COMBO_PREFIX + dateKey));
+    return Array.isArray(raw) ? raw.map(String) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function writeComboSet(dateKey, list) {
+  try { localStorage.setItem(COMBO_PREFIX + dateKey, JSON.stringify(list)); } catch (e) { /* noop */ }
+}
+
+function trackNewCombo() {
+  if (!app.me || app.invite) return;
+  const tab = app.tab;
+  if (!COMBO_TABS.includes(tab)) return;
+  const dateKey = kstDateKey();
+  const me = comboWhoKey(app.me, '나');
+  let combo = '';
+  let rel = '';
+  if (tab === 'me') {
+    combo = `me|${me}`;
+  } else if (tab === 'today') {
+    combo = `today|${me}|${dateKey}`;
+  } else {
+    if (!app.pair || !app.ui.pairOpen) return;
+    const partner = app.pair.b;
+    rel = relationOf(partner);
+    const other = comboWhoKey(partner, '상대');
+    combo = tab === 'chemi' ? `chemi|${me}|${other}|${rel}` : `todaychemi|${me}|${other}|${rel}|${dateKey}`;
+  }
+  const seen = readComboSet(dateKey);
+  if (seen.includes(combo)) return;
+  const next = seen.concat(combo);
+  writeComboSet(dateKey, next);
+  track('new_combo_view', { tab, daily_seq: next.length, rel });
+}
+
 /* SEO 페이지에서 넘어올 때 주소의 mode · rel을 읽는다 (예: ?mode=chemi&rel=couple) */
 function readEntryParams() {
   try {
@@ -660,6 +724,7 @@ function mountBento() {
 
 function render(opts = {}) {
   derive();
+  trackNewCombo();
   const root = document.getElementById('app');
   const prev = root.querySelector('.feed');
   const keep = opts.keep === true && prev;
@@ -1541,10 +1606,13 @@ async function copyUrl(url) {
 /* ── v14.2.6 — 카톡으로 공유 · 링크 복사 ─────────────────────
  *  Kakao JS SDK(2.7.9, index.html·SEO 페이지에서 load)로 피드 카드를 띄운다.
  *  SDK가 없거나(오프라인·차단) 실패하면 navigator.share → 링크 복사로 넘어간다.
+ *  v14.2.7 — 피드 카드는 1:1 정사각(kakao-cover.png 800×800, ?v=1427 캐시 무효화)으로.
  */
 const KAKAO_JS_KEY = 'e1f162781f4f82ecf8a054852d643a63';
 const SHARE_LINK = 'https://chemitalk.kr/';
-const SHARE_IMAGE = 'https://chemitalk.kr/assets/og-cover.png';
+const SHARE_IMAGE = 'https://chemitalk.kr/assets/kakao-cover.png?v=1427';
+const SHARE_IMAGE_W = 800;
+const SHARE_IMAGE_H = 800;
 const SHARE_BUTTON_TITLE = '나도 사주·케미 보기';
 
 function initKakao() {
@@ -1592,6 +1660,8 @@ function shareCardContent(kindRaw) {
     title,
     description: String(desc).slice(0, 110),
     imageUrl: SHARE_IMAGE,
+    imageWidth: SHARE_IMAGE_W,
+    imageHeight: SHARE_IMAGE_H,
     url: SHARE_LINK,
   };
 }
@@ -1609,6 +1679,8 @@ async function shareKakao(kindRaw) {
           title: c.title,
           description: c.description,
           imageUrl: c.imageUrl,
+          imageWidth: c.imageWidth,
+          imageHeight: c.imageHeight,
           link: { mobileWebUrl: c.url, webUrl: c.url },
         },
         buttons: [{ title: SHARE_BUTTON_TITLE, link: { mobileWebUrl: c.url, webUrl: c.url } }],
@@ -2693,14 +2765,17 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  /* v14.2.6 검증용 — 카톡 카드에 실리는 값 그대로 · Kakao SDK 상태 */
+  /* v14.2.7 검증용 — 오늘 처음 본 조합 집합(new_combo_view) · KST 날짜 키 */
+  comboSeen: () => readComboSet(kstDateKey()),
+  kstToday: () => kstDateKey(),
+  /* v14.2.6·v14.2.7 검증용 — 카톡 카드에 실리는 값 그대로 · Kakao SDK 상태 */
   shareCard: (kind) => shareCardContent(kind),
   kakao: () => {
     let initialized = false;
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.2.6',
+  version: '14.2.7',
   /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

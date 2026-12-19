@@ -15691,6 +15691,64 @@
     } catch (e2) {
     }
   }
+  var COMBO_PREFIX = "chemi_ga_combos_";
+  var COMBO_TABS = ["me", "today", "chemi", "todaychemi"];
+  function kstDateKey(date = /* @__PURE__ */ new Date()) {
+    try {
+      const parts = {};
+      new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date).forEach((pt) => {
+        parts[pt.type] = pt.value;
+      });
+      if (parts.year && parts.month && parts.day) return `${parts.year}-${parts.month}-${parts.day}`;
+    } catch (e2) {
+    }
+    return isoOf2(date);
+  }
+  function comboWhoKey(p3, fallback) {
+    var _a;
+    const name = String((p3 == null ? void 0 : p3.name) || "").trim() || fallback;
+    const birth = String(((_a = p3 == null ? void 0 : p3.raw) == null ? void 0 : _a.birth) || (p3 == null ? void 0 : p3.birth) || "").trim();
+    return `${name}:${birth}`.replace(/\|/g, "/");
+  }
+  function readComboSet(dateKey) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(COMBO_PREFIX + dateKey));
+      return Array.isArray(raw) ? raw.map(String) : [];
+    } catch (e2) {
+      return [];
+    }
+  }
+  function writeComboSet(dateKey, list2) {
+    try {
+      localStorage.setItem(COMBO_PREFIX + dateKey, JSON.stringify(list2));
+    } catch (e2) {
+    }
+  }
+  function trackNewCombo() {
+    if (!app.me || app.invite) return;
+    const tab = app.tab;
+    if (!COMBO_TABS.includes(tab)) return;
+    const dateKey = kstDateKey();
+    const me2 = comboWhoKey(app.me, "\uB098");
+    let combo = "";
+    let rel = "";
+    if (tab === "me") {
+      combo = `me|${me2}`;
+    } else if (tab === "today") {
+      combo = `today|${me2}|${dateKey}`;
+    } else {
+      if (!app.pair || !app.ui.pairOpen) return;
+      const partner = app.pair.b;
+      rel = relationOf(partner);
+      const other = comboWhoKey(partner, "\uC0C1\uB300");
+      combo = tab === "chemi" ? `chemi|${me2}|${other}|${rel}` : `todaychemi|${me2}|${other}|${rel}|${dateKey}`;
+    }
+    const seen = readComboSet(dateKey);
+    if (seen.includes(combo)) return;
+    const next = seen.concat(combo);
+    writeComboSet(dateKey, next);
+    track("new_combo_view", { tab, daily_seq: next.length, rel });
+  }
   function readEntryParams() {
     try {
       const q3 = new URLSearchParams(location.search);
@@ -16067,6 +16125,7 @@
   }
   function render(opts = {}) {
     derive();
+    trackNewCombo();
     const root = document.getElementById("app");
     const prev = root.querySelector(".feed");
     const keep = opts.keep === true && prev;
@@ -16817,7 +16876,9 @@ ${pair2.band.line}
   }
   var KAKAO_JS_KEY = "e1f162781f4f82ecf8a054852d643a63";
   var SHARE_LINK = "https://chemitalk.kr/";
-  var SHARE_IMAGE = "https://chemitalk.kr/assets/og-cover.png";
+  var SHARE_IMAGE = "https://chemitalk.kr/assets/kakao-cover.png?v=1427";
+  var SHARE_IMAGE_W = 800;
+  var SHARE_IMAGE_H = 800;
   var SHARE_BUTTON_TITLE = "\uB098\uB3C4 \uC0AC\uC8FC\xB7\uCF00\uBBF8 \uBCF4\uAE30";
   function initKakao() {
     try {
@@ -16859,6 +16920,8 @@ ${pair2.band.line}
       title,
       description: String(desc).slice(0, 110),
       imageUrl: SHARE_IMAGE,
+      imageWidth: SHARE_IMAGE_W,
+      imageHeight: SHARE_IMAGE_H,
       url: SHARE_LINK
     };
   }
@@ -16874,6 +16937,8 @@ ${pair2.band.line}
             title: c2.title,
             description: c2.description,
             imageUrl: c2.imageUrl,
+            imageWidth: c2.imageWidth,
+            imageHeight: c2.imageHeight,
             link: { mobileWebUrl: c2.url, webUrl: c2.url }
           },
           buttons: [{ title: SHARE_BUTTON_TITLE, link: { mobileWebUrl: c2.url, webUrl: c2.url } }]
@@ -18074,7 +18139,10 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    /* v14.2.6 검증용 — 카톡 카드에 실리는 값 그대로 · Kakao SDK 상태 */
+    /* v14.2.7 검증용 — 오늘 처음 본 조합 집합(new_combo_view) · KST 날짜 키 */
+    comboSeen: () => readComboSet(kstDateKey()),
+    kstToday: () => kstDateKey(),
+    /* v14.2.6·v14.2.7 검증용 — 카톡 카드에 실리는 값 그대로 · Kakao SDK 상태 */
     shareCard: (kind) => shareCardContent(kind),
     kakao: () => {
       let initialized = false;
@@ -18085,7 +18153,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.2.6",
+    version: "14.2.7",
     /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

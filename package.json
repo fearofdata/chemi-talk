@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "14.2.6",
-  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 카톡으로 공유 · 링크 복사 버튼 추가 — Kakao JS SDK 피드 카드 · OG 커버 이미지 (v14.2.6)",
+  "version": "14.2.7",
+  "description": "SAJU-CHEMI — 종이·도장·손글씨 톤: 카톡 공유 이미지 1:1(800×800) 정사각 커버 · imageWidth/Height 800 · 캐시 무효화 ?v=1427 (v14.2.7)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-home-refresh-v1412.mjs && node scripts/test-tap-label-v1413.mjs && node scripts/test-chips-v1414.mjs && node scripts/test-nextbar-v1415.mjs && node scripts/test-midtap-v1416.mjs && node scripts/test-why-v1420.mjs && node scripts/test-story-v1421.mjs && node scripts/test-why-v1422.mjs && node scripts/test-close-v1423.mjs && node scripts/test-todaychemi-v1424.mjs && node scripts/test-dedupe-v1425.mjs && node scripts/test-share-v1426.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-home-refresh-v1412.mjs && node scripts/test-tap-label-v1413.mjs && node scripts/test-chips-v1414.mjs && node scripts/test-nextbar-v1415.mjs && node scripts/test-midtap-v1416.mjs && node scripts/test-why-v1420.mjs && node scripts/test-story-v1421.mjs && node scripts/test-why-v1422.mjs && node scripts/test-close-v1423.mjs && node scripts/test-todaychemi-v1424.mjs && node scripts/test-dedupe-v1425.mjs && node scripts/test-share-v1426.mjs && node scripts/test-share-v1427.mjs",
     "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",
@@ -59,7 +59,9 @@
     "verify:v1425": "python3 scripts/verify_app_v1425.py",
     "verify:live:v1425": "python3 scripts/verify_live_v1425.py",
     "verify:v1426": "python3 scripts/verify_app_v1426.py",
-    "verify:live:v1426": "python3 scripts/verify_live_v1426.py"
+    "verify:live:v1426": "python3 scripts/verify_live_v1426.py",
+    "verify:v1427": "python3 scripts/verify_app_v1427.py",
+    "verify:live:v1427": "python3 scripts/verify_live_v1427.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",
