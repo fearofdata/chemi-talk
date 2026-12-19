@@ -14109,7 +14109,7 @@
           ${rowLine(daily.openLabel, daily.opener, 34)}
           ${rowLine(daily.avoidLabel, daily.avoidText, 46)}
         </div>`,
-      { tilt: "r2", cls: "pt-third", tap: "chemi-talk", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r2", cls: "pt-third", tap: "today-chemi-talk", style: "background:var(--pt-earth-bg)" }
     )}
     </div>
     ${card(
@@ -14137,7 +14137,7 @@
         ${rowLine(daily.rowLabels.place, daily.place, 40)}
         ${rowLine(daily.rowLabels.mood, daily.mood, 44)}
       </div>`,
-      { cls: "pt-slim", tap: "chemi-action2", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
+      { cls: "pt-slim", tap: "today-chemi-plan", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
     )}
     ${card(
       `${lab(`${daily.topicLabel}`)}
@@ -14149,7 +14149,7 @@
       `${lab(daily.cautionLabel, "#b91c1c")}
       <div class="pt-mini-body">${es4(clip(daily.caution, 58))}</div>
       <div class="pt-tags"><span class="pt-chip">\uD2B9\uC815 \uC0AC\uAC74\uC744 \uC608\uC5B8\uD558\uB294 \uAC8C \uC544\uB2C8\uC5D0\uC694</span></div>`,
-      { tilt: "r2", cls: "pt-slim", tap: "chemi-fight", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fire-bg)" }
+      { tilt: "r2", cls: "pt-slim", tap: "today-chemi-caution", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fire-bg)" }
     )}
     ${card(
       `${lab("\uC774\uB807\uAC8C \uB9D0\uD574\uBCF4\uC138\uC694", "var(--pt-earth)")}
@@ -14208,7 +14208,7 @@
       </div>
       <div class="pt-rows">${rows2.map((r2) => rowLine(r2.k, r2.v, 54)).join("")}</div>
       <div class="pt-handcenter" style="margin-top:6px">${hand(mode === "work" ? daily.handMode : daily.handLife, 15)}</div>`,
-      { cls: "", tilt: "l2", tap: "chemi-us", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
+      { cls: "", tilt: "l2", tap: "today-chemi-mode", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
       `${lab(daily.talkCardLabel, "var(--pt-earth)")}
@@ -14217,7 +14217,7 @@
         ${rowLine(b2.name, speakText(daily.talkB, b2.name), 56)}
       </div>
       <div class="pt-tags"><span class="pt-chip">${es4(clip(daily.comfort, 30))}</span></div>`,
-      { tilt: "r2", cls: "pt-slim", tap: "chemi-talk", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r2", cls: "pt-slim", tap: "today-chemi-talk", style: "background:var(--pt-earth-bg)" }
     )}
     <div class="pt-btnrow">
       <button type="button" class="pt-btn" data-act="go-chemi-fit">\uCF00\uBBF8\uAD81\uD569 \uC790\uC138\uD788 \uBCF4\uAE30</button>
@@ -15012,6 +15012,70 @@
     ${block("\uBC14\uAFB8\uBA74", p2("\uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uCF00\uBBF8\uAE4C\uC9C0 \uC0C8\uB85C \uD3BC\uCCD0\uC838\uC694. \uC800\uC7A5\uC740 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uB0A8\uC544\uC694.", true))}
     ${close}`;
   }
+  var TODAY_WORK_RELS = ["\uC0C1\uC0AC", "\uB3D9\uB8CC", "\uBD80\uD558\uC9C1\uC6D0", "\uAC70\uB798\uCC98"];
+  var TODAY_LOVE_RELS = ["\uC378", "\uC5F0\uC778", "\uBC30\uC6B0\uC790"];
+  var todayModeTabsFor = (rel) => {
+    if (TODAY_WORK_RELS.includes(rel)) return [["work", "\uC77C\uD560 \uB54C"], ["life", "\uC0AC\uC11D\uC5D0\uC11C"]];
+    if (TODAY_LOVE_RELS.includes(rel)) return [["life", "\uC0AC\uC11D\uC5D0\uC11C"], ["work", "\uB9C8\uC8FC \uC549\uC558\uC744 \uB54C"]];
+    return [["life", "\uD3B8\uD558\uAC8C"], ["work", "\uC608\uC758 \uAC16\uCDB0\uC11C"]];
+  };
+  var todayModeWord = (rel, mode) => {
+    const tabs = todayModeTabsFor(rel);
+    const hit = tabs.find(([k2]) => k2 === mode);
+    return hit ? hit[1] : mode === "work" ? "\uC77C\uD560 \uB54C" : "\uC0AC\uC11D\uC5D0\uC11C";
+  };
+  var TODAY_TIME_LABELS = {
+    \uC0C1\uC0AC: { best: "\uBCF4\uACE0\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uB9D0 \uC544\uAEF4\uC57C \uD560 \uB54C" },
+    \uB3D9\uB8CC: { best: "\uC77C\uD560 \uB54C \uC798 \uB9DE\uB294 \uB54C", worst: "\uC5C5\uBB34\uB85C \uBD80\uB52A\uD788\uB294 \uB54C" },
+    \uBD80\uD558\uC9C1\uC6D0: { best: "\uB9D0 \uAC78\uAE30 \uC88B\uC740 \uB54C", worst: "\uD53C\uB4DC\uBC31 \uD53C\uD560 \uB54C" },
+    \uAC70\uB798\uCC98: { best: "\uC5F0\uB77D\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uC870\uAC74\uC774 \uC5B4\uAE0B\uB098\uB294 \uB54C" },
+    \uC378: { best: "\uC5F0\uB77D\uC774 \uB2FF\uB294 \uB54C", worst: "\uB2F5\uC7A5\uC774 \uB2A6\uB294 \uB54C" },
+    \uC5F0\uC778: { best: "\uB9C8\uC74C\uC774 \uC5F4\uB9AC\uB294 \uB54C", worst: "\uBD80\uB52A\uD788\uAE30 \uC26C\uC6B4 \uB54C" },
+    \uBC30\uC6B0\uC790: { best: "\uB9D0\uC774 \uD1B5\uD558\uB294 \uB54C", worst: "\uD53C\uACE4\uC774 \uC62C\uB77C\uC624\uB294 \uB54C" },
+    \uBD80\uBAA8\uB2D8: { best: "\uD1B5\uD654\uAC00 \uC774\uC5B4\uC9C0\uB294 \uB54C", worst: "\uB9D0\uC774 \uC5B4\uAE0B\uB098\uB294 \uB54C" },
+    "\uD615\uC81C\xB7\uC790\uB9E4": { best: "\uC5F0\uB77D\uC774 \uB2FF\uB294 \uB54C", worst: "\uD2F0\uACA9\uD0DC\uACA9\uD558\uB294 \uB54C" },
+    "\uC7A5\uC778\xB7\uC7A5\uBAA8": { best: "\uC778\uC0AC\uB4DC\uB9AC\uAE30 \uC88B\uC740 \uB54C", worst: "\uC870\uC2EC\uD574\uC57C \uD560 \uB54C" },
+    \uC2DC\uBD80\uBAA8\uB2D8: { best: "\uC5F0\uB77D \uC62C\uB9AC\uAE30 \uC88B\uC740 \uB54C", worst: "\uB208\uCE58 \uBCF4\uC774\uB294 \uB54C" },
+    \uCE5C\uCC99: { best: "\uC548\uBD80\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uC5B4\uC0C9\uD574\uC9C0\uAE30 \uC26C\uC6B4 \uB54C" },
+    \uCE5C\uAD6C: { best: "\uBD84\uC704\uAE30 \uC88B\uC740 \uB54C", worst: "\uB18D\uB2F4\uC774 \uC138\uC9C0\uB294 \uB54C" }
+  };
+  var todayTimeLabels = (rel) => TODAY_TIME_LABELS[rel] || TODAY_TIME_LABELS.\uCE5C\uAD6C;
+  var dayTouchLine = (dayEl, personEl) => {
+    const rel = elementRelation(dayEl, personEl);
+    const D2 = elLab2(dayEl);
+    const P2 = elLab2(personEl);
+    if (rel.type === "\uBE44") return `\uAC19\uC740 ${P2} \uAE30\uC6B4\uC774 \uD55C \uACB9 \uB354 \uC5B9\uD600 \uAE30\uC6B4\uC774 \uB610\uB837\uD574\uC838\uC694`;
+    if (rel.type === "\uC0DD") {
+      return rel.direction === "mineToTheirs" ? `\uC624\uB298\uC758 ${D2} \uAE30\uC6B4\uC774 ${P2} \uAE30\uC6B4\uC744 \uB0B3\uC544 \uBD80\uB4DC\uB7FD\uAC8C \uCC44\uC6CC \uC918\uC694` : `${P2} \uAE30\uC6B4\uC774 \uC624\uB298\uC758 ${D2} \uAE30\uC6B4\uC744 \uBC1B\uC544 \uBC16\uC73C\uB85C \uBED7\uC5B4\uC694`;
+    }
+    if (rel.type === "\uADF9") {
+      return rel.direction === "mineToTheirs" ? `\uC624\uB298\uC758 ${D2} \uAE30\uC6B4\uC774 ${P2} \uAE30\uC6B4\uC744 \uB20C\uB7EC \uD55C \uBC15\uC790 \uC870\uC2EC\uD558\uAC8C \uB9CC\uB4E4\uC5B4\uC694` : `${P2} \uAE30\uC6B4\uC774 \uC624\uB298\uC758 ${D2} \uAE30\uC6B4\uC744 \uB204\uB974\uBA70 \uC8FC\uB3C4\uAD8C\uC744 \uC950\uB824 \uD574\uC694`;
+    }
+    return `${P2} \uAE30\uC6B4\uC774 \uC624\uB298\uC758 ${D2} \uAE30\uC6B4\uACFC \uBD80\uB52A\uD788\uC9C0 \uC54A\uACE0 \uC81C \uAC08 \uAE38\uC744 \uAC00\uC694`;
+  };
+  var stripSpeaker = (text, name) => {
+    const t2 = String(text || "");
+    const n2 = String(name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (!n2) return t2;
+    return t2.replace(new RegExp(`^${n2}\\s*(\uB2D8\uC740|\uB2D8\uAED8\uB294|\uB2D8\uAED8|\uCABD\uC740|\uCABD \uB9D0\uD22C\uB294)?\\s*`), "");
+  };
+  var todayPairBase = (app2, s2) => {
+    var _a, _b, _c;
+    const t2 = app2.today || ((_b = (_a = s2 == null ? void 0 : s2.pair) == null ? void 0 : _a.today) == null ? void 0 : _b.iljin) || {};
+    const { pair: pr, a: a2, b: b2 } = s2;
+    const iljin = iljinOf(t2);
+    const tEl = elLab2(t2.stemElement);
+    const tBrEl = elLab2(t2.branchElement);
+    const aEl = elLab2(a2.dayElement);
+    const bEl = elLab2(b2.dayElement);
+    const aDay = `${a2.dayStem || ""}${a2.dayBranch || ""}`;
+    const bDay = `${b2.dayStem || ""}${b2.dayBranch || ""}`;
+    return `\uC624\uB298 ${iljin}\uC77C\uC740 \uD558\uB298\uC758 ${t2.stem || ""}(${tEl}) \uAE30\uC6B4\uACFC \uB545\uC758 ${t2.branch || ""}(${tBrEl}) \uAE30\uC6B4\uC774 \uD558\uB8E8\uB97C \uC774\uB8E8\uB294 \uB0A0\uC774\uC5D0\uC694. \uADF8 \uAE30\uC6B4\uC774 \uB0B4 \uC77C\uC8FC ${aDay}(${aEl})${josaPart(aDay, "\uACFC", "\uC640")} ${b2.name}\uC758 \uC77C\uC8FC ${bDay}(${bEl}) \uC704\uC5D0 \uB098\uB780\uD788 \uC5B9\uD788\uBA74, \uB0B4 \uCABD\uC740 ${dayTouchLine(t2.stemElement, a2.dayElement)}. ${b2.name} \uCABD\uC740 ${dayTouchLine(t2.stemElement, b2.dayElement)}. \uB450 \uC0AC\uB78C\uC740 ${PAIR_EL(a2, b2, pr)}. ${pairBrLine(a2, b2, pr)}. \uC624\uB298 \uC774 \uAE30\uC6B4\uAE4C\uC9C0 \uACB9\uCE58\uBA74 \uB458 \uC0AC\uC774 \uC628\uB3C4\uB294 ${pr.todayScore}\uC810 \xB7 ${((_c = pr.todayBand) == null ? void 0 : _c.label) || ""} \uCABD\uC774\uC5D0\uC694.`;
+  };
+  var todayPairStory = (app2, s2, focus = "") => {
+    const base2 = todayPairBase(app2, s2);
+    return focus ? `${base2} ${focus}` : base2;
+  };
   function pair(app2) {
     if (!app2.pair) return null;
     return pairView(app2);
@@ -15126,6 +15190,97 @@
     ${block("\uD1B5\uC5ED\uD558\uBA74", v2(lens.translated, "lg"), "background:#fef3c7")}
     ${lens.experiment ? block("\uD55C \uBC88 \uD574\uBCFC \uC2E4\uD5D8", p2(lens.experiment), "background:#dcfce7") : ""}
     ${((_a = day == null ? void 0 : day.talk) == null ? void 0 : _a.mood) ? block("\uC624\uB298 \uC774 \uC0AC\uC774 \uACF5\uAE30", p2(day.talk.mood)) : ""}
+    ${close}`;
+  }
+  function todayChemiPlan(app2) {
+    var _a, _b, _c;
+    const s2 = pair(app2);
+    if (!s2) return "";
+    const { b: b2, rel, daily, golden, avoidHour, mode, day } = s2;
+    const modeWord = todayModeWord(rel, mode);
+    const timeLab = todayTimeLabels(rel);
+    const modeRows = (mode === "work" ? daily.workRows : daily.lifeRows) || [];
+    const modeHand = mode === "work" ? daily.handMode : daily.handLife;
+    const focus = `\uADF8\uB798\uC11C \uC624\uB298\uC740 ${golden ? `${golden}\uC5D0` : "\uB0AE\uC5D0"} \uC911\uC694\uD55C \uB9D0\uC744 \uAEBC\uB0B4\uACE0, ${daily.action}`;
+    return `<h2>${es5(daily.planLabel)}</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
+    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || daily.head)}
+    ${block("\uC624\uB298 \uD55C \uC904", v2(daily.head) + p2(((_b = day.between) == null ? void 0 : _b.line) || "") + p2(daily.lineQuote, true), "background:#fef3c7")}
+    ${block(`${daily.rowLabels.action} \xB7 ${daily.rowLabels.more}`, rows([[daily.rowLabels.action, daily.action], [daily.rowLabels.more, daily.action2]]))}
+    ${block(`${daily.rowLabels.place} \xB7 ${daily.rowLabels.mood}`, rows([[daily.rowLabels.place, daily.place], [daily.rowLabels.mood, daily.mood]]) + p2(((_c = day.talk) == null ? void 0 : _c.mood) || "", true))}
+    ${block("\uC624\uB298 \uC2DC\uAC04 \uC4F0\uAE30", rows([[timeLab.best, golden || daily.planSide], [timeLab.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D"]]) + p2(`\uC911\uC694\uD55C \uB9D0\uC774\uB098 \uBD80\uD0C1\uC740 ${golden || "\uB0AE \uC2DC\uAC04"}\uC5D0 \uAEBC\uB0B4\uACE0, ${avoidHour || "\uB2A6\uC740 \uC2DC\uAC04"}\uC5D0\uB294 \uAE38\uAC8C \uBD99\uC9C0 \uB9D0\uACE0 \uC9E7\uAC8C \uB04A\uC5B4\uC694.`, true), "background:#dcfce7")}
+    ${block("\uC9C0\uAE08 \uBCF4\uB294 \uAE30\uC900", v2(`${rel} \xB7 ${modeWord}`) + p2(`${modeHand}${modeRows[0] ? ` \u2014 \uC624\uB298 ${modeRows[0].k}: ${modeRows[0].v}` : ""}`))}
+    ${block("\uC624\uB298 \uC774 \uAE30\uC6B4\uC774 \uB458 \uC704\uC5D0 \uC5B9\uD788\uBA74", p2(todayPairStory(app2, s2, focus)), "background:#f7fbf2")}
+    ${close}`;
+  }
+  function todayChemiCaution(app2) {
+    var _a, _b;
+    const s2 = pair(app2);
+    if (!s2) return "";
+    const { b: b2, rel, daily, golden, avoidHour, mode, day, rem } = s2;
+    const modeWord = todayModeWord(rel, mode);
+    const timeLab = todayTimeLabels(rel);
+    const modeRows = (mode === "work" ? daily.workRows : daily.lifeRows) || [];
+    const dangerRows = modeRows.filter((r2) => /조심|부딪|서운|어긋|틀어|다른 점/.test(r2.k)).slice(0, 2);
+    const showRows = dangerRows.length ? dangerRows : modeRows.slice(0, 2);
+    const mines = ((rem == null ? void 0 : rem.mines) || []).filter(Boolean);
+    const focus = `\uADF8\uB798\uC11C \uC624\uB298\uC740 ${daily.caution} ${daily.avoidText} \uAC19\uC740 \uB9D0\uC740 \uD55C \uBC88 \uC0BC\uD0A4\uACE0, ${daily.comfort} \uC774 \uD55C \uAC00\uC9C0\uB97C \uAE30\uC5B5\uD558\uC138\uC694.`;
+    return `<h2>${es5(daily.cautionLabel)}</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
+    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || daily.head)}
+    ${block("\uC624\uB298 \uC870\uC2EC\uD560 \uC810", v2(daily.caution) + p2(((_b = day.between) == null ? void 0 : _b.advice) || ""), "background:#fee2e2")}
+    ${block(`\uC624\uB298 ${daily.avoidLabel}`, v2(daily.avoidText) + (mines.length ? p2("\uC774 \uB9D0\uB3C4 \uC624\uB298\uC740 \uD55C \uBC88 \uC0BC\uD0A4\uACE0 \uAC74\uB124\uC138\uC694.", true) + list(mines) : ""), "background:#fee2e2")}
+    ${block("\uBBF8\uB9AC \uB9C9\uB294 \uBC95", p2(daily.comfort) + p2(daily.stateLine) + p2(daily.stateTip, true))}
+    ${block("\uC624\uB298 \uC870\uC2EC\uD560 \uB54C\uC640 \uD480\uB9AC\uB294 \uB54C", rows([[timeLab.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D"], [timeLab.best, golden || daily.planSide]]) + p2("\uC870\uC2EC\uD560 \uB54C\uC5D0\uB294 \uAE38\uAC8C \uBD99\uC9C0 \uB9D0\uACE0 \uC9E7\uAC8C \uB04A\uACE0, \uB2E4\uC2DC \uD480\uB9AC\uB294 \uB54C\uC5D0\uB294 \uBBF8\uB904\uB454 \uB9D0\uC744 \uAEBC\uB0B4 \uBCF4\uC138\uC694.", true), "background:#dcfce7")}
+    ${block("\uC9C0\uAE08 \uBCF4\uB294 \uAE30\uC900", v2(`${rel} \xB7 ${modeWord}`) + rows(showRows.map((r2) => [r2.k, r2.v])))}
+    ${block("\uC624\uB298 \uC774 \uAE30\uC6B4\uC774 \uBD80\uB52A\uD788\uBA74", p2(todayPairStory(app2, s2, focus)), "background:#f7fbf2")}
+    ${block("\uBC94\uC704\uB97C \uC881\uD600 \uB450\uBA74", p2(CALM.pair, true))}
+    ${close}`;
+  }
+  function todayChemiMode(app2) {
+    var _a;
+    const s2 = pair(app2);
+    if (!s2) return "";
+    const { b: b2, rel, daily, golden, avoidHour, mode, modeDefault, day } = s2;
+    const tabs = todayModeTabsFor(rel);
+    const modeWord = todayModeWord(rel, mode);
+    const timeLab = todayTimeLabels(rel);
+    const modeRows = (mode === "work" ? daily.workRows : daily.lifeRows) || [];
+    const modeHand = mode === "work" ? daily.handMode : daily.handLife;
+    const modeNote = mode === modeDefault ? "\uC774 \uAD00\uACC4\uC758 \uAE30\uBCF8 \uBCF4\uAE30\uC608\uC694." : "\uB20C\uB7EC\uC11C \uB2E4\uB978 \uCABD\uC73C\uB85C\uB3C4 \uBC14\uAFD4 \uBCFC \uC218 \uC788\uC5B4\uC694.";
+    const first = modeRows[0];
+    const firstLine = first ? `${first.k} \u2014 ${String(first.v || "").replace(/\.$/, "")}` : modeHand;
+    const focus = `\uADF8\uB798\uC11C \uC624\uB298 '${modeWord}'\uB85C \uBCFC \uB54C\uB294 ${firstLine}. \uC774 \uD55C \uAC00\uC9C0\uB97C \uBA3C\uC800 \uCC59\uAE30\uC138\uC694.`;
+    return `<h2>\uAD00\uACC4 \uBAA8\uB4DC</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
+    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || modeHand)}
+    ${block("\uC9C0\uAE08 \uBCF4\uB294 \uAE30\uC900", v2(`${rel} \xB7 ${modeWord}`) + p2(`${tabs.map((x2) => `'${x2[1]}'`).join(" \xB7 ")} \uC911 \uC9C0\uAE08\uC740 '${modeWord}' \uCABD\uC774\uC5D0\uC694. ${modeNote}`), "background:#fef3c7")}
+    ${block(`\uC624\uB298 ${modeWord}`, rows(modeRows.map((r2) => [r2.k, r2.v])) + p2(modeHand, true), "background:var(--pt-wood-bg)")}
+    ${block("\uC624\uB298 \uC2DC\uAC04\uB300", rows([[timeLab.best, golden || daily.planSide], [timeLab.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D"]]) + p2("\uC911\uC694\uD55C \uB9D0\uC740 \uC798 \uB9DE\uB294 \uB54C\uC5D0 \uAEBC\uB0B4\uACE0, \uBD80\uB52A\uD788\uAE30 \uC26C\uC6B4 \uB54C\uC5D0\uB294 \uAE38\uAC8C \uBD99\uC9C0 \uB9C8\uC138\uC694.", true), "background:#dcfce7")}
+    ${block("\uC624\uB298 \uC774 \uAE30\uC6B4\uC774 \uB458 \uC704\uC5D0 \uC5B9\uD788\uBA74", p2(todayPairStory(app2, s2, focus)), "background:#f7fbf2")}
+    ${close}`;
+  }
+  function todayChemiTalk(app2) {
+    var _a, _b, _c;
+    const s2 = pair(app2);
+    if (!s2) return "";
+    const { pair: pr, a: a2, b: b2, rel, daily, golden, avoidHour, mode, day } = s2;
+    const modeWord = todayModeWord(rel, mode);
+    const modeHand = mode === "work" ? daily.handMode : daily.handLife;
+    const talkA = stripSpeaker(daily.talkA, a2.name);
+    const talkB = stripSpeaker(daily.talkB, b2.name);
+    const focus = `\uADF8\uB798\uC11C \uC624\uB298\uC740 ${daily.mood} ${daily.comfort} \uC774 \uB450 \uAC00\uC9C0\uB9CC \uAE30\uC5B5\uD558\uBA74 \uB9D0\uC774 \uBD80\uB4DC\uB7FD\uAC8C \uC624\uAC00\uC694.`;
+    return `<h2>\uC624\uB298\uC758 \uB9D0\uD22C</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)} \xB7 ${pr.todayScore}\uC810</p>
+    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || daily.head)}
+    ${block("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4", v2(daily.bondsText) + p2(((_b = day.between) == null ? void 0 : _b.line) || ""), "background:#dbeafe")}
+    ${block("\uB098\uC640 \uC0C1\uB300\uC758 \uB9D0\uD22C", rows([[a2.name || "\uB098", talkA], [b2.name, talkB]]) + p2(daily.comfort, true))}
+    ${block(daily.openLabel, q2(daily.opener) + p2(`\uC624\uB298\uC758 \uACF5\uAE30 \u2014 ${((_c = day.talk) == null ? void 0 : _c.mood) || daily.mood}`, true))}
+    ${block(daily.talkLead, q2(daily.talkSay) + p2("\uBC14\uB85C \uBCF4\uB0BC \uD1A1\uC740 \uC774\uB807\uAC8C \uD55C \uB9C8\uB514\uBA74 \uCDA9\uBD84\uD574\uC694.", true), "background:#fef3c7")}
+    ${block("\uACE0\uB9C8\uC6C0 \uD55C \uB9C8\uB514", q2(daily.praiseSay) + p2(daily.praisePoint, true), "background:#dcfce7")}
+    ${block("\uC624\uB298 \uD53C\uD560 \uB9D0", v2(daily.avoidText) + p2("\uC774 \uD55C\uB9C8\uB514\uB294 \uC624\uB298 \uD3C9\uC18C\uBCF4\uB2E4 \uC138\uAC8C \uB4E4\uB824\uC694.", true), "background:#fee2e2")}
+    ${block("\uC624\uB298 \uB9D0\uC774 \uD1B5\uD558\uB294 \uC2DC\uAC04", rows([["\uB9D0\uC774 \uC798 \uD1B5\uD558\uB294 \uB54C", golden || daily.planSide], ["\uB9D0 \uC544\uAEF4\uC57C \uD560 \uB54C", avoidHour || "\uB2A6\uC740 \uC2DC\uAC04"]]) + p2(modeHand, true), "background:#dcfce7")}
+    ${block("\uC624\uB298 \uC774 \uAE30\uC6B4\uC774 \uB458 \uC704\uC5D0 \uC5B9\uD788\uBA74", p2(todayPairStory(app2, s2, focus)), "background:#f7fbf2")}
     ${close}`;
   }
   function chemiTogether(app2) {
@@ -15258,6 +15413,10 @@
     "chemi-today": chemiToday,
     "chemi-action2": chemiAction2,
     "chemi-topics": chemiTopics,
+    "today-chemi-plan": todayChemiPlan,
+    "today-chemi-caution": todayChemiCaution,
+    "today-chemi-mode": todayChemiMode,
+    "today-chemi-talk": todayChemiTalk,
     "cal-month": calMonth
   };
   function paperDetailHtml(app2, key, arg = "") {
@@ -17842,7 +18001,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.2.3",
+    version: "14.2.4",
     /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

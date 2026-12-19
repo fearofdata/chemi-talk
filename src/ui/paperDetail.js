@@ -8,7 +8,7 @@
  *  · 화면에 개발 용어(localStorage·JSON·payload 같은 것) 0건.
  *  · 마크업은 종이 토큰(.pd-*)만 쓴다 — 시트 껍데기는 #sheet-root 가 종이 옷을 입힌다.
  */
-import { ELEMENT_LABEL, elementRelationText, GENERATES, CONTROLS } from '../core/saju.js';
+import { ELEMENT_LABEL, elementRelation, elementRelationText, GENERATES, CONTROLS } from '../core/saju.js';
 import { FOOD } from '../content/todayHub.js';
 import { talkOf } from '../core/scoring.js';
 import { CALM, DAY_CHECK } from '../content/trust.js';
@@ -593,6 +593,85 @@ function meBasic(app) {
 }
 
 /* ══════════════════════════════════════════════════════════
+   오늘케미 전용 팝업 도우미 (v14.2.4)
+   오늘 일진이 내 일주와 상대 일주 위에 얹히는 날의 이야기를
+   관계(rel)와 지금 보는 mode에 맞춰 풀어 쓴다. core/가 낸 값만 쓴다.
+   ══════════════════════════════════════════════════════════ */
+const TODAY_WORK_RELS = ['상사', '동료', '부하직원', '거래처'];
+const TODAY_LOVE_RELS = ['썸', '연인', '배우자'];
+const todayModeTabsFor = (rel) => {
+  if (TODAY_WORK_RELS.includes(rel)) return [['work', '일할 때'], ['life', '사석에서']];
+  if (TODAY_LOVE_RELS.includes(rel)) return [['life', '사석에서'], ['work', '마주 앉았을 때']];
+  return [['life', '편하게'], ['work', '예의 갖춰서']];
+};
+const todayModeWord = (rel, mode) => {
+  const tabs = todayModeTabsFor(rel);
+  const hit = tabs.find(([k]) => k === mode);
+  return hit ? hit[1] : (mode === 'work' ? '일할 때' : '사석에서');
+};
+const TODAY_TIME_LABELS = {
+  상사: { best: '보고하기 좋은 때', worst: '말 아껴야 할 때' },
+  동료: { best: '일할 때 잘 맞는 때', worst: '업무로 부딪히는 때' },
+  부하직원: { best: '말 걸기 좋은 때', worst: '피드백 피할 때' },
+  거래처: { best: '연락하기 좋은 때', worst: '조건이 어긋나는 때' },
+  썸: { best: '연락이 닿는 때', worst: '답장이 늦는 때' },
+  연인: { best: '마음이 열리는 때', worst: '부딪히기 쉬운 때' },
+  배우자: { best: '말이 통하는 때', worst: '피곤이 올라오는 때' },
+  부모님: { best: '통화가 이어지는 때', worst: '말이 어긋나는 때' },
+  '형제·자매': { best: '연락이 닿는 때', worst: '티격태격하는 때' },
+  '장인·장모': { best: '인사드리기 좋은 때', worst: '조심해야 할 때' },
+  시부모님: { best: '연락 올리기 좋은 때', worst: '눈치 보이는 때' },
+  친척: { best: '안부하기 좋은 때', worst: '어색해지기 쉬운 때' },
+  친구: { best: '분위기 좋은 때', worst: '농담이 세지는 때' },
+};
+const todayTimeLabels = (rel) => TODAY_TIME_LABELS[rel] || TODAY_TIME_LABELS.친구;
+
+/* 오늘 천간 기운이 한 사람의 일간 기운 위에 얹힐 때의 결 */
+const dayTouchLine = (dayEl, personEl) => {
+  const rel = elementRelation(dayEl, personEl);
+  const D = elLab(dayEl);
+  const P = elLab(personEl);
+  if (rel.type === '비') return `같은 ${P} 기운이 한 겹 더 얹혀 기운이 또렷해져요`;
+  if (rel.type === '생') {
+    return rel.direction === 'mineToTheirs'
+      ? `오늘의 ${D} 기운이 ${P} 기운을 낳아 부드럽게 채워 줘요`
+      : `${P} 기운이 오늘의 ${D} 기운을 받아 밖으로 뻗어요`;
+  }
+  if (rel.type === '극') {
+    return rel.direction === 'mineToTheirs'
+      ? `오늘의 ${D} 기운이 ${P} 기운을 눌러 한 박자 조심하게 만들어요`
+      : `${P} 기운이 오늘의 ${D} 기운을 누르며 주도권을 쥐려 해요`;
+  }
+  return `${P} 기운이 오늘의 ${D} 기운과 부딪히지 않고 제 갈 길을 가요`;
+};
+
+/* '미영 쪽은 …' 앞의 이름을 덜어 낸다 — 줄 라벨에 이미 이름이 있다 */
+const stripSpeaker = (text, name) => {
+  const t = String(text || '');
+  const n = String(name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!n) return t;
+  return t.replace(new RegExp(`^${n}\\s*(님은|님께는|님께|쪽은|쪽 말투는)?\\s*`), '');
+};
+
+/* 오늘 일진과 두 사람 일주가 만나는 오늘 기준 스토리 — 4개 전용 팝업이 함께 쓴다 */
+const todayPairBase = (app, s) => {
+  const t = app.today || s?.pair?.today?.iljin || {};
+  const { pair: pr, a, b } = s;
+  const iljin = iljinOf(t);
+  const tEl = elLab(t.stemElement);
+  const tBrEl = elLab(t.branchElement);
+  const aEl = elLab(a.dayElement);
+  const bEl = elLab(b.dayElement);
+  const aDay = `${a.dayStem || ''}${a.dayBranch || ''}`;
+  const bDay = `${b.dayStem || ''}${b.dayBranch || ''}`;
+  return `오늘 ${iljin}일은 하늘의 ${t.stem || ''}(${tEl}) 기운과 땅의 ${t.branch || ''}(${tBrEl}) 기운이 하루를 이루는 날이에요. 그 기운이 내 일주 ${aDay}(${aEl})${josaPart(aDay, '과', '와')} ${b.name}의 일주 ${bDay}(${bEl}) 위에 나란히 얹히면, 내 쪽은 ${dayTouchLine(t.stemElement, a.dayElement)}. ${b.name} 쪽은 ${dayTouchLine(t.stemElement, b.dayElement)}. 두 사람은 ${PAIR_EL(a, b, pr)}. ${pairBrLine(a, b, pr)}. 오늘 이 기운까지 겹치면 둘 사이 온도는 ${pr.todayScore}점 · ${pr.todayBand?.label || ''} 쪽이에요.`;
+};
+const todayPairStory = (app, s, focus = '') => {
+  const base = todayPairBase(app, s);
+  return focus ? `${base} ${focus}` : base;
+};
+
+/* ══════════════════════════════════════════════════════════
    케미
    ══════════════════════════════════════════════════════════ */
 
@@ -719,6 +798,99 @@ function chemiTalk(app) {
     ${block('통역하면', v(lens.translated, 'lg'), 'background:#fef3c7')}
     ${lens.experiment ? block('한 번 해볼 실험', p(lens.experiment), 'background:#dcfce7') : ''}
     ${day?.talk?.mood ? block('오늘 이 사이 공기', p(day.talk.mood)) : ''}
+    ${close}`;
+}
+
+/* ── 오늘케미 전용 팝업 4종 (v14.2.4) ────────────────────── */
+
+function todayChemiPlan(app) {
+  const s = pair(app);
+  if (!s) return '';
+  const { b, rel, daily, golden, avoidHour, mode, day } = s;
+  const modeWord = todayModeWord(rel, mode);
+  const timeLab = todayTimeLabels(rel);
+  const modeRows = (mode === 'work' ? daily.workRows : daily.lifeRows) || [];
+  const modeHand = mode === 'work' ? daily.handMode : daily.handLife;
+  const focus = `그래서 오늘은 ${golden ? `${golden}에` : '낮에'} 중요한 말을 꺼내고, ${daily.action}`;
+  return `<h2>${es(daily.planLabel)}</h2>
+    <p class="sub">${es(d.todayLabel(app.todayDate))} · 나 × ${es(b.name)} · ${es(rel)} · ${es(modeWord)}</p>
+    ${hand(day.between?.head || daily.head)}
+    ${block('오늘 한 줄', v(daily.head) + p(day.between?.line || '') + p(daily.lineQuote, true), 'background:#fef3c7')}
+    ${block(`${daily.rowLabels.action} · ${daily.rowLabels.more}`, rows([[daily.rowLabels.action, daily.action], [daily.rowLabels.more, daily.action2]]))}
+    ${block(`${daily.rowLabels.place} · ${daily.rowLabels.mood}`, rows([[daily.rowLabels.place, daily.place], [daily.rowLabels.mood, daily.mood]]) + p(day.talk?.mood || '', true))}
+    ${block('오늘 시간 쓰기', rows([[timeLab.best, golden || daily.planSide], [timeLab.worst, avoidHour || '길게 붙는 약속']]) + p(`중요한 말이나 부탁은 ${golden || '낮 시간'}에 꺼내고, ${avoidHour || '늦은 시간'}에는 길게 붙지 말고 짧게 끊어요.`, true), 'background:#dcfce7')}
+    ${block('지금 보는 기준', v(`${rel} · ${modeWord}`) + p(`${modeHand}${modeRows[0] ? ` — 오늘 ${modeRows[0].k}: ${modeRows[0].v}` : ''}`))}
+    ${block('오늘 이 기운이 둘 위에 얹히면', p(todayPairStory(app, s, focus)), 'background:#f7fbf2')}
+    ${close}`;
+}
+
+function todayChemiCaution(app) {
+  const s = pair(app);
+  if (!s) return '';
+  const { b, rel, daily, golden, avoidHour, mode, day, rem } = s;
+  const modeWord = todayModeWord(rel, mode);
+  const timeLab = todayTimeLabels(rel);
+  const modeRows = (mode === 'work' ? daily.workRows : daily.lifeRows) || [];
+  const dangerRows = modeRows.filter((r) => /조심|부딪|서운|어긋|틀어|다른 점/.test(r.k)).slice(0, 2);
+  const showRows = dangerRows.length ? dangerRows : modeRows.slice(0, 2);
+  const mines = (rem?.mines || []).filter(Boolean);
+  const focus = `그래서 오늘은 ${daily.caution} ${daily.avoidText} 같은 말은 한 번 삼키고, ${daily.comfort} 이 한 가지를 기억하세요.`;
+  return `<h2>${es(daily.cautionLabel)}</h2>
+    <p class="sub">${es(d.todayLabel(app.todayDate))} · 나 × ${es(b.name)} · ${es(rel)} · ${es(modeWord)}</p>
+    ${hand(day.between?.head || daily.head)}
+    ${block('오늘 조심할 점', v(daily.caution) + p(day.between?.advice || ''), 'background:#fee2e2')}
+    ${block(`오늘 ${daily.avoidLabel}`, v(daily.avoidText) + (mines.length ? p('이 말도 오늘은 한 번 삼키고 건네세요.', true) + list(mines) : ''), 'background:#fee2e2')}
+    ${block('미리 막는 법', p(daily.comfort) + p(daily.stateLine) + p(daily.stateTip, true))}
+    ${block('오늘 조심할 때와 풀리는 때', rows([[timeLab.worst, avoidHour || '길게 붙는 약속'], [timeLab.best, golden || daily.planSide]]) + p('조심할 때에는 길게 붙지 말고 짧게 끊고, 다시 풀리는 때에는 미뤄둔 말을 꺼내 보세요.', true), 'background:#dcfce7')}
+    ${block('지금 보는 기준', v(`${rel} · ${modeWord}`) + rows(showRows.map((r) => [r.k, r.v])))}
+    ${block('오늘 이 기운이 부딪히면', p(todayPairStory(app, s, focus)), 'background:#f7fbf2')}
+    ${block('범위를 좁혀 두면', p(CALM.pair, true))}
+    ${close}`;
+}
+
+function todayChemiMode(app) {
+  const s = pair(app);
+  if (!s) return '';
+  const { b, rel, daily, golden, avoidHour, mode, modeDefault, day } = s;
+  const tabs = todayModeTabsFor(rel);
+  const modeWord = todayModeWord(rel, mode);
+  const timeLab = todayTimeLabels(rel);
+  const modeRows = (mode === 'work' ? daily.workRows : daily.lifeRows) || [];
+  const modeHand = mode === 'work' ? daily.handMode : daily.handLife;
+  const modeNote = mode === modeDefault ? '이 관계의 기본 보기예요.' : '눌러서 다른 쪽으로도 바꿔 볼 수 있어요.';
+  const first = modeRows[0];
+  const firstLine = first ? `${first.k} — ${String(first.v || '').replace(/\.$/, '')}` : modeHand;
+  const focus = `그래서 오늘 '${modeWord}'로 볼 때는 ${firstLine}. 이 한 가지를 먼저 챙기세요.`;
+  return `<h2>관계 모드</h2>
+    <p class="sub">${es(d.todayLabel(app.todayDate))} · 나 × ${es(b.name)} · ${es(rel)} · ${es(modeWord)}</p>
+    ${hand(day.between?.head || modeHand)}
+    ${block('지금 보는 기준', v(`${rel} · ${modeWord}`) + p(`${tabs.map((x) => `'${x[1]}'`).join(' · ')} 중 지금은 '${modeWord}' 쪽이에요. ${modeNote}`), 'background:#fef3c7')}
+    ${block(`오늘 ${modeWord}`, rows(modeRows.map((r) => [r.k, r.v])) + p(modeHand, true), 'background:var(--pt-wood-bg)')}
+    ${block('오늘 시간대', rows([[timeLab.best, golden || daily.planSide], [timeLab.worst, avoidHour || '길게 붙는 약속']]) + p('중요한 말은 잘 맞는 때에 꺼내고, 부딪히기 쉬운 때에는 길게 붙지 마세요.', true), 'background:#dcfce7')}
+    ${block('오늘 이 기운이 둘 위에 얹히면', p(todayPairStory(app, s, focus)), 'background:#f7fbf2')}
+    ${close}`;
+}
+
+function todayChemiTalk(app) {
+  const s = pair(app);
+  if (!s) return '';
+  const { pair: pr, a, b, rel, daily, golden, avoidHour, mode, day } = s;
+  const modeWord = todayModeWord(rel, mode);
+  const modeHand = mode === 'work' ? daily.handMode : daily.handLife;
+  const talkA = stripSpeaker(daily.talkA, a.name);
+  const talkB = stripSpeaker(daily.talkB, b.name);
+  const focus = `그래서 오늘은 ${daily.mood} ${daily.comfort} 이 두 가지만 기억하면 말이 부드럽게 오가요.`;
+  return `<h2>오늘의 말투</h2>
+    <p class="sub">${es(d.todayLabel(app.todayDate))} · 나 × ${es(b.name)} · ${es(rel)} · ${es(modeWord)} · ${pr.todayScore}점</p>
+    ${hand(day.between?.head || daily.head)}
+    ${block('오늘 둘의 기운', v(daily.bondsText) + p(day.between?.line || ''), 'background:#dbeafe')}
+    ${block('나와 상대의 말투', rows([[a.name || '나', talkA], [b.name, talkB]]) + p(daily.comfort, true))}
+    ${block(daily.openLabel, q(daily.opener) + p(`오늘의 공기 — ${day.talk?.mood || daily.mood}`, true))}
+    ${block(daily.talkLead, q(daily.talkSay) + p('바로 보낼 톡은 이렇게 한 마디면 충분해요.', true), 'background:#fef3c7')}
+    ${block('고마움 한 마디', q(daily.praiseSay) + p(daily.praisePoint, true), 'background:#dcfce7')}
+    ${block('오늘 피할 말', v(daily.avoidText) + p('이 한마디는 오늘 평소보다 세게 들려요.', true), 'background:#fee2e2')}
+    ${block('오늘 말이 통하는 시간', rows([['말이 잘 통하는 때', golden || daily.planSide], ['말 아껴야 할 때', avoidHour || '늦은 시간']]) + p(modeHand, true), 'background:#dcfce7')}
+    ${block('오늘 이 기운이 둘 위에 얹히면', p(todayPairStory(app, s, focus)), 'background:#f7fbf2')}
     ${close}`;
 }
 
@@ -858,6 +1030,10 @@ const VIEWS = {
   'chemi-today': chemiToday,
   'chemi-action2': chemiAction2,
   'chemi-topics': chemiTopics,
+  'today-chemi-plan': todayChemiPlan,
+  'today-chemi-caution': todayChemiCaution,
+  'today-chemi-mode': todayChemiMode,
+  'today-chemi-talk': todayChemiTalk,
   'cal-month': calMonth,
 };
 

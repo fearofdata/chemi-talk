@@ -858,7 +858,7 @@ function pairTodayPage(app) {
           ${rowLine(daily.openLabel, daily.opener, 34)}
           ${rowLine(daily.avoidLabel, daily.avoidText, 46)}
         </div>`,
-    { tilt: 'r2', cls: 'pt-third', tap: 'chemi-talk', style: 'background:var(--pt-earth-bg)' })}
+    { tilt: 'r2', cls: 'pt-third', tap: 'today-chemi-talk', style: 'background:var(--pt-earth-bg)' })}
     </div>
     ${card(`${lab(daily.lineLabel)}
       <div class="pt-big pt-quote">“${es(clip(daily.lineQuote, 54))}”</div>
@@ -884,7 +884,7 @@ function pairTodayPlanPage(app) {
         ${rowLine(daily.rowLabels.place, daily.place, 40)}
         ${rowLine(daily.rowLabels.mood, daily.mood, 44)}
       </div>`,
-    { cls: 'pt-slim', tap: 'chemi-action2', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-water-bg)' })}
+    { cls: 'pt-slim', tap: 'today-chemi-plan', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-water-bg)' })}
     ${card(`${lab(`${daily.topicLabel}`)}
       <div class="pt-big pt-quote" id="pt-topic">“${es(clip(topic, 44))}”</div>
       <div class="pt-tags">${chip('다른 주제 ↻', 'topic-shuffle')}${hand(v.rel === '동료' ? '끝까지 듣고 한 번만 되묻기' : '끊지 말고 끝까지 듣기', 15)}</div>`,
@@ -892,7 +892,7 @@ function pairTodayPlanPage(app) {
     ${card(`${lab(daily.cautionLabel, '#b91c1c')}
       <div class="pt-mini-body">${es(clip(daily.caution, 58))}</div>
       <div class="pt-tags"><span class="pt-chip">특정 사건을 예언하는 게 아니에요</span></div>`,
-    { tilt: 'r2', cls: 'pt-slim', tap: 'chemi-fight', tapAt: 'l', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-fire-bg)' })}
+    { tilt: 'r2', cls: 'pt-slim', tap: 'today-chemi-caution', tapAt: 'l', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-fire-bg)' })}
     ${card(`${lab('이렇게 말해보세요', 'var(--pt-earth)')}
       <div class="pt-big pt-quote">“${es(clip(v.praiseLine || v.rem.praise?.say || '', 52))}”</div>
       <div class="pt-sub">${es(clip(v.praise?.point || '', 52))}</div>
@@ -955,14 +955,14 @@ function pairModePage(app) {
       </div>
       <div class="pt-rows">${rows.map((r) => rowLine(r.k, r.v, 54)).join('')}</div>
       <div class="pt-handcenter" style="margin-top:6px">${hand(mode === 'work' ? daily.handMode : daily.handLife, 15)}</div>`,
-    { cls: '', tilt: 'l2', tap: 'chemi-us', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-wood-bg)' })}
+    { cls: '', tilt: 'l2', tap: 'today-chemi-mode', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-wood-bg)' })}
     ${card(`${lab(daily.talkCardLabel, 'var(--pt-earth)')}
       <div class="pt-rows">
         ${rowLine(a.name, speakText(daily.talkA, a.name), 56)}
         ${rowLine(b.name, speakText(daily.talkB, b.name), 56)}
       </div>
       <div class="pt-tags"><span class="pt-chip">${es(clip(daily.comfort, 30))}</span></div>`,
-    { tilt: 'r2', cls: 'pt-slim', tap: 'chemi-talk', style: 'background:var(--pt-earth-bg)' })}
+    { tilt: 'r2', cls: 'pt-slim', tap: 'today-chemi-talk', style: 'background:var(--pt-earth-bg)' })}
     <div class="pt-btnrow">
       <button type="button" class="pt-btn" data-act="go-chemi-fit">케미궁합 자세히 보기</button>
       <button type="button" class="pt-btn-sub" data-act="go-home">상대 바꾸기</button>
