@@ -2590,7 +2590,7 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '14.1.3',
+  version: '14.1.4',
   /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

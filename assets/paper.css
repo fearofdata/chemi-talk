@@ -148,6 +148,10 @@
   font-style: normal; font-size: 12px; line-height: 1; display: inline-block; transform: translateY(.5px);
 }
 .pt-tap.l { right: auto; left: 10px; }
+/* v14.1.4 — 내사주 상단 칩 줄 · 카드 위 라벨+칩 한 줄 (바깥 칩이 `펼쳐서 보기`와 겹치지 않게 흐름 안에 둔다) */
+.pt-topside { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; flex-wrap: nowrap; }
+.pt-cardhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pt-cardhead .pt-chip { flex: 0 0 auto; }
 /* 같은 카드 안에 손글씨 코너(부적·격)가 있으면 폭을 나눠 쓴다 — 두 글씨가 겹치지 않게 */
 .pt-card[data-act="detail"] .pt-hand-corner { max-width: 64%; }
 

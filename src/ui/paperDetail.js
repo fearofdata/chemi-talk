@@ -102,7 +102,7 @@ function todayAreas(app) {
     ${pts.map((x) => block(x.k, p(x.v))).join('')}
     ${f.branchLine ? block('아래 글자가 말하는 것', p(f.branchLine)) : ''}
     ${block('오늘 카드 한 장에 담긴 말', p(h.amulet), 'background:#fef3c7')}
-    ${acts([action('사주 근거', 'open-why', 'data-why="today-2"'), action('오늘 챙길 것', 'detail', 'data-key="today-caution"')])}
+    ${acts([action('사주 근거', 'open-why', 'data-why="today-2"')])}
     ${close}`;
 }
 
@@ -156,7 +156,7 @@ function todayQuote(app) {
     ${block('은근히 들어오는 기회', p(item(h, 'night', 'chance').body))}
     ${block('잠들기 전에 털고 갈 생각', p(item(h, 'night', 'night').body))}
     ${checks.length ? block('오늘 하나만 챙긴다면', list(checks.map((c) => c.text))) : ''}
-    ${acts([action('오늘 카드 저장', 'open-today-share'), action('처방 전체 보기', 'open-prescription')])}
+    ${acts([action('처방 전체 보기', 'open-prescription')])}
     ${close}`;
 }
 

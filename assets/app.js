@@ -13725,7 +13725,8 @@
         <div class="pt-score">${h2.score}<span>\uC810</span></div>
         <div class="pt-big">${es4(clip(h2.summary.line, 34))}</div>
         <div class="pt-tags"><span class="pt-chip">${es4(h2.tierWord)}</span><span class="pt-chip">${decMark4(dec.code)} ${es4(dec.label)}</span></div>
-        <div class="pt-hand-corner pt-hand-left">${hand(clip(h2.amulet, 16), 17)}</div>`,
+        <div class="pt-hand-corner pt-hand-left">${hand(clip(h2.amulet, 16), 17)}</div>
+        <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}</div>`,
       { tilt: "l2", cls: "pt-tall", tap: "today-energy", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: `background:${EL_BG2[el2] || "var(--pt-water-bg)"}` }
     )}
       ${card(
@@ -13751,7 +13752,7 @@
       { cls: "pt-slim", tap: "today-areas", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     ${card(
-      `${lab("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", "var(--pt-earth)")}
+      `<div class="pt-cardhead">${lab("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", "var(--pt-earth)")}${chip("\uBD80\uC801 \uCE74\uB4DC \uC800\uC7A5", "open-today-share")}</div>
       <div class="pt-mini-body">${es4(clip(hubItem(app2, "day", "week").body, 84))}</div>`,
       { tilt: "r2", cls: "pt-slim pt-hidemid", tap: "today-quote", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
     )}
@@ -13837,7 +13838,7 @@
       { tilt: "l2", cls: "pt-slim", tap: "today-body", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
     )}
     ${card(
-      `${lab("\uC624\uB298 \uD574\uCE58\uC6B8 \uAC83")}
+      `${lab("\uC624\uB298 \uCC59\uAE38 \uAC83")}
       <div class="pt-checks">${checks.map((c2) => {
         var _a2;
         return `<button type="button" class="pt-check${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${c2.id}">${es4(c2.text)}</button>`;
@@ -13911,7 +13912,7 @@
       <span class="pt-pil-g">${es4(p3.stem)}${es4(p3.branch)} \xB7 ${es4(p3.stemGod)}</span></button>`;
     }).join("");
     return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790">
-    ${topRow("\uB0B4 \uC0AC\uC8FC", handSide(r2.character.nickname, 20))}
+    ${topRow("\uB0B4 \uC0AC\uC8FC", sd.hasHour ? handSide(r2.character.nickname, 20) : `<span class="pt-topside">${chip("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time")}${handSide(r2.character.nickname, 20)}</span>`)}
     <div class="pt-grid2 pt-grow">
       ${card(
       `${tape("right:18px;top:-11px;transform:rotate(5deg)")}
@@ -14089,6 +14090,7 @@
       <div class="pt-tags">
         <span class="pt-chip">\uB098 \xB7 ${es4(daily.bondA || between.bondA || "")}</span>
         <span class="pt-chip">${es4(b2.name)} \xB7 ${es4(daily.bondB || between.bondB || "")}</span>
+        ${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}
       </div>
       ${sticker("\uC624\uB298!", "right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
       { tilt: "l2", tap: "chemi-today", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
@@ -14578,7 +14580,7 @@
     ${pts.map((x2) => block(x2.k, p2(x2.v))).join("")}
     ${f2.branchLine ? block("\uC544\uB798 \uAE00\uC790\uAC00 \uB9D0\uD558\uB294 \uAC83", p2(f2.branchLine)) : ""}
     ${block("\uC624\uB298 \uCE74\uB4DC \uD55C \uC7A5\uC5D0 \uB2F4\uAE34 \uB9D0", p2(h2.amulet), "background:#fef3c7")}
-    ${acts([action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-2"'), action("\uC624\uB298 \uCC59\uAE38 \uAC83", "detail", 'data-key="today-caution"')])}
+    ${acts([action("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-2"')])}
     ${close}`;
   }
   function todayCaution(app2) {
@@ -14631,7 +14633,7 @@
     ${block("\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", p2(item(h2, "night", "chance").body))}
     ${block("\uC7A0\uB4E4\uAE30 \uC804\uC5D0 \uD138\uACE0 \uAC08 \uC0DD\uAC01", p2(item(h2, "night", "night").body))}
     ${checks.length ? block("\uC624\uB298 \uD558\uB098\uB9CC \uCC59\uAE34\uB2E4\uBA74", list(checks.map((c2) => c2.text))) : ""}
-    ${acts([action("\uC624\uB298 \uCE74\uB4DC \uC800\uC7A5", "open-today-share"), action("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")])}
+    ${acts([action("\uCC98\uBC29 \uC804\uCCB4 \uBCF4\uAE30", "open-prescription")])}
     ${close}`;
   }
   function todayPeople(app2) {
@@ -17743,7 +17745,7 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.1.3",
+    version: "14.1.4",
     /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
