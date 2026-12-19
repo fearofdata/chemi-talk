@@ -49,7 +49,9 @@
     "verify:v1416": "python3 scripts/verify_app_v1416.py",
     "verify:live:v1416": "python3 scripts/verify_live_v1416.py",
     "verify:v1420": "python3 scripts/verify_app_v1420.py",
-    "verify:live:v1420": "python3 scripts/verify_live_v1420.py"
+    "verify:live:v1420": "python3 scripts/verify_live_v1420.py",
+    "verify:v1422": "python3 scripts/verify_app_v1422.py",
+    "verify:live:v1422": "python3 scripts/verify_live_v1422.py"
   },
   "dependencies": {
     "@magiof/saju-calendar": "^0.4.1",
