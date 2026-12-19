@@ -2590,16 +2590,25 @@ window.__chemi = {
   solarOf: (p) => solarOf(p),
   lunarNote: (p) => lunarNote(p),
   openEditMeTime: () => { sheetEditMe({ focusTime: true }); },
-  version: '14.1.4',
-  /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
+  version: '14.1.5',
+  /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
     const arc = document.getElementById('pt-arcbar');
+    const nb = document.getElementById('pt-nextbar');
     return {
       tab: app.tab,
       homePanel: app.ui.homePanel,
       arcOn: Boolean(arc && arc.classList.contains('on')),
-      remain: (document.getElementById('pt-remain') || {}).textContent || '',
+      remain: (document.getElementById('pt-nb-left') || {}).textContent || '',
+      nextbar: nb ? {
+        badge: (document.getElementById('pt-nb-badge') || {}).textContent || '',
+        lead: (document.getElementById('pt-nb-lead') || {}).textContent || '',
+        title: ((document.getElementById('pt-nb-title') || {}).textContent || '').replace(/^\s*·\s*/, ''),
+        left: (document.getElementById('pt-nb-left') || {}).textContent || '',
+        last: nb.classList.contains('is-last'),
+        aria: nb.getAttribute('aria-label') || '',
+      } : null,
       page: sc ? Math.round(sc.scrollTop / Math.max(1, sc.clientHeight)) : 0,
       pages: sc ? Array.from(sc.querySelectorAll('.pt-pg')).map((pg) => ({
         no: Number(pg.dataset.page) || 0,
@@ -2610,7 +2619,7 @@ window.__chemi = {
         top: Math.round(pg.getBoundingClientRect().top),
       })) : [],
       tabs: Array.from(document.querySelectorAll('#pt-tabbar button')).map((b) => ({ k: b.dataset.tab, on: b.classList.contains('on') })),
-      tiles: Array.from(document.querySelectorAll('.pt-arcmini')).map((t) => ({ text: t.textContent, left: t.style.left, top: t.style.top, tr: t.style.transform })),
+      tiles: [],
     };
   },
   paperScroll: (n) => { scrollPaperTo(n); return true; },

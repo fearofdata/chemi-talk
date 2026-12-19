@@ -1118,37 +1118,6 @@ export function paperTopics(app) {
 
 /* ── 껍데기: 아치 타일 · 하단 5탭 · 스크롤 ─────────────────── */
 
-/* 탭마다 지면 수가 다르다 — 아치 타일도 탭에 맞춰 만든다 */
-const ARC_SETS = {
-  today: [
-    { label: '오늘', bg: '#dbeafe' },
-    { label: '일<br>돈', bg: '#fef3c7' },
-    { label: '사람<br>컨디션', bg: '#dcfce7' },
-    { label: '10일<br>달력', bg: '#e0e7ff' },
-  ],
-  me: [
-    { label: '여덟<br>글자', bg: '#dcfce7' },
-    { label: '십성<br>신살', bg: '#fef3c7' },
-    { label: '오행<br>성향', bg: '#fee2e2' },
-    { label: '대운<br>올해', bg: '#e0e7ff' },
-  ],
-  todaychemi: [
-    { label: '오늘<br>케미', bg: '#dbeafe' },
-    { label: '만날 때', bg: '#fef3c7' },
-    { label: '어떻게<br>볼까', bg: '#fee2e2' },
-  ],
-  chemi: [
-    { label: '케미<br>지수', bg: '#dcfce7' },
-    { label: '오행의<br>결', bg: '#fee2e2' },
-    { label: '저장<br>초대', bg: '#e0e7ff' },
-  ],
-};
-
-const ARC_CY = 202;
-const ARC_R = 140;
-const ARC_STEP = 37;
-const TILE = 62;
-
 /* v13 — 하단 고정 5탭. 라벨은 390px에서 한 줄로 들어가야 한다 */
 export const TABS = [
   ['home', '🏠', '홈'],
@@ -1159,7 +1128,7 @@ export const TABS = [
 ];
 export const PAIR_TABS = ['todaychemi', 'chemi'];
 
-/** 화면 한 벌 — 홈/오늘/내사주/오늘케미/케미궁합 + 아치 바 + 하단 탭 5개 */
+/** 화면 한 벌 — 홈/오늘/내사주/오늘케미/케미궁합 + 다음 장 예고 바 + 하단 탭 5개 */
 export function renderApp(app) {
   const tab = app.tab === 'today' || app.tab === 'me' || app.tab === 'todaychemi' || app.tab === 'chemi'
     ? app.tab : 'home';
@@ -1170,13 +1139,16 @@ export function renderApp(app) {
           : tab === 'chemi' ? renderChemi(app)
             : renderHome(app);
   const tabs = TABS.map(([key, icon, label]) => `<button type="button" data-act="tab" data-tab="${key}" class="${tab === key ? 'on' : ''}" aria-current="${tab === key ? 'page' : 'false'}"><span class="ti" aria-hidden="true">${icon}</span><span class="tn">${label}</span></button>`).join('');
-  /* 사람이 없으면 케미 탭은 빈 장 한 장 — 아치 타일도 띄우지 않는다 */
+  /* 사람이 없으면 케미 탭은 빈 장 한 장 — 예고 바도 띄우지 않는다 */
   const arcOn = PAIR_TABS.includes(tab) ? Boolean(app.pair) : tab !== 'home';
   return `<div class="pt-phone">
     ${body}
     <div class="pt-arcbar${arcOn ? ' on' : ''}" id="pt-arcbar" data-arc="${tab}">
-      <div id="pt-minis"></div>
-      <div class="pt-remain-wrap"><span class="pt-remain" id="pt-remain">1 / 3</span></div>
+      <button type="button" class="pt-nextbar" id="pt-nextbar" data-act="next-page">
+        <span class="pt-nb-badge" id="pt-nb-badge" aria-hidden="true">↓</span>
+        <span class="pt-nb-text"><b id="pt-nb-lead">다음 장</b><span id="pt-nb-title"></span></span>
+        <span class="pt-nb-left" id="pt-nb-left"></span>
+      </button>
     </div>
     <div class="pt-tabbar" id="pt-tabbar" role="tablist" aria-label="화면 고르기">${tabs}</div>
   </div>`;
@@ -1184,82 +1156,86 @@ export function renderApp(app) {
 
 let rafId = 0;
 
-/** 아치 타일 한 벌 — 오늘케미는 지금 관계(동료·연인·친구)의 장 이름을 쓴다 */
-function arcSetFor(app, view) {
-  if (view === 'todaychemi' && app?.pair) {
-    try {
-      const daily = pairView(app).daily;
-      const two = (label) => String(label || '').replace(/^오늘\s+/, '오늘<br>');
-      return [
-        { label: two(daily.pageLabel), bg: '#dbeafe' },
-        { label: daily.modeDefault === 'work' ? '일할 때' : '만날 때', bg: '#fef3c7' },
-        { label: '어떻게<br>볼까', bg: '#fee2e2' },
-      ];
-    } catch (e) { /* noop */ }
-  }
-  return ARC_SETS[view];
-}
-
 function pageHeight(sc) {
   return sc ? sc.clientHeight || 1 : 1;
 }
 
-/** 반달 아치 위에 손글씨 타일을 늘어놓고 스크롤 위치에 맞춰 돌린다 */
+/** v14.1.5 — 하단 다음 장 예고 바의 문구를 정한다 (01-next-bar)
+ *  다음 장이 남아 있으면 `↓ 다음 장 · {다음 장 제목}` + `{남은 장수}장 남음`, 누르면 `idx + 1` 장으로.
+ *  마지막 장이면 `↑ 처음으로 · {첫 장 제목}` + `마지막 장`, 누르면 맨 위(1장)로. */
+export function nextBarState(labels, idx) {
+  const list = (labels || []).map((s) => String(s || '').replace(/\s+/g, ' ').trim());
+  const last = Math.max(0, list.length - 1);
+  const i = Math.min(last, Math.max(0, Number(idx) || 0));
+  const left = last - i;
+  if (left > 0) {
+    const title = list[i + 1] || '';
+    return {
+      last: false, dir: 'next', badge: '↓', lead: '다음 장', title,
+      leftText: `${left}장 남음`, target: i + 1, aria: `다음 장 ${title} — ${left}장 남음`,
+    };
+  }
+  const title = list[0] || '';
+  return {
+    last: true, dir: 'top', badge: '↑', lead: '처음으로', title,
+    leftText: '마지막 장', target: 0, aria: `처음으로 ${title} — 맨 위로`,
+  };
+}
+
+/** 하단 5탭 바로 위 '다음 장 예고' 바 — 스크롤 위치에 맞춰 다음 장을 가리키고, 누르면 그 장으로 넘긴다 */
 export function mountPaper(app) {
   const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
   const arc = document.getElementById('pt-arcbar');
-  const minisEl = document.getElementById('pt-minis');
-  if (!sc || !arc || !minisEl || !arc.classList.contains('on')) return;
+  const bar = document.getElementById('pt-nextbar');
+  if (!sc || !arc || !bar || !arc.classList.contains('on')) return;
 
-  const view = ARC_SETS[arc.dataset.arc] ? arc.dataset.arc : 'me';
-  const set = arcSetFor(app, view);
-  const lastPos = Math.max(0, set.length - 1);
-  minisEl.innerHTML = set.map((it, i) => `<button type="button" class="pt-arcmini" data-arc-page="${i}" style="background:${it.bg}">${it.label}</button>`).join('');
-  const minis = Array.from(minisEl.children);
+  const pages = Array.from(sc.querySelectorAll('.pt-pg'));
+  if (!pages.length) return;
+  const view = arc.dataset.arc || app.tab || 'me';
+  const labels = pages.map((pg) => pg.dataset.label || '');
+  const lastPos = Math.max(0, pages.length - 1);
+  const badge = document.getElementById('pt-nb-badge');
+  const lead = document.getElementById('pt-nb-lead');
+  const title = document.getElementById('pt-nb-title');
+  const leftEl = document.getElementById('pt-nb-left');
+  let cur = -1;
+
+  const idxNow = () => Math.min(lastPos, Math.max(0, Math.round(sc.scrollTop / pageHeight(sc))));
 
   const renderArc = () => {
-    const phone = document.querySelector('.pt-phone');
-    const phoneW = phone ? phone.clientWidth : 390;
-    const cx = phoneW * 0.5;
-    const pos = Math.min(lastPos, Math.max(0, sc.scrollTop / pageHeight(sc)));
-    minis.forEach((tile, i) => {
-      const offset = i - pos;
-      const angle = ((-90 + offset * ARC_STEP) * Math.PI) / 180;
-      const x = cx + ARC_R * Math.cos(angle) - TILE / 2;
-      const y = ARC_CY + ARC_R * Math.sin(angle) - TILE / 2;
-      const dist = Math.abs(offset);
-      const scale = Math.max(0.58, 1.24 - dist * 0.26);
-      tile.style.left = `${x}px`;
-      tile.style.top = `${y}px`;
-      tile.style.transform = `rotate(${offset * 17}deg) scale(${scale})`;
-      tile.style.opacity = dist > 2.3 ? '0' : String(1 - dist * 0.24);
-      tile.style.zIndex = String(10 - Math.round(dist * 2));
-      tile.style.boxShadow = dist < 0.5
-        ? '0 0 0 3px #292524, 3px 5px 0 rgba(41,37,36,.2)'
-        : '2px 4px 0 rgba(41,37,36,.18)';
-      tile.style.filter = i < Math.round(pos) ? 'saturate(.45)' : 'none';
-    });
-    const idx = Math.min(lastPos, Math.max(0, Math.round(pos)));
-    const left = lastPos - idx;
-    const remain = document.getElementById('pt-remain');
-    if (remain) {
-      const label = String(set[idx]?.label || '').replace(/<br>/g, ' ');
-      remain.textContent = `${idx + 1} / ${set.length} · ${label}${left > 0 ? ` · ${left}장 남음` : ' · 마지막 장'}`;
+    const idx = idxNow();
+    if (idx !== cur) {
+      cur = idx;
+      const st = nextBarState(labels, idx);
+      if (badge) badge.textContent = st.badge;
+      if (lead) lead.textContent = st.lead;
+      if (title) title.textContent = st.title ? ` · ${st.title}` : '';
+      if (leftEl) leftEl.textContent = st.leftText;
+      bar.classList.toggle('is-last', st.last);
+      bar.setAttribute('aria-label', st.aria);
     }
     if (!app.ui.paperPage) app.ui.paperPage = {};
     app.ui.paperPage[view] = idx;
   };
 
+  /* 부드럽게 넘어가는 동안에는 문구를 바꾸지 않고, 스크롤이 멈춘 뒤에 맞춘다 */
+  let holdTimer = 0;
+  const settle = (ms) => {
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { holdTimer = 0; renderArc(); }, ms);
+  };
   const onScroll = () => {
+    if (holdTimer) { settle(140); return; }
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(renderArc);
   };
   sc.addEventListener('scroll', onScroll, { passive: true });
 
-  minis.forEach((tile, i) => {
-    tile.addEventListener('click', () => {
-      sc.scrollTo({ top: i * pageHeight(sc), behavior: 'smooth' });
-    });
+  bar.addEventListener('click', () => {
+    const at = idxNow();
+    const target = at >= lastPos ? 0 : at + 1;
+    sc.scrollTo({ top: target * pageHeight(sc), behavior: 'smooth' });
+    settle(140);
   });
 
   /* 다시 그려도 보던 장을 지킨다 */

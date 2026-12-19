@@ -14379,34 +14379,6 @@
     if (day && !out.includes(day)) out.push(day);
     return [...new Set(out.filter(Boolean))];
   }
-  var ARC_SETS = {
-    today: [
-      { label: "\uC624\uB298", bg: "#dbeafe" },
-      { label: "\uC77C<br>\uB3C8", bg: "#fef3c7" },
-      { label: "\uC0AC\uB78C<br>\uCEE8\uB514\uC158", bg: "#dcfce7" },
-      { label: "10\uC77C<br>\uB2EC\uB825", bg: "#e0e7ff" }
-    ],
-    me: [
-      { label: "\uC5EC\uB35F<br>\uAE00\uC790", bg: "#dcfce7" },
-      { label: "\uC2ED\uC131<br>\uC2E0\uC0B4", bg: "#fef3c7" },
-      { label: "\uC624\uD589<br>\uC131\uD5A5", bg: "#fee2e2" },
-      { label: "\uB300\uC6B4<br>\uC62C\uD574", bg: "#e0e7ff" }
-    ],
-    todaychemi: [
-      { label: "\uC624\uB298<br>\uCF00\uBBF8", bg: "#dbeafe" },
-      { label: "\uB9CC\uB0A0 \uB54C", bg: "#fef3c7" },
-      { label: "\uC5B4\uB5BB\uAC8C<br>\uBCFC\uAE4C", bg: "#fee2e2" }
-    ],
-    chemi: [
-      { label: "\uCF00\uBBF8<br>\uC9C0\uC218", bg: "#dcfce7" },
-      { label: "\uC624\uD589\uC758<br>\uACB0", bg: "#fee2e2" },
-      { label: "\uC800\uC7A5<br>\uCD08\uB300", bg: "#e0e7ff" }
-    ]
-  };
-  var ARC_CY = 202;
-  var ARC_R = 140;
-  var ARC_STEP = 37;
-  var TILE = 62;
   var TABS = [
     ["home", "\u{1F3E0}", "\uD648"],
     ["today", "\u2600\uFE0F", "\uC624\uB298"],
@@ -14423,82 +14395,103 @@
     return `<div class="pt-phone">
     ${body}
     <div class="pt-arcbar${arcOn ? " on" : ""}" id="pt-arcbar" data-arc="${tab}">
-      <div id="pt-minis"></div>
-      <div class="pt-remain-wrap"><span class="pt-remain" id="pt-remain">1 / 3</span></div>
+      <button type="button" class="pt-nextbar" id="pt-nextbar" data-act="next-page">
+        <span class="pt-nb-badge" id="pt-nb-badge" aria-hidden="true">\u2193</span>
+        <span class="pt-nb-text"><b id="pt-nb-lead">\uB2E4\uC74C \uC7A5</b><span id="pt-nb-title"></span></span>
+        <span class="pt-nb-left" id="pt-nb-left"></span>
+      </button>
     </div>
     <div class="pt-tabbar" id="pt-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${tabs}</div>
   </div>`;
   }
   var rafId = 0;
-  function arcSetFor(app2, view) {
-    if (view === "todaychemi" && (app2 == null ? void 0 : app2.pair)) {
-      try {
-        const daily = pairView(app2).daily;
-        const two = (label) => String(label || "").replace(/^오늘\s+/, "\uC624\uB298<br>");
-        return [
-          { label: two(daily.pageLabel), bg: "#dbeafe" },
-          { label: daily.modeDefault === "work" ? "\uC77C\uD560 \uB54C" : "\uB9CC\uB0A0 \uB54C", bg: "#fef3c7" },
-          { label: "\uC5B4\uB5BB\uAC8C<br>\uBCFC\uAE4C", bg: "#fee2e2" }
-        ];
-      } catch (e2) {
-      }
-    }
-    return ARC_SETS[view];
-  }
   function pageHeight(sc) {
     return sc ? sc.clientHeight || 1 : 1;
+  }
+  function nextBarState(labels, idx) {
+    const list2 = (labels || []).map((s2) => String(s2 || "").replace(/\s+/g, " ").trim());
+    const last = Math.max(0, list2.length - 1);
+    const i2 = Math.min(last, Math.max(0, Number(idx) || 0));
+    const left = last - i2;
+    if (left > 0) {
+      const title2 = list2[i2 + 1] || "";
+      return {
+        last: false,
+        dir: "next",
+        badge: "\u2193",
+        lead: "\uB2E4\uC74C \uC7A5",
+        title: title2,
+        leftText: `${left}\uC7A5 \uB0A8\uC74C`,
+        target: i2 + 1,
+        aria: `\uB2E4\uC74C \uC7A5 ${title2} \u2014 ${left}\uC7A5 \uB0A8\uC74C`
+      };
+    }
+    const title = list2[0] || "";
+    return {
+      last: true,
+      dir: "top",
+      badge: "\u2191",
+      lead: "\uCC98\uC74C\uC73C\uB85C",
+      title,
+      leftText: "\uB9C8\uC9C0\uB9C9 \uC7A5",
+      target: 0,
+      aria: `\uCC98\uC74C\uC73C\uB85C ${title} \u2014 \uB9E8 \uC704\uB85C`
+    };
   }
   function mountPaper(app2) {
     var _a;
     const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
     const arc = document.getElementById("pt-arcbar");
-    const minisEl = document.getElementById("pt-minis");
-    if (!sc || !arc || !minisEl || !arc.classList.contains("on")) return;
-    const view = ARC_SETS[arc.dataset.arc] ? arc.dataset.arc : "me";
-    const set = arcSetFor(app2, view);
-    const lastPos = Math.max(0, set.length - 1);
-    minisEl.innerHTML = set.map((it2, i2) => `<button type="button" class="pt-arcmini" data-arc-page="${i2}" style="background:${it2.bg}">${it2.label}</button>`).join("");
-    const minis = Array.from(minisEl.children);
+    const bar = document.getElementById("pt-nextbar");
+    if (!sc || !arc || !bar || !arc.classList.contains("on")) return;
+    const pages = Array.from(sc.querySelectorAll(".pt-pg"));
+    if (!pages.length) return;
+    const view = arc.dataset.arc || app2.tab || "me";
+    const labels = pages.map((pg) => pg.dataset.label || "");
+    const lastPos = Math.max(0, pages.length - 1);
+    const badge = document.getElementById("pt-nb-badge");
+    const lead = document.getElementById("pt-nb-lead");
+    const title = document.getElementById("pt-nb-title");
+    const leftEl = document.getElementById("pt-nb-left");
+    let cur = -1;
+    const idxNow = () => Math.min(lastPos, Math.max(0, Math.round(sc.scrollTop / pageHeight(sc))));
     const renderArc = () => {
-      var _a2;
-      const phone = document.querySelector(".pt-phone");
-      const phoneW = phone ? phone.clientWidth : 390;
-      const cx = phoneW * 0.5;
-      const pos = Math.min(lastPos, Math.max(0, sc.scrollTop / pageHeight(sc)));
-      minis.forEach((tile, i2) => {
-        const offset = i2 - pos;
-        const angle = (-90 + offset * ARC_STEP) * Math.PI / 180;
-        const x2 = cx + ARC_R * Math.cos(angle) - TILE / 2;
-        const y2 = ARC_CY + ARC_R * Math.sin(angle) - TILE / 2;
-        const dist = Math.abs(offset);
-        const scale = Math.max(0.58, 1.24 - dist * 0.26);
-        tile.style.left = `${x2}px`;
-        tile.style.top = `${y2}px`;
-        tile.style.transform = `rotate(${offset * 17}deg) scale(${scale})`;
-        tile.style.opacity = dist > 2.3 ? "0" : String(1 - dist * 0.24);
-        tile.style.zIndex = String(10 - Math.round(dist * 2));
-        tile.style.boxShadow = dist < 0.5 ? "0 0 0 3px #292524, 3px 5px 0 rgba(41,37,36,.2)" : "2px 4px 0 rgba(41,37,36,.18)";
-        tile.style.filter = i2 < Math.round(pos) ? "saturate(.45)" : "none";
-      });
-      const idx = Math.min(lastPos, Math.max(0, Math.round(pos)));
-      const left = lastPos - idx;
-      const remain = document.getElementById("pt-remain");
-      if (remain) {
-        const label = String(((_a2 = set[idx]) == null ? void 0 : _a2.label) || "").replace(/<br>/g, " ");
-        remain.textContent = `${idx + 1} / ${set.length} \xB7 ${label}${left > 0 ? ` \xB7 ${left}\uC7A5 \uB0A8\uC74C` : " \xB7 \uB9C8\uC9C0\uB9C9 \uC7A5"}`;
+      const idx = idxNow();
+      if (idx !== cur) {
+        cur = idx;
+        const st2 = nextBarState(labels, idx);
+        if (badge) badge.textContent = st2.badge;
+        if (lead) lead.textContent = st2.lead;
+        if (title) title.textContent = st2.title ? ` \xB7 ${st2.title}` : "";
+        if (leftEl) leftEl.textContent = st2.leftText;
+        bar.classList.toggle("is-last", st2.last);
+        bar.setAttribute("aria-label", st2.aria);
       }
       if (!app2.ui.paperPage) app2.ui.paperPage = {};
       app2.ui.paperPage[view] = idx;
     };
+    let holdTimer = 0;
+    const settle = (ms) => {
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        holdTimer = 0;
+        renderArc();
+      }, ms);
+    };
     const onScroll = () => {
+      if (holdTimer) {
+        settle(140);
+        return;
+      }
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(renderArc);
     };
     sc.addEventListener("scroll", onScroll, { passive: true });
-    minis.forEach((tile, i2) => {
-      tile.addEventListener("click", () => {
-        sc.scrollTo({ top: i2 * pageHeight(sc), behavior: "smooth" });
-      });
+    bar.addEventListener("click", () => {
+      const at2 = idxNow();
+      const target = at2 >= lastPos ? 0 : at2 + 1;
+      sc.scrollTo({ top: target * pageHeight(sc), behavior: "smooth" });
+      settle(140);
     });
     const saved = Math.min(lastPos, ((_a = app2.ui.paperPage) == null ? void 0 : _a[view]) || 0);
     if (saved) sc.scrollTop = saved * pageHeight(sc);
@@ -17745,16 +17738,25 @@ ${pair2.band.line}
     openEditMeTime: () => {
       sheetEditMe({ focusTime: true });
     },
-    version: "14.1.4",
-    /* v12 종이 지면 검증용 — 지금 화면의 장·아치 타일·탭 */
+    version: "14.1.5",
+    /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
       const arc = document.getElementById("pt-arcbar");
+      const nb = document.getElementById("pt-nextbar");
       return {
         tab: app.tab,
         homePanel: app.ui.homePanel,
         arcOn: Boolean(arc && arc.classList.contains("on")),
-        remain: (document.getElementById("pt-remain") || {}).textContent || "",
+        remain: (document.getElementById("pt-nb-left") || {}).textContent || "",
+        nextbar: nb ? {
+          badge: (document.getElementById("pt-nb-badge") || {}).textContent || "",
+          lead: (document.getElementById("pt-nb-lead") || {}).textContent || "",
+          title: ((document.getElementById("pt-nb-title") || {}).textContent || "").replace(/^\s*·\s*/, ""),
+          left: (document.getElementById("pt-nb-left") || {}).textContent || "",
+          last: nb.classList.contains("is-last"),
+          aria: nb.getAttribute("aria-label") || ""
+        } : null,
         page: sc ? Math.round(sc.scrollTop / Math.max(1, sc.clientHeight)) : 0,
         pages: sc ? Array.from(sc.querySelectorAll(".pt-pg")).map((pg) => ({
           no: Number(pg.dataset.page) || 0,
@@ -17765,7 +17767,7 @@ ${pair2.band.line}
           top: Math.round(pg.getBoundingClientRect().top)
         })) : [],
         tabs: Array.from(document.querySelectorAll("#pt-tabbar button")).map((b2) => ({ k: b2.dataset.tab, on: b2.classList.contains("on") })),
-        tiles: Array.from(document.querySelectorAll(".pt-arcmini")).map((t2) => ({ text: t2.textContent, left: t2.style.left, top: t2.style.top, tr: t2.style.transform }))
+        tiles: []
       };
     },
     paperScroll: (n2) => {
