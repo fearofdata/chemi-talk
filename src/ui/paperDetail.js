@@ -14,6 +14,7 @@ import { talkOf } from '../core/scoring.js';
 import { CALM, DAY_CHECK } from '../content/trust.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { pairView } from './views.js';
+import { basicPopupOf, detailPopupOf } from '../content/pairDetail.js';
 import { safe } from './feed.js';
 import * as d from './dom.js';
 
@@ -939,6 +940,45 @@ function todayChemiTopics(app) {
 }
 
 /* ══════════════════════════════════════════════════════════
+   오늘케미 v14.4.0 — 기본 8종 · 둘만의 디테일 10종 팝업
+   · 자물쇠 · 가격 · 결제 유도 문구 0건 (18종 모두 열린 카드)
+   · 하단은 닫기 버튼 하나만 — 다른 팝업·페이지 전환 버튼 0건
+   · 블록 라벨(pd-k)은 팝업끼리 겹치지 않게 pairDetail 이 정한다
+   ══════════════════════════════════════════════════════════ */
+function pdBlockHtml(b) {
+  const paras = (Array.isArray(b.p) ? b.p : [b.p]).filter(Boolean).map((t) => `<p class="pd-p">${es(t)}</p>`).join('');
+  const tagsHtml = b.tags && b.tags.length
+    ? `<div class="pd-tags">${b.tags.map((t, i) => `<span class="pt-chip${i < (b.onTags || 0) ? ' on' : ''}">${es(t)}</span>`).join('')}</div>`
+    : '';
+  const handHtml = b.hand ? `<span class="pd-hand">${es(b.hand)}</span>` : '';
+  const stampHtml = b.stamp ? `<span class="pd-stamp" aria-hidden="true">${es(b.stamp)}</span>` : '';
+  const inner = (b.v ? `<div class="pd-v${b.lg ? ' lg' : ''}">${es(b.v)}</div>` : '')
+    + paras
+    + tagsHtml
+    + (b.rows && b.rows.length ? rows(b.rows) : '')
+    + (b.why ? whyLine(b.why) : '')
+    + handHtml
+    + stampHtml;
+  return `<div class="pd-b"${b.bg ? ` style="background:${b.bg}"` : ''}>${b.k ? `<div class="pd-k">${es(b.k)}</div>` : ''}${inner}</div>`;
+}
+
+function pairPopup(app, kind, no) {
+  const s = app?.pair ? pairView(app) : null;
+  if (!s) return '';
+  const data = kind === 'basic' ? basicPopupOf(app, s, no) : detailPopupOf(app, s, no);
+  const tagsHtml = (data.tags || []).length
+    ? `<div class="pd-tags">${data.tags.map((t) => `<span class="pt-chip">${es(t)}</span>`).join('')}</div>`
+    : '';
+  return `<h2>${es(data.title)}</h2>
+    <p class="sub">${es(data.sub)}</p>
+    <div class="pd-cardrow"><span class="pd-badge">열린 카드</span><span class="pd-badgesub">${es(data.cardrow)}</span></div>
+    ${data.lead ? `<span class="pd-lead">${es(data.lead)}</span>` : ''}
+    ${(data.blocks || []).map(pdBlockHtml).join('')}
+    ${tagsHtml}
+    ${close}`;
+}
+
+/* ══════════════════════════════════════════════════════════
    달력
    ══════════════════════════════════════════════════════════ */
 
@@ -1015,7 +1055,10 @@ const VIEWS = {
 
 /** 카드를 눌렀을 때 열리는 종이 상세 시트의 내용 */
 export function paperDetailHtml(app, key, arg = '') {
-  if (key === 'cal-day') return calDay(app, arg);  const fn = VIEWS[key];
+  if (key === 'cal-day') return calDay(app, arg);
+  if (key.startsWith('basic-')) return pairPopup(app, 'basic', Number(key.slice(6)));
+  if (key.startsWith('detail-')) return pairPopup(app, 'detail', Number(key.slice(7)));
+  const fn = VIEWS[key];
   if (!fn) return '';
   return fn(app, arg);
 }

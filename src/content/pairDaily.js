@@ -28,6 +28,15 @@ function pick(list, seed) {
   return list[hash(seed) % list.length];
 }
 
+/** 목록에서 서로 다른 둘을 뽑는다 — 피할 말 두 줄 표시용 (v14.4.0) */
+function pickTwo(list, seed) {
+  if (!list || !list.length) return [];
+  const first = pick(list, seed);
+  if (list.length === 1) return [first];
+  const others = list.filter((x) => x !== first);
+  return [first, pick(others, `${seed}|2`)];
+}
+
 /** 조사 앞 글자에 받침이 있는지 */
 function hasFinal(word) {
   const w = String(word || '').trim();
@@ -2091,6 +2100,7 @@ export function pairDailyOf(ctx) {
     energyLine,
     tempA,
     tempB,
+    gapKey,
     gapWord: gapTailWord,
     gapLine,
     scene,
@@ -2110,6 +2120,7 @@ export function pairDailyOf(ctx) {
     bondsText: `${withName(a?.name || '', '은', '는')} ${bondOf(between.bondKeyA, between.bondA)} · ${withName(b?.name || '', '은', '는')} ${bondOf(between.bondKeyB, between.bondB)}`,
     opener: fill(pick(pack.openers, `${root}|open|${verdict}`), vars),
     avoidText: pick(pack.avoid, `${root}|avoid|${verdict}`),
+    avoidTwo: pickTwo(pack.avoid, `${root}|avoid|${verdict}`).join(' · '),
     action: pick(pack.action[verdict] || pack.action.mixed, `${root}|action|${verdict}`),
     action2: pick(pack.more, `${root}|more`),
     place: pick(pack.place, `${root}|place`),

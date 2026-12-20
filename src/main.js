@@ -24,7 +24,7 @@ import { drawTodayCard, downloadCanvas } from './ui/share.js';
 import { drawTodayLong, drawSajuLong, drawTodayChemiLong, drawChemiLong, warmShareFonts } from './ui/shareLong.js';
 import { SITUATIONS } from './content/archetype.js';
 import { relationOf } from './content/relation.js';
-import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, renderInvitePaper, homePreviewInner } from './ui/paper.js';
+import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
 import { LEGAL, legalBodyHtml } from './content/legal.js';
 import * as d from './ui/dom.js';
@@ -1872,9 +1872,10 @@ document.addEventListener('click', async (ev) => {
     if (!sc) return;
     const total = sc.querySelectorAll('.pt-pg').length;
     if (!total) return;
-    const at = Math.min(total - 1, Math.max(0, Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))));
+    /* v14.4.0 — 장 높이가 달라도 지금 장을 위쪽 위치로 찾고, 다음 장의 위쪽으로 스크롤한다 */
+    const at = Math.min(total - 1, paperPageIndex(app));
     const target = at >= total - 1 ? 0 : at + 1;
-    sc.scrollTo({ top: target * Math.max(1, sc.clientHeight), behavior: 'smooth' });
+    scrollPaperTo(target, true);
     return;
   }
   if (act === 'rel-save') {
@@ -2803,7 +2804,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.3.0',
+  version: '14.4.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
@@ -2829,7 +2830,7 @@ window.__chemi = {
         opacity: b.style.opacity || '',
         aria: b.getAttribute('aria-label') || '',
       })),
-      page: sc ? Math.round(sc.scrollTop / Math.max(1, sc.clientHeight)) : 0,
+      page: sc ? paperPageIndex(app) : 0,
       pages: sc ? Array.from(sc.querySelectorAll('.pt-pg')).map((pg) => ({
         no: Number(pg.dataset.page) || 0,
         label: pg.dataset.label || '',
@@ -2845,6 +2846,7 @@ window.__chemi = {
     };
   },
   paperScroll: (n, smooth) => { scrollPaperTo(n, Boolean(smooth)); return true; },
+  pageIndex: () => paperPageIndex(app),
   homePanel: () => app.ui.homePanel,
   setHomePanel: (next) => { setHomePanel(next); return app.ui.homePanel; },
   draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),

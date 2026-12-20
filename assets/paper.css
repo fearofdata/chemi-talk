@@ -680,6 +680,7 @@
   font-size: 9px; font-weight: 800; letter-spacing: .16em;
   color: #65a30d; margin: 0 0 4px;
 }
+#sheet-root .sheet h2:focus { outline: none; }
 #sheet-root .sheet h2 + .sub { margin-top: 4px; }
 
 /* 글 — 손글씨는 힌트에만, 본문은 읽기 좋은 고딕 */
@@ -939,6 +940,12 @@
 #sheet-root .pd-list li::before { content: '·'; position: absolute; left: 3px; color: #65a30d; font-weight: 900; }
 #sheet-root .pd-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 #sheet-root .pd-tags .pt-chip, #sheet-root .pd-tags .chip { font-size: 9.5px; }
+/* v14.4.0 — 시트 안 칩도 종이 칩 그대로 (.pt-phone 밖이라 --pt-* 토큰이 없다) · 고른 칩(on)은 잉크색 */
+#sheet-root .sheet .pt-chip {
+  display: inline-block; background: #fffefa; border: 1.5px solid #292524; border-radius: 99px;
+  padding: 3px 8px; font-size: 9.8px; font-weight: 800; color: #292524; line-height: 1.3; white-space: nowrap;
+}
+#sheet-root .sheet .pt-chip.on { background: #292524; color: #fffefa; }
 #sheet-root .pd-hand {
   display: block; font-family: var(--sh-hand); font-size: 16px; line-height: 1.2;
   color: var(--sh-pen); margin-top: 8px; transform: rotate(-.6deg);
@@ -1125,3 +1132,60 @@ body.leg-open { overflow: hidden; }
   font: inherit; font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
 }
 .leg-mail { color: var(--pt-pen, #1d4ed8); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ════════════════════════════════════════════════════════════
+   v14.4.0 — 오늘케미 4장: 오늘 온도차 · 기본 8종 · 둘만의 디테일 10종 · 관계 모드·공유
+   · 카드가 많은 2·3장은 한 화면보다 길어 오늘케미만 장 넘김 대신 이어서 스크롤한다
+   · 장 위치(큐브 강조·캡슐)는 각 장의 위쪽 좌표로 찾는다 (mountPaper)
+   ========================================================== */
+.pt-sc[data-sc="todaychemi"] { scroll-snap-type: none; }
+.pt-sc[data-sc="todaychemi"] > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
+.pt-sc[data-sc="todaychemi"] > .pt-pg.pt-pg-tall { min-height: 0; padding-bottom: 34px; }
+
+.pt-strip, .pt-pstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; position: relative; z-index: 2; }
+.pt-strip .pt-hand, .pt-pstrip .pt-hand { margin-left: 4px; font-size: 14.5px; white-space: nowrap; }
+
+.pt-dmid { font-size: 12.4px; font-weight: 900; line-height: 1.36; letter-spacing: -.01em; margin-top: 3px; word-break: keep-all; }
+.pt-card.pt-hcard[data-act="detail"] { padding-bottom: 22px; }
+
+.pt-detailbar {
+  position: relative; z-index: 2; margin-top: 4px;
+  background: var(--pt-ink); color: #fffefa;
+  border: 1.5px solid var(--pt-ink); border-radius: 15px;
+  padding: 13px 13px 11px; box-shadow: 3px 4px 0 rgba(41, 37, 36, .26);
+  transform: rotate(-.5deg);
+}
+.pt-detailbar .pt-tape { left: 50%; top: -11px; transform: translateX(-50%) rotate(-3deg); }
+.pt-detailbar-title { font-size: 14px; font-weight: 900; letter-spacing: -.01em; line-height: 1.3; color: #fef08a; word-break: keep-all; }
+.pt-detailbar-title em { font-style: normal; color: #fffefa; opacity: .55; margin: 0 1px; }
+.pt-detailbar-sub { margin-top: 4px; font-size: 10.5px; font-weight: 700; line-height: 1.45; color: #e7e5e4; word-break: keep-all; }
+
+.pt-card.pt-dcard[data-act="detail"] { padding: 10px 12px 9px; }
+.pt-dhead { display: flex; align-items: center; gap: 6px; }
+.pt-dtitle { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 900; letter-spacing: -.01em; line-height: 1.25; color: var(--pt-ink); word-break: keep-all; }
+.pt-pill-open {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 1px;
+  background: var(--pt-ink); color: #fef08a; border: 1.5px solid var(--pt-ink); border-radius: 99px;
+  padding: 3px 9px; font-size: 10px; font-weight: 800; line-height: 1.25; white-space: nowrap;
+  box-shadow: 1px 2px 0 rgba(41, 37, 36, .22);
+}
+.pt-pill-open .pt-tap-ar { font-size: 10px; }
+.pt-dteaser { margin-top: 4px; font-size: 11.3px; font-weight: 700; line-height: 1.5; color: var(--pt-ink); word-break: keep-all; }
+.pt-dcard .pt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.pt-dcard .pt-tags .pt-chip { font-size: 9.2px; padding: 2px 7px; }
+
+/* 팝업 머리말 — 열린 카드 표시 (자물쇠·가격 없음) */
+#sheet-root .pd-cardrow { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+#sheet-root .pd-badge {
+  display: inline-flex; align-items: center; background: var(--sh-ink); color: #fef08a;
+  border-radius: 99px; padding: 3px 10px; font-size: 10px; font-weight: 800; line-height: 1.3;
+}
+#sheet-root .pd-badgesub { font-size: 10px; font-weight: 800; color: var(--sh-muted); }
+
+@media (max-height: 740px) {
+  .pt-sc[data-sc="todaychemi"] > .pt-pg.pt-pg-tall { padding-bottom: 26px; }
+  .pt-card.pt-dcard[data-act="detail"] { padding: 9px 10px 8px; }
+  .pt-pg.pt-pg-tall { gap: 6px; }
+  .pt-detailbar { padding: 11px 11px 9px; }
+  .pt-detailbar-title { font-size: 13px; }
+}

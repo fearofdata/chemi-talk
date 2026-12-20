@@ -259,6 +259,44 @@ export function computeTodayIljin(date = new Date()) {
   return info;
 }
 
+/** KST 기준 오늘의 연·월·일 — 기기 시간대와 상관없이 서울 날짜로 맞춘다 (v14.4.0) */
+export function kstDateParts(now = new Date()) {
+  try {
+    const parts = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(now).forEach((pt) => { parts[pt.type] = pt.value; });
+    if (parts.year && parts.month && parts.day) {
+      return { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day) };
+    }
+  } catch (e) { /* 아래 계산으로 */ }
+  const k = new Date(now.getTime() + 9 * 3600 * 1000);
+  return { y: k.getUTCFullYear(), m: k.getUTCMonth() + 1, d: k.getUTCDate() };
+}
+
+const WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** KST 날짜에서 offset일 떨어진 날의 일진 + 표시용 날짜 라벨 (v14.4.0 내일 미리보기 · 30일 변곡점) */
+export function iljinAfterDays(offsetDays = 1, now = new Date()) {
+  const base = kstDateParts(now);
+  const dt = new Date(base.y, base.m - 1, base.d + Number(offsetDays), 12, 0, 0);
+  const info = computeTodayIljin(dt);
+  const md = `${dt.getMonth() + 1}.${dt.getDate()}`;
+  const wd = WEEK_KO[dt.getDay()];
+  return { ...info, month: dt.getMonth() + 1, day: dt.getDate(), md, wd, mdw: `${md}(${wd})` };
+}
+
+/** 내일 일진 (KST +1일) — 내일 케미 미리보기 */
+export function tomorrowIljinOf(now = new Date()) {
+  return iljinAfterDays(1, now);
+}
+
+/** 오늘 이후 days일 동안의 일진 (기본: 내일부터 30일) */
+export function upcomingIljinDays(now = new Date(), days = 30) {
+  const out = [];
+  for (let i = 1; i <= days; i += 1) out.push(iljinAfterDays(i, now));
+  return out;
+}
+
 /** 오늘 일진이 한 사람의 사주 위에 얹히는 결 (v14.3.0 오늘케미)
  *  - god: 오늘 천간이 그 사람의 일간에게 들어오는 십성
  *  - stemRel: 오늘 천간 오행이 그 사람의 일간 오행과 어떤 관계인지
