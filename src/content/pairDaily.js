@@ -8,7 +8,7 @@
  *    친구는 실제 카톡 반말 그대로 복사할 수 있게
  *  · 13종이 서로 같은 문장을 쓰지 않는다 (관계끼리 겹침 0)
  *  · 사주 계산은 scoring.js가 하고, 이 파일은 '그 날 그 관계의 말'만 맡는다
- *  · 금지어 3종(오늘 몸 · 흐름 · 리듬) 0건, 개발 용어 0건
+ *  · 금지 표현 3종 0건, 개발 용어 0건
  *  · v14.3.0 — 오늘 일진이 내 사주(a)·상대 사주(b)에 각각 얹는 십성·오행 관계·일지 관계와
  *              온도차(dayA · dayB)를 계산값 그대로 받아, 13가지 관계의 ‘오늘 장면’ 이야기로 풀어 쓴다.
  */
@@ -108,7 +108,7 @@ const SANGSA = {
   topicLabel: '보고 밖 대화 주제',
   cautionLabel: '오늘 피할 보고',
   talkLead: '지금 바로 보낼 보고 톡',
-  talkCardLabel: '보고 말투가 통하는 자리',
+  talkCardLabel: '보고 말투가 통하는 대화',
   handMode: '보고는 결론부터, 한 줄로',
   handLife: '일 밖에선 사람으로 먼저',
   stateLabel: (n) => `${n} 님 컨디션`,
@@ -219,7 +219,7 @@ const DONGNYO = {
   topicLabel: '직장 대화 주제',
   cautionLabel: '오늘 피할 일',
   talkLead: '지금 바로 보낼 업무 톡',
-  talkCardLabel: '업무 말투가 통하는 자리',
+  talkCardLabel: '업무 말투가 통하는 대화',
   handMode: '일할 땐 결론부터, 한 줄로',
   handLife: '일 끝나고는 사람으로 먼저',
   stateLabel: (n) => `${n} 업무 컨디션`,
@@ -330,7 +330,7 @@ const BUHA = {
   topicLabel: '팀 대화 주제',
   cautionLabel: '오늘 피할 피드백',
   talkLead: '지금 바로 보낼 피드백 톡',
-  talkCardLabel: '피드백이 통하는 자리',
+  talkCardLabel: '피드백이 통하는 대화',
   handMode: '맡기고 기다리기',
   handLife: '사람으로 먼저 알아가기',
   stateLabel: (n) => `${n} 컨디션`,
@@ -441,7 +441,7 @@ const GEOHAE = {
   topicLabel: '거래처 대화 주제',
   cautionLabel: '오늘 피할 조건',
   talkLead: '지금 바로 보낼 조율 톡',
-  talkCardLabel: '말이 통하는 자리',
+  talkCardLabel: '말이 통하는 대화',
   handMode: '일정부터, 문서로',
   handLife: '사적인 얘기는 짧게',
   stateLabel: (n) => `${n} 쪽 상황`,
@@ -552,7 +552,7 @@ const SSEOM = {
   topicLabel: '썸 대화 주제',
   cautionLabel: '오늘 피할 말',
   talkLead: '지금 바로 보낼 톡',
-  talkCardLabel: '말투가 통하는 자리',
+  talkCardLabel: '말투가 통하는 대화',
   handMode: '밀당은 한 번만',
   handLife: '한 걸음씩만 다가가기',
   stateLabel: (n) => `${n}의 오늘 마음`,
@@ -663,7 +663,7 @@ const YEONIN = {
   topicLabel: '연인 대화 주제',
   cautionLabel: '오늘 피할 한마디',
   talkLead: '지금 바로 보낼 카톡',
-  talkCardLabel: '다정함이 통하는 자리',
+  talkCardLabel: '다정함이 통하는 말투',
   handMode: '같이 일할 땐 짧게, 결론만',
   handLife: '사석에선 한 박자 천천히',
   stateLabel: (n) => `${n} 마음 컨디션`,
@@ -996,7 +996,7 @@ const HYEONGJE = {
   topicLabel: '대화 주제',
   cautionLabel: '오늘 피할 비교',
   talkLead: '지금 바로 보낼 남매 톡',
-  talkCardLabel: '놀려도 통하는 자리',
+  talkCardLabel: '놀려도 통하는 말투',
   handMode: '예의 차리면 어색해져요',
   handLife: '놀려도 챙기는 사이',
   stateLabel: (n) => `${n} 오늘 기분`,
@@ -1107,7 +1107,7 @@ const JANGIN = {
   topicLabel: '처가 이야기 주제',
   cautionLabel: '오늘 피할 실수',
   talkLead: '지금 바로 보낼 인사 톡',
-  talkCardLabel: '인사가 통하는 자리',
+  talkCardLabel: '인사가 통하는 말투',
   handMode: '일 얘기는 짧게',
   handLife: '예의가 먼저, 친함은 나중',
   stateLabel: (n) => `${n} 님 근황`,
@@ -1218,7 +1218,7 @@ const SIBUMO = {
   topicLabel: '시댁 이야기 주제',
   cautionLabel: '오늘 피할 오해',
   talkLead: '지금 바로 보낼 시댁 톡',
-  talkCardLabel: '챙김이 통하는 자리',
+  talkCardLabel: '챙김이 통하는 말투',
   handMode: '남편(아내)을 거치지 않기',
   handLife: '거리를 지키면 편해져요',
   stateLabel: (n) => `${n} 님 요즘 근황`,
@@ -1329,7 +1329,7 @@ const CHINCHEOK = {
   topicLabel: '친척 이야기 주제',
   cautionLabel: '오늘 피할 질문',
   talkLead: '지금 바로 보낼 친척 톡',
-  talkCardLabel: '안부가 통하는 자리',
+  talkCardLabel: '안부가 통하는 말투',
   handMode: '깊은 얘기는 다음에',
   handLife: '가벼운 안부가 오래 가요',
   stateLabel: (n) => `${n} 님 소식`,
@@ -1440,7 +1440,7 @@ const CHINGU = {
   topicLabel: '친구 수다 주제',
   cautionLabel: '오늘 피할 농담',
   talkLead: '지금 바로 보낼 짧은 톡',
-  talkCardLabel: '편하게 통하는 자리',
+  talkCardLabel: '편하게 통하는 말투',
   handMode: '일로 만난 사이라도 결론은 한 줄로',
   handLife: '편하게, 대신 선은 지키기',
   stateLabel: (n) => `${n} 기분 컨디션`,
@@ -1553,7 +1553,7 @@ const TEMP_RANK = { up: 3, ok: 2, low: 1, spent: 0 };
 /** 오늘 천간이 일간에 들어오는 십성 10종 — 그 사람이 오늘 어떤 결로 움직이는지 */
 const GOD_EFFECT = {
   비견: '내 방식을 더 밀고 싶어지는',
-  겁재: '경쟁심이 올라 판을 키우고 싶어지는',
+  겁재: '경쟁심이 올라 일을 키우고 싶어지는',
   식신: '안에 있는 걸 편하게 꺼내고 싶어지는',
   상관: '말이 톡 쏘고 세게 튀어나오는',
   편재: '기회와 돈 쪽으로 눈이 넓어지는',

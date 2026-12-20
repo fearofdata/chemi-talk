@@ -1130,7 +1130,7 @@ function sheetCompare(ids) {
   const g = analyzeGroup(app.me, people, app.today);
   openSheet(`
     <h2>여러 명 비교</h2>
-    <p class="sub">${people.length + 1}명이 모이면 이런 판이에요 · 평균 ${g.avg}점</p>
+    <p class="sub">${people.length + 1}명이 모이면 이런 팀이에요 · 평균 ${g.avg}점</p>
     <div class="rank">
       ${g.pairs.map((p, i) => `<div class="rank-row ${i === 0 ? 'first' : ''}">
         <span class="nm">${d.esc(p.a.name)} × ${d.esc(p.b.name)}</span>
@@ -1969,7 +1969,7 @@ document.addEventListener('click', async (ev) => {
         </div>`).join('')}
       </div>` : '';
     openSheet(`
-      <h2>${d.esc(p ? p.label : '자리')} 풀이</h2>
+      <h2>${d.esc(p ? p.label : '기둥')} 풀이</h2>
       <p class="sub">${d.esc(p?.stageText || '')}</p>
       ${tenGodPanelHtml(sd, key)}
       ${salBlock}
@@ -2804,7 +2804,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.4.0',
+  version: '14.4.1',
   /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

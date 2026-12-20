@@ -594,7 +594,7 @@ function pageAreas(app, sd, opts) {
       en: opts.en,
       title: list.map((a) => a.title).join(' · '),
       rows: list.map((a) => ({ k: a.title.split(' ')[0], v: clip(a.head, 30) })),
-      sub: '지금 판에서 이렇게 쓰면 돼요',
+      sub: '지금 사주에서 이렇게 쓰면 돼요',
     }),
     head: es(clip(lead.head, 46)),
     desc: es(clip(lead.body, 64)),

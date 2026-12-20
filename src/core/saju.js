@@ -58,7 +58,7 @@ export function branchRelation(a, b) {
   return '무관';
 }
 
-/** 원국처럼 여러 글자가 한 판에 있을 때 — 세 글자가 다 모이면 그 자리들은 삼합 */
+/** 원국처럼 여러 글자가 한 사주에 있을 때 — 세 글자가 다 모이면 그 자리들은 삼합 */
 export function samhapGroupsIn(branches = []) {
   return SAMHAP_GROUPS.filter((g) => g.every((x) => branches.includes(x)));
 }

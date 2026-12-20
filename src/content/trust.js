@@ -56,7 +56,7 @@ export const NEXT = {
       '배운 것을 오늘 한 사람에게 설명해 보세요. 그때 내 것이 돼요.',
     ],
     비겁: [
-      '이 10년은 내 판을 여는 쪽이에요. 오늘 하나는 내 이름으로 시작하세요.',
+      '이 10년은 새 일을 시작하는 쪽이에요. 오늘 하나는 내 이름으로 걸고 시작하세요.',
       '같이 할 사람 하나에게 먼저 말을 꺼내 보세요. 혼자 다 하지 않아도 돼요.',
     ],
     균형: [
@@ -122,7 +122,31 @@ export const CALM = {
   calendar: '특정 사건을 예언하는 게 아니에요. 컨디션과 말실수만 챙기면 되는 날이에요.',
   pair: '이 사람과 안 맞는다는 뜻이 아니에요. 오늘 하루 말과 기운만 조심하면 되는 날이에요.',
   friction: '부딪히는 지점이 있다는 뜻이지, 안 맞는 사이라는 뜻은 아니에요.',
-  score: '점수가 낮다는 건 노력해도 안 된다는 뜻이 아니라, 오늘 손이 더 가는 날이라는 뜻이에요.',
+  score: '오늘 점수는 그날 기운이 얼마나 잘 붙었는지 보여주는 숫자예요. 높아도 낮아도 하루를 정하는 기준은 아니에요.',
+  scoreHigh: '오늘은 기운이 잘 붙은 날이에요. 미뤄둔 일을 꺼내 진행하고 먼저 연락해 보세요.',
+  scoreMid: '오늘은 무난하게 가는 날이에요. 욕심내지 말고 하던 일 하나를 마무리하는 쪽이 좋아요.',
+  scoreLow: '오늘은 기운이 조금 처지는 날이에요. 중요한 결정은 하루 미루고 챙길 것 하나만 챙기세요.',
+  pairHigh: '잘 맞는 점이 많은 사이예요. 편한 만큼 서로를 당연하게 여기지 않는 게 오래 가는 비결이에요.',
+  pairMid: '무난하게 맞춰 가는 사이예요. 다른 점은 말로 한 번 확인하면 금방 풀려요.',
+  pairLow: '점수가 낮다고 안 맞는 사이가 아니에요. 손이 더 가는 사이일 뿐이에요.',
+};
+
+/** 점수 구간별 설명 — 높은 날 >=70 · 보통 날 50~69 · 낮은 날 <50 */
+export const scoreCalm = (score) => {
+  const n = Number(score);
+  if (!Number.isFinite(n)) return CALM.scoreMid;
+  if (n >= 70) return CALM.scoreHigh;
+  if (n >= 50) return CALM.scoreMid;
+  return CALM.scoreLow;
+};
+
+/** 케미 점수 구간별 설명 — 높은 사이 >=70 · 보통 50~69 · 낮은 사이 <50 */
+export const pairScoreCalm = (score) => {
+  const n = Number(score);
+  if (!Number.isFinite(n)) return CALM.pairMid;
+  if (n >= 70) return CALM.pairHigh;
+  if (n >= 50) return CALM.pairMid;
+  return CALM.pairLow;
 };
 
 /** ② 조심할 날에 같이 주는 실제 행동 하나 */

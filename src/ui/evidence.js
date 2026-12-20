@@ -45,7 +45,7 @@ function baseRows(app) {
     rows.push({ k: '강약을 이렇게 본 까닭', v: `십성 분포가 내 편 ${st.inner} · 바깥 ${st.outer}라서 '${st.plain}' 쪽으로 맞췄어요.` });
   }
   if (sd.geukguk?.adjusted) {
-    rows.push({ k: '격을 다시 잡은 까닭', v: `기운이 한쪽으로 쏠린 판이 아니라서 ${sd.geukguk.basis || '월지 본기로 다시 잡았어요'}` });
+    rows.push({ k: '격을 다시 잡은 까닭', v: `기운이 한쪽으로 쏠린 사주가 아니라서 ${sd.geukguk.basis || '월지 본기로 다시 잡았어요'}` });
   }
   const rel = (sd.relations || []).map((r) => r.text).join(' · ');
   rows.push({ k: '기둥 사이', v: rel || '합·충이 되는 조합이 없어요' });
@@ -99,7 +99,7 @@ export function evidenceRows(app, key = 'today-1') {
       break;
     case 'today-4': {
       const w = app.dailyWellbeing;
-      extra.push({ k: '체질 기준', v: w ? `내 판에서 ${w.from === 'yongsin' ? '살리는 기운' : '비어 있는 기운'}인 ${el(w.element)}을 체질 기준으로 잡았어요.` : '' });
+      extra.push({ k: '체질 기준', v: w ? `내 사주에서 ${w.from === 'yongsin' ? '살리는 기운' : '비어 있는 기운'}인 ${el(w.element)}을 체질 기준으로 잡았어요.` : '' });
       if (w?.today?.relation?.label) extra.push({ k: '오늘 컨디션의 근거', v: `오늘 일진과 내 일간의 관계가 ${w.today.relation.label}이라 컨디션을 그쪽으로 봤어요.` });
       break;
     }

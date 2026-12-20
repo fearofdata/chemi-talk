@@ -594,7 +594,7 @@ function todayPeoplePage(app) {
     ${card(`${lab('사람 만나고 톡할 때')}
       <div class="pt-rows">
         ${rowLine('말투', talk.body, 64)}
-        ${rowLine('금기', words.body, 64)}
+        ${rowLine('삼갈 말', words.body, 64)}
       </div>`,
     { cls: 'pt-slim', tap: 'today-people', tapLabel: '펼쳐서 보기' })}
     ${card(`${lab('오늘 컨디션', 'var(--pt-earth)')}
@@ -747,7 +747,7 @@ function meTenGodPage(app) {
     { tilt: 'l2', cls: 'pt-slim', tap: 'me-ilju', tapAt: 'l', tapLabel: '펼쳐서 보기' })}
     ${card(`${lab('신살 · 핵심', 'var(--pt-earth)')}
       <div class="pt-tags">${salChips || '<span class="pt-chip">눈에 띄는 신살은 없어요</span>'}</div>
-      ${core[0] ? `<div class="pt-sub">${es(clip(core[0].plain, 70))}</div>` : `<div class="pt-sub">${es('이 판에서는 크게 튀는 신살 없이 담백한 편이에요.')}</div>`}`,
+      ${core[0] ? `<div class="pt-sub">${es(clip(core[0].plain, 70))}</div>` : `<div class="pt-sub">${es('이 사주에서는 크게 튀는 신살 없이 담백한 편이에요.')}</div>`}`,
     { tilt: 'r2', cls: 'pt-slim', style: 'background:var(--pt-earth-bg)' })}
     ${card(`${lab('다섯 갈래, 한 줄 뜻', 'var(--pt-earth)')}
       <div class="pt-sub">내 힘은 내 몫을 챙기고 버티는 힘, 표현은 안에 있는 걸 꺼내 보여주는 힘이에요. 돈은 현실로 잡아 손에 쥐는 힘, 규칙은 평가와 기준 안에서 서는 힘, 배움은 받아들이고 채우는 힘이에요.</div>`,

@@ -14,7 +14,7 @@
  *  · 카드 하나가 곧 버튼인 자리(체크리스트)는 카드 전체가 눌린다.
  */
 import { ELEMENT_LABEL } from '../core/saju.js';
-import { CALM, DAY_CHECK } from '../content/trust.js';
+import { CALM, DAY_CHECK, scoreCalm } from '../content/trust.js';
 import { DAY_DO, DAY_AVOID } from '../content/calendar.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { SAMPLE_PEOPLE } from '../content/samples.js';
@@ -177,7 +177,7 @@ export function flowToday(app) {
       span: 'wide',
       label: '점수 읽는 법',
       big: '오늘 점수는 이렇게 계산했어요',
-      body: CP(CALM.score) + CACT([FBTN('사주 근거', 'open-why', 'data-why="today-1"'), FBTN('처방 전체 보기', 'open-prescription')]),
+      body: CP(scoreCalm(h.score)) + CACT([FBTN('사주 근거', 'open-why', 'data-why="today-1"'), FBTN('처방 전체 보기', 'open-prescription')]),
     }),
   ]);
 
@@ -239,13 +239,10 @@ export function flowToday(app) {
     }),
   ]);
 
-  /* 04 사람 만날 때 */
-  const peopleLinks = (peopleMatch.links || []).length
-    ? `<div class="bn-ppl">${peopleMatch.links.map((l) => `<button type="button" class="bn-ppl-i ${l.role}" data-act="open-person" data-id="${d.esc(l.id)}"><b>${es(l.name)}</b><span>${l.score}점 · ${es(l.line)}</span></button>`).join('')}</div>`
-    : (peopleMatch.empty ? CNOTE(peopleMatch.empty) : '');
+  /* 04 사람 만날 때 — 다른 사람 이름 없이 오행·기운 설명만 */
   const g4 = group('energy', '04', '사람 만날 때', [
     fcard({ tone: 'c-lav', span: 'wide', label: '오늘 잘 먹히는 톡 말투', big: `<span class="bn-cv">${es(splitSent(talk.body)[0])}</span>`, body: CP(splitSent(talk.body)[1]) || (talk.body ? '' : CP('')) }),
-    fcard({ tone: 'c-white', span: 'wide', label: '잘 붙는 사람 · 피할 사람', big: `<span class="bn-cv sm">${es(splitSent(peopleMatch.body)[0])}</span>`, body: CP(splitSent(peopleMatch.body)[1]) + peopleLinks }),
+    fcard({ tone: 'c-white', span: 'wide', label: '잘 붙는 사람 · 피할 사람', big: `<span class="bn-cv sm">${es(splitSent(peopleMatch.body)[0])}</span>`, body: CP(splitSent(peopleMatch.body)[1]) }),
     ...attract.map((r, i) => fcard({
       tone: i === 0 ? 'c-lime' : 'c-white',
       label: r.k,
@@ -253,7 +250,7 @@ export function flowToday(app) {
       body: CP(splitSent(r.v)[1]),
     })),
     fcard({ tone: 'c-white', label: '누가 건드려도 넘기는 법', big: `<span class="bn-cv sm">${es(splitSent(handle.body)[0])}</span>`, body: CP(splitSent(handle.body)[1]) }),
-    fcard({ tone: 'c-ink', label: '입 밖에 내지 말 말', big: `<span class="bn-cv sm">${es(splitSent(words.body)[0])}</span>`, body: CP(splitSent(words.body)[1]) }),
+    fcard({ tone: 'c-ink', label: '삼갈 말', big: `<span class="bn-cv sm">${es(splitSent(words.body)[0])}</span>`, body: CP(splitSent(words.body)[1]) }),
     fcard({ tone: 'c-lav', span: 'wide', label: '겉과 속이 다른 이유', big: `<span class="bn-cv sm">${es(splitSent(gapIt.body)[0])}</span>`, body: CP(splitSent(gapIt.body)[1]), foot: '' }),
     fcard({ tone: 'c-white', span: 'wide', label: '더 보기',
       big: '이 사람과 케미 열어보기', body: CACT([FBTN('케미 보기', 'go-chemi'), FBTN('사주 근거', 'open-why', 'data-why="today-3"')]) }),
@@ -285,7 +282,7 @@ export function flowToday(app) {
         tone: 'c-el',
         span: 'wide',
         style: faceVars(sd.yongsin?.element || w.element),
-        label: '오늘 챙길 색 · 방위 · 자리',
+        label: '오늘 챙길 색 · 방위 · 장소',
         big: `<span class="bn-cv">${es((bite.chips || []).map((c) => c.v).join(' · ') || '색과 방위')}</span>`,
         body: CTAGS(bite.chips),
       }),
@@ -538,7 +535,7 @@ export function flowMe(app) {
     fcard({ tone: 'c-white', label: '컨디션', big: `<span class="bn-cv sm">${es(splitSent(sd.weak?.life?.condition)[0])}</span>`, body: CP(splitSent(sd.weak?.life?.condition)[1]) }),
     fcard({ tone: 'c-white', label: '사람 사이', big: `<span class="bn-cv sm">${es(splitSent(sd.weak?.life?.relation)[0])}</span>`, body: CP(splitSent(sd.weak?.life?.relation)[1]) }),
     fcard({ tone: 'c-white', label: '일할 때', big: `<span class="bn-cv sm">${es(splitSent(sd.weak?.life?.work)[0])}</span>`, body: CP(splitSent(sd.weak?.life?.work)[1]) }),
-    fcard({ tone: 'c-tint', label: '겹쳐 비는 자리', big: `<span class="bn-cv sm">${es((sd.weak?.also || []).join(' · '))}</span>`, body: CP('이 자리까지 같이 비면 컨디션이 먼저 흔들려요.') }),
+    fcard({ tone: 'c-tint', label: '겹쳐 비는 기운', big: `<span class="bn-cv sm">${es((sd.weak?.also || []).join(' · '))}</span>`, body: CP('이 기운까지 같이 비면 컨디션이 먼저 흔들려요.') }),
     fcard({ tone: 'c-lime', span: 'wide', label: '채우는 법', big: `<span class="bn-cv">${es((sd.weak?.fills || [])[0])}</span>`, body: CLIST((sd.weak?.fills || []).slice(1)) }),
     fcard({ tone: 'c-white', span: 'wide', label: '더 보기',
       big: '약점 근거 보기', body: CACT([FBTN('사주 근거', 'open-why', 'data-why="me-6"'), FBTN('오늘 보기', 'go-today')]) }),
@@ -659,9 +656,9 @@ export function flowChemi(app) {
       big: `<span class="bn-cv">${es(splitSent(meet.tip)[0])}</span>`,
       body: CP(splitSent(meet.tip)[1]),
     }),
-    fcard({ tone: 'c-white', span: 'wide', label: '채워주는 자리', big: `<span class="bn-cv sm">${es((origin.fill || [])[0])}</span>`, body: CLIST((origin.fill || []).slice(1, 2)) }),
+    fcard({ tone: 'c-white', span: 'wide', label: '채워주는 점', big: `<span class="bn-cv sm">${es((origin.fill || [])[0])}</span>`, body: CLIST((origin.fill || []).slice(1, 2)) }),
     (origin.joins || []).length
-      ? fcard({ tone: 'c-white', span: 'wide', label: '기둥이 만나는 자리', big: `<span class="bn-cv sm">${es(origin.joins[0])}</span>`, body: CLIST(origin.joins.slice(1)) })
+      ? fcard({ tone: 'c-white', span: 'wide', label: '기둥이 만나는 방식', big: `<span class="bn-cv sm">${es(origin.joins[0])}</span>`, body: CLIST(origin.joins.slice(1)) })
       : '',
     fcard({
       tone: 'c-ink',

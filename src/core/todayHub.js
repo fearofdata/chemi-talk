@@ -12,7 +12,7 @@ import {
   WEEK_POS, WEEK_TAIL, HUB_TIME, GOLDEN_HOURS, GOLDEN_NOTE, TOMORROW,
   WORK_TAIL, WALLET, FOCUS_METHOD, DISTRACT, DISTRACT_GOD,
   GAP_INNER, GOD_MASK, GOD_HIDDEN, GAP_REL, TALK_TONE, TALK_GOD,
-  ELEMENT_WORD, PERSON_LINE, ATTRACT, HELPFUL, HANDLE, WORDS,
+  ELEMENT_WORD, ATTRACT, HELPFUL, HANDLE, WORDS,
   CHANCE, ACTIONS, EMPTY_TIPS, FOOD, BITE_TAIL, AMULET, NIGHT,
 } from '../content/todayHub.js';
 
@@ -105,26 +105,8 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
   /* ── 사람 ── */
   const goodEl = supporterOf(me.dayElement);
   const badEl = presserOf(me.dayElement);
+  /* 오늘 탭은 나 혼자의 운세 — 다른 사람 이름은 쓰지 않고 오행·기운 기준 설명만 둔다 */
   const peopleBody = `오늘은 ${ELEMENT_WORD[goodEl]} 사람이 잘 붙고, ${ELEMENT_WORD[badEl]} 사람과는 말이 엇갈리기 쉬워요.`;
-  const links = [];
-  if (daily?.nice) {
-    links.push({
-      role: 'good',
-      id: daily.nice.person.id,
-      name: daily.nice.person.name,
-      score: daily.nice.score,
-      line: pickFor(PERSON_LINE.good, `person-good-${daily.nice.person.id}`),
-    });
-  }
-  if (daily?.worst && daily.worst.person.id !== daily.nice?.person.id) {
-    links.push({
-      role: 'caution',
-      id: daily.worst.person.id,
-      name: daily.worst.person.name,
-      score: daily.worst.score,
-      line: pickFor(PERSON_LINE.caution, `person-bad-${daily.worst.person.id}`),
-    });
-  }
 
   /* ── 오늘 해치울 작은 것 3개 ── */
   const pool = ACTIONS[key];
@@ -138,7 +120,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
   /* 신호등은 점수 등급 하나로만 정한다 — 같은 날 오늘 탭과 달력이 다른 신호를 내지 않게 */
   const decCode = decisionOf(t.score);
   const decWhy = decision.code === decCode ? decision.lines : (DECISION_WHY[decCode] || decision.lines);
-  const decLabel = decCode === 'O' ? '밀어도 됨' : decCode === '△' ? '확인하고 결정' : '오늘은 미루기';
+  const decLabel = decCode === 'O' ? '진행해도 됨' : decCode === '△' ? '확인하고 결정' : '오늘은 미루기';
   const golden = GOLDEN_HOURS[stemEl] || GOLDEN_HOURS.수;
 
   const chapters = [
@@ -181,17 +163,17 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
         {
           key: 'worktime',
           title: '오늘 일 · 결정 타이밍',
-          body: avoidRepeat(fortune?.points?.[0]?.v || '', pickFor(WORK_TAIL[key], 'work')),
+          body: pickFor(WORK_TAIL[key], 'work'),
         },
         {
           key: 'money',
           title: '지갑 조심할 순간',
-          body: avoidRepeat(fortune?.points?.[1]?.v || '', pickFor(WALLET[key], 'money')),
+          body: pickFor(WALLET[key], 'money'),
         },
         {
           key: 'focus',
-          title: '오늘 집중 잘 되는 자리',
-          body: `자리는 ${fortune?.lucky?.place || '조용한 자리'}. ${pickFor(FOCUS_METHOD[key], 'focus')}`,
+          title: '오늘 집중 잘 되는 곳',
+          body: `집중이 잘 되는 곳은 ${fortune?.lucky?.place || '조용한 곳'}. ${pickFor(FOCUS_METHOD[key], 'focus')}`,
         },
         {
           key: 'distract',
@@ -218,8 +200,6 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
           key: 'people-match',
           title: '오늘 잘 붙는 사람 · 피할 사람',
           body: peopleBody,
-          links,
-          empty: links.length ? '' : '내 사람들을 등록하면 오늘 누구랑 잘 붙는지 이름으로 짚어줘요.',
         },
         {
           key: 'attract',
@@ -236,7 +216,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
         },
         {
           key: 'words',
-          title: '오늘 입 밖에 내지 말 말',
+          title: '오늘 삼갈 말',
           body: pickFor(WORDS[key], 'words'),
         },
       ],
@@ -267,7 +247,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
           chips: [
             { k: '색', v: fortune?.lucky?.color || '파랑' },
             { k: '방향', v: fortune?.lucky?.direction || '북쪽' },
-            { k: '장소', v: fortune?.lucky?.place || '조용한 자리' },
+            { k: '장소', v: fortune?.lucky?.place || '조용한 곳' },
           ],
         },
         {

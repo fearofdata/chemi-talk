@@ -73,7 +73,7 @@ export function buildPillarNarrative(me, adv) {
       label: pos.label,
       field: pos.field,
       stage: pos.stage,
-      headline: block ? block.title : '담백하게 이어지는 자리',
+      headline: block ? block.title : '담백하게 이어지는 결',
       body: block ? block.body : '',
       clause: block ? block.clause : '담백하게 이어지는 자리',
       hidden,
@@ -110,7 +110,6 @@ export function buildPillarNarrative(me, adv) {
 
   const p3 = fill(SUMMARY.fill, {
     lacking: ELEMENT_LABEL[lacking] || lacking,
-    lackLine: trait.lackLife ? trait.lackLife.work : trait.lack,
     firstFill: (trait.fills && trait.fills[0]) || '산책 한 번',
   });
 
@@ -142,7 +141,7 @@ export function buildSinsalNarrative(me, adv) {
     tier,
     good: true,
     plain: name.replace(/살$/, ''),
-    desc: '이 판에서 눈에 띄는 자리예요.',
+    desc: '이 사주에서 눈에 띄는 자리예요.',
     at: '이 자리에서는 내 생활 방식에 맞춰 쓰면 편해요.',
   });
 
@@ -192,7 +191,7 @@ export function buildSinsalNarrative(me, adv) {
   let close;
   if (!all.length) close = SINSAL_STORY.closeEmpty;
   else if (hardCore.length && goodCore.length) {
-    const hardName = firstHard ? firstHard.name : '칼 같은 기운';
+    const hardName = firstHard ? firstHard.name : '결단이 센 기운';
     close = SINSAL_STORY.closeMixed
       .replaceAll('{dayName}', dayNames[0] || (all[0] && all[0].name) || '이 자리')
       .replaceAll('{hardName}', hardName)

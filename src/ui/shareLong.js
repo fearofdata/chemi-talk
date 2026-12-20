@@ -867,7 +867,7 @@ export function drawTodayLong(canvas, data) {
       f.lab('사람 만날 때', C.waterInk);
       miniBlock(f, '오늘 잘 먹히는 말투', t.people.talk);
       miniBlock(f, '누가 건드려도 넘기는 법', t.people.handle);
-      miniBlock(f, '입 밖에 내지 말 말', t.people.words, C.fireInk);
+      miniBlock(f, '삼갈 말', t.people.words, C.fireInk);
     }));
   }
   pushBlk(blocks, makeCard(ctx, { bg: C.fireBg, tilt: 0.5, stamp: '주의' }, (f) => {
@@ -1185,7 +1185,7 @@ export function drawChemiLong(canvas, data) {
     f.sub(data.meet.line, { size: 30, mt: 8 });
     if (data.meet.tip) f.hand(`요령 — ${data.meet.tip}`, { mt: 14 });
     if (data.fill.length) {
-      f.lab('비어 있는 자리', C.earth);
+      f.lab('비어 있는 칸', C.earth);
       f.list(data.fill, { mark: '·', markW: 28, size: 30 });
     }
   }));

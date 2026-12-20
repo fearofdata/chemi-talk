@@ -1,5 +1,5 @@
 /**
- * '내 사주' 탭 조립 — 내 사주 판 · 나를 돕는 무기 · 인생 큰 운
+ * '내 사주' 탭 조립 — 내 사주 풀이 · 나를 돕는 무기 · 인생 큰 운
  * 계산은 core/saju.js(원국) + core/sajuEngine.js(격국·용신·신강·12운성·지장간·신살·대운·공망),
  * 문구는 content/sajuReport.js · tenGods.js · sajuAdvanced.js.
  */
@@ -26,7 +26,7 @@ const MONEY_TIP = {
   화: '사람과 콘텐츠처럼 드러나는 것에 쓴 돈이 제일 잘 돌아와요.',
   토: '부동산과 생활 기반처럼 눈에 보이는 자산이 맞아요.',
   금: '계약과 거래처럼 정리되는 돈이 맞아요. 대신 조건은 꼭 문서로 남기세요.',
-  수: '정보와 판을 읽어서 버는 쪽이 맞아요. 대신 새는 지출을 먼저 막으세요.',
+  수: '정보를 읽고 때를 보아서 버는 쪽이 맞아요. 대신 새는 지출을 먼저 막으세요.',
 };
 
 const PEOPLE_TIP = {
@@ -304,7 +304,7 @@ export function buildSajuDetail(me, flow, adv) {
 
   /* ── 신살 ── */
   const salRows = (list, tier) => list.map((name) => {
-    const info = SINSAL_INFO[name] || { good: tier === 'core', plain: name.replace(/살$/, ''), desc: '이 판에서 눈에 띄는 자리예요.' };
+    const info = SINSAL_INFO[name] || { good: tier === 'core', plain: name.replace(/살$/, ''), desc: '이 사주에서 눈에 띄는 자리예요.' };
     return { name, tier, good: info.good, plain: info.plain, desc: info.desc };
   });
   const sinsalCore = salRows(advanced?.sinsal?.core || [], 'core');
@@ -385,7 +385,7 @@ export function buildSajuDetail(me, flow, adv) {
       : {
         element: '',
         label: ELEMENT_LABEL[weakEl],
-        why: `지금 네 판에서 제일 비어 있는 쪽이 ${ELEMENT_LABEL[weakEl]} 기운이에요. 그쪽을 채우는 게 균형에 맞아요.`,
+        why: `지금 네 사주에서 제일 비어 있는 쪽이 ${ELEMENT_LABEL[weakEl]} 기운이에요. 그쪽을 채우는 게 균형에 맞아요.`,
         how: ELEMENT_TRAIT[weakEl].fills,
         stems: [],
       },
