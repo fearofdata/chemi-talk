@@ -449,6 +449,20 @@ function chipB(Q) { return `${Q.name} · ${Q.p.dayStem}${Q.p.dayElement} 일간 
 function lackChip(P) { return `${GOD_WORD[P.lack]} ${P.lackN}`; }
 
 const praiseLine = (g) => `${PROFILE[g].praise} 한 마디`;
+
+/* 관계 갈래별 한 마디 · 분위기 — 직장·가족·친구에는 연애 표현(손 잡기·설렘)을 쓰지 않는다 */
+const HAND_BY_FAM = {
+  work: { 비겁: '한 번 믿고 맡겨주면 끝까지 가요', 식상: '결과물부터 봐주면 신이 나요', 재성: '숫자와 결과로 보여주면 통해요', 관성: '순서와 기준을 지켜 주면 열려요', 인성: '차분히 들어주면 마음이 열려요' },
+  family: { 비겁: '자기 방식대로 해야 편해요', 식상: '반응해 주면 금방 풀려요', 재성: '챙겨 주는 모습이 먼저예요', 관성: '예의를 갖추면 마음이 열려요', 인성: '천천히 들어주면 마음이 열려요' },
+  friend: { 비겁: '한 번 믿어주면 끝까지 가요', 식상: '한 번 웃어주면 금방 풀려요', 재성: '챙겨 주는 게 먼저예요', 관성: '선은 지켜주면 편해요', 인성: '천천히 들어주면 마음이 열려요' },
+};
+const MOOD_BY_FAM = {
+  work: { 비겁: '말보다 먼저 나서는 추진력', 식상: '센스로 풀어내는 분위기', 재성: '숫자와 결과로 정리하는 안정감', 관성: '기준과 순서로 잡는 신뢰', 인성: '설명과 정리로 채우는 여유' },
+  family: { 비겁: '자기 방식대로 챙기는 투박한 정', 식상: '말과 웃음으로 푸는 분위기', 재성: '필요한 걸 미리 챙기는 살뜰함', 관성: '예의로 지키는 안정감', 인성: '들어주고 품어 주는 넉넉함' },
+  friend: { 비겁: '먼저 나서는 의리', 식상: '떠들며 푸는 분위기', 재성: '알뜰하게 챙기는 감각', 관성: '선을 지키는 편안함', 인성: '오래 들어주는 여유' },
+};
+const handFor = (g, fam) => (fam === 'love' ? PROFILE[g].hand : (HAND_BY_FAM[fam] || HAND_BY_FAM.friend)[g]);
+const moodFor = (g, fam) => (fam === 'love' ? PROFILE[g].mood : (MOOD_BY_FAM[fam] || MOOD_BY_FAM.friend)[g]);
 const ieyo = (w) => `${w}${josaPart(w, '이에요', '예요')}`;
 const ira = (w) => `${w}${josaPart(w, '이라', '라')}`;
 const bgPhrase = (god) => BRANCH_GOD_PHRASE[god] || '제 결대로 움직이는 쪽';
@@ -974,14 +988,14 @@ function detail1(C) {
         v: { love: PROFILE[P.dom].love, work: PROFILE[P.dom].work, family: PROFILE[P.dom].family, friend: PROFILE[P.dom].friend }[fam],
         p: `${GOD_WORD[P.dom]}이 ${P.domN}개라 ${PROFILE[P.dom].trait}. ${GOD_WORD[P.lack]}이 ${P.lackN}개라 ${PROFILE[P.lack].lackLine}.`,
         why: `${a.dayStem}${a.dayElement} 일간에 ${GOD_WORD[P.dom]}이 ${P.domN}개로 받쳐 주고, 일지 ${a.dayBranch}(${elLab(P.dayBranchEl)})에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
-        hand: `“${PROFILE[P.dom].hand}”`,
+        hand: `“${handFor(P.dom, fam)}”`,
       },
       {
         k: `${b.name}의 ${pomWord} — ${GOD_WORD[Q.dom]} ${Q.domN} · ${GOD_WORD[Q.lack]} ${Q.lackN} · 일지 ${Q.dayBranchGod}`,
         v: { love: PROFILE[Q.dom].love, work: PROFILE[Q.dom].work, family: PROFILE[Q.dom].family, friend: PROFILE[Q.dom].friend }[fam],
         p: `${GOD_WORD[Q.dom]}이 ${Q.domN}개라 ${PROFILE[Q.dom].trait}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
         why: `${b.dayStem}${b.dayElement} 일간에 ${GOD_WORD[Q.dom]}이 ${Q.domN}개로 받쳐 주고, 일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
-        hand: `“${PROFILE[Q.dom].hand}”`,
+        hand: `“${handFor(Q.dom, fam)}”`,
       },
       {
         k: salK, bg: '#fef3c7',
@@ -989,7 +1003,7 @@ function detail1(C) {
         p: `${salSentence} 일지 ${josa(a.dayBranch, '과', '와')} ${josa(b.dayBranch, '이', '가')} 만나 ${ps.brLong}. ${ps.elLong}.`,
         rows: [
           [rowsHead, `${a.name} ${C.s.roleLine?.me || ''} · ${b.name} ${C.s.roleLine?.other || ''}`.trim()],
-          [rowMood, `${PROFILE[P.dom].mood} · ${PROFILE[Q.dom].mood}`],
+          [rowMood, `${moodFor(P.dom, fam)} · ${moodFor(Q.dom, fam)}`],
           ['템포', `${golden || daily.timeLabel}에 꺼내고 ${avoidHour || '좋지 않은 때'}엔 한 박자 두기`],
           ['한 마디', `“${daily.opener}”`],
         ],
@@ -1066,14 +1080,14 @@ function detail3(C) {
         v: praiseLine(P.dom),
         p: `${PROFILE[P.dom].trait}. ${PROFILE[P.dom].want}이 커서 이 한 마디에 마음이 열려요.`,
         why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
-        hand: `“${PROFILE[P.dom].hand}”`,
+        hand: `“${handFor(P.dom, fam)}”`,
       },
       {
         k: `${b.name} 쪽이 ${verb} 한 수`,
         v: praiseLine(Q.dom),
         p: `${PROFILE[Q.dom].trait}. ${PROFILE[Q.dom].want}이 커서 이 한 마디에 마음이 열려요.`,
         why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
-        hand: `“${PROFILE[Q.dom].hand}”`,
+        hand: `“${handFor(Q.dom, fam)}”`,
       },
       {
         k: '오늘 바로 써먹을 한 수', bg: '#fef3c7',
@@ -1105,7 +1119,7 @@ function detail4(C) {
         v: praiseLine(P.dom),
         p: `${PROFILE[P.dom].trait}. ${PROFILE[P.dom].need}.`,
         why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}${ira('쪽')}, 그 결을 건드리지 않는 쪽이 빨리 풀려요.`,
-        hand: `“${PROFILE[P.dom].hand}”`,
+        hand: `“${handFor(P.dom, fam)}”`,
         hand: `“${PROFILE[P.dom].hand}”`,
       },
       {
@@ -1113,7 +1127,7 @@ function detail4(C) {
         v: praiseLine(Q.dom),
         p: `${PROFILE[Q.dom].trait}. ${PROFILE[Q.dom].need}.`,
         why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}${ira('쪽')}, 그 결을 건드리지 않는 쪽이 빨리 풀려요.`,
-        hand: `“${PROFILE[Q.dom].hand}”`,
+        hand: `“${handFor(Q.dom, fam)}”`,
       },
       {
         k: '오늘 화해 타이밍', bg: '#dcfce7',
@@ -1249,7 +1263,7 @@ function detail7(C) {
 
 /* ⑧ 같이 결정할 때 역할 */
 function detail8(C) {
-  const { a, b, P, Q, pair, ps, daily, golden, avoidHour, today, s } = C;
+  const { a, b, fam, P, Q, pair, ps, daily, golden, avoidHour, today, s } = C;
   const roleLine = s.roleLine || {};
   const tg = pair?.tenGod || ps.tenGodAB;
   return {
@@ -1267,14 +1281,14 @@ function detail8(C) {
         v: roleLine.me || '조율자',
         p: `${PROFILE[P.dom].trait}. ${PROFILE[P.dom].work}.`,
         why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}이에요.`,
-        hand: `“${PROFILE[P.dom].hand}”`,
+        hand: `“${handFor(P.dom, fam)}”`,
       },
       {
         k: `${b.name} 쪽 역할`,
         v: roleLine.other || '추진가',
         p: `${PROFILE[Q.dom].trait}. ${PROFILE[Q.dom].work}.`,
         why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}이에요.`,
-        hand: `“${PROFILE[Q.dom].hand}”`,
+        hand: `“${handFor(Q.dom, fam)}”`,
       },
       {
         k: '둘이 정할 때 한 수', bg: '#fef3c7',

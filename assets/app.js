@@ -14420,6 +14420,18 @@
     return `${GOD_WORD[P2.lack]} ${P2.lackN}`;
   }
   var praiseLine = (g2) => `${PROFILE[g2].praise} \uD55C \uB9C8\uB514`;
+  var HAND_BY_FAM = {
+    work: { \uBE44\uAC81: "\uD55C \uBC88 \uBBFF\uACE0 \uB9E1\uACA8\uC8FC\uBA74 \uB05D\uAE4C\uC9C0 \uAC00\uC694", \uC2DD\uC0C1: "\uACB0\uACFC\uBB3C\uBD80\uD130 \uBD10\uC8FC\uBA74 \uC2E0\uC774 \uB098\uC694", \uC7AC\uC131: "\uC22B\uC790\uC640 \uACB0\uACFC\uB85C \uBCF4\uC5EC\uC8FC\uBA74 \uD1B5\uD574\uC694", \uAD00\uC131: "\uC21C\uC11C\uC640 \uAE30\uC900\uC744 \uC9C0\uCF1C \uC8FC\uBA74 \uC5F4\uB824\uC694", \uC778\uC131: "\uCC28\uBD84\uD788 \uB4E4\uC5B4\uC8FC\uBA74 \uB9C8\uC74C\uC774 \uC5F4\uB824\uC694" },
+    family: { \uBE44\uAC81: "\uC790\uAE30 \uBC29\uC2DD\uB300\uB85C \uD574\uC57C \uD3B8\uD574\uC694", \uC2DD\uC0C1: "\uBC18\uC751\uD574 \uC8FC\uBA74 \uAE08\uBC29 \uD480\uB824\uC694", \uC7AC\uC131: "\uCC59\uACA8 \uC8FC\uB294 \uBAA8\uC2B5\uC774 \uBA3C\uC800\uC608\uC694", \uAD00\uC131: "\uC608\uC758\uB97C \uAC16\uCD94\uBA74 \uB9C8\uC74C\uC774 \uC5F4\uB824\uC694", \uC778\uC131: "\uCC9C\uCC9C\uD788 \uB4E4\uC5B4\uC8FC\uBA74 \uB9C8\uC74C\uC774 \uC5F4\uB824\uC694" },
+    friend: { \uBE44\uAC81: "\uD55C \uBC88 \uBBFF\uC5B4\uC8FC\uBA74 \uB05D\uAE4C\uC9C0 \uAC00\uC694", \uC2DD\uC0C1: "\uD55C \uBC88 \uC6C3\uC5B4\uC8FC\uBA74 \uAE08\uBC29 \uD480\uB824\uC694", \uC7AC\uC131: "\uCC59\uACA8 \uC8FC\uB294 \uAC8C \uBA3C\uC800\uC608\uC694", \uAD00\uC131: "\uC120\uC740 \uC9C0\uCF1C\uC8FC\uBA74 \uD3B8\uD574\uC694", \uC778\uC131: "\uCC9C\uCC9C\uD788 \uB4E4\uC5B4\uC8FC\uBA74 \uB9C8\uC74C\uC774 \uC5F4\uB824\uC694" }
+  };
+  var MOOD_BY_FAM = {
+    work: { \uBE44\uAC81: "\uB9D0\uBCF4\uB2E4 \uBA3C\uC800 \uB098\uC11C\uB294 \uCD94\uC9C4\uB825", \uC2DD\uC0C1: "\uC13C\uC2A4\uB85C \uD480\uC5B4\uB0B4\uB294 \uBD84\uC704\uAE30", \uC7AC\uC131: "\uC22B\uC790\uC640 \uACB0\uACFC\uB85C \uC815\uB9AC\uD558\uB294 \uC548\uC815\uAC10", \uAD00\uC131: "\uAE30\uC900\uACFC \uC21C\uC11C\uB85C \uC7A1\uB294 \uC2E0\uB8B0", \uC778\uC131: "\uC124\uBA85\uACFC \uC815\uB9AC\uB85C \uCC44\uC6B0\uB294 \uC5EC\uC720" },
+    family: { \uBE44\uAC81: "\uC790\uAE30 \uBC29\uC2DD\uB300\uB85C \uCC59\uAE30\uB294 \uD22C\uBC15\uD55C \uC815", \uC2DD\uC0C1: "\uB9D0\uACFC \uC6C3\uC74C\uC73C\uB85C \uD478\uB294 \uBD84\uC704\uAE30", \uC7AC\uC131: "\uD544\uC694\uD55C \uAC78 \uBBF8\uB9AC \uCC59\uAE30\uB294 \uC0B4\uB730\uD568", \uAD00\uC131: "\uC608\uC758\uB85C \uC9C0\uD0A4\uB294 \uC548\uC815\uAC10", \uC778\uC131: "\uB4E4\uC5B4\uC8FC\uACE0 \uD488\uC5B4 \uC8FC\uB294 \uB109\uB109\uD568" },
+    friend: { \uBE44\uAC81: "\uBA3C\uC800 \uB098\uC11C\uB294 \uC758\uB9AC", \uC2DD\uC0C1: "\uB5A0\uB4E4\uBA70 \uD478\uB294 \uBD84\uC704\uAE30", \uC7AC\uC131: "\uC54C\uB730\uD558\uAC8C \uCC59\uAE30\uB294 \uAC10\uAC01", \uAD00\uC131: "\uC120\uC744 \uC9C0\uD0A4\uB294 \uD3B8\uC548\uD568", \uC778\uC131: "\uC624\uB798 \uB4E4\uC5B4\uC8FC\uB294 \uC5EC\uC720" }
+  };
+  var handFor = (g2, fam) => fam === "love" ? PROFILE[g2].hand : (HAND_BY_FAM[fam] || HAND_BY_FAM.friend)[g2];
+  var moodFor = (g2, fam) => fam === "love" ? PROFILE[g2].mood : (MOOD_BY_FAM[fam] || MOOD_BY_FAM.friend)[g2];
   var ira = (w2) => `${w2}${josaPart(w2, "\uC774\uB77C", "\uB77C")}`;
   var bgPhrase = (god) => BRANCH_GOD_PHRASE[god] || "\uC81C \uACB0\uB300\uB85C \uC6C0\uC9C1\uC774\uB294 \uCABD";
   function gapsOf(C4) {
@@ -14911,14 +14923,14 @@
           v: { love: PROFILE[P2.dom].love, work: PROFILE[P2.dom].work, family: PROFILE[P2.dom].family, friend: PROFILE[P2.dom].friend }[fam],
           p: `${GOD_WORD[P2.dom]}\uC774 ${P2.domN}\uAC1C\uB77C ${PROFILE[P2.dom].trait}. ${GOD_WORD[P2.lack]}\uC774 ${P2.lackN}\uAC1C\uB77C ${PROFILE[P2.lack].lackLine}.`,
           why: `${a2.dayStem}${a2.dayElement} \uC77C\uAC04\uC5D0 ${GOD_WORD[P2.dom]}\uC774 ${P2.domN}\uAC1C\uB85C \uBC1B\uCCD0 \uC8FC\uACE0, \uC77C\uC9C0 ${a2.dayBranch}(${elLab(P2.dayBranchEl)})\uC5D0 ${P2.dayBranchGod}${josaPart(P2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(P2.dayBranchGod)}${josaPart("\uCABD", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`,
-          hand: `\u201C${PROFILE[P2.dom].hand}\u201D`
+          hand: `\u201C${handFor(P2.dom, fam)}\u201D`
         },
         {
           k: `${b2.name}\uC758 ${pomWord} \u2014 ${GOD_WORD[Q2.dom]} ${Q2.domN} \xB7 ${GOD_WORD[Q2.lack]} ${Q2.lackN} \xB7 \uC77C\uC9C0 ${Q2.dayBranchGod}`,
           v: { love: PROFILE[Q2.dom].love, work: PROFILE[Q2.dom].work, family: PROFILE[Q2.dom].family, friend: PROFILE[Q2.dom].friend }[fam],
           p: `${GOD_WORD[Q2.dom]}\uC774 ${Q2.domN}\uAC1C\uB77C ${PROFILE[Q2.dom].trait}. ${GOD_WORD[Q2.lack]}\uC774 ${Q2.lackN}\uAC1C\uB77C ${PROFILE[Q2.lack].lackLine}.`,
           why: `${b2.dayStem}${b2.dayElement} \uC77C\uAC04\uC5D0 ${GOD_WORD[Q2.dom]}\uC774 ${Q2.domN}\uAC1C\uB85C \uBC1B\uCCD0 \uC8FC\uACE0, \uC77C\uC9C0 ${b2.dayBranch}(${elLab(Q2.dayBranchEl)})\uC5D0 ${Q2.dayBranchGod}${josaPart(Q2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(Q2.dayBranchGod)}${josaPart("\uCABD", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`,
-          hand: `\u201C${PROFILE[Q2.dom].hand}\u201D`
+          hand: `\u201C${handFor(Q2.dom, fam)}\u201D`
         },
         {
           k: salK,
@@ -14927,7 +14939,7 @@
           p: `${salSentence} \uC77C\uC9C0 ${josa(a2.dayBranch, "\uACFC", "\uC640")} ${josa(b2.dayBranch, "\uC774", "\uAC00")} \uB9CC\uB098 ${ps.brLong}. ${ps.elLong}.`,
           rows: [
             [rowsHead, `${a2.name} ${((_a = C4.s.roleLine) == null ? void 0 : _a.me) || ""} \xB7 ${b2.name} ${((_b = C4.s.roleLine) == null ? void 0 : _b.other) || ""}`.trim()],
-            [rowMood, `${PROFILE[P2.dom].mood} \xB7 ${PROFILE[Q2.dom].mood}`],
+            [rowMood, `${moodFor(P2.dom, fam)} \xB7 ${moodFor(Q2.dom, fam)}`],
             ["\uD15C\uD3EC", `${golden || daily.timeLabel}\uC5D0 \uAEBC\uB0B4\uACE0 ${avoidHour || "\uC88B\uC9C0 \uC54A\uC740 \uB54C"}\uC5D4 \uD55C \uBC15\uC790 \uB450\uAE30`],
             ["\uD55C \uB9C8\uB514", `\u201C${daily.opener}\u201D`]
           ],
@@ -15004,14 +15016,14 @@
           v: praiseLine(P2.dom),
           p: `${PROFILE[P2.dom].trait}. ${PROFILE[P2.dom].want}\uC774 \uCEE4\uC11C \uC774 \uD55C \uB9C8\uB514\uC5D0 \uB9C8\uC74C\uC774 \uC5F4\uB824\uC694.`,
           why: `\uC77C\uC9C0 ${a2.dayBranch}\uC5D0 ${P2.dayBranchGod}${josaPart(P2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(P2.dayBranchGod)}${josaPart("\uCABD", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`,
-          hand: `\u201C${PROFILE[P2.dom].hand}\u201D`
+          hand: `\u201C${handFor(P2.dom, fam)}\u201D`
         },
         {
           k: `${b2.name} \uCABD\uC774 ${verb} \uD55C \uC218`,
           v: praiseLine(Q2.dom),
           p: `${PROFILE[Q2.dom].trait}. ${PROFILE[Q2.dom].want}\uC774 \uCEE4\uC11C \uC774 \uD55C \uB9C8\uB514\uC5D0 \uB9C8\uC74C\uC774 \uC5F4\uB824\uC694.`,
           why: `\uC77C\uC9C0 ${b2.dayBranch}\uC5D0 ${Q2.dayBranchGod}${josaPart(Q2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(Q2.dayBranchGod)}${josaPart("\uCABD", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`,
-          hand: `\u201C${PROFILE[Q2.dom].hand}\u201D`
+          hand: `\u201C${handFor(Q2.dom, fam)}\u201D`
         },
         {
           k: "\uC624\uB298 \uBC14\uB85C \uC368\uBA39\uC744 \uD55C \uC218",
@@ -15043,7 +15055,7 @@
           v: praiseLine(P2.dom),
           p: `${PROFILE[P2.dom].trait}. ${PROFILE[P2.dom].need}.`,
           why: `\uC77C\uC9C0 ${a2.dayBranch}\uC5D0 ${P2.dayBranchGod}${josaPart(P2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(P2.dayBranchGod)}${ira("\uCABD")}, \uADF8 \uACB0\uC744 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uB294 \uCABD\uC774 \uBE68\uB9AC \uD480\uB824\uC694.`,
-          hand: `\u201C${PROFILE[P2.dom].hand}\u201D`,
+          hand: `\u201C${handFor(P2.dom, fam)}\u201D`,
           hand: `\u201C${PROFILE[P2.dom].hand}\u201D`
         },
         {
@@ -15051,7 +15063,7 @@
           v: praiseLine(Q2.dom),
           p: `${PROFILE[Q2.dom].trait}. ${PROFILE[Q2.dom].need}.`,
           why: `\uC77C\uC9C0 ${b2.dayBranch}\uC5D0 ${Q2.dayBranchGod}${josaPart(Q2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(Q2.dayBranchGod)}${ira("\uCABD")}, \uADF8 \uACB0\uC744 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uB294 \uCABD\uC774 \uBE68\uB9AC \uD480\uB824\uC694.`,
-          hand: `\u201C${PROFILE[Q2.dom].hand}\u201D`
+          hand: `\u201C${handFor(Q2.dom, fam)}\u201D`
         },
         {
           k: "\uC624\uB298 \uD654\uD574 \uD0C0\uC774\uBC0D",
@@ -15186,7 +15198,7 @@
     };
   }
   function detail8(C4) {
-    const { a: a2, b: b2, P: P2, Q: Q2, pair: pair2, ps, daily, golden, avoidHour, today, s: s2 } = C4;
+    const { a: a2, b: b2, fam, P: P2, Q: Q2, pair: pair2, ps, daily, golden, avoidHour, today, s: s2 } = C4;
     const roleLine = s2.roleLine || {};
     const tg = (pair2 == null ? void 0 : pair2.tenGod) || ps.tenGodAB;
     return {
@@ -15205,14 +15217,14 @@
           v: roleLine.me || "\uC870\uC728\uC790",
           p: `${PROFILE[P2.dom].trait}. ${PROFILE[P2.dom].work}.`,
           why: `\uC77C\uC9C0 ${a2.dayBranch}\uC5D0 ${P2.dayBranchGod}${josaPart(P2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(P2.dayBranchGod)}\uC774\uC5D0\uC694.`,
-          hand: `\u201C${PROFILE[P2.dom].hand}\u201D`
+          hand: `\u201C${handFor(P2.dom, fam)}\u201D`
         },
         {
           k: `${b2.name} \uCABD \uC5ED\uD560`,
           v: roleLine.other || "\uCD94\uC9C4\uAC00",
           p: `${PROFILE[Q2.dom].trait}. ${PROFILE[Q2.dom].work}.`,
           why: `\uC77C\uC9C0 ${b2.dayBranch}\uC5D0 ${Q2.dayBranchGod}${josaPart(Q2.dayBranchGod, "\uC774", "\uAC00")} \uAE54\uB824 ${bgPhrase(Q2.dayBranchGod)}\uC774\uC5D0\uC694.`,
-          hand: `\u201C${PROFILE[Q2.dom].hand}\u201D`
+          hand: `\u201C${handFor(Q2.dom, fam)}\u201D`
         },
         {
           k: "\uB458\uC774 \uC815\uD560 \uB54C \uD55C \uC218",
