@@ -16065,13 +16065,43 @@
     </div>
   </div>`;
   }
-  function pairEmptyPage(label, page2) {
-    return `<section class="pt-pg pt-grain" data-page="${page2}" data-label="${label}" data-cube="\uCF00\uBBF8">
+  function pairEmptyPage(label, page2, app2) {
+    const people = (app2 == null ? void 0 : app2.people) || [];
+    if (!people.length) {
+      return `<section class="pt-pg pt-grain" data-page="${page2}" data-label="${label}" data-cube="\uCF00\uBBF8">
     ${topRow(label, handSide("\uC0DD\uC77C\uB9CC", 18))}
     ${card(`${lab("\uC544\uC9C1 \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694")}
       <div class="pt-big">\uC0DD\uC77C \uD558\uB098\uB85C<br>\uC624\uB298 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694</div>
       <div class="pt-sub">\uC774\uB984\uACFC \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uB450 \uC0AC\uB78C \uC0AC\uC774\uAC00 \uBC14\uB85C \uB098\uC640\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</div>
       ${hand("\uCCAB \uC0AC\uB78C\uC744 \uC62C\uB824\uBCF4\uC138\uC694", 18)}`, { tilt: "l2", cls: "pt-empty", style: "background:var(--pt-earth-bg)" })}
+    <div class="pt-btnrow">
+      <button type="button" class="pt-btn" data-act="open-add">+ \uC0AC\uB78C \uCD94\uAC00</button>
+      <button type="button" class="pt-btn-sub" data-act="go-home">\uD648\uC73C\uB85C</button>
+    </div>
+  </section>`;
+    }
+    const what = label === "\uCF00\uBBF8\uAD81\uD569" ? "\uAD81\uD569" : "\uC624\uB298 \uCF00\uBBF8";
+    const goTab = label === "\uCF00\uBBF8\uAD81\uD569" ? "chemi" : "todaychemi";
+    const rows2 = people.map((p3) => {
+      var _a, _b;
+      const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p3.id]) == null ? void 0 : _b.score;
+      return `<button type="button" class="pt-person" data-act="open-person" data-id="${esc(p3.id)}" data-tab="${goTab}">
+      <span class="pt-ava" style="background:${EL_BG2[p3.dayElement] || "var(--pt-water-bg)"}">${es4(initials(p3.name))}</span>
+      <span class="pt-pinfo"><b>${es4(p3.name)}</b>
+        <span class="pt-sub">${es4(relationOf(p3))} \xB7 ${es4(birthLabel(p3.raw))}</span></span>
+      <span class="pt-pscore-wrap"><b class="pt-pscore">${score != null ? score : "\u2013"}</b><i class="pt-pscore-k">\uC624\uB298</i></span>
+    </button>`;
+    }).join("");
+    return `<section class="pt-pg pt-grain" data-page="${page2}" data-label="${label}" data-cube="\uCF00\uBBF8" data-select="you">
+    ${topRow(label, handSide("\uC0C1\uB300 \uACE0\uB974\uAE30", 18))}
+    ${card(`${lab("\uC0C1\uB300\uB97C \uACE8\uB77C \uC8FC\uC138\uC694")}
+      <div class="pt-big">\uB204\uAD6C\uC640\uC758 ${es4(what)}\uC778\uC9C0<br>\uACE8\uB77C \uC8FC\uC138\uC694</div>
+      <div class="pt-sub">\uC544\uC9C1 \uC774\uBC88\uC5D0 \uACE0\uB978 \uC0C1\uB300\uAC00 \uC5C6\uC5B4\uC694. \uB0B4 \uC0AC\uB78C\uB4E4\uC5D0\uC11C \uD55C \uBA85\uC744 \uB204\uB974\uAC70\uB098, \uC0C8 \uC0AC\uB78C \uC0DD\uC77C\uC744 \uB123\uC5B4 \uC8FC\uC138\uC694.</div>
+      ${hand("\uB204\uB974\uBA74 \uBC14\uB85C \uC5F4\uB824\uC694", 18)}`, { tilt: "l2", cls: "pt-empty", style: "background:var(--pt-earth-bg)" })}
+    <div class="pt-home-people">
+      <div class="pt-people-head"><div class="pt-lab">\uB0B4 \uC0AC\uB78C\uB4E4 \xB7 ${people.length}\uBA85</div></div>
+      <div class="pt-people">${rows2}</div>
+    </div>
     <div class="pt-btnrow">
       <button type="button" class="pt-btn" data-act="open-add">+ \uC0AC\uB78C \uCD94\uAC00</button>
       <button type="button" class="pt-btn-sub" data-act="go-home">\uD648\uC73C\uB85C</button>
@@ -16323,7 +16353,7 @@
   }
   function renderTodayChemi(app2) {
     if (!app2.me) return renderHome2(app2);
-    const pages = app2.pair ? `${pairTodayPage(app2)}${pairBasicPage(app2)}${pairDetailPage(app2)}${pairModePage(app2)}` : pairEmptyPage("\uC624\uB298 \uCF00\uBBF8", 1);
+    const pages = app2.pair ? `${pairTodayPage(app2)}${pairBasicPage(app2)}${pairDetailPage(app2)}${pairModePage(app2)}` : pairEmptyPage("\uC624\uB298 \uCF00\uBBF8", 1, app2);
     return `<div class="pt-view on" id="pt-v-todaychemi">
     <div class="pt-sc" data-sc="todaychemi">${pages}</div>
   </div>`;
@@ -16452,7 +16482,7 @@
   }
   function renderChemi(app2) {
     if (!app2.me) return renderHome2(app2);
-    const pages = app2.pair ? `${pairScorePage(app2)}${pairElementPage(app2)}${pairSavePage(app2)}` : pairEmptyPage("\uCF00\uBBF8\uAD81\uD569", 1);
+    const pages = app2.pair ? `${pairScorePage(app2)}${pairElementPage(app2)}${pairSavePage(app2)}` : pairEmptyPage("\uCF00\uBBF8\uAD81\uD569", 1, app2);
     return `<div class="pt-view on" id="pt-v-chemi">
     <div class="pt-sc" data-sc="chemi">${pages}</div>
   </div>`;
@@ -17774,7 +17804,8 @@
       const raw = JSON.parse(localStorage.getItem(KEY));
       if (!raw || typeof raw !== "object") return { ...EMPTY };
       const st2 = { ...EMPTY, ...raw, people: Array.isArray(raw.people) ? raw.people : [] };
-      if (!st2.lastPair && raw.lastPersonId) st2.lastPair = { aId: "me", bId: raw.lastPersonId };
+      st2.lastPair = null;
+      delete st2.lastPersonId;
       if (st2.me && "mbti" in st2.me) delete st2.me.mbti;
       st2.people = st2.people.map((p3) => {
         const c2 = { ...p3 };
@@ -17862,7 +17893,7 @@
   var monthCache = /* @__PURE__ */ new Map();
   var yearChipCache = /* @__PURE__ */ new Map();
   function save() {
-    localStorage.setItem(KEY, JSON.stringify(app.state));
+    localStorage.setItem(KEY, JSON.stringify({ ...app.state, lastPair: null }));
   }
   function uid() {
     return `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -17975,7 +18006,7 @@
       return { ...p3, name: p3.name || "\uC0C1\uB300", relation: p3.relation || ((_a = app.ui.draftPartner) == null ? void 0 : _a.relation) || "\uCE5C\uAD6C" };
     }
     const id = (_b = app.state.lastPair) == null ? void 0 : _b.bId;
-    const saved = id && app.state.people.find((x2) => x2.id === id) || app.state.people[app.state.people.length - 1];
+    const saved = id ? app.state.people.find((x2) => x2.id === id) : null;
     if (saved == null ? void 0 : saved.birth) return { ...saved, name: saved.name || "\uC0C1\uB300", relation: (_d = (_c = app.ui.draftPartner) == null ? void 0 : _c.relation) != null ? _d : saved.relation };
     return null;
   }
@@ -18099,23 +18130,15 @@
       app.calendarDay = null;
       app.yearChips = [];
     }
-    let lp = app.state.lastPair;
-    const noAutoPair = app.ui.noAutoPair === true;
     app.ui.noAutoPair = false;
-    if (!lp && app.me && app.people[0] && !noAutoPair) {
-      lp = { aId: "me", bId: app.people[0].id };
-      app.state.lastPair = lp;
-    }
+    const lp = app.state.lastPair;
+    const bRaw = (lp == null ? void 0 : lp.bId) === PREVIEW_ID ? app.previewPerson : (lp == null ? void 0 : lp.bId) ? app.people.find((p3) => p3.id === lp.bId) : null;
+    if ((lp == null ? void 0 : lp.bId) && lp.bId !== PREVIEW_ID && !app.people.some((p3) => p3.id === lp.bId)) app.state.lastPair = null;
     if (app.me && (lp == null ? void 0 : lp.bId)) {
       const aRaw = lp.aId === "me" ? app.me : app.people.find((p3) => p3.id === lp.aId);
-      const bRaw = lp.bId === PREVIEW_ID ? app.previewPerson : app.people.find((p3) => p3.id === lp.bId);
       app.pair = aRaw && bRaw ? analyzePair(aRaw, bRaw, app.today) : null;
     } else {
       app.pair = null;
-    }
-    if (!app.pair && app.me && app.people[0] && !noAutoPair) {
-      app.state.lastPair = { aId: "me", bId: app.people[0].id };
-      app.pair = analyzePair(app.me, app.people[0], app.today);
     }
     if (app.me && app.ui.groupIds.length) {
       const members = app.ui.groupIds.map((id) => app.people.find((p3) => p3.id === id)).filter(Boolean);
@@ -18157,7 +18180,7 @@
     }
   }
   function applyTabState(tab, pairId) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const prevB = ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "";
     const toastEl = document.getElementById("toast");
     if (toastEl) {
@@ -18175,13 +18198,14 @@
       const pid = pairId === "people" ? "" : pairId;
       const picked = pid === PREVIEW_ID ? ((_b = app.ui.preview) == null ? void 0 : _b.birth) ? { id: PREVIEW_ID } : null : pid ? app.state.people.find((p3) => p3.id === pid) : null;
       const lastId = (_c = app.state.lastPair) == null ? void 0 : _c.bId;
-      const fallback = picked || (lastId ? app.state.people.find((p3) => p3.id === lastId) : null) || app.state.people[0] || null;
+      const fallback = picked || (lastId === PREVIEW_ID ? ((_d = app.ui.preview) == null ? void 0 : _d.birth) ? { id: PREVIEW_ID } : null : null) || (lastId ? app.state.people.find((p3) => p3.id === lastId) : null) || null;
       if (fallback) {
         app.state.lastPair = { aId: "me", bId: fallback.id };
         app.ui.pairOpen = true;
         if (prevB !== fallback.id) app.ui.pairModeRel = null;
         save();
       } else {
+        app.state.lastPair = null;
         app.ui.pairOpen = false;
       }
     } else {
@@ -19628,7 +19652,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "open-person") {
-      navigate("todaychemi", el2.dataset.id);
+      navigate(el2.dataset.tab === "chemi" ? "chemi" : "todaychemi", el2.dataset.id);
       return;
     }
     if (act === "open-pair") {
@@ -20145,7 +20169,7 @@ ${pair2.band.line}
     if (form) clearFormError(form);
   });
   (async function boot() {
-    var _a;
+    var _a, _b;
     initKakao();
     if (typeof window !== "undefined") window.addEventListener("load", initKakao);
     applyTheme(app.ui.theme);
@@ -20177,7 +20201,6 @@ ${pair2.band.line}
       app.tab = app.me && tabOk ? routeTab : "home";
       if (PAIR_TABS2.includes(app.tab)) app.ui.pairOpen = route.pairId !== "people";
     }
-    if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: "me", bId: app.state.people[0].id };
     if (!app.invite) {
       if (entry.mode) app.ui.homePanel = entry.mode;
       if (entry.rel) {
@@ -20194,18 +20217,16 @@ ${pair2.band.line}
     }
     if (PAIR_TABS2.includes(app.tab) && route.pairId && route.pairId !== "people" && route.pairId !== PREVIEW_ID) {
       const person = app.state.people.find((p3) => p3.id === route.pairId);
-      if (person) {
-        app.state.lastPair = { aId: "me", bId: person.id };
-        app.ui.pairOpen = true;
-      } else {
+      if (!person) {
         badRoute = true;
-        app.ui.pairOpen = false;
         app.ui.preview = null;
       }
+      app.ui.pairOpen = false;
     }
     if (PAIR_TABS2.includes(app.tab) && app.ui.pairOpen && !app.state.people.length) app.ui.pairOpen = false;
-    if (badRoute) toast("\uC5C6\uB294 \uCF00\uBBF8 \uC8FC\uC18C\uC608\uC694 \xB7 \uD648\uC73C\uB85C \uC5F4\uC5C8\uC5B4\uC694", { ms: 3e3 });
-    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, PAIR_TABS2.includes(app.tab) && app.ui.pairOpen ? ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "" : "") : "#home";
+    if (PAIR_TABS2.includes(app.tab) && app.ui.pairOpen && !((_a = app.state.lastPair) == null ? void 0 : _a.bId)) app.ui.pairOpen = false;
+    if (badRoute) toast("\uC5C6\uB294 \uCF00\uBBF8 \uC8FC\uC18C\uC608\uC694 \xB7 \uC0C1\uB300\uB97C \uB2E4\uC2DC \uACE8\uB77C \uC8FC\uC138\uC694", { ms: 3e3 });
+    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, PAIR_TABS2.includes(app.tab) && app.ui.pairOpen ? ((_b = app.state.lastPair) == null ? void 0 : _b.bId) || "" : "") : "#home";
     try {
       history.replaceState({}, "", startHash);
     } catch (e2) {
@@ -20366,7 +20387,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.4.2",
+    version: "14.4.3",
     /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

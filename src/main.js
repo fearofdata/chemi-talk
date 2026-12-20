@@ -119,7 +119,11 @@ function loadState() {
     const raw = JSON.parse(localStorage.getItem(KEY));
     if (!raw || typeof raw !== 'object') return { ...EMPTY };
     const st = { ...EMPTY, ...raw, people: Array.isArray(raw.people) ? raw.people : [] };
-    if (!st.lastPair && raw.lastPersonId) st.lastPair = { aId: 'me', bId: raw.lastPersonId };
+    /* v14.4.3 — `나`(me)와 `내 사람들`(people)만 복원한다.
+       `상대 · YOU` 선택(lastPair.bId / rel · 예전 lastPersonId)은 되살리지 않고 늘 빈 칸에서 시작한다.
+       새로고침·재진입할 때마다 상대는 그 자리에서 다시 입력하거나 목록에서 고르게 한다. */
+    st.lastPair = null;
+    delete st.lastPersonId;
     // 예전 저장값에 남아 있는 MBTI 흔적은 지운다
     if (st.me && 'mbti' in st.me) delete st.me.mbti;
     st.people = st.people.map((p) => { const c = { ...p }; delete c.mbti; return c; });
@@ -209,7 +213,9 @@ const monthCache = new Map();
 const yearChipCache = new Map();
 
 function save() {
-  localStorage.setItem(KEY, JSON.stringify(app.state));
+  /* v14.4.3 — `상대 · YOU` 선택은 이번 화면(세션)에서만 기억한다.
+     저장소에는 lastPair를 비워서 남긴다 (새로고침·재진입하면 늘 빈 상대에서 시작). */
+  localStorage.setItem(KEY, JSON.stringify({ ...app.state, lastPair: null }));
 }
 
 function uid() {
@@ -327,8 +333,9 @@ function previewPartnerRaw() {
     if (!p.birth) return null;
     return { ...p, name: p.name || '상대', relation: p.relation || app.ui.draftPartner?.relation || '친구' };
   }
+  /* v14.4.3 — 고른 상대가 없으면 남은 사람 중 마지막 사람으로 미리보기를 채우지 않는다 */
   const id = app.state.lastPair?.bId;
-  const saved = (id && app.state.people.find((x) => x.id === id)) || app.state.people[app.state.people.length - 1];
+  const saved = id ? app.state.people.find((x) => x.id === id) : null;
   if (saved?.birth) return { ...saved, name: saved.name || '상대', relation: app.ui.draftPartner?.relation ?? saved.relation };
   return null;
 }
@@ -443,25 +450,18 @@ function derive() {
     app.yearChips = [];
   }
 
-  let lp = app.state.lastPair;
-  /* v14.1.2 — `상대 ↻`로 비운 직후 한 번은 남은 사람을 자동으로 다시 물리지 않는다 */
-  const noAutoPair = app.ui.noAutoPair === true;
+  /* v14.4.3 — 상대는 사용자가 이 화면에서 직접 고른 사람만 쓴다.
+     첫 사람을 자동으로 물리지 않는다 — 새로고침·재진입하면 늘 빈 상대에서 시작한다. */
   app.ui.noAutoPair = false;
-  if (!lp && app.me && app.people[0] && !noAutoPair) {
-    lp = { aId: 'me', bId: app.people[0].id };
-    app.state.lastPair = lp;
-  }
+  const lp = app.state.lastPair;
+  const bRaw = lp?.bId === PREVIEW_ID ? app.previewPerson : (lp?.bId ? app.people.find((p) => p.id === lp.bId) : null);
+  /* 고른 사람이 목록에서 사라졌으면 선택도 비운다 */
+  if (lp?.bId && lp.bId !== PREVIEW_ID && !app.people.some((p) => p.id === lp.bId)) app.state.lastPair = null;
   if (app.me && lp?.bId) {
     const aRaw = lp.aId === 'me' ? app.me : app.people.find((p) => p.id === lp.aId);
-    const bRaw = lp.bId === PREVIEW_ID ? app.previewPerson : app.people.find((p) => p.id === lp.bId);
     app.pair = aRaw && bRaw ? analyzePair(aRaw, bRaw, app.today) : null;
   } else {
     app.pair = null;
-  }
-  /* 마지막으로 보던 사람이 지워졌으면 첫 사람으로 */
-  if (!app.pair && app.me && app.people[0] && !noAutoPair) {
-    app.state.lastPair = { aId: 'me', bId: app.people[0].id };
-    app.pair = analyzePair(app.me, app.people[0], app.today);
   }
   if (app.me && app.ui.groupIds.length) {
     const members = app.ui.groupIds.map((id) => app.people.find((p) => p.id === id)).filter(Boolean);
@@ -528,15 +528,16 @@ function applyTabState(tab, pairId) {
   if (PAIR_TABS.includes(app.tab)) {
     /* v14.4.2 — 오늘케미·케미궁합에 새로 들어올 때마다 이전 조합의 케미 캐시를 버리고 새로 계산한다 */
     resetPairCaches();
-    /* 두 케미 탭은 저장된 사람(없으면 첫 사람)의 오늘/궁합부터 — 주소의 사람이 우선 */
+    /* 두 케미 탭은 주소로 지목한 사람 · 이번 화면에서 고른 사람만 연다.
+       v14.4.3 — 상대를 아직 고르지 않았으면 첫 사람을 자동으로 물리지 않고 상대 선택 화면을 띄운다. */
     const pid = pairId === 'people' ? '' : pairId;
     const picked = pid === PREVIEW_ID
       ? (app.ui.preview?.birth ? { id: PREVIEW_ID } : null)
       : (pid ? app.state.people.find((p) => p.id === pid) : null);
     const lastId = app.state.lastPair?.bId;
     const fallback = picked
+      || (lastId === PREVIEW_ID ? (app.ui.preview?.birth ? { id: PREVIEW_ID } : null) : null)
       || (lastId ? app.state.people.find((p) => p.id === lastId) : null)
-      || app.state.people[0]
       || null;
     if (fallback) {
       app.state.lastPair = { aId: 'me', bId: fallback.id };
@@ -545,6 +546,7 @@ function applyTabState(tab, pairId) {
       if (prevB !== fallback.id) app.ui.pairModeRel = null;
       save();
     } else {
+      app.state.lastPair = null;
       app.ui.pairOpen = false;
     }
   } else {
@@ -2204,7 +2206,8 @@ document.addEventListener('click', async (ev) => {
   }
 
   if (act === 'open-person') {
-    navigate('todaychemi', el.dataset.id);
+    /* v14.4.3 — 케미궁합의 상대 선택 화면에서 누르면 그 탭 그대로, 홈 목록은 오늘케미로 */
+    navigate(el.dataset.tab === 'chemi' ? 'chemi' : 'todaychemi', el.dataset.id);
     return;
   }
 
@@ -2706,10 +2709,10 @@ document.addEventListener('input', (ev) => {
     const routeTab = TAB_ALIAS[route.tab] || route.tab;
     const tabOk = route.tab !== 'start' && HASH_TABS.includes(routeTab);
     app.tab = app.me && tabOk ? routeTab : 'home';
-    /* 두 케미 탭으로 바로 열면 저장된 사람의 케미부터 */
+    /* v14.4.3 — 두 케미 탭 주소로 바로 열어도 상대는 자동 선택하지 않는다 (상대 선택 화면부터) */
     if (PAIR_TABS.includes(app.tab)) app.ui.pairOpen = route.pairId !== 'people';
   }
-  if (!app.state.lastPair && app.state.people[0]) app.state.lastPair = { aId: 'me', bId: app.state.people[0].id };
+  /* v14.4.3 — 초기 로드에서는 상대를 자동으로 고르지 않는다 (people[0] 자동 선택 제거) */
   /* SEO 개별 페이지에서 온 링크 — 오늘 탭 · 오늘케미 탭과 관계를 바로 잡아 둔다
      (/today/ → 오늘, /couple/·/work/·/friend/ → 오늘케미 + 그 관계) */
   if (!app.invite) {
@@ -2727,19 +2730,19 @@ document.addEventListener('input', (ev) => {
     }
   }
   if (PAIR_TABS.includes(app.tab) && route.pairId && route.pairId !== 'people' && route.pairId !== PREVIEW_ID) {
+    /* v14.4.3 — 주소에 남아 있던 상대 id(`#오늘케미/p1`)로도 선택을 되살리지 않는다.
+       새로고침·재진입 때는 상대 선택 화면부터 보여 주고, 해시도 사람 없는 주소로 정리한다. */
     const person = app.state.people.find((p) => p.id === route.pairId);
-    if (person) {
-      app.state.lastPair = { aId: 'me', bId: person.id };
-      app.ui.pairOpen = true;
-    } else {
-      /* 없는 사람 주소 — 목록으로 정리하고 잘못된 해시를 지운다 */
+    if (!person) {
+      /* 없는 사람 주소 — 잘못된 해시를 지우고 상대 선택 화면으로 */
       badRoute = true;
-      app.ui.pairOpen = false;
       app.ui.preview = null;
     }
+    app.ui.pairOpen = false;
   }
   if (PAIR_TABS.includes(app.tab) && app.ui.pairOpen && !app.state.people.length) app.ui.pairOpen = false;
-  if (badRoute) d.toast('없는 케미 주소예요 · 홈으로 열었어요', { ms: 3000 });
+  if (PAIR_TABS.includes(app.tab) && app.ui.pairOpen && !app.state.lastPair?.bId) app.ui.pairOpen = false;
+  if (badRoute) d.toast('없는 케미 주소예요 · 상대를 다시 골라 주세요', { ms: 3000 });
   const startHash = inv && inv.b ? location.hash : (app.me ? hashFor(app.tab, PAIR_TABS.includes(app.tab) && app.ui.pairOpen ? (app.state.lastPair?.bId || '') : '') : '#home');
   try { history.replaceState({}, '', startHash); } catch (e) { /* noop */ }
   render();
@@ -2863,7 +2866,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.4.2',
+  version: '14.4.3',
   /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

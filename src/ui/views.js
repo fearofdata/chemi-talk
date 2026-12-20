@@ -228,10 +228,10 @@ function homeMeValues(app) {
   };
 }
 
-/** 최근에 본 상대 → 홈 케미 칸에 채운다 */
+/** v14.4.3 — 이번 화면에서 고른 상대가 있을 때만 그 사람을 채운다 (마지막 사람 자동 채움 제거) */
 function homePartnerValues(app) {
   const id = app.state.lastPair?.bId;
-  const saved = (id && app.state.people.find((p) => p.id === id)) || app.state.people[app.state.people.length - 1] || {};
+  const saved = (id && app.state.people.find((p) => p.id === id)) || {};
   const dr = app.ui.draftPartner || {};
   return {
     name: dr.name ?? saved.name ?? '',

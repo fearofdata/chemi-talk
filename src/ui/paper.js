@@ -829,13 +829,43 @@ export function renderMe(app) {
 
 /* ── 오늘케미 탭 ─────────────────────────────────────────── */
 
-function pairEmptyPage(label, page) {
-  return `<section class="pt-pg pt-grain" data-page="${page}" data-label="${label}" data-cube="케미">
+function pairEmptyPage(label, page, app) {
+  const people = app?.people || [];
+  if (!people.length) {
+    return `<section class="pt-pg pt-grain" data-page="${page}" data-label="${label}" data-cube="케미">
     ${topRow(label, handSide('생일만', 18))}
     ${card(`${lab('아직 사람이 없어요')}
       <div class="pt-big">생일 하나로<br>오늘 케미가 열려요</div>
       <div class="pt-sub">이름과 생일만 넣으면 두 사람 사이가 바로 나와요. 시간은 몰라도 돼요.</div>
       ${hand('첫 사람을 올려보세요', 18)}`, { tilt: 'l2', cls: 'pt-empty', style: 'background:var(--pt-earth-bg)' })}
+    <div class="pt-btnrow">
+      <button type="button" class="pt-btn" data-act="open-add">+ 사람 추가</button>
+      <button type="button" class="pt-btn-sub" data-act="go-home">홈으로</button>
+    </div>
+  </section>`;
+  }
+  /* v14.4.3 — 아직 이번 화면에서 상대를 고르지 않았을 때: 이전 상대 결과 대신 상대 선택 화면 */
+  const what = label === '케미궁합' ? '궁합' : '오늘 케미';
+  const goTab = label === '케미궁합' ? 'chemi' : 'todaychemi';
+  const rows = people.map((p) => {
+    const score = app.scores?.[p.id]?.score;
+    return `<button type="button" class="pt-person" data-act="open-person" data-id="${d.esc(p.id)}" data-tab="${goTab}">
+      <span class="pt-ava" style="background:${EL_BG[p.dayElement] || 'var(--pt-water-bg)'}">${es(d.initials(p.name))}</span>
+      <span class="pt-pinfo"><b>${es(p.name)}</b>
+        <span class="pt-sub">${es(relationOf(p))} · ${es(d.birthLabel(p.raw))}</span></span>
+      <span class="pt-pscore-wrap"><b class="pt-pscore">${score ?? '–'}</b><i class="pt-pscore-k">오늘</i></span>
+    </button>`;
+  }).join('');
+  return `<section class="pt-pg pt-grain" data-page="${page}" data-label="${label}" data-cube="케미" data-select="you">
+    ${topRow(label, handSide('상대 고르기', 18))}
+    ${card(`${lab('상대를 골라 주세요')}
+      <div class="pt-big">누구와의 ${es(what)}인지<br>골라 주세요</div>
+      <div class="pt-sub">아직 이번에 고른 상대가 없어요. 내 사람들에서 한 명을 누르거나, 새 사람 생일을 넣어 주세요.</div>
+      ${hand('누르면 바로 열려요', 18)}`, { tilt: 'l2', cls: 'pt-empty', style: 'background:var(--pt-earth-bg)' })}
+    <div class="pt-home-people">
+      <div class="pt-people-head"><div class="pt-lab">내 사람들 · ${people.length}명</div></div>
+      <div class="pt-people">${rows}</div>
+    </div>
     <div class="pt-btnrow">
       <button type="button" class="pt-btn" data-act="open-add">+ 사람 추가</button>
       <button type="button" class="pt-btn-sub" data-act="go-home">홈으로</button>
@@ -1077,7 +1107,7 @@ export function renderTodayChemi(app) {
   if (!app.me) return renderHome(app);
   const pages = app.pair
     ? `${pairTodayPage(app)}${pairBasicPage(app)}${pairDetailPage(app)}${pairModePage(app)}`
-    : pairEmptyPage('오늘 케미', 1);
+    : pairEmptyPage('오늘 케미', 1, app);
   return `<div class="pt-view on" id="pt-v-todaychemi">
     <div class="pt-sc" data-sc="todaychemi">${pages}</div>
   </div>`;
@@ -1194,7 +1224,7 @@ export function renderChemi(app) {
   if (!app.me) return renderHome(app);
   const pages = app.pair
     ? `${pairScorePage(app)}${pairElementPage(app)}${pairSavePage(app)}`
-    : pairEmptyPage('케미궁합', 1);
+    : pairEmptyPage('케미궁합', 1, app);
   return `<div class="pt-view on" id="pt-v-chemi">
     <div class="pt-sc" data-sc="chemi">${pages}</div>
   </div>`;
