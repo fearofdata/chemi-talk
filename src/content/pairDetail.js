@@ -1,9 +1,9 @@
 /**
- * 오늘케미 v14.4.0 — 기본 8종 · 둘만의 디테일 10종 (100% 무료 개방)
+ * 오늘케미 v14.5.1 — 일상팁 8가지 · 둘만의 속사정 10가지 (100% 무료 개방)
  *
- *  · 2장 '기본 8종' 카드와 상세 팝업 — 오늘 일진 × 두 사람 사주(십성·오행·일지) · 골든타임 ·
+ *  · 2장 '오늘 일상팁 8가지' 카드와 상세 팝업 — 오늘 일진 × 두 사람 사주(십성·오행·일지) · 골든타임 ·
  *    비는 오행(한 끼·한 잔) · 관계별 장소·화제·톡·칭찬·조심할 말 · 내일(KST +1일) 미리보기
- *  · 3장 '디테일 10종' 카드와 상세 팝업 — 십성 분포 · 일지 합충 · 신살(도화·홍염·역마·화개·귀인 등,
+ *  · 3장 '속사정 10가지' 카드와 상세 팝업 — 십성 분포 · 일지 합충 · 신살(도화·홍염·역마·화개·귀인 등,
  *    없으면 없다고 정직하게) · 오늘 일진 · 앞으로 30일 변곡점 3일을 13종 관계에 맞춰 푼다
  *  · 자물쇠·가격·결제 유도 문구 0건 — 지금은 18종 모두 그대로 열린다
  *  · 금지 표현·옛 라벨 0건 · 개발 용어 0건
@@ -238,9 +238,9 @@ export function familyOf(rel) { return FAMILY_OF_REL[rel] || 'friend'; }
 
 const FAMILY_META = {
   love: {
-    pill: '연인 · 썸 전용', heading: '둘만의 디테일', sub: '십성과 일지로 읽은 둘만의 취향',
+    pill: '연인 · 썸 전용', heading: '둘만의 속사정', sub: '십성과 일지로 읽은 둘만의 취향',
     sectionSub: '연인·썸 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '둘만의 디테일 10종', foot: '열면 10종 모두 스토리로 이어져요',
+    line: '둘만의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
     basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 밤에 조심할 한 가지',
     timeFriction: '부딪히기 쉬워요', timeAdvice: '서운한 말은 그 뒤로 미뤄 두세요',
@@ -249,9 +249,9 @@ const FAMILY_META = {
     placeHand: '짧아도 손을 잡고', praiseHand: '말 한 마디면 충분해요',
   },
   work: {
-    pill: '직장 전용', heading: '일할 때의 디테일', sub: '십성과 일지로 읽은 일할 때의 결',
+    pill: '직장 전용', heading: '일할 때의 속사정', sub: '십성과 일지로 읽은 일할 때의 결',
     sectionSub: '직장 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '일할 때의 디테일 10종', foot: '열면 10종 모두 스토리로 이어져요',
+    line: '일할 때의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
     basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 일할 때 조심할 한 가지',
     timeFriction: '말이 어긋나기 쉬워요', timeAdvice: '중요한 보고는 그 뒤로 미뤄 두세요',
@@ -260,9 +260,9 @@ const FAMILY_META = {
     placeHand: '짧게 움직이며 풀어요', praiseHand: '한 마디면 충분해요',
   },
   family: {
-    pill: '가족 · 친척 전용', heading: '가족 사이의 디테일', sub: '십성과 일지로 읽은 가족 사이의 결',
+    pill: '가족 · 친척 전용', heading: '가족 사이의 속사정', sub: '십성과 일지로 읽은 가족 사이의 결',
     sectionSub: '가족·친척 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '가족 사이의 디테일 10종', foot: '열면 10종 모두 스토리로 이어져요',
+    line: '가족 사이의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
     basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 대화에서 조심할 한 가지',
     timeFriction: '말이 세게 들리기 쉬워요', timeAdvice: '서운한 얘기는 그 뒤로 미뤄 두세요',
@@ -271,9 +271,9 @@ const FAMILY_META = {
     placeHand: '짧아도 같이 걸어요', praiseHand: '한 마디면 충분해요',
   },
   friend: {
-    pill: '친구 전용', heading: '친구 사이의 디테일', sub: '십성과 일지로 읽은 친구 사이의 결',
+    pill: '친구 전용', heading: '친구 사이의 속사정', sub: '십성과 일지로 읽은 친구 사이의 결',
     sectionSub: '친구 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '친구 사이의 디테일 10종', foot: '열면 10종 모두 스토리로 이어져요',
+    line: '친구 사이의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
     basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 만날 때 조심할 한 가지',
     timeFriction: '농담이 세게 들리기 쉬워요', timeAdvice: '진지한 얘기는 그 뒤로 미뤄 두세요',
@@ -510,7 +510,7 @@ export function monthPivotOf(app, s) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   2장 — 기본 8종 카드
+   2장 — 오늘 일상팁 8가지 카드
    ══════════════════════════════════════════════════════════ */
 export function basicDeckOf(app, s, opt = {}) {
   const C = ctxOf(app, s);
@@ -581,7 +581,7 @@ export function basicDeckOf(app, s, opt = {}) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   3장 — 둘만의 디테일 10종 카드
+   3장 — 둘만의 속사정 10가지 카드
    ══════════════════════════════════════════════════════════ */
 export function detailDeckOf(app, s) {
   const C = ctxOf(app, s);
@@ -627,7 +627,7 @@ export function detailDeckOf(app, s) {
   return cards.map((c, i) => ({
     no: c.no,
     key: `detail-${c.no}`,
-    title: titles[i] || `디테일 ${c.no}`,
+    title: titles[i] || `속사정 ${c.no}`,
     bg: CARD_BG[i],
     teaser: c.teaser,
     chips: c.chips,
@@ -636,7 +636,7 @@ export function detailDeckOf(app, s) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   기본 8종 상세 팝업
+   오늘 일상팁 8가지 상세 팝업
    ══════════════════════════════════════════════════════════ */
 const BASIC_TITLES = [
   '오늘 둘의 온도차 스토리', '황금 · 조심 시간대', '같이 먹을 한 끼 · 한 잔', '같이 가볼 곳 · 30분 활동',
@@ -645,16 +645,16 @@ const BASIC_TITLES = [
 
 function popupOf(C, no, total, kind, lead, blocks) {
   const title = kind === 'basic' ? BASIC_TITLES[no - 1] : detailTitlesOf(C.rel)[no - 1];
-  const line = kind === 'basic' ? '오늘 기본 8종' : C.meta.line;
+  const line = kind === 'basic' ? '오늘 일상팁 8가지' : C.meta.line;
   const num = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'][no - 1] || `${no}`;
   return {
     no, total, kind, title,
-    kicker: `SAJU-CHEMI · ${kind === 'basic' ? '오늘 기본' : C.meta.heading} ${num}`,
+    kicker: `SAJU-CHEMI · ${kind === 'basic' ? '오늘 일상팁' : C.meta.heading} ${num}`,
     sub: `${C.a.name} × ${C.b.name} · ${C.rel} · ${kind === 'basic' ? `${C.dateText} · 오늘 ${C.pair.todayScore}점` : C.meta.sub}`,
     cardrow: `${line} 중 ${no}번째`,
     lead,
     blocks,
-    tags: [C.meta.pill, kind === 'basic' ? '오늘 기본 8종' : '십성×취향', `${num} ${title}`],
+    tags: [C.meta.pill, kind === 'basic' ? '오늘 일상팁 8가지' : '십성×취향', `${num} ${title}`],
     stamp: `${no}/${total}`,
   };
 }
@@ -946,7 +946,7 @@ function basic8(C, tm) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   디테일 10종 상세 팝업
+   속사정 10가지 상세 팝업
    ══════════════════════════════════════════════════════════ */
 
 /* ① 스킨십 · 밤의 취향 (연애) / 관계별 첫 테마 */

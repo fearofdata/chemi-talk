@@ -1,5 +1,5 @@
 /**
- * 오늘 탭 — 내 사주 기본 8종 · 디테일 10종 (v14.5.0)
+ * 오늘 탭 — 내 사주 일상팁 8가지 · 속사정 10가지 (v14.5.1)
  *
  *  계산 재료는 전부 core 가 이미 낸 값만 쓴다:
  *    app.me · app.sajuDetail · app.self · app.today(일진) · app.todayFortune · app.todayHub · app.dailyWellbeing
@@ -339,7 +339,7 @@ export function todaySelfCtx(app) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   기본 8종 — 카드 요약
+   일상팁 8가지 — 카드 요약
    ══════════════════════════════════════════════════════════ */
 
 const DEC_SHORT = {
@@ -485,7 +485,7 @@ export function todaySelfBasicDeck(app) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   디테일 10종 — 카드 요약
+   속사정 10가지 — 카드 요약
    ══════════════════════════════════════════════════════════ */
 
 function yongStatusOf(c) {
@@ -595,7 +595,7 @@ export function todaySelfDetailDeck(app) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   기본 8종 — 상세 팝업 데이터
+   일상팁 8가지 — 상세 팝업 데이터
    ══════════════════════════════════════════════════════════ */
 
 const B1_STORY = {
@@ -611,12 +611,12 @@ function basicPopupData(c, no, body) {
   return {
     no, total: 8, kind: 'basic',
     title: `${TODAY_BASIC_TITLES[no - 1]} — ${TODAY_BASIC_SUBS[no - 1]}`,
-    kicker: `SAJU-CHEMI · 오늘의 기본 ${num}`,
+    kicker: `SAJU-CHEMI · 오늘 일상팁 ${num}`,
     sub: `${c.name} · ${c.dateLabel} · ${c.iljinLabel} · 오늘 ${c.score}점`,
-    cardrow: `오늘의 기본 8종 중 ${no}번째`,
+    cardrow: `오늘 일상팁 8가지 중 ${no}번째`,
     lead: body.lead || '',
     blocks: body.blocks || [],
-    tags: ['오늘의 기본 8종', `${num} ${TODAY_BASIC_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
+    tags: ['오늘 일상팁 8가지', `${num} ${TODAY_BASIC_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
     stamp: `${no}/8`,
   };
 }
@@ -903,7 +903,7 @@ export function todaySelfBasicPopupOf(app, no) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   디테일 10종 — 상세 팝업 데이터
+   속사정 10가지 — 상세 팝업 데이터
    ══════════════════════════════════════════════════════════ */
 
 function detailPopupData(c, no, body) {
@@ -911,12 +911,12 @@ function detailPopupData(c, no, body) {
   return {
     no, total: 10, kind: 'detail',
     title: TODAY_DETAIL_TITLES[no - 1],
-    kicker: `SAJU-CHEMI · 내 사주 디테일 ${num}`,
+    kicker: `SAJU-CHEMI · 내 사주 속사정 ${num}`,
     sub: `${c.name} · ${c.dateLabel} · ${c.iljinLabel} · 오늘 ${c.score}점`,
-    cardrow: `내 사주 디테일 10종 중 ${no}번째`,
+    cardrow: `내 사주 속사정 10가지 중 ${no}번째`,
     lead: body.lead || '',
     blocks: body.blocks || [],
-    tags: ['내 사주 디테일 10종', `${num} ${TODAY_DETAIL_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
+    tags: ['내 사주 속사정 10가지', `${num} ${TODAY_DETAIL_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
     stamp: `${no}/10`,
   };
 }

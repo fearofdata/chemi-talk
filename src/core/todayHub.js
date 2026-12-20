@@ -306,7 +306,7 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
   };
 }
 
-/* v14.5.0 — 오늘 탭 4장 큐브(기본 8종 · 내 사주 디테일 10종) 조립은 content/todaySelf.js 가 맡는다 */
+/* v14.5.1 — 오늘 탭 4장 큐브(일상팁 8가지 · 내 사주 속사정 10가지) 조립은 content/todaySelf.js 가 맡는다 */
 export {
   todaySelfBasicDeck, todaySelfDetailDeck, todaySelfBasicPopupOf, todaySelfDetailPopupOf, todaySelfCtx,
 } from '../content/todaySelf.js';

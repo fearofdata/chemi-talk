@@ -921,7 +921,7 @@ function todayChemiTopics(app) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   오늘케미 v14.4.0 — 기본 8종 · 둘만의 디테일 10종 팝업
+   오늘케미 v14.5.1 — 오늘 일상팁 8가지 · 둘만의 속사정 10가지 팝업
    · 자물쇠 · 가격 · 결제 유도 문구 0건 (18종 모두 열린 카드)
    · 하단은 닫기 버튼 하나만 — 다른 팝업·페이지 전환 버튼 0건
    · 블록 라벨(pd-k)은 팝업끼리 겹치지 않게 pairDetail 이 정한다
@@ -959,7 +959,7 @@ function pairPopup(app, kind, no) {
     ${close}`;
 }
 
-/* 오늘 탭 v14.5.0 — 오늘의 기본 8종(tbasic-N) · 내 사주 디테일 10종(tdetail-N) 팝업
+/* 오늘 탭 v14.5.1 — 오늘 일상팁 8가지(tbasic-N) · 내 사주 속사정 10가지(tdetail-N) 팝업
    쌍 궁합 팝업(pairPopup)과 같은 종이 시트 모양을 쓴다. 하단은 닫기 하나만. */
 function todaySelfPopup(app, kind, no) {
   const data = kind === 'basic' ? todaySelfBasicPopupOf(app, no) : todaySelfDetailPopupOf(app, no);
@@ -1055,7 +1055,7 @@ export function paperDetailHtml(app, key, arg = '') {
   if (key === 'cal-day') return calDay(app, arg);
   if (key.startsWith('basic-')) return pairPopup(app, 'basic', Number(key.slice(6)));
   if (key.startsWith('detail-')) return pairPopup(app, 'detail', Number(key.slice(7)));
-  /* v14.5.0 — 오늘 탭: 기본 8종(tbasic-N) · 디테일 10종(tdetail-N). 6번 행운 3종은 todayLucky 그대로 */
+  /* v14.5.1 — 오늘 탭: 일상팁 8가지(tbasic-N) · 속사정 10가지(tdetail-N). 6번 행운 3종은 todayLucky 그대로 */
   if (key.startsWith('tbasic-')) {
     const n = Number(key.slice(7));
     return n === 6 ? todayLucky(app) : todaySelfPopup(app, 'basic', n);

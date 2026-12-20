@@ -492,7 +492,7 @@ function calGrid(app, cal, sel) {
   return `<div class="pt-cal">${head}${cells}</div>`;
 }
 
-/* ── 오늘 탭 (v14.5.0) — 4장 큐브: 오늘 → 기본8 → 디테일 → 공유 ────── */
+/* ── 오늘 탭 (v14.5.1) — 4장 큐브: 오늘 → 일상팁 → 속사정 → 공유 ────── */
 
 const TODAY_CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
 
@@ -551,7 +551,7 @@ function todayDeckCard(it, opt = {}) {
   });
 }
 
-/** 2장 — 오늘의 기본 8종 (8종 모두 펼쳐서 보기 팝업) */
+/** 2장 — 오늘 일상팁 8가지 (8가지 모두 펼쳐서 보기 팝업) */
 function todayBasicPage(app) {
   const h = app.todayHub;
   const deck = todaySelfBasicDeck(app);
@@ -559,8 +559,8 @@ function todayBasicPage(app) {
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
   const wd = WEEK[app.todayDate.getDay()];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="오늘의 기본 8종" data-cube="기본8">
-    ${topRow('오늘의 기본 8종', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="오늘 일상팁 8가지" data-cube="일상팁">
+    ${topRow('오늘 일상팁 8가지', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
     <div class="pt-strip">
       <span class="pt-chip on">${es(h.tierWord)}</span>
       <span class="pt-chip">오늘 ${h.score}점</span>
@@ -575,18 +575,18 @@ function todayBasicPage(app) {
   </section>`;
 }
 
-/** 3장 — 내 사주 디테일 10종 (10종 모두 펼쳐서 보기 팝업 · 자물쇠·결제 없음) */
+/** 3장 — 내 사주 속사정 10가지 (10가지 모두 펼쳐서 보기 팝업 · 자물쇠·결제 없음) */
 function todaySelfDetailPage(app) {
   const h = app.todayHub;
   const deck = todaySelfDetailDeck(app);
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
   const wd = WEEK[app.todayDate.getDay()];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="내 사주 디테일 10종" data-cube="디테일">
-    ${topRow('내 사주 디테일 10종', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="내 사주 속사정 10가지" data-cube="속사정">
+    ${topRow('내 사주 속사정 10가지', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
     <div class="pt-detailbar">
       <span class="pt-tape" aria-hidden="true"></span>
-      <div class="pt-detailbar-title">내 사주 × 오늘 일진 <em>·</em> 10가지 디테일</div>
+      <div class="pt-detailbar-title">내 사주 × 오늘 일진 <em>·</em> 10가지 속사정</div>
       <div class="pt-detailbar-sub">${es(`${h.dateLabel} · ${h.iljinLabel} · ${h.tierWord} ${h.score}점`)}</div>
     </div>
     <div class="pt-pstrip">
@@ -913,7 +913,7 @@ function pairTodayPage(app) {
   </section>`;
 }
 
-/** 2장 — 기본 8종: 오늘 둘의 온도차 스토리 · 시간대 · 한 끼 · 가볼 곳 · 화제·톡 · 칭찬 · 피할 말 · 내일 미리보기 (v14.4.0) */
+/** 2장 — 오늘 일상팁 8가지: 오늘 둘의 온도차 스토리 · 시간대 · 한 끼 · 가볼 곳 · 화제·톡 · 칭찬 · 피할 말 · 내일 미리보기 (v14.4.0) */
 function pairBasicPage(app) {
   const v = pairView(app);
   const { a, b, rel, pair, daily } = v;
@@ -924,7 +924,7 @@ function pairBasicPage(app) {
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
   const wd = WEEK[app.todayDate.getDay()];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="기본 8종" data-cube="기본8">
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="오늘 일상팁 8가지" data-cube="일상팁">
     <div class="pt-top">
       <span class="pt-title">오늘 케미</span>
       <span class="pt-date">${es(`${md} ${wd}요일 · 나 × ${b.name}`)}</span>
@@ -989,7 +989,7 @@ function pairBasicPage(app) {
   </section>`;
 }
 
-/** 3장 — 둘만의 디테일 10종: 13종 관계에 맞춰 자동 전환 (v14.4.0 · 자물쇠·가격 없이 전부 열림) */
+/** 3장 — 둘만의 속사정 10가지: 13종 관계에 맞춰 자동 전환 (v14.4.0 · 자물쇠·가격 없이 전부 열림) */
 function pairDetailPage(app) {
   const v = pairView(app);
   const { a, b, pair } = v;
@@ -998,7 +998,7 @@ function pairDetailPage(app) {
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
   const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="둘만의 디테일" data-cube="디테일">
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="둘만의 속사정" data-cube="속사정">
     <div class="pt-top">
       <span class="pt-title">${es(meta.heading)}</span>
       <span class="pt-date">${es(`${md} · ${a.name} × ${b.name}`)}</span>
@@ -1348,7 +1348,7 @@ export function mountPaper(app) {
   const cubes = Array.from(deck.querySelectorAll('.pt-cube'));
   let cur = -1;
 
-  /* v14.4.0 — 장마다 높이가 달라도(기본 8종·디테일 10종은 길다) 각 장의 위쪽 위치로 현재 장을 찾는다 */
+  /* v14.4.0 — 장마다 높이가 달라도(일상팁 8가지·속사정 10가지는 길다) 각 장의 위쪽 위치로 현재 장을 찾는다 */
   const topOf = (pg) => {
     const scRect = sc.getBoundingClientRect();
     return Math.max(0, Math.round(pg.getBoundingClientRect().top - scRect.top + sc.scrollTop));

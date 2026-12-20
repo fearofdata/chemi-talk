@@ -1141,7 +1141,7 @@ body.leg-open { overflow: hidden; }
 .pt-sc[data-sc="todaychemi"] { scroll-snap-type: none; }
 .pt-sc[data-sc="todaychemi"] > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
 .pt-sc[data-sc="todaychemi"] > .pt-pg.pt-pg-tall { min-height: 0; padding-bottom: 34px; }
-/* v14.5.0 — 오늘 탭도 4장 큐브(기본8·디테일 장이 길다)라 오늘케미처럼 이어서 스크롤한다 */
+/* v14.5.1 — 오늘 탭도 4장 큐브(일상팁·속사정 장이 길다)라 오늘케미처럼 이어서 스크롤한다 */
 .pt-sc[data-sc="today"] { scroll-snap-type: none; }
 .pt-sc[data-sc="today"] > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
 .pt-sc[data-sc="today"] > .pt-pg.pt-pg-tall { min-height: 0; padding-bottom: 34px; }

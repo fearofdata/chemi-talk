@@ -8057,12 +8057,12 @@
       total: 8,
       kind: "basic",
       title: `${TODAY_BASIC_TITLES[no - 1]} \u2014 ${TODAY_BASIC_SUBS[no - 1]}`,
-      kicker: `SAJU-CHEMI \xB7 \uC624\uB298\uC758 \uAE30\uBCF8 ${num}`,
+      kicker: `SAJU-CHEMI \xB7 \uC624\uB298 \uC77C\uC0C1\uD301 ${num}`,
       sub: `${c2.name} \xB7 ${c2.dateLabel} \xB7 ${c2.iljinLabel} \xB7 \uC624\uB298 ${c2.score}\uC810`,
-      cardrow: `\uC624\uB298\uC758 \uAE30\uBCF8 8\uC885 \uC911 ${no}\uBC88\uC9F8`,
+      cardrow: `\uC624\uB298 \uC77C\uC0C1\uD301 8\uAC00\uC9C0 \uC911 ${no}\uBC88\uC9F8`,
       lead: body.lead || "",
       blocks: body.blocks || [],
-      tags: ["\uC624\uB298\uC758 \uAE30\uBCF8 8\uC885", `${num} ${TODAY_BASIC_TITLES[no - 1]}`, `${c2.iljinLabel} \xB7 ${c2.tierWord}`],
+      tags: ["\uC624\uB298 \uC77C\uC0C1\uD301 8\uAC00\uC9C0", `${num} ${TODAY_BASIC_TITLES[no - 1]}`, `${c2.iljinLabel} \xB7 ${c2.tierWord}`],
       stamp: `${no}/8`
     };
   }
@@ -8358,12 +8358,12 @@
       total: 10,
       kind: "detail",
       title: TODAY_DETAIL_TITLES[no - 1],
-      kicker: `SAJU-CHEMI \xB7 \uB0B4 \uC0AC\uC8FC \uB514\uD14C\uC77C ${num}`,
+      kicker: `SAJU-CHEMI \xB7 \uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 ${num}`,
       sub: `${c2.name} \xB7 ${c2.dateLabel} \xB7 ${c2.iljinLabel} \xB7 \uC624\uB298 ${c2.score}\uC810`,
-      cardrow: `\uB0B4 \uC0AC\uC8FC \uB514\uD14C\uC77C 10\uC885 \uC911 ${no}\uBC88\uC9F8`,
+      cardrow: `\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 10\uAC00\uC9C0 \uC911 ${no}\uBC88\uC9F8`,
       lead: body.lead || "",
       blocks: body.blocks || [],
-      tags: ["\uB0B4 \uC0AC\uC8FC \uB514\uD14C\uC77C 10\uC885", `${num} ${TODAY_DETAIL_TITLES[no - 1]}`, `${c2.iljinLabel} \xB7 ${c2.tierWord}`],
+      tags: ["\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 10\uAC00\uC9C0", `${num} ${TODAY_DETAIL_TITLES[no - 1]}`, `${c2.iljinLabel} \xB7 ${c2.tierWord}`],
       stamp: `${no}/10`
     };
   }
@@ -15608,10 +15608,10 @@
   var FAMILY_META = {
     love: {
       pill: "\uC5F0\uC778 \xB7 \uC378 \uC804\uC6A9",
-      heading: "\uB458\uB9CC\uC758 \uB514\uD14C\uC77C",
+      heading: "\uB458\uB9CC\uC758 \uC18D\uC0AC\uC815",
       sub: "\uC2ED\uC131\uACFC \uC77C\uC9C0\uB85C \uC77D\uC740 \uB458\uB9CC\uC758 \uCDE8\uD5A5",
       sectionSub: "\uC5F0\uC778\xB7\uC378 \uC804\uC6A9 \u2014 \uAD00\uACC4\uB97C \uBC14\uAFB8\uBA74 \uB9D0\uD22C\uC640 \uB0B4\uC6A9\uC774 \uB530\uB77C \uBC14\uB00C\uC5B4\uC694",
-      line: "\uB458\uB9CC\uC758 \uB514\uD14C\uC77C 10\uC885",
+      line: "\uB458\uB9CC\uC758 \uC18D\uC0AC\uC815 10\uAC00\uC9C0",
       foot: "\uC5F4\uBA74 10\uC885 \uBAA8\uB450 \uC2A4\uD1A0\uB9AC\uB85C \uC774\uC5B4\uC838\uC694",
       basicHand: "8\uC885\uC774 \uB9E4\uC77C \uC0C8\uB85C \uB098\uC640\uC694",
       strip: "\uD55C \uC904\uC740 \uBA3C\uC800 \uBCF4\uC5EC\uB4DC\uB824\uC694",
@@ -15626,10 +15626,10 @@
     },
     work: {
       pill: "\uC9C1\uC7A5 \uC804\uC6A9",
-      heading: "\uC77C\uD560 \uB54C\uC758 \uB514\uD14C\uC77C",
+      heading: "\uC77C\uD560 \uB54C\uC758 \uC18D\uC0AC\uC815",
       sub: "\uC2ED\uC131\uACFC \uC77C\uC9C0\uB85C \uC77D\uC740 \uC77C\uD560 \uB54C\uC758 \uACB0",
       sectionSub: "\uC9C1\uC7A5 \uC804\uC6A9 \u2014 \uAD00\uACC4\uB97C \uBC14\uAFB8\uBA74 \uB9D0\uD22C\uC640 \uB0B4\uC6A9\uC774 \uB530\uB77C \uBC14\uB00C\uC5B4\uC694",
-      line: "\uC77C\uD560 \uB54C\uC758 \uB514\uD14C\uC77C 10\uC885",
+      line: "\uC77C\uD560 \uB54C\uC758 \uC18D\uC0AC\uC815 10\uAC00\uC9C0",
       foot: "\uC5F4\uBA74 10\uC885 \uBAA8\uB450 \uC2A4\uD1A0\uB9AC\uB85C \uC774\uC5B4\uC838\uC694",
       basicHand: "8\uC885\uC774 \uB9E4\uC77C \uC0C8\uB85C \uB098\uC640\uC694",
       strip: "\uD55C \uC904\uC740 \uBA3C\uC800 \uBCF4\uC5EC\uB4DC\uB824\uC694",
@@ -15644,10 +15644,10 @@
     },
     family: {
       pill: "\uAC00\uC871 \xB7 \uCE5C\uCC99 \uC804\uC6A9",
-      heading: "\uAC00\uC871 \uC0AC\uC774\uC758 \uB514\uD14C\uC77C",
+      heading: "\uAC00\uC871 \uC0AC\uC774\uC758 \uC18D\uC0AC\uC815",
       sub: "\uC2ED\uC131\uACFC \uC77C\uC9C0\uB85C \uC77D\uC740 \uAC00\uC871 \uC0AC\uC774\uC758 \uACB0",
       sectionSub: "\uAC00\uC871\xB7\uCE5C\uCC99 \uC804\uC6A9 \u2014 \uAD00\uACC4\uB97C \uBC14\uAFB8\uBA74 \uB9D0\uD22C\uC640 \uB0B4\uC6A9\uC774 \uB530\uB77C \uBC14\uB00C\uC5B4\uC694",
-      line: "\uAC00\uC871 \uC0AC\uC774\uC758 \uB514\uD14C\uC77C 10\uC885",
+      line: "\uAC00\uC871 \uC0AC\uC774\uC758 \uC18D\uC0AC\uC815 10\uAC00\uC9C0",
       foot: "\uC5F4\uBA74 10\uC885 \uBAA8\uB450 \uC2A4\uD1A0\uB9AC\uB85C \uC774\uC5B4\uC838\uC694",
       basicHand: "8\uC885\uC774 \uB9E4\uC77C \uC0C8\uB85C \uB098\uC640\uC694",
       strip: "\uD55C \uC904\uC740 \uBA3C\uC800 \uBCF4\uC5EC\uB4DC\uB824\uC694",
@@ -15662,10 +15662,10 @@
     },
     friend: {
       pill: "\uCE5C\uAD6C \uC804\uC6A9",
-      heading: "\uCE5C\uAD6C \uC0AC\uC774\uC758 \uB514\uD14C\uC77C",
+      heading: "\uCE5C\uAD6C \uC0AC\uC774\uC758 \uC18D\uC0AC\uC815",
       sub: "\uC2ED\uC131\uACFC \uC77C\uC9C0\uB85C \uC77D\uC740 \uCE5C\uAD6C \uC0AC\uC774\uC758 \uACB0",
       sectionSub: "\uCE5C\uAD6C \uC804\uC6A9 \u2014 \uAD00\uACC4\uB97C \uBC14\uAFB8\uBA74 \uB9D0\uD22C\uC640 \uB0B4\uC6A9\uC774 \uB530\uB77C \uBC14\uB00C\uC5B4\uC694",
-      line: "\uCE5C\uAD6C \uC0AC\uC774\uC758 \uB514\uD14C\uC77C 10\uC885",
+      line: "\uCE5C\uAD6C \uC0AC\uC774\uC758 \uC18D\uC0AC\uC815 10\uAC00\uC9C0",
       foot: "\uC5F4\uBA74 10\uC885 \uBAA8\uB450 \uC2A4\uD1A0\uB9AC\uB85C \uC774\uC5B4\uC838\uC694",
       basicHand: "8\uC885\uC774 \uB9E4\uC77C \uC0C8\uB85C \uB098\uC640\uC694",
       strip: "\uD55C \uC904\uC740 \uBA3C\uC800 \uBCF4\uC5EC\uB4DC\uB824\uC694",
@@ -16026,7 +16026,7 @@
     return cards.map((c2, i2) => ({
       no: c2.no,
       key: `detail-${c2.no}`,
-      title: titles[i2] || `\uB514\uD14C\uC77C ${c2.no}`,
+      title: titles[i2] || `\uC18D\uC0AC\uC815 ${c2.no}`,
       bg: CARD_BG2[i2],
       teaser: c2.teaser,
       chips: c2.chips,
@@ -16045,19 +16045,19 @@
   ];
   function popupOf(C4, no, total, kind, lead, blocks) {
     const title = kind === "basic" ? BASIC_TITLES[no - 1] : detailTitlesOf(C4.rel)[no - 1];
-    const line = kind === "basic" ? "\uC624\uB298 \uAE30\uBCF8 8\uC885" : C4.meta.line;
+    const line = kind === "basic" ? "\uC624\uB298 \uC77C\uC0C1\uD301 8\uAC00\uC9C0" : C4.meta.line;
     const num = ["\u2460", "\u2461", "\u2462", "\u2463", "\u2464", "\u2465", "\u2466", "\u2467", "\u2468", "\u2469"][no - 1] || `${no}`;
     return {
       no,
       total,
       kind,
       title,
-      kicker: `SAJU-CHEMI \xB7 ${kind === "basic" ? "\uC624\uB298 \uAE30\uBCF8" : C4.meta.heading} ${num}`,
+      kicker: `SAJU-CHEMI \xB7 ${kind === "basic" ? "\uC624\uB298 \uC77C\uC0C1\uD301" : C4.meta.heading} ${num}`,
       sub: `${C4.a.name} \xD7 ${C4.b.name} \xB7 ${C4.rel} \xB7 ${kind === "basic" ? `${C4.dateText} \xB7 \uC624\uB298 ${C4.pair.todayScore}\uC810` : C4.meta.sub}`,
       cardrow: `${line} \uC911 ${no}\uBC88\uC9F8`,
       lead,
       blocks,
-      tags: [C4.meta.pill, kind === "basic" ? "\uC624\uB298 \uAE30\uBCF8 8\uC885" : "\uC2ED\uC131\xD7\uCDE8\uD5A5", `${num} ${title}`],
+      tags: [C4.meta.pill, kind === "basic" ? "\uC624\uB298 \uC77C\uC0C1\uD301 8\uAC00\uC9C0" : "\uC2ED\uC131\xD7\uCDE8\uD5A5", `${num} ${title}`],
       stamp: `${no}/${total}`
     };
   }
@@ -17258,8 +17258,8 @@
     const dec = h2.summary.decision || {};
     const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
     const wd = WEEK[app2.todayDate.getDay()];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="\uC624\uB298\uC758 \uAE30\uBCF8 8\uC885" data-cube="\uAE30\uBCF88">
-    ${topRow("\uC624\uB298\uC758 \uAE30\uBCF8 8\uC885", dateSide(`${md} ${wd}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
+    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="\uC624\uB298 \uC77C\uC0C1\uD301 8\uAC00\uC9C0" data-cube="\uC77C\uC0C1\uD301">
+    ${topRow("\uC624\uB298 \uC77C\uC0C1\uD301 8\uAC00\uC9C0", dateSide(`${md} ${wd}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
     <div class="pt-strip">
       <span class="pt-chip on">${es4(h2.tierWord)}</span>
       <span class="pt-chip">\uC624\uB298 ${h2.score}\uC810</span>
@@ -17278,11 +17278,11 @@
     const deck = todaySelfDetailDeck(app2);
     const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
     const wd = WEEK[app2.todayDate.getDay()];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="\uB0B4 \uC0AC\uC8FC \uB514\uD14C\uC77C 10\uC885" data-cube="\uB514\uD14C\uC77C">
-    ${topRow("\uB0B4 \uC0AC\uC8FC \uB514\uD14C\uC77C 10\uC885", dateSide(`${md} ${wd}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
+    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 10\uAC00\uC9C0" data-cube="\uC18D\uC0AC\uC815">
+    ${topRow("\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 10\uAC00\uC9C0", dateSide(`${md} ${wd}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
     <div class="pt-detailbar">
       <span class="pt-tape" aria-hidden="true"></span>
-      <div class="pt-detailbar-title">\uB0B4 \uC0AC\uC8FC \xD7 \uC624\uB298 \uC77C\uC9C4 <em>\xB7</em> 10\uAC00\uC9C0 \uB514\uD14C\uC77C</div>
+      <div class="pt-detailbar-title">\uB0B4 \uC0AC\uC8FC \xD7 \uC624\uB298 \uC77C\uC9C4 <em>\xB7</em> 10\uAC00\uC9C0 \uC18D\uC0AC\uC815</div>
       <div class="pt-detailbar-sub">${es4(`${h2.dateLabel} \xB7 ${h2.iljinLabel} \xB7 ${h2.tierWord} ${h2.score}\uC810`)}</div>
     </div>
     <div class="pt-pstrip">
@@ -17626,7 +17626,7 @@
     const [b1, b22, b3, b4, b5, b6, b7, b8] = basicDeckOf(app2, v3, { topic });
     const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
     const wd = WEEK[app2.todayDate.getDay()];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="\uAE30\uBCF8 8\uC885" data-cube="\uAE30\uBCF88">
+    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="\uC624\uB298 \uC77C\uC0C1\uD301 8\uAC00\uC9C0" data-cube="\uC77C\uC0C1\uD301">
     <div class="pt-top">
       <span class="pt-title">\uC624\uB298 \uCF00\uBBF8</span>
       <span class="pt-date">${es4(`${md} ${wd}\uC694\uC77C \xB7 \uB098 \xD7 ${b2.name}`)}</span>
@@ -17713,7 +17713,7 @@
     const items = detailDeckOf(app2, v3);
     const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
     const CIRCLED2 = ["\u2460", "\u2461", "\u2462", "\u2463", "\u2464", "\u2465", "\u2466", "\u2467", "\u2468", "\u2469"];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="\uB458\uB9CC\uC758 \uB514\uD14C\uC77C" data-cube="\uB514\uD14C\uC77C">
+    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="\uB458\uB9CC\uC758 \uC18D\uC0AC\uC815" data-cube="\uC18D\uC0AC\uC815">
     <div class="pt-top">
       <span class="pt-title">${es4(meta.heading)}</span>
       <span class="pt-date">${es4(`${md} \xB7 ${a2.name} \xD7 ${b2.name}`)}</span>
@@ -21854,7 +21854,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.5.0",
+    version: "14.5.1",
     /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
