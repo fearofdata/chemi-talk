@@ -259,29 +259,40 @@ function shareCta(kind) {
   </div>`;
 }
 
-/** 홈 — 내 사람들 · 누르면 그 사람 오늘 케미로 (v13: 사람 목록은 홈으로 모였다) */
+/** 홈 — 내 사람들 · 누르면 그 사람 오늘 케미로 (v13: 사람 목록은 홈으로 모였다)
+ *  v14.2.8 — 헤더 줄 오른쪽 `＋ 추가` 칩(open-add)을 두고,
+ *  사람 카드는 `.pt-person-row` 안에 왼쪽 정보 버튼(open-person)과 오른쪽 `-` 빼기 버튼(home-remove-person)을 형제로 놓는다.
+ *  (버튼 안에 버튼을 넣지 않는다 — 기존 `.pt-home-people .pt-person[data-id]` 클릭도 그대로 통한다) */
 function homePeopleBlock(app) {
+  const addChip = `<button type="button" class="pt-chip pt-people-addchip" data-act="open-add" aria-label="사람 추가" title="사람 추가">＋ 추가</button>`;
   const add = `<button type="button" class="pt-person pt-add" data-act="open-add" style="margin-top:6px">
       <span class="pt-ava" style="background:#fff">＋</span>
       <span class="pt-pinfo"><b>새 사람 생일 넣기</b><span class="pt-sub">생일만 알면 오늘 케미가 바로 나와요</span></span>
     </button>`;
+  const head = (n) => `<div class="pt-people-head">
+      <div class="pt-lab">내 사람들 · ${n}명</div>
+      ${addChip}
+    </div>`;
   if (!app.people.length) {
     return `<div class="pt-home-people">
-      <div class="pt-lab">내 사람들 · 0명</div>
+      ${head(0)}
       ${add}
     </div>`;
   }
   const rows = app.people.map((p) => {
     const score = app.scores?.[p.id]?.score;
-    return `<button type="button" class="pt-person" data-act="open-person" data-id="${d.esc(p.id)}">
+    return `<div class="pt-person-row">
+    <button type="button" class="pt-person" data-act="open-person" data-id="${d.esc(p.id)}">
       <span class="pt-ava" style="background:${EL_BG[p.dayElement] || 'var(--pt-water-bg)'}">${es(d.initials(p.name))}</span>
       <span class="pt-pinfo"><b>${es(p.name)}</b>
         <span class="pt-sub">${es(relationOf(p))} · ${es(d.birthLabel(p.raw))}</span></span>
       <span class="pt-pscore-wrap"><b class="pt-pscore">${score ?? '–'}</b><i class="pt-pscore-k">오늘</i></span>
-    </button>`;
+    </button>
+    <button type="button" class="pt-person-remove" data-act="home-remove-person" data-id="${d.esc(p.id)}" aria-label="목록에서 빼기" title="목록에서 빼기">−</button>
+  </div>`;
   }).join('');
   return `<div class="pt-home-people">
-    <div class="pt-lab">내 사람들 · ${app.people.length}명</div>
+    ${head(app.people.length)}
     <div class="pt-people">${rows}${add}</div>
     <div class="pt-handcenter" style="margin-top:4px">${hand('사람을 누르면 그 사람 오늘 케미로 가요', 14)}</div>
   </div>`;

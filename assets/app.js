@@ -13526,28 +13526,36 @@
   </div>`;
   }
   function homePeopleBlock(app2) {
+    const addChip = `<button type="button" class="pt-chip pt-people-addchip" data-act="open-add" aria-label="\uC0AC\uB78C \uCD94\uAC00" title="\uC0AC\uB78C \uCD94\uAC00">\uFF0B \uCD94\uAC00</button>`;
     const add = `<button type="button" class="pt-person pt-add" data-act="open-add" style="margin-top:6px">
       <span class="pt-ava" style="background:#fff">\uFF0B</span>
       <span class="pt-pinfo"><b>\uC0C8 \uC0AC\uB78C \uC0DD\uC77C \uB123\uAE30</b><span class="pt-sub">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uC624\uB298 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uB098\uC640\uC694</span></span>
     </button>`;
+    const head = (n2) => `<div class="pt-people-head">
+      <div class="pt-lab">\uB0B4 \uC0AC\uB78C\uB4E4 \xB7 ${n2}\uBA85</div>
+      ${addChip}
+    </div>`;
     if (!app2.people.length) {
       return `<div class="pt-home-people">
-      <div class="pt-lab">\uB0B4 \uC0AC\uB78C\uB4E4 \xB7 0\uBA85</div>
+      ${head(0)}
       ${add}
     </div>`;
     }
     const rows2 = app2.people.map((p3) => {
       var _a, _b;
       const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p3.id]) == null ? void 0 : _b.score;
-      return `<button type="button" class="pt-person" data-act="open-person" data-id="${esc(p3.id)}">
+      return `<div class="pt-person-row">
+    <button type="button" class="pt-person" data-act="open-person" data-id="${esc(p3.id)}">
       <span class="pt-ava" style="background:${EL_BG2[p3.dayElement] || "var(--pt-water-bg)"}">${es4(initials(p3.name))}</span>
       <span class="pt-pinfo"><b>${es4(p3.name)}</b>
         <span class="pt-sub">${es4(relationOf(p3))} \xB7 ${es4(birthLabel(p3.raw))}</span></span>
       <span class="pt-pscore-wrap"><b class="pt-pscore">${score != null ? score : "\u2013"}</b><i class="pt-pscore-k">\uC624\uB298</i></span>
-    </button>`;
+    </button>
+    <button type="button" class="pt-person-remove" data-act="home-remove-person" data-id="${esc(p3.id)}" aria-label="\uBAA9\uB85D\uC5D0\uC11C \uBE7C\uAE30" title="\uBAA9\uB85D\uC5D0\uC11C \uBE7C\uAE30">\u2212</button>
+  </div>`;
     }).join("");
     return `<div class="pt-home-people">
-    <div class="pt-lab">\uB0B4 \uC0AC\uB78C\uB4E4 \xB7 ${app2.people.length}\uBA85</div>
+    ${head(app2.people.length)}
     <div class="pt-people">${rows2}${add}</div>
     <div class="pt-handcenter" style="margin-top:4px">${hand("\uC0AC\uB78C\uC744 \uB204\uB974\uBA74 \uADF8 \uC0AC\uB78C \uC624\uB298 \uCF00\uBBF8\uB85C \uAC00\uC694", 14)}</div>
   </div>`;
@@ -17643,21 +17651,33 @@ ${pair2.band.line}
       return;
     }
     if (act === "home-you-reset") {
-      const id = el2.dataset.id || ((_m = app.state.lastPair) == null ? void 0 : _m.bId) || "";
-      if (id === PREVIEW_ID) {
-        toast("\uC608\uC2DC\uB294 \uC800\uC7A5\uB418\uC9C0 \uC54A\uC544\uC694 \xB7 \uC0AC\uB78C \uCD94\uAC00\uB85C \uC9C1\uC811 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694", { ms: 2800 });
-        return;
-      }
-      if (id) app.state.people = app.state.people.filter((p3) => p3.id !== id);
       app.state.lastPair = null;
       app.ui.draftPartner = null;
       app.ui.noAutoPair = true;
       app.pair = null;
-      if (app.scores && id) delete app.scores[id];
       app.shareDataUrl = null;
       app.longDataUrl = {};
       save();
-      toast("\uC0C1\uB300 \uC815\uBCF4\uB97C \uBE44\uC6E0\uC5B4\uC694 \xB7 \uC0C8\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694");
+      toast("\uC0C1\uB300 \uCE78\uC744 \uBE44\uC6E0\uC5B4\uC694 \xB7 \uC0C8\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694");
+      render();
+      return;
+    }
+    if (act === "home-remove-person") {
+      const id = el2.dataset.id || "";
+      if (!id) return;
+      const wasOpen = ((_m = app.state.lastPair) == null ? void 0 : _m.bId) === id;
+      app.state.people = app.state.people.filter((p3) => p3.id !== id);
+      if (app.scores && id) delete app.scores[id];
+      if (wasOpen) {
+        app.state.lastPair = null;
+        app.ui.draftPartner = null;
+        app.ui.noAutoPair = true;
+        app.pair = null;
+        app.shareDataUrl = null;
+        app.longDataUrl = {};
+      }
+      save();
+      toast("\uBAA9\uB85D\uC5D0\uC11C \uBE90\uC5B4\uC694");
       render();
       return;
     }
@@ -18153,7 +18173,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.2.7",
+    version: "14.2.8",
     /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

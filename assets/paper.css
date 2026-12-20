@@ -492,13 +492,26 @@
 
 /* ── 내 사람들 ───────────────────────────────────────────── */
 .pt-people { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; position: relative; z-index: 2; min-height: 0; }
+/* v14.2.8 — 헤더 줄 오른쪽 `＋ 추가` 칩 · 사람 카드 오른쪽 `-` 빼기 버튼(카드 버튼과 형제) */
+.pt-people-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pt-people-addchip { flex: 0 0 auto; padding: 2px 9px; font-size: 10px; line-height: 1.3; }
+.pt-person-row { display: flex; align-items: stretch; gap: 6px; }
+.pt-person-row:nth-child(odd), .pt-people > .pt-person:nth-child(odd) { transform: rotate(-.5deg); }
+.pt-person-row:nth-child(even), .pt-people > .pt-person:nth-child(even) { transform: rotate(.5deg); }
 .pt-person {
   display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px;
   background: var(--pt-card); border: var(--pt-border); box-shadow: 2px 3px 0 rgba(41, 37, 36, .1);
   cursor: pointer; font-family: inherit; text-align: left; color: var(--pt-ink); width: 100%;
 }
-.pt-person:nth-child(odd) { transform: rotate(-.5deg); }
-.pt-person:nth-child(even) { transform: rotate(.5deg); }
+.pt-person-row .pt-person { flex: 1 1 auto; width: auto; min-width: 0; }
+.pt-person-remove {
+  flex: 0 0 auto; width: 34px; padding: 0; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--pt-card); border: var(--pt-border); box-shadow: 2px 3px 0 rgba(41, 37, 36, .1);
+  color: var(--pt-ink); font-family: inherit; font-size: 17px; font-weight: 900; line-height: 1;
+  cursor: pointer; -webkit-appearance: none; appearance: none;
+}
+.pt-person-remove:active { opacity: .7; transform: translate(1px, 1px); }
 .pt-ava {
   width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   font-weight: 900; font-size: 13px; border: var(--pt-border); flex: none;

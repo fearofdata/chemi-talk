@@ -2311,23 +2311,38 @@ document.addEventListener('click', async (ev) => {
     render();
     return;
   }
-  /* v14.1.2 — 홈 `상대 · YOU` ↻: 그 사람을 목록·현재 케미·캐시에서 지우고 빈 입력 칸으로 */
+  /* v14.2.8 — 홈 `상대 · YOU` ↻: 오른쪽 `상대` 칸과 현재 케미·캐시만 비워 새로 입력하게 한다.
+     왼쪽 `나 · ME`와 아래 `내 사람들` 목록(app.state.people)은 그대로 유지한다(목록에서 빼지 않는다). */
   if (act === 'home-you-reset') {
-    const id = el.dataset.id || app.state.lastPair?.bId || '';
-    if (id === PREVIEW_ID) {
-      d.toast('예시는 저장되지 않아요 · 사람 추가로 직접 등록해 주세요', { ms: 2800 });
-      return;
-    }
-    if (id) app.state.people = app.state.people.filter((p) => p.id !== id);
     app.state.lastPair = null;
     app.ui.draftPartner = null;
     app.ui.noAutoPair = true;
     app.pair = null;
-    if (app.scores && id) delete app.scores[id];
     app.shareDataUrl = null;
     app.longDataUrl = {};
     save();
-    d.toast('상대 정보를 비웠어요 · 새로 입력해 주세요');
+    d.toast('상대 칸을 비웠어요 · 새로 입력해 주세요');
+    render();
+    return;
+  }
+  /* v14.2.8 — 홈 `내 사람들` 카드 오른쪽 `-`: 목록에서 그 사람을 뺀다.
+     그 사람이 `상대 · YOU`로 열려 있었으면 오른쪽 `상대` 칸도 함께 비운다. */
+  if (act === 'home-remove-person') {
+    const id = el.dataset.id || '';
+    if (!id) return;
+    const wasOpen = app.state.lastPair?.bId === id;
+    app.state.people = app.state.people.filter((p) => p.id !== id);
+    if (app.scores && id) delete app.scores[id];
+    if (wasOpen) {
+      app.state.lastPair = null;
+      app.ui.draftPartner = null;
+      app.ui.noAutoPair = true;
+      app.pair = null;
+      app.shareDataUrl = null;
+      app.longDataUrl = {};
+    }
+    save();
+    d.toast('목록에서 뺐어요');
     render();
     return;
   }
@@ -2775,7 +2790,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.2.7',
+  version: '14.2.8',
   /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
