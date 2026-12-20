@@ -342,14 +342,13 @@
 .pt-seo-k { color: var(--pt-muted); font-weight: 800; width: 100%; font-size: 10px; letter-spacing: .04em; }
 .pt-seo-links a { color: #57534e; text-decoration: underline; text-underline-offset: 2px; }
 
-/* 결과 화면 큰 공유 CTA — v14.2.9 2줄 압축 (각 탭 맨 마지막 장 하단에만)
-   1줄 [📸 결과 저장(검정)] [💬 카톡 공유(#fee500)] 반반 ·
-   2줄 [🔗 초대 링크][🔗 링크 복사][🖼 미리보기] 3등분 */
-.pt-share { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
-.pt-share .pt-share-sub { display: flex; gap: 6px; align-items: stretch; }
+/* 결과 화면 큰 공유 CTA — v14.3.0 4버튼 2줄 (링크 복사 제거 · 간격 여유 있게)
+   1줄 [📸 결과 저장(검정)] [💬 카톡 공유(#fee500)] · 2줄 [🔗 초대 링크] [🖼 미리보기] */
+.pt-share { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; position: relative; z-index: 2; }
+.pt-share .pt-share-sub { display: flex; gap: 9px; align-items: stretch; }
 .pt-share-row1 .pt-share-hero,
 .pt-share-row1 .pt-share-kakao {
-  flex: 1 1 0; min-width: 0; padding: 9px 8px; border-radius: 13px;
+  flex: 1 1 0; min-width: 0; padding: 11px 10px; border-radius: 13px;
   font-family: inherit; font-size: 13.5px; font-weight: 900; line-height: 1.25;
   display: flex; align-items: center; justify-content: center; gap: 5px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
@@ -368,11 +367,21 @@
 .pt-share-row1 button:active { transform: translate(1px, 1px); box-shadow: none; }
 .pt-share-row2 .pt-share-subbtn {
   flex: 1 1 0; min-width: 0; border: 1.5px solid var(--pt-ink); background: var(--pt-card); color: var(--pt-ink);
-  border-radius: 10px; padding: 7px 4px; font-family: inherit; font-size: 11px; font-weight: 800;
+  border-radius: 11px; padding: 10px 8px; font-family: inherit; font-size: 12px; font-weight: 800;
   line-height: 1.25; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pt-share-row2 .pt-share-subbtn:active { transform: translate(1px, 1px); }
 .pt-share-kakao { background: #fee500; }
+
+/* v14.3.0 — 오늘 온도차: 기본 궁합 → 오늘 케미 점수 변화 한 줄 */
+.pt-shift { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 5px; font-size: 10.5px; font-weight: 800; color: var(--pt-muted); position: relative; z-index: 2; }
+.pt-shift-ar { font-style: normal; font-size: 10px; color: #a8a29e; }
+.pt-shift-v { font-size: 12px; font-weight: 900; color: var(--pt-ink); }
+.pt-shift-v.up { color: #15803d; }
+.pt-shift-v.down { color: #b91c1c; }
+.pt-shift-d { font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: #fff; border: 1px solid rgba(41, 37, 36, .18); color: var(--pt-muted); }
+.pt-shift-d.up { color: #15803d; border-color: #86efac; background: #f0fdf4; }
+.pt-shift-d.down { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
 
 /* v14.2.9 — 마지막 장은 공유 블록 아래로 반원 큐브 아치가 들어올 자리를 남긴다 */
 .pt-pg:last-child { padding-bottom: calc(var(--pt-pad-b) + 24px); }
@@ -1017,9 +1026,12 @@
   .pt-privacy { padding: 5px 8px; font-size: 11px; margin-bottom: 8px; }
   .pt-preview { margin-top: 8px; padding: 9px 11px; }
   .pt-pv-t { font-size: 12px; }
-  .pt-share { gap: 4px; }
-  .pt-share-row1 .pt-share-hero, .pt-share-row1 .pt-share-kakao { padding: 6px 8px; font-size: 12.5px; border-radius: 12px; }
-  .pt-share-row2 .pt-share-subbtn { padding: 5px 4px; font-size: 10px; }
+  .pt-share { gap: 5px; margin-top: 8px; }
+  .pt-share .pt-share-sub { gap: 5px; }
+  .pt-share-row1 .pt-share-hero, .pt-share-row1 .pt-share-kakao { padding: 7px 8px; font-size: 12px; border-radius: 12px; }
+  .pt-share-row2 .pt-share-subbtn { padding: 6px 6px; font-size: 10.5px; }
+  .pt-btnrow { margin-top: 6px; }
+  .pt-btn, .pt-btn-sub { padding: 8px; }
   .pt-pg[data-page="1"] .pt-grid2 .pt-hand-corner { display: none; }
   /* 짧은 화면 — 설명 카드는 접고 알맹이 카드만 남긴다 (v13) */
   .pt-hideshort { display: none !important; }

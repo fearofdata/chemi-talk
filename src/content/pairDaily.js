@@ -9,7 +9,10 @@
  *  · 13종이 서로 같은 문장을 쓰지 않는다 (관계끼리 겹침 0)
  *  · 사주 계산은 scoring.js가 하고, 이 파일은 '그 날 그 관계의 말'만 맡는다
  *  · 금지어 3종(오늘 몸 · 흐름 · 리듬) 0건, 개발 용어 0건
+ *  · v14.3.0 — 오늘 일진이 내 사주(a)·상대 사주(b)에 각각 얹는 십성·오행 관계·일지 관계와
+ *              온도차(dayA · dayB)를 계산값 그대로 받아, 13가지 관계의 ‘오늘 장면’ 이야기로 풀어 쓴다.
  */
+import { ELEMENT_LABEL, dayFocusOf } from '../core/saju.js';
 
 function hash(str) {
   let h = 2166136261;
@@ -139,7 +142,7 @@ const SANGSA = {
     '숫자 하나를 붙이면 설명이 절반으로 줄어요.',
   ],
   place: ['회의실에서 10분', '점심 먹고 엘리베이터 앞에서', '메신저로 한 줄', '퇴근 전 자리에서 5분'],
-  mood: ['짧게 끝내는 쪽이 서로 편해요.', '결론을 정해두고 헤어지면 깔끔해요.'],
+  mood: ['짧게 끝내는 쪽이 보고엔 편해요.', '결론을 정해두고 헤어지면 깔끔해요.'],
   topics: [
     '이번 주에 제일 급했던 건 뭐였어요?',
     '요즘 팀에서 자주 도는 얘기가 있어요?',
@@ -157,7 +160,7 @@ const SANGSA = {
     '어제 말씀하신 건 초안 잡아뒀습니다. 오후에 10분만 봐 주세요.',
     '오늘 회의 내용 정리해서 공유드렸습니다. 빠진 것 있으면 알려 주세요.',
     '이번 건 제가 먼저 해보겠습니다. 막히면 바로 말씀드리겠습니다.',
-    '오늘 안에 다 안 되면 내일 오전에 마무리해도 될까요?',
+    '오늘 안에 다 안 되면 내일 오전에 마무리해도 괜찮을까요?',
   ],
   speak: [
     '{a} 쪽은 결론부터 놓고 이유를 두 줄로 붙이는 방식이 편해요.',
@@ -261,8 +264,8 @@ const DONGNYO = {
   ],
   caution: [
     '업무 갈등은 사실 확인부터 하고 추측으로 말하지 마세요.',
-    '일이 꼬였을 때 누구 탓으로 읽히는 말은 오늘 조심하세요.',
-    '칭찬과 지적을 한 메시지에 담으면 지적만 남아요.',
+    '업무가 꼬였을 때 탓으로 들리는 말은 오늘 삼가세요.',
+    '칭찬에 지적을 얹어 보내면 지적만 남아요.',
   ],
   talk: [
     '아까 말씀하신 건 초안만 잡아뒀어요. 오후에 10분 볼 수 있을까요?',
@@ -360,7 +363,7 @@ const BUHA = {
     '칭찬은 사람들 앞에서, 지적은 둘만 있을 때가 기본이에요.',
     '왜 그렇게 했는지 한 번 물어보면 다음이 편해져요.',
   ],
-  place: ['회의실에서 20분', '점심 같이 먹으면서', '퇴근 전에 잠깐', '메신저로 두 줄'],
+  place: ['회의실 구석에서 20분', '점심 같이 먹으면서', '퇴근 전에 잠깐', '메신저로 두 줄'],
   mood: ['짧게, 밝게 끝내는 게 좋아요.', '질문을 섞으면 대화가 편해져요.'],
   topics: [
     '요즘 어떤 일이 제일 재밌어요?',
@@ -618,7 +621,7 @@ const SSEOM = {
     형: '신경 쓰이는 날',
     파: '오해가 생기기 쉬운 날',
     해: '답장이 다르게 읽히는 날',
-    무관: '가볍게 지나가는 날',
+    무관: '특별한 일 없이 지나가는 날',
   },
   workRows: [
     ['오늘 할 것', ['가벼운 안부 한 번', '다음 약속 날짜 꺼내기']],
@@ -629,7 +632,7 @@ const SSEOM = {
   lifeRows: [
     ['지금 거리', ['연락은 하는데 이름 붙이기 전이에요.', '만나면 편한데 밖에선 조심스러워요.']],
     ['내 쪽 마음', ['확인하고 싶은 마음이 커요.', '재촉하기 싫어서 참고 있어요.']],
-    ['조심할 말', ['우리 관계를 정의하려는 질문', '다른 사람과 비교하는 말']],
+    ['조심할 말', ['우리 관계를 정의하려는 질문', '다른 사람과 견주는 말']],
     ['편해지는 순간', ['약속이 잡혔을 때', '먼저 연락이 왔을 때']],
   ],
 };
@@ -1001,7 +1004,7 @@ const HYEONGJE = {
   },
   state: {
     up: [{ line: '{name} 오늘 기분이 올라가 있어요.', tip: '지금 톡하면 바로 답 와요.' }],
-    ok: [{ line: '{name} 오늘 평소 같아요.', tip: '편하게 말 걸어도 되는 날이에요.' }],
+    ok: [{ line: '{name} 오늘 평소 같아요.', tip: '편하게 말 걸어도 좋아해요.' }],
     low: [{ line: '{name} 오늘 좀 가라앉아 보여요.', tip: '놀리지 말고 먼저 물어봐 주세요.' }],
     spent: [{ line: '{name} 오늘 기운이 빠져 있어요.', tip: '만나자는 말 대신 안부만 남기세요.' }],
   },
@@ -1012,13 +1015,13 @@ const HYEONGJE = {
     '별일은 아닌데 그냥 네 생각나서 연락했어.',
   ],
   avoid: [
-    '“너는 맨날 그래”',
+    '“너 언제나 그랬잖아”',
     '“부모님이 너만 챙기잖아”',
     '“그거 가지고 왜 그래”',
     '과거 일을 예로 드는 말',
   ],
   action: {
-    smooth: ['만나서 뭐 먹을지부터 정하세요.', '안부를 먼저 물으면 대화가 편해져요.'],
+    smooth: ['만나서 뭐 먹을지부터 정하세요.', '안부를 먼저 건네면 대화가 편해져요.'],
     mixed: ['농담은 한 번만, 나머지는 들어주세요.', '짧게 만나고 다음 약속을 잡으세요.'],
     caution: ['오늘은 진지한 얘기를 꺼내지 마세요.', '안부만 남기고 끝내는 게 좋아요.'],
   },
@@ -1027,7 +1030,7 @@ const HYEONGJE = {
     '부모님 얘기 없이 둘 얘기만 해 보세요.',
   ],
   place: ['부모님 댁', '집 앞 편의점', '동네 국밥집', '차 안에서'],
-  mood: ['시끄러운 쪽이 오늘은 잘 맞아요.', '편하게 웃을 수 있는 자리가 좋아요.'],
+  mood: ['왁자지껄한 쪽이 오늘은 잘 맞아요.', '편하게 웃을 수 있는 곳이 좋아요.'],
   topics: [
     '요즘 제일 웃겼던 일 뭐야?',
     '요즘 뭐 하고 지내?',
@@ -1071,7 +1074,7 @@ const HYEONGJE = {
     ['편해지는 법', ['둘 얘기만 하기', '뭐 먹을지부터 정하기']],
   ],
   lifeRows: [
-    ['내 쪽', ['편해서 아무 말이나 해요.', '챙긴다고 생각하는데 표현이 거칠어요.']],
+    ['내 쪽', ['편해서 아무 말이나 던져요.', '챙긴다고 생각하는데 표현이 거칠어요.']],
     ['상대 쪽', ['놀림이 오래 남아 있어요.', '먼저 챙겨 주길 바라요.']],
     ['서운한 날', ['비교하는 말을 들었을 때', '과거 일이 꺼내졌을 때']],
     ['가까워지는 법', ['요즘 사는 얘기 한 번', '작은 부탁 하나']],
@@ -1140,7 +1143,7 @@ const JANGIN = {
   place: ['집에서 저녁 식사', '명절 아침', '차로 모셔다 드리며', '문자로 안부'],
   mood: ['차분한 쪽이 오늘은 잘 맞아요.', '조용히 도와드리는 게 좋아요.'],
   topics: [
-    '요즘 어떻게 지내세요?',
+    '요즘은 어떻게 지내고 계세요?',
     '이번 명절엔 뭐 하실 거예요?',
     '지난번에 해 주신 거 어떻게 만드셨어요?',
     '요즘 어디 다니고 계세요?',
@@ -1184,7 +1187,7 @@ const JANGIN = {
   lifeRows: [
     ['내 쪽', ['조심스러워서 말을 아껴요.', '먼저 다가가고 싶지만 방법을 몰라요.']],
     ['두 분 쪽', ['먼저 다가오길 기다리세요.', '말은 조언, 속은 걱정이에요.']],
-    ['서운한 날', ['연락이 없다고 느끼실 때', '아내(남편)를 통해 말이 전해졌을 때']],
+    ['서운한 날', ['안부 연락이 뜸하다고 느끼실 때', '아내(남편)를 통해 말이 전해졌을 때']],
     ['가까워지는 법', ['한 가지씩 배우는 자세', '안부 전화 한 번 먼저']],
   ],
 };
@@ -1234,13 +1237,13 @@ const SIBUMO = {
     '지난번에 챙겨 주신 거 잘 썼습니다.',
   ],
   avoid: [
-    '“요즘은 그렇게 안 해요”',
+    '“요즘은 그렇게 안 하던데요”',
     '“남편이 알아서 했어요”',
     '“저희 사정은 저희가 알아서요”',
     '“그건 어머님 방식이고요”',
   ],
   action: {
-    smooth: ['도울 일을 먼저 찾아 하세요.', '안부를 먼저 물으면 대화가 편해져요.'],
+    smooth: ['도울 일을 먼저 찾아 하세요.', '안부를 먼저 올리면 대화가 편해져요.'],
     mixed: ['말은 짧게, 손은 먼저 움직이세요.', '불편한 말은 남편(아내) 없이 직접 부드럽게.'],
     caution: ['오늘은 조용히 돕기만 하세요.', '불편한 얘기는 다음으로 미루세요.'],
   },
@@ -1287,14 +1290,14 @@ const SIBUMO = {
     무관: '무탈하게 지나가는 날',
   },
   workRows: [
-    ['오늘 할 것', ['도울 일 먼저 찾기', '안부 전화 한 번']],
+    ['오늘 할 것', ['도울 일 먼저 찾기', '안부 전화 한 통']],
     ['순서', ['인사 → 돕기 → 들어주기', '인사 → 안부 → 짧게 정리']],
     ['부딪히는 지점', ['생활 방식이 달라 조언이 지적으로 들려요.', '남편(아내)이 중간에서 말을 옮기다 틀어져요.']],
     ['편해지는 법', ['거리 지키기', '불편한 말은 직접 부드럽게']],
   ],
   lifeRows: [
     ['내 쪽', ['조심스러워서 말을 줄여요.', '도와드리고 싶은데 타이밍을 몰라요.']],
-    ['두 분 쪽', ['먼저 다가오길 기다리세요.', '아들을 두고 견제하는 마음도 있어요.']],
+    ['두 분 쪽', ['먼저 손 내밀길 기다리세요.', '아들을 두고 견제하는 마음도 있어요.']],
     ['서운한 날', ['말이 남편(아내)을 통해 전해졌을 때', '자리를 자주 비웠을 때']],
     ['가까워지는 법', ['한 번 먼저 도와드리기', '안부를 먼저 물어보기']],
   ],
@@ -1395,7 +1398,7 @@ const CHINCHEOK = {
     형: '어색한 날',
     파: '오해가 남기 쉬운 날',
     해: '말이 엇갈리는 날',
-    무관: '가볍게 지나가는 날',
+    무관: '조용히 지나가는 날',
   },
   workRows: [
     ['오늘 할 것', ['안부 한 마디', '인사하고 자리 편하게 두기']],
@@ -1445,7 +1448,7 @@ const CHINGU = {
   },
   state: {
     up: [{ line: '{nameOn} 오늘 기분이 올라가 있어요.', tip: '지금 톡하면 바로 답 올 확률이 높아요.' }],
-    ok: [{ line: '{nameOn} 오늘 평소 같아요.', tip: '편하게 말 걸어도 되는 날이에요.' }],
+    ok: [{ line: '{nameOn} 오늘 평소 같아요.', tip: '편하게 말 걸어도 돼요.' }],
     low: [{ line: '{nameOn} 오늘 좀 가라앉아 보여요.', tip: '놀리지 말고 먼저 물어봐 주세요.' }],
     spent: [{ line: '{nameOn} 오늘 기운이 빠져 있어요.', tip: '만나자는 말 대신 안부만 남겨 보세요.' }],
   },
@@ -1456,7 +1459,7 @@ const CHINGU = {
     '너가 좋아하던 거 생각나서 연락했어 ㅋㅋ',
   ],
   avoid: [
-    '“너는 맨날 그래”',
+    '“너 언제나 그렇잖아”',
     '남들 앞에서 놀리는 말',
     '“그게 뭐가 고민이야”',
     '돈 얘기를 농담으로 꺼내기',
@@ -1471,7 +1474,7 @@ const CHINGU = {
     '사진은 한 장만. 많이 찍으면 오히려 어색해져요.',
   ],
   place: ['동네 호프집', '집 앞 카페', '포장해서 집에서', '가볍게 걸을 수 있는 코스'],
-  mood: ['시끄러운 쪽이 오늘은 잘 맞아요.', '편하게 웃을 수 있는 자리가 제일이에요.'],
+  mood: ['떠들썩한 쪽이 오늘은 잘 맞아요.', '편하게 웃을 수 있는 곳이 제일이에요.'],
   topics: [
     '요즘 웃긴 일 있었어?',
     '요즘 뭐 보면서 지내?',
@@ -1515,11 +1518,368 @@ const CHINGU = {
     ['오래 가는 법', ['다음 약속 그 자리에서 잡기', '사진 한 장만 남기기']],
   ],
   lifeRows: [
-    ['내 쪽', ['편해서 아무 말이나 해요.', '오늘은 리액션만 해도 돼요.']],
+    ['내 쪽', ['편해서 말을 아끼지 않아요.', '오늘은 리액션만 해도 돼요.']],
     ['상대 쪽', ['편하지만 선은 지키고 싶어 해요.', '오늘은 듣는 쪽이에요.']],
     ['서운한 날', ['농담이 세게 들렸을 때', '약속이 당일에 미뤄졌을 때']],
-    ['가까워지는 법', ['안부를 먼저 묻기', '다음 약속 잡기']],
+    ['가까워지는 법', ['안부를 먼저 보내기', '다음 약속 잡기']],
   ],
+};
+
+/* ══════════════════════════════════════════════════════════
+ * v14.3.0 — 오늘 일진 × 각자 사주 스토리텔링
+ *  · 오늘 일진(pair.today.iljin)이 내 사주·상대 사주에 얹는 십성과 오행 관계, 일지 관계를
+ *    실제 계산값(dayA·dayB)으로 받아 ‘오늘 이 기운이 두 사람 위에 얹히면 벌어지는 장면’을 푼다.
+ *  · 관계 13종마다 무대(stage)·역할(roleB)·장면(scene)·머리글(head)·점수 변화 꼬리(scoreTail)를 따로 둔다.
+ * ══════════════════════════════════════════════════════════ */
+
+/** 오늘 기운의 온도 — delta(일진 기운 -10~+10)를 네 단계로 */
+const TEMP_WORD = {
+  up: '기운이 올라온 날',
+  ok: '무난한 날',
+  low: '살짝 가라앉은 날',
+  spent: '기운이 빠진 날',
+};
+const TEMP_RANK = { up: 3, ok: 2, low: 1, spent: 0 };
+
+/** 오늘 천간이 일간에 들어오는 십성 10종 — 그 사람이 오늘 어떤 결로 움직이는지 */
+const GOD_EFFECT = {
+  비견: '내 방식을 더 밀고 싶어지는',
+  겁재: '경쟁심이 올라 판을 키우고 싶어지는',
+  식신: '안에 있는 걸 편하게 꺼내고 싶어지는',
+  상관: '말이 톡 쏘고 세게 튀어나오는',
+  편재: '기회와 돈 쪽으로 눈이 넓어지는',
+  정재: '손에 쥔 걸 꾸준히 챙기고 싶어지는',
+  편관: '일이 밀려와 바짝 긴장하게 되는',
+  정관: '틀과 순서, 책임을 다하려고 단정해지는',
+  편인: '생각이 깊어지며 말이 아껴지는',
+  정인: '받아들이고 품어 주며 마음이 넉넉해지는',
+};
+
+/** 오늘 십성 갈래(5묶음)별 말투 — 3장 '오늘의 말투'에 붙인다 */
+const TODAY_TALK = {
+  비겁: '내 얘기를 먼저 꺼내고 싶어 해요',
+  식상: '하고 싶은 말이 먼저 튀어나와요',
+  재성: '결과와 숫자부터 꺼내요',
+  관성: '순서와 예의를 갖춰 조심스레 말해요',
+  인성: '듣고 골라서 천천히 말해요',
+};
+
+/** 오늘 상대의 십성 갈래에 맞는 대화 화제 힌트 */
+const GOD_TOPIC = {
+  비겁: '요즘 제일 집중하는 일을 물으면 자기 얘기가 술술 나와요.',
+  식상: '가벼운 취향이나 재밌게 본 것을 물으면 말문이 잘 열려요.',
+  재성: '요즘 산 것, 챙기고 있는 실속 얘기가 잘 통해요.',
+  관성: '맡고 있는 일을 가볍게 물으면 책임감 얘기로 잘 이어져요.',
+  인성: '요즘 읽거나 보는 것, 생각을 물으면 대화가 길어져요.',
+};
+
+/** 오늘 둘의 온도차 한 줄 — 관계마다 무대(stage)·역할(roleB)이 들어가 문장이 달라진다 */
+const TEMP_GAP = {
+  me_hot: '오늘은 {a} 쪽 기운이 한참 올라와 있어요. {stage}에는 {a}가 먼저 데우면 상대도 금세 따라와요.',
+  you_hot: '오늘은 {b} 쪽 기운이 먼저 달아올라 있어요. {stage}에는 {a}가 한 박자 기다려 주면 금세 편해져요.',
+  both_hot: '오늘은 둘 다 기운이 올라와 있어요. {stage}에는 먼저 나서는 쪽이 있으면 다른 쪽도 탄력이 붙어요.',
+  both_cool: '오늘은 둘 다 기운이 가라앉아 있어요. {stage}에는 큰 얘기 접고 짧게 안부만 나누는 쪽이 편해요.',
+  even: '오늘은 둘의 기운이 비슷하게 나란해요. {stage}에는 누가 먼저라기보다 같은 온도로 천천히 맞춰 가면 좋아요.',
+};
+const GAP_WORD = {
+  me_hot: '내 쪽이 더 데워진 날',
+  you_hot: '상대 쪽이 더 데워진 날',
+  both_hot: '둘 다 데워진 날',
+  both_cool: '둘 다 가라앉은 날',
+  even: '온도가 비슷한 날',
+};
+
+/* ══════════════════════════════════════════════════════════
+ * 관계 13종 — 오늘 장면 스토리 (v14.3.0)
+ *  head·quote·scene·scoreTail·상세 라벨을 관계 테마에 맞춰 새로 쓴다.
+ * ══════════════════════════════════════════════════════════ */
+const STORY = {
+  상사: {
+    stage: '보고하는 순간', roleB: '상사',
+    sceneLabel: '오늘 보고 장면', topicLabel: '보고 밖 화제', talkLead: '오늘 보고 톡',
+    cautionLabel: '오늘 보고에서 삼킬 말', openLabel: '오늘 먼저 올릴 보고 한 줄', avoidLabel: '오늘 보고에서 조심할 말투',
+    rows: { action: '오늘 보고 한 수', more: '보고에 보탤 한 줄', place: '오늘 보고 어울리는 장면', mood: '오늘 보고 분위기' },
+    scoreTail: { up: '오늘은 보고가 평소보다 잘 먹히는 결이에요.', down: '보고에 확인받을 게 한 가지 더 생기는 날이에요.', same: '보고는 평소 결대로 차분히 가는 날이에요.' },
+    head: {
+      smooth: ['오늘은 보고가 한 번에 꽂히는 날이에요', '결론부터 꺼내면 바로 통하는 날이에요'],
+      mixed: ['한 줄만 줄이면 바로 통하는 날이에요', '질문을 하나로 모으면 편한 날이에요'],
+      caution: ['오늘은 말이 짧게 들리는 날이에요', '새로 꺼내기보다 확인만 하는 게 좋아요'],
+    },
+    quote: {
+      smooth: ['결론 한 줄이면 오늘 보고는 충분해요.', '오늘 정한 건 오늘 안에 마무리해 두세요.'],
+      mixed: ['보고는 한 장, 질문은 하나로.', '결정은 미루고 확인부터 하면 편해요.'],
+      caution: ['오늘은 설명보다 확인이 먼저예요.', '급한 것만 말하고 나머지는 내일로.'],
+    },
+    scene: {
+      smooth: ['보고하는 순간 {a}가 결론부터 꺼내면 {b} 님이 숫자 하나를 짚고 바로 방향을 정해 줘요. 설명을 길게 늘일수록 오늘은 힘이 빠지니, 한 장으로 끝내는 장면이 제일 잘 붙어요.'],
+      mixed: ['보고를 올리는 순간 {a}는 마음이 급하고 {b} 님은 확인할 게 한 가지 더 보여요. 질문을 하나로 줄여 올리면 {b} 님이 고개를 끄덕이며 다음 순서를 짚어 줘요.'],
+      caution: ['보고하는 순간 말이 짧게 들리면 {b} 님이 “그래서 결론이 뭐예요?” 하고 되묻는 장면이 벌어져요. 오늘은 새로 꺼내기보다 어제까지 정리한 것만 조용히 확인받는 쪽이 나아요.'],
+    },
+  },
+  동료: {
+    stage: '같이 일하는 순간', roleB: '동료',
+    sceneLabel: '오늘 협업 장면', topicLabel: '회의 밖 화제', talkLead: '오늘 협업 톡',
+    cautionLabel: '오늘 회의에서 삼킬 말', openLabel: '오늘 먼저 꺼낼 협업 한 줄', avoidLabel: '오늘 회의에서 조심할 말투',
+    rows: { action: '오늘 협업 한 수', more: '보태면 좋은 한 줄', place: '오늘 같이 있을 장면', mood: '오늘 협업 분위기' },
+    scoreTail: { up: '오늘은 손발이 평소보다 잘 맞는 결이에요.', down: '역할을 한 번 더 맞춰야 하는 날이에요.', same: '평소 호흡 그대로 가는 날이에요.' },
+    head: {
+      smooth: ['오늘은 말이 척척 맞아떨어지는 날이에요', '같이 굴러가면 일이 빨리 풀리는 날이에요'],
+      mixed: ['한 줄만 적어 두면 손발이 맞는 날이에요', '반 박자 늦게 말하면 부드러운 날이에요'],
+      caution: ['오늘은 확인을 한 번 더 하는 날이에요', '말이 세게 튈 수 있어 천천히 가요'],
+    },
+    quote: {
+      smooth: ['설명을 줄여도 오늘은 통하는 날이에요.', '오늘 정한 건 오늘 끝까지 가요.'],
+      mixed: ['말은 짧게, 확인은 한 번 더.', '서로 반 박자씩 양보하면 풀려요.'],
+      caution: ['오늘은 결론을 서두르지 마세요.', '확인 한 번이 하루를 편하게 만들어요.'],
+    },
+    scene: {
+      smooth: ['같이 일하는 순간, 회의가 끝나고 누가 뭘 하기로 했는지 정리하는 자리에서 {a}가 한 줄로 던지면 {b}가 “그거 좋네요” 하고 바로 맞춰요. 점심 먹고 커피 한잔하자는 말도 오늘은 자연스럽게 붙어요.'],
+      mixed: ['같이 일을 나누는 순간 {a}는 속도를 내고 싶고 {b}는 순서를 먼저 확인하고 싶어 해요. “내가 이거, 너가 저거” 하고 한 줄만 적어 두면 두 사람의 손발이 금세 맞아요.'],
+      caution: ['같이 일하는 순간 업무 얘기가 꼬이면 “그건 제가 했는데요” 같은 말이 튀어나오기 쉬운 날이에요. 역할을 따지기 전에 사실부터 한 번 확인하면 {a}와 {b} 사이에 서운함이 남지 않아요.'],
+    },
+  },
+  부하직원: {
+    stage: '피드백하는 순간', roleB: '후배',
+    sceneLabel: '오늘 피드백 장면', topicLabel: '팀 안 화제', talkLead: '오늘 피드백 톡',
+    cautionLabel: '오늘 피드백에서 삼킬 말', openLabel: '오늘 먼저 건넬 한 마디', avoidLabel: '오늘 피드백에서 조심할 말투',
+    rows: { action: '오늘 맡길 한 수', more: '곁들일 한 줄', place: '오늘 마주할 장면', mood: '오늘 피드백 분위기' },
+    scoreTail: { up: '맡기면 스스로 해내는 결이에요.', down: '지적을 접고 기다려 주는 게 나은 날이에요.', same: '평소처럼 맡기고 지켜보면 되는 날이에요.' },
+    head: {
+      smooth: ['오늘은 맡기면 잘 해내는 날이에요', '칭찬이 그대로 꽂히는 날이에요'],
+      mixed: ['방향만 잡아 주면 편한 날이에요', '질문 한 번이 대화를 여는 날이에요'],
+      caution: ['오늘은 지적을 미루는 게 좋아요', '말이 세게 박힐 수 있는 날이에요'],
+    },
+    quote: {
+      smooth: ['오늘은 맡기고 결과만 보세요.', '잘한 걸 그 자리에서 말해 주세요.'],
+      mixed: ['답을 주기 전에 한 번 물어보세요.', '지적은 하나만, 나머지는 넘기세요.'],
+      caution: ['오늘은 칭찬만 하고 끝내세요.', '피드백은 내일 다시 하면 늦지 않아요.'],
+    },
+    scene: {
+      smooth: ['피드백하는 순간 {a}가 방향만 잡아 주고 세부는 맡기면 {b}가 스스로 판단해서 결과를 가져와요. 잘한 걸 그 자리에서 구체적으로 한 번 말해 주면 {b}의 눈이 반짝이는 장면이 벌어져요.'],
+      mixed: ['피드백하는 순간 {a}는 답을 주고 싶고 {b}는 한 번 더 물어보고 싶어 해요. 지적은 둘만 있을 때 한 가지만 꺼내고, 나머지는 “어떻게 했어?” 하고 물어보는 쪽이 좋아요.'],
+      caution: ['피드백하는 순간 말이 세게 박히면 {b}는 고개만 끄덕이고 마음은 닫혀요. 오늘은 칭찬만 하고, 고칠 점은 내일 다시 꺼내는 장면이 훨씬 나아요.'],
+    },
+  },
+  거래처: {
+    stage: '미팅하는 순간', roleB: '거래처',
+    sceneLabel: '오늘 조율 장면', topicLabel: '거래 밖 화제', talkLead: '오늘 조율 톡',
+    cautionLabel: '오늘 미팅에서 삼킬 말', openLabel: '오늘 먼저 보낼 조율 한 줄', avoidLabel: '오늘 미팅에서 조심할 말투',
+    rows: { action: '오늘 조율 한 수', more: '문서에 보탤 한 줄', place: '오늘 마주할 장면', mood: '오늘 미팅 분위기' },
+    scoreTail: { up: '일정이 부드럽게 맞아떨어지는 결이에요.', down: '조건을 새로 꺼내면 어긋나기 쉬운 날이에요.', same: '일정은 평소 속도대로 정해지는 날이에요.' },
+    head: {
+      smooth: ['오늘은 일정이 잘 맞아떨어지는 날이에요', '조건 얘기가 술술 풀리는 날이에요'],
+      mixed: ['한 줄 문서로 남기면 편한 날이에요', '서두르지 않으면 맞아떨어지는 날이에요'],
+      caution: ['오늘은 약속을 서두르지 마세요', '말이 어긋나기 쉬운 날이에요'],
+    },
+    quote: {
+      smooth: ['날짜를 정하면 나머지는 따라와요.', '문서 한 장이 오늘을 편하게 해요.'],
+      mixed: ['구두로 정한 건 꼭 글로 남기세요.', '답이 늦으면 기다리지 말고 물어보세요.'],
+      caution: ['오늘은 조건을 바꾸지 마세요.', '다음 일정만 정하고 끝내는 게 좋아요.'],
+    },
+    scene: {
+      smooth: ['미팅하는 순간, 전화를 걸어 일정부터 물으면 {b} 님 쪽이 바로 날짜를 짚어 줘요. 조건 얘기는 그다음에 꺼내도 오늘은 말이 잘 통하고, 정한 건 그 자리에서 문서로 남기면 깔끔하게 끝나요.'],
+      mixed: ['미팅하는 순간 구두로 정한 말이 서로 다르게 남기 쉬운 날이에요. {a}가 요청과 기한을 한 줄로 정리해 보내면 {b} 님 쪽도 확인 답을 늦지 않게 돌려줘요.'],
+      caution: ['미팅하는 순간 조건을 새로 꺼내거나 마감을 재촉하면 {b} 님 쪽 답이 뚝 끊기는 장면이 벌어져요. 오늘은 일정만 확인하고 “다음에 다시 정하죠” 하고 끝내는 쪽이 오래 남아요.'],
+    },
+  },
+  썸: {
+    stage: '연락하는 순간', roleB: '그 사람',
+    sceneLabel: '오늘 설렘 장면', topicLabel: '썸 톡으로 던질 화제', talkLead: '오늘 보낼 톡',
+    cautionLabel: '오늘 썸에서 삼킬 말', openLabel: '오늘 썸에 먼저 보낼 한마디', avoidLabel: '오늘 썸 톡에서 조심할 말투',
+    rows: { action: '오늘 다가갈 한 수', more: '한 줄 더 보탤 말', place: '오늘 어울리는 장면', mood: '오늘 둘의 공기' },
+    scoreTail: { up: '답장이 빨라지고 대화가 길어지는 결이에요.', down: '재촉하면 멀어지기 쉬운 날이에요.', same: '평소 텀대로 이어지는 날이에요.' },
+    head: {
+      smooth: ['오늘 연락하면 대화가 길게 이어져요', '만나면 웃음이 먼저 나오는 날이에요'],
+      mixed: ['한 줄만 던지면 답이 오는 날이에요', '기다리는 쪽이 편한 날이에요'],
+      caution: ['오늘은 답장을 재촉하지 마세요', '한 발 물러서면 오히려 좋아요'],
+    },
+    quote: {
+      smooth: ['다음 약속을 먼저 꺼내 보세요.', '오늘 한마디가 오래 남아요.'],
+      mixed: ['답장 속도는 마음 크기가 아니에요.', '확인 대신 다음 약속을 꺼내세요.'],
+      caution: ['오늘은 묻지 말고 기다리세요.', '재촉하면 멀어지는 날이에요.'],
+    },
+    scene: {
+      smooth: ['연락하는 순간 {a}가 가볍게 안부를 던지면 {b}의 답장이 평소보다 빨리 와요. 이번 주말에 뭐 할 거냐고 한 번 더 물으면 대화가 자연스럽게 다음 약속까지 이어지는 날이에요.'],
+      mixed: ['연락하는 순간 {a}는 한 줄 더 보내고 싶고 {b}는 답장 텀을 재는 날이에요. 길게 쓰지 말고 한 줄만 던진 뒤 기다리면 {b} 쪽에서 먼저 말을 붙이는 장면이 벌어져요.'],
+      caution: ['연락하는 순간 “우리 뭐야?” 같은 말이 목까지 올라오기 쉬운 날이에요. 오늘은 묻지 말고 한 박자 물러서면 {b}가 오히려 궁금해서 먼저 연락하는 장면이 생겨요.'],
+    },
+  },
+  연인: {
+    stage: '둘만의 시간', roleB: '연인',
+    sceneLabel: '오늘 연애 장면', topicLabel: '오늘 연인과 나눌 화제', talkLead: '오늘 보낼 카톡',
+    cautionLabel: '오늘 연인에게 삼킬 한마디', openLabel: '오늘 연인에게 먼저 건넬 다정한 말', avoidLabel: '오늘 연인에게 조심할 말투',
+    rows: { action: '오늘 다정할 한 수', more: '한 번 더 보탤 말', place: '오늘 어울리는 장면', mood: '오늘 둘의 공기' },
+    scoreTail: { up: '마음이 포개져 말이 잘 통하는 결이에요.', down: '서운한 말이 세게 꽂히기 쉬운 날이에요.', same: '평소 온도로 잔잔히 가는 날이에요.' },
+    head: {
+      smooth: ['오늘은 마음이 잘 통하는 날이에요', '먼저 안부를 물으면 더 좋아지는 날이에요'],
+      mixed: ['다정한 말 한마디가 먼저인 날이에요', '묻기보다 챙겨 주면 풀리는 날이에요'],
+      caution: ['오늘은 말이 세게 들릴 수 있어요', '따지기보다 안아주는 쪽이 나아요'],
+    },
+    quote: {
+      smooth: ['먼저 손 내밀면 오늘은 바로 풀려요.', '오늘 한 말이 오래 남아요.'],
+      mixed: ['다정한 말 한마디가 오늘 제일 세요.', '묻기보다 먼저 챙겨 주세요.'],
+      caution: ['서운한 마음은 내일 말해도 늦지 않아요.', '짧게 말하고 오늘은 넘어가 주세요.'],
+    },
+    scene: {
+      smooth: ['둘만의 시간, {a}가 먼저 안부를 묻고 다정한 말을 한마디 보태면 {b}가 오늘 하루 얘기를 술술 꺼내요. 이따 저녁에 보고 싶다는 말 한마디면 마음이 포개지는 날이에요.'],
+      mixed: ['둘만의 시간, {a}는 서운했던 걸 꺼내고 싶고 {b}는 그냥 곁에 있어 주길 바라는 날이에요. 말로 풀기 전에 손잡고 걷는 시간을 먼저 넣으면 꺼내려던 말이 훨씬 부드러워져요.'],
+      caution: ['둘만의 시간, “내가 몇 번 말했어” 같은 말이 튀어나오면 {b}의 표정이 굳어요. 오늘은 하고 싶은 말을 하나만 골라 짧게 꺼내고 나머지는 내일로 넘기는 장면이 관계를 지켜요.'],
+    },
+  },
+  배우자: {
+    stage: '집 안 식탁', roleB: '배우자',
+    sceneLabel: '오늘 우리 집 장면', topicLabel: '오늘 식탁에서 나눌 화제', talkLead: '오늘 집으로 보낼 톡',
+    cautionLabel: '오늘 식탁에서 삼킬 말', openLabel: '오늘 먼저 꺼낼 한마디', avoidLabel: '오늘 배우자에게 조심할 말투',
+    rows: { action: '오늘 같이 할 한 수', more: '분담에 보탤 한 줄', place: '오늘 어울리는 장면', mood: '오늘 집 안 공기' },
+    scoreTail: { up: '말이 잘 오가고 같이 하기 편한 결이에요.', down: '피곤이 올라와 말이 거칠어지기 쉬운 날이에요.', same: '평소 살림대로 무난한 날이에요.' },
+    head: {
+      smooth: ['식탁에서 말이 잘 오가는 날이에요', '같이 하면 편안한 날이에요'],
+      mixed: ['분담을 한 번 정리하면 편한 날이에요', '짧게 말하고 넘기면 좋은 날이에요'],
+      caution: ['오늘은 피곤해서 말이 세져요', '중요한 얘기는 내일로 미뤄요'],
+    },
+    quote: {
+      smooth: ['고맙다는 말을 한 번 더 하세요.', '오늘 같이 한 일이 오래 남아요.'],
+      mixed: ['말보다 손이 먼저 가면 풀려요.', '오늘은 하나만 정하고 끝내세요.'],
+      caution: ['피곤한 밤엔 아무 얘기나 꺼내지 마세요.', '정리는 내일 아침에 하면 돼요.'],
+    },
+    scene: {
+      smooth: ['집 안 식탁에서 {a}가 “내가 저녁 준비할게, 너는 좀 쉬어” 하고 먼저 나서면 {b}가 고맙다는 말을 길게 안 해도 표정이 풀려요. 집안일 하나를 바꿔 보는 얘기도 오늘은 편하게 통하는 날이에요.'],
+      mixed: ['집 안 식탁에서 집안일 얘기가 나오면 {a}는 내 몫이 더 크다고 느끼고 {b}는 왜 갑자기냐고 놀라는 날이에요. 오늘은 하나만 정해서 나누고, 피곤한 밤에 길게 얘기하지 않는 쪽이 좋아요.'],
+      caution: ['집 안 식탁에서 피곤이 올라온 밤에 “내가 다 하고 있어” 같은 말이 나오면 둘 다 목소리가 세져요. 정리는 내일 아침으로 미루고, 오늘은 “고생 많았어” 한마디만 남기는 장면이 나아요.'],
+    },
+  },
+  부모님: {
+    stage: '통화하는 순간', roleB: '부모님',
+    sceneLabel: '오늘 안부 장면', topicLabel: '부모님과 통화 화제', talkLead: '오늘 부모님께 보낼 안부 톡',
+    cautionLabel: '오늘 부모님과 통화에서 삼킬 말', openLabel: '오늘 부모님께 먼저 건넬 안부', avoidLabel: '오늘 부모님과 통화에서 조심할 말투',
+    rows: { action: '오늘 전할 한 수', more: '통화에 보탤 한 줄', place: '오늘 어울리는 장면', mood: '오늘 통화 분위기' },
+    scoreTail: { up: '통화가 길게 이어지는 결이에요.', down: '말이 잔소리처럼 들리기 쉬운 날이에요.', same: '평소처럼 짧게 안부하는 날이에요.' },
+    head: {
+      smooth: ['오늘은 통화가 길게 이어지는 날이에요', '안부를 먼저 물으면 반가워하시는 날이에요'],
+      mixed: ['짧게 한 번 연락하면 좋은 날이에요', '듣는 쪽으로 가면 편한 날이에요'],
+      caution: ['오늘은 설명을 줄이는 게 좋아요', '말이 잔소리처럼 들릴 수 있어요'],
+    },
+    quote: {
+      smooth: ['안부 한 마디면 오늘은 충분해요.', '들어주는 게 제일 큰 효도예요.'],
+      mixed: ['고집은 두고 마음만 보세요.', '순서를 바꾸면 대화가 풀려요.'],
+      caution: ['오늘은 맞서지 말고 넘기세요.', '말은 내일 해도 늦지 않아요.'],
+    },
+    scene: {
+      smooth: ['통화하는 순간 {a}가 “오늘 뭐 하셨어요?” 하고 물으면, 부모님은 안부를 묻다가 반가워서 얘기가 길어지세요. 말은 5분만 더 붙잡아도 오래 남는 날이에요.'],
+      mixed: ['통화하는 순간 {a}는 내 얘기를 하고 싶고 부모님은 걱정 섞인 조언을 하고 싶어 하는 날이에요. 듣는 쪽으로 가고 조언은 한 번만 들은 뒤 “이번 주말에 들를게요”로 마무리하면 부드러워요.'],
+      caution: ['통화하는 순간 “그건 옛날 생각이에요” 같은 말이 나오면 부모님이 말을 끊고 조용해지세요. 오늘은 맞서지 말고 “걱정하시는 거 알겠어요” 한마디만 남기고 전화를 짧게 끊는 게 좋아요.'],
+    },
+  },
+  '형제·자매': {
+    stage: '집 안 거실', roleB: '남매',
+    sceneLabel: '오늘 우리 장면', topicLabel: '오늘 톡으로 던질 화제', talkLead: '오늘 보낼 한마디',
+    cautionLabel: '오늘 형제·자매 사이에서 삼킬 말', openLabel: '오늘 먼저 던질 말', avoidLabel: '오늘 형제·자매에게 조심할 말투',
+    rows: { action: '오늘 던질 한 수', more: '곁들일 한 줄', place: '오늘 어울리는 장면', mood: '오늘 둘의 공기' },
+    scoreTail: { up: '연락이 잘 붙고 웃음이 이어지는 결이에요.', down: '티격태격하기 쉬운 날이에요.', same: '평소처럼 편하게 오가는 날이에요.' },
+    head: {
+      smooth: ['오늘은 연락이 잘 붙는 날이에요', '만나면 웃음이 끊기지 않는 날이에요'],
+      mixed: ['짧게 안부만 던지면 좋은 날이에요', '농담은 한 번만 하는 게 좋아요'],
+      caution: ['오늘은 놀리지 마세요', '말이 세게 튈 수 있는 날이에요'],
+    },
+    quote: {
+      smooth: ['티격태격해도 결국 챙기는 사이예요.', '오늘 한 번 웃으면 오래 남아요.'],
+      mixed: ['농담 한 번, 나머지는 들어주기.', '짧게 만나고 헤어지는 게 좋아요.'],
+      caution: ['오늘은 그냥 들어주세요.', '과거 얘기는 꺼내지 마세요.'],
+    },
+    scene: {
+      smooth: ['집 안 거실에서 {a}가 “너가 좋아하던 거 사 왔어” 하고 던지면 {b}가 웃으면서 “진짜?” 하고 바로 답장해요. 티격태격해도 결국 서로 챙기는 장면이 오늘은 유독 잘 보여요.'],
+      mixed: ['집 안 거실에서 {a}는 편해서 아무 말이나 던지고 {b}는 한 번 놀리면 오래 기억하는 날이에요. 농담은 한 번만 하고 나머지는 들어주면 짧게 만나고 웃으면서 헤어질 수 있어요.'],
+      caution: ['집 안 거실에서 부모님 앞에 비교하는 말이나 과거 얘기가 튀어나오면 {b}의 표정이 굳어요. 오늘은 그냥 들어주고 안부만 남기는 장면이 오래가는 사이를 지켜요.'],
+    },
+  },
+  '장인·장모': {
+    stage: '처가 인사 때', roleB: '두 분',
+    sceneLabel: '오늘 처가 장면', topicLabel: '처가 화제', talkLead: '오늘 보낼 인사 톡',
+    cautionLabel: '오늘 처가에서 삼킬 말', openLabel: '오늘 처가에 먼저 올릴 인사', avoidLabel: '오늘 처가에서 조심할 말투',
+    rows: { action: '오늘 뵐 때 한 수', more: '인사에 보탤 한 줄', place: '오늘 어울리는 장면', mood: '오늘 처가 공기' },
+    scoreTail: { up: '인사가 부드럽게 이어지는 결이에요.', down: '말을 아끼는 쪽이 편한 날이에요.', same: '평소처럼 정중하게 오가는 날이에요.' },
+    head: {
+      smooth: ['오늘은 뵈면 반가워하시는 날이에요', '먼저 인사드리면 마음이 열리는 날이에요'],
+      mixed: ['짧게 인사하는 게 좋은 날이에요', '듣는 쪽으로 가면 편한 날이에요'],
+      caution: ['오늘은 말을 아끼는 게 좋아요', '질문이 평가로 들릴 수 있어요'],
+    },
+    quote: {
+      smooth: ['먼저 인사 한 번이면 충분해요.', '도와드리는 모습이 제일 세요.'],
+      mixed: ['짧게, 정중하게가 오늘 답이에요.', '안부만 하고 넘어가세요.'],
+      caution: ['오늘은 조용히 있는 게 좋아요.', '일·돈 얘기는 꺼내지 마세요.'],
+    },
+    scene: {
+      smooth: ['처가 인사, {a}가 먼저 찾아뵙고 “지난번에 해 주신 거 정말 맛있었어요” 하고 말하면 두 분이 반가워하시며 다음에 뭐 해 줄지 생각하세요. 도울 일을 하나 맡으면 오늘은 한결 편해져요.'],
+      mixed: ['처가 인사, {a}는 짧게 인사하고 싶고 두 분은 안부와 근황을 캐시는 날이에요. 말은 짧게, 대신 도착 시간을 미리 알리고 도와드리는 모습을 먼저 보이면 오늘은 정중하게 통해요.'],
+      caution: ['처가 인사, 일 얘기나 돈 얘기를 꺼내거나 생활 방식이 다르다고 말하는 순간 두 분은 조용히 표정을 굳히세요. 오늘은 인사하고 도울 일만 찾다가 일찍 정리하는 장면이 좋아요.'],
+    },
+  },
+  시부모님: {
+    stage: '시댁 식사 때', roleB: '두 분',
+    sceneLabel: '오늘 시댁 장면', topicLabel: '시댁 화제', talkLead: '오늘 시부모님께 보낼 안부 톡',
+    cautionLabel: '오늘 시댁에서 삼킬 말', openLabel: '오늘 시댁에 먼저 올릴 인사', avoidLabel: '오늘 시댁에서 조심할 말투',
+    rows: { action: '오늘 챙길 한 수', more: '시댁에 보탤 한 줄', place: '오늘 어울리는 장면', mood: '오늘 시댁 공기' },
+    scoreTail: { up: '손이 먼저 가면 표정이 밝아지는 결이에요.', down: '말을 줄이고 조용히 돕는 게 나은 날이에요.', same: '평소 거리대로 정중하게 오가는 날이에요.' },
+    head: {
+      smooth: ['오늘은 먼저 챙기면 좋아하시는 날이에요', '손이 먼저 가면 분위기가 풀리는 날이에요'],
+      mixed: ['짧게 안부하는 게 좋은 날이에요', '도와드리는 쪽이 편한 날이에요'],
+      caution: ['오늘은 말을 줄이는 게 좋아요', '조언이 지적으로 들릴 수 있어요'],
+    },
+    quote: {
+      smooth: ['먼저 움직이면 오늘은 반가워하세요.', '안부 한 마디면 충분해요.'],
+      mixed: ['거리를 지키는 게 오늘 답이에요.', '짧게, 정중하게.'],
+      caution: ['오늘은 아무 말 없이 돕기만 하세요.', '불편한 얘기는 다음으로 미루세요.'],
+    },
+    scene: {
+      smooth: ['시댁 식사, {a}가 먼저 안부를 올리고 “제가 설거지할게요” 하고 나서면 두 분은 표정이 밝아지며 “앉아 있어” 하면서도 마음이 풀리세요. 손이 먼저 가는 장면이 오늘은 제일 잘 통해요.'],
+      mixed: ['시댁 식사, {a}는 조심스러워 말을 줄이고 두 분은 먼저 다가오기를 기다리세요. 남편(아내)을 거치지 않고 {a}가 직접 짧게 안부를 물으면 오해가 줄어드는 날이에요.'],
+      caution: ['시댁 식사, 생활 방식 얘기가 조언처럼 나오면 {a}는 지적으로 듣고 두 분은 서운해하세요. 오늘은 말을 아끼고 도울 일만 조용히 하는 장면이 시댁 분위기를 편하게 지켜요.'],
+    },
+  },
+  친척: {
+    stage: '명절 모임', roleB: '친척',
+    sceneLabel: '오늘 친척 장면', topicLabel: '친척 모임 화제', talkLead: '오늘 친척에게 보낼 안부 톡',
+    cautionLabel: '오늘 친척 모임에서 삼킬 말', openLabel: '오늘 친척에게 먼저 건넬 안부', avoidLabel: '오늘 친척 모임에서 조심할 말투',
+    rows: { action: '오늘 안부 한 수', more: '모임에 보탤 한 줄', place: '오늘 어울리는 장면', mood: '오늘 모임 공기' },
+    scoreTail: { up: '안부가 길게 이어지는 결이에요.', down: '질문을 줄이고 가볍게 인사하는 게 나은 날이에요.', same: '평소처럼 가볍게 인사하는 날이에요.' },
+    head: {
+      smooth: ['오늘은 안부가 잘 이어지는 날이에요', '만나면 반가운 인사가 오가는 날이에요'],
+      mixed: ['짧게 안부하는 게 좋은 날이에요', '가벼운 얘기만 하는 편이 좋아요'],
+      caution: ['오늘은 질문을 줄이세요', '말이 오해되기 쉬운 날이에요'],
+    },
+    quote: {
+      smooth: ['안부 한 마디면 오늘은 충분해요.', '가벼운 얘기가 오래 가요.'],
+      mixed: ['깊은 얘기는 다음으로 미루세요.', '짧게 인사하고 넘어가세요.'],
+      caution: ['오늘은 인사만 하고 조용히 계세요.', '집안 얘기는 꺼내지 마세요.'],
+    },
+    scene: {
+      smooth: ['명절 모임에서 {a}가 “오랜만이에요, 잘 지내셨어요?” 하고 먼저 인사하면 {b} 쪽은 반가워하며 근황을 풀어놓으세요. 가벼운 안부가 오늘은 길게 이어지는 날이에요.'],
+      mixed: ['명절 모임에서 {a}는 깊은 얘기를 피하고 싶고 {b} 쪽은 결혼·직장이 궁금한 날이에요. 질문은 하나만 하고 나머지는 들어주면 어색함이 덜해지는 모임이 돼요.'],
+      caution: ['명절 모임에서 질문을 연달아 하거나 집안 얘기가 돌면 {b} 쪽은 “소문 났어?” 하고 눈치를 주세요. 오늘은 인사만 하고 민감한 주제는 넘기는 장면이 모임을 조용하게 지켜요.'],
+    },
+  },
+  친구: {
+    stage: '만나는 시간', roleB: '친구',
+    sceneLabel: '오늘 만나는 장면', topicLabel: '오늘 친구와 나눌 수다', talkLead: '오늘 보낼 짧은 톡',
+    cautionLabel: '오늘 친구 모임에서 삼킬 말', openLabel: '오늘 친구에게 먼저 보낼 톡', avoidLabel: '오늘 친구 모임에서 조심할 말투',
+    rows: { action: '오늘 같이 할 한 수', more: '분위기에 보탤 한 줄', place: '오늘 어울리는 장면', mood: '오늘 모임 공기' },
+    scoreTail: { up: '웃음이 끊기지 않고 대화가 신나는 결이에요.', down: '농담이 선을 넘기 쉬운 날이에요.', same: '평소처럼 편하게 노는 날이에요.' },
+    head: {
+      smooth: ['오늘 만나면 웃음이 끊기지 않아요', '아무 얘기나 해도 재밌는 날이에요'],
+      mixed: ['가볍게 한잔이 딱인 날이에요', '농담은 한 번만, 나머지는 편하게'],
+      caution: ['오늘은 말이 세게 튈 수 있어요', '놀리지 말고 그냥 들어주세요'],
+    },
+    quote: {
+      smooth: ['오늘은 웃으면서 하루가 다 가요.', '아무 말 안 해도 편한 날이에요.'],
+      mixed: ['적당히 놀리고 적당히 챙기면 좋은 날이에요.', '길게 끌지 말고 한 번 만나고 헤어지세요.'],
+      caution: ['오늘은 웃으면서 넘어가는 쪽이 좋아요.', '농담이 선을 넘기 쉬운 날이에요.'],
+    },
+    scene: {
+      smooth: ['만나는 시간, “야 오늘 저녁 시간 됨?” 하고 {a}가 가볍게 던지면 {b}가 “ㅋㅋㅋ 웅” 하고 바로 답장해요. 아무 얘기나 해도 재밌고 웃음이 끊기지 않는 장면이 벌어져요.'],
+      mixed: ['만나는 시간, {a}는 편해서 아무 말이나 던지고 {b}는 적당한 선을 지키고 싶은 날이에요. 농담은 한 번만 하고 먹을 것부터 정하면 짧게 만나고 웃으면서 헤어지는 쪽이 편해요.'],
+      caution: ['만나는 시간, 남들 앞에서 놀리는 말이나 “그게 뭐가 고민이야” 같은 말이 나오면 {b}가 웃어도 그 말이 오래 남아요. 오늘은 그냥 들어주고 진지한 얘기는 다음으로 미루는 게 좋아요.'],
+    },
+  },
 };
 
 const PACKS = {
@@ -1556,40 +1916,143 @@ export function siblingWordOf(a, b) {
   return '남매';
 }
 
+/** 받침에 따라 '으로 / 로' — ㄹ 받침 뒤에는 '로' */
+function josaRo(word) {
+  const w = String(word || '');
+  if (!w) return '';
+  const c = w.charCodeAt(w.length - 1);
+  const fin = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0;
+  return `${w}${fin !== 0 && fin !== 8 ? '으로' : '로'}`;
+}
+
 /**
- * 그 날 · 그 쌍 · 그 관계의 오늘케미 문구 한 벌
+ * 그 날 · 그 쌍 · 그 관계의 오늘케미 문구 한 벌 (v14.3.0)
+ *  · 오늘 일진이 내 사주(a)와 상대 사주(b)에 각각 얹는 십성·오행 관계·일지 관계(dayA · dayB)를
+ *    실제 계산값으로 받아 '오늘 온도차 → 오늘 이 장면 → 대화 화제 → 오늘 톡 → 오늘 관계 모드'로 잇는다.
+ *  · 케미궁합의 고정 처방(rem·praise)은 쓰지 않는다.
  * @param {{rel:string, a:object, b:object, pair:object, day:object, golden:string, origin:object, roleLine:object}} ctx
  */
 export function pairDailyOf(ctx) {
   const { rel, a, b, pair, day, golden = '', origin } = ctx;
-  const pack = dailyPackOf(rel);
+  const base = dailyPackOf(rel);
+  const story = STORY[rel] || STORY.친구;
+  const pack = { ...base, ...story };
+
   const date = pair?.today?.iljin?.date || '';
   const root = `${pair?.pairKey || ''}|${date}|${rel}`;
   const verdict = day?.verdict || 'mixed';
   const level = day?.level || 'ok';
   const between = day?.between || {};
+  const today = pair?.today?.iljin || {};
+  const iljin = today.stem && today.branch ? `${today.stem}${today.branch}일` : '오늘';
+  const tEl = ELEMENT_LABEL[today.stemElement] || '';
+  const tBrEl = ELEMENT_LABEL[today.branchElement] || '';
+  const deltaA = Number(pair?.today?.deltaA ?? day?.dayA?.delta ?? 0);
+  const deltaB = Number(pair?.today?.deltaB ?? day?.dayB?.delta ?? 0);
+  /* 오늘 일진 × 각자 사주 — todayPairView가 미리 계산해 둔 값이 있으면 그대로 쓴다 */
+  const infoA = day?.dayA || dayFocusOf(a, today, deltaA);
+  const infoB = day?.dayB || dayFocusOf(b, today, deltaB);
+
+  const sib = rel === '형제·자매' ? siblingWordOf(a, b) : '';
+  const roleB = rel === '형제·자매'
+    ? (['자매', '형제', '남매'].includes(sib) ? sib : '상대')
+    : (pack.roleB || rel);
   const vars = {
     a: a?.name || '', b: b?.name || '',
     name: b?.name || '', nameOn: withName(b?.name || '', '은', '는'),
+    rb: roleB, stage: pack.stage || rel,
   };
+
+  /* ── 오늘 기운을 말로 — 십성·오행 관계·일지 관계 ── */
+  const effA = GOD_EFFECT[infoA.god] || '평소 결대로 움직이는';
+  const effB = GOD_EFFECT[infoB.god] || '평소 결대로 움직이는';
+  const godRoA = josaRo(infoA.god);
+  const godRoB = josaRo(infoB.god);
+  const brRoA = josaRo(infoA.branchRel);
+  const brRoB = josaRo(infoB.branchRel);
+  const tElI = withName(tEl || '오늘', '이', '가');
+
+  const energyLine = `오늘 ${iljin}, ${tEl} 기운이 ${a.name}(${a.dayStem || ''}${a.dayBranch || ''})에게는 ${godRoA}, ${b.name}(${b.dayStem || ''}${b.dayBranch || ''})에게는 ${godRoB} 얹혀요. 일지로는 ${a.name} 쪽이 ${infoA.branchRel}, ${b.name} 쪽이 ${infoB.branchRel}이고요.`;
+
+  /* 오늘 온도차 — 두 사람의 온도(level)를 나란히 */
+  const tempA = {
+    level: infoA.level, word: TEMP_WORD[infoA.level] || TEMP_WORD.ok, god: infoA.god, group: infoA.group,
+    delta: infoA.delta,
+    line: `${a.name} 쪽은 ${TEMP_WORD[infoA.level] || TEMP_WORD.ok} — ${effA} 날이에요.`,
+  };
+  const tempB = {
+    level: infoB.level, word: TEMP_WORD[infoB.level] || TEMP_WORD.ok, god: infoB.god, group: infoB.group,
+    delta: infoB.delta,
+    line: `${b.name} 쪽은 ${TEMP_WORD[infoB.level] || TEMP_WORD.ok} — ${effB} 날이에요.`,
+  };
+  const ra = TEMP_RANK[infoA.level] || 0;
+  const rb = TEMP_RANK[infoB.level] || 0;
+  let gapKey = 'even';
+  if (infoA.level === 'up' && infoB.level === 'up') gapKey = 'both_hot';
+  else if (ra <= 1 && rb <= 1) gapKey = 'both_cool';
+  else if (ra > rb) gapKey = 'me_hot';
+  else if (rb > ra) gapKey = 'you_hot';
+  const gapWord = gapKey === 'you_hot' ? `${b.name} 쪽이 더 데워진 날` : GAP_WORD[gapKey];
+  const gapLine = fill(TEMP_GAP[gapKey], vars);
+
+  /* 오늘 장면 — 계산된 십성·온도차가 관계의 무대에서 어떤 장면이 되는지 */
+  const scenePool = (pack.scene && (pack.scene[verdict] || pack.scene.mixed)) || [];
+  const sceneBody = fill(scenePool.length ? pick(scenePool, `${root}|scene|${verdict}`) : '', vars);
+  const effectLine = `그래서 ${a.name} 쪽은 ${effA} 날이고, ${b.name} 쪽은 ${effB} 날이에요.`;
+  const fillBits = [];
+  if (infoA.fills) fillBits.push(`오늘 ${tElI} ${a.name}에게 비어 있던 기운을 채워 주기도 해요`);
+  if (infoB.fills) fillBits.push(`오늘 ${tElI} ${b.name}에게 비어 있던 기운을 채워 주기도 해요`);
+  const fillLine = fillBits.length ? `${fillBits.join('. ')}.` : '';
+  const scene = [energyLine, effectLine, fillLine, sceneBody, gapLine].filter(Boolean).join(' ');
+  const sceneShort = [sceneBody, gapLine].filter(Boolean).join(' ');
+
+  /* 기본 궁합 → 오늘 케미 — 왜 오르거나 조심스러워졌는지 */
+  const score = Number(pair?.score) || 0;
+  const todayScore = Number(pair?.todayScore) || score;
+  const diff = todayScore - score;
+  const dir = diff >= 3 ? 'up' : diff <= -3 ? 'down' : 'same';
+  const shiftLabel = diff > 0 ? `+${diff}점` : diff < 0 ? `${diff}점` : '그대로';
+  const shiftWord = diff >= 5 ? '쑥 올라요' : diff >= 1 ? '조금 올라요' : diff === 0 ? '그대로예요' : diff <= -5 ? '꽤 내려가요' : '조금 내려가요';
+  const cause = dir === 'up'
+    ? '두 사람 위에 기운이 실려 기본 궁합보다 점수가 올라요'
+    : dir === 'down'
+      ? '한쪽이 눌리거나 부딪혀 기본 궁합보다 조심스러워져요'
+      : Math.abs(deltaA - deltaB) >= 5
+        ? '한쪽은 기운을 받고 한쪽은 눌려 기본 궁합과 비슷한데 온도차만 벌어졌어요'
+        : '오늘 기운이 크게 흔들지 않아 기본 궁합과 비슷하게 가요';
+  const scoreTail = (pack.scoreTail && pack.scoreTail[dir]) || '';
+  const scoreWhy = `오늘 ${iljin} ${tElI} ${a.name}에게는 ${infoA.god}·${brRoA}, ${b.name}에게는 ${infoB.god}·${brRoB} 얹혀서 ${cause}. ${scoreTail}`.trim();
+  const scoreShift = { base: score, today: todayScore, diff, dir, label: shiftLabel, word: shiftWord };
+
+  /* 온도차·말투 — 오늘 십성 갈래가 말을 어떻게 만드는지 */
+  const talkWhy = `오늘 ${b.name} 쪽은 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}. 그래서 ${pack.stage || rel}에 나눌 ${withName(pack.talkLead, '은', '는')} 한 번에 한 마디가 잘 먹혀요.`;
+  const topicTip = `오늘 ${b.name} 쪽은 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}. ${GOD_TOPIC[infoB.group] || GOD_TOPIC.비겁} ${pack.stage || rel}에 꺼내면 더 잘 붙어요.`;
+  const cautionWhy = `오늘 ${b.name} 쪽에 ${withName(infoB.god, '이', '가')} 얹혀 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}. ${pack.stage || rel}에는 말이 세게 나갈 자리면 한 박자 두고 꺼내요.`;
+
   const speak = speakLines(pack, a, b, root);
+  const talkA = `${speak.talkA} 오늘은 ${withName(infoA.god, '이', '가')} 얹혀 ${TODAY_TALK[infoA.group] || TODAY_TALK.비겁}.`.trim();
+  const talkB = `${speak.talkB} 오늘은 ${withName(infoB.god, '이', '가')} 얹혀 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}.`.trim();
+
   const bondWords = pack.bondWords || {};
   const bondOf = (k, fallback) => bondWords[k] || fallback || '';
 
-  const statePool = pack.state[level] || pack.state.ok;
-  const st = pick(statePool, `${root}|state|${level}`);
-  const rowCtx = { a, b, origin, seed: root };
+  const statePool = pack.state[infoB.level] || pack.state.ok;
+  const st = pick(statePool, `${root}|state|${infoB.level}`);
   /* 형제·자매는 두 사람 성별로 부르는 말이 달라진다 (자매 · 형제 · 남매) */
-  const sib = rel === '형제·자매' ? siblingWordOf(a, b) : '';
-  const labels = sib
+  const sibWord = ['자매', '형제', '남매'].includes(sib) ? sib : '';
+  const labels = sibWord
     ? {
-      pageLabel: `오늘 우리 ${sib}`,
-      lineLabel: `오늘 ${sib} 한 줄`,
-      bondsLabel: `오늘 ${sib} 기운`,
-      talkLead: `지금 바로 보낼 ${sib} 톡`,
-      handLife: `오늘 우리 ${sib}지`,
+      pageLabel: `오늘 우리 ${sibWord}`,
+      lineLabel: `오늘 ${sibWord} 한 줄`,
+      bondsLabel: `오늘 ${sibWord} 기운`,
+      talkLead: pack.talkLead,
+      handLife: `오늘 우리 ${sibWord}지`,
     }
     : null;
+
+  const gapTailWord = gapWord;
+  const dynWorkRow = { k: '오늘 기운', v: `오늘 ${gapWord}. ${gapLine}` };
+  const dynLifeRow = { k: '오늘 기운', v: `오늘 ${pack.stage || rel}에는 ${gapWord}. ${a.name} 쪽은 ${tempA.word}, ${b.name} 쪽은 ${tempB.word}이에요.` };
 
   return {
     rel,
@@ -1602,6 +2065,7 @@ export function pairDailyOf(ctx) {
     openLabel: pack.openLabel,
     avoidLabel: pack.avoidLabel,
     planLabel: pack.planLabel,
+    sceneLabel: pack.sceneLabel || pack.planLabel,
     planSide: pack.planSide,
     topicLabel: pack.topicLabel,
     cautionLabel: pack.cautionLabel,
@@ -1612,29 +2076,54 @@ export function pairDailyOf(ctx) {
     stateLabel: pack.stateLabel(b?.name || ''),
     rowLabels: pack.rows,
 
+    /* 오늘 일진 × 각자 사주 — 계산값 */
+    iljinLabel: iljin,
+    todayEl: tEl,
+    todayBrEl: tBrEl,
+    dayA: infoA,
+    dayB: infoB,
+    godA: infoA.god,
+    godB: infoB.god,
+    groupA: infoA.group,
+    groupB: infoB.group,
+    brA: infoA.branchRel,
+    brB: infoB.branchRel,
+    energyLine,
+    tempA,
+    tempB,
+    gapWord: gapTailWord,
+    gapLine,
+    scene,
+    sceneShort,
+    scoreShift,
+    scoreWhy,
+    talkWhy,
+    topicTip,
+    cautionWhy,
+
     head: pick(pack.head[verdict] || pack.head.mixed, `${root}|head|${verdict}`),
     lineQuote: pick(pack.quote[verdict] || pack.quote.mixed, `${root}|quote|${verdict}`),
-    stateLine: fill(st.line, vars),
-    stateTip: st.tip,
+    stateLine: tempB.line,
+    stateTip: fill(st.tip, vars),
     bondA: bondOf(between.bondKeyA, between.bondA),
     bondB: bondOf(between.bondKeyB, between.bondB),
     bondsText: `${withName(a?.name || '', '은', '는')} ${bondOf(between.bondKeyA, between.bondA)} · ${withName(b?.name || '', '은', '는')} ${bondOf(between.bondKeyB, between.bondB)}`,
-    opener: fill(pick(pack.openers, `${root}|open|${level}`), vars),
+    opener: fill(pick(pack.openers, `${root}|open|${verdict}`), vars),
     avoidText: pick(pack.avoid, `${root}|avoid|${verdict}`),
     action: pick(pack.action[verdict] || pack.action.mixed, `${root}|action|${verdict}`),
     action2: pick(pack.more, `${root}|more`),
     place: pick(pack.place, `${root}|place`),
     mood: pick(pack.mood, `${root}|mood`),
-    topic: pick(pack.topics, `${root}|topic|${level}`),
+    topic: pick(pack.topics, `${root}|topic|${verdict}`),
     topics: pack.topics,
     caution: pick(pack.caution, `${root}|caution|${verdict}`),
     talkSay: pick(pack.talk, `${root}|talk|${verdict}`),
     praiseSay: fill(pick(pack.praiseSay, `${root}|praise`), vars),
     praisePoint: pack.praisePoint,
-    talkA: speak.talkA,
-    talkB: speak.talkB,
+    talkA,
+    talkB,
     comfort: speak.comfort,
-    workRows: rowsOf(pack.workRows, `${root}|work`),
-    lifeRows: rowsOf(pack.lifeRows, `${root}|life`),
+    workRows: [dynWorkRow, ...rowsOf(pack.workRows, `${root}|work`).slice(0, 3)],
+    lifeRows: [dynLifeRow, ...rowsOf(pack.lifeRows, `${root}|life`).slice(0, 3)],
   };
 }

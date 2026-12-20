@@ -259,6 +259,40 @@ export function computeTodayIljin(date = new Date()) {
   return info;
 }
 
+/** 오늘 일진이 한 사람의 사주 위에 얹히는 결 (v14.3.0 오늘케미)
+ *  - god: 오늘 천간이 그 사람의 일간에게 들어오는 십성
+ *  - stemRel: 오늘 천간 오행이 그 사람의 일간 오행과 어떤 관계인지
+ *      in(오늘이 나를 낳음) · out(내가 오늘로 뻗음) · same(같음) · press(오늘이 나를 누름) · push(내가 오늘을 누름)
+ *  - branchRel: 오늘 일지와 그 사람의 일지 관계 (육합·삼합·반합·충·형·파·해·무관)
+ *  - level: 오늘 기운의 온도 (up ≥4 · ok ≥1 · low ≥-3 · spent 그 아래)
+ */
+export function dayFocusOf(saju, iljin, delta = 0) {
+  const god = tenGod(saju?.dayStem, iljin?.stem);
+  const mine = saju?.dayElement || '';
+  const dayEl = iljin?.stemElement || '';
+  let stemRel = 'same';
+  if (mine && dayEl && mine !== dayEl) {
+    if (GENERATES[dayEl] === mine) stemRel = 'in';
+    else if (GENERATES[mine] === dayEl) stemRel = 'out';
+    else if (CONTROLS[dayEl] === mine) stemRel = 'press';
+    else if (CONTROLS[mine] === dayEl) stemRel = 'push';
+  }
+  const d = Number(delta) || 0;
+  const level = d >= 4 ? 'up' : d >= 1 ? 'ok' : d >= -3 ? 'low' : 'spent';
+  return {
+    name: saju?.name || '',
+    god,
+    group: TEN_GOD_GROUP[god] || '비겁',
+    stemRel,
+    branchRel: branchRelation(iljin?.branch, saju?.dayBranch),
+    delta: d,
+    level,
+    fills: Boolean(saju?.lacking && saju.lacking === dayEl),
+    dayElement: dayEl,
+    branchElement: iljin?.branchElement || '',
+  };
+}
+
 /** 일진과 한 사람의 만남 온도 (-10 ~ +10) */
 export function iljinAffinity(saju, iljin) {
   const el = elementRelation(iljin.stemElement, saju.dayElement);

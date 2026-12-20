@@ -2,7 +2,7 @@
  * 케미 스코어링 + 조립 (사주 100%)
  * 생일(＋출생시간)만으로 완결된다. MBTI 입력은 받지 않는다.
  */
-import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, ELEMENTS, STEMS, BRANCHES, BRANCH_ELEMENT, GENERATES, ELEMENT_LABEL, stemRelationText, elementRelationText } from './saju.js';
+import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, dayFocusOf, ELEMENTS, STEMS, BRANCHES, BRANCH_ELEMENT, GENERATES, ELEMENT_LABEL, stemRelationText, elementRelationText } from './saju.js';
 import { ARCHETYPES, SITUATIONS, scoreBand } from '../content/archetype.js';
 import { DAILY, ILJIN_RELATION_LINE } from '../content/daily.js';
 import * as PD from '../content/pairDeep.js';
@@ -290,9 +290,16 @@ export function todayPairView(pair, today, golden = '') {
   if ((verdict === 'caution' || pair.todayScore < 62) && level === 'up') level = 'ok';
   const st = PD.THEIR_DAY[level];
   const soft = level === 'spent' || level === 'low';
+  /* v14.3.0 — 오늘 일진이 내 사주(a)와 상대 사주(b)에 각각 얹히는 기운·십성·일지 관계 */
+  const dayA = dayFocusOf(a, today, pair.today?.deltaA || 0);
+  const dayB = dayFocusOf(b, today, pair.today?.deltaB || 0);
+  /* 상대 온도는 오늘 결론과 말이 부딪히지 않게 조정된 level을 쓴다 */
+  dayB.level = level;
   return {
     verdict,
     level,
+    dayA,
+    dayB,
     state: { line: fmt(st.line, { name: b.name }), tip: st.tip },
     between: {
       head: between.head,

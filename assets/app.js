@@ -2306,6 +2306,32 @@
     dayCache.set(iso, info);
     return info;
   }
+  function dayFocusOf(saju, iljin, delta = 0) {
+    const god = tenGod(saju == null ? void 0 : saju.dayStem, iljin == null ? void 0 : iljin.stem);
+    const mine = (saju == null ? void 0 : saju.dayElement) || "";
+    const dayEl = (iljin == null ? void 0 : iljin.stemElement) || "";
+    let stemRel = "same";
+    if (mine && dayEl && mine !== dayEl) {
+      if (GENERATES[dayEl] === mine) stemRel = "in";
+      else if (GENERATES[mine] === dayEl) stemRel = "out";
+      else if (CONTROLS[dayEl] === mine) stemRel = "press";
+      else if (CONTROLS[mine] === dayEl) stemRel = "push";
+    }
+    const d2 = Number(delta) || 0;
+    const level = d2 >= 4 ? "up" : d2 >= 1 ? "ok" : d2 >= -3 ? "low" : "spent";
+    return {
+      name: (saju == null ? void 0 : saju.name) || "",
+      god,
+      group: TEN_GOD_GROUP[god] || "\uBE44\uAC81",
+      stemRel,
+      branchRel: branchRelation(iljin == null ? void 0 : iljin.branch, saju == null ? void 0 : saju.dayBranch),
+      delta: d2,
+      level,
+      fills: Boolean((saju == null ? void 0 : saju.lacking) && saju.lacking === dayEl),
+      dayElement: dayEl,
+      branchElement: (iljin == null ? void 0 : iljin.branchElement) || ""
+    };
+  }
   function iljinAffinity(saju, iljin) {
     const el2 = elementRelation(iljin.stemElement, saju.dayElement);
     let v3 = el2.type === "\uC0DD" ? 5 : el2.type === "\uBE44" ? 2 : -4;
@@ -4317,7 +4343,7 @@
     return "mixed";
   }
   function todayPairView(pair2, today, golden = "") {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e2, _f;
     const { a: a2, b: b2 } = pair2;
     const deltaB = ((_a = pair2.today) == null ? void 0 : _a.deltaB) || 0;
     const bondKeyOf = (p3) => {
@@ -4336,9 +4362,14 @@
     if ((verdict === "caution" || pair2.todayScore < 62) && level === "up") level = "ok";
     const st2 = THEIR_DAY[level];
     const soft = level === "spent" || level === "low";
+    const dayA = dayFocusOf(a2, today, ((_b = pair2.today) == null ? void 0 : _b.deltaA) || 0);
+    const dayB = dayFocusOf(b2, today, ((_c = pair2.today) == null ? void 0 : _c.deltaB) || 0);
+    dayB.level = level;
     return {
       verdict,
       level,
+      dayA,
+      dayB,
       state: { line: fmt(st2.line, { name: b2.name }), tip: st2.tip },
       between: {
         head: between.head,
@@ -4353,9 +4384,9 @@
         avoid: soft ? BETWEEN.caution.avoid : between.avoid
       },
       talk: {
-        topic: ((_b = pair2.today) == null ? void 0 : _b.topic) || "",
-        mood: ((_c = pair2.today) == null ? void 0 : _c.mood) || "",
-        place: ((_d = pair2.today) == null ? void 0 : _d.place) || "",
+        topic: ((_d = pair2.today) == null ? void 0 : _d.topic) || "",
+        mood: ((_e2 = pair2.today) == null ? void 0 : _e2.mood) || "",
+        place: ((_f = pair2.today) == null ? void 0 : _f.place) || "",
         golden
       }
     };
@@ -9673,7 +9704,7 @@
       "\uC22B\uC790 \uD558\uB098\uB97C \uBD99\uC774\uBA74 \uC124\uBA85\uC774 \uC808\uBC18\uC73C\uB85C \uC904\uC5B4\uC694."
     ],
     place: ["\uD68C\uC758\uC2E4\uC5D0\uC11C 10\uBD84", "\uC810\uC2EC \uBA39\uACE0 \uC5D8\uB9AC\uBCA0\uC774\uD130 \uC55E\uC5D0\uC11C", "\uBA54\uC2E0\uC800\uB85C \uD55C \uC904", "\uD1F4\uADFC \uC804 \uC790\uB9AC\uC5D0\uC11C 5\uBD84"],
-    mood: ["\uC9E7\uAC8C \uB05D\uB0B4\uB294 \uCABD\uC774 \uC11C\uB85C \uD3B8\uD574\uC694.", "\uACB0\uB860\uC744 \uC815\uD574\uB450\uACE0 \uD5E4\uC5B4\uC9C0\uBA74 \uAE54\uB054\uD574\uC694."],
+    mood: ["\uC9E7\uAC8C \uB05D\uB0B4\uB294 \uCABD\uC774 \uBCF4\uACE0\uC5D4 \uD3B8\uD574\uC694.", "\uACB0\uB860\uC744 \uC815\uD574\uB450\uACE0 \uD5E4\uC5B4\uC9C0\uBA74 \uAE54\uB054\uD574\uC694."],
     topics: [
       "\uC774\uBC88 \uC8FC\uC5D0 \uC81C\uC77C \uAE09\uD588\uB358 \uAC74 \uBB50\uC600\uC5B4\uC694?",
       "\uC694\uC998 \uD300\uC5D0\uC11C \uC790\uC8FC \uB3C4\uB294 \uC598\uAE30\uAC00 \uC788\uC5B4\uC694?",
@@ -9691,7 +9722,7 @@
       "\uC5B4\uC81C \uB9D0\uC500\uD558\uC2E0 \uAC74 \uCD08\uC548 \uC7A1\uC544\uB480\uC2B5\uB2C8\uB2E4. \uC624\uD6C4\uC5D0 10\uBD84\uB9CC \uBD10 \uC8FC\uC138\uC694.",
       "\uC624\uB298 \uD68C\uC758 \uB0B4\uC6A9 \uC815\uB9AC\uD574\uC11C \uACF5\uC720\uB4DC\uB838\uC2B5\uB2C8\uB2E4. \uBE60\uC9C4 \uAC83 \uC788\uC73C\uBA74 \uC54C\uB824 \uC8FC\uC138\uC694.",
       "\uC774\uBC88 \uAC74 \uC81C\uAC00 \uBA3C\uC800 \uD574\uBCF4\uACA0\uC2B5\uB2C8\uB2E4. \uB9C9\uD788\uBA74 \uBC14\uB85C \uB9D0\uC500\uB4DC\uB9AC\uACA0\uC2B5\uB2C8\uB2E4.",
-      "\uC624\uB298 \uC548\uC5D0 \uB2E4 \uC548 \uB418\uBA74 \uB0B4\uC77C \uC624\uC804\uC5D0 \uB9C8\uBB34\uB9AC\uD574\uB3C4 \uB420\uAE4C\uC694?"
+      "\uC624\uB298 \uC548\uC5D0 \uB2E4 \uC548 \uB418\uBA74 \uB0B4\uC77C \uC624\uC804\uC5D0 \uB9C8\uBB34\uB9AC\uD574\uB3C4 \uAD1C\uCC2E\uC744\uAE4C\uC694?"
     ],
     speak: [
       "{a} \uCABD\uC740 \uACB0\uB860\uBD80\uD130 \uB193\uACE0 \uC774\uC720\uB97C \uB450 \uC904\uB85C \uBD99\uC774\uB294 \uBC29\uC2DD\uC774 \uD3B8\uD574\uC694.",
@@ -9791,8 +9822,8 @@
     ],
     caution: [
       "\uC5C5\uBB34 \uAC08\uB4F1\uC740 \uC0AC\uC2E4 \uD655\uC778\uBD80\uD130 \uD558\uACE0 \uCD94\uCE21\uC73C\uB85C \uB9D0\uD558\uC9C0 \uB9C8\uC138\uC694.",
-      "\uC77C\uC774 \uAF2C\uC600\uC744 \uB54C \uB204\uAD6C \uD0D3\uC73C\uB85C \uC77D\uD788\uB294 \uB9D0\uC740 \uC624\uB298 \uC870\uC2EC\uD558\uC138\uC694.",
-      "\uCE6D\uCC2C\uACFC \uC9C0\uC801\uC744 \uD55C \uBA54\uC2DC\uC9C0\uC5D0 \uB2F4\uC73C\uBA74 \uC9C0\uC801\uB9CC \uB0A8\uC544\uC694."
+      "\uC5C5\uBB34\uAC00 \uAF2C\uC600\uC744 \uB54C \uD0D3\uC73C\uB85C \uB4E4\uB9AC\uB294 \uB9D0\uC740 \uC624\uB298 \uC0BC\uAC00\uC138\uC694.",
+      "\uCE6D\uCC2C\uC5D0 \uC9C0\uC801\uC744 \uC5B9\uC5B4 \uBCF4\uB0B4\uBA74 \uC9C0\uC801\uB9CC \uB0A8\uC544\uC694."
     ],
     talk: [
       "\uC544\uAE4C \uB9D0\uC500\uD558\uC2E0 \uAC74 \uCD08\uC548\uB9CC \uC7A1\uC544\uB480\uC5B4\uC694. \uC624\uD6C4\uC5D0 10\uBD84 \uBCFC \uC218 \uC788\uC744\uAE4C\uC694?",
@@ -9886,7 +9917,7 @@
       "\uCE6D\uCC2C\uC740 \uC0AC\uB78C\uB4E4 \uC55E\uC5D0\uC11C, \uC9C0\uC801\uC740 \uB458\uB9CC \uC788\uC744 \uB54C\uAC00 \uAE30\uBCF8\uC774\uC5D0\uC694.",
       "\uC65C \uADF8\uB807\uAC8C \uD588\uB294\uC9C0 \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uBA74 \uB2E4\uC74C\uC774 \uD3B8\uD574\uC838\uC694."
     ],
-    place: ["\uD68C\uC758\uC2E4\uC5D0\uC11C 20\uBD84", "\uC810\uC2EC \uAC19\uC774 \uBA39\uC73C\uBA74\uC11C", "\uD1F4\uADFC \uC804\uC5D0 \uC7A0\uAE50", "\uBA54\uC2E0\uC800\uB85C \uB450 \uC904"],
+    place: ["\uD68C\uC758\uC2E4 \uAD6C\uC11D\uC5D0\uC11C 20\uBD84", "\uC810\uC2EC \uAC19\uC774 \uBA39\uC73C\uBA74\uC11C", "\uD1F4\uADFC \uC804\uC5D0 \uC7A0\uAE50", "\uBA54\uC2E0\uC800\uB85C \uB450 \uC904"],
     mood: ["\uC9E7\uAC8C, \uBC1D\uAC8C \uB05D\uB0B4\uB294 \uAC8C \uC88B\uC544\uC694.", "\uC9C8\uBB38\uC744 \uC11E\uC73C\uBA74 \uB300\uD654\uAC00 \uD3B8\uD574\uC838\uC694."],
     topics: [
       "\uC694\uC998 \uC5B4\uB5A4 \uC77C\uC774 \uC81C\uC77C \uC7AC\uBC0C\uC5B4\uC694?",
@@ -10136,7 +10167,7 @@
       \uD615: "\uC2E0\uACBD \uC4F0\uC774\uB294 \uB0A0",
       \uD30C: "\uC624\uD574\uAC00 \uC0DD\uAE30\uAE30 \uC26C\uC6B4 \uB0A0",
       \uD574: "\uB2F5\uC7A5\uC774 \uB2E4\uB974\uAC8C \uC77D\uD788\uB294 \uB0A0",
-      \uBB34\uAD00: "\uAC00\uBCCD\uAC8C \uC9C0\uB098\uAC00\uB294 \uB0A0"
+      \uBB34\uAD00: "\uD2B9\uBCC4\uD55C \uC77C \uC5C6\uC774 \uC9C0\uB098\uAC00\uB294 \uB0A0"
     },
     workRows: [
       ["\uC624\uB298 \uD560 \uAC83", ["\uAC00\uBCBC\uC6B4 \uC548\uBD80 \uD55C \uBC88", "\uB2E4\uC74C \uC57D\uC18D \uB0A0\uC9DC \uAEBC\uB0B4\uAE30"]],
@@ -10147,7 +10178,7 @@
     lifeRows: [
       ["\uC9C0\uAE08 \uAC70\uB9AC", ["\uC5F0\uB77D\uC740 \uD558\uB294\uB370 \uC774\uB984 \uBD99\uC774\uAE30 \uC804\uC774\uC5D0\uC694.", "\uB9CC\uB098\uBA74 \uD3B8\uD55C\uB370 \uBC16\uC5D0\uC120 \uC870\uC2EC\uC2A4\uB7EC\uC6CC\uC694."]],
       ["\uB0B4 \uCABD \uB9C8\uC74C", ["\uD655\uC778\uD558\uACE0 \uC2F6\uC740 \uB9C8\uC74C\uC774 \uCEE4\uC694.", "\uC7AC\uCD09\uD558\uAE30 \uC2EB\uC5B4\uC11C \uCC38\uACE0 \uC788\uC5B4\uC694."]],
-      ["\uC870\uC2EC\uD560 \uB9D0", ["\uC6B0\uB9AC \uAD00\uACC4\uB97C \uC815\uC758\uD558\uB824\uB294 \uC9C8\uBB38", "\uB2E4\uB978 \uC0AC\uB78C\uACFC \uBE44\uAD50\uD558\uB294 \uB9D0"]],
+      ["\uC870\uC2EC\uD560 \uB9D0", ["\uC6B0\uB9AC \uAD00\uACC4\uB97C \uC815\uC758\uD558\uB824\uB294 \uC9C8\uBB38", "\uB2E4\uB978 \uC0AC\uB78C\uACFC \uACAC\uC8FC\uB294 \uB9D0"]],
       ["\uD3B8\uD574\uC9C0\uB294 \uC21C\uAC04", ["\uC57D\uC18D\uC774 \uC7A1\uD614\uC744 \uB54C", "\uBA3C\uC800 \uC5F0\uB77D\uC774 \uC654\uC744 \uB54C"]]
     ]
   };
@@ -10503,7 +10534,7 @@
     },
     state: {
       up: [{ line: "{name} \uC624\uB298 \uAE30\uBD84\uC774 \uC62C\uB77C\uAC00 \uC788\uC5B4\uC694.", tip: "\uC9C0\uAE08 \uD1A1\uD558\uBA74 \uBC14\uB85C \uB2F5 \uC640\uC694." }],
-      ok: [{ line: "{name} \uC624\uB298 \uD3C9\uC18C \uAC19\uC544\uC694.", tip: "\uD3B8\uD558\uAC8C \uB9D0 \uAC78\uC5B4\uB3C4 \uB418\uB294 \uB0A0\uC774\uC5D0\uC694." }],
+      ok: [{ line: "{name} \uC624\uB298 \uD3C9\uC18C \uAC19\uC544\uC694.", tip: "\uD3B8\uD558\uAC8C \uB9D0 \uAC78\uC5B4\uB3C4 \uC88B\uC544\uD574\uC694." }],
       low: [{ line: "{name} \uC624\uB298 \uC880 \uAC00\uB77C\uC549\uC544 \uBCF4\uC5EC\uC694.", tip: "\uB180\uB9AC\uC9C0 \uB9D0\uACE0 \uBA3C\uC800 \uBB3C\uC5B4\uBD10 \uC8FC\uC138\uC694." }],
       spent: [{ line: "{name} \uC624\uB298 \uAE30\uC6B4\uC774 \uBE60\uC838 \uC788\uC5B4\uC694.", tip: "\uB9CC\uB098\uC790\uB294 \uB9D0 \uB300\uC2E0 \uC548\uBD80\uB9CC \uB0A8\uAE30\uC138\uC694." }]
     },
@@ -10514,13 +10545,13 @@
       "\uBCC4\uC77C\uC740 \uC544\uB2CC\uB370 \uADF8\uB0E5 \uB124 \uC0DD\uAC01\uB098\uC11C \uC5F0\uB77D\uD588\uC5B4."
     ],
     avoid: [
-      "\u201C\uB108\uB294 \uB9E8\uB0A0 \uADF8\uB798\u201D",
+      "\u201C\uB108 \uC5B8\uC81C\uB098 \uADF8\uB7AC\uC796\uC544\u201D",
       "\u201C\uBD80\uBAA8\uB2D8\uC774 \uB108\uB9CC \uCC59\uAE30\uC796\uC544\u201D",
       "\u201C\uADF8\uAC70 \uAC00\uC9C0\uACE0 \uC65C \uADF8\uB798\u201D",
       "\uACFC\uAC70 \uC77C\uC744 \uC608\uB85C \uB4DC\uB294 \uB9D0"
     ],
     action: {
-      smooth: ["\uB9CC\uB098\uC11C \uBB50 \uBA39\uC744\uC9C0\uBD80\uD130 \uC815\uD558\uC138\uC694.", "\uC548\uBD80\uB97C \uBA3C\uC800 \uBB3C\uC73C\uBA74 \uB300\uD654\uAC00 \uD3B8\uD574\uC838\uC694."],
+      smooth: ["\uB9CC\uB098\uC11C \uBB50 \uBA39\uC744\uC9C0\uBD80\uD130 \uC815\uD558\uC138\uC694.", "\uC548\uBD80\uB97C \uBA3C\uC800 \uAC74\uB124\uBA74 \uB300\uD654\uAC00 \uD3B8\uD574\uC838\uC694."],
       mixed: ["\uB18D\uB2F4\uC740 \uD55C \uBC88\uB9CC, \uB098\uBA38\uC9C0\uB294 \uB4E4\uC5B4\uC8FC\uC138\uC694.", "\uC9E7\uAC8C \uB9CC\uB098\uACE0 \uB2E4\uC74C \uC57D\uC18D\uC744 \uC7A1\uC73C\uC138\uC694."],
       caution: ["\uC624\uB298\uC740 \uC9C4\uC9C0\uD55C \uC598\uAE30\uB97C \uAEBC\uB0B4\uC9C0 \uB9C8\uC138\uC694.", "\uC548\uBD80\uB9CC \uB0A8\uAE30\uACE0 \uB05D\uB0B4\uB294 \uAC8C \uC88B\uC544\uC694."]
     },
@@ -10529,7 +10560,7 @@
       "\uBD80\uBAA8\uB2D8 \uC598\uAE30 \uC5C6\uC774 \uB458 \uC598\uAE30\uB9CC \uD574 \uBCF4\uC138\uC694."
     ],
     place: ["\uBD80\uBAA8\uB2D8 \uB301", "\uC9D1 \uC55E \uD3B8\uC758\uC810", "\uB3D9\uB124 \uAD6D\uBC25\uC9D1", "\uCC28 \uC548\uC5D0\uC11C"],
-    mood: ["\uC2DC\uB044\uB7EC\uC6B4 \uCABD\uC774 \uC624\uB298\uC740 \uC798 \uB9DE\uC544\uC694.", "\uD3B8\uD558\uAC8C \uC6C3\uC744 \uC218 \uC788\uB294 \uC790\uB9AC\uAC00 \uC88B\uC544\uC694."],
+    mood: ["\uC641\uC790\uC9C0\uAEC4\uD55C \uCABD\uC774 \uC624\uB298\uC740 \uC798 \uB9DE\uC544\uC694.", "\uD3B8\uD558\uAC8C \uC6C3\uC744 \uC218 \uC788\uB294 \uACF3\uC774 \uC88B\uC544\uC694."],
     topics: [
       "\uC694\uC998 \uC81C\uC77C \uC6C3\uACBC\uB358 \uC77C \uBB50\uC57C?",
       "\uC694\uC998 \uBB50 \uD558\uACE0 \uC9C0\uB0B4?",
@@ -10573,7 +10604,7 @@
       ["\uD3B8\uD574\uC9C0\uB294 \uBC95", ["\uB458 \uC598\uAE30\uB9CC \uD558\uAE30", "\uBB50 \uBA39\uC744\uC9C0\uBD80\uD130 \uC815\uD558\uAE30"]]
     ],
     lifeRows: [
-      ["\uB0B4 \uCABD", ["\uD3B8\uD574\uC11C \uC544\uBB34 \uB9D0\uC774\uB098 \uD574\uC694.", "\uCC59\uAE34\uB2E4\uACE0 \uC0DD\uAC01\uD558\uB294\uB370 \uD45C\uD604\uC774 \uAC70\uCE60\uC5B4\uC694."]],
+      ["\uB0B4 \uCABD", ["\uD3B8\uD574\uC11C \uC544\uBB34 \uB9D0\uC774\uB098 \uB358\uC838\uC694.", "\uCC59\uAE34\uB2E4\uACE0 \uC0DD\uAC01\uD558\uB294\uB370 \uD45C\uD604\uC774 \uAC70\uCE60\uC5B4\uC694."]],
       ["\uC0C1\uB300 \uCABD", ["\uB180\uB9BC\uC774 \uC624\uB798 \uB0A8\uC544 \uC788\uC5B4\uC694.", "\uBA3C\uC800 \uCC59\uACA8 \uC8FC\uAE38 \uBC14\uB77C\uC694."]],
       ["\uC11C\uC6B4\uD55C \uB0A0", ["\uBE44\uAD50\uD558\uB294 \uB9D0\uC744 \uB4E4\uC5C8\uC744 \uB54C", "\uACFC\uAC70 \uC77C\uC774 \uAEBC\uB0B4\uC84C\uC744 \uB54C"]],
       ["\uAC00\uAE4C\uC6CC\uC9C0\uB294 \uBC95", ["\uC694\uC998 \uC0AC\uB294 \uC598\uAE30 \uD55C \uBC88", "\uC791\uC740 \uBD80\uD0C1 \uD558\uB098"]]
@@ -10638,7 +10669,7 @@
     place: ["\uC9D1\uC5D0\uC11C \uC800\uB141 \uC2DD\uC0AC", "\uBA85\uC808 \uC544\uCE68", "\uCC28\uB85C \uBAA8\uC154\uB2E4 \uB4DC\uB9AC\uBA70", "\uBB38\uC790\uB85C \uC548\uBD80"],
     mood: ["\uCC28\uBD84\uD55C \uCABD\uC774 \uC624\uB298\uC740 \uC798 \uB9DE\uC544\uC694.", "\uC870\uC6A9\uD788 \uB3C4\uC640\uB4DC\uB9AC\uB294 \uAC8C \uC88B\uC544\uC694."],
     topics: [
-      "\uC694\uC998 \uC5B4\uB5BB\uAC8C \uC9C0\uB0B4\uC138\uC694?",
+      "\uC694\uC998\uC740 \uC5B4\uB5BB\uAC8C \uC9C0\uB0B4\uACE0 \uACC4\uC138\uC694?",
       "\uC774\uBC88 \uBA85\uC808\uC5D4 \uBB50 \uD558\uC2E4 \uAC70\uC608\uC694?",
       "\uC9C0\uB09C\uBC88\uC5D0 \uD574 \uC8FC\uC2E0 \uAC70 \uC5B4\uB5BB\uAC8C \uB9CC\uB4DC\uC168\uC5B4\uC694?",
       "\uC694\uC998 \uC5B4\uB514 \uB2E4\uB2C8\uACE0 \uACC4\uC138\uC694?",
@@ -10682,7 +10713,7 @@
     lifeRows: [
       ["\uB0B4 \uCABD", ["\uC870\uC2EC\uC2A4\uB7EC\uC6CC\uC11C \uB9D0\uC744 \uC544\uAEF4\uC694.", "\uBA3C\uC800 \uB2E4\uAC00\uAC00\uACE0 \uC2F6\uC9C0\uB9CC \uBC29\uBC95\uC744 \uBAB0\uB77C\uC694."]],
       ["\uB450 \uBD84 \uCABD", ["\uBA3C\uC800 \uB2E4\uAC00\uC624\uAE38 \uAE30\uB2E4\uB9AC\uC138\uC694.", "\uB9D0\uC740 \uC870\uC5B8, \uC18D\uC740 \uAC71\uC815\uC774\uC5D0\uC694."]],
-      ["\uC11C\uC6B4\uD55C \uB0A0", ["\uC5F0\uB77D\uC774 \uC5C6\uB2E4\uACE0 \uB290\uB07C\uC2E4 \uB54C", "\uC544\uB0B4(\uB0A8\uD3B8)\uB97C \uD1B5\uD574 \uB9D0\uC774 \uC804\uD574\uC84C\uC744 \uB54C"]],
+      ["\uC11C\uC6B4\uD55C \uB0A0", ["\uC548\uBD80 \uC5F0\uB77D\uC774 \uB738\uD558\uB2E4\uACE0 \uB290\uB07C\uC2E4 \uB54C", "\uC544\uB0B4(\uB0A8\uD3B8)\uB97C \uD1B5\uD574 \uB9D0\uC774 \uC804\uD574\uC84C\uC744 \uB54C"]],
       ["\uAC00\uAE4C\uC6CC\uC9C0\uB294 \uBC95", ["\uD55C \uAC00\uC9C0\uC529 \uBC30\uC6B0\uB294 \uC790\uC138", "\uC548\uBD80 \uC804\uD654 \uD55C \uBC88 \uBA3C\uC800"]]
     ]
   };
@@ -10728,13 +10759,13 @@
       "\uC9C0\uB09C\uBC88\uC5D0 \uCC59\uACA8 \uC8FC\uC2E0 \uAC70 \uC798 \uC37C\uC2B5\uB2C8\uB2E4."
     ],
     avoid: [
-      "\u201C\uC694\uC998\uC740 \uADF8\uB807\uAC8C \uC548 \uD574\uC694\u201D",
+      "\u201C\uC694\uC998\uC740 \uADF8\uB807\uAC8C \uC548 \uD558\uB358\uB370\uC694\u201D",
       "\u201C\uB0A8\uD3B8\uC774 \uC54C\uC544\uC11C \uD588\uC5B4\uC694\u201D",
       "\u201C\uC800\uD76C \uC0AC\uC815\uC740 \uC800\uD76C\uAC00 \uC54C\uC544\uC11C\uC694\u201D",
       "\u201C\uADF8\uAC74 \uC5B4\uBA38\uB2D8 \uBC29\uC2DD\uC774\uACE0\uC694\u201D"
     ],
     action: {
-      smooth: ["\uB3C4\uC6B8 \uC77C\uC744 \uBA3C\uC800 \uCC3E\uC544 \uD558\uC138\uC694.", "\uC548\uBD80\uB97C \uBA3C\uC800 \uBB3C\uC73C\uBA74 \uB300\uD654\uAC00 \uD3B8\uD574\uC838\uC694."],
+      smooth: ["\uB3C4\uC6B8 \uC77C\uC744 \uBA3C\uC800 \uCC3E\uC544 \uD558\uC138\uC694.", "\uC548\uBD80\uB97C \uBA3C\uC800 \uC62C\uB9AC\uBA74 \uB300\uD654\uAC00 \uD3B8\uD574\uC838\uC694."],
       mixed: ["\uB9D0\uC740 \uC9E7\uAC8C, \uC190\uC740 \uBA3C\uC800 \uC6C0\uC9C1\uC774\uC138\uC694.", "\uBD88\uD3B8\uD55C \uB9D0\uC740 \uB0A8\uD3B8(\uC544\uB0B4) \uC5C6\uC774 \uC9C1\uC811 \uBD80\uB4DC\uB7FD\uAC8C."],
       caution: ["\uC624\uB298\uC740 \uC870\uC6A9\uD788 \uB3D5\uAE30\uB9CC \uD558\uC138\uC694.", "\uBD88\uD3B8\uD55C \uC598\uAE30\uB294 \uB2E4\uC74C\uC73C\uB85C \uBBF8\uB8E8\uC138\uC694."]
     },
@@ -10781,14 +10812,14 @@
       \uBB34\uAD00: "\uBB34\uD0C8\uD558\uAC8C \uC9C0\uB098\uAC00\uB294 \uB0A0"
     },
     workRows: [
-      ["\uC624\uB298 \uD560 \uAC83", ["\uB3C4\uC6B8 \uC77C \uBA3C\uC800 \uCC3E\uAE30", "\uC548\uBD80 \uC804\uD654 \uD55C \uBC88"]],
+      ["\uC624\uB298 \uD560 \uAC83", ["\uB3C4\uC6B8 \uC77C \uBA3C\uC800 \uCC3E\uAE30", "\uC548\uBD80 \uC804\uD654 \uD55C \uD1B5"]],
       ["\uC21C\uC11C", ["\uC778\uC0AC \u2192 \uB3D5\uAE30 \u2192 \uB4E4\uC5B4\uC8FC\uAE30", "\uC778\uC0AC \u2192 \uC548\uBD80 \u2192 \uC9E7\uAC8C \uC815\uB9AC"]],
       ["\uBD80\uB52A\uD788\uB294 \uC9C0\uC810", ["\uC0DD\uD65C \uBC29\uC2DD\uC774 \uB2EC\uB77C \uC870\uC5B8\uC774 \uC9C0\uC801\uC73C\uB85C \uB4E4\uB824\uC694.", "\uB0A8\uD3B8(\uC544\uB0B4)\uC774 \uC911\uAC04\uC5D0\uC11C \uB9D0\uC744 \uC62E\uAE30\uB2E4 \uD2C0\uC5B4\uC838\uC694."]],
       ["\uD3B8\uD574\uC9C0\uB294 \uBC95", ["\uAC70\uB9AC \uC9C0\uD0A4\uAE30", "\uBD88\uD3B8\uD55C \uB9D0\uC740 \uC9C1\uC811 \uBD80\uB4DC\uB7FD\uAC8C"]]
     ],
     lifeRows: [
       ["\uB0B4 \uCABD", ["\uC870\uC2EC\uC2A4\uB7EC\uC6CC\uC11C \uB9D0\uC744 \uC904\uC5EC\uC694.", "\uB3C4\uC640\uB4DC\uB9AC\uACE0 \uC2F6\uC740\uB370 \uD0C0\uC774\uBC0D\uC744 \uBAB0\uB77C\uC694."]],
-      ["\uB450 \uBD84 \uCABD", ["\uBA3C\uC800 \uB2E4\uAC00\uC624\uAE38 \uAE30\uB2E4\uB9AC\uC138\uC694.", "\uC544\uB4E4\uC744 \uB450\uACE0 \uACAC\uC81C\uD558\uB294 \uB9C8\uC74C\uB3C4 \uC788\uC5B4\uC694."]],
+      ["\uB450 \uBD84 \uCABD", ["\uBA3C\uC800 \uC190 \uB0B4\uBC00\uAE38 \uAE30\uB2E4\uB9AC\uC138\uC694.", "\uC544\uB4E4\uC744 \uB450\uACE0 \uACAC\uC81C\uD558\uB294 \uB9C8\uC74C\uB3C4 \uC788\uC5B4\uC694."]],
       ["\uC11C\uC6B4\uD55C \uB0A0", ["\uB9D0\uC774 \uB0A8\uD3B8(\uC544\uB0B4)\uC744 \uD1B5\uD574 \uC804\uD574\uC84C\uC744 \uB54C", "\uC790\uB9AC\uB97C \uC790\uC8FC \uBE44\uC6E0\uC744 \uB54C"]],
       ["\uAC00\uAE4C\uC6CC\uC9C0\uB294 \uBC95", ["\uD55C \uBC88 \uBA3C\uC800 \uB3C4\uC640\uB4DC\uB9AC\uAE30", "\uC548\uBD80\uB97C \uBA3C\uC800 \uBB3C\uC5B4\uBCF4\uAE30"]]
     ]
@@ -10885,7 +10916,7 @@
       \uD615: "\uC5B4\uC0C9\uD55C \uB0A0",
       \uD30C: "\uC624\uD574\uAC00 \uB0A8\uAE30 \uC26C\uC6B4 \uB0A0",
       \uD574: "\uB9D0\uC774 \uC5C7\uAC08\uB9AC\uB294 \uB0A0",
-      \uBB34\uAD00: "\uAC00\uBCCD\uAC8C \uC9C0\uB098\uAC00\uB294 \uB0A0"
+      \uBB34\uAD00: "\uC870\uC6A9\uD788 \uC9C0\uB098\uAC00\uB294 \uB0A0"
     },
     workRows: [
       ["\uC624\uB298 \uD560 \uAC83", ["\uC548\uBD80 \uD55C \uB9C8\uB514", "\uC778\uC0AC\uD558\uACE0 \uC790\uB9AC \uD3B8\uD558\uAC8C \uB450\uAE30"]],
@@ -10931,7 +10962,7 @@
     },
     state: {
       up: [{ line: "{nameOn} \uC624\uB298 \uAE30\uBD84\uC774 \uC62C\uB77C\uAC00 \uC788\uC5B4\uC694.", tip: "\uC9C0\uAE08 \uD1A1\uD558\uBA74 \uBC14\uB85C \uB2F5 \uC62C \uD655\uB960\uC774 \uB192\uC544\uC694." }],
-      ok: [{ line: "{nameOn} \uC624\uB298 \uD3C9\uC18C \uAC19\uC544\uC694.", tip: "\uD3B8\uD558\uAC8C \uB9D0 \uAC78\uC5B4\uB3C4 \uB418\uB294 \uB0A0\uC774\uC5D0\uC694." }],
+      ok: [{ line: "{nameOn} \uC624\uB298 \uD3C9\uC18C \uAC19\uC544\uC694.", tip: "\uD3B8\uD558\uAC8C \uB9D0 \uAC78\uC5B4\uB3C4 \uB3FC\uC694." }],
       low: [{ line: "{nameOn} \uC624\uB298 \uC880 \uAC00\uB77C\uC549\uC544 \uBCF4\uC5EC\uC694.", tip: "\uB180\uB9AC\uC9C0 \uB9D0\uACE0 \uBA3C\uC800 \uBB3C\uC5B4\uBD10 \uC8FC\uC138\uC694." }],
       spent: [{ line: "{nameOn} \uC624\uB298 \uAE30\uC6B4\uC774 \uBE60\uC838 \uC788\uC5B4\uC694.", tip: "\uB9CC\uB098\uC790\uB294 \uB9D0 \uB300\uC2E0 \uC548\uBD80\uB9CC \uB0A8\uACA8 \uBCF4\uC138\uC694." }]
     },
@@ -10942,7 +10973,7 @@
       "\uB108\uAC00 \uC88B\uC544\uD558\uB358 \uAC70 \uC0DD\uAC01\uB098\uC11C \uC5F0\uB77D\uD588\uC5B4 \u314B\u314B"
     ],
     avoid: [
-      "\u201C\uB108\uB294 \uB9E8\uB0A0 \uADF8\uB798\u201D",
+      "\u201C\uB108 \uC5B8\uC81C\uB098 \uADF8\uB807\uC796\uC544\u201D",
       "\uB0A8\uB4E4 \uC55E\uC5D0\uC11C \uB180\uB9AC\uB294 \uB9D0",
       "\u201C\uADF8\uAC8C \uBB50\uAC00 \uACE0\uBBFC\uC774\uC57C\u201D",
       "\uB3C8 \uC598\uAE30\uB97C \uB18D\uB2F4\uC73C\uB85C \uAEBC\uB0B4\uAE30"
@@ -10957,7 +10988,7 @@
       "\uC0AC\uC9C4\uC740 \uD55C \uC7A5\uB9CC. \uB9CE\uC774 \uCC0D\uC73C\uBA74 \uC624\uD788\uB824 \uC5B4\uC0C9\uD574\uC838\uC694."
     ],
     place: ["\uB3D9\uB124 \uD638\uD504\uC9D1", "\uC9D1 \uC55E \uCE74\uD398", "\uD3EC\uC7A5\uD574\uC11C \uC9D1\uC5D0\uC11C", "\uAC00\uBCCD\uAC8C \uAC78\uC744 \uC218 \uC788\uB294 \uCF54\uC2A4"],
-    mood: ["\uC2DC\uB044\uB7EC\uC6B4 \uCABD\uC774 \uC624\uB298\uC740 \uC798 \uB9DE\uC544\uC694.", "\uD3B8\uD558\uAC8C \uC6C3\uC744 \uC218 \uC788\uB294 \uC790\uB9AC\uAC00 \uC81C\uC77C\uC774\uC5D0\uC694."],
+    mood: ["\uB5A0\uB4E4\uC369\uD55C \uCABD\uC774 \uC624\uB298\uC740 \uC798 \uB9DE\uC544\uC694.", "\uD3B8\uD558\uAC8C \uC6C3\uC744 \uC218 \uC788\uB294 \uACF3\uC774 \uC81C\uC77C\uC774\uC5D0\uC694."],
     topics: [
       "\uC694\uC998 \uC6C3\uAE34 \uC77C \uC788\uC5C8\uC5B4?",
       "\uC694\uC998 \uBB50 \uBCF4\uBA74\uC11C \uC9C0\uB0B4?",
@@ -11001,11 +11032,411 @@
       ["\uC624\uB798 \uAC00\uB294 \uBC95", ["\uB2E4\uC74C \uC57D\uC18D \uADF8 \uC790\uB9AC\uC5D0\uC11C \uC7A1\uAE30", "\uC0AC\uC9C4 \uD55C \uC7A5\uB9CC \uB0A8\uAE30\uAE30"]]
     ],
     lifeRows: [
-      ["\uB0B4 \uCABD", ["\uD3B8\uD574\uC11C \uC544\uBB34 \uB9D0\uC774\uB098 \uD574\uC694.", "\uC624\uB298\uC740 \uB9AC\uC561\uC158\uB9CC \uD574\uB3C4 \uB3FC\uC694."]],
+      ["\uB0B4 \uCABD", ["\uD3B8\uD574\uC11C \uB9D0\uC744 \uC544\uB07C\uC9C0 \uC54A\uC544\uC694.", "\uC624\uB298\uC740 \uB9AC\uC561\uC158\uB9CC \uD574\uB3C4 \uB3FC\uC694."]],
       ["\uC0C1\uB300 \uCABD", ["\uD3B8\uD558\uC9C0\uB9CC \uC120\uC740 \uC9C0\uD0A4\uACE0 \uC2F6\uC5B4 \uD574\uC694.", "\uC624\uB298\uC740 \uB4E3\uB294 \uCABD\uC774\uC5D0\uC694."]],
       ["\uC11C\uC6B4\uD55C \uB0A0", ["\uB18D\uB2F4\uC774 \uC138\uAC8C \uB4E4\uB838\uC744 \uB54C", "\uC57D\uC18D\uC774 \uB2F9\uC77C\uC5D0 \uBBF8\uB904\uC84C\uC744 \uB54C"]],
-      ["\uAC00\uAE4C\uC6CC\uC9C0\uB294 \uBC95", ["\uC548\uBD80\uB97C \uBA3C\uC800 \uBB3B\uAE30", "\uB2E4\uC74C \uC57D\uC18D \uC7A1\uAE30"]]
+      ["\uAC00\uAE4C\uC6CC\uC9C0\uB294 \uBC95", ["\uC548\uBD80\uB97C \uBA3C\uC800 \uBCF4\uB0B4\uAE30", "\uB2E4\uC74C \uC57D\uC18D \uC7A1\uAE30"]]
     ]
+  };
+  var TEMP_WORD = {
+    up: "\uAE30\uC6B4\uC774 \uC62C\uB77C\uC628 \uB0A0",
+    ok: "\uBB34\uB09C\uD55C \uB0A0",
+    low: "\uC0B4\uC9DD \uAC00\uB77C\uC549\uC740 \uB0A0",
+    spent: "\uAE30\uC6B4\uC774 \uBE60\uC9C4 \uB0A0"
+  };
+  var TEMP_RANK = { up: 3, ok: 2, low: 1, spent: 0 };
+  var GOD_EFFECT = {
+    \uBE44\uACAC: "\uB0B4 \uBC29\uC2DD\uC744 \uB354 \uBC00\uACE0 \uC2F6\uC5B4\uC9C0\uB294",
+    \uAC81\uC7AC: "\uACBD\uC7C1\uC2EC\uC774 \uC62C\uB77C \uD310\uC744 \uD0A4\uC6B0\uACE0 \uC2F6\uC5B4\uC9C0\uB294",
+    \uC2DD\uC2E0: "\uC548\uC5D0 \uC788\uB294 \uAC78 \uD3B8\uD558\uAC8C \uAEBC\uB0B4\uACE0 \uC2F6\uC5B4\uC9C0\uB294",
+    \uC0C1\uAD00: "\uB9D0\uC774 \uD1A1 \uC3D8\uACE0 \uC138\uAC8C \uD280\uC5B4\uB098\uC624\uB294",
+    \uD3B8\uC7AC: "\uAE30\uD68C\uC640 \uB3C8 \uCABD\uC73C\uB85C \uB208\uC774 \uB113\uC5B4\uC9C0\uB294",
+    \uC815\uC7AC: "\uC190\uC5D0 \uC954 \uAC78 \uAFB8\uC900\uD788 \uCC59\uAE30\uACE0 \uC2F6\uC5B4\uC9C0\uB294",
+    \uD3B8\uAD00: "\uC77C\uC774 \uBC00\uB824\uC640 \uBC14\uC9DD \uAE34\uC7A5\uD558\uAC8C \uB418\uB294",
+    \uC815\uAD00: "\uD2C0\uACFC \uC21C\uC11C, \uCC45\uC784\uC744 \uB2E4\uD558\uB824\uACE0 \uB2E8\uC815\uD574\uC9C0\uB294",
+    \uD3B8\uC778: "\uC0DD\uAC01\uC774 \uAE4A\uC5B4\uC9C0\uBA70 \uB9D0\uC774 \uC544\uAEF4\uC9C0\uB294",
+    \uC815\uC778: "\uBC1B\uC544\uB4E4\uC774\uACE0 \uD488\uC5B4 \uC8FC\uBA70 \uB9C8\uC74C\uC774 \uB109\uB109\uD574\uC9C0\uB294"
+  };
+  var TODAY_TALK = {
+    \uBE44\uAC81: "\uB0B4 \uC598\uAE30\uB97C \uBA3C\uC800 \uAEBC\uB0B4\uACE0 \uC2F6\uC5B4 \uD574\uC694",
+    \uC2DD\uC0C1: "\uD558\uACE0 \uC2F6\uC740 \uB9D0\uC774 \uBA3C\uC800 \uD280\uC5B4\uB098\uC640\uC694",
+    \uC7AC\uC131: "\uACB0\uACFC\uC640 \uC22B\uC790\uBD80\uD130 \uAEBC\uB0B4\uC694",
+    \uAD00\uC131: "\uC21C\uC11C\uC640 \uC608\uC758\uB97C \uAC16\uCDB0 \uC870\uC2EC\uC2A4\uB808 \uB9D0\uD574\uC694",
+    \uC778\uC131: "\uB4E3\uACE0 \uACE8\uB77C\uC11C \uCC9C\uCC9C\uD788 \uB9D0\uD574\uC694"
+  };
+  var GOD_TOPIC = {
+    \uBE44\uAC81: "\uC694\uC998 \uC81C\uC77C \uC9D1\uC911\uD558\uB294 \uC77C\uC744 \uBB3C\uC73C\uBA74 \uC790\uAE30 \uC598\uAE30\uAC00 \uC220\uC220 \uB098\uC640\uC694.",
+    \uC2DD\uC0C1: "\uAC00\uBCBC\uC6B4 \uCDE8\uD5A5\uC774\uB098 \uC7AC\uBC0C\uAC8C \uBCF8 \uAC83\uC744 \uBB3C\uC73C\uBA74 \uB9D0\uBB38\uC774 \uC798 \uC5F4\uB824\uC694.",
+    \uC7AC\uC131: "\uC694\uC998 \uC0B0 \uAC83, \uCC59\uAE30\uACE0 \uC788\uB294 \uC2E4\uC18D \uC598\uAE30\uAC00 \uC798 \uD1B5\uD574\uC694.",
+    \uAD00\uC131: "\uB9E1\uACE0 \uC788\uB294 \uC77C\uC744 \uAC00\uBCCD\uAC8C \uBB3C\uC73C\uBA74 \uCC45\uC784\uAC10 \uC598\uAE30\uB85C \uC798 \uC774\uC5B4\uC838\uC694.",
+    \uC778\uC131: "\uC694\uC998 \uC77D\uAC70\uB098 \uBCF4\uB294 \uAC83, \uC0DD\uAC01\uC744 \uBB3C\uC73C\uBA74 \uB300\uD654\uAC00 \uAE38\uC5B4\uC838\uC694."
+  };
+  var TEMP_GAP = {
+    me_hot: "\uC624\uB298\uC740 {a} \uCABD \uAE30\uC6B4\uC774 \uD55C\uCC38 \uC62C\uB77C\uC640 \uC788\uC5B4\uC694. {stage}\uC5D0\uB294 {a}\uAC00 \uBA3C\uC800 \uB370\uC6B0\uBA74 \uC0C1\uB300\uB3C4 \uAE08\uC138 \uB530\uB77C\uC640\uC694.",
+    you_hot: "\uC624\uB298\uC740 {b} \uCABD \uAE30\uC6B4\uC774 \uBA3C\uC800 \uB2EC\uC544\uC62C\uB77C \uC788\uC5B4\uC694. {stage}\uC5D0\uB294 {a}\uAC00 \uD55C \uBC15\uC790 \uAE30\uB2E4\uB824 \uC8FC\uBA74 \uAE08\uC138 \uD3B8\uD574\uC838\uC694.",
+    both_hot: "\uC624\uB298\uC740 \uB458 \uB2E4 \uAE30\uC6B4\uC774 \uC62C\uB77C\uC640 \uC788\uC5B4\uC694. {stage}\uC5D0\uB294 \uBA3C\uC800 \uB098\uC11C\uB294 \uCABD\uC774 \uC788\uC73C\uBA74 \uB2E4\uB978 \uCABD\uB3C4 \uD0C4\uB825\uC774 \uBD99\uC5B4\uC694.",
+    both_cool: "\uC624\uB298\uC740 \uB458 \uB2E4 \uAE30\uC6B4\uC774 \uAC00\uB77C\uC549\uC544 \uC788\uC5B4\uC694. {stage}\uC5D0\uB294 \uD070 \uC598\uAE30 \uC811\uACE0 \uC9E7\uAC8C \uC548\uBD80\uB9CC \uB098\uB204\uB294 \uCABD\uC774 \uD3B8\uD574\uC694.",
+    even: "\uC624\uB298\uC740 \uB458\uC758 \uAE30\uC6B4\uC774 \uBE44\uC2B7\uD558\uAC8C \uB098\uB780\uD574\uC694. {stage}\uC5D0\uB294 \uB204\uAC00 \uBA3C\uC800\uB77C\uAE30\uBCF4\uB2E4 \uAC19\uC740 \uC628\uB3C4\uB85C \uCC9C\uCC9C\uD788 \uB9DE\uCDB0 \uAC00\uBA74 \uC88B\uC544\uC694."
+  };
+  var GAP_WORD = {
+    me_hot: "\uB0B4 \uCABD\uC774 \uB354 \uB370\uC6CC\uC9C4 \uB0A0",
+    you_hot: "\uC0C1\uB300 \uCABD\uC774 \uB354 \uB370\uC6CC\uC9C4 \uB0A0",
+    both_hot: "\uB458 \uB2E4 \uB370\uC6CC\uC9C4 \uB0A0",
+    both_cool: "\uB458 \uB2E4 \uAC00\uB77C\uC549\uC740 \uB0A0",
+    even: "\uC628\uB3C4\uAC00 \uBE44\uC2B7\uD55C \uB0A0"
+  };
+  var STORY = {
+    \uC0C1\uC0AC: {
+      stage: "\uBCF4\uACE0\uD558\uB294 \uC21C\uAC04",
+      roleB: "\uC0C1\uC0AC",
+      sceneLabel: "\uC624\uB298 \uBCF4\uACE0 \uC7A5\uBA74",
+      topicLabel: "\uBCF4\uACE0 \uBC16 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uBCF4\uACE0 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uBCF4\uACE0\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uBA3C\uC800 \uC62C\uB9B4 \uBCF4\uACE0 \uD55C \uC904",
+      avoidLabel: "\uC624\uB298 \uBCF4\uACE0\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uBCF4\uACE0 \uD55C \uC218", more: "\uBCF4\uACE0\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uBCF4\uACE0 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uBCF4\uACE0 \uBD84\uC704\uAE30" },
+      scoreTail: { up: "\uC624\uB298\uC740 \uBCF4\uACE0\uAC00 \uD3C9\uC18C\uBCF4\uB2E4 \uC798 \uBA39\uD788\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uBCF4\uACE0\uC5D0 \uD655\uC778\uBC1B\uC744 \uAC8C \uD55C \uAC00\uC9C0 \uB354 \uC0DD\uAE30\uB294 \uB0A0\uC774\uC5D0\uC694.", same: "\uBCF4\uACE0\uB294 \uD3C9\uC18C \uACB0\uB300\uB85C \uCC28\uBD84\uD788 \uAC00\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uBCF4\uACE0\uAC00 \uD55C \uBC88\uC5D0 \uAF42\uD788\uB294 \uB0A0\uC774\uC5D0\uC694", "\uACB0\uB860\uBD80\uD130 \uAEBC\uB0B4\uBA74 \uBC14\uB85C \uD1B5\uD558\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uD55C \uC904\uB9CC \uC904\uC774\uBA74 \uBC14\uB85C \uD1B5\uD558\uB294 \uB0A0\uC774\uC5D0\uC694", "\uC9C8\uBB38\uC744 \uD558\uB098\uB85C \uBAA8\uC73C\uBA74 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uB9D0\uC774 \uC9E7\uAC8C \uB4E4\uB9AC\uB294 \uB0A0\uC774\uC5D0\uC694", "\uC0C8\uB85C \uAEBC\uB0B4\uAE30\uBCF4\uB2E4 \uD655\uC778\uB9CC \uD558\uB294 \uAC8C \uC88B\uC544\uC694"]
+      },
+      quote: {
+        smooth: ["\uACB0\uB860 \uD55C \uC904\uC774\uBA74 \uC624\uB298 \uBCF4\uACE0\uB294 \uCDA9\uBD84\uD574\uC694.", "\uC624\uB298 \uC815\uD55C \uAC74 \uC624\uB298 \uC548\uC5D0 \uB9C8\uBB34\uB9AC\uD574 \uB450\uC138\uC694."],
+        mixed: ["\uBCF4\uACE0\uB294 \uD55C \uC7A5, \uC9C8\uBB38\uC740 \uD558\uB098\uB85C.", "\uACB0\uC815\uC740 \uBBF8\uB8E8\uACE0 \uD655\uC778\uBD80\uD130 \uD558\uBA74 \uD3B8\uD574\uC694."],
+        caution: ["\uC624\uB298\uC740 \uC124\uBA85\uBCF4\uB2E4 \uD655\uC778\uC774 \uBA3C\uC800\uC608\uC694.", "\uAE09\uD55C \uAC83\uB9CC \uB9D0\uD558\uACE0 \uB098\uBA38\uC9C0\uB294 \uB0B4\uC77C\uB85C."]
+      },
+      scene: {
+        smooth: ["\uBCF4\uACE0\uD558\uB294 \uC21C\uAC04 {a}\uAC00 \uACB0\uB860\uBD80\uD130 \uAEBC\uB0B4\uBA74 {b} \uB2D8\uC774 \uC22B\uC790 \uD558\uB098\uB97C \uC9DA\uACE0 \uBC14\uB85C \uBC29\uD5A5\uC744 \uC815\uD574 \uC918\uC694. \uC124\uBA85\uC744 \uAE38\uAC8C \uB298\uC77C\uC218\uB85D \uC624\uB298\uC740 \uD798\uC774 \uBE60\uC9C0\uB2C8, \uD55C \uC7A5\uC73C\uB85C \uB05D\uB0B4\uB294 \uC7A5\uBA74\uC774 \uC81C\uC77C \uC798 \uBD99\uC5B4\uC694."],
+        mixed: ["\uBCF4\uACE0\uB97C \uC62C\uB9AC\uB294 \uC21C\uAC04 {a}\uB294 \uB9C8\uC74C\uC774 \uAE09\uD558\uACE0 {b} \uB2D8\uC740 \uD655\uC778\uD560 \uAC8C \uD55C \uAC00\uC9C0 \uB354 \uBCF4\uC5EC\uC694. \uC9C8\uBB38\uC744 \uD558\uB098\uB85C \uC904\uC5EC \uC62C\uB9AC\uBA74 {b} \uB2D8\uC774 \uACE0\uAC1C\uB97C \uB044\uB355\uC774\uBA70 \uB2E4\uC74C \uC21C\uC11C\uB97C \uC9DA\uC5B4 \uC918\uC694."],
+        caution: ["\uBCF4\uACE0\uD558\uB294 \uC21C\uAC04 \uB9D0\uC774 \uC9E7\uAC8C \uB4E4\uB9AC\uBA74 {b} \uB2D8\uC774 \u201C\uADF8\uB798\uC11C \uACB0\uB860\uC774 \uBB50\uC608\uC694?\u201D \uD558\uACE0 \uB418\uBB3B\uB294 \uC7A5\uBA74\uC774 \uBC8C\uC5B4\uC838\uC694. \uC624\uB298\uC740 \uC0C8\uB85C \uAEBC\uB0B4\uAE30\uBCF4\uB2E4 \uC5B4\uC81C\uAE4C\uC9C0 \uC815\uB9AC\uD55C \uAC83\uB9CC \uC870\uC6A9\uD788 \uD655\uC778\uBC1B\uB294 \uCABD\uC774 \uB098\uC544\uC694."]
+      }
+    },
+    \uB3D9\uB8CC: {
+      stage: "\uAC19\uC774 \uC77C\uD558\uB294 \uC21C\uAC04",
+      roleB: "\uB3D9\uB8CC",
+      sceneLabel: "\uC624\uB298 \uD611\uC5C5 \uC7A5\uBA74",
+      topicLabel: "\uD68C\uC758 \uBC16 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uD611\uC5C5 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uD68C\uC758\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uBA3C\uC800 \uAEBC\uB0BC \uD611\uC5C5 \uD55C \uC904",
+      avoidLabel: "\uC624\uB298 \uD68C\uC758\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uD611\uC5C5 \uD55C \uC218", more: "\uBCF4\uD0DC\uBA74 \uC88B\uC740 \uD55C \uC904", place: "\uC624\uB298 \uAC19\uC774 \uC788\uC744 \uC7A5\uBA74", mood: "\uC624\uB298 \uD611\uC5C5 \uBD84\uC704\uAE30" },
+      scoreTail: { up: "\uC624\uB298\uC740 \uC190\uBC1C\uC774 \uD3C9\uC18C\uBCF4\uB2E4 \uC798 \uB9DE\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uC5ED\uD560\uC744 \uD55C \uBC88 \uB354 \uB9DE\uCDB0\uC57C \uD558\uB294 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C \uD638\uD761 \uADF8\uB300\uB85C \uAC00\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uB9D0\uC774 \uCC99\uCC99 \uB9DE\uC544\uB5A8\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694", "\uAC19\uC774 \uAD74\uB7EC\uAC00\uBA74 \uC77C\uC774 \uBE68\uB9AC \uD480\uB9AC\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uD55C \uC904\uB9CC \uC801\uC5B4 \uB450\uBA74 \uC190\uBC1C\uC774 \uB9DE\uB294 \uB0A0\uC774\uC5D0\uC694", "\uBC18 \uBC15\uC790 \uB2A6\uAC8C \uB9D0\uD558\uBA74 \uBD80\uB4DC\uB7EC\uC6B4 \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uD655\uC778\uC744 \uD55C \uBC88 \uB354 \uD558\uB294 \uB0A0\uC774\uC5D0\uC694", "\uB9D0\uC774 \uC138\uAC8C \uD288 \uC218 \uC788\uC5B4 \uCC9C\uCC9C\uD788 \uAC00\uC694"]
+      },
+      quote: {
+        smooth: ["\uC124\uBA85\uC744 \uC904\uC5EC\uB3C4 \uC624\uB298\uC740 \uD1B5\uD558\uB294 \uB0A0\uC774\uC5D0\uC694.", "\uC624\uB298 \uC815\uD55C \uAC74 \uC624\uB298 \uB05D\uAE4C\uC9C0 \uAC00\uC694."],
+        mixed: ["\uB9D0\uC740 \uC9E7\uAC8C, \uD655\uC778\uC740 \uD55C \uBC88 \uB354.", "\uC11C\uB85C \uBC18 \uBC15\uC790\uC529 \uC591\uBCF4\uD558\uBA74 \uD480\uB824\uC694."],
+        caution: ["\uC624\uB298\uC740 \uACB0\uB860\uC744 \uC11C\uB450\uB974\uC9C0 \uB9C8\uC138\uC694.", "\uD655\uC778 \uD55C \uBC88\uC774 \uD558\uB8E8\uB97C \uD3B8\uD558\uAC8C \uB9CC\uB4E4\uC5B4\uC694."]
+      },
+      scene: {
+        smooth: ["\uAC19\uC774 \uC77C\uD558\uB294 \uC21C\uAC04, \uD68C\uC758\uAC00 \uB05D\uB098\uACE0 \uB204\uAC00 \uBB58 \uD558\uAE30\uB85C \uD588\uB294\uC9C0 \uC815\uB9AC\uD558\uB294 \uC790\uB9AC\uC5D0\uC11C {a}\uAC00 \uD55C \uC904\uB85C \uB358\uC9C0\uBA74 {b}\uAC00 \u201C\uADF8\uAC70 \uC88B\uB124\uC694\u201D \uD558\uACE0 \uBC14\uB85C \uB9DE\uCDB0\uC694. \uC810\uC2EC \uBA39\uACE0 \uCEE4\uD53C \uD55C\uC794\uD558\uC790\uB294 \uB9D0\uB3C4 \uC624\uB298\uC740 \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uBD99\uC5B4\uC694."],
+        mixed: ["\uAC19\uC774 \uC77C\uC744 \uB098\uB204\uB294 \uC21C\uAC04 {a}\uB294 \uC18D\uB3C4\uB97C \uB0B4\uACE0 \uC2F6\uACE0 {b}\uB294 \uC21C\uC11C\uB97C \uBA3C\uC800 \uD655\uC778\uD558\uACE0 \uC2F6\uC5B4 \uD574\uC694. \u201C\uB0B4\uAC00 \uC774\uAC70, \uB108\uAC00 \uC800\uAC70\u201D \uD558\uACE0 \uD55C \uC904\uB9CC \uC801\uC5B4 \uB450\uBA74 \uB450 \uC0AC\uB78C\uC758 \uC190\uBC1C\uC774 \uAE08\uC138 \uB9DE\uC544\uC694."],
+        caution: ["\uAC19\uC774 \uC77C\uD558\uB294 \uC21C\uAC04 \uC5C5\uBB34 \uC598\uAE30\uAC00 \uAF2C\uC774\uBA74 \u201C\uADF8\uAC74 \uC81C\uAC00 \uD588\uB294\uB370\uC694\u201D \uAC19\uC740 \uB9D0\uC774 \uD280\uC5B4\uB098\uC624\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694. \uC5ED\uD560\uC744 \uB530\uC9C0\uAE30 \uC804\uC5D0 \uC0AC\uC2E4\uBD80\uD130 \uD55C \uBC88 \uD655\uC778\uD558\uBA74 {a}\uC640 {b} \uC0AC\uC774\uC5D0 \uC11C\uC6B4\uD568\uC774 \uB0A8\uC9C0 \uC54A\uC544\uC694."]
+      }
+    },
+    \uBD80\uD558\uC9C1\uC6D0: {
+      stage: "\uD53C\uB4DC\uBC31\uD558\uB294 \uC21C\uAC04",
+      roleB: "\uD6C4\uBC30",
+      sceneLabel: "\uC624\uB298 \uD53C\uB4DC\uBC31 \uC7A5\uBA74",
+      topicLabel: "\uD300 \uC548 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uD53C\uB4DC\uBC31 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uD53C\uB4DC\uBC31\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uBA3C\uC800 \uAC74\uB12C \uD55C \uB9C8\uB514",
+      avoidLabel: "\uC624\uB298 \uD53C\uB4DC\uBC31\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uB9E1\uAE38 \uD55C \uC218", more: "\uACC1\uB4E4\uC77C \uD55C \uC904", place: "\uC624\uB298 \uB9C8\uC8FC\uD560 \uC7A5\uBA74", mood: "\uC624\uB298 \uD53C\uB4DC\uBC31 \uBD84\uC704\uAE30" },
+      scoreTail: { up: "\uB9E1\uAE30\uBA74 \uC2A4\uC2A4\uB85C \uD574\uB0B4\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uC9C0\uC801\uC744 \uC811\uACE0 \uAE30\uB2E4\uB824 \uC8FC\uB294 \uAC8C \uB098\uC740 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C\uCC98\uB7FC \uB9E1\uAE30\uACE0 \uC9C0\uCF1C\uBCF4\uBA74 \uB418\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uB9E1\uAE30\uBA74 \uC798 \uD574\uB0B4\uB294 \uB0A0\uC774\uC5D0\uC694", "\uCE6D\uCC2C\uC774 \uADF8\uB300\uB85C \uAF42\uD788\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uBC29\uD5A5\uB9CC \uC7A1\uC544 \uC8FC\uBA74 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694", "\uC9C8\uBB38 \uD55C \uBC88\uC774 \uB300\uD654\uB97C \uC5EC\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uC9C0\uC801\uC744 \uBBF8\uB8E8\uB294 \uAC8C \uC88B\uC544\uC694", "\uB9D0\uC774 \uC138\uAC8C \uBC15\uD790 \uC218 \uC788\uB294 \uB0A0\uC774\uC5D0\uC694"]
+      },
+      quote: {
+        smooth: ["\uC624\uB298\uC740 \uB9E1\uAE30\uACE0 \uACB0\uACFC\uB9CC \uBCF4\uC138\uC694.", "\uC798\uD55C \uAC78 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uB9D0\uD574 \uC8FC\uC138\uC694."],
+        mixed: ["\uB2F5\uC744 \uC8FC\uAE30 \uC804\uC5D0 \uD55C \uBC88 \uBB3C\uC5B4\uBCF4\uC138\uC694.", "\uC9C0\uC801\uC740 \uD558\uB098\uB9CC, \uB098\uBA38\uC9C0\uB294 \uB118\uAE30\uC138\uC694."],
+        caution: ["\uC624\uB298\uC740 \uCE6D\uCC2C\uB9CC \uD558\uACE0 \uB05D\uB0B4\uC138\uC694.", "\uD53C\uB4DC\uBC31\uC740 \uB0B4\uC77C \uB2E4\uC2DC \uD558\uBA74 \uB2A6\uC9C0 \uC54A\uC544\uC694."]
+      },
+      scene: {
+        smooth: ["\uD53C\uB4DC\uBC31\uD558\uB294 \uC21C\uAC04 {a}\uAC00 \uBC29\uD5A5\uB9CC \uC7A1\uC544 \uC8FC\uACE0 \uC138\uBD80\uB294 \uB9E1\uAE30\uBA74 {b}\uAC00 \uC2A4\uC2A4\uB85C \uD310\uB2E8\uD574\uC11C \uACB0\uACFC\uB97C \uAC00\uC838\uC640\uC694. \uC798\uD55C \uAC78 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uAD6C\uCCB4\uC801\uC73C\uB85C \uD55C \uBC88 \uB9D0\uD574 \uC8FC\uBA74 {b}\uC758 \uB208\uC774 \uBC18\uC9DD\uC774\uB294 \uC7A5\uBA74\uC774 \uBC8C\uC5B4\uC838\uC694."],
+        mixed: ["\uD53C\uB4DC\uBC31\uD558\uB294 \uC21C\uAC04 {a}\uB294 \uB2F5\uC744 \uC8FC\uACE0 \uC2F6\uACE0 {b}\uB294 \uD55C \uBC88 \uB354 \uBB3C\uC5B4\uBCF4\uACE0 \uC2F6\uC5B4 \uD574\uC694. \uC9C0\uC801\uC740 \uB458\uB9CC \uC788\uC744 \uB54C \uD55C \uAC00\uC9C0\uB9CC \uAEBC\uB0B4\uACE0, \uB098\uBA38\uC9C0\uB294 \u201C\uC5B4\uB5BB\uAC8C \uD588\uC5B4?\u201D \uD558\uACE0 \uBB3C\uC5B4\uBCF4\uB294 \uCABD\uC774 \uC88B\uC544\uC694."],
+        caution: ["\uD53C\uB4DC\uBC31\uD558\uB294 \uC21C\uAC04 \uB9D0\uC774 \uC138\uAC8C \uBC15\uD788\uBA74 {b}\uB294 \uACE0\uAC1C\uB9CC \uB044\uB355\uC774\uACE0 \uB9C8\uC74C\uC740 \uB2EB\uD600\uC694. \uC624\uB298\uC740 \uCE6D\uCC2C\uB9CC \uD558\uACE0, \uACE0\uCE60 \uC810\uC740 \uB0B4\uC77C \uB2E4\uC2DC \uAEBC\uB0B4\uB294 \uC7A5\uBA74\uC774 \uD6E8\uC52C \uB098\uC544\uC694."]
+      }
+    },
+    \uAC70\uB798\uCC98: {
+      stage: "\uBBF8\uD305\uD558\uB294 \uC21C\uAC04",
+      roleB: "\uAC70\uB798\uCC98",
+      sceneLabel: "\uC624\uB298 \uC870\uC728 \uC7A5\uBA74",
+      topicLabel: "\uAC70\uB798 \uBC16 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uC870\uC728 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uBBF8\uD305\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uBA3C\uC800 \uBCF4\uB0BC \uC870\uC728 \uD55C \uC904",
+      avoidLabel: "\uC624\uB298 \uBBF8\uD305\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uC870\uC728 \uD55C \uC218", more: "\uBB38\uC11C\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uB9C8\uC8FC\uD560 \uC7A5\uBA74", mood: "\uC624\uB298 \uBBF8\uD305 \uBD84\uC704\uAE30" },
+      scoreTail: { up: "\uC77C\uC815\uC774 \uBD80\uB4DC\uB7FD\uAC8C \uB9DE\uC544\uB5A8\uC5B4\uC9C0\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uC870\uAC74\uC744 \uC0C8\uB85C \uAEBC\uB0B4\uBA74 \uC5B4\uAE0B\uB098\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694.", same: "\uC77C\uC815\uC740 \uD3C9\uC18C \uC18D\uB3C4\uB300\uB85C \uC815\uD574\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uC77C\uC815\uC774 \uC798 \uB9DE\uC544\uB5A8\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694", "\uC870\uAC74 \uC598\uAE30\uAC00 \uC220\uC220 \uD480\uB9AC\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uD55C \uC904 \uBB38\uC11C\uB85C \uB0A8\uAE30\uBA74 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694", "\uC11C\uB450\uB974\uC9C0 \uC54A\uC73C\uBA74 \uB9DE\uC544\uB5A8\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uC57D\uC18D\uC744 \uC11C\uB450\uB974\uC9C0 \uB9C8\uC138\uC694", "\uB9D0\uC774 \uC5B4\uAE0B\uB098\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694"]
+      },
+      quote: {
+        smooth: ["\uB0A0\uC9DC\uB97C \uC815\uD558\uBA74 \uB098\uBA38\uC9C0\uB294 \uB530\uB77C\uC640\uC694.", "\uBB38\uC11C \uD55C \uC7A5\uC774 \uC624\uB298\uC744 \uD3B8\uD558\uAC8C \uD574\uC694."],
+        mixed: ["\uAD6C\uB450\uB85C \uC815\uD55C \uAC74 \uAF2D \uAE00\uB85C \uB0A8\uAE30\uC138\uC694.", "\uB2F5\uC774 \uB2A6\uC73C\uBA74 \uAE30\uB2E4\uB9AC\uC9C0 \uB9D0\uACE0 \uBB3C\uC5B4\uBCF4\uC138\uC694."],
+        caution: ["\uC624\uB298\uC740 \uC870\uAC74\uC744 \uBC14\uAFB8\uC9C0 \uB9C8\uC138\uC694.", "\uB2E4\uC74C \uC77C\uC815\uB9CC \uC815\uD558\uACE0 \uB05D\uB0B4\uB294 \uAC8C \uC88B\uC544\uC694."]
+      },
+      scene: {
+        smooth: ["\uBBF8\uD305\uD558\uB294 \uC21C\uAC04, \uC804\uD654\uB97C \uAC78\uC5B4 \uC77C\uC815\uBD80\uD130 \uBB3C\uC73C\uBA74 {b} \uB2D8 \uCABD\uC774 \uBC14\uB85C \uB0A0\uC9DC\uB97C \uC9DA\uC5B4 \uC918\uC694. \uC870\uAC74 \uC598\uAE30\uB294 \uADF8\uB2E4\uC74C\uC5D0 \uAEBC\uB0B4\uB3C4 \uC624\uB298\uC740 \uB9D0\uC774 \uC798 \uD1B5\uD558\uACE0, \uC815\uD55C \uAC74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBB38\uC11C\uB85C \uB0A8\uAE30\uBA74 \uAE54\uB054\uD558\uAC8C \uB05D\uB098\uC694."],
+        mixed: ["\uBBF8\uD305\uD558\uB294 \uC21C\uAC04 \uAD6C\uB450\uB85C \uC815\uD55C \uB9D0\uC774 \uC11C\uB85C \uB2E4\uB974\uAC8C \uB0A8\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694. {a}\uAC00 \uC694\uCCAD\uACFC \uAE30\uD55C\uC744 \uD55C \uC904\uB85C \uC815\uB9AC\uD574 \uBCF4\uB0B4\uBA74 {b} \uB2D8 \uCABD\uB3C4 \uD655\uC778 \uB2F5\uC744 \uB2A6\uC9C0 \uC54A\uAC8C \uB3CC\uB824\uC918\uC694."],
+        caution: ["\uBBF8\uD305\uD558\uB294 \uC21C\uAC04 \uC870\uAC74\uC744 \uC0C8\uB85C \uAEBC\uB0B4\uAC70\uB098 \uB9C8\uAC10\uC744 \uC7AC\uCD09\uD558\uBA74 {b} \uB2D8 \uCABD \uB2F5\uC774 \uB69D \uB04A\uAE30\uB294 \uC7A5\uBA74\uC774 \uBC8C\uC5B4\uC838\uC694. \uC624\uB298\uC740 \uC77C\uC815\uB9CC \uD655\uC778\uD558\uACE0 \u201C\uB2E4\uC74C\uC5D0 \uB2E4\uC2DC \uC815\uD558\uC8E0\u201D \uD558\uACE0 \uB05D\uB0B4\uB294 \uCABD\uC774 \uC624\uB798 \uB0A8\uC544\uC694."]
+      }
+    },
+    \uC378: {
+      stage: "\uC5F0\uB77D\uD558\uB294 \uC21C\uAC04",
+      roleB: "\uADF8 \uC0AC\uB78C",
+      sceneLabel: "\uC624\uB298 \uC124\uB818 \uC7A5\uBA74",
+      topicLabel: "\uC378 \uD1A1\uC73C\uB85C \uB358\uC9C8 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uBCF4\uB0BC \uD1A1",
+      cautionLabel: "\uC624\uB298 \uC378\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uC378\uC5D0 \uBA3C\uC800 \uBCF4\uB0BC \uD55C\uB9C8\uB514",
+      avoidLabel: "\uC624\uB298 \uC378 \uD1A1\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uB2E4\uAC00\uAC08 \uD55C \uC218", more: "\uD55C \uC904 \uB354 \uBCF4\uD0E4 \uB9D0", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uB458\uC758 \uACF5\uAE30" },
+      scoreTail: { up: "\uB2F5\uC7A5\uC774 \uBE68\uB77C\uC9C0\uACE0 \uB300\uD654\uAC00 \uAE38\uC5B4\uC9C0\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uC7AC\uCD09\uD558\uBA74 \uBA40\uC5B4\uC9C0\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C \uD140\uB300\uB85C \uC774\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298 \uC5F0\uB77D\uD558\uBA74 \uB300\uD654\uAC00 \uAE38\uAC8C \uC774\uC5B4\uC838\uC694", "\uB9CC\uB098\uBA74 \uC6C3\uC74C\uC774 \uBA3C\uC800 \uB098\uC624\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uD55C \uC904\uB9CC \uB358\uC9C0\uBA74 \uB2F5\uC774 \uC624\uB294 \uB0A0\uC774\uC5D0\uC694", "\uAE30\uB2E4\uB9AC\uB294 \uCABD\uC774 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uB2F5\uC7A5\uC744 \uC7AC\uCD09\uD558\uC9C0 \uB9C8\uC138\uC694", "\uD55C \uBC1C \uBB3C\uB7EC\uC11C\uBA74 \uC624\uD788\uB824 \uC88B\uC544\uC694"]
+      },
+      quote: {
+        smooth: ["\uB2E4\uC74C \uC57D\uC18D\uC744 \uBA3C\uC800 \uAEBC\uB0B4 \uBCF4\uC138\uC694.", "\uC624\uB298 \uD55C\uB9C8\uB514\uAC00 \uC624\uB798 \uB0A8\uC544\uC694."],
+        mixed: ["\uB2F5\uC7A5 \uC18D\uB3C4\uB294 \uB9C8\uC74C \uD06C\uAE30\uAC00 \uC544\uB2C8\uC5D0\uC694.", "\uD655\uC778 \uB300\uC2E0 \uB2E4\uC74C \uC57D\uC18D\uC744 \uAEBC\uB0B4\uC138\uC694."],
+        caution: ["\uC624\uB298\uC740 \uBB3B\uC9C0 \uB9D0\uACE0 \uAE30\uB2E4\uB9AC\uC138\uC694.", "\uC7AC\uCD09\uD558\uBA74 \uBA40\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694."]
+      },
+      scene: {
+        smooth: ["\uC5F0\uB77D\uD558\uB294 \uC21C\uAC04 {a}\uAC00 \uAC00\uBCCD\uAC8C \uC548\uBD80\uB97C \uB358\uC9C0\uBA74 {b}\uC758 \uB2F5\uC7A5\uC774 \uD3C9\uC18C\uBCF4\uB2E4 \uBE68\uB9AC \uC640\uC694. \uC774\uBC88 \uC8FC\uB9D0\uC5D0 \uBB50 \uD560 \uAC70\uB0D0\uACE0 \uD55C \uBC88 \uB354 \uBB3C\uC73C\uBA74 \uB300\uD654\uAC00 \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uB2E4\uC74C \uC57D\uC18D\uAE4C\uC9C0 \uC774\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694."],
+        mixed: ["\uC5F0\uB77D\uD558\uB294 \uC21C\uAC04 {a}\uB294 \uD55C \uC904 \uB354 \uBCF4\uB0B4\uACE0 \uC2F6\uACE0 {b}\uB294 \uB2F5\uC7A5 \uD140\uC744 \uC7AC\uB294 \uB0A0\uC774\uC5D0\uC694. \uAE38\uAC8C \uC4F0\uC9C0 \uB9D0\uACE0 \uD55C \uC904\uB9CC \uB358\uC9C4 \uB4A4 \uAE30\uB2E4\uB9AC\uBA74 {b} \uCABD\uC5D0\uC11C \uBA3C\uC800 \uB9D0\uC744 \uBD99\uC774\uB294 \uC7A5\uBA74\uC774 \uBC8C\uC5B4\uC838\uC694."],
+        caution: ["\uC5F0\uB77D\uD558\uB294 \uC21C\uAC04 \u201C\uC6B0\uB9AC \uBB50\uC57C?\u201D \uAC19\uC740 \uB9D0\uC774 \uBAA9\uAE4C\uC9C0 \uC62C\uB77C\uC624\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694. \uC624\uB298\uC740 \uBB3B\uC9C0 \uB9D0\uACE0 \uD55C \uBC15\uC790 \uBB3C\uB7EC\uC11C\uBA74 {b}\uAC00 \uC624\uD788\uB824 \uAD81\uAE08\uD574\uC11C \uBA3C\uC800 \uC5F0\uB77D\uD558\uB294 \uC7A5\uBA74\uC774 \uC0DD\uACA8\uC694."]
+      }
+    },
+    \uC5F0\uC778: {
+      stage: "\uB458\uB9CC\uC758 \uC2DC\uAC04",
+      roleB: "\uC5F0\uC778",
+      sceneLabel: "\uC624\uB298 \uC5F0\uC560 \uC7A5\uBA74",
+      topicLabel: "\uC624\uB298 \uC5F0\uC778\uACFC \uB098\uB20C \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uBCF4\uB0BC \uCE74\uD1A1",
+      cautionLabel: "\uC624\uB298 \uC5F0\uC778\uC5D0\uAC8C \uC0BC\uD0AC \uD55C\uB9C8\uB514",
+      openLabel: "\uC624\uB298 \uC5F0\uC778\uC5D0\uAC8C \uBA3C\uC800 \uAC74\uB12C \uB2E4\uC815\uD55C \uB9D0",
+      avoidLabel: "\uC624\uB298 \uC5F0\uC778\uC5D0\uAC8C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uB2E4\uC815\uD560 \uD55C \uC218", more: "\uD55C \uBC88 \uB354 \uBCF4\uD0E4 \uB9D0", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uB458\uC758 \uACF5\uAE30" },
+      scoreTail: { up: "\uB9C8\uC74C\uC774 \uD3EC\uAC1C\uC838 \uB9D0\uC774 \uC798 \uD1B5\uD558\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uC11C\uC6B4\uD55C \uB9D0\uC774 \uC138\uAC8C \uAF42\uD788\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C \uC628\uB3C4\uB85C \uC794\uC794\uD788 \uAC00\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uB9C8\uC74C\uC774 \uC798 \uD1B5\uD558\uB294 \uB0A0\uC774\uC5D0\uC694", "\uBA3C\uC800 \uC548\uBD80\uB97C \uBB3C\uC73C\uBA74 \uB354 \uC88B\uC544\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uB2E4\uC815\uD55C \uB9D0 \uD55C\uB9C8\uB514\uAC00 \uBA3C\uC800\uC778 \uB0A0\uC774\uC5D0\uC694", "\uBB3B\uAE30\uBCF4\uB2E4 \uCC59\uACA8 \uC8FC\uBA74 \uD480\uB9AC\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uB9D0\uC774 \uC138\uAC8C \uB4E4\uB9B4 \uC218 \uC788\uC5B4\uC694", "\uB530\uC9C0\uAE30\uBCF4\uB2E4 \uC548\uC544\uC8FC\uB294 \uCABD\uC774 \uB098\uC544\uC694"]
+      },
+      quote: {
+        smooth: ["\uBA3C\uC800 \uC190 \uB0B4\uBC00\uBA74 \uC624\uB298\uC740 \uBC14\uB85C \uD480\uB824\uC694.", "\uC624\uB298 \uD55C \uB9D0\uC774 \uC624\uB798 \uB0A8\uC544\uC694."],
+        mixed: ["\uB2E4\uC815\uD55C \uB9D0 \uD55C\uB9C8\uB514\uAC00 \uC624\uB298 \uC81C\uC77C \uC138\uC694.", "\uBB3B\uAE30\uBCF4\uB2E4 \uBA3C\uC800 \uCC59\uACA8 \uC8FC\uC138\uC694."],
+        caution: ["\uC11C\uC6B4\uD55C \uB9C8\uC74C\uC740 \uB0B4\uC77C \uB9D0\uD574\uB3C4 \uB2A6\uC9C0 \uC54A\uC544\uC694.", "\uC9E7\uAC8C \uB9D0\uD558\uACE0 \uC624\uB298\uC740 \uB118\uC5B4\uAC00 \uC8FC\uC138\uC694."]
+      },
+      scene: {
+        smooth: ["\uB458\uB9CC\uC758 \uC2DC\uAC04, {a}\uAC00 \uBA3C\uC800 \uC548\uBD80\uB97C \uBB3B\uACE0 \uB2E4\uC815\uD55C \uB9D0\uC744 \uD55C\uB9C8\uB514 \uBCF4\uD0DC\uBA74 {b}\uAC00 \uC624\uB298 \uD558\uB8E8 \uC598\uAE30\uB97C \uC220\uC220 \uAEBC\uB0B4\uC694. \uC774\uB530 \uC800\uB141\uC5D0 \uBCF4\uACE0 \uC2F6\uB2E4\uB294 \uB9D0 \uD55C\uB9C8\uB514\uBA74 \uB9C8\uC74C\uC774 \uD3EC\uAC1C\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694."],
+        mixed: ["\uB458\uB9CC\uC758 \uC2DC\uAC04, {a}\uB294 \uC11C\uC6B4\uD588\uB358 \uAC78 \uAEBC\uB0B4\uACE0 \uC2F6\uACE0 {b}\uB294 \uADF8\uB0E5 \uACC1\uC5D0 \uC788\uC5B4 \uC8FC\uAE38 \uBC14\uB77C\uB294 \uB0A0\uC774\uC5D0\uC694. \uB9D0\uB85C \uD480\uAE30 \uC804\uC5D0 \uC190\uC7A1\uACE0 \uAC77\uB294 \uC2DC\uAC04\uC744 \uBA3C\uC800 \uB123\uC73C\uBA74 \uAEBC\uB0B4\uB824\uB358 \uB9D0\uC774 \uD6E8\uC52C \uBD80\uB4DC\uB7EC\uC6CC\uC838\uC694."],
+        caution: ["\uB458\uB9CC\uC758 \uC2DC\uAC04, \u201C\uB0B4\uAC00 \uBA87 \uBC88 \uB9D0\uD588\uC5B4\u201D \uAC19\uC740 \uB9D0\uC774 \uD280\uC5B4\uB098\uC624\uBA74 {b}\uC758 \uD45C\uC815\uC774 \uAD73\uC5B4\uC694. \uC624\uB298\uC740 \uD558\uACE0 \uC2F6\uC740 \uB9D0\uC744 \uD558\uB098\uB9CC \uACE8\uB77C \uC9E7\uAC8C \uAEBC\uB0B4\uACE0 \uB098\uBA38\uC9C0\uB294 \uB0B4\uC77C\uB85C \uB118\uAE30\uB294 \uC7A5\uBA74\uC774 \uAD00\uACC4\uB97C \uC9C0\uCF1C\uC694."]
+      }
+    },
+    \uBC30\uC6B0\uC790: {
+      stage: "\uC9D1 \uC548 \uC2DD\uD0C1",
+      roleB: "\uBC30\uC6B0\uC790",
+      sceneLabel: "\uC624\uB298 \uC6B0\uB9AC \uC9D1 \uC7A5\uBA74",
+      topicLabel: "\uC624\uB298 \uC2DD\uD0C1\uC5D0\uC11C \uB098\uB20C \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uC9D1\uC73C\uB85C \uBCF4\uB0BC \uD1A1",
+      cautionLabel: "\uC624\uB298 \uC2DD\uD0C1\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uBA3C\uC800 \uAEBC\uB0BC \uD55C\uB9C8\uB514",
+      avoidLabel: "\uC624\uB298 \uBC30\uC6B0\uC790\uC5D0\uAC8C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uAC19\uC774 \uD560 \uD55C \uC218", more: "\uBD84\uB2F4\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uC9D1 \uC548 \uACF5\uAE30" },
+      scoreTail: { up: "\uB9D0\uC774 \uC798 \uC624\uAC00\uACE0 \uAC19\uC774 \uD558\uAE30 \uD3B8\uD55C \uACB0\uC774\uC5D0\uC694.", down: "\uD53C\uACE4\uC774 \uC62C\uB77C\uC640 \uB9D0\uC774 \uAC70\uCE60\uC5B4\uC9C0\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C \uC0B4\uB9BC\uB300\uB85C \uBB34\uB09C\uD55C \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC2DD\uD0C1\uC5D0\uC11C \uB9D0\uC774 \uC798 \uC624\uAC00\uB294 \uB0A0\uC774\uC5D0\uC694", "\uAC19\uC774 \uD558\uBA74 \uD3B8\uC548\uD55C \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uBD84\uB2F4\uC744 \uD55C \uBC88 \uC815\uB9AC\uD558\uBA74 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694", "\uC9E7\uAC8C \uB9D0\uD558\uACE0 \uB118\uAE30\uBA74 \uC88B\uC740 \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uD53C\uACE4\uD574\uC11C \uB9D0\uC774 \uC138\uC838\uC694", "\uC911\uC694\uD55C \uC598\uAE30\uB294 \uB0B4\uC77C\uB85C \uBBF8\uB904\uC694"]
+      },
+      quote: {
+        smooth: ["\uACE0\uB9D9\uB2E4\uB294 \uB9D0\uC744 \uD55C \uBC88 \uB354 \uD558\uC138\uC694.", "\uC624\uB298 \uAC19\uC774 \uD55C \uC77C\uC774 \uC624\uB798 \uB0A8\uC544\uC694."],
+        mixed: ["\uB9D0\uBCF4\uB2E4 \uC190\uC774 \uBA3C\uC800 \uAC00\uBA74 \uD480\uB824\uC694.", "\uC624\uB298\uC740 \uD558\uB098\uB9CC \uC815\uD558\uACE0 \uB05D\uB0B4\uC138\uC694."],
+        caution: ["\uD53C\uACE4\uD55C \uBC24\uC5D4 \uC544\uBB34 \uC598\uAE30\uB098 \uAEBC\uB0B4\uC9C0 \uB9C8\uC138\uC694.", "\uC815\uB9AC\uB294 \uB0B4\uC77C \uC544\uCE68\uC5D0 \uD558\uBA74 \uB3FC\uC694."]
+      },
+      scene: {
+        smooth: ["\uC9D1 \uC548 \uC2DD\uD0C1\uC5D0\uC11C {a}\uAC00 \u201C\uB0B4\uAC00 \uC800\uB141 \uC900\uBE44\uD560\uAC8C, \uB108\uB294 \uC880 \uC26C\uC5B4\u201D \uD558\uACE0 \uBA3C\uC800 \uB098\uC11C\uBA74 {b}\uAC00 \uACE0\uB9D9\uB2E4\uB294 \uB9D0\uC744 \uAE38\uAC8C \uC548 \uD574\uB3C4 \uD45C\uC815\uC774 \uD480\uB824\uC694. \uC9D1\uC548\uC77C \uD558\uB098\uB97C \uBC14\uAFD4 \uBCF4\uB294 \uC598\uAE30\uB3C4 \uC624\uB298\uC740 \uD3B8\uD558\uAC8C \uD1B5\uD558\uB294 \uB0A0\uC774\uC5D0\uC694."],
+        mixed: ["\uC9D1 \uC548 \uC2DD\uD0C1\uC5D0\uC11C \uC9D1\uC548\uC77C \uC598\uAE30\uAC00 \uB098\uC624\uBA74 {a}\uB294 \uB0B4 \uBAAB\uC774 \uB354 \uD06C\uB2E4\uACE0 \uB290\uB07C\uACE0 {b}\uB294 \uC65C \uAC11\uC790\uAE30\uB0D0\uACE0 \uB180\uB77C\uB294 \uB0A0\uC774\uC5D0\uC694. \uC624\uB298\uC740 \uD558\uB098\uB9CC \uC815\uD574\uC11C \uB098\uB204\uACE0, \uD53C\uACE4\uD55C \uBC24\uC5D0 \uAE38\uAC8C \uC598\uAE30\uD558\uC9C0 \uC54A\uB294 \uCABD\uC774 \uC88B\uC544\uC694."],
+        caution: ["\uC9D1 \uC548 \uC2DD\uD0C1\uC5D0\uC11C \uD53C\uACE4\uC774 \uC62C\uB77C\uC628 \uBC24\uC5D0 \u201C\uB0B4\uAC00 \uB2E4 \uD558\uACE0 \uC788\uC5B4\u201D \uAC19\uC740 \uB9D0\uC774 \uB098\uC624\uBA74 \uB458 \uB2E4 \uBAA9\uC18C\uB9AC\uAC00 \uC138\uC838\uC694. \uC815\uB9AC\uB294 \uB0B4\uC77C \uC544\uCE68\uC73C\uB85C \uBBF8\uB8E8\uACE0, \uC624\uB298\uC740 \u201C\uACE0\uC0DD \uB9CE\uC558\uC5B4\u201D \uD55C\uB9C8\uB514\uB9CC \uB0A8\uAE30\uB294 \uC7A5\uBA74\uC774 \uB098\uC544\uC694."]
+      }
+    },
+    \uBD80\uBAA8\uB2D8: {
+      stage: "\uD1B5\uD654\uD558\uB294 \uC21C\uAC04",
+      roleB: "\uBD80\uBAA8\uB2D8",
+      sceneLabel: "\uC624\uB298 \uC548\uBD80 \uC7A5\uBA74",
+      topicLabel: "\uBD80\uBAA8\uB2D8\uACFC \uD1B5\uD654 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uBD80\uBAA8\uB2D8\uAED8 \uBCF4\uB0BC \uC548\uBD80 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uBD80\uBAA8\uB2D8\uACFC \uD1B5\uD654\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uBD80\uBAA8\uB2D8\uAED8 \uBA3C\uC800 \uAC74\uB12C \uC548\uBD80",
+      avoidLabel: "\uC624\uB298 \uBD80\uBAA8\uB2D8\uACFC \uD1B5\uD654\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uC804\uD560 \uD55C \uC218", more: "\uD1B5\uD654\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uD1B5\uD654 \uBD84\uC704\uAE30" },
+      scoreTail: { up: "\uD1B5\uD654\uAC00 \uAE38\uAC8C \uC774\uC5B4\uC9C0\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uB9D0\uC774 \uC794\uC18C\uB9AC\uCC98\uB7FC \uB4E4\uB9AC\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C\uCC98\uB7FC \uC9E7\uAC8C \uC548\uBD80\uD558\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uD1B5\uD654\uAC00 \uAE38\uAC8C \uC774\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694", "\uC548\uBD80\uB97C \uBA3C\uC800 \uBB3C\uC73C\uBA74 \uBC18\uAC00\uC6CC\uD558\uC2DC\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uC9E7\uAC8C \uD55C \uBC88 \uC5F0\uB77D\uD558\uBA74 \uC88B\uC740 \uB0A0\uC774\uC5D0\uC694", "\uB4E3\uB294 \uCABD\uC73C\uB85C \uAC00\uBA74 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uC124\uBA85\uC744 \uC904\uC774\uB294 \uAC8C \uC88B\uC544\uC694", "\uB9D0\uC774 \uC794\uC18C\uB9AC\uCC98\uB7FC \uB4E4\uB9B4 \uC218 \uC788\uC5B4\uC694"]
+      },
+      quote: {
+        smooth: ["\uC548\uBD80 \uD55C \uB9C8\uB514\uBA74 \uC624\uB298\uC740 \uCDA9\uBD84\uD574\uC694.", "\uB4E4\uC5B4\uC8FC\uB294 \uAC8C \uC81C\uC77C \uD070 \uD6A8\uB3C4\uC608\uC694."],
+        mixed: ["\uACE0\uC9D1\uC740 \uB450\uACE0 \uB9C8\uC74C\uB9CC \uBCF4\uC138\uC694.", "\uC21C\uC11C\uB97C \uBC14\uAFB8\uBA74 \uB300\uD654\uAC00 \uD480\uB824\uC694."],
+        caution: ["\uC624\uB298\uC740 \uB9DE\uC11C\uC9C0 \uB9D0\uACE0 \uB118\uAE30\uC138\uC694.", "\uB9D0\uC740 \uB0B4\uC77C \uD574\uB3C4 \uB2A6\uC9C0 \uC54A\uC544\uC694."]
+      },
+      scene: {
+        smooth: ["\uD1B5\uD654\uD558\uB294 \uC21C\uAC04 {a}\uAC00 \u201C\uC624\uB298 \uBB50 \uD558\uC168\uC5B4\uC694?\u201D \uD558\uACE0 \uBB3C\uC73C\uBA74, \uBD80\uBAA8\uB2D8\uC740 \uC548\uBD80\uB97C \uBB3B\uB2E4\uAC00 \uBC18\uAC00\uC6CC\uC11C \uC598\uAE30\uAC00 \uAE38\uC5B4\uC9C0\uC138\uC694. \uB9D0\uC740 5\uBD84\uB9CC \uB354 \uBD99\uC7A1\uC544\uB3C4 \uC624\uB798 \uB0A8\uB294 \uB0A0\uC774\uC5D0\uC694."],
+        mixed: ["\uD1B5\uD654\uD558\uB294 \uC21C\uAC04 {a}\uB294 \uB0B4 \uC598\uAE30\uB97C \uD558\uACE0 \uC2F6\uACE0 \uBD80\uBAA8\uB2D8\uC740 \uAC71\uC815 \uC11E\uC778 \uC870\uC5B8\uC744 \uD558\uACE0 \uC2F6\uC5B4 \uD558\uB294 \uB0A0\uC774\uC5D0\uC694. \uB4E3\uB294 \uCABD\uC73C\uB85C \uAC00\uACE0 \uC870\uC5B8\uC740 \uD55C \uBC88\uB9CC \uB4E4\uC740 \uB4A4 \u201C\uC774\uBC88 \uC8FC\uB9D0\uC5D0 \uB4E4\uB97C\uAC8C\uC694\u201D\uB85C \uB9C8\uBB34\uB9AC\uD558\uBA74 \uBD80\uB4DC\uB7EC\uC6CC\uC694."],
+        caution: ["\uD1B5\uD654\uD558\uB294 \uC21C\uAC04 \u201C\uADF8\uAC74 \uC61B\uB0A0 \uC0DD\uAC01\uC774\uC5D0\uC694\u201D \uAC19\uC740 \uB9D0\uC774 \uB098\uC624\uBA74 \uBD80\uBAA8\uB2D8\uC774 \uB9D0\uC744 \uB04A\uACE0 \uC870\uC6A9\uD574\uC9C0\uC138\uC694. \uC624\uB298\uC740 \uB9DE\uC11C\uC9C0 \uB9D0\uACE0 \u201C\uAC71\uC815\uD558\uC2DC\uB294 \uAC70 \uC54C\uACA0\uC5B4\uC694\u201D \uD55C\uB9C8\uB514\uB9CC \uB0A8\uAE30\uACE0 \uC804\uD654\uB97C \uC9E7\uAC8C \uB04A\uB294 \uAC8C \uC88B\uC544\uC694."]
+      }
+    },
+    "\uD615\uC81C\xB7\uC790\uB9E4": {
+      stage: "\uC9D1 \uC548 \uAC70\uC2E4",
+      roleB: "\uB0A8\uB9E4",
+      sceneLabel: "\uC624\uB298 \uC6B0\uB9AC \uC7A5\uBA74",
+      topicLabel: "\uC624\uB298 \uD1A1\uC73C\uB85C \uB358\uC9C8 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uBCF4\uB0BC \uD55C\uB9C8\uB514",
+      cautionLabel: "\uC624\uB298 \uD615\uC81C\xB7\uC790\uB9E4 \uC0AC\uC774\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uBA3C\uC800 \uB358\uC9C8 \uB9D0",
+      avoidLabel: "\uC624\uB298 \uD615\uC81C\xB7\uC790\uB9E4\uC5D0\uAC8C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uB358\uC9C8 \uD55C \uC218", more: "\uACC1\uB4E4\uC77C \uD55C \uC904", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uB458\uC758 \uACF5\uAE30" },
+      scoreTail: { up: "\uC5F0\uB77D\uC774 \uC798 \uBD99\uACE0 \uC6C3\uC74C\uC774 \uC774\uC5B4\uC9C0\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uD2F0\uACA9\uD0DC\uACA9\uD558\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C\uCC98\uB7FC \uD3B8\uD558\uAC8C \uC624\uAC00\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uC5F0\uB77D\uC774 \uC798 \uBD99\uB294 \uB0A0\uC774\uC5D0\uC694", "\uB9CC\uB098\uBA74 \uC6C3\uC74C\uC774 \uB04A\uAE30\uC9C0 \uC54A\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uC9E7\uAC8C \uC548\uBD80\uB9CC \uB358\uC9C0\uBA74 \uC88B\uC740 \uB0A0\uC774\uC5D0\uC694", "\uB18D\uB2F4\uC740 \uD55C \uBC88\uB9CC \uD558\uB294 \uAC8C \uC88B\uC544\uC694"],
+        caution: ["\uC624\uB298\uC740 \uB180\uB9AC\uC9C0 \uB9C8\uC138\uC694", "\uB9D0\uC774 \uC138\uAC8C \uD288 \uC218 \uC788\uB294 \uB0A0\uC774\uC5D0\uC694"]
+      },
+      quote: {
+        smooth: ["\uD2F0\uACA9\uD0DC\uACA9\uD574\uB3C4 \uACB0\uAD6D \uCC59\uAE30\uB294 \uC0AC\uC774\uC608\uC694.", "\uC624\uB298 \uD55C \uBC88 \uC6C3\uC73C\uBA74 \uC624\uB798 \uB0A8\uC544\uC694."],
+        mixed: ["\uB18D\uB2F4 \uD55C \uBC88, \uB098\uBA38\uC9C0\uB294 \uB4E4\uC5B4\uC8FC\uAE30.", "\uC9E7\uAC8C \uB9CC\uB098\uACE0 \uD5E4\uC5B4\uC9C0\uB294 \uAC8C \uC88B\uC544\uC694."],
+        caution: ["\uC624\uB298\uC740 \uADF8\uB0E5 \uB4E4\uC5B4\uC8FC\uC138\uC694.", "\uACFC\uAC70 \uC598\uAE30\uB294 \uAEBC\uB0B4\uC9C0 \uB9C8\uC138\uC694."]
+      },
+      scene: {
+        smooth: ["\uC9D1 \uC548 \uAC70\uC2E4\uC5D0\uC11C {a}\uAC00 \u201C\uB108\uAC00 \uC88B\uC544\uD558\uB358 \uAC70 \uC0AC \uC654\uC5B4\u201D \uD558\uACE0 \uB358\uC9C0\uBA74 {b}\uAC00 \uC6C3\uC73C\uBA74\uC11C \u201C\uC9C4\uC9DC?\u201D \uD558\uACE0 \uBC14\uB85C \uB2F5\uC7A5\uD574\uC694. \uD2F0\uACA9\uD0DC\uACA9\uD574\uB3C4 \uACB0\uAD6D \uC11C\uB85C \uCC59\uAE30\uB294 \uC7A5\uBA74\uC774 \uC624\uB298\uC740 \uC720\uB3C5 \uC798 \uBCF4\uC5EC\uC694."],
+        mixed: ["\uC9D1 \uC548 \uAC70\uC2E4\uC5D0\uC11C {a}\uB294 \uD3B8\uD574\uC11C \uC544\uBB34 \uB9D0\uC774\uB098 \uB358\uC9C0\uACE0 {b}\uB294 \uD55C \uBC88 \uB180\uB9AC\uBA74 \uC624\uB798 \uAE30\uC5B5\uD558\uB294 \uB0A0\uC774\uC5D0\uC694. \uB18D\uB2F4\uC740 \uD55C \uBC88\uB9CC \uD558\uACE0 \uB098\uBA38\uC9C0\uB294 \uB4E4\uC5B4\uC8FC\uBA74 \uC9E7\uAC8C \uB9CC\uB098\uACE0 \uC6C3\uC73C\uBA74\uC11C \uD5E4\uC5B4\uC9C8 \uC218 \uC788\uC5B4\uC694."],
+        caution: ["\uC9D1 \uC548 \uAC70\uC2E4\uC5D0\uC11C \uBD80\uBAA8\uB2D8 \uC55E\uC5D0 \uBE44\uAD50\uD558\uB294 \uB9D0\uC774\uB098 \uACFC\uAC70 \uC598\uAE30\uAC00 \uD280\uC5B4\uB098\uC624\uBA74 {b}\uC758 \uD45C\uC815\uC774 \uAD73\uC5B4\uC694. \uC624\uB298\uC740 \uADF8\uB0E5 \uB4E4\uC5B4\uC8FC\uACE0 \uC548\uBD80\uB9CC \uB0A8\uAE30\uB294 \uC7A5\uBA74\uC774 \uC624\uB798\uAC00\uB294 \uC0AC\uC774\uB97C \uC9C0\uCF1C\uC694."]
+      }
+    },
+    "\uC7A5\uC778\xB7\uC7A5\uBAA8": {
+      stage: "\uCC98\uAC00 \uC778\uC0AC \uB54C",
+      roleB: "\uB450 \uBD84",
+      sceneLabel: "\uC624\uB298 \uCC98\uAC00 \uC7A5\uBA74",
+      topicLabel: "\uCC98\uAC00 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uBCF4\uB0BC \uC778\uC0AC \uD1A1",
+      cautionLabel: "\uC624\uB298 \uCC98\uAC00\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uCC98\uAC00\uC5D0 \uBA3C\uC800 \uC62C\uB9B4 \uC778\uC0AC",
+      avoidLabel: "\uC624\uB298 \uCC98\uAC00\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uBD50 \uB54C \uD55C \uC218", more: "\uC778\uC0AC\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uCC98\uAC00 \uACF5\uAE30" },
+      scoreTail: { up: "\uC778\uC0AC\uAC00 \uBD80\uB4DC\uB7FD\uAC8C \uC774\uC5B4\uC9C0\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uB9D0\uC744 \uC544\uB07C\uB294 \uCABD\uC774 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C\uCC98\uB7FC \uC815\uC911\uD558\uAC8C \uC624\uAC00\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uBD48\uBA74 \uBC18\uAC00\uC6CC\uD558\uC2DC\uB294 \uB0A0\uC774\uC5D0\uC694", "\uBA3C\uC800 \uC778\uC0AC\uB4DC\uB9AC\uBA74 \uB9C8\uC74C\uC774 \uC5F4\uB9AC\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uC9E7\uAC8C \uC778\uC0AC\uD558\uB294 \uAC8C \uC88B\uC740 \uB0A0\uC774\uC5D0\uC694", "\uB4E3\uB294 \uCABD\uC73C\uB85C \uAC00\uBA74 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uB9D0\uC744 \uC544\uB07C\uB294 \uAC8C \uC88B\uC544\uC694", "\uC9C8\uBB38\uC774 \uD3C9\uAC00\uB85C \uB4E4\uB9B4 \uC218 \uC788\uC5B4\uC694"]
+      },
+      quote: {
+        smooth: ["\uBA3C\uC800 \uC778\uC0AC \uD55C \uBC88\uC774\uBA74 \uCDA9\uBD84\uD574\uC694.", "\uB3C4\uC640\uB4DC\uB9AC\uB294 \uBAA8\uC2B5\uC774 \uC81C\uC77C \uC138\uC694."],
+        mixed: ["\uC9E7\uAC8C, \uC815\uC911\uD558\uAC8C\uAC00 \uC624\uB298 \uB2F5\uC774\uC5D0\uC694.", "\uC548\uBD80\uB9CC \uD558\uACE0 \uB118\uC5B4\uAC00\uC138\uC694."],
+        caution: ["\uC624\uB298\uC740 \uC870\uC6A9\uD788 \uC788\uB294 \uAC8C \uC88B\uC544\uC694.", "\uC77C\xB7\uB3C8 \uC598\uAE30\uB294 \uAEBC\uB0B4\uC9C0 \uB9C8\uC138\uC694."]
+      },
+      scene: {
+        smooth: ["\uCC98\uAC00 \uC778\uC0AC, {a}\uAC00 \uBA3C\uC800 \uCC3E\uC544\uBD59\uACE0 \u201C\uC9C0\uB09C\uBC88\uC5D0 \uD574 \uC8FC\uC2E0 \uAC70 \uC815\uB9D0 \uB9DB\uC788\uC5C8\uC5B4\uC694\u201D \uD558\uACE0 \uB9D0\uD558\uBA74 \uB450 \uBD84\uC774 \uBC18\uAC00\uC6CC\uD558\uC2DC\uBA70 \uB2E4\uC74C\uC5D0 \uBB50 \uD574 \uC904\uC9C0 \uC0DD\uAC01\uD558\uC138\uC694. \uB3C4\uC6B8 \uC77C\uC744 \uD558\uB098 \uB9E1\uC73C\uBA74 \uC624\uB298\uC740 \uD55C\uACB0 \uD3B8\uD574\uC838\uC694."],
+        mixed: ["\uCC98\uAC00 \uC778\uC0AC, {a}\uB294 \uC9E7\uAC8C \uC778\uC0AC\uD558\uACE0 \uC2F6\uACE0 \uB450 \uBD84\uC740 \uC548\uBD80\uC640 \uADFC\uD669\uC744 \uCE90\uC2DC\uB294 \uB0A0\uC774\uC5D0\uC694. \uB9D0\uC740 \uC9E7\uAC8C, \uB300\uC2E0 \uB3C4\uCC29 \uC2DC\uAC04\uC744 \uBBF8\uB9AC \uC54C\uB9AC\uACE0 \uB3C4\uC640\uB4DC\uB9AC\uB294 \uBAA8\uC2B5\uC744 \uBA3C\uC800 \uBCF4\uC774\uBA74 \uC624\uB298\uC740 \uC815\uC911\uD558\uAC8C \uD1B5\uD574\uC694."],
+        caution: ["\uCC98\uAC00 \uC778\uC0AC, \uC77C \uC598\uAE30\uB098 \uB3C8 \uC598\uAE30\uB97C \uAEBC\uB0B4\uAC70\uB098 \uC0DD\uD65C \uBC29\uC2DD\uC774 \uB2E4\uB974\uB2E4\uACE0 \uB9D0\uD558\uB294 \uC21C\uAC04 \uB450 \uBD84\uC740 \uC870\uC6A9\uD788 \uD45C\uC815\uC744 \uAD73\uD788\uC138\uC694. \uC624\uB298\uC740 \uC778\uC0AC\uD558\uACE0 \uB3C4\uC6B8 \uC77C\uB9CC \uCC3E\uB2E4\uAC00 \uC77C\uCC0D \uC815\uB9AC\uD558\uB294 \uC7A5\uBA74\uC774 \uC88B\uC544\uC694."]
+      }
+    },
+    \uC2DC\uBD80\uBAA8\uB2D8: {
+      stage: "\uC2DC\uB301 \uC2DD\uC0AC \uB54C",
+      roleB: "\uB450 \uBD84",
+      sceneLabel: "\uC624\uB298 \uC2DC\uB301 \uC7A5\uBA74",
+      topicLabel: "\uC2DC\uB301 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uC2DC\uBD80\uBAA8\uB2D8\uAED8 \uBCF4\uB0BC \uC548\uBD80 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uC2DC\uB301\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uC2DC\uB301\uC5D0 \uBA3C\uC800 \uC62C\uB9B4 \uC778\uC0AC",
+      avoidLabel: "\uC624\uB298 \uC2DC\uB301\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uCC59\uAE38 \uD55C \uC218", more: "\uC2DC\uB301\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uC2DC\uB301 \uACF5\uAE30" },
+      scoreTail: { up: "\uC190\uC774 \uBA3C\uC800 \uAC00\uBA74 \uD45C\uC815\uC774 \uBC1D\uC544\uC9C0\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uB9D0\uC744 \uC904\uC774\uACE0 \uC870\uC6A9\uD788 \uB3D5\uB294 \uAC8C \uB098\uC740 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C \uAC70\uB9AC\uB300\uB85C \uC815\uC911\uD558\uAC8C \uC624\uAC00\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uBA3C\uC800 \uCC59\uAE30\uBA74 \uC88B\uC544\uD558\uC2DC\uB294 \uB0A0\uC774\uC5D0\uC694", "\uC190\uC774 \uBA3C\uC800 \uAC00\uBA74 \uBD84\uC704\uAE30\uAC00 \uD480\uB9AC\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uC9E7\uAC8C \uC548\uBD80\uD558\uB294 \uAC8C \uC88B\uC740 \uB0A0\uC774\uC5D0\uC694", "\uB3C4\uC640\uB4DC\uB9AC\uB294 \uCABD\uC774 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694"],
+        caution: ["\uC624\uB298\uC740 \uB9D0\uC744 \uC904\uC774\uB294 \uAC8C \uC88B\uC544\uC694", "\uC870\uC5B8\uC774 \uC9C0\uC801\uC73C\uB85C \uB4E4\uB9B4 \uC218 \uC788\uC5B4\uC694"]
+      },
+      quote: {
+        smooth: ["\uBA3C\uC800 \uC6C0\uC9C1\uC774\uBA74 \uC624\uB298\uC740 \uBC18\uAC00\uC6CC\uD558\uC138\uC694.", "\uC548\uBD80 \uD55C \uB9C8\uB514\uBA74 \uCDA9\uBD84\uD574\uC694."],
+        mixed: ["\uAC70\uB9AC\uB97C \uC9C0\uD0A4\uB294 \uAC8C \uC624\uB298 \uB2F5\uC774\uC5D0\uC694.", "\uC9E7\uAC8C, \uC815\uC911\uD558\uAC8C."],
+        caution: ["\uC624\uB298\uC740 \uC544\uBB34 \uB9D0 \uC5C6\uC774 \uB3D5\uAE30\uB9CC \uD558\uC138\uC694.", "\uBD88\uD3B8\uD55C \uC598\uAE30\uB294 \uB2E4\uC74C\uC73C\uB85C \uBBF8\uB8E8\uC138\uC694."]
+      },
+      scene: {
+        smooth: ["\uC2DC\uB301 \uC2DD\uC0AC, {a}\uAC00 \uBA3C\uC800 \uC548\uBD80\uB97C \uC62C\uB9AC\uACE0 \u201C\uC81C\uAC00 \uC124\uAC70\uC9C0\uD560\uAC8C\uC694\u201D \uD558\uACE0 \uB098\uC11C\uBA74 \uB450 \uBD84\uC740 \uD45C\uC815\uC774 \uBC1D\uC544\uC9C0\uBA70 \u201C\uC549\uC544 \uC788\uC5B4\u201D \uD558\uBA74\uC11C\uB3C4 \uB9C8\uC74C\uC774 \uD480\uB9AC\uC138\uC694. \uC190\uC774 \uBA3C\uC800 \uAC00\uB294 \uC7A5\uBA74\uC774 \uC624\uB298\uC740 \uC81C\uC77C \uC798 \uD1B5\uD574\uC694."],
+        mixed: ["\uC2DC\uB301 \uC2DD\uC0AC, {a}\uB294 \uC870\uC2EC\uC2A4\uB7EC\uC6CC \uB9D0\uC744 \uC904\uC774\uACE0 \uB450 \uBD84\uC740 \uBA3C\uC800 \uB2E4\uAC00\uC624\uAE30\uB97C \uAE30\uB2E4\uB9AC\uC138\uC694. \uB0A8\uD3B8(\uC544\uB0B4)\uC744 \uAC70\uCE58\uC9C0 \uC54A\uACE0 {a}\uAC00 \uC9C1\uC811 \uC9E7\uAC8C \uC548\uBD80\uB97C \uBB3C\uC73C\uBA74 \uC624\uD574\uAC00 \uC904\uC5B4\uB4DC\uB294 \uB0A0\uC774\uC5D0\uC694."],
+        caution: ["\uC2DC\uB301 \uC2DD\uC0AC, \uC0DD\uD65C \uBC29\uC2DD \uC598\uAE30\uAC00 \uC870\uC5B8\uCC98\uB7FC \uB098\uC624\uBA74 {a}\uB294 \uC9C0\uC801\uC73C\uB85C \uB4E3\uACE0 \uB450 \uBD84\uC740 \uC11C\uC6B4\uD574\uD558\uC138\uC694. \uC624\uB298\uC740 \uB9D0\uC744 \uC544\uB07C\uACE0 \uB3C4\uC6B8 \uC77C\uB9CC \uC870\uC6A9\uD788 \uD558\uB294 \uC7A5\uBA74\uC774 \uC2DC\uB301 \uBD84\uC704\uAE30\uB97C \uD3B8\uD558\uAC8C \uC9C0\uCF1C\uC694."]
+      }
+    },
+    \uCE5C\uCC99: {
+      stage: "\uBA85\uC808 \uBAA8\uC784",
+      roleB: "\uCE5C\uCC99",
+      sceneLabel: "\uC624\uB298 \uCE5C\uCC99 \uC7A5\uBA74",
+      topicLabel: "\uCE5C\uCC99 \uBAA8\uC784 \uD654\uC81C",
+      talkLead: "\uC624\uB298 \uCE5C\uCC99\uC5D0\uAC8C \uBCF4\uB0BC \uC548\uBD80 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uCE5C\uCC99 \uBAA8\uC784\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uCE5C\uCC99\uC5D0\uAC8C \uBA3C\uC800 \uAC74\uB12C \uC548\uBD80",
+      avoidLabel: "\uC624\uB298 \uCE5C\uCC99 \uBAA8\uC784\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uC548\uBD80 \uD55C \uC218", more: "\uBAA8\uC784\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uBAA8\uC784 \uACF5\uAE30" },
+      scoreTail: { up: "\uC548\uBD80\uAC00 \uAE38\uAC8C \uC774\uC5B4\uC9C0\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uC9C8\uBB38\uC744 \uC904\uC774\uACE0 \uAC00\uBCCD\uAC8C \uC778\uC0AC\uD558\uB294 \uAC8C \uB098\uC740 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C\uCC98\uB7FC \uAC00\uBCCD\uAC8C \uC778\uC0AC\uD558\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298\uC740 \uC548\uBD80\uAC00 \uC798 \uC774\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694", "\uB9CC\uB098\uBA74 \uBC18\uAC00\uC6B4 \uC778\uC0AC\uAC00 \uC624\uAC00\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uC9E7\uAC8C \uC548\uBD80\uD558\uB294 \uAC8C \uC88B\uC740 \uB0A0\uC774\uC5D0\uC694", "\uAC00\uBCBC\uC6B4 \uC598\uAE30\uB9CC \uD558\uB294 \uD3B8\uC774 \uC88B\uC544\uC694"],
+        caution: ["\uC624\uB298\uC740 \uC9C8\uBB38\uC744 \uC904\uC774\uC138\uC694", "\uB9D0\uC774 \uC624\uD574\uB418\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694"]
+      },
+      quote: {
+        smooth: ["\uC548\uBD80 \uD55C \uB9C8\uB514\uBA74 \uC624\uB298\uC740 \uCDA9\uBD84\uD574\uC694.", "\uAC00\uBCBC\uC6B4 \uC598\uAE30\uAC00 \uC624\uB798 \uAC00\uC694."],
+        mixed: ["\uAE4A\uC740 \uC598\uAE30\uB294 \uB2E4\uC74C\uC73C\uB85C \uBBF8\uB8E8\uC138\uC694.", "\uC9E7\uAC8C \uC778\uC0AC\uD558\uACE0 \uB118\uC5B4\uAC00\uC138\uC694."],
+        caution: ["\uC624\uB298\uC740 \uC778\uC0AC\uB9CC \uD558\uACE0 \uC870\uC6A9\uD788 \uACC4\uC138\uC694.", "\uC9D1\uC548 \uC598\uAE30\uB294 \uAEBC\uB0B4\uC9C0 \uB9C8\uC138\uC694."]
+      },
+      scene: {
+        smooth: ["\uBA85\uC808 \uBAA8\uC784\uC5D0\uC11C {a}\uAC00 \u201C\uC624\uB79C\uB9CC\uC774\uC5D0\uC694, \uC798 \uC9C0\uB0B4\uC168\uC5B4\uC694?\u201D \uD558\uACE0 \uBA3C\uC800 \uC778\uC0AC\uD558\uBA74 {b} \uCABD\uC740 \uBC18\uAC00\uC6CC\uD558\uBA70 \uADFC\uD669\uC744 \uD480\uC5B4\uB193\uC73C\uC138\uC694. \uAC00\uBCBC\uC6B4 \uC548\uBD80\uAC00 \uC624\uB298\uC740 \uAE38\uAC8C \uC774\uC5B4\uC9C0\uB294 \uB0A0\uC774\uC5D0\uC694."],
+        mixed: ["\uBA85\uC808 \uBAA8\uC784\uC5D0\uC11C {a}\uB294 \uAE4A\uC740 \uC598\uAE30\uB97C \uD53C\uD558\uACE0 \uC2F6\uACE0 {b} \uCABD\uC740 \uACB0\uD63C\xB7\uC9C1\uC7A5\uC774 \uAD81\uAE08\uD55C \uB0A0\uC774\uC5D0\uC694. \uC9C8\uBB38\uC740 \uD558\uB098\uB9CC \uD558\uACE0 \uB098\uBA38\uC9C0\uB294 \uB4E4\uC5B4\uC8FC\uBA74 \uC5B4\uC0C9\uD568\uC774 \uB35C\uD574\uC9C0\uB294 \uBAA8\uC784\uC774 \uB3FC\uC694."],
+        caution: ["\uBA85\uC808 \uBAA8\uC784\uC5D0\uC11C \uC9C8\uBB38\uC744 \uC5F0\uB2EC\uC544 \uD558\uAC70\uB098 \uC9D1\uC548 \uC598\uAE30\uAC00 \uB3CC\uBA74 {b} \uCABD\uC740 \u201C\uC18C\uBB38 \uB0AC\uC5B4?\u201D \uD558\uACE0 \uB208\uCE58\uB97C \uC8FC\uC138\uC694. \uC624\uB298\uC740 \uC778\uC0AC\uB9CC \uD558\uACE0 \uBBFC\uAC10\uD55C \uC8FC\uC81C\uB294 \uB118\uAE30\uB294 \uC7A5\uBA74\uC774 \uBAA8\uC784\uC744 \uC870\uC6A9\uD558\uAC8C \uC9C0\uCF1C\uC694."]
+      }
+    },
+    \uCE5C\uAD6C: {
+      stage: "\uB9CC\uB098\uB294 \uC2DC\uAC04",
+      roleB: "\uCE5C\uAD6C",
+      sceneLabel: "\uC624\uB298 \uB9CC\uB098\uB294 \uC7A5\uBA74",
+      topicLabel: "\uC624\uB298 \uCE5C\uAD6C\uC640 \uB098\uB20C \uC218\uB2E4",
+      talkLead: "\uC624\uB298 \uBCF4\uB0BC \uC9E7\uC740 \uD1A1",
+      cautionLabel: "\uC624\uB298 \uCE5C\uAD6C \uBAA8\uC784\uC5D0\uC11C \uC0BC\uD0AC \uB9D0",
+      openLabel: "\uC624\uB298 \uCE5C\uAD6C\uC5D0\uAC8C \uBA3C\uC800 \uBCF4\uB0BC \uD1A1",
+      avoidLabel: "\uC624\uB298 \uCE5C\uAD6C \uBAA8\uC784\uC5D0\uC11C \uC870\uC2EC\uD560 \uB9D0\uD22C",
+      rows: { action: "\uC624\uB298 \uAC19\uC774 \uD560 \uD55C \uC218", more: "\uBD84\uC704\uAE30\uC5D0 \uBCF4\uD0E4 \uD55C \uC904", place: "\uC624\uB298 \uC5B4\uC6B8\uB9AC\uB294 \uC7A5\uBA74", mood: "\uC624\uB298 \uBAA8\uC784 \uACF5\uAE30" },
+      scoreTail: { up: "\uC6C3\uC74C\uC774 \uB04A\uAE30\uC9C0 \uC54A\uACE0 \uB300\uD654\uAC00 \uC2E0\uB098\uB294 \uACB0\uC774\uC5D0\uC694.", down: "\uB18D\uB2F4\uC774 \uC120\uC744 \uB118\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694.", same: "\uD3C9\uC18C\uCC98\uB7FC \uD3B8\uD558\uAC8C \uB178\uB294 \uB0A0\uC774\uC5D0\uC694." },
+      head: {
+        smooth: ["\uC624\uB298 \uB9CC\uB098\uBA74 \uC6C3\uC74C\uC774 \uB04A\uAE30\uC9C0 \uC54A\uC544\uC694", "\uC544\uBB34 \uC598\uAE30\uB098 \uD574\uB3C4 \uC7AC\uBC0C\uB294 \uB0A0\uC774\uC5D0\uC694"],
+        mixed: ["\uAC00\uBCCD\uAC8C \uD55C\uC794\uC774 \uB531\uC778 \uB0A0\uC774\uC5D0\uC694", "\uB18D\uB2F4\uC740 \uD55C \uBC88\uB9CC, \uB098\uBA38\uC9C0\uB294 \uD3B8\uD558\uAC8C"],
+        caution: ["\uC624\uB298\uC740 \uB9D0\uC774 \uC138\uAC8C \uD288 \uC218 \uC788\uC5B4\uC694", "\uB180\uB9AC\uC9C0 \uB9D0\uACE0 \uADF8\uB0E5 \uB4E4\uC5B4\uC8FC\uC138\uC694"]
+      },
+      quote: {
+        smooth: ["\uC624\uB298\uC740 \uC6C3\uC73C\uBA74\uC11C \uD558\uB8E8\uAC00 \uB2E4 \uAC00\uC694.", "\uC544\uBB34 \uB9D0 \uC548 \uD574\uB3C4 \uD3B8\uD55C \uB0A0\uC774\uC5D0\uC694."],
+        mixed: ["\uC801\uB2F9\uD788 \uB180\uB9AC\uACE0 \uC801\uB2F9\uD788 \uCC59\uAE30\uBA74 \uC88B\uC740 \uB0A0\uC774\uC5D0\uC694.", "\uAE38\uAC8C \uB04C\uC9C0 \uB9D0\uACE0 \uD55C \uBC88 \uB9CC\uB098\uACE0 \uD5E4\uC5B4\uC9C0\uC138\uC694."],
+        caution: ["\uC624\uB298\uC740 \uC6C3\uC73C\uBA74\uC11C \uB118\uC5B4\uAC00\uB294 \uCABD\uC774 \uC88B\uC544\uC694.", "\uB18D\uB2F4\uC774 \uC120\uC744 \uB118\uAE30 \uC26C\uC6B4 \uB0A0\uC774\uC5D0\uC694."]
+      },
+      scene: {
+        smooth: ["\uB9CC\uB098\uB294 \uC2DC\uAC04, \u201C\uC57C \uC624\uB298 \uC800\uB141 \uC2DC\uAC04 \uB428?\u201D \uD558\uACE0 {a}\uAC00 \uAC00\uBCCD\uAC8C \uB358\uC9C0\uBA74 {b}\uAC00 \u201C\u314B\u314B\u314B \uC6C5\u201D \uD558\uACE0 \uBC14\uB85C \uB2F5\uC7A5\uD574\uC694. \uC544\uBB34 \uC598\uAE30\uB098 \uD574\uB3C4 \uC7AC\uBC0C\uACE0 \uC6C3\uC74C\uC774 \uB04A\uAE30\uC9C0 \uC54A\uB294 \uC7A5\uBA74\uC774 \uBC8C\uC5B4\uC838\uC694."],
+        mixed: ["\uB9CC\uB098\uB294 \uC2DC\uAC04, {a}\uB294 \uD3B8\uD574\uC11C \uC544\uBB34 \uB9D0\uC774\uB098 \uB358\uC9C0\uACE0 {b}\uB294 \uC801\uB2F9\uD55C \uC120\uC744 \uC9C0\uD0A4\uACE0 \uC2F6\uC740 \uB0A0\uC774\uC5D0\uC694. \uB18D\uB2F4\uC740 \uD55C \uBC88\uB9CC \uD558\uACE0 \uBA39\uC744 \uAC83\uBD80\uD130 \uC815\uD558\uBA74 \uC9E7\uAC8C \uB9CC\uB098\uACE0 \uC6C3\uC73C\uBA74\uC11C \uD5E4\uC5B4\uC9C0\uB294 \uCABD\uC774 \uD3B8\uD574\uC694."],
+        caution: ["\uB9CC\uB098\uB294 \uC2DC\uAC04, \uB0A8\uB4E4 \uC55E\uC5D0\uC11C \uB180\uB9AC\uB294 \uB9D0\uC774\uB098 \u201C\uADF8\uAC8C \uBB50\uAC00 \uACE0\uBBFC\uC774\uC57C\u201D \uAC19\uC740 \uB9D0\uC774 \uB098\uC624\uBA74 {b}\uAC00 \uC6C3\uC5B4\uB3C4 \uADF8 \uB9D0\uC774 \uC624\uB798 \uB0A8\uC544\uC694. \uC624\uB298\uC740 \uADF8\uB0E5 \uB4E4\uC5B4\uC8FC\uACE0 \uC9C4\uC9C0\uD55C \uC598\uAE30\uB294 \uB2E4\uC74C\uC73C\uB85C \uBBF8\uB8E8\uB294 \uAC8C \uC88B\uC544\uC694."]
+      }
+    }
   };
   var PACKS = {
     \uC0C1\uC0AC: SANGSA,
@@ -11038,35 +11469,115 @@
     if (ga === "M" && gb === "M") return "\uD615\uC81C";
     return "\uB0A8\uB9E4";
   }
+  function josaRo(word) {
+    const w2 = String(word || "");
+    if (!w2) return "";
+    const c2 = w2.charCodeAt(w2.length - 1);
+    const fin = c2 >= 44032 && c2 <= 55203 ? (c2 - 44032) % 28 : 0;
+    return `${w2}${fin !== 0 && fin !== 8 ? "\uC73C\uB85C" : "\uB85C"}`;
+  }
   function pairDailyOf(ctx) {
-    var _a, _b;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k;
     const { rel, a: a2, b: b2, pair: pair2, day, golden = "", origin } = ctx;
-    const pack = dailyPackOf(rel);
+    const base2 = dailyPackOf(rel);
+    const story = STORY[rel] || STORY.\uCE5C\uAD6C;
+    const pack = { ...base2, ...story };
     const date = ((_b = (_a = pair2 == null ? void 0 : pair2.today) == null ? void 0 : _a.iljin) == null ? void 0 : _b.date) || "";
     const root = `${(pair2 == null ? void 0 : pair2.pairKey) || ""}|${date}|${rel}`;
     const verdict = (day == null ? void 0 : day.verdict) || "mixed";
     const level = (day == null ? void 0 : day.level) || "ok";
     const between = (day == null ? void 0 : day.between) || {};
+    const today = ((_c = pair2 == null ? void 0 : pair2.today) == null ? void 0 : _c.iljin) || {};
+    const iljin = today.stem && today.branch ? `${today.stem}${today.branch}\uC77C` : "\uC624\uB298";
+    const tEl = ELEMENT_LABEL[today.stemElement] || "";
+    const tBrEl = ELEMENT_LABEL[today.branchElement] || "";
+    const deltaA = Number((_g = (_f = (_d = pair2 == null ? void 0 : pair2.today) == null ? void 0 : _d.deltaA) != null ? _f : (_e2 = day == null ? void 0 : day.dayA) == null ? void 0 : _e2.delta) != null ? _g : 0);
+    const deltaB = Number((_k = (_j = (_h = pair2 == null ? void 0 : pair2.today) == null ? void 0 : _h.deltaB) != null ? _j : (_i = day == null ? void 0 : day.dayB) == null ? void 0 : _i.delta) != null ? _k : 0);
+    const infoA = (day == null ? void 0 : day.dayA) || dayFocusOf(a2, today, deltaA);
+    const infoB = (day == null ? void 0 : day.dayB) || dayFocusOf(b2, today, deltaB);
+    const sib = rel === "\uD615\uC81C\xB7\uC790\uB9E4" ? siblingWordOf(a2, b2) : "";
+    const roleB = rel === "\uD615\uC81C\xB7\uC790\uB9E4" ? ["\uC790\uB9E4", "\uD615\uC81C", "\uB0A8\uB9E4"].includes(sib) ? sib : "\uC0C1\uB300" : pack.roleB || rel;
     const vars = {
       a: (a2 == null ? void 0 : a2.name) || "",
       b: (b2 == null ? void 0 : b2.name) || "",
       name: (b2 == null ? void 0 : b2.name) || "",
-      nameOn: withName((b2 == null ? void 0 : b2.name) || "", "\uC740", "\uB294")
+      nameOn: withName((b2 == null ? void 0 : b2.name) || "", "\uC740", "\uB294"),
+      rb: roleB,
+      stage: pack.stage || rel
     };
+    const effA = GOD_EFFECT[infoA.god] || "\uD3C9\uC18C \uACB0\uB300\uB85C \uC6C0\uC9C1\uC774\uB294";
+    const effB = GOD_EFFECT[infoB.god] || "\uD3C9\uC18C \uACB0\uB300\uB85C \uC6C0\uC9C1\uC774\uB294";
+    const godRoA = josaRo(infoA.god);
+    const godRoB = josaRo(infoB.god);
+    const brRoA = josaRo(infoA.branchRel);
+    const brRoB = josaRo(infoB.branchRel);
+    const tElI = withName(tEl || "\uC624\uB298", "\uC774", "\uAC00");
+    const energyLine = `\uC624\uB298 ${iljin}, ${tEl} \uAE30\uC6B4\uC774 ${a2.name}(${a2.dayStem || ""}${a2.dayBranch || ""})\uC5D0\uAC8C\uB294 ${godRoA}, ${b2.name}(${b2.dayStem || ""}${b2.dayBranch || ""})\uC5D0\uAC8C\uB294 ${godRoB} \uC5B9\uD600\uC694. \uC77C\uC9C0\uB85C\uB294 ${a2.name} \uCABD\uC774 ${infoA.branchRel}, ${b2.name} \uCABD\uC774 ${infoB.branchRel}\uC774\uACE0\uC694.`;
+    const tempA = {
+      level: infoA.level,
+      word: TEMP_WORD[infoA.level] || TEMP_WORD.ok,
+      god: infoA.god,
+      group: infoA.group,
+      delta: infoA.delta,
+      line: `${a2.name} \uCABD\uC740 ${TEMP_WORD[infoA.level] || TEMP_WORD.ok} \u2014 ${effA} \uB0A0\uC774\uC5D0\uC694.`
+    };
+    const tempB = {
+      level: infoB.level,
+      word: TEMP_WORD[infoB.level] || TEMP_WORD.ok,
+      god: infoB.god,
+      group: infoB.group,
+      delta: infoB.delta,
+      line: `${b2.name} \uCABD\uC740 ${TEMP_WORD[infoB.level] || TEMP_WORD.ok} \u2014 ${effB} \uB0A0\uC774\uC5D0\uC694.`
+    };
+    const ra = TEMP_RANK[infoA.level] || 0;
+    const rb = TEMP_RANK[infoB.level] || 0;
+    let gapKey = "even";
+    if (infoA.level === "up" && infoB.level === "up") gapKey = "both_hot";
+    else if (ra <= 1 && rb <= 1) gapKey = "both_cool";
+    else if (ra > rb) gapKey = "me_hot";
+    else if (rb > ra) gapKey = "you_hot";
+    const gapWord = gapKey === "you_hot" ? `${b2.name} \uCABD\uC774 \uB354 \uB370\uC6CC\uC9C4 \uB0A0` : GAP_WORD[gapKey];
+    const gapLine = fill(TEMP_GAP[gapKey], vars);
+    const scenePool = pack.scene && (pack.scene[verdict] || pack.scene.mixed) || [];
+    const sceneBody = fill(scenePool.length ? pick2(scenePool, `${root}|scene|${verdict}`) : "", vars);
+    const effectLine = `\uADF8\uB798\uC11C ${a2.name} \uCABD\uC740 ${effA} \uB0A0\uC774\uACE0, ${b2.name} \uCABD\uC740 ${effB} \uB0A0\uC774\uC5D0\uC694.`;
+    const fillBits = [];
+    if (infoA.fills) fillBits.push(`\uC624\uB298 ${tElI} ${a2.name}\uC5D0\uAC8C \uBE44\uC5B4 \uC788\uB358 \uAE30\uC6B4\uC744 \uCC44\uC6CC \uC8FC\uAE30\uB3C4 \uD574\uC694`);
+    if (infoB.fills) fillBits.push(`\uC624\uB298 ${tElI} ${b2.name}\uC5D0\uAC8C \uBE44\uC5B4 \uC788\uB358 \uAE30\uC6B4\uC744 \uCC44\uC6CC \uC8FC\uAE30\uB3C4 \uD574\uC694`);
+    const fillLine = fillBits.length ? `${fillBits.join(". ")}.` : "";
+    const scene = [energyLine, effectLine, fillLine, sceneBody, gapLine].filter(Boolean).join(" ");
+    const sceneShort = [sceneBody, gapLine].filter(Boolean).join(" ");
+    const score = Number(pair2 == null ? void 0 : pair2.score) || 0;
+    const todayScore2 = Number(pair2 == null ? void 0 : pair2.todayScore) || score;
+    const diff = todayScore2 - score;
+    const dir = diff >= 3 ? "up" : diff <= -3 ? "down" : "same";
+    const shiftLabel = diff > 0 ? `+${diff}\uC810` : diff < 0 ? `${diff}\uC810` : "\uADF8\uB300\uB85C";
+    const shiftWord = diff >= 5 ? "\uC465 \uC62C\uB77C\uC694" : diff >= 1 ? "\uC870\uAE08 \uC62C\uB77C\uC694" : diff === 0 ? "\uADF8\uB300\uB85C\uC608\uC694" : diff <= -5 ? "\uAF64 \uB0B4\uB824\uAC00\uC694" : "\uC870\uAE08 \uB0B4\uB824\uAC00\uC694";
+    const cause = dir === "up" ? "\uB450 \uC0AC\uB78C \uC704\uC5D0 \uAE30\uC6B4\uC774 \uC2E4\uB824 \uAE30\uBCF8 \uAD81\uD569\uBCF4\uB2E4 \uC810\uC218\uAC00 \uC62C\uB77C\uC694" : dir === "down" ? "\uD55C\uCABD\uC774 \uB20C\uB9AC\uAC70\uB098 \uBD80\uB52A\uD600 \uAE30\uBCF8 \uAD81\uD569\uBCF4\uB2E4 \uC870\uC2EC\uC2A4\uB7EC\uC6CC\uC838\uC694" : Math.abs(deltaA - deltaB) >= 5 ? "\uD55C\uCABD\uC740 \uAE30\uC6B4\uC744 \uBC1B\uACE0 \uD55C\uCABD\uC740 \uB20C\uB824 \uAE30\uBCF8 \uAD81\uD569\uACFC \uBE44\uC2B7\uD55C\uB370 \uC628\uB3C4\uCC28\uB9CC \uBC8C\uC5B4\uC84C\uC5B4\uC694" : "\uC624\uB298 \uAE30\uC6B4\uC774 \uD06C\uAC8C \uD754\uB4E4\uC9C0 \uC54A\uC544 \uAE30\uBCF8 \uAD81\uD569\uACFC \uBE44\uC2B7\uD558\uAC8C \uAC00\uC694";
+    const scoreTail = pack.scoreTail && pack.scoreTail[dir] || "";
+    const scoreWhy = `\uC624\uB298 ${iljin} ${tElI} ${a2.name}\uC5D0\uAC8C\uB294 ${infoA.god}\xB7${brRoA}, ${b2.name}\uC5D0\uAC8C\uB294 ${infoB.god}\xB7${brRoB} \uC5B9\uD600\uC11C ${cause}. ${scoreTail}`.trim();
+    const scoreShift = { base: score, today: todayScore2, diff, dir, label: shiftLabel, word: shiftWord };
+    const talkWhy = `\uC624\uB298 ${b2.name} \uCABD\uC740 ${TODAY_TALK[infoB.group] || TODAY_TALK.\uBE44\uAC81}. \uADF8\uB798\uC11C ${pack.stage || rel}\uC5D0 \uB098\uB20C ${withName(pack.talkLead, "\uC740", "\uB294")} \uD55C \uBC88\uC5D0 \uD55C \uB9C8\uB514\uAC00 \uC798 \uBA39\uD600\uC694.`;
+    const topicTip = `\uC624\uB298 ${b2.name} \uCABD\uC740 ${TODAY_TALK[infoB.group] || TODAY_TALK.\uBE44\uAC81}. ${GOD_TOPIC[infoB.group] || GOD_TOPIC.\uBE44\uAC81} ${pack.stage || rel}\uC5D0 \uAEBC\uB0B4\uBA74 \uB354 \uC798 \uBD99\uC5B4\uC694.`;
+    const cautionWhy = `\uC624\uB298 ${b2.name} \uCABD\uC5D0 ${withName(infoB.god, "\uC774", "\uAC00")} \uC5B9\uD600 ${TODAY_TALK[infoB.group] || TODAY_TALK.\uBE44\uAC81}. ${pack.stage || rel}\uC5D0\uB294 \uB9D0\uC774 \uC138\uAC8C \uB098\uAC08 \uC790\uB9AC\uBA74 \uD55C \uBC15\uC790 \uB450\uACE0 \uAEBC\uB0B4\uC694.`;
     const speak = speakLines(pack, a2, b2, root);
+    const talkA = `${speak.talkA} \uC624\uB298\uC740 ${withName(infoA.god, "\uC774", "\uAC00")} \uC5B9\uD600 ${TODAY_TALK[infoA.group] || TODAY_TALK.\uBE44\uAC81}.`.trim();
+    const talkB = `${speak.talkB} \uC624\uB298\uC740 ${withName(infoB.god, "\uC774", "\uAC00")} \uC5B9\uD600 ${TODAY_TALK[infoB.group] || TODAY_TALK.\uBE44\uAC81}.`.trim();
     const bondWords = pack.bondWords || {};
     const bondOf = (k2, fallback) => bondWords[k2] || fallback || "";
-    const statePool = pack.state[level] || pack.state.ok;
-    const st2 = pick2(statePool, `${root}|state|${level}`);
-    const rowCtx = { a: a2, b: b2, origin, seed: root };
-    const sib = rel === "\uD615\uC81C\xB7\uC790\uB9E4" ? siblingWordOf(a2, b2) : "";
-    const labels = sib ? {
-      pageLabel: `\uC624\uB298 \uC6B0\uB9AC ${sib}`,
-      lineLabel: `\uC624\uB298 ${sib} \uD55C \uC904`,
-      bondsLabel: `\uC624\uB298 ${sib} \uAE30\uC6B4`,
-      talkLead: `\uC9C0\uAE08 \uBC14\uB85C \uBCF4\uB0BC ${sib} \uD1A1`,
-      handLife: `\uC624\uB298 \uC6B0\uB9AC ${sib}\uC9C0`
+    const statePool = pack.state[infoB.level] || pack.state.ok;
+    const st2 = pick2(statePool, `${root}|state|${infoB.level}`);
+    const sibWord = ["\uC790\uB9E4", "\uD615\uC81C", "\uB0A8\uB9E4"].includes(sib) ? sib : "";
+    const labels = sibWord ? {
+      pageLabel: `\uC624\uB298 \uC6B0\uB9AC ${sibWord}`,
+      lineLabel: `\uC624\uB298 ${sibWord} \uD55C \uC904`,
+      bondsLabel: `\uC624\uB298 ${sibWord} \uAE30\uC6B4`,
+      talkLead: pack.talkLead,
+      handLife: `\uC624\uB298 \uC6B0\uB9AC ${sibWord}\uC9C0`
     } : null;
+    const gapTailWord = gapWord;
+    const dynWorkRow = { k: "\uC624\uB298 \uAE30\uC6B4", v: `\uC624\uB298 ${gapWord}. ${gapLine}` };
+    const dynLifeRow = { k: "\uC624\uB298 \uAE30\uC6B4", v: `\uC624\uB298 ${pack.stage || rel}\uC5D0\uB294 ${gapWord}. ${a2.name} \uCABD\uC740 ${tempA.word}, ${b2.name} \uCABD\uC740 ${tempB.word}\uC774\uC5D0\uC694.` };
     return {
       rel,
       modeDefault: pack.modeDefault,
@@ -11078,6 +11589,7 @@
       openLabel: pack.openLabel,
       avoidLabel: pack.avoidLabel,
       planLabel: pack.planLabel,
+      sceneLabel: pack.sceneLabel || pack.planLabel,
       planSide: pack.planSide,
       topicLabel: pack.topicLabel,
       cautionLabel: pack.cautionLabel,
@@ -11087,30 +11599,54 @@
       handLife: (labels == null ? void 0 : labels.handLife) || pack.handLife,
       stateLabel: pack.stateLabel((b2 == null ? void 0 : b2.name) || ""),
       rowLabels: pack.rows,
+      /* 오늘 일진 × 각자 사주 — 계산값 */
+      iljinLabel: iljin,
+      todayEl: tEl,
+      todayBrEl: tBrEl,
+      dayA: infoA,
+      dayB: infoB,
+      godA: infoA.god,
+      godB: infoB.god,
+      groupA: infoA.group,
+      groupB: infoB.group,
+      brA: infoA.branchRel,
+      brB: infoB.branchRel,
+      energyLine,
+      tempA,
+      tempB,
+      gapWord: gapTailWord,
+      gapLine,
+      scene,
+      sceneShort,
+      scoreShift,
+      scoreWhy,
+      talkWhy,
+      topicTip,
+      cautionWhy,
       head: pick2(pack.head[verdict] || pack.head.mixed, `${root}|head|${verdict}`),
       lineQuote: pick2(pack.quote[verdict] || pack.quote.mixed, `${root}|quote|${verdict}`),
-      stateLine: fill(st2.line, vars),
-      stateTip: st2.tip,
+      stateLine: tempB.line,
+      stateTip: fill(st2.tip, vars),
       bondA: bondOf(between.bondKeyA, between.bondA),
       bondB: bondOf(between.bondKeyB, between.bondB),
       bondsText: `${withName((a2 == null ? void 0 : a2.name) || "", "\uC740", "\uB294")} ${bondOf(between.bondKeyA, between.bondA)} \xB7 ${withName((b2 == null ? void 0 : b2.name) || "", "\uC740", "\uB294")} ${bondOf(between.bondKeyB, between.bondB)}`,
-      opener: fill(pick2(pack.openers, `${root}|open|${level}`), vars),
+      opener: fill(pick2(pack.openers, `${root}|open|${verdict}`), vars),
       avoidText: pick2(pack.avoid, `${root}|avoid|${verdict}`),
       action: pick2(pack.action[verdict] || pack.action.mixed, `${root}|action|${verdict}`),
       action2: pick2(pack.more, `${root}|more`),
       place: pick2(pack.place, `${root}|place`),
       mood: pick2(pack.mood, `${root}|mood`),
-      topic: pick2(pack.topics, `${root}|topic|${level}`),
+      topic: pick2(pack.topics, `${root}|topic|${verdict}`),
       topics: pack.topics,
       caution: pick2(pack.caution, `${root}|caution|${verdict}`),
       talkSay: pick2(pack.talk, `${root}|talk|${verdict}`),
       praiseSay: fill(pick2(pack.praiseSay, `${root}|praise`), vars),
       praisePoint: pack.praisePoint,
-      talkA: speak.talkA,
-      talkB: speak.talkB,
+      talkA,
+      talkB,
       comfort: speak.comfort,
-      workRows: rowsOf(pack.workRows, `${root}|work`),
-      lifeRows: rowsOf(pack.lifeRows, `${root}|life`)
+      workRows: [dynWorkRow, ...rowsOf(pack.workRows, `${root}|work`).slice(0, 3)],
+      lifeRows: [dynLifeRow, ...rowsOf(pack.lifeRows, `${root}|life`).slice(0, 3)]
     };
   }
 
@@ -13520,7 +14056,6 @@
     </div>
     <div class="pt-share-sub pt-share-row2">
       <button type="button" class="pt-share-subbtn" data-act="open-invite">\u{1F517} \uCD08\uB300 \uB9C1\uD06C</button>
-      <button type="button" class="pt-share-subbtn pt-share-copy" data-act="copy-link" data-kind="${k2}">\u{1F517} \uB9C1\uD06C \uBCF5\uC0AC</button>
       <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k2}">\u{1F5BC} \uBBF8\uB9AC\uBCF4\uAE30</button>
     </div>
   </div>`;
@@ -14089,19 +14624,26 @@
   }
   function pairTodayPage(app2) {
     const v3 = pairView(app2);
-    const { pair: pair2, a: a2, b: b2, daily, golden, day } = v3;
-    const between = day.between || {};
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="${daily.pageLabel}" data-cube="\uC624\uB298">
+    const { pair: pair2, a: a2, b: b2, daily, golden } = v3;
+    const sh = daily.scoreShift || {};
+    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC624\uB298 \uC628\uB3C4\uCC28" data-cube="\uC624\uB298">
     ${topRow(daily.pageLabel, dateSide(`${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()} \xB7 \uB098 \xD7 ${b2.name}`))}
     ${card(
       `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
       ${lab(daily.scoreLabel, "#1d4ed8")}
       <div class="pt-score">${pair2.todayScore}<span>\uC810</span></div>
       <div class="pt-big">${es4(clip(daily.head, 34))}</div>
-      <div>${hand(golden ? `${daily.timeLabel} ${golden}` : clip(daily.stateTip, 20), 17)}</div>
+      <div class="pt-shift">
+        <span class="pt-shift-k">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810</span>
+        <i class="pt-shift-ar" aria-hidden="true">\u2192</i>
+        <b class="pt-shift-v ${sh.dir || "same"}">\uC624\uB298 ${pair2.todayScore}\uC810</b>
+        <em class="pt-shift-d ${sh.dir || "same"}">${es4(sh.label || "")}</em>
+      </div>
+      <div class="pt-sub">${es4(clip(daily.scoreWhy, 78))}</div>
+      <div>${hand(golden ? `${daily.timeLabel} ${golden}` : daily.gapWord, 16)}</div>
       <div class="pt-tags">
-        <span class="pt-chip">\uB098 \xB7 ${es4(daily.bondA || between.bondA || "")}</span>
-        <span class="pt-chip">${es4(b2.name)} \xB7 ${es4(daily.bondB || between.bondB || "")}</span>
+        <span class="pt-chip">\uB098 \xB7 ${es4(daily.tempA.word)}</span>
+        <span class="pt-chip">${es4(b2.name)} \xB7 ${es4(daily.tempB.word)}</span>
         ${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}
       </div>
       ${sticker("\uC624\uB298!", "right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
@@ -14109,19 +14651,24 @@
     )}
     <div class="pt-grid2 pt-quad">
       ${card(
-      `${lab(daily.stateLabel)}
-        <div class="pt-mini-body">${es4(clip(daily.stateLine, 46))}</div>
-        <div class="pt-sub">${es4(clip(daily.stateTip, 40))}</div>`,
+      `${lab("\uC624\uB298 \uC628\uB3C4\uCC28")}
+        ${hand(daily.gapWord, 15)}
+        <div class="pt-rows">
+          ${rowLine("\uB098", `${daily.tempA.word} \xB7 ${daily.godA}`, 26)}
+          ${rowLine(b2.name, `${daily.tempB.word} \xB7 ${daily.godB}`, 26)}
+        </div>
+        <div class="pt-sub">${es4(clip(daily.gapLine, 54))}</div>`,
       { tilt: "l2", cls: "pt-third", tap: "chemi-today", style: "background:var(--pt-wood-bg)" }
     )}
       ${card(
       `${lab(daily.bondsLabel, "var(--pt-earth)")}
-        <div class="pt-mini-body">${es4(clip(daily.bondsText, 52))}</div>
+        <div class="pt-mini-body">${es4(clip(daily.bondsText, 48))}</div>
         <div class="pt-rows">
-          ${rowLine(daily.openLabel, daily.opener, 34)}
-          ${rowLine(daily.avoidLabel, daily.avoidText, 46)}
+          ${rowLine("\uC77C\uC9C4", `${daily.iljinLabel} \xB7 ${daily.todayEl} \uAE30\uC6B4`, 24)}
+          ${rowLine("\uB098", `${daily.godA} \xB7 ${daily.brA}`, 22)}
+          ${rowLine(b2.name, `${daily.godB} \xB7 ${daily.brB}`, 22)}
         </div>`,
-      { tilt: "r2", cls: "pt-third", tap: "today-chemi-talk", style: "background:var(--pt-earth-bg)" }
+      { tilt: "r2", cls: "pt-third", tap: "chemi-today", style: "background:var(--pt-earth-bg)" }
     )}
     </div>
     ${card(
@@ -14133,29 +14680,27 @@
   </section>`;
   }
   function pairTodayPlanPage(app2) {
-    var _a, _b;
     const v3 = pairView(app2);
-    const { pair: pair2, a: a2, b: b2, daily, golden } = v3;
+    const { daily, golden } = v3;
     const topics = paperTopics(app2);
     const idx = (app2.ui.topicIdx || 0) % Math.max(1, topics.length);
     const topic = topics[idx] || daily.topic;
-    return `<section class="pt-pg pt-grain" data-page="2" data-label="${daily.planLabel}" data-cube="\uD568\uAED8">
-    ${topRow(daily.planLabel, handSide(golden ? `${daily.timeLabel} ${golden}` : daily.planSide, 18))}
+    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC624\uB298 \uC774 \uC7A5\uBA74" data-cube="\uD568\uAED8">
+    ${topRow(daily.sceneLabel, handSide(golden ? `${daily.timeLabel} ${golden}` : daily.gapWord, 17))}
     ${card(
-      `${lab(daily.planLabel)}
+      `${lab(daily.sceneLabel)}
+      <div class="pt-mini-body">${es4(clip(daily.sceneShort, 132))}</div>
       <div class="pt-rows">
-        ${rowLine(daily.rowLabels.action, daily.action, 52)}
-        ${rowLine(daily.rowLabels.more, daily.action2, 52)}
-        ${rowLine(daily.rowLabels.place, daily.place, 40)}
-        ${rowLine(daily.rowLabels.mood, daily.mood, 44)}
+        ${rowLine(daily.rowLabels.action, daily.action, 48)}
+        ${rowLine(daily.rowLabels.more, daily.action2, 48)}
       </div>`,
       { cls: "pt-slim", tap: "today-chemi-plan", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
     )}
     ${card(
-      `${lab(`${daily.topicLabel}`)}
+      `${lab(daily.topicLabel)}
       <div class="pt-big pt-quote" id="pt-topic">\u201C${es4(clip(topic, 44))}\u201D</div>
       <div class="pt-tags">${chip("\uB2E4\uB978 \uC8FC\uC81C \u21BB", "topic-shuffle")}${hand(v3.rel === "\uB3D9\uB8CC" ? "\uB05D\uAE4C\uC9C0 \uB4E3\uACE0 \uD55C \uBC88\uB9CC \uB418\uBB3B\uAE30" : "\uB04A\uC9C0 \uB9D0\uACE0 \uB05D\uAE4C\uC9C0 \uB4E3\uAE30", 15)}</div>`,
-      { cls: "pt-slim", tap: "chemi-topics", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
+      { cls: "pt-slim", tap: "today-chemi-topics", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
     )}
     ${card(
       `${lab(daily.cautionLabel, "#b91c1c")}
@@ -14164,14 +14709,11 @@
       { tilt: "r2", cls: "pt-slim", tap: "today-chemi-caution", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fire-bg)" }
     )}
     ${card(
-      `${lab("\uC774\uB807\uAC8C \uB9D0\uD574\uBCF4\uC138\uC694", "var(--pt-earth)")}
-      <div class="pt-big pt-quote">\u201C${es4(clip(v3.praiseLine || ((_a = v3.rem.praise) == null ? void 0 : _a.say) || "", 52))}\u201D</div>
-      <div class="pt-sub">${es4(clip(((_b = v3.praise) == null ? void 0 : _b.point) || "", 52))}</div>
-      <div class="pt-sep" aria-hidden="true"></div>
-      ${lab(daily.talkLead, "var(--pt-earth)")}
-      <div class="pt-say">\u201C${es4(clip(daily.talkSay, 54))}\u201D</div>
+      `${lab(daily.talkLead, "var(--pt-earth)")}
+      <div class="pt-big pt-quote">\u201C${es4(clip(daily.talkSay, 52))}\u201D</div>
+      <div class="pt-sub">${es4(clip(daily.talkWhy, 60))}</div>
       <div class="pt-tags">${chip("\uD1A1 \uADF8\uB300\uB85C \uBCF5\uC0AC", "copy-first", `data-text="${esc(daily.talkSay)}"`)}${hand(v3.rel === "\uB3D9\uB8CC" ? "\uD55C \uBC88\uC5D0 \uD55C \uAC00\uC9C0 \uC694\uCCAD\uB9CC" : "\uD55C \uBC88\uC5D0 \uD55C \uB9C8\uB514\uB9CC", 14)}</div>`,
-      { tilt: "l3", cls: "pt-slim", style: "background:var(--pt-earth-bg)" }
+      { tilt: "l3", cls: "pt-slim", tap: "today-chemi-talk", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
     )}
   </section>`;
   }
@@ -14207,10 +14749,10 @@
       \uCE5C\uAD6C: { best: "\uBD84\uC704\uAE30 \uC88B\uC740 \uB54C", worst: "\uB18D\uB2F4\uC774 \uC138\uC9C0\uB294 \uB54C" }
     };
     const timeLabels = TIME_LABELS[rel] || TIME_LABELS.\uCE5C\uAD6C;
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC5B4\uB5BB\uAC8C \uBCFC\uAE4C" data-cube="\uC5B4\uB5BB\uAC8C">
-    ${topRow("\uC5B4\uB5BB\uAC8C \uBCFC\uAE4C", handSide(rel, 18))}
+    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC" data-cube="\uC5B4\uB5BB\uAC8C">
+    ${topRow("\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC", handSide(rel, 18))}
     ${card(
-      `${lab("\uAD00\uACC4 \uBAA8\uB4DC")}${hand(mode === v3.modeDefault ? "\uC774 \uAD00\uACC4\uB294 \uC5EC\uAE30\uBD80\uD130 \uBD10\uC694" : "\uB20C\uB7EC\uC11C \uBC14\uB85C \uBC14\uAFD4\uC694", 15)}
+      `${lab("\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC")}${hand(mode === v3.modeDefault ? "\uC774 \uAD00\uACC4\uB294 \uC5EC\uAE30\uBD80\uD130 \uBD10\uC694" : "\uB20C\uB7EC\uC11C \uBC14\uB85C \uBC14\uAFD4\uC694", 15)}
       <div class="pt-tags" role="tablist" aria-label="\uBCF4\uB294 \uBC29\uC2DD">
         ${modeTabsFor(rel, mode, v3.modeDefault).map(([k2, l2]) => `<button type="button" class="pt-chip${mode === k2 ? " on" : ""}" data-act="pair-mode" data-key="${k2}" role="tab" aria-selected="${mode === k2}">${l2}</button>`).join("")}
       </div>
@@ -15097,7 +15639,9 @@
     const bEl = elLab2(b2.dayElement);
     const aDay = `${a2.dayStem || ""}${a2.dayBranch || ""}`;
     const bDay = `${b2.dayStem || ""}${b2.dayBranch || ""}`;
-    return `\uC624\uB298 ${iljin}\uC77C\uC740 \uD558\uB298\uC758 ${t2.stem || ""}(${tEl}) \uAE30\uC6B4\uACFC \uB545\uC758 ${t2.branch || ""}(${tBrEl}) \uAE30\uC6B4\uC774 \uD558\uB8E8\uB97C \uC774\uB8E8\uB294 \uB0A0\uC774\uC5D0\uC694. \uADF8 \uAE30\uC6B4\uC774 \uB0B4 \uC77C\uC8FC ${aDay}(${aEl})${josaPart(aDay, "\uACFC", "\uC640")} ${b2.name}\uC758 \uC77C\uC8FC ${bDay}(${bEl}) \uC704\uC5D0 \uB098\uB780\uD788 \uC5B9\uD788\uBA74, \uB0B4 \uCABD\uC740 ${dayTouchLine(t2.stemElement, a2.dayElement)}. ${b2.name} \uCABD\uC740 ${dayTouchLine(t2.stemElement, b2.dayElement)}. \uB450 \uC0AC\uB78C\uC740 ${PAIR_EL(a2, b2, pr)}. ${pairBrLine(a2, b2, pr)}. \uC624\uB298 \uC774 \uAE30\uC6B4\uAE4C\uC9C0 \uACB9\uCE58\uBA74 \uB458 \uC0AC\uC774 \uC628\uB3C4\uB294 ${pr.todayScore}\uC810 \xB7 ${((_c = pr.todayBand) == null ? void 0 : _c.label) || ""} \uCABD\uC774\uC5D0\uC694.`;
+    const daily = (s2 == null ? void 0 : s2.daily) || {};
+    const godLine = daily.godA && daily.godB ? ` \uC2ED\uC131\uC73C\uB85C\uB294 \uB0B4\uAC8C ${daily.godA}, ${b2.name}\uC5D0\uAC8C ${josa(daily.godB, "\uC774", "\uAC00")} \uC5B9\uD600\uC694. \uC77C\uC9C0\uB85C\uB294 \uB0B4 \uCABD ${daily.brA}, ${b2.name} \uCABD ${daily.brB}\uC774\uACE0\uC694.` : "";
+    return `\uC624\uB298 ${iljin}\uC77C\uC740 \uD558\uB298\uC758 ${t2.stem || ""}(${tEl}) \uAE30\uC6B4\uACFC \uB545\uC758 ${t2.branch || ""}(${tBrEl}) \uAE30\uC6B4\uC774 \uD558\uB8E8\uB97C \uC774\uB8E8\uB294 \uB0A0\uC774\uC5D0\uC694. \uADF8 \uAE30\uC6B4\uC774 \uB0B4 \uC77C\uC8FC ${aDay}(${aEl})${josaPart(aDay, "\uACFC", "\uC640")} ${b2.name}\uC758 \uC77C\uC8FC ${bDay}(${bEl}) \uC704\uC5D0 \uB098\uB780\uD788 \uC5B9\uD788\uBA74, \uB0B4 \uCABD\uC740 ${dayTouchLine(t2.stemElement, a2.dayElement)}. ${b2.name} \uCABD\uC740 ${dayTouchLine(t2.stemElement, b2.dayElement)}.${godLine} \uB450 \uC0AC\uB78C\uC740 ${PAIR_EL(a2, b2, pr)}. ${pairBrLine(a2, b2, pr)}. \uC624\uB298 \uC774 \uAE30\uC6B4\uAE4C\uC9C0 \uACB9\uCE58\uBA74 \uB458 \uC0AC\uC774 \uC628\uB3C4\uB294 ${pr.todayScore}\uC810 \xB7 ${((_c = pr.todayBand) == null ? void 0 : _c.label) || ""} \uCABD\uC774\uC5D0\uC694.`;
   };
   var todayPairStory = (app2, s2, focus = "") => {
     const base2 = todayPairBase(app2, s2);
@@ -15220,32 +15764,29 @@
     ${close}`;
   }
   function todayChemiPlan(app2) {
-    var _a, _b, _c;
+    const s2 = pair(app2);
+    if (!s2) return "";
+    const { b: b2, rel, daily, mode } = s2;
+    const modeWord = todayModeWord(rel, mode);
+    return `<h2>${es5(daily.sceneLabel)}</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
+    ${hand2(daily.head)}
+    ${block("\uC624\uB298 \uC774 \uC7A5\uBA74", v2(daily.scene), "background:#dbeafe")}
+    ${block("\uC624\uB298 \uD55C \uC218", rows([[daily.rowLabels.action, daily.action], [daily.rowLabels.more, daily.action2]]))}
+    ${block("\uC624\uB298\uC758 \uBD84\uC704\uAE30", rows([[daily.rowLabels.place, daily.place], [daily.rowLabels.mood, daily.mood]]), "background:#dcfce7")}
+    ${close}`;
+  }
+  function todayChemiCaution(app2) {
     const s2 = pair(app2);
     if (!s2) return "";
     const { b: b2, rel, daily, mode, day } = s2;
     const modeWord = todayModeWord(rel, mode);
-    return `<h2>${es5(daily.planLabel)}</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
-    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || daily.head)}
-    ${block("\uC624\uB298 \uD55C \uC904", v2(daily.head) + p2(((_b = day.between) == null ? void 0 : _b.line) || "") + p2(daily.lineQuote, true), "background:#fef3c7")}
-    ${block(`${daily.rowLabels.action} \xB7 ${daily.rowLabels.more}`, rows([[daily.rowLabels.action, daily.action], [daily.rowLabels.more, daily.action2]]))}
-    ${block(`${daily.rowLabels.place} \xB7 ${daily.rowLabels.mood}`, rows([[daily.rowLabels.place, daily.place], [daily.rowLabels.mood, daily.mood]]) + p2(((_c = day.talk) == null ? void 0 : _c.mood) || "", true))}
-    ${close}`;
-  }
-  function todayChemiCaution(app2) {
-    var _a, _b;
-    const s2 = pair(app2);
-    if (!s2) return "";
-    const { b: b2, rel, daily, mode, day, rem } = s2;
-    const modeWord = todayModeWord(rel, mode);
-    const mines = ((rem == null ? void 0 : rem.mines) || []).filter(Boolean);
     return `<h2>${es5(daily.cautionLabel)}</h2>
     <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
-    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || daily.head)}
-    ${block("\uC624\uB298 \uC870\uC2EC\uD560 \uC810", v2(daily.caution) + p2(((_b = day.between) == null ? void 0 : _b.advice) || ""), "background:#fee2e2")}
-    ${block(`\uC624\uB298 ${daily.avoidLabel}`, v2(daily.avoidText) + (mines.length ? p2("\uC774 \uB9D0\uB3C4 \uC624\uB298\uC740 \uD55C \uBC88 \uC0BC\uD0A4\uACE0 \uAC74\uB124\uC138\uC694.", true) + list(mines) : ""), "background:#fee2e2")}
-    ${block("\uBBF8\uB9AC \uB9C9\uB294 \uBC95", p2(daily.comfort) + p2(daily.stateLine) + p2(daily.stateTip, true))}
+    ${hand2(daily.gapWord)}
+    ${block("\uC624\uB298 \uC870\uC2EC\uD560 \uC7A5\uBA74", v2(daily.caution) + p2(daily.cautionWhy), "background:#fee2e2")}
+    ${block(daily.avoidLabel, v2(daily.avoidText), "background:#fee2e2")}
+    ${block("\uBBF8\uB9AC \uB9C9\uB294 \uBC95", p2(daily.comfort) + p2(daily.stateTip, true), "background:#dcfce7")}
     ${close}`;
   }
   function todayChemiMode(app2) {
@@ -15259,30 +15800,28 @@
     const modeRows = (mode === "work" ? daily.workRows : daily.lifeRows) || [];
     const modeHand = mode === "work" ? daily.handMode : daily.handLife;
     const modeNote = mode === modeDefault ? "\uC774 \uAD00\uACC4\uC758 \uAE30\uBCF8 \uBCF4\uAE30\uC608\uC694." : "\uB20C\uB7EC\uC11C \uB2E4\uB978 \uCABD\uC73C\uB85C\uB3C4 \uBC14\uAFD4 \uBCFC \uC218 \uC788\uC5B4\uC694.";
-    return `<h2>\uAD00\uACC4 \uBAA8\uB4DC</h2>
+    return `<h2>\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC</h2>
     <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
-    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || modeHand)}
+    ${hand2(((_a = day == null ? void 0 : day.between) == null ? void 0 : _a.head) || daily.head)}
     ${block("\uC9C0\uAE08 \uBCF4\uB294 \uAE30\uC900", v2(`${rel} \xB7 ${modeWord}`) + p2(`${tabs.map((x2) => `'${x2[1]}'`).join(" \xB7 ")} \uC911 \uC9C0\uAE08\uC740 '${modeWord}' \uCABD\uC774\uC5D0\uC694. ${modeNote}`), "background:#fef3c7")}
     ${block(`\uC624\uB298 ${modeWord}`, rows(modeRows.map((r2) => [r2.k, r2.v])) + p2(modeHand, true), "background:var(--pt-wood-bg)")}
     ${block("\uC624\uB298 \uC2DC\uAC04\uB300", rows([[timeLab.best, golden || daily.planSide], [timeLab.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D"]]) + p2("\uC911\uC694\uD55C \uB9D0\uC740 \uC798 \uB9DE\uB294 \uB54C\uC5D0 \uAEBC\uB0B4\uACE0, \uBD80\uB52A\uD788\uAE30 \uC26C\uC6B4 \uB54C\uC5D0\uB294 \uAE38\uAC8C \uBD99\uC9C0 \uB9C8\uC138\uC694.", true), "background:#dcfce7")}
     ${close}`;
   }
   function todayChemiTalk(app2) {
-    var _a, _b, _c;
     const s2 = pair(app2);
     if (!s2) return "";
-    const { pair: pr, a: a2, b: b2, rel, daily, mode, day } = s2;
+    const { pair: pr, a: a2, b: b2, rel, daily, mode } = s2;
     const modeWord = todayModeWord(rel, mode);
     const talkA = stripSpeaker(daily.talkA, a2.name);
     const talkB = stripSpeaker(daily.talkB, b2.name);
-    return `<h2>\uC624\uB298\uC758 \uB9D0\uD22C</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)} \xB7 ${pr.todayScore}\uC810</p>
-    ${hand2(((_a = day.between) == null ? void 0 : _a.head) || daily.head)}
-    ${block("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4", v2(daily.bondsText) + p2(((_b = day.between) == null ? void 0 : _b.line) || ""), "background:#dbeafe")}
-    ${block("\uB098\uC640 \uC0C1\uB300\uC758 \uB9D0\uD22C", rows([[a2.name || "\uB098", talkA], [b2.name, talkB]]) + p2(daily.comfort, true))}
-    ${block(daily.openLabel, q2(daily.opener) + p2(`\uC624\uB298\uC758 \uACF5\uAE30 \u2014 ${((_c = day.talk) == null ? void 0 : _c.mood) || daily.mood}`, true))}
-    ${block(daily.talkLead, q2(daily.talkSay) + p2("\uBC14\uB85C \uBCF4\uB0BC \uD1A1\uC740 \uC774\uB807\uAC8C \uD55C \uB9C8\uB514\uBA74 \uCDA9\uBD84\uD574\uC694.", true), "background:#fef3c7")}
-    ${block("\uACE0\uB9C8\uC6C0 \uD55C \uB9C8\uB514", q2(daily.praiseSay) + p2(daily.praisePoint, true), "background:#dcfce7")}
+    return `<h2>\uC624\uB298 \uD1A1</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
+    ${hand2(daily.gapWord)}
+    ${block("\uC624\uB298\uC758 \uB9D0\uD22C", rows([[a2.name || "\uB098", talkA], [b2.name, talkB]]) + p2(daily.comfort, true), "background:#dcfce7")}
+    ${block(daily.openLabel, q2(daily.opener))}
+    ${block(daily.talkLead, q2(daily.talkSay) + p2(daily.talkWhy, true), "background:#fef3c7")}
+    ${block("\uC624\uB298 \uACE0\uB9C8\uC6C0 \uD55C \uD1A1", q2(daily.praiseSay) + p2(daily.praisePoint, true), "background:#dbeafe")}
     ${close}`;
   }
   function chemiTogether(app2) {
@@ -15298,21 +15837,20 @@
     ${close}`;
   }
   function chemiToday(app2) {
-    var _a;
+    var _a, _b;
     const s2 = pair(app2);
     if (!s2) return "";
-    const { pair: pr, b: b2, day, golden, rem, daily } = s2;
+    const { pair: pr, a: a2, b: b2, day, golden, daily } = s2;
     const between = (day == null ? void 0 : day.between) || {};
-    const state = (day == null ? void 0 : day.state) || {};
     const talk = (day == null ? void 0 : day.talk) || {};
-    return `<h2>\uC624\uB298\uC758 \uC6B0\uB9AC</h2>
-    <p class="sub">${es5(b2.name)} \xD7 \uB098 \xB7 ${es5(todayLabel(app2.todayDate))} \xB7 ${pr.todayScore}\uC810</p>
-    ${hand2(golden ? `\uACE8\uB4E0\uD0C0\uC784 ${golden}` : state.tip || "")}
-    ${block("\uC624\uB298 \uB458 \uC0AC\uC774", `<div class="pd-num">${pr.todayScore}<i>\uC810</i></div>` + v2(between.head || "") + p2((daily == null ? void 0 : daily.bondsText) || between.bonds), "background:#dbeafe")}
-    ${block("\uC624\uB298 \uC774 \uC0AC\uB78C \uCEE8\uB514\uC158", p2((daily == null ? void 0 : daily.stateLine) || state.line) + p2((daily == null ? void 0 : daily.stateTip) || state.tip, true))}
-    ${block("\uC624\uB298 \uC870\uC2EC\uD560 \uAC83", p2((daily == null ? void 0 : daily.caution) || between.advice) + p2(`\uD53C\uD560 \uAC83 \u2014 ${(daily == null ? void 0 : daily.avoidText) || between.avoid || ""}`, true), "background:#fee2e2")}
+    const sh = (daily == null ? void 0 : daily.scoreShift) || {};
+    return `<h2>\uC624\uB298 \uC628\uB3C4\uCC28</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(s2.rel)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
+    ${hand2(golden ? `\uACE8\uB4E0\uD0C0\uC784 ${golden}` : (daily == null ? void 0 : daily.gapWord) || "")}
+    ${block("\uC624\uB298 \uC628\uB3C4\uCC28", rows([["\uB098", ((_a = daily == null ? void 0 : daily.tempA) == null ? void 0 : _a.line) || ""], [b2.name, ((_b = daily == null ? void 0 : daily.tempB) == null ? void 0 : _b.line) || ""]]) + p2((daily == null ? void 0 : daily.gapLine) || "", true), "background:#dbeafe")}
+    ${block("\uAE30\uBCF8 \uAD81\uD569\uC5D0\uC11C \uC624\uB298\uAE4C\uC9C0", v2(`\uAE30\uBCF8 \uAD81\uD569 ${pr.score}\uC810 \u2192 \uC624\uB298 ${pr.todayScore}\uC810 (${sh.label || ""})`) + p2((daily == null ? void 0 : daily.scoreWhy) || ""), "background:#fef3c7")}
+    ${block("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4", v2((daily == null ? void 0 : daily.bondsText) || between.bonds || "") + p2(between.line || ""), "background:#dcfce7")}
     ${talk.topic ? block("\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", q2(talk.topic)) : ""}
-    ${block("\uC624\uB298 \uC2E4\uC804 \uCC98\uBC29", list([((_a = rem == null ? void 0 : rem.mines) == null ? void 0 : _a[0]) ? `\uD53C\uD560 \uB9D0 \u2014 ${rem.mines[0]}` : "", (rem == null ? void 0 : rem.opener) ? `\uAC74\uB12C \uB9D0 \u2014 ${rem.opener}` : "", (rem == null ? void 0 : rem.action) ? `\uD574\uBCFC \uAC83 \u2014 ${rem.action}` : ""]) + ((rem == null ? void 0 : rem.place) ? p2(`\uC5B4\uC6B8\uB9AC\uB294 \uACF3 \u2014 ${rem.place}${talk.place && talk.place !== rem.place ? ` / \uB300\uD654\uB294 ${talk.place}` : ""}`, true) : ""))}
     ${whyBlock(todayPairStory(app2, s2))}
     ${close}`;
   }
@@ -15333,26 +15871,25 @@
     ${block("\uB2E4\uC74C\uC5D0 \uB610 \uC4F8 \uC218 \uC788\uAC8C", p2(`\uC624\uB298 \uBC18\uC751\uC774 \uC5B4\uB560\uB294\uC9C0 \uD55C \uC904\uB9CC \uB0A8\uACA8 \uBCF4\uC138\uC694. ${es5(b2.name)} \uCABD\uC774 \uD3B8\uD574\uD558\uB294 \uC9C0\uC810\uC774 \uBCF4\uC774\uBA74 \uADF8\uAC8C \uC774 \uC0AC\uC774\uC758 \uADDC\uCE59\uC774 \uB3FC\uC694.`), "background:#fef3c7")}
     ${close}`;
   }
-  function chemiTopics(app2) {
-    var _a, _b, _c, _d, _e2;
+  function todayChemiTopics(app2) {
     const s2 = pair(app2);
     if (!s2) return "";
-    const t2 = app2.today || {};
+    const daily = s2.daily || {};
     const out = [];
     const seen = /* @__PURE__ */ new Set();
-    const push = (label, t3) => {
-      if (t3 && !seen.has(t3)) {
-        seen.add(t3);
-        out.push(`<div class="pd-row"><span class="pd-rk">${es5(label)}</span><span class="pd-rv">${es5(t3)}</span></div>`);
+    const push = (label, t2) => {
+      if (t2 && !seen.has(t2)) {
+        seen.add(t2);
+        out.push(`<div class="pd-row"><span class="pd-rk">${es5(label)}</span><span class="pd-rv">${es5(t2)}</span></div>`);
       }
     };
-    push("\uC624\uB298", ((_b = (_a = s2.day) == null ? void 0 : _a.talk) == null ? void 0 : _b.topic) || "");
-    (((_c = s2.daily) == null ? void 0 : _c.topics) || []).forEach((t3, i2) => push(`\uC8FC\uC81C ${i2 + 1}`, t3));
-    return `<h2>\uB300\uD654 \uC8FC\uC81C</h2>
-    <p class="sub">\uB098 \xD7 ${es5(s2.b.name)} \xB7 ${es5(s2.rel)} \xB7 \uC624\uB298 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uB9D0</p>
+    push("\uC624\uB298", daily.topic || "");
+    (daily.topics || []).forEach((t2, i2) => push(`\uD654\uC81C ${i2 + 1}`, t2));
+    return `<h2>\uC624\uB298 \uB300\uD654 \uD654\uC81C</h2>
+    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(s2.b.name)} \xB7 ${es5(s2.rel)}</p>
     ${hand2("\uC9C8\uBB38 \uD558\uB098\uBA74 \uB300\uD654\uAC00 \uD480\uB824\uC694")}
-    ${out.length ? `<div class="pd-rows">${out.join("")}</div>` : block("\uC544\uC9C1 \uC8FC\uC81C\uAC00 \uC5C6\uC5B4\uC694", p2("\uC0AC\uB78C\uC744 \uD55C \uBA85 \uB354 \uB123\uC73C\uBA74 \uB300\uD654 \uC8FC\uC81C\uAC00 \uC5F4\uB824\uC694."))}
-    ${block("\uC624\uB298\uC758 \uC774 \uD55C \uB9C8\uB514", q2(((_e2 = (_d = s2.day) == null ? void 0 : _d.talk) == null ? void 0 : _e2.topic) || s2.point || ""))}
+    ${block("\uC624\uB298 \uD654\uC81C\uB97C \uC5EC\uB294 \uACB0", p2(daily.topicTip || ""))}
+    ${block("\uC624\uB298 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uD654\uC81C", out.length ? `<div class="pd-rows">${out.join("")}</div>` : p2("\uC0AC\uB78C\uC744 \uD55C \uBA85 \uB354 \uB123\uC73C\uBA74 \uB300\uD654 \uD654\uC81C\uAC00 \uC5F4\uB824\uC694."))}
     ${close}`;
   }
   function calDay(app2) {
@@ -15413,11 +15950,11 @@
     "chemi-together": chemiTogether,
     "chemi-today": chemiToday,
     "chemi-action2": chemiAction2,
-    "chemi-topics": chemiTopics,
     "today-chemi-plan": todayChemiPlan,
     "today-chemi-caution": todayChemiCaution,
     "today-chemi-mode": todayChemiMode,
     "today-chemi-talk": todayChemiTalk,
+    "today-chemi-topics": todayChemiTopics,
     "cal-month": calMonth
   };
   function paperDetailHtml(app2, key, arg = "") {
@@ -18202,7 +18739,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.2.9",
+    version: "14.3.0",
     /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
