@@ -1141,6 +1141,10 @@ body.leg-open { overflow: hidden; }
 .pt-sc[data-sc="todaychemi"] { scroll-snap-type: none; }
 .pt-sc[data-sc="todaychemi"] > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
 .pt-sc[data-sc="todaychemi"] > .pt-pg.pt-pg-tall { min-height: 0; padding-bottom: 34px; }
+/* v14.5.0 — 오늘 탭도 4장 큐브(기본8·디테일 장이 길다)라 오늘케미처럼 이어서 스크롤한다 */
+.pt-sc[data-sc="today"] { scroll-snap-type: none; }
+.pt-sc[data-sc="today"] > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
+.pt-sc[data-sc="today"] > .pt-pg.pt-pg-tall { min-height: 0; padding-bottom: 34px; }
 
 .pt-strip, .pt-pstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; position: relative; z-index: 2; }
 .pt-strip .pt-hand, .pt-pstrip .pt-hand { margin-left: 4px; font-size: 14.5px; white-space: nowrap; }
@@ -1184,6 +1188,7 @@ body.leg-open { overflow: hidden; }
 
 @media (max-height: 740px) {
   .pt-sc[data-sc="todaychemi"] > .pt-pg.pt-pg-tall { padding-bottom: 26px; }
+  .pt-sc[data-sc="today"] > .pt-pg.pt-pg-tall { padding-bottom: 26px; }
   .pt-card.pt-dcard[data-act="detail"] { padding: 9px 10px 8px; }
   .pt-pg.pt-pg-tall { gap: 6px; }
   .pt-detailbar { padding: 11px 11px 9px; }

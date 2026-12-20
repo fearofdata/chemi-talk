@@ -15,6 +15,7 @@ import { CALM, DAY_CHECK, scoreCalm, pairScoreCalm } from '../content/trust.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { pairView } from './views.js';
 import { basicPopupOf, detailPopupOf } from '../content/pairDetail.js';
+import { todaySelfBasicPopupOf, todaySelfDetailPopupOf } from '../core/todayHub.js';
 import { safe } from './feed.js';
 import * as d from './dom.js';
 
@@ -958,6 +959,22 @@ function pairPopup(app, kind, no) {
     ${close}`;
 }
 
+/* 오늘 탭 v14.5.0 — 오늘의 기본 8종(tbasic-N) · 내 사주 디테일 10종(tdetail-N) 팝업
+   쌍 궁합 팝업(pairPopup)과 같은 종이 시트 모양을 쓴다. 하단은 닫기 하나만. */
+function todaySelfPopup(app, kind, no) {
+  const data = kind === 'basic' ? todaySelfBasicPopupOf(app, no) : todaySelfDetailPopupOf(app, no);
+  const tagsHtml = (data.tags || []).length
+    ? `<div class="pd-tags">${data.tags.map((t) => `<span class="pt-chip">${es(t)}</span>`).join('')}</div>`
+    : '';
+  return `<h2>${es(data.title)}</h2>
+    <p class="sub">${es(data.sub)}</p>
+    <div class="pd-cardrow"><span class="pd-badge">열린 카드</span><span class="pd-badgesub">${es(data.cardrow)}</span></div>
+    ${data.lead ? `<span class="pd-lead">${es(data.lead)}</span>` : ''}
+    ${(data.blocks || []).map(pdBlockHtml).join('')}
+    ${tagsHtml}
+    ${close}`;
+}
+
 /* ══════════════════════════════════════════════════════════
    달력
    ══════════════════════════════════════════════════════════ */
@@ -1038,6 +1055,12 @@ export function paperDetailHtml(app, key, arg = '') {
   if (key === 'cal-day') return calDay(app, arg);
   if (key.startsWith('basic-')) return pairPopup(app, 'basic', Number(key.slice(6)));
   if (key.startsWith('detail-')) return pairPopup(app, 'detail', Number(key.slice(7)));
+  /* v14.5.0 — 오늘 탭: 기본 8종(tbasic-N) · 디테일 10종(tdetail-N). 6번 행운 3종은 todayLucky 그대로 */
+  if (key.startsWith('tbasic-')) {
+    const n = Number(key.slice(7));
+    return n === 6 ? todayLucky(app) : todaySelfPopup(app, 'basic', n);
+  }
+  if (key.startsWith('tdetail-')) return todaySelfPopup(app, 'detail', Number(key.slice(8)));
   const fn = VIEWS[key];
   if (!fn) return '';
   return fn(app, arg);
