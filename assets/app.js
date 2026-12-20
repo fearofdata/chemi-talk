@@ -17704,19 +17704,58 @@
   function isoOf2(date) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
-  function loadChecks() {
+  function meKeyOf(me2) {
+    if (!me2 || !me2.birth) return "";
+    return [
+      String(me2.birth).trim(),
+      String(me2.time || "").trim(),
+      me2.gender === "M" ? "M" : "F",
+      me2.cal === "lunar" ? "lunar" : "solar",
+      me2.leap ? "1" : "0"
+    ].join("|");
+  }
+  function loadChecks(meKey = meKeyOf(app.state.me)) {
     try {
       const saved = JSON.parse(localStorage.getItem(CHECK_KEY));
-      if (saved && saved.date === isoOf2(/* @__PURE__ */ new Date()) && saved.done) return saved.done;
+      if (saved && meKey && saved.date === isoOf2(/* @__PURE__ */ new Date()) && saved.me === meKey && saved.done) return saved.done;
     } catch (e2) {
     }
     return {};
   }
   function saveChecks(done) {
     try {
-      localStorage.setItem(CHECK_KEY, JSON.stringify({ date: isoOf2(/* @__PURE__ */ new Date()), done }));
+      localStorage.setItem(CHECK_KEY, JSON.stringify({ date: isoOf2(/* @__PURE__ */ new Date()), me: meKeyOf(app.state.me), done }));
     } catch (e2) {
     }
+  }
+  function resetPairCaches() {
+    app.pair = null;
+    app.view = null;
+    app.todayPairView = null;
+    app.chemiDetail = null;
+    app.group = null;
+    app.scores = {};
+    app.daily = null;
+    app.bestPartner = null;
+    app.shareDataUrl = null;
+    app.longDataUrl = {};
+  }
+  function resetMeCaches() {
+    app.self = null;
+    app.flow = null;
+    app.sajuDetail = null;
+    app.todayFortune = null;
+    app.todayHub = null;
+    app.wellbeing = null;
+    app.dailyWellbeing = null;
+    app.calendar = null;
+    app.calendarDay = null;
+    app.yearChips = [];
+    app.selfDataUrl = null;
+    app.todayDataUrl = null;
+    app.longDataUrl = {};
+    app.checks = loadChecks();
+    resetPairCaches();
   }
   function loadTheme() {
     try {
@@ -17772,8 +17811,9 @@
       draftPartner: null
     },
     tab: "home",
-    checks: loadChecks(),
+    checks: {},
     checkDate: isoOf2(/* @__PURE__ */ new Date()),
+    checkMe: null,
     todayDataUrl: null,
     todayDate: /* @__PURE__ */ new Date(),
     today: computeTodayIljin(/* @__PURE__ */ new Date()),
@@ -17788,6 +17828,10 @@
     people: [],
     scores: {},
     pair: null,
+    /* v14.4.2 — 케미 파생 캐시 묶음: 조합이 바뀌면 resetPairCaches()가 비운다 */
+    view: null,
+    todayPairView: null,
+    chemiDetail: null,
     group: null,
     daily: null,
     invite: null,
@@ -18030,9 +18074,11 @@
       app.daily = null;
       app.bestPartner = null;
     }
-    if (app.checkDate !== isoOf2(app.todayDate)) {
+    const meKeyNow = meKeyOf(app.state.me);
+    if (app.checkDate !== isoOf2(app.todayDate) || app.checkMe !== meKeyNow) {
       app.checkDate = isoOf2(app.todayDate);
-      app.checks = loadChecks();
+      app.checkMe = meKeyNow;
+      app.checks = loadChecks(meKeyNow);
     }
     app.todayHub = app.me && app.self ? buildTodayHub(app.me, app.today, app.self, app.daily, app.todayFortune, app.todayDate) : null;
     if (app.me) {
@@ -18125,6 +18171,7 @@
     app.ui.selected = [];
     app.ui.bentoOpen = {};
     if (PAIR_TABS2.includes(app.tab)) {
+      resetPairCaches();
       const pid = pairId === "people" ? "" : pairId;
       const picked = pid === PREVIEW_ID ? ((_b = app.ui.preview) == null ? void 0 : _b.birth) ? { id: PREVIEW_ID } : null : pid ? app.state.people.find((p3) => p3.id === pid) : null;
       const lastId = (_c = app.state.lastPair) == null ? void 0 : _c.bId;
@@ -18904,6 +18951,7 @@ ${pair2.band.line}
       return;
     }
     app.state.me = { name: me2.name || "", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
+    resetMeCaches();
     save();
     app.ui.draft = null;
     app.ui.situation = "usual";
@@ -18931,6 +18979,8 @@ ${pair2.band.line}
       return;
     }
     if (me2) app.state.me = { name: me2.name || "", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
+    if (me2) resetMeCaches();
+    else resetPairCaches();
     if (!p3) {
       if (!(savedPartner == null ? void 0 : savedPartner.birth)) {
         toast("\uC0C1\uB300 \uC0DD\uC77C\uC744 \uBA3C\uC800 \uB123\uC5B4\uC8FC\uC138\uC694");
@@ -18987,6 +19037,7 @@ ${pair2.band.line}
     }
     const birthChanged = (((_a = app.state.me) == null ? void 0 : _a.birth) || "") !== me2.birth;
     app.state.me = { name: me2.name || "", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
+    resetMeCaches();
     app.ui.draft = null;
     app.ui.homeEditMe = false;
     save();
@@ -19286,6 +19337,7 @@ ${pair2.band.line}
       person.relation = el2.dataset.rel;
       app.ui.draftPartner = { ...app.ui.draftPartner || {}, relation: person.relation };
       app.ui.pairModeRel = null;
+      resetPairCaches();
       save();
       render();
       toast(`${person.name} \xB7 ${person.relation}\uC73C\uB85C \uC800\uC7A5\uD588\uC5B4\uC694`);
@@ -19314,6 +19366,7 @@ ${pair2.band.line}
       if (rel && person && person.relation !== rel) {
         person.relation = rel;
         app.ui.pairModeRel = null;
+        resetPairCaches();
         save();
       }
       navigate("todaychemi");
@@ -19776,19 +19829,9 @@ ${pair2.band.line}
       app.state.me = null;
       app.ui.draft = null;
       app.ui.homeEditMe = false;
-      app.self = null;
-      app.flow = null;
-      app.sajuDetail = null;
-      app.todayFortune = null;
-      app.todayHub = null;
-      app.wellbeing = null;
-      app.dailyWellbeing = null;
-      app.calendar = null;
-      app.calendarDay = null;
-      app.yearChips = [];
-      app.selfDataUrl = null;
-      app.todayDataUrl = null;
-      app.longDataUrl = {};
+      resetMeCaches();
+      app.checks = {};
+      app.checkMe = "";
       save();
       toast("\uB0B4 \uC815\uBCF4\uB97C \uBE44\uC6E0\uC5B4\uC694 \xB7 \uC0C8\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694");
       render();
@@ -19798,9 +19841,7 @@ ${pair2.band.line}
       app.state.lastPair = null;
       app.ui.draftPartner = null;
       app.ui.noAutoPair = true;
-      app.pair = null;
-      app.shareDataUrl = null;
-      app.longDataUrl = {};
+      resetPairCaches();
       save();
       toast("\uC0C1\uB300 \uCE78\uC744 \uBE44\uC6E0\uC5B4\uC694 \xB7 \uC0C8\uB85C \uC785\uB825\uD574 \uC8FC\uC138\uC694");
       render();
@@ -19816,9 +19857,7 @@ ${pair2.band.line}
         app.state.lastPair = null;
         app.ui.draftPartner = null;
         app.ui.noAutoPair = true;
-        app.pair = null;
-        app.shareDataUrl = null;
-        app.longDataUrl = {};
+        resetPairCaches();
       }
       save();
       toast("\uBAA9\uB85D\uC5D0\uC11C \uBE90\uC5B4\uC694");
@@ -19868,6 +19907,7 @@ ${pair2.band.line}
       if (wasOpen) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
+      resetPairCaches();
       save();
       toast("\uC0AD\uC81C\uD588\uC5B4\uC694");
       if (PAIR_TABS2.includes(app.tab) && app.ui.pairOpen) {
@@ -19887,6 +19927,9 @@ ${pair2.band.line}
         app.ui.month = null;
         app.ui.rel = "all";
         app.ui.pairOpen = false;
+        resetMeCaches();
+        app.checks = {};
+        app.checkMe = "";
         render();
         toast("\uCD08\uAE30\uD654\uD588\uC5B4\uC694");
       }
@@ -19919,6 +19962,7 @@ ${pair2.band.line}
       app.invite = null;
       app.inviteSaved = null;
       app.ui.pairOpen = true;
+      resetPairCaches();
       navigate("todaychemi", ((_r = app.state.lastPair) == null ? void 0 : _r.bId) || "", { replace: true });
       return;
     }
@@ -19965,6 +20009,7 @@ ${pair2.band.line}
       const person = { id: uid(), ...p3, preset: null };
       app.state.people.push(person);
       app.state.lastPair = { aId: "me", bId: person.id };
+      resetPairCaches();
       save();
       closeSheetTo("todaychemi", person.id);
       toast(`${p3.name} \uCD94\uAC00\uB428`);
@@ -19981,6 +20026,7 @@ ${pair2.band.line}
       }
       const idx = app.state.people.findIndex((x2) => x2.id === id);
       if (idx >= 0) app.state.people[idx] = { ...app.state.people[idx], ...p3 };
+      resetPairCaches();
       save();
       closeSheet();
       render();
@@ -19996,6 +20042,7 @@ ${pair2.band.line}
         return;
       }
       app.state.me = { name: p3.name || "", birth: p3.birth, time: p3.time, gender: p3.gender, cal: p3.cal, leap: p3.leap };
+      resetMeCaches();
       save();
       closeSheet();
       render();
@@ -20063,6 +20110,7 @@ ${pair2.band.line}
       person.relation = el2.value;
       app.ui.draftPartner = { ...app.ui.draftPartner || {}, relation: person.relation };
       app.ui.pairModeRel = null;
+      resetPairCaches();
       save();
       render();
       toast(`${person.name} \xB7 ${person.relation}\uC73C\uB85C \uC800\uC7A5\uD588\uC5B4\uC694`);
@@ -20293,6 +20341,7 @@ ${pair2.band.line}
       if (!p3) return null;
       p3.relation = relation;
       app.ui.pairModeRel = null;
+      resetPairCaches();
       save();
       render();
       return p3.relation;
@@ -20317,7 +20366,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.4.1",
+    version: "14.4.2",
     /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

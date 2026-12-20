@@ -39,19 +39,66 @@ function isoOf(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-/* 오늘 해치울 것 체크 상태 — 날짜가 바뀌면 자동으로 새로 시작 */
-function loadChecks() {
+/* v14.4.2 — `나` 조합 키: 생일·시간·성별·양음력·윤달이 하나라도 다르면 다른 사람 */
+function meKeyOf(me) {
+  if (!me || !me.birth) return '';
+  return [
+    String(me.birth).trim(),
+    String(me.time || '').trim(),
+    me.gender === 'M' ? 'M' : 'F',
+    me.cal === 'lunar' ? 'lunar' : 'solar',
+    me.leap ? '1' : '0',
+  ].join('|');
+}
+
+/* 오늘 해치울 것 체크 상태 — 날짜가 바뀌거나 `나`가 다른 사람으로 바뀌면 자동으로 새로 시작 */
+function loadChecks(meKey = meKeyOf(app.state.me)) {
   try {
     const saved = JSON.parse(localStorage.getItem(CHECK_KEY));
-    if (saved && saved.date === isoOf(new Date()) && saved.done) return saved.done;
+    if (saved && meKey && saved.date === isoOf(new Date()) && saved.me === meKey && saved.done) return saved.done;
   } catch (e) { /* noop */ }
   return {};
 }
 
 function saveChecks(done) {
   try {
-    localStorage.setItem(CHECK_KEY, JSON.stringify({ date: isoOf(new Date()), done }));
+    localStorage.setItem(CHECK_KEY, JSON.stringify({ date: isoOf(new Date()), me: meKeyOf(app.state.me), done }));
   } catch (e) { /* noop */ }
+}
+
+/* ── v14.4.2 — 조합이 바뀌면 이전 조합의 파생 캐시를 모두 버린다 ── */
+/* `나`·`상대`·`관계`가 바뀌거나 오늘케미·케미궁합에 새로 들어올 때
+   이전 조합 기준의 케미 계산값·이미지 캐시를 지우고 새로 계산하게 한다 */
+function resetPairCaches() {
+  app.pair = null;
+  app.view = null;
+  app.todayPairView = null;
+  app.chemiDetail = null;
+  app.group = null;
+  app.scores = {};
+  app.daily = null;
+  app.bestPartner = null;
+  app.shareDataUrl = null;
+  app.longDataUrl = {};
+}
+
+/* `나`가 바뀌면(수정·비움) 내 사주·오늘·달력 파생 값과 이미지 캐시, 체크를 새 사람 기준으로 다시 잡는다 */
+function resetMeCaches() {
+  app.self = null;
+  app.flow = null;
+  app.sajuDetail = null;
+  app.todayFortune = null;
+  app.todayHub = null;
+  app.wellbeing = null;
+  app.dailyWellbeing = null;
+  app.calendar = null;
+  app.calendarDay = null;
+  app.yearChips = [];
+  app.selfDataUrl = null;
+  app.todayDataUrl = null;
+  app.longDataUrl = {};
+  app.checks = loadChecks();
+  resetPairCaches();
 }
 
 /* 지면은 라이트 고정 — 시스템 다크모드도 따르지 않는다.
@@ -107,8 +154,9 @@ const app = {
     draftPartner: null,
   },
   tab: 'home',
-  checks: loadChecks(),
+  checks: {},
   checkDate: isoOf(new Date()),
+  checkMe: null,
   todayDataUrl: null,
   todayDate: new Date(),
   today: computeTodayIljin(new Date()),
@@ -123,6 +171,10 @@ const app = {
   people: [],
   scores: {},
   pair: null,
+  /* v14.4.2 — 케미 파생 캐시 묶음: 조합이 바뀌면 resetPairCaches()가 비운다 */
+  view: null,
+  todayPairView: null,
+  chemiDetail: null,
   group: null,
   daily: null,
   invite: null,
@@ -360,9 +412,12 @@ function derive() {
     app.daily = null;
     app.bestPartner = null;
   }
-  if (app.checkDate !== isoOf(app.todayDate)) {
+  /* v14.4.2 — 날짜가 바뀌거나 `나`가 바뀌면 그 사람·그날 기준 체크만 다시 불러온다 */
+  const meKeyNow = meKeyOf(app.state.me);
+  if (app.checkDate !== isoOf(app.todayDate) || app.checkMe !== meKeyNow) {
     app.checkDate = isoOf(app.todayDate);
-    app.checks = loadChecks();
+    app.checkMe = meKeyNow;
+    app.checks = loadChecks(meKeyNow);
   }
   app.todayHub = app.me && app.self
     ? buildTodayHub(app.me, app.today, app.self, app.daily, app.todayFortune, app.todayDate)
@@ -471,6 +526,8 @@ function applyTabState(tab, pairId) {
   /* 탭을 옮기면 벤토 카드는 접힌 자리에서 시작한다 (한 화면 그리드부터) */
   app.ui.bentoOpen = {};
   if (PAIR_TABS.includes(app.tab)) {
+    /* v14.4.2 — 오늘케미·케미궁합에 새로 들어올 때마다 이전 조합의 케미 캐시를 버리고 새로 계산한다 */
+    resetPairCaches();
     /* 두 케미 탭은 저장된 사람(없으면 첫 사람)의 오늘/궁합부터 — 주소의 사람이 우선 */
     const pid = pairId === 'people' ? '' : pairId;
     const picked = pid === PREVIEW_ID
@@ -1492,6 +1549,7 @@ async function submitHomeMe(form) {
   if (err) { showFormError(form || document.getElementById('form-home-me'), 'hm', err); return; }
 
   app.state.me = { name: me.name || '', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+  resetMeCaches();
   save();
   app.ui.draft = null;
   app.ui.situation = 'usual';
@@ -1521,6 +1579,8 @@ async function submitHomeChemi(form) {
   }
   /* 내 입력값이 있으면 여기서 먼저 저장한다 — 아래 어느 갈래로 가든 `나`는 반영된다 */
   if (me) app.state.me = { name: me.name || '', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+  /* v14.4.2 — `나`·`상대`가 바뀌면 이전 조합의 파생 캐시를 비운다 */
+  if (me) resetMeCaches(); else resetPairCaches();
   if (!p) {
     /* 상대 카드는 이미 저장된 요약 — 입력값이 아니라 그 사람을 그대로 쓴다 */
     if (!savedPartner?.birth) {
@@ -1567,6 +1627,7 @@ async function saveInlineMe(prefix = 'hc') {
   if (err) { inlineFormError(prefix, err); return; }
   const birthChanged = (app.state.me?.birth || '') !== me.birth;
   app.state.me = { name: me.name || '', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+  resetMeCaches();
   app.ui.draft = null;
   app.ui.homeEditMe = false;
   save();
@@ -1885,6 +1946,8 @@ document.addEventListener('click', async (ev) => {
     app.ui.draftPartner = { ...(app.ui.draftPartner || {}), relation: person.relation };
     /* 관계를 바꿨으면 보기 방식도 그 관계의 기본값부터 (동료=일할 때, 친구·연인=사석에서) */
     app.ui.pairModeRel = null;
+    /* v14.4.2 — 관계가 바뀌면 관계별 케미 문구·캐시를 새로 계산한다 */
+    resetPairCaches();
     save();
     render();
     d.toast(`${person.name} · ${person.relation}으로 저장했어요`);
@@ -1905,7 +1968,7 @@ document.addEventListener('click', async (ev) => {
     const rel = app.ui.draftPartner?.relation;
     const pid = app.state.lastPair?.bId;
     const person = pid && pid !== PREVIEW_ID ? app.state.people.find((p) => p.id === pid) : null;
-    if (rel && person && person.relation !== rel) { person.relation = rel; app.ui.pairModeRel = null; save(); }
+    if (rel && person && person.relation !== rel) { person.relation = rel; app.ui.pairModeRel = null; resetPairCaches(); save(); }
     navigate('todaychemi');
     return;
   }
@@ -2307,19 +2370,9 @@ document.addEventListener('click', async (ev) => {
     app.state.me = null;
     app.ui.draft = null;
     app.ui.homeEditMe = false;
-    app.self = null;
-    app.flow = null;
-    app.sajuDetail = null;
-    app.todayFortune = null;
-    app.todayHub = null;
-    app.wellbeing = null;
-    app.dailyWellbeing = null;
-    app.calendar = null;
-    app.calendarDay = null;
-    app.yearChips = [];
-    app.selfDataUrl = null;
-    app.todayDataUrl = null;
-    app.longDataUrl = {};
+    resetMeCaches();
+    app.checks = {};
+    app.checkMe = '';
     save();
     d.toast('내 정보를 비웠어요 · 새로 입력해 주세요');
     render();
@@ -2331,9 +2384,7 @@ document.addEventListener('click', async (ev) => {
     app.state.lastPair = null;
     app.ui.draftPartner = null;
     app.ui.noAutoPair = true;
-    app.pair = null;
-    app.shareDataUrl = null;
-    app.longDataUrl = {};
+    resetPairCaches();
     save();
     d.toast('상대 칸을 비웠어요 · 새로 입력해 주세요');
     render();
@@ -2351,9 +2402,7 @@ document.addEventListener('click', async (ev) => {
       app.state.lastPair = null;
       app.ui.draftPartner = null;
       app.ui.noAutoPair = true;
-      app.pair = null;
-      app.shareDataUrl = null;
-      app.longDataUrl = {};
+      resetPairCaches();
     }
     save();
     d.toast('목록에서 뺐어요');
@@ -2395,6 +2444,7 @@ document.addEventListener('click', async (ev) => {
     if (wasOpen) {
       app.state.lastPair = app.state.people[0] ? { aId: 'me', bId: app.state.people[0].id } : null;
     }
+    resetPairCaches();
     save();
     d.toast('삭제했어요');
     if (PAIR_TABS.includes(app.tab) && app.ui.pairOpen) {
@@ -2415,6 +2465,9 @@ document.addEventListener('click', async (ev) => {
       app.ui.month = null;
       app.ui.rel = 'all';
       app.ui.pairOpen = false;
+      resetMeCaches();
+      app.checks = {};
+      app.checkMe = '';
       render();
       d.toast('초기화했어요');
     }
@@ -2439,6 +2492,7 @@ document.addEventListener('click', async (ev) => {
     app.invite = null;
     app.inviteSaved = null;
     app.ui.pairOpen = true;
+    resetPairCaches();
     navigate('todaychemi', app.state.lastPair?.bId || '', { replace: true });
     return;
   }
@@ -2486,6 +2540,7 @@ document.addEventListener('submit', async (ev) => {
     const person = { id: uid(), ...p, preset: null };
     app.state.people.push(person);
     app.state.lastPair = { aId: 'me', bId: person.id };
+    resetPairCaches();
     save();
     closeSheetTo('todaychemi', person.id);
     d.toast(`${p.name} 추가됨`);
@@ -2500,6 +2555,7 @@ document.addEventListener('submit', async (ev) => {
     if (err) { showFormError(form, 'ep', err); return; }
     const idx = app.state.people.findIndex((x) => x.id === id);
     if (idx >= 0) app.state.people[idx] = { ...app.state.people[idx], ...p };
+    resetPairCaches();
     save();
     closeSheet();
     render();
@@ -2513,6 +2569,7 @@ document.addEventListener('submit', async (ev) => {
     const err = validatePerson({ ...p, name: p.name || '나' }, { needName: false, who: '내' });
     if (err) { showFormError(form, 'em', err); return; }
     app.state.me = { name: p.name || '', birth: p.birth, time: p.time, gender: p.gender, cal: p.cal, leap: p.leap };
+    resetMeCaches();
     save();
     closeSheet();
     render();
@@ -2580,6 +2637,7 @@ document.addEventListener('change', (ev) => {
     app.ui.draftPartner = { ...(app.ui.draftPartner || {}), relation: person.relation };
     /* 관계를 바꿨으면 보기 방식도 그 관계의 기본값부터 (직장=일할 때, 나머지=사석에서) */
     app.ui.pairModeRel = null;
+    resetPairCaches();
     save();
     render();
     d.toast(`${person.name} · ${person.relation}으로 저장했어요`);
@@ -2786,6 +2844,7 @@ window.__chemi = {
     if (!p) return null;
     p.relation = relation;
     app.ui.pairModeRel = null;
+    resetPairCaches();
     save();
     render();
     return p.relation;
@@ -2804,7 +2863,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.4.1',
+  version: '14.4.2',
   /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
