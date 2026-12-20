@@ -277,13 +277,13 @@ function todayLucky(app) {
     + whyLine(`오늘 천간 ${tStem}의 기운이 낳아 주는 ${luckyEl} 기운이 오늘 하루의 온도 한 겹을 얹어 줘요. 그 기운을 닮은 ${l.color || '–'} 색을 가방이나 옷 한 조각에 얹어 두면, 밖에 나설 때 몸이 받는 인상이 한결 부드러워져요. ${luckyBalance}`))}
     ${block('방향', v(l.direction || '–')
     + p('앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.')
-    + whyLine(`오늘 천간 ${tStem}의 기운을 이어받는 쪽이 ${luckyEl} 기운이에요. 그 기운이 가리키는 곳은 ${josa(l.direction || '', '이에요', '예요')}. 앉는 자리나 걷는 길을 그쪽으로 틀어 보면 오늘 하루가 내 일간 ${sd.stem}(${myEl})에게 한결 부드럽게 붙어요. ${luckyBalance}`))}
+    + whyLine(`오늘 천간 ${tStem}의 기운을 이어받는 쪽이 ${luckyEl} 기운이에요. 그 기운이 가리키는 곳은 ${josa(l.direction || '', '이에요', '예요')}. 앉는 자리나 걷는 길을 그쪽으로 틀어 보면 오늘 하루가 내 일간 ${sd.stem}(${myEl})에게 한결 부드럽게 붙어요.`))}
     ${block('장소', v(l.place || '–')
     + p('커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.')
-    + whyLine(`오늘 ${iljin}일은 ${tStemEl} 기운이 ${f.elementImage || '해'}처럼 오르는 날이에요. 그 열기를 받아 줄 ${luckyEl}의 자리가 마음까지 차분하게 눌러 줘서, 오늘의 자리는 ${josa(l.place || '', '이에요', '예요')}. 그곳에서 숨을 고르면 오늘 내 사주에 필요한 중심이 자연스럽게 잡혀요. ${luckyBalance}`))}
+    + whyLine(`오늘 ${iljin}일은 ${tStemEl} 기운이 ${f.elementImage || '해'}처럼 오르는 날이에요. 그 열기를 받아 줄 ${luckyEl}의 자리가 마음까지 차분하게 눌러 줘서, 오늘의 자리는 ${josa(l.place || '', '이에요', '예요')}. 그곳에서 숨을 고르면 오늘 내 사주에 필요한 중심이 자연스럽게 잡혀요.`))}
     ${block('시간', v(h.golden || '–')
     + p(item(h, 'day', 'golden').body)
-    + whyLine(`하루 중 오늘 천간 ${tStem}의 기운이 가장 또렷하게 오르는 때가 ${josa(h.golden || '', '이에요', '예요')}. 이때 내 일간 ${sd.stem}(${myEl})에게 닿는 오늘 기운이 한껏 살아나니, 제일 중요한 일 하나를 여기에 놓아 보세요.${strongRaw === luckyElRaw ? ` 다만 내 사주에는 ${luckyEl} 기운이 넘치는 편이라, 이 시간에도 한 번 쉬어 가는 걸 잊지 마세요.` : rel ? ` 오늘 일진이 내 일간 ${sd.stem}(${myEl})에게 ${qJosa(rel, '으로', '로')} 닿는 날이라, 이 한 가지면 충분해요.` : ''}`))}
+    + whyLine(`하루 중 오늘 천간 ${tStem}의 기운이 가장 또렷하게 오르는 때가 ${josa(h.golden || '', '이에요', '예요')}. 이때 내 일간 ${sd.stem}(${myEl})에게 닿는 오늘 기운이 한껏 살아나니, 제일 중요한 일 하나를 여기에 놓아 보세요.${strongRaw === luckyElRaw ? ` 다만 내 사주에는 ${luckyEl} 기운이 넘치는 편이라, 이 시간에도 한 번 쉬어 가는 걸 잊지 마세요.` : ''}`))}
     ${bite.body ? block('기분 풀리는 한 입', p(bite.body) + tags((bite.chips || []).map((c) => `${c.k} ${c.v}`))
     + whyLine(`내 사주에서 ${elLab(lackRaw)} 기운이 ${lackN}개로 가장 적어 늘 목마른 자리예요. 그 빈 곳을 채워 주는 ${josa(food, '이', '가')} 오늘 한 입에 딱 맞고, 몸부터 편하게 만들어 두면 오늘의 기운도 한결 부드럽게 받아요.`)) : ''}
     ${close}`;
