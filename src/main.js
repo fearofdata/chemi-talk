@@ -1864,6 +1864,19 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'arc-page') { scrollPaperTo(Number(el.dataset.no) || 0); return; }
+  /* v14.2.9 — 반원 큐브(data-act="jump-page", data-page="i")를 누르면 그 장으로 부드럽게 스크롤 */
+  if (act === 'jump-page') { scrollPaperTo(Number(el.dataset.page) || 0, true); return; }
+  /* v14.2.9 — 아치 아래 캡슐: 다음 장으로, 마지막 장에서는 1장으로 올라간다 */
+  if (act === 'arc-capsule') {
+    const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
+    if (!sc) return;
+    const total = sc.querySelectorAll('.pt-pg').length;
+    if (!total) return;
+    const at = Math.min(total - 1, Math.max(0, Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))));
+    const target = at >= total - 1 ? 0 : at + 1;
+    sc.scrollTo({ top: target * Math.max(1, sc.clientHeight), behavior: 'smooth' });
+    return;
+  }
   if (act === 'rel-save') {
     const person = app.state.people.find((x) => x.id === el.dataset.id);
     if (!person) return;
@@ -2790,29 +2803,38 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.2.8',
-  /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
+  version: '14.2.9',
+  /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
     const arc = document.getElementById('pt-arcbar');
-    const nb = document.getElementById('pt-nextbar');
+    const cap = document.getElementById('pt-arccap');
     return {
       tab: app.tab,
       homePanel: app.ui.homePanel,
       arcOn: Boolean(arc && arc.classList.contains('on')),
-      remain: (document.getElementById('pt-nb-left') || {}).textContent || '',
-      nextbar: nb ? {
-        badge: (document.getElementById('pt-nb-badge') || {}).textContent || '',
-        lead: (document.getElementById('pt-nb-lead') || {}).textContent || '',
-        title: ((document.getElementById('pt-nb-title') || {}).textContent || '').replace(/^\s*·\s*/, ''),
-        left: (document.getElementById('pt-nb-left') || {}).textContent || '',
-        last: nb.classList.contains('is-last'),
-        aria: nb.getAttribute('aria-label') || '',
+      remain: (cap || {}).textContent || '',
+      capsule: cap ? {
+        text: (cap.textContent || '').trim(),
+        last: cap.classList.contains('is-last'),
+        aria: cap.getAttribute('aria-label') || '',
       } : null,
+      cubes: Array.from(document.querySelectorAll('#pt-cubedeck .pt-cube')).map((b) => ({
+        page: Number(b.dataset.page) || 0,
+        label: (b.textContent || '').trim(),
+        act: b.dataset.act || '',
+        on: b.classList.contains('is-on'),
+        far: b.classList.contains('is-far'),
+        transform: b.style.transform || '',
+        opacity: b.style.opacity || '',
+        aria: b.getAttribute('aria-label') || '',
+      })),
       page: sc ? Math.round(sc.scrollTop / Math.max(1, sc.clientHeight)) : 0,
       pages: sc ? Array.from(sc.querySelectorAll('.pt-pg')).map((pg) => ({
         no: Number(pg.dataset.page) || 0,
         label: pg.dataset.label || '',
+        cube: pg.dataset.cube || '',
+        hasShare: Boolean(pg.querySelector('.pt-share')),
         h: pg.clientHeight,
         scrollH: pg.scrollHeight,
         over: pg.scrollHeight > pg.clientHeight + 1,
@@ -2822,7 +2844,7 @@ window.__chemi = {
       tiles: [],
     };
   },
-  paperScroll: (n) => { scrollPaperTo(n); return true; },
+  paperScroll: (n, smooth) => { scrollPaperTo(n, Boolean(smooth)); return true; },
   homePanel: () => app.ui.homePanel,
   setHomePanel: (next) => { setHomePanel(next); return app.ui.homePanel; },
   draft: () => ({ me: app.ui.draft, partner: app.ui.draftPartner }),

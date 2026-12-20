@@ -235,26 +235,27 @@ export function homePreviewInner(kind, info) {
 
 /** 결과 화면 공유 CTA — 탭마다 그 탭 내용만 담은 한 장을 따로 저장한다 (v14.1)
  *  today(오늘) · me(내사주) · todayChemi(오늘케미) · chemi(케미궁합)
- */
+ *  v14.2.9 — 2줄 압축 레이아웃. 1줄 [📸 결과 저장][💬 카톡 공유(노랑)] 반반 ·
+ *  2줄 [🔗 초대 링크][🔗 링크 복사][🖼 미리보기] 3등분. 각 탭 맨 마지막 장에만 붙는다. */
 const SHARE_KINDS = {
-  today: { cls: 'today', label: '📸 오늘 결과 저장하고 공유하기', preview: '🖼 오늘 이미지 미리보기' },
-  me: { cls: 'me', label: '📸 내 사주 저장하고 공유하기', preview: '🖼 내 사주 이미지 미리보기' },
-  todayChemi: { cls: 'todaychemi', label: '📸 오늘 케미 저장하고 공유하기', preview: '🖼 오늘 케미 이미지 미리보기' },
-  chemi: { cls: 'chemi', label: '📸 케미궁합 저장하고 공유하기', preview: '🖼 케미궁합 이미지 미리보기' },
+  today: { cls: 'today' },
+  me: { cls: 'me' },
+  todayChemi: { cls: 'todaychemi' },
+  chemi: { cls: 'chemi' },
 };
 
 function shareCta(kind) {
   const k = SHARE_KINDS[kind] ? kind : 'chemi';
   const L = SHARE_KINDS[k];
   return `<div class="pt-share ${L.cls}" data-share="${k}">
-    <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${k}">${L.label}</button>
-    <div class="pt-share-sub">
-      <button type="button" class="pt-share-subbtn" data-act="open-invite">🔗 초대 링크 보내기</button>
-      <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k}">${L.preview}</button>
+    <div class="pt-share-sub pt-share-row1">
+      <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${k}">📸 결과 저장</button>
+      <button type="button" class="pt-share-subbtn pt-share-kakao" data-act="share-kakao" data-kind="${k}">💬 카톡 공유</button>
     </div>
-    <div class="pt-share-sub pt-share-sns">
-      <button type="button" class="pt-share-subbtn pt-share-kakao" data-act="share-kakao" data-kind="${k}">💬 카톡으로 공유</button>
+    <div class="pt-share-sub pt-share-row2">
+      <button type="button" class="pt-share-subbtn" data-act="open-invite">🔗 초대 링크</button>
       <button type="button" class="pt-share-subbtn pt-share-copy" data-act="copy-link" data-kind="${k}">🔗 링크 복사</button>
+      <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k}">🖼 미리보기</button>
     </div>
   </div>`;
 }
@@ -506,7 +507,7 @@ function todayScorePage(app) {
   /* 오늘의 한 입 — 상세 시트에만 있던 한 줄을 행운 카드 아래에 */
   const bite = hubItem(app, 'night', 'bite').body || '';
 
-  return `<section class="pt-pg pt-grain" data-page="1" data-label="오늘">
+  return `<section class="pt-pg pt-grain" data-page="1" data-label="오늘" data-cube="오늘">
     ${topRow('오늘', dateSide(`${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()} ${WEEK[app.todayDate.getDay()]}요일 · ${h.iljinLabel}`))}
     <div class="pt-grid2">
       ${card(`${tape('left:16px;top:-11px;transform:rotate(-6deg)')}
@@ -537,7 +538,6 @@ function todayScorePage(app) {
       <div class="pt-mini-body">${es(clip(hubItem(app, 'day', 'week').body, 84))}</div>`,
     { tilt: 'r2', cls: 'pt-slim pt-hidemid', tap: 'today-quote', tapAt: 'l', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-earth-bg)' })}
     <div class="pt-handcenter">${hand(clip(h.summary.move, 30), 16)}</div>
-    ${shareCta('today')}
   </section>`;
 }
 
@@ -552,7 +552,7 @@ function todayWorkPage(app) {
   const tomorrow = hubItem(app, 'day', 'tomorrow');
   const tm = h.tomorrow || {};
 
-  return `<section class="pt-pg pt-grain" data-page="2" data-label="일 · 돈">
+  return `<section class="pt-pg pt-grain" data-page="2" data-label="일 · 돈" data-cube="일·돈">
     ${topRow('일 · 돈', handSide(`${decMark(dec.code)} ${dec.label}`, 18))}
     ${card(`${lab('오늘 일 · 결정 타이밍')}
       <div class="pt-rows">
@@ -589,7 +589,7 @@ function todayPeoplePage(app) {
   const checks = (h.chapters.find((c) => c.key === 'night')?.items || [])
     .find((i) => i.key === 'checks')?.checks || [];
 
-  return `<section class="pt-pg pt-grain" data-page="3" data-label="사람 · 컨디션">
+  return `<section class="pt-pg pt-grain" data-page="3" data-label="사람 · 컨디션" data-cube="컨디션">
     ${topRow('사람 · 컨디션', handSide(w?.label ? `${w.label} 체질` : '가볍게', 18))}
     ${card(`${lab('사람 만나고 톡할 때')}
       <div class="pt-rows">
@@ -638,7 +638,7 @@ function todayFlowPage(app) {
       + `<i class="pt-mark ${tone || 'none'}" aria-hidden="true">${mark}</i></button>`;
   }).join('');
 
-  return `<section class="pt-pg pt-grain" data-page="4" data-label="10일 · 달력">
+  return `<section class="pt-pg pt-grain" data-page="4" data-label="10일 · 달력" data-cube="달력">
     ${topRow('10일 · 달력', dateSide(cal ? cal.label : '앞으로 10일'))}
     ${card(`${lab('앞으로 10일', 'var(--pt-earth)')}${hand('○ 좋은 날 · △ 조심', 14)}
       <div class="pt-strip" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;text-align:center;margin-top:5px;">${strip}</div>
@@ -654,6 +654,7 @@ function todayFlowPage(app) {
       ${cal ? calGrid(app, cal, sel) : '<p class="pt-sub">생일을 넣으면 하루하루 운세가 열려요.</p>'}
       <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0" style="margin-top:auto">${paperDayInner(sel)}</div>`,
     { cls: 'pt-calcard pt-fill' })}
+    ${shareCta('today')}
   </section>`;
 }
 
@@ -689,7 +690,7 @@ function mePillarsPage(app) {
       <span class="pt-pil-g">${es(p.stem)}${es(p.branch)} · ${es(p.stemGod)}</span></button>`;
   }).join('');
 
-  return `<section class="pt-pg pt-grain" data-page="1" data-label="사주 여덟 글자">
+  return `<section class="pt-pg pt-grain" data-page="1" data-label="사주 여덟 글자" data-cube="사주">
     ${topRow('내 사주', sd.hasHour ? handSide(r.character.nickname, 20)
     : `<span class="pt-topside">${chip('출생시간 넣기', 'edit-me-time')}${handSide(r.character.nickname, 20)}</span>`)}
     <div class="pt-grid2 pt-grow">
@@ -736,7 +737,7 @@ function meTenGodPage(app) {
     ...second.map((s) => `<span class="pt-chip">${es(s.name)}</span>`),
   ].join('');
 
-  return `<section class="pt-pg pt-grain" data-page="2" data-label="십성과 신살">
+  return `<section class="pt-pg pt-grain" data-page="2" data-label="십성과 신살" data-cube="십성">
     ${topRow('십성과 신살', handSide(sd.godTopLabel, 19))}
     ${card(`${lab('십성 분포')}
       <div class="pt-bars">${bars}</div>
@@ -768,7 +769,7 @@ function meElementPage(app) {
   }).join('');
   const fit = String(sd.geukguk.fit || '').split(' · ').filter(Boolean);
 
-  return `<section class="pt-pg pt-grain" data-page="3" data-label="오행과 성향">
+  return `<section class="pt-pg pt-grain" data-page="3" data-label="오행과 성향" data-cube="오행">
     ${topRow('오행과 성향', handSide(sd.strength.innerPct != null ? `내 편 ${sd.strength.innerPct}%` : sd.strength.plain, 19))}
     ${card(`${lab('오행 분포')}<div class="pt-bars">${bars}</div>
       <div class="pt-tags">${chip('사주 근거', 'open-why', 'data-why="me-4"')}</div>`, { cls: 'pt-slim', tap: 'me-element', tapLabel: '펼쳐서 보기' })}
@@ -796,7 +797,7 @@ function meDaeunPage(app) {
     return `<span class="pt-chip${on ? ' on' : ''}">${x.startAge}~${x.endAge} ${es(x.ganzhi || '')}</span>`;
   }).join('');
 
-  return `<section class="pt-pg pt-grain" data-page="4" data-label="대운과 올해">
+  return `<section class="pt-pg pt-grain" data-page="4" data-label="대운과 올해" data-cube="대운">
     ${topRow('대운과 올해', handSide(cur ? '지금 여기!' : '올해부터', 19))}
     ${card(`${tape('left:18px;top:-11px;transform:rotate(-4deg)')}
       ${lab(cur ? `현재 대운 · ${cur.startAge}~${cur.endAge}세` : '대운')}
@@ -829,7 +830,7 @@ export function renderMe(app) {
 /* ── 오늘케미 탭 ─────────────────────────────────────────── */
 
 function pairEmptyPage(label, page) {
-  return `<section class="pt-pg pt-grain" data-page="${page}" data-label="${label}">
+  return `<section class="pt-pg pt-grain" data-page="${page}" data-label="${label}" data-cube="케미">
     ${topRow(label, handSide('생일만', 18))}
     ${card(`${lab('아직 사람이 없어요')}
       <div class="pt-big">생일 하나로<br>오늘 케미가 열려요</div>
@@ -848,7 +849,7 @@ function pairTodayPage(app) {
   const { pair, a, b, daily, golden, day } = v;
   const between = day.between || {};
 
-  return `<section class="pt-pg pt-grain" data-page="1" data-label="${daily.pageLabel}">
+  return `<section class="pt-pg pt-grain" data-page="1" data-label="${daily.pageLabel}" data-cube="오늘">
     ${topRow(daily.pageLabel, dateSide(`${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()} · 나 × ${b.name}`))}
     ${card(`${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
       ${lab(daily.scoreLabel, '#1d4ed8')}
@@ -890,7 +891,7 @@ function pairTodayPlanPage(app) {
   const idx = (app.ui.topicIdx || 0) % Math.max(1, topics.length);
   const topic = topics[idx] || daily.topic;
 
-  return `<section class="pt-pg pt-grain" data-page="2" data-label="${daily.planLabel}">
+  return `<section class="pt-pg pt-grain" data-page="2" data-label="${daily.planLabel}" data-cube="함께">
     ${topRow(daily.planLabel, handSide(golden ? `${daily.timeLabel} ${golden}` : daily.planSide, 18))}
     ${card(`${lab(daily.planLabel)}
       <div class="pt-rows">
@@ -958,7 +959,7 @@ function pairModePage(app) {
   };
   const timeLabels = TIME_LABELS[rel] || TIME_LABELS.친구;
 
-  return `<section class="pt-pg pt-grain" data-page="3" data-label="어떻게 볼까">
+  return `<section class="pt-pg pt-grain" data-page="3" data-label="어떻게 볼까" data-cube="어떻게">
     ${topRow('어떻게 볼까', handSide(rel, 18))}
     ${card(`${lab('관계 모드')}${hand(mode === v.modeDefault ? '이 관계는 여기부터 봐요' : '눌러서 바로 바꿔요', 15)}
       <div class="pt-tags" role="tablist" aria-label="보는 방식">
@@ -1004,7 +1005,7 @@ function pairScorePage(app) {
   const tags = (pair.chips || []).slice(0, 3)
     .map((t) => String(t).replace(/^#/, '').replace(/^(일간|일지|중심|부족)_/, '').replace(/_/g, ' '));
 
-  return `<section class="pt-pg pt-grain" data-page="1" data-label="케미 지수">
+  return `<section class="pt-pg pt-grain" data-page="1" data-label="케미 지수" data-cube="케미">
     ${topRow('케미궁합', dateSide(`나 × ${b.name}`))}
     ${card(`${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
       ${lab('사주 궁합')}
@@ -1049,7 +1050,7 @@ function pairElementPage(app) {
   }).join('');
   const fill = (v.origin?.fill || [])[0] || '';
 
-  return `<section class="pt-pg pt-grain" data-page="2" data-label="오행의 결">
+  return `<section class="pt-pg pt-grain" data-page="2" data-label="오행의 결" data-cube="오행">
     ${topRow('오행의 결', handSide(pair.elementRelation?.type === '비' ? '같은 결' : (pair.elementLine || ''), 17))}
     ${card(`${lab(`나 vs ${b.name}`)}
       <div class="pt-bars">${twoBars}</div>
@@ -1083,7 +1084,7 @@ function pairSavePage(app) {
   const tags = (pair.chips || []).slice(0, 3)
     .map((t) => String(t).replace(/^#/, '').replace(/^(일간|일지|중심|부족)_/, '').replace(/_/g, ' '));
 
-  return `<section class="pt-pg pt-grain" data-page="3" data-label="저장 · 초대">
+  return `<section class="pt-pg pt-grain" data-page="3" data-label="저장 · 초대" data-cube="저장">
     ${topRow('저장 · 초대', handSide('한 장으로', 19))}
     ${card(`${tape('left:50%;top:-11px;transform:translateX(-50%) rotate(-3deg)')}
       ${lab('SAJU-CHEMI')}
@@ -1142,7 +1143,7 @@ export const TABS = [
 ];
 export const PAIR_TABS = ['todaychemi', 'chemi'];
 
-/** 화면 한 벌 — 홈/오늘/내사주/오늘케미/케미궁합 + 다음 장 예고 바 + 하단 탭 5개 */
+/** 화면 한 벌 — 홈/오늘/내사주/오늘케미/케미궁합 + 반원 큐브 장 네비 + 하단 탭 5개 */
 export function renderApp(app) {
   const tab = app.tab === 'today' || app.tab === 'me' || app.tab === 'todaychemi' || app.tab === 'chemi'
     ? app.tab : 'home';
@@ -1153,16 +1154,13 @@ export function renderApp(app) {
           : tab === 'chemi' ? renderChemi(app)
             : renderHome(app);
   const tabs = TABS.map(([key, icon, label]) => `<button type="button" data-act="tab" data-tab="${key}" class="${tab === key ? 'on' : ''}" aria-current="${tab === key ? 'page' : 'false'}"><span class="ti" aria-hidden="true">${icon}</span><span class="tn">${label}</span></button>`).join('');
-  /* 사람이 없으면 케미 탭은 빈 장 한 장 — 예고 바도 띄우지 않는다 */
+  /* 사람이 없으면 케미 탭은 빈 장 한 장 — 큐브 아치도 띄우지 않는다. 홈에서는 항상 숨김 */
   const arcOn = PAIR_TABS.includes(tab) ? Boolean(app.pair) : tab !== 'home';
   return `<div class="pt-phone">
     ${body}
     <div class="pt-arcbar${arcOn ? ' on' : ''}" id="pt-arcbar" data-arc="${tab}">
-      <button type="button" class="pt-nextbar" id="pt-nextbar" data-act="next-page">
-        <span class="pt-nb-badge" id="pt-nb-badge" aria-hidden="true">↓</span>
-        <span class="pt-nb-text"><b id="pt-nb-lead">다음 장</b><span id="pt-nb-title"></span></span>
-        <span class="pt-nb-left" id="pt-nb-left"></span>
-      </button>
+      <div class="pt-cubedeck" id="pt-cubedeck" role="navigation" aria-label="장 바로가기"></div>
+      <button type="button" class="pt-arccap" id="pt-arccap" data-act="arc-capsule" aria-label="다음 장"></button>
     </div>
     <div class="pt-tabbar" id="pt-tabbar" role="tablist" aria-label="화면 고르기">${tabs}</div>
   </div>`;
@@ -1174,44 +1172,76 @@ function pageHeight(sc) {
   return sc ? sc.clientHeight || 1 : 1;
 }
 
-/** v14.1.5 — 하단 다음 장 예고 바의 문구를 정한다 (01-next-bar)
- *  다음 장이 남아 있으면 `↓ 다음 장 · {다음 장 제목}` + `{남은 장수}장 남음`, 누르면 `idx + 1` 장으로.
- *  마지막 장이면 `↑ 처음으로 · {첫 장 제목}` + `마지막 장`, 누르면 맨 위(1장)로. */
-export function nextBarState(labels, idx) {
+/** v14.2.9 — 반원 큐브 네비 아래 작은 캡슐 문구
+ *  1/4 · 오늘 · 3장 남음  /  마지막 장: 4/4 · 달력 · ↑ 처음으로 */
+export function arcNavState(labels, idx) {
   const list = (labels || []).map((s) => String(s || '').replace(/\s+/g, ' ').trim());
-  const last = Math.max(0, list.length - 1);
+  const total = Math.max(1, list.length);
+  const last = total - 1;
   const i = Math.min(last, Math.max(0, Number(idx) || 0));
   const left = last - i;
+  const label = list[i] || '';
   if (left > 0) {
-    const title = list[i + 1] || '';
+    const next = list[i + 1] || '';
     return {
-      last: false, dir: 'next', badge: '↓', lead: '다음 장', title,
-      leftText: `${left}장 남음`, target: i + 1, aria: `다음 장 ${title} — ${left}장 남음`,
+      last: false, dir: 'next', index: i + 1, total, label, next,
+      leftText: `${left}장 남음`, target: i + 1,
+      text: `${i + 1}/${total} · ${label} · ${left}장 남음`,
+      aria: `${i + 1}장 ${label} — 다음 장 ${next}로`,
     };
   }
-  const title = list[0] || '';
   return {
-    last: true, dir: 'top', badge: '↑', lead: '처음으로', title,
-    leftText: '마지막 장', target: 0, aria: `처음으로 ${title} — 맨 위로`,
+    last: true, dir: 'top', index: total, total, label, next: list[0] || '',
+    leftText: '↑ 처음으로', target: 0,
+    text: `${total}/${total} · ${label} · ↑ 처음으로`,
+    aria: `처음으로 ${list[0] || ''} — 맨 위로`,
   };
 }
 
-/** 하단 5탭 바로 위 '다음 장 예고' 바 — 스크롤 위치에 맞춰 다음 장을 가리키고, 누르면 그 장으로 넘긴다 */
+/** v14.2.9 — 반원 호 위 큐브 자세(offset = i - 현재 장)
+ *  0: 중앙 위로 크게·똑바로 / ±1: 좌우로 내려가며 기울어짐 /
+ *  |offset| >= 2: 호 바깥으로 더 내려가 작고 투명하게 (그래도 누를 수는 있다) */
+export function cubePose(offset) {
+  const off = Number(offset) || 0;
+  const a = Math.abs(off);
+  const dir = off === 0 ? 0 : (off < 0 ? -1 : 1);
+  if (a === 0) return { dx: 0, dy: -14, rot: 0, scale: 1.12, opacity: 1, z: 5, far: false };
+  if (a === 1) return { dx: dir * 76, dy: -6, rot: dir * 15, scale: 0.86, opacity: 0.95, z: 4, far: false };
+  if (a === 2) return { dx: dir * 122, dy: 22, rot: dir * 27, scale: 0.68, opacity: 0.55, z: 3, far: true };
+  return { dx: dir * 152, dy: 38, rot: dir * 34, scale: 0.52, opacity: 0.30, z: 2, far: true };
+}
+
+/** 각 장의 짧은 큐브 라벨 — data-cube 우선, 없으면 장 제목의 첫 토막 */
+export function cubeLabelOf(pg, i) {
+  const cube = String(pg?.dataset?.cube || '').trim();
+  if (cube) return cube;
+  const label = String(pg?.dataset?.label || '').trim();
+  const first = label.split(/\s*·\s*/)[0].split(' ')[0];
+  return (first || `${i + 1}`).slice(0, 4);
+}
+
+/** v14.2.9 — 하단 5탭 바로 위 반원 큐브 장 네비게이션
+ *  모든 장(.pt-pg)마다 짧은 라벨 큐브(data-act="jump-page", data-page="i")를 만들고,
+ *  스크롤에 따라 현재 장 큐브는 중앙 위로, 좌우 큐브는 반원 호를 따라 기울어지게 CSS transition으로 옮긴다.
+ *  아치 아래 캡슐은 `1/4 · 오늘 · 3장 남음`, 마지막 장에서는 `4/4 · 달력 · ↑ 처음으로`. */
 export function mountPaper(app) {
   const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
   const arc = document.getElementById('pt-arcbar');
-  const bar = document.getElementById('pt-nextbar');
-  if (!sc || !arc || !bar || !arc.classList.contains('on')) return;
+  const deck = document.getElementById('pt-cubedeck');
+  const cap = document.getElementById('pt-arccap');
+  if (!sc || !arc || !deck || !arc.classList.contains('on')) return;
 
   const pages = Array.from(sc.querySelectorAll('.pt-pg'));
   if (!pages.length) return;
   const view = arc.dataset.arc || app.tab || 'me';
-  const labels = pages.map((pg) => pg.dataset.label || '');
+  const labels = pages.map((pg, i) => cubeLabelOf(pg, i));
   const lastPos = Math.max(0, pages.length - 1);
-  const badge = document.getElementById('pt-nb-badge');
-  const lead = document.getElementById('pt-nb-lead');
-  const title = document.getElementById('pt-nb-title');
-  const leftEl = document.getElementById('pt-nb-left');
+  const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  deck.innerHTML = labels.map((label, i) => {
+    const full = pages[i].dataset.label || label;
+    return `<button type="button" class="pt-cube" data-act="jump-page" data-page="${i}" data-tone="${i % 4}" aria-label="${i + 1}장 ${escAttr(full)} — 바로 가기">${d.esc(label)}</button>`;
+  }).join('');
+  const cubes = Array.from(deck.querySelectorAll('.pt-cube'));
   let cur = -1;
 
   const idxNow = () => Math.min(lastPos, Math.max(0, Math.round(sc.scrollTop / pageHeight(sc))));
@@ -1220,37 +1250,32 @@ export function mountPaper(app) {
     const idx = idxNow();
     if (idx !== cur) {
       cur = idx;
-      const st = nextBarState(labels, idx);
-      if (badge) badge.textContent = st.badge;
-      if (lead) lead.textContent = st.lead;
-      if (title) title.textContent = st.title ? ` · ${st.title}` : '';
-      if (leftEl) leftEl.textContent = st.leftText;
-      bar.classList.toggle('is-last', st.last);
-      bar.setAttribute('aria-label', st.aria);
+      cubes.forEach((el, i) => {
+        const off = i - idx;
+        const p = cubePose(off);
+        el.style.transform = `translate(-50%, 0) translate(${p.dx}px, ${p.dy}px) rotate(${p.rot}deg) scale(${p.scale})`;
+        el.style.opacity = String(p.opacity);
+        el.style.zIndex = String(p.z);
+        el.classList.toggle('is-on', off === 0);
+        el.classList.toggle('is-far', p.far);
+        el.setAttribute('aria-current', off === 0 ? 'true' : 'false');
+      });
+      if (cap) {
+        const st = arcNavState(labels, idx);
+        cap.textContent = st.text;
+        cap.classList.toggle('is-last', st.last);
+        cap.setAttribute('aria-label', st.aria);
+      }
     }
     if (!app.ui.paperPage) app.ui.paperPage = {};
     app.ui.paperPage[view] = idx;
   };
 
-  /* 부드럽게 넘어가는 동안에는 문구를 바꾸지 않고, 스크롤이 멈춘 뒤에 맞춘다 */
-  let holdTimer = 0;
-  const settle = (ms) => {
-    clearTimeout(holdTimer);
-    holdTimer = setTimeout(() => { holdTimer = 0; renderArc(); }, ms);
-  };
   const onScroll = () => {
-    if (holdTimer) { settle(140); return; }
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(renderArc);
   };
   sc.addEventListener('scroll', onScroll, { passive: true });
-
-  bar.addEventListener('click', () => {
-    const at = idxNow();
-    const target = at >= lastPos ? 0 : at + 1;
-    sc.scrollTo({ top: target * pageHeight(sc), behavior: 'smooth' });
-    settle(140);
-  });
 
   /* 다시 그려도 보던 장을 지킨다 */
   const saved = Math.min(lastPos, app.ui.paperPage?.[view] || 0);
@@ -1266,9 +1291,11 @@ export function paperPageIndex(app) {
   return Math.max(0, Math.round(sc.scrollTop / pageHeight(sc)));
 }
 
-/** 지면 번호로 바로 넘긴다 */
-export function scrollPaperTo(page) {
+/** 지면 번호로 바로 넘긴다 — smooth면 부드럽게 스크롤 */
+export function scrollPaperTo(page, smooth = false) {
   const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
   if (!sc) return;
-  sc.scrollTop = Math.max(0, page) * pageHeight(sc);
+  const target = Math.max(0, page) * pageHeight(sc);
+  if (smooth) sc.scrollTo({ top: target, behavior: 'smooth' });
+  else sc.scrollTop = target;
 }

@@ -13505,23 +13505,23 @@
     <div class="pt-pv-t">\u201C${es4(info.line || "")}\u201D</div>`;
   }
   var SHARE_KINDS = {
-    today: { cls: "today", label: "\u{1F4F8} \uC624\uB298 \uACB0\uACFC \uC800\uC7A5\uD558\uACE0 \uACF5\uC720\uD558\uAE30", preview: "\u{1F5BC} \uC624\uB298 \uC774\uBBF8\uC9C0 \uBBF8\uB9AC\uBCF4\uAE30" },
-    me: { cls: "me", label: "\u{1F4F8} \uB0B4 \uC0AC\uC8FC \uC800\uC7A5\uD558\uACE0 \uACF5\uC720\uD558\uAE30", preview: "\u{1F5BC} \uB0B4 \uC0AC\uC8FC \uC774\uBBF8\uC9C0 \uBBF8\uB9AC\uBCF4\uAE30" },
-    todayChemi: { cls: "todaychemi", label: "\u{1F4F8} \uC624\uB298 \uCF00\uBBF8 \uC800\uC7A5\uD558\uACE0 \uACF5\uC720\uD558\uAE30", preview: "\u{1F5BC} \uC624\uB298 \uCF00\uBBF8 \uC774\uBBF8\uC9C0 \uBBF8\uB9AC\uBCF4\uAE30" },
-    chemi: { cls: "chemi", label: "\u{1F4F8} \uCF00\uBBF8\uAD81\uD569 \uC800\uC7A5\uD558\uACE0 \uACF5\uC720\uD558\uAE30", preview: "\u{1F5BC} \uCF00\uBBF8\uAD81\uD569 \uC774\uBBF8\uC9C0 \uBBF8\uB9AC\uBCF4\uAE30" }
+    today: { cls: "today" },
+    me: { cls: "me" },
+    todayChemi: { cls: "todaychemi" },
+    chemi: { cls: "chemi" }
   };
   function shareCta(kind) {
     const k2 = SHARE_KINDS[kind] ? kind : "chemi";
     const L2 = SHARE_KINDS[k2];
     return `<div class="pt-share ${L2.cls}" data-share="${k2}">
-    <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${k2}">${L2.label}</button>
-    <div class="pt-share-sub">
-      <button type="button" class="pt-share-subbtn" data-act="open-invite">\u{1F517} \uCD08\uB300 \uB9C1\uD06C \uBCF4\uB0B4\uAE30</button>
-      <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k2}">${L2.preview}</button>
+    <div class="pt-share-sub pt-share-row1">
+      <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${k2}">\u{1F4F8} \uACB0\uACFC \uC800\uC7A5</button>
+      <button type="button" class="pt-share-subbtn pt-share-kakao" data-act="share-kakao" data-kind="${k2}">\u{1F4AC} \uCE74\uD1A1 \uACF5\uC720</button>
     </div>
-    <div class="pt-share-sub pt-share-sns">
-      <button type="button" class="pt-share-subbtn pt-share-kakao" data-act="share-kakao" data-kind="${k2}">\u{1F4AC} \uCE74\uD1A1\uC73C\uB85C \uACF5\uC720</button>
+    <div class="pt-share-sub pt-share-row2">
+      <button type="button" class="pt-share-subbtn" data-act="open-invite">\u{1F517} \uCD08\uB300 \uB9C1\uD06C</button>
       <button type="button" class="pt-share-subbtn pt-share-copy" data-act="copy-link" data-kind="${k2}">\u{1F517} \uB9C1\uD06C \uBCF5\uC0AC</button>
+      <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k2}">\u{1F5BC} \uBBF8\uB9AC\uBCF4\uAE30</button>
     </div>
   </div>`;
   }
@@ -13728,7 +13728,7 @@
     const ptLine = (p3) => rowLine(p3.k, p3.v, 44);
     const timeRows = hubItem(app2, "day", "time").rows || [];
     const bite = hubItem(app2, "night", "bite").body || "";
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC624\uB298">
+    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC624\uB298" data-cube="\uC624\uB298">
     ${topRow("\uC624\uB298", dateSide(`${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()} ${WEEK[app2.todayDate.getDay()]}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
     <div class="pt-grid2">
       ${card(
@@ -13769,7 +13769,6 @@
       { tilt: "r2", cls: "pt-slim pt-hidemid", tap: "today-quote", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
     )}
     <div class="pt-handcenter">${hand(clip(h2.summary.move, 30), 16)}</div>
-    ${shareCta("today")}
   </section>`;
   }
   function todayWorkPage(app2) {
@@ -13782,7 +13781,7 @@
     const distract = hubItem(app2, "work", "distract");
     const tomorrow = hubItem(app2, "day", "tomorrow");
     const tm = h2.tomorrow || {};
-    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC77C \xB7 \uB3C8">
+    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC77C \xB7 \uB3C8" data-cube="\uC77C\xB7\uB3C8">
     ${topRow("\uC77C \xB7 \uB3C8", handSide(`${decMark4(dec.code)} ${dec.label}`, 18))}
     ${card(
       `${lab("\uC624\uB298 \uC77C \xB7 \uACB0\uC815 \uD0C0\uC774\uBC0D")}
@@ -13824,7 +13823,7 @@
     const words = hubItem(app2, "people", "words");
     const meals = (w2 == null ? void 0 : w2.meals) || [];
     const checks = ((_b = (((_a = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _a.items) || []).find((i2) => i2.key === "checks")) == null ? void 0 : _b.checks) || [];
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC0AC\uB78C \xB7 \uCEE8\uB514\uC158">
+    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC0AC\uB78C \xB7 \uCEE8\uB514\uC158" data-cube="\uCEE8\uB514\uC158">
     ${topRow("\uC0AC\uB78C \xB7 \uCEE8\uB514\uC158", handSide((w2 == null ? void 0 : w2.label) ? `${w2.label} \uCCB4\uC9C8` : "\uAC00\uBCCD\uAC8C", 18))}
     ${card(
       `${lab("\uC0AC\uB78C \uB9CC\uB098\uACE0 \uD1A1\uD560 \uB54C")}
@@ -13875,7 +13874,7 @@
       const label = `${dt.getMonth() + 1}\uC6D4 ${dt.getDate()}\uC77C ${WEEK[dt.getDay()]}\uC694\uC77C \xB7 ${day.score}\uC810${tone === "good" ? " \uC88B\uC740 \uB0A0" : tone === "care" ? " \uC870\uC2EC\uD560 \uB0A0" : ""}`;
       return `<button type="button" class="pt-calc vcal-cell${i2 === 0 ? " today" : ""}" data-act="day" data-date="${day.date}" aria-label="${es4(label)}"><span class="pt-calw" style="font-size:8.5px">${WEEK[dt.getDay()]}</span><span>${dt.getDate()}</span><i class="pt-mark ${tone || "none"}" aria-hidden="true">${mark}</i></button>`;
     }).join("");
-    return `<section class="pt-pg pt-grain" data-page="4" data-label="10\uC77C \xB7 \uB2EC\uB825">
+    return `<section class="pt-pg pt-grain" data-page="4" data-label="10\uC77C \xB7 \uB2EC\uB825" data-cube="\uB2EC\uB825">
     ${topRow("10\uC77C \xB7 \uB2EC\uB825", dateSide(cal ? cal.label : "\uC55E\uC73C\uB85C 10\uC77C"))}
     ${card(
       `${lab("\uC55E\uC73C\uB85C 10\uC77C", "var(--pt-earth)")}${hand("\u25CB \uC88B\uC740 \uB0A0 \xB7 \u25B3 \uC870\uC2EC", 14)}
@@ -13895,6 +13894,7 @@
       <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0" style="margin-top:auto">${paperDayInner(sel)}</div>`,
       { cls: "pt-calcard pt-fill" }
     )}
+    ${shareCta("today")}
   </section>`;
   }
   function renderToday(app2) {
@@ -13923,7 +13923,7 @@
       <span class="pt-pil-k">${es4(p3.label)}</span><b>${es4(p3.stemHanja)}${es4(p3.branchHanja)}</b>
       <span class="pt-pil-g">${es4(p3.stem)}${es4(p3.branch)} \xB7 ${es4(p3.stemGod)}</span></button>`;
     }).join("");
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790">
+    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790" data-cube="\uC0AC\uC8FC">
     ${topRow("\uB0B4 \uC0AC\uC8FC", sd.hasHour ? handSide(r2.character.nickname, 20) : `<span class="pt-topside">${chip("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time")}${handSide(r2.character.nickname, 20)}</span>`)}
     <div class="pt-grid2 pt-grow">
       ${card(
@@ -13972,7 +13972,7 @@
       ...core.map((s2) => `<span class="pt-chip on">${es4(s2.name)}</span>`),
       ...second.map((s2) => `<span class="pt-chip">${es4(s2.name)}</span>`)
     ].join("");
-    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC2ED\uC131\uACFC \uC2E0\uC0B4">
+    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC2ED\uC131\uACFC \uC2E0\uC0B4" data-cube="\uC2ED\uC131">
     ${topRow("\uC2ED\uC131\uACFC \uC2E0\uC0B4", handSide(sd.godTopLabel, 19))}
     ${card(
       `${lab("\uC2ED\uC131 \uBD84\uD3EC")}
@@ -14008,7 +14008,7 @@
       return barLine(b2.label, b2.n, EL_LINE2[b2.e], max, note);
     }).join("");
     const fit = String(sd.geukguk.fit || "").split(" \xB7 ").filter(Boolean);
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC624\uD589\uACFC \uC131\uD5A5">
+    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC624\uD589\uACFC \uC131\uD5A5" data-cube="\uC624\uD589">
     ${topRow("\uC624\uD589\uACFC \uC131\uD5A5", handSide(sd.strength.innerPct != null ? `\uB0B4 \uD3B8 ${sd.strength.innerPct}%` : sd.strength.plain, 19))}
     ${card(`${lab("\uC624\uD589 \uBD84\uD3EC")}<div class="pt-bars">${bars2}</div>
       <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-4"')}</div>`, { cls: "pt-slim", tap: "me-element", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" })}
@@ -14042,7 +14042,7 @@
       const on = cur && x2.startAge === cur.startAge;
       return `<span class="pt-chip${on ? " on" : ""}">${x2.startAge}~${x2.endAge} ${es4(x2.ganzhi || "")}</span>`;
     }).join("");
-    return `<section class="pt-pg pt-grain" data-page="4" data-label="\uB300\uC6B4\uACFC \uC62C\uD574">
+    return `<section class="pt-pg pt-grain" data-page="4" data-label="\uB300\uC6B4\uACFC \uC62C\uD574" data-cube="\uB300\uC6B4">
     ${topRow("\uB300\uC6B4\uACFC \uC62C\uD574", handSide(cur ? "\uC9C0\uAE08 \uC5EC\uAE30!" : "\uC62C\uD574\uBD80\uD130", 19))}
     ${card(
       `${tape("left:18px;top:-11px;transform:rotate(-4deg)")}
@@ -14075,7 +14075,7 @@
   </div>`;
   }
   function pairEmptyPage(label, page2) {
-    return `<section class="pt-pg pt-grain" data-page="${page2}" data-label="${label}">
+    return `<section class="pt-pg pt-grain" data-page="${page2}" data-label="${label}" data-cube="\uCF00\uBBF8">
     ${topRow(label, handSide("\uC0DD\uC77C\uB9CC", 18))}
     ${card(`${lab("\uC544\uC9C1 \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694")}
       <div class="pt-big">\uC0DD\uC77C \uD558\uB098\uB85C<br>\uC624\uB298 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694</div>
@@ -14091,7 +14091,7 @@
     const v3 = pairView(app2);
     const { pair: pair2, a: a2, b: b2, daily, golden, day } = v3;
     const between = day.between || {};
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="${daily.pageLabel}">
+    return `<section class="pt-pg pt-grain" data-page="1" data-label="${daily.pageLabel}" data-cube="\uC624\uB298">
     ${topRow(daily.pageLabel, dateSide(`${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()} \xB7 \uB098 \xD7 ${b2.name}`))}
     ${card(
       `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
@@ -14139,7 +14139,7 @@
     const topics = paperTopics(app2);
     const idx = (app2.ui.topicIdx || 0) % Math.max(1, topics.length);
     const topic = topics[idx] || daily.topic;
-    return `<section class="pt-pg pt-grain" data-page="2" data-label="${daily.planLabel}">
+    return `<section class="pt-pg pt-grain" data-page="2" data-label="${daily.planLabel}" data-cube="\uD568\uAED8">
     ${topRow(daily.planLabel, handSide(golden ? `${daily.timeLabel} ${golden}` : daily.planSide, 18))}
     ${card(
       `${lab(daily.planLabel)}
@@ -14207,7 +14207,7 @@
       \uCE5C\uAD6C: { best: "\uBD84\uC704\uAE30 \uC88B\uC740 \uB54C", worst: "\uB18D\uB2F4\uC774 \uC138\uC9C0\uB294 \uB54C" }
     };
     const timeLabels = TIME_LABELS[rel] || TIME_LABELS.\uCE5C\uAD6C;
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC5B4\uB5BB\uAC8C \uBCFC\uAE4C">
+    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC5B4\uB5BB\uAC8C \uBCFC\uAE4C" data-cube="\uC5B4\uB5BB\uAC8C">
     ${topRow("\uC5B4\uB5BB\uAC8C \uBCFC\uAE4C", handSide(rel, 18))}
     ${card(
       `${lab("\uAD00\uACC4 \uBAA8\uB4DC")}${hand(mode === v3.modeDefault ? "\uC774 \uAD00\uACC4\uB294 \uC5EC\uAE30\uBD80\uD130 \uBD10\uC694" : "\uB20C\uB7EC\uC11C \uBC14\uB85C \uBC14\uAFD4\uC694", 15)}
@@ -14249,7 +14249,7 @@
     const v3 = pairView(app2);
     const { pair: pair2, a: a2, b: b2, rel } = v3;
     const tags2 = (pair2.chips || []).slice(0, 3).map((t2) => String(t2).replace(/^#/, "").replace(/^(일간|일지|중심|부족)_/, "").replace(/_/g, " "));
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uCF00\uBBF8 \uC9C0\uC218">
+    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uCF00\uBBF8 \uC9C0\uC218" data-cube="\uCF00\uBBF8">
     ${topRow("\uCF00\uBBF8\uAD81\uD569", dateSide(`\uB098 \xD7 ${b2.name}`))}
     ${card(
       `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
@@ -14305,7 +14305,7 @@
       <span class="pt-barn">${nb}</span></div>`;
     }).join("");
     const fill2 = (((_a = v3.origin) == null ? void 0 : _a.fill) || [])[0] || "";
-    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC624\uD589\uC758 \uACB0">
+    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uC624\uD589\uC758 \uACB0" data-cube="\uC624\uD589">
     ${topRow("\uC624\uD589\uC758 \uACB0", handSide(((_b = pair2.elementRelation) == null ? void 0 : _b.type) === "\uBE44" ? "\uAC19\uC740 \uACB0" : pair2.elementLine || "", 17))}
     ${card(
       `${lab(`\uB098 vs ${b2.name}`)}
@@ -14344,7 +14344,7 @@
     const v3 = pairView(app2);
     const { pair: pair2, a: a2, b: b2, rel, voice } = v3;
     const tags2 = (pair2.chips || []).slice(0, 3).map((t2) => String(t2).replace(/^#/, "").replace(/^(일간|일지|중심|부족)_/, "").replace(/_/g, " "));
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC800\uC7A5 \xB7 \uCD08\uB300">
+    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC800\uC7A5 \xB7 \uCD08\uB300" data-cube="\uC800\uC7A5">
     ${topRow("\uC800\uC7A5 \xB7 \uCD08\uB300", handSide("\uD55C \uC7A5\uC73C\uB85C", 19))}
     ${card(
       `${tape("left:50%;top:-11px;transform:translateX(-50%) rotate(-3deg)")}
@@ -14406,11 +14406,8 @@
     return `<div class="pt-phone">
     ${body}
     <div class="pt-arcbar${arcOn ? " on" : ""}" id="pt-arcbar" data-arc="${tab}">
-      <button type="button" class="pt-nextbar" id="pt-nextbar" data-act="next-page">
-        <span class="pt-nb-badge" id="pt-nb-badge" aria-hidden="true">\u2193</span>
-        <span class="pt-nb-text"><b id="pt-nb-lead">\uB2E4\uC74C \uC7A5</b><span id="pt-nb-title"></span></span>
-        <span class="pt-nb-left" id="pt-nb-left"></span>
-      </button>
+      <div class="pt-cubedeck" id="pt-cubedeck" role="navigation" aria-label="\uC7A5 \uBC14\uB85C\uAC00\uAE30"></div>
+      <button type="button" class="pt-arccap" id="pt-arccap" data-act="arc-capsule" aria-label="\uB2E4\uC74C \uC7A5"></button>
     </div>
     <div class="pt-tabbar" id="pt-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${tabs}</div>
   </div>`;
@@ -14419,100 +14416,118 @@
   function pageHeight(sc) {
     return sc ? sc.clientHeight || 1 : 1;
   }
-  function nextBarState(labels, idx) {
+  function arcNavState(labels, idx) {
     const list2 = (labels || []).map((s2) => String(s2 || "").replace(/\s+/g, " ").trim());
-    const last = Math.max(0, list2.length - 1);
+    const total = Math.max(1, list2.length);
+    const last = total - 1;
     const i2 = Math.min(last, Math.max(0, Number(idx) || 0));
     const left = last - i2;
+    const label = list2[i2] || "";
     if (left > 0) {
-      const title2 = list2[i2 + 1] || "";
+      const next = list2[i2 + 1] || "";
       return {
         last: false,
         dir: "next",
-        badge: "\u2193",
-        lead: "\uB2E4\uC74C \uC7A5",
-        title: title2,
+        index: i2 + 1,
+        total,
+        label,
+        next,
         leftText: `${left}\uC7A5 \uB0A8\uC74C`,
         target: i2 + 1,
-        aria: `\uB2E4\uC74C \uC7A5 ${title2} \u2014 ${left}\uC7A5 \uB0A8\uC74C`
+        text: `${i2 + 1}/${total} \xB7 ${label} \xB7 ${left}\uC7A5 \uB0A8\uC74C`,
+        aria: `${i2 + 1}\uC7A5 ${label} \u2014 \uB2E4\uC74C \uC7A5 ${next}\uB85C`
       };
     }
-    const title = list2[0] || "";
     return {
       last: true,
       dir: "top",
-      badge: "\u2191",
-      lead: "\uCC98\uC74C\uC73C\uB85C",
-      title,
-      leftText: "\uB9C8\uC9C0\uB9C9 \uC7A5",
+      index: total,
+      total,
+      label,
+      next: list2[0] || "",
+      leftText: "\u2191 \uCC98\uC74C\uC73C\uB85C",
       target: 0,
-      aria: `\uCC98\uC74C\uC73C\uB85C ${title} \u2014 \uB9E8 \uC704\uB85C`
+      text: `${total}/${total} \xB7 ${label} \xB7 \u2191 \uCC98\uC74C\uC73C\uB85C`,
+      aria: `\uCC98\uC74C\uC73C\uB85C ${list2[0] || ""} \u2014 \uB9E8 \uC704\uB85C`
     };
+  }
+  function cubePose(offset) {
+    const off = Number(offset) || 0;
+    const a2 = Math.abs(off);
+    const dir = off === 0 ? 0 : off < 0 ? -1 : 1;
+    if (a2 === 0) return { dx: 0, dy: -14, rot: 0, scale: 1.12, opacity: 1, z: 5, far: false };
+    if (a2 === 1) return { dx: dir * 76, dy: -6, rot: dir * 15, scale: 0.86, opacity: 0.95, z: 4, far: false };
+    if (a2 === 2) return { dx: dir * 122, dy: 22, rot: dir * 27, scale: 0.68, opacity: 0.55, z: 3, far: true };
+    return { dx: dir * 152, dy: 38, rot: dir * 34, scale: 0.52, opacity: 0.3, z: 2, far: true };
+  }
+  function cubeLabelOf(pg, i2) {
+    var _a, _b;
+    const cube = String(((_a = pg == null ? void 0 : pg.dataset) == null ? void 0 : _a.cube) || "").trim();
+    if (cube) return cube;
+    const label = String(((_b = pg == null ? void 0 : pg.dataset) == null ? void 0 : _b.label) || "").trim();
+    const first = label.split(/\s*·\s*/)[0].split(" ")[0];
+    return (first || `${i2 + 1}`).slice(0, 4);
   }
   function mountPaper(app2) {
     var _a;
     const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
     const arc = document.getElementById("pt-arcbar");
-    const bar = document.getElementById("pt-nextbar");
-    if (!sc || !arc || !bar || !arc.classList.contains("on")) return;
+    const deck = document.getElementById("pt-cubedeck");
+    const cap = document.getElementById("pt-arccap");
+    if (!sc || !arc || !deck || !arc.classList.contains("on")) return;
     const pages = Array.from(sc.querySelectorAll(".pt-pg"));
     if (!pages.length) return;
     const view = arc.dataset.arc || app2.tab || "me";
-    const labels = pages.map((pg) => pg.dataset.label || "");
+    const labels = pages.map((pg, i2) => cubeLabelOf(pg, i2));
     const lastPos = Math.max(0, pages.length - 1);
-    const badge = document.getElementById("pt-nb-badge");
-    const lead = document.getElementById("pt-nb-lead");
-    const title = document.getElementById("pt-nb-title");
-    const leftEl = document.getElementById("pt-nb-left");
+    const escAttr = (s2) => String(s2 || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    deck.innerHTML = labels.map((label, i2) => {
+      const full = pages[i2].dataset.label || label;
+      return `<button type="button" class="pt-cube" data-act="jump-page" data-page="${i2}" data-tone="${i2 % 4}" aria-label="${i2 + 1}\uC7A5 ${escAttr(full)} \u2014 \uBC14\uB85C \uAC00\uAE30">${esc(label)}</button>`;
+    }).join("");
+    const cubes = Array.from(deck.querySelectorAll(".pt-cube"));
     let cur = -1;
     const idxNow = () => Math.min(lastPos, Math.max(0, Math.round(sc.scrollTop / pageHeight(sc))));
     const renderArc = () => {
       const idx = idxNow();
       if (idx !== cur) {
         cur = idx;
-        const st2 = nextBarState(labels, idx);
-        if (badge) badge.textContent = st2.badge;
-        if (lead) lead.textContent = st2.lead;
-        if (title) title.textContent = st2.title ? ` \xB7 ${st2.title}` : "";
-        if (leftEl) leftEl.textContent = st2.leftText;
-        bar.classList.toggle("is-last", st2.last);
-        bar.setAttribute("aria-label", st2.aria);
+        cubes.forEach((el2, i2) => {
+          const off = i2 - idx;
+          const p3 = cubePose(off);
+          el2.style.transform = `translate(-50%, 0) translate(${p3.dx}px, ${p3.dy}px) rotate(${p3.rot}deg) scale(${p3.scale})`;
+          el2.style.opacity = String(p3.opacity);
+          el2.style.zIndex = String(p3.z);
+          el2.classList.toggle("is-on", off === 0);
+          el2.classList.toggle("is-far", p3.far);
+          el2.setAttribute("aria-current", off === 0 ? "true" : "false");
+        });
+        if (cap) {
+          const st2 = arcNavState(labels, idx);
+          cap.textContent = st2.text;
+          cap.classList.toggle("is-last", st2.last);
+          cap.setAttribute("aria-label", st2.aria);
+        }
       }
       if (!app2.ui.paperPage) app2.ui.paperPage = {};
       app2.ui.paperPage[view] = idx;
     };
-    let holdTimer = 0;
-    const settle = (ms) => {
-      clearTimeout(holdTimer);
-      holdTimer = setTimeout(() => {
-        holdTimer = 0;
-        renderArc();
-      }, ms);
-    };
     const onScroll = () => {
-      if (holdTimer) {
-        settle(140);
-        return;
-      }
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(renderArc);
     };
     sc.addEventListener("scroll", onScroll, { passive: true });
-    bar.addEventListener("click", () => {
-      const at2 = idxNow();
-      const target = at2 >= lastPos ? 0 : at2 + 1;
-      sc.scrollTo({ top: target * pageHeight(sc), behavior: "smooth" });
-      settle(140);
-    });
     const saved = Math.min(lastPos, ((_a = app2.ui.paperPage) == null ? void 0 : _a[view]) || 0);
     if (saved) sc.scrollTop = saved * pageHeight(sc);
     renderArc();
     window.addEventListener("resize", renderArc);
   }
-  function scrollPaperTo(page2) {
+  function scrollPaperTo(page2, smooth = false) {
     const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
     if (!sc) return;
-    sc.scrollTop = Math.max(0, page2) * pageHeight(sc);
+    const target = Math.max(0, page2) * pageHeight(sc);
+    if (smooth) sc.scrollTo({ top: target, behavior: "smooth" });
+    else sc.scrollTop = target;
   }
 
   // src/ui/paperDetail.js
@@ -17136,6 +17151,20 @@ ${pair2.band.line}
       scrollPaperTo(Number(el2.dataset.no) || 0);
       return;
     }
+    if (act === "jump-page") {
+      scrollPaperTo(Number(el2.dataset.page) || 0, true);
+      return;
+    }
+    if (act === "arc-capsule") {
+      const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
+      if (!sc) return;
+      const total = sc.querySelectorAll(".pt-pg").length;
+      if (!total) return;
+      const at2 = Math.min(total - 1, Math.max(0, Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))));
+      const target = at2 >= total - 1 ? 0 : at2 + 1;
+      sc.scrollTo({ top: target * Math.max(1, sc.clientHeight), behavior: "smooth" });
+      return;
+    }
     if (act === "rel-save") {
       const person = app.state.people.find((x2) => x2.id === el2.dataset.id);
       if (!person) return;
@@ -18173,29 +18202,38 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.2.8",
-    /* v12 종이 지면 검증용 — 지금 화면의 장·다음 장 예고 바·탭 */
+    version: "14.2.9",
+    /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
       const arc = document.getElementById("pt-arcbar");
-      const nb = document.getElementById("pt-nextbar");
+      const cap = document.getElementById("pt-arccap");
       return {
         tab: app.tab,
         homePanel: app.ui.homePanel,
         arcOn: Boolean(arc && arc.classList.contains("on")),
-        remain: (document.getElementById("pt-nb-left") || {}).textContent || "",
-        nextbar: nb ? {
-          badge: (document.getElementById("pt-nb-badge") || {}).textContent || "",
-          lead: (document.getElementById("pt-nb-lead") || {}).textContent || "",
-          title: ((document.getElementById("pt-nb-title") || {}).textContent || "").replace(/^\s*·\s*/, ""),
-          left: (document.getElementById("pt-nb-left") || {}).textContent || "",
-          last: nb.classList.contains("is-last"),
-          aria: nb.getAttribute("aria-label") || ""
+        remain: (cap || {}).textContent || "",
+        capsule: cap ? {
+          text: (cap.textContent || "").trim(),
+          last: cap.classList.contains("is-last"),
+          aria: cap.getAttribute("aria-label") || ""
         } : null,
+        cubes: Array.from(document.querySelectorAll("#pt-cubedeck .pt-cube")).map((b2) => ({
+          page: Number(b2.dataset.page) || 0,
+          label: (b2.textContent || "").trim(),
+          act: b2.dataset.act || "",
+          on: b2.classList.contains("is-on"),
+          far: b2.classList.contains("is-far"),
+          transform: b2.style.transform || "",
+          opacity: b2.style.opacity || "",
+          aria: b2.getAttribute("aria-label") || ""
+        })),
         page: sc ? Math.round(sc.scrollTop / Math.max(1, sc.clientHeight)) : 0,
         pages: sc ? Array.from(sc.querySelectorAll(".pt-pg")).map((pg) => ({
           no: Number(pg.dataset.page) || 0,
           label: pg.dataset.label || "",
+          cube: pg.dataset.cube || "",
+          hasShare: Boolean(pg.querySelector(".pt-share")),
           h: pg.clientHeight,
           scrollH: pg.scrollHeight,
           over: pg.scrollHeight > pg.clientHeight + 1,
@@ -18205,8 +18243,8 @@ ${pair2.band.line}
         tiles: []
       };
     },
-    paperScroll: (n2) => {
-      scrollPaperTo(n2);
+    paperScroll: (n2, smooth) => {
+      scrollPaperTo(n2, Boolean(smooth));
       return true;
     },
     homePanel: () => app.ui.homePanel,

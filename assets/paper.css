@@ -342,28 +342,40 @@
 .pt-seo-k { color: var(--pt-muted); font-weight: 800; width: 100%; font-size: 10px; letter-spacing: .04em; }
 .pt-seo-links a { color: #57534e; text-decoration: underline; text-underline-offset: 2px; }
 
-/* 결과 화면 큰 공유 CTA */
+/* 결과 화면 큰 공유 CTA — v14.2.9 2줄 압축 (각 탭 맨 마지막 장 하단에만)
+   1줄 [📸 결과 저장(검정)] [💬 카톡 공유(#fee500)] 반반 ·
+   2줄 [🔗 초대 링크][🔗 링크 복사][🖼 미리보기] 3등분 */
 .pt-share { display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
-.pt-share-hero {
-  width: 100%; border: 2px solid var(--pt-ink); border-radius: 14px; background: var(--pt-ink); color: #fff;
-  font-family: inherit; font-size: 14.5px; font-weight: 900; line-height: 1.25; padding: 10px 12px;
-  display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
-  box-shadow: 0 4px 0 var(--pt-chemi);
+.pt-share .pt-share-sub { display: flex; gap: 6px; align-items: stretch; }
+.pt-share-row1 .pt-share-hero,
+.pt-share-row1 .pt-share-kakao {
+  flex: 1 1 0; min-width: 0; padding: 9px 8px; border-radius: 13px;
+  font-family: inherit; font-size: 13.5px; font-weight: 900; line-height: 1.25;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
 }
-.pt-share.me .pt-share-hero { box-shadow: 0 4px 0 var(--pt-me); }
-.pt-share.today .pt-share-hero { box-shadow: 0 4px 0 #2563eb; }
-.pt-share.todaychemi .pt-share-hero { box-shadow: 0 4px 0 #7c3aed; }
-.pt-share-hero:active { transform: translate(1px, 1px); box-shadow: none; }
-.pt-share-sub { display: flex; gap: 7px; }
-.pt-share-subbtn {
-  flex: 1; min-width: 0; border: 1.5px solid var(--pt-ink); background: var(--pt-card); color: var(--pt-ink);
-  border-radius: 10px; padding: 8px 5px; font-family: inherit; font-size: 11.5px; font-weight: 800;
+.pt-share-row1 .pt-share-hero {
+  border: 2px solid var(--pt-ink); background: var(--pt-ink); color: #fff;
+  box-shadow: 0 3px 0 #2563eb;
+}
+.pt-share.me .pt-share-row1 .pt-share-hero { box-shadow: 0 3px 0 var(--pt-me); }
+.pt-share.today .pt-share-row1 .pt-share-hero { box-shadow: 0 3px 0 #2563eb; }
+.pt-share.todaychemi .pt-share-row1 .pt-share-hero { box-shadow: 0 3px 0 #7c3aed; }
+.pt-share-row1 .pt-share-kakao {
+  border: 2px solid var(--pt-ink); background: #fee500; color: var(--pt-ink);
+  box-shadow: 0 3px 0 rgba(41, 37, 36, .22);
+}
+.pt-share-row1 button:active { transform: translate(1px, 1px); box-shadow: none; }
+.pt-share-row2 .pt-share-subbtn {
+  flex: 1 1 0; min-width: 0; border: 1.5px solid var(--pt-ink); background: var(--pt-card); color: var(--pt-ink);
+  border-radius: 10px; padding: 7px 4px; font-family: inherit; font-size: 11px; font-weight: 800;
   line-height: 1.25; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.pt-share-subbtn:active { transform: translate(1px, 1px); }
-/* v14.2.6 — 카톡 공유(카카오 노랑) · 링크 복사 한 줄 */
+.pt-share-row2 .pt-share-subbtn:active { transform: translate(1px, 1px); }
 .pt-share-kakao { background: #fee500; }
-.pt-share-sns .pt-share-subbtn { font-weight: 800; }
+
+/* v14.2.9 — 마지막 장은 공유 블록 아래로 반원 큐브 아치가 들어올 자리를 남긴다 */
+.pt-pg:last-child { padding-bottom: calc(var(--pt-pad-b) + 24px); }
 
 
 /* ── 내 사주 · 케미 지면 ─────────────────────────────────── */
@@ -531,12 +543,12 @@
 /* ── 빈 상태 ─────────────────────────────────────────────── */
 .pt-empty { min-height: clamp(150px, 26vh, 220px); display: flex; flex-direction: column; justify-content: center; }
 
-/* ── v14.1.5 — 하단 5탭 바로 위 '다음 장 예고' 바 (01-next-bar 시안) ──
-   아치 타일과 `1 / 4 · 오늘 · 3장 남음` 알약을 대신한다.
-   종이 톤 · 잉크 2px 테두리 / 왼쪽 노란 ↓ 배지 + `다음 장 · {다음 장 제목}`(노란 형광펜 밑줄)
-   + 오른쪽 노란 `{n}장 남음` 알약. 마지막 장이면 ↑ · `처음으로 · {첫 장 제목}` · `마지막 장`. */
+/* ── v14.2.9 — 반원 아치형 큐브 장 네비게이션 (v14.1.5 전체 너비 예고 바 대체) ──
+   하단 5탭 바로 위, 반원 호를 따라 장별 큐브가 놓인다. 현재 장 큐브가 중앙 위로 크게 올라오고
+   좌우 큐브는 호를 따라 내려가며 기울어진다. 아래 캡슐은 `1/4 · 오늘 · 3장 남음`.
+   아치 바깥 빈 영역은 pointer-events: none — 뒤쪽 카드 클릭을 막지 않는다. */
 .pt-arcbar {
-  position: absolute; left: 14px; right: 14px; bottom: 68px; z-index: 8;
+  position: absolute; left: 0; right: 0; bottom: 66px; height: 184px; z-index: 8;
   display: none; pointer-events: none;
 }
 /* 하단 탭 바 아래로 지면이 비치지 않게 종이 한 줄을 더 깔아 둔다 */
@@ -545,36 +557,39 @@
   height: calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--pt-bg); z-index: 5;
 }
 .pt-arcbar.on { display: block; }
-.pt-nextbar {
-  width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 9px;
-  background: #fffefa; border: 2px solid var(--pt-ink); border-radius: 15px;
-  box-shadow: 3px 4px 0 rgba(41, 37, 36, .22), 0 0 0 4px rgba(254, 240, 138, .55);
-  font-family: 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: var(--pt-ink); text-align: left; transform: rotate(-.5deg); cursor: pointer;
-  pointer-events: auto; -webkit-appearance: none; appearance: none;
-}
-.pt-nextbar:active {
-  transform: translate(1px, 1px) rotate(0deg);
-  box-shadow: 1px 1px 0 rgba(41, 37, 36, .2), 0 0 0 4px rgba(254, 240, 138, .55);
-}
-.pt-nb-badge {
-  flex: none; width: 32px; height: 32px; border-radius: 50%;
-  background: #fef08a; border: 1.8px solid var(--pt-ink); box-shadow: 1.5px 2px 0 rgba(41, 37, 36, .25);
+.pt-cubedeck { position: absolute; inset: 0; pointer-events: none; }
+.pt-cube {
+  position: absolute; left: 50%; bottom: 30px; width: 56px; height: 56px; padding: 0;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Apple SD Gothic Neo', -apple-system, sans-serif;
-  font-size: 19px; font-weight: 900; line-height: 1; color: var(--pt-ink);
+  border: 2px solid var(--pt-ink); border-radius: 17px;
+  background: var(--pt-water-bg); color: var(--pt-ink);
+  font-family: 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 12px; font-weight: 900; letter-spacing: -.03em; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; cursor: pointer; pointer-events: auto;
+  -webkit-appearance: none; appearance: none;
+  box-shadow: 2px 3px 0 rgba(41, 37, 36, .22);
+  transform: translate(-50%, 0);
+  transform-origin: 50% 100%;
+  transition: transform .34s cubic-bezier(.22, .9, .32, 1.08), opacity .28s ease, box-shadow .28s ease;
+  will-change: transform, opacity;
+  z-index: 1;
 }
-.pt-nb-text {
-  flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 800;
-  letter-spacing: -.01em; line-height: 1.25; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
+.pt-cube[data-tone="1"] { background: var(--pt-earth-bg); }
+.pt-cube[data-tone="2"] { background: var(--pt-wood-bg); }
+.pt-cube[data-tone="3"] { background: var(--pt-fire-bg); }
+.pt-cube.is-on { border-width: 2.5px; box-shadow: 0 5px 0 rgba(41, 37, 36, .26), 0 0 0 4px rgba(254, 240, 138, .55); }
+.pt-cube.is-far { box-shadow: 1px 2px 0 rgba(41, 37, 36, .16); }
+.pt-cube:active { filter: brightness(.95); }
+.pt-arccap {
+  position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%);
+  pointer-events: auto; cursor: pointer; -webkit-appearance: none; appearance: none;
+  background: #fffefa; color: var(--pt-ink); border: 1.5px solid var(--pt-ink); border-radius: 99px;
+  padding: 3px 11px; font-family: 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 10.5px; font-weight: 900; letter-spacing: -.01em; line-height: 1.25; white-space: nowrap;
+  box-shadow: 1.5px 2px 0 rgba(41, 37, 36, .2);
 }
-.pt-nb-text b { font-weight: 900; background: linear-gradient(transparent 58%, #fde047 58%); padding: 0 1px; }
-.pt-nb-left {
-  flex: none; margin-left: auto; font-size: 10.5px; font-weight: 900; line-height: 1.2;
-  background: #fef08a; border: 1.5px solid var(--pt-ink); border-radius: 99px;
-  padding: 3px 7px; white-space: nowrap; color: var(--pt-ink);
-}
+.pt-arccap.is-last { background: #fef08a; }
+.pt-arccap:active { transform: translate(-51%, 1px); }
 
 /* ── 하단 고정 5탭 — 홈 · 오늘 · 내사주 · 오늘케미 · 케미궁합 (390px에서 라벨 한 줄) ── */
 .pt-tabbar {
@@ -935,7 +950,7 @@
 #sheet-root .pd-actions .btn { margin-top: 0; }
 
 #toast.toast-arc {
-  bottom: calc(68px + 58px) !important;
+  bottom: calc(66px + 172px) !important;
 }
 
 #toast {
@@ -1002,18 +1017,19 @@
   .pt-privacy { padding: 5px 8px; font-size: 11px; margin-bottom: 8px; }
   .pt-preview { margin-top: 8px; padding: 9px 11px; }
   .pt-pv-t { font-size: 12px; }
-  .pt-share { gap: 3px; }
-  .pt-share-hero { padding: 5px 8px; font-size: 13px; border-radius: 12px; }
-  .pt-share-subbtn { padding: 4px 4px; font-size: 10.5px; }
+  .pt-share { gap: 4px; }
+  .pt-share-row1 .pt-share-hero, .pt-share-row1 .pt-share-kakao { padding: 6px 8px; font-size: 12.5px; border-radius: 12px; }
+  .pt-share-row2 .pt-share-subbtn { padding: 5px 4px; font-size: 10px; }
   .pt-pg[data-page="1"] .pt-grid2 .pt-hand-corner { display: none; }
   /* 짧은 화면 — 설명 카드는 접고 알맹이 카드만 남긴다 (v13) */
   .pt-hideshort { display: none !important; }
   /* 짧은 화면 — 예고 바를 조금 낮춰(42px) 지면 아래 여백을 132px로 잡는다 (v14.1.5) */
+  /* 짧은 화면 — 반원 큐브를 조금 줄이고 마지막 장 아래 여백을 넓힌다 (v14.2.9) */
   .pt-phone { --pt-pad-b: 132px; }
-  .pt-nextbar { gap: 7px; padding: 5px 8px; border-radius: 13px; }
-  .pt-nb-badge { width: 28px; height: 28px; font-size: 16px; }
-  .pt-nb-text { font-size: 12.5px; }
-  .pt-nb-left { font-size: 10px; padding: 2px 6px; }
+  .pt-pg:last-child { padding-bottom: 176px; }
+  .pt-arcbar { bottom: 62px; height: 172px; }
+  .pt-cube { width: 50px; height: 50px; bottom: 26px; border-radius: 15px; font-size: 11px; }
+  .pt-arccap { font-size: 10px; padding: 2px 9px; bottom: 1px; }
 }
 
 /* ════════════════════════════════════════════════════════════
