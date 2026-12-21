@@ -18,9 +18,9 @@ import { STEM_IMAGE } from '../content/sajuReport.js';
 import { RELATIONS, relationOf, voiceLabelFor, relationSelectHtml } from '../content/relation.js';
 import { dayOf } from '../core/calendarMonth.js';
 import { pairView } from './views.js';
-import { basicDeckOf, detailDeckOf, familyMetaOf } from '../content/pairDetail.js';
+import { basicDeckOf, detailDeckOf, familyMetaOf, pairDayStory } from '../content/pairDetail.js';
 import { calcBasis } from './evidence.js';
-import { todaySelfBasicDeck, todaySelfDetailDeck } from '../core/todayHub.js';
+import { todaySelfStory, todaySelfSceneDeck, todaySelfDetailDeck } from '../core/todayHub.js';
 import { safe, clip } from './feed.js';
 import * as d from './dom.js';
 
@@ -492,11 +492,11 @@ function calGrid(app, cal, sel) {
   return `<div class="pt-cal">${head}${cells}</div>`;
 }
 
-/* ── 오늘 탭 (v14.5.1) — 4장 큐브: 오늘 → 일상팁 → 속사정 → 공유 ────── */
+/* ── 오늘 탭 (v14.6.0 B안) — 4장 큐브: 오늘(하루 전체 이야기) → 일상팁(4장면) → 속사정(6가지) → 공유 ── */
 
 const TODAY_CIRC = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
 
-/** 1장 — 오늘 총점 · 한 줄 요약 · 오전/오후/밤 기분 · 오늘 챙길 것 3개 */
+/** 1장 — 오늘 총점 · 한 줄 요약 · 오늘 내 하루 전체 이야기(원인→현상→남는 법) · 오전/오후/밤 기분 · 오늘 챙길 것 3개 */
 function todayScorePage(app) {
   const h = app.todayHub;
   const el = app.today?.stemElement || app.sajuDetail.dayElement || '수';
@@ -504,6 +504,7 @@ function todayScorePage(app) {
   const timeRows = hubItem(app, 'day', 'time').rows || [];
   const checks = (h.chapters.find((c) => c.key === 'night')?.items || [])
     .find((i) => i.key === 'checks')?.checks || [];
+  const story = todaySelfStory(app);
 
   return `<section class="pt-pg pt-grain" data-page="1" data-label="오늘" data-cube="오늘">
     ${topRow('오늘', dateSide(`${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()} ${WEEK[app.todayDate.getDay()]}요일 · ${h.iljinLabel}`))}
@@ -511,7 +512,10 @@ function todayScorePage(app) {
       ${lab(`오늘의 기운 · ${elLab(el)}의 날`, EL_INK[el] || '')}
       <div class="pt-score">${h.score}<span>점</span></div>
       <div class="pt-big">${es(clip(h.summary.headline || h.summary.line, 34))}</div>
-      <div class="pt-sub">${es(clip(h.summary.line, 64))}</div>
+      <div class="pt-story" data-story="today">
+        <div class="pt-story-k">오늘 내 하루 전체 이야기</div>
+        <div class="pt-story-t">${es(story)}</div>
+      </div>
       <div class="pt-tags"><span class="pt-chip">${es(h.tierWord)}</span><span class="pt-chip">${decMark(dec.code)} ${es(dec.label)}</span></div>
       <div class="pt-hand-corner pt-hand-left">${hand(clip(h.amulet, 16), 17)}</div>
       <div class="pt-tags">${chip('사주 근거', 'open-why', 'data-why="today-1"')}</div>`,
@@ -551,48 +555,50 @@ function todayDeckCard(it, opt = {}) {
   });
 }
 
-/** 2장 — 오늘 일상팁 8가지 (8가지 모두 펼쳐서 보기 팝업) */
+/** 2장 — 하루 시간선 4장면 (4장면 모두 펼쳐서 보기 팝업 · 2×2) */
 function todayBasicPage(app) {
   const h = app.todayHub;
-  const deck = todaySelfBasicDeck(app);
+  const deck = todaySelfSceneDeck(app);
   const dec = h.summary.decision || {};
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
   const wd = WEEK[app.todayDate.getDay()];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="오늘 일상팁 8가지" data-cube="일상팁">
-    ${topRow('오늘 일상팁 8가지', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="오늘 일상팁 4장면" data-cube="일상팁">
+    ${topRow('오늘 일상팁 · 하루 4장면', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
     <div class="pt-strip">
       <span class="pt-chip on">${es(h.tierWord)}</span>
       <span class="pt-chip">오늘 ${h.score}점</span>
       <span class="pt-chip">${decMark(dec.code)} ${es(dec.label)}</span>
-      ${hand('8종이 매일 새로 나와요', 14.5)}
+      ${hand('4장면이 매일 새로 나와요', 14.5)}
     </div>
-    ${deck.map((it, i) => todayDeckCard(it, {
-      tilt: i % 2 === 0 ? 'l2' : 'r2',
-      cls: it.big ? 'pt-hcard' : 'pt-third',
-    })).join('')}
-    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">8종 모두 눌러서 더 깊이 볼 수 있어요</span></div>
+    <div class="pt-grid2 pt-quad pt-scenes">
+      ${deck.map((it, i) => todayDeckCard(it, {
+        tilt: i % 2 === 0 ? 'l2' : 'r2',
+        cls: it.no === 3 ? 'pt-third pt-hcard' : 'pt-third',
+      })).join('')}
+    </div>
+    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">4장면 모두 눌러서 스토리로 볼 수 있어요</span></div>
   </section>`;
 }
 
-/** 3장 — 내 사주 속사정 10가지 (10가지 모두 펼쳐서 보기 팝업 · 자물쇠·결제 없음) */
+/** 3장 — 오늘을 만든 속사정 6가지 (6가지 모두 펼쳐서 보기 팝업 · 자물쇠·결제 없음) */
 function todaySelfDetailPage(app) {
   const h = app.todayHub;
   const deck = todaySelfDetailDeck(app);
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
   const wd = WEEK[app.todayDate.getDay()];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="내 사주 속사정 10가지" data-cube="속사정">
-    ${topRow('내 사주 속사정 10가지', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="내 사주 속사정 6가지" data-cube="속사정">
+    ${topRow('내 사주 속사정 6가지', dateSide(`${md} ${wd}요일 · ${h.iljinLabel}`))}
     <div class="pt-detailbar">
       <span class="pt-tape" aria-hidden="true"></span>
-      <div class="pt-detailbar-title">내 사주 × 오늘 일진 <em>·</em> 10가지 속사정</div>
+      <div class="pt-detailbar-title">내 사주 × 오늘 일진 <em>·</em> 6가지 속사정</div>
       <div class="pt-detailbar-sub">${es(`${h.dateLabel} · ${h.iljinLabel} · ${h.tierWord} ${h.score}점`)}</div>
     </div>
     <div class="pt-pstrip">
       <span class="pt-chip on">${es(h.tierWord)}</span>
       <span class="pt-chip">오늘 ${h.score}점</span>
-      ${hand('10종 모두 무료로 열려 있어요', 14)}
+      ${hand('6가지 모두 무료로 열려 있어요', 14)}
     </div>
     ${deck.map((it, i) => card(`<div class="pt-dhead">
       <span class="pt-dtitle">${TODAY_CIRC[i] || it.no} ${es(it.title)}</span>
@@ -866,6 +872,7 @@ function pairTodayPage(app) {
   const v = pairView(app);
   const { pair, a, b, daily, golden } = v;
   const sh = daily.scoreShift || {};
+  const story = pairDayStory(app, v);
 
   return `<section class="pt-pg pt-grain" data-page="1" data-label="오늘 온도차" data-cube="오늘">
     ${topRow(daily.pageLabel, dateSide(`${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()} · 나 × ${b.name}`))}
@@ -878,6 +885,10 @@ function pairTodayPage(app) {
         <i class="pt-shift-ar" aria-hidden="true">→</i>
         <b class="pt-shift-v ${sh.dir || 'same'}">오늘 ${pair.todayScore}점</b>
         <em class="pt-shift-d ${sh.dir || 'same'}">${es(sh.label || '')}</em>
+      </div>
+      <div class="pt-story" data-story="todaychemi">
+        <div class="pt-story-k">오늘 둘 사이 하루 이야기</div>
+        <div class="pt-story-t">${es(story)}</div>
       </div>
       <div class="pt-sub">${es(clip(daily.scoreWhy, 78))}</div>
       <div>${hand(golden ? `${daily.timeLabel} ${golden}` : daily.gapWord, 16)}</div>
@@ -913,18 +924,18 @@ function pairTodayPage(app) {
   </section>`;
 }
 
-/** 2장 — 오늘 일상팁 8가지: 오늘 둘의 온도차 스토리 · 시간대 · 한 끼 · 가볼 곳 · 화제·톡 · 칭찬 · 피할 말 · 내일 미리보기 (v14.4.0) */
+/** 2장 — 하루 시간선 4장면: 오늘 둘의 온도차와 첫 호흡 · 화제와 한 끼·장소 · 칭찬과 피할 말 · 오늘 밤과 내일 (v14.6.0) */
 function pairBasicPage(app) {
   const v = pairView(app);
-  const { a, b, rel, pair, daily } = v;
+  const { b, rel, pair, daily } = v;
   const topics = paperTopics(app);
   const idx = (app.ui.topicIdx || 0) % Math.max(1, topics.length);
   const topic = topics[idx] || daily.topic;
-  const [b1, b2, b3, b4, b5, b6, b7, b8] = basicDeckOf(app, v, { topic });
+  const [b1, b2, b3, b4] = basicDeckOf(app, v, { topic });
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
   const wd = WEEK[app.todayDate.getDay()];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="오늘 일상팁 8가지" data-cube="일상팁">
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="오늘 일상팁 4장면" data-cube="일상팁">
     <div class="pt-top">
       <span class="pt-title">오늘 케미</span>
       <span class="pt-date">${es(`${md} ${wd}요일 · 나 × ${b.name}`)}</span>
@@ -933,79 +944,56 @@ function pairBasicPage(app) {
       <span class="pt-chip on">${es(rel)}</span>
       <span class="pt-chip">오늘 ${pair.todayScore}점</span>
       <span class="pt-chip">기본 궁합 ${pair.score}점</span>
-      ${hand('8종이 매일 새로 나와요', 14.5)}
+      ${hand('4장면이 매일 새로 나와요', 14.5)}
     </div>
     ${card(`${tape('left:18px;top:-11px;transform:rotate(-5deg)')}
       ${sticker('오늘!', 'right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3')}
-      ${lab('① 오늘 둘의 온도차 스토리', '#1d4ed8')}
+      ${lab(`① ${b1.title}`, '#1d4ed8')}
       <div class="pt-big">${b1.big}</div>
       <div class="pt-sub">${es(b1.sub)}</div>
-      <div class="pt-tags">${b1.tags.map((t) => `<span class="pt-chip">${es(t)}</span>`).join('')}</div>`,
+      <div class="pt-tags">${b1.tags.map((t) => `<span class="pt-chip">${es(t)}</span>`).join('')}</div>
+      ${b1.hand ? `<div class="pt-handcenter" style="margin-top:4px">${hand(b1.hand, 14)}</div>` : ''}`,
     { tilt: 'l2', cls: 'pt-hcard', tap: 'basic-1', style: 'background:var(--pt-water-bg)' })}
     <div class="pt-grid2 pt-quad">
-      ${card(`${lab('② 황금 · 조심 시간대')}
-        <div class="pt-dmid">${es(b2.mid)}</div>
+      ${card(`${lab(`② ${b2.title}`, 'var(--pt-earth)')}
+        <div class="pt-big pt-quote" id="pt-topic">${es(b2.mid)}</div>
+        <div class="pt-say">${es(b2.say)}</div>
         <div class="pt-sub">${es(b2.sub)}</div>
-        ${hand(b2.hand, 14)}`,
+        <div class="pt-tags">${chip('다른 주제 ↻', 'topic-shuffle')}${chip('톡 그대로 복사', 'copy-first', `data-text="${d.esc(b2.copySay)}"`)}</div>`,
     { tilt: 'l2', cls: 'pt-third', tap: 'basic-2', style: 'background:var(--pt-wood-bg)' })}
-      ${card(`${lab('③ 같이 먹을 한 끼 · 한 잔', 'var(--pt-earth)')}
-        <div class="pt-dmid">${es(b3.mid)}</div>
+      ${card(`${lab(`③ ${b3.title}`, '#1d4ed8')}
+        <div class="pt-big pt-quote">${es(b3.mid)}</div>
         <div class="pt-sub">${es(b3.sub)}</div>
-        ${hand(b3.hand, 14)}`,
+        ${hand(b3.hand, 13)}`,
     { tilt: 'r2', cls: 'pt-third', tap: 'basic-3', style: 'background:var(--pt-earth-bg)' })}
     </div>
-    <div class="pt-grid2 pt-quad">
-      ${card(`${lab('④ 같이 가볼 곳 · 30분 활동')}
-        <div class="pt-dmid">${es(b4.mid)}</div>
-        <div class="pt-sub">${es(b4.sub)}</div>
-        ${hand(b4.hand, 14)}`,
-    { tilt: 'l2', cls: 'pt-third', tap: 'basic-4' })}
-      ${card(`${lab('⑤ 대화 화제 · 바로 보낼 톡', '#1d4ed8')}
-        <div class="pt-big pt-quote" id="pt-topic">${es(b5.mid)}</div>
-        <div class="pt-say">${es(b5.say)}</div>
-        <div class="pt-tags">${chip('다른 주제 ↻', 'topic-shuffle')}${chip('톡 그대로 복사', 'copy-first', `data-text="${d.esc(b5.copySay)}"`)}</div>
-        ${hand(b5.hand, 13)}`,
-    { tilt: 'r2', cls: 'pt-third', tap: 'basic-5', style: 'background:var(--pt-water-bg)' })}
-    </div>
-    <div class="pt-grid2 pt-quad">
-      ${card(`${lab('⑥ 채워줄 빈칸 · 칭찬', 'var(--pt-earth)')}
-        <div class="pt-dmid">${es(b6.mid)}</div>
-        <div class="pt-sub">${es(b6.sub)}</div>
-        ${hand(b6.hand, 14)}`,
-    { tilt: 'l2', cls: 'pt-third', tap: 'basic-6' })}
-      ${card(`${lab('⑦ 피할 말 · 조심 장면', '#b91c1c')}
-        <div class="pt-dmid">${es(b7.mid)}</div>
-        <div class="pt-sub">${es(b7.sub)}</div>
-        ${hand(b7.hand, 14)}`,
-    { tilt: 'r2', cls: 'pt-third', tap: 'basic-7', style: 'background:var(--pt-fire-bg)' })}
-    </div>
     ${card(`${sticker('내일!', 'right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3')}
-      ${lab('⑧ 내일 케미 미리보기')}
-      <div class="pt-big">${es(b8.dateLine)}<br>${es(b8.head)}</div>
-      <div class="pt-sub">${es(b8.sub)}</div>
-      <div class="pt-tags">${b8.tags.map((t) => `<span class="pt-chip">${es(t)}</span>`).join('')}</div>`,
-    { tilt: 'l2', cls: 'pt-hcard', tap: 'basic-8', style: 'background:var(--pt-wood-bg)' })}
-    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">8종 모두 눌러서 더 깊이 볼 수 있어요</span></div>
+      ${lab(`④ ${b4.title}`)}
+      <div class="pt-big">${es(b4.dateLine)}<br>${es(b4.head)}</div>
+      <div class="pt-sub">${es(b4.sub)}</div>
+      <div class="pt-tags">${b4.tags.map((t) => `<span class="pt-chip">${es(t)}</span>`).join('')}</div>`,
+    { tilt: 'l2', cls: 'pt-hcard', tap: 'basic-4', style: 'background:var(--pt-wood-bg)' })}
+    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">4장면 모두 눌러서 스토리로 볼 수 있어요</span></div>
   </section>`;
 }
 
-/** 3장 — 둘만의 속사정 10가지: 13종 관계에 맞춰 자동 전환 (v14.4.0 · 자물쇠·가격 없이 전부 열림) */
+/** 3장 — 둘 사이 속사정 6가지: 13종 관계에 맞춰 자동 전환 (v14.6.0 · 자물쇠·가격 없이 전부 열림) */
 function pairDetailPage(app) {
   const v = pairView(app);
   const { a, b, pair } = v;
   const meta = familyMetaOf(v.rel);
   const items = detailDeckOf(app, v);
   const md = `${app.todayDate.getMonth() + 1}.${app.todayDate.getDate()}`;
-  const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+  const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥'];
 
-  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="둘만의 속사정" data-cube="속사정">
+  return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="${es(meta.heading)}" data-cube="속사정">
     <div class="pt-top">
       <span class="pt-title">${es(meta.heading)}</span>
       <span class="pt-date">${es(`${md} · ${a.name} × ${b.name}`)}</span>
     </div>
     <div class="pt-detailbar">
       <span class="pt-tape" aria-hidden="true"></span>
-      <div class="pt-detailbar-title">${es(meta.line)} <em>·</em> 십성×취향 조합</div>
+      <div class="pt-detailbar-title">${es(meta.line)}</div>
       <div class="pt-detailbar-sub">${es(meta.sectionSub)}</div>
     </div>
     <div class="pt-pstrip">
@@ -1348,7 +1336,7 @@ export function mountPaper(app) {
   const cubes = Array.from(deck.querySelectorAll('.pt-cube'));
   let cur = -1;
 
-  /* v14.4.0 — 장마다 높이가 달라도(일상팁 8가지·속사정 10가지는 길다) 각 장의 위쪽 위치로 현재 장을 찾는다 */
+  /* v14.4.0 — 장마다 높이가 달라도(일상팁 4장면·속사정 6가지는 길다) 각 장의 위쪽 위치로 현재 장을 찾는다 */
   const topOf = (pg) => {
     const scRect = sc.getBoundingClientRect();
     return Math.max(0, Math.round(pg.getBoundingClientRect().top - scRect.top + sc.scrollTop));

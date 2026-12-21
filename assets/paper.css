@@ -1141,6 +1141,7 @@ body.leg-open { overflow: hidden; }
 .pt-sc[data-sc="todaychemi"] { scroll-snap-type: none; }
 .pt-sc[data-sc="todaychemi"] > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
 .pt-sc[data-sc="todaychemi"] > .pt-pg.pt-pg-tall { min-height: 0; padding-bottom: 34px; }
+/* v14.6.0 — B안 스토리텔링 규칙은 아래에 추가 */
 /* v14.5.1 — 오늘 탭도 4장 큐브(일상팁·속사정 장이 길다)라 오늘케미처럼 이어서 스크롤한다 */
 .pt-sc[data-sc="today"] { scroll-snap-type: none; }
 .pt-sc[data-sc="today"] > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
@@ -1194,3 +1195,17 @@ body.leg-open { overflow: hidden; }
   .pt-detailbar { padding: 11px 11px 9px; }
   .pt-detailbar-title { font-size: 13px; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   v14.6.0 — B안 스토리텔링: 1장 오늘 하루 전체 이야기 · 2장 하루 시간선 4장면(2×2) · 3장 속사정 6가지
+   ========================================================== */
+.pt-story {
+  margin: 7px 0 6px; padding: 8px 10px;
+  background: rgba(255, 255, 255, .74);
+  border: 1.5px dashed rgba(41, 37, 36, .38); border-radius: 10px;
+}
+.pt-story-k { font-size: 10px; font-weight: 900; letter-spacing: .02em; color: var(--pt-earth); margin-bottom: 3px; }
+.pt-story-t { font-size: 12.6px; font-weight: 800; line-height: 1.62; color: var(--pt-ink); word-break: keep-all; }
+.pt-grid2.pt-scenes { align-items: stretch; }
+.pt-grid2.pt-scenes > .pt-card { display: flex; flex-direction: column; min-width: 0; }
+.pt-grid2.pt-scenes > .pt-card .pt-tags { margin-top: auto; padding-top: 4px; }

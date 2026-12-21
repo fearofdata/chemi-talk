@@ -1,5 +1,6 @@
 /**
- * 오늘 탭 — 내 사주 일상팁 8가지 · 속사정 10가지 (v14.5.1)
+ * 오늘 탭 — B안 스토리텔링 (v14.6.0)
+ *   1장 오늘 내 하루 전체 이야기(원인 → 현상 → 남는 법) · 2장 하루 시간선 4장면 · 3장 오늘을 만든 속사정 6가지
  *
  *  계산 재료는 전부 core 가 이미 낸 값만 쓴다:
  *    app.me · app.sajuDetail · app.self · app.today(일진) · app.todayFortune · app.todayHub · app.dailyWellbeing
@@ -21,34 +22,33 @@ const BR_MAIN = { 자: '계', 축: '기', 인: '갑', 묘: '을', 진: '무', �
 const DEC_MARK = { O: '○', X: '×', '△': '△' };
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
 
-export const TODAY_BASIC_TITLES = [
-  '일·결정', '돈·소비', '말·대인', '몸·컨디션', '집중 시간', '행운 3종', '인간관계', '밤 마무리',
+export const TODAY_SCENE_TITLES = [
+  '오전 · 머리가 맑고 일이 풀리는 시간',
+  '오후 · 말이 짧아지고 지갑이 흔들리는 고비',
+  '사람·자리 · 오늘 나를 살리는 쪽',
+  '밤 · 오늘을 접고 내일로 넘기는 법',
 ];
-export const TODAY_BASIC_SUBS = [
-  '오늘 승부 볼 일과 미룰 일',
-  '지갑 열리는 순간 vs 돈 모이는 자리',
-  '오늘 잘 먹히는 말투와 삼갈 말',
-  '오늘 컨디션·피로 포인트·잘 맞는 한 입',
-  '하루 중 기운이 가장 또렷한 골든타임',
-  '오늘의 색·방향·장소',
-  '오늘 끌리는 사람 vs 실제로 도움 되는 사람',
-  '잠들기 전 비울 생각 하나와 오늘의 부적',
+export const TODAY_SCENE_SUBS = [
+  '하루의 문을 여는 오전, 결정과 집중이 붙는 때',
+  '말투가 날카로워지고 결제 버튼이 가까워지는 시간',
+  '사람과 몸과 행운 — 오늘 나를 채워주는 쪽',
+  '잠들기 전 한 줄과 내일로 이어지는 한 걸음',
 ];
-export const TODAY_DETAIL_TITLES = [
-  '용신 · 부족한 기운', '십성 작용', '합 · 충 · 형', '귀인 · 신살', '공망 체크',
-  '협상 · 보고', '연애 · 썸', '지출 · 투자', '멘탈 · 감정', '내일 예고',
+export const TODAY_REASON_TITLES = [
+  '오늘 내 하루를 움직인 중심 기운',
+  '오늘 변수나 헛수고가 생긴 이유',
+  '오늘 뜻밖에 나를 도운 기운',
+  '말·협상이 먹히는 방식과 예민 포인트',
+  '돈·큰 결정, 오늘 해도 될까',
+  '내일 기운으로 넘어가는 예고',
 ];
-export const TODAY_DETAIL_SUBS = [
-  '오늘 일진이 부족한 기운을 채우는지, 넘치는 기운을 더 얹는지',
-  '오늘 들어온 십성이 내 일상에 일으키는 사건',
-  '오늘 일진이 내 사주 네 기둥 중 어느 곳을 흔드는지',
-  '천을귀인·도화·역마·화개 등 오늘 켜지는 살과 활용법',
-  '오늘 비어 있는 칸(공망)이 걸려서 헛수고하기 쉬운 영역',
-  '오늘 윗사람·거래처·동료 설득이 먹히는 방식',
-  '오늘 상대에게 내가 어떻게 비치는지, 먼저 움직일 타이밍',
-  '충동결제 주의 구간과 큰돈 결정 가능 여부',
-  '오늘 유독 예민해지는 트리거와 풀어내는 법',
-  '내일 일진으로 넘어갈 때 오늘 밤 미리 챙길 1가지',
+export const TODAY_REASON_SUBS = [
+  '오늘 들어온 십성과 내게 채워진 기운',
+  '일진이 흔드는 기둥과 비어 있는 칸',
+  '오늘 켜지는 살과 귀인 활용법',
+  '설득의 순서와 욱하는 지점',
+  '충동결제 주의 구간과 큰 결정 신호',
+  '오늘 남는 여운과 내일 일진',
 ];
 
 /* ── 조사·씨앗 도우미 ─────────────────────────────────────── */
@@ -338,8 +338,9 @@ export function todaySelfCtx(app) {
   };
 }
 
+
 /* ══════════════════════════════════════════════════════════
-   일상팁 8가지 — 카드 요약
+   v14.6.0 B안 — 1장 오늘 내 하루 전체 이야기 · 2장 하루 시간선 4장면 · 3장 오늘을 만든 속사정 6가지
    ══════════════════════════════════════════════════════════ */
 
 const DEC_SHORT = {
@@ -398,67 +399,122 @@ const NIGHT_SHORT = {
   push: ['민 것 중 안 된 것 하나만 적어두세요', '내일 순서 세 줄을 적고 잠드세요'],
 };
 
-const CARD_BG = ['var(--pt-water-bg)', 'var(--pt-card)', 'var(--pt-earth-bg)', 'var(--pt-card)', 'var(--pt-wood-bg)', 'var(--pt-card)', 'var(--pt-fire-bg)', 'var(--pt-card)', 'var(--pt-earth-bg)', 'var(--pt-card)'];
+const CARD_BG = ['var(--pt-water-bg)', 'var(--pt-card)', 'var(--pt-earth-bg)', 'var(--pt-card)', 'var(--pt-wood-bg)', 'var(--pt-card)'];
 
-export function todaySelfBasicDeck(app) {
+/* ══════════════════════════════════════════════════════════
+   1장 — 오늘 내 하루 전체 이야기 (원인 → 현상 → 어떻게 보내면 남는지)
+   ══════════════════════════════════════════════════════════ */
+
+const STORY_CAUSE = {
+  in: [
+    '오늘 {iljin}의 {sEl} 기운이 내 일간 {stem}({myEl})을 낳아서 안쪽을 채워줘요.',
+    '오늘 {iljin} {sEl} 기운이 내 {myEl} 기운을 안으로 감싸 채워주는 날이에요.',
+  ],
+  out: [
+    '오늘 {iljin}의 {sEl} 기운이 내 {myEl} 기운을 밖으로 끌고 나가요.',
+    '오늘 {iljin} {sEl} 기운이 내 일간 {stem}({myEl})을 받쳐 밖으로 뻗게 해요.',
+  ],
+  same: [
+    '오늘 {iljin}의 {sEl} 기운이 내 일간 {stem}({myEl})과 같은 결로 겹쳐요.',
+    '오늘 {iljin} {sEl} 기운이 내 {myEl} 기운 위에 한 겹 더 얹히는 날이에요.',
+  ],
+  press: [
+    '오늘 {iljin}의 {sEl} 기운이 내 일간 {stem}({myEl})을 누르고 들어와요.',
+    '오늘 {iljin} {sEl} 기운이 내 {myEl} 기운을 세게 눌러요.',
+  ],
+  push: [
+    '오늘 {iljin}의 {sEl} 기운을 내 {myEl} 기운이 밀어내야 하는 날이에요.',
+    '오늘 {iljin} {sEl} 기운이 내 {myEl} 기운과 맞서서, 내가 방향을 잡아야 풀려요.',
+  ],
+};
+const STORY_SCENE = {
+  in: [
+    '그래서 머리가 맑게 올라오고, 미뤄둔 일 하나가 술술 정리돼요.',
+    '그래서 혼자 집중이 잘 되고, 어제까지 막히던 정리 하나가 오늘은 쉽게 붙어요.',
+  ],
+  out: [
+    '그래서 설명할 일이 늘고, 남 챙기다 정작 내 일이 뒤로 밀려요.',
+    '그래서 말과 재주가 밖으로 먼저 나가고, 저녁이면 기운이 훅 빠져요.',
+  ],
+  same: [
+    '그래서 크게 튀는 일 없이 하던 순서대로 조용히 굴러가요.',
+    '그래서 기복 없이 평소 속도대로 하루가 지나가요.',
+  ],
+  press: [
+    '그래서 사소한 말에 예민해지고, 답장이 짧아지거나 말이 세게 나가기 쉬워요.',
+    '그래서 아침에는 멀쩡하던 일이 오후로 갈수록 무겁게 느껴지고 짜증이 올라와요.',
+  ],
+  push: [
+    '그래서 하나를 붙잡아도 자꾸 다른 일이 끼어들어, 방향을 내가 정해야 풀려요.',
+    '그래서 조건을 말로만 넘기면 나중에 다시 손봐야 하는 일이 생겨요.',
+  ],
+};
+const STORY_CLOSE = {
+  in: [
+    '그래서 오늘은 미뤄둔 것 하나를 골라 끝내면 하루가 통째로 남아요.',
+    '그래서 무거운 것 하나를 오전에 끝내고, 오후엔 확인만 하면 충분해요.',
+  ],
+  out: [
+    '그래서 오늘은 다 해주지 말고 하나는 내 몫으로 남기면 하루가 가벼워져요.',
+    '그래서 가장 급한 하나만 끝내고 나머지는 내일로 넘기면 편해요.',
+  ],
+  same: [
+    '그래서 새로 벌이지 말고 하던 것 하나만 마무리하면 오늘은 충분해요.',
+    '그래서 평소 순서 그대로, 확인 한 번만 더 하면 실수 없이 지나가요.',
+  ],
+  press: [
+    '그래서 중요한 결정은 한 박자 두고, 급한 불 하나만 끄면 오늘은 충분해요.',
+    '그래서 말은 줄이고 답장은 한 박자 늦추면 하루가 훨씬 가볍게 남아요.',
+  ],
+  push: [
+    '그래서 하나만 골라 끝까지 밀고 조건은 글로 남기면 오늘 몫은 다 해요.',
+    '그래서 방향부터 정하고 결론만 짧게 말하면 하루가 깔끔하게 정리돼요.',
+  ],
+};
+
+export function todaySelfStory(app) {
   const c = todaySelfCtx(app);
-  const { h, w, lucky, golden, todayGroup, relKey, pick } = c;
-  const talk = c.hubItem('people', 'talk').body || '';
-  const words = c.hubItem('people', 'words').body || '';
+  const fill = (t) => t.replace('{iljin}', c.iljinLabel).replace('{sEl}', el(c.sEl))
+    .replace('{stem}', c.me.dayStem || '').replace('{myEl}', el(c.myEl));
+  return `${fill(c.pick(STORY_CAUSE[c.relKey] || STORY_CAUSE.same, 'story-cause'))} `
+    + `${fill(c.pick(STORY_SCENE[c.relKey] || STORY_SCENE.same, 'story-scene'))} `
+    + `${fill(c.pick(STORY_CLOSE[c.relKey] || STORY_CLOSE.same, 'story-close'))}`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   2장 — 하루 시간선 4장면 — 카드 요약
+   ══════════════════════════════════════════════════════════ */
+
+export function todaySelfSceneDeck(app) {
+  const c = todaySelfCtx(app);
+  const { h, w, lucky, golden, relKey, pick } = c;
   const cond = w?.today?.condition || {};
   const food = w?.today?.dish || (w?.eat || [])[0]?.name || '따뜻한 물 한 잔';
-  const condLine = String(cond.line || w?.body || '').split('.')[0];
-  const attract = c.hubItem('people', 'attract').rows || [];
-  const goldenNote = c.hubItem('day', 'golden').body || '';
 
   return [
     {
-      no: 1, key: 'tbasic-1', title: TODAY_BASIC_TITLES[0], desc: TODAY_BASIC_SUBS[0],
-      big: true, bg: 'var(--pt-water-bg)',
+      no: 1, key: 'tbasic-1', title: TODAY_SCENE_TITLES[0], desc: TODAY_SCENE_SUBS[0],
+      bg: 'var(--pt-water-bg)',
       mid: `${DEC_MARK[c.decCode]} ${c.decLabel}`,
-      sub: `${pick(DEC_SHORT[c.decCode], 'dec')} 승부 볼 일은 ${pick(B1_WORK[relKey] || B1_WORK.same, 'work')}.`,
-      chips: [`오늘 결정 ${c.decLabel}`, `${c.tierWord} · ${c.score}점`],
+      sub: '오전에 머리가 맑아요. 승부 볼 일 하나만 골라 먼저 끝내고, 나머지는 오후로 넘겨요.',
+      chips: [`골든타임 ${golden || '오전'}`, `${c.tierWord} · ${c.score}점`],
       hand: '결정은 짧게, 확인은 한 번 더',
     },
     {
-      no: 2, key: 'tbasic-2', title: TODAY_BASIC_TITLES[1], desc: TODAY_BASIC_SUBS[1],
-      bg: 'var(--pt-card)',
-      mid: pick(MONEY_OPEN[todayGroup] || MONEY_OPEN.비겁, 'open'),
-      sub: `돈 모이는 곳은 ${MONEY_SAVE[todayGroup] || MONEY_SAVE.비겁}.`,
-      chips: [`오늘 ${c.todayGod}`, `지갑 ${c.decLabel}`],
-      hand: '오늘 한도는 미리 정해두기',
-    },
-    {
-      no: 3, key: 'tbasic-3', title: TODAY_BASIC_TITLES[2], desc: TODAY_BASIC_SUBS[2],
+      no: 2, key: 'tbasic-2', title: TODAY_SCENE_TITLES[1], desc: TODAY_SCENE_SUBS[1],
       bg: 'var(--pt-earth-bg)',
-      mid: talk || `${GROUP_TALK[todayGroup].voice}`,
-      sub: `삼갈 말 — ${words}`,
-      chips: [`오늘 ${c.todayGod}`, `${todayGroup} 말투`],
+      mid: '말은 짧게, 지갑은 닫게',
+      sub: '오후엔 말이 세게 들리기 쉬워요. 답장은 한 박자 늦추고, 장바구니는 일단 닫아두세요.',
+      chips: [`오늘 ${c.todayGod}`, `지갑 ${c.decLabel}`],
       hand: '한 번 묻고 말하기',
     },
     {
-      no: 4, key: 'tbasic-4', title: TODAY_BASIC_TITLES[3], desc: TODAY_BASIC_SUBS[3],
+      no: 3, key: 'tbasic-3', title: TODAY_SCENE_TITLES[2], desc: TODAY_SCENE_SUBS[2],
       bg: 'var(--pt-wood-bg)',
-      mid: cond.label || '오늘 컨디션 한 번 살펴보세요',
-      sub: condLine ? `${condLine}.` : (w?.body || '오늘 컨디션을 한 번 살펴보세요.'),
-      chips: [`${w?.label || '내'} 체질`, `한 입 ${food}`],
-      hand: '하나만 챙겨도 달라요',
-    },
-    {
-      no: 5, key: 'tbasic-5', title: TODAY_BASIC_TITLES[4], desc: TODAY_BASIC_SUBS[4],
-      bg: 'var(--pt-card)',
-      mid: golden || '오전 9시~11시',
-      sub: goldenNote || '그 시간에 제일 중요한 일 하나를 놓아 보세요.',
-      chips: ['골든타임', `${el(c.sEl)} 기운`],
-      hand: '그 시간엔 한 가지에만',
-    },
-    {
-      no: 6, key: 'tbasic-6', title: TODAY_BASIC_TITLES[5], desc: TODAY_BASIC_SUBS[5],
-      bg: 'var(--pt-earth-bg)',
-      mid: `${lucky.color || '-'} · ${lucky.direction || '-'} · ${lucky.place || '-'}`,
-      sub: '가방·지갑·옷 한 조각이면 충분해요.',
-      chips: ['색·방향·장소', `시간 ${golden}`],
-      hand: '크게 바꾸지 않아도 돼요',
+      mid: '끌리는 쪽보다 도움 되는 쪽',
+      sub: `오늘 나를 살리는 사람은 ${pick(HELPFUL_SHORT[relKey] || HELPFUL_SHORT.same, 'helpful-card')} 쪽이에요. 몸은 한 끼부터 챙기고, 행운은 색 한 조각이면 충분해요.`,
+      chips: [`오늘 체질 ${w?.label || '내'}`, '오늘 한 입'],
+      hand: '기분 좋은 사람보다 도움 되는 사람',
       rows: [
         { k: '색', v: lucky.color || '' },
         { k: '방향', v: lucky.direction || '' },
@@ -466,26 +522,347 @@ export function todaySelfBasicDeck(app) {
       ],
     },
     {
-      no: 7, key: 'tbasic-7', title: TODAY_BASIC_TITLES[6], desc: TODAY_BASIC_SUBS[6],
-      bg: 'var(--pt-fire-bg)',
-      mid: `끌리는 쪽은 ${pick(ATTRACT_SHORT[relKey] || ATTRACT_SHORT.same, 'attract')}, 도움 되는 쪽은 ${pick(HELPFUL_SHORT[relKey] || HELPFUL_SHORT.same, 'helpful')}.`,
-      sub: attract.length ? `${attract[0].v}` : '오늘은 이름보다 기운으로 사람을 봐요.',
-      chips: ['끌리는 쪽', '도움 되는 쪽'],
-      hand: '기분 좋은 사람보다 도움 되는 사람',
-    },
-    {
-      no: 8, key: 'tbasic-8', title: TODAY_BASIC_TITLES[7], desc: TODAY_BASIC_SUBS[7],
-      big: true, bg: 'var(--pt-wood-bg)',
-      mid: pick(NIGHT_SHORT[relKey] || NIGHT_SHORT.same, 'night'),
-      sub: `오늘의 부적 — ${h.amulet || '하나만 골라 끝까지'}`,
-      chips: ['밤 마무리', `오늘의 부적`],
-      hand: '잠들기 전 한 줄이면 충분해요',
+      no: 4, key: 'tbasic-4', title: TODAY_SCENE_TITLES[3], desc: TODAY_SCENE_SUBS[3],
+      bg: 'var(--pt-card)',
+      mid: pick(NIGHT_SHORT[relKey] || NIGHT_SHORT.same, 'night-card'),
+      sub: `오늘의 부적은 “${h.amulet || '하나만 골라 끝까지'}”. 내일은 ${c.tmLabel} ${c.tm.score}점이에요.`,
+      chips: [`내일 ${c.tm.score}점`, '오늘의 부적'],
+      hand: '적고 끄면 돼요',
     },
   ];
 }
 
 /* ══════════════════════════════════════════════════════════
-   속사정 10가지 — 카드 요약
+   2장 — 하루 시간선 4장면 — 상세 팝업 데이터
+   ══════════════════════════════════════════════════════════ */
+
+const B1_STORY = {
+  in: ['오늘은 머리가 맑아 판단이 빠른 날이에요. 고민하던 것 하나를 지금 정리하면 오래 끌지 않아요.', '정리해 둔 일을 끝내기 좋은 날이에요. 조건만 한 번 짚고 마무리하세요.'],
+  out: ['오늘은 내가 움직여야 굴러가요. 다만 남의 일까지 챙기다 정작 내 결정이 밀리기 쉬워요.', '설명할 일이 늘어요. 가장 급한 하나만 정하고 나머지는 내일로 넘기세요.'],
+  same: ['오늘은 평소 속도대로 가면 되는 날이에요. 크게 바꾸지 말고 확인만 잘하면 돼요.', '튀지도 가라앉지도 않아요. 하던 순서대로 움직이면 실수가 적어요.'],
+  press: ['오늘은 예민함이 앞서요. 그 자리에서 결정하면 뒤에 손보게 돼요. 하루 두고 보세요.', '마음이 급해지기 쉬워요. 답장과 계약은 한 박자 늦게가 안전해요.'],
+  push: ['오늘은 방향을 내가 잡아야 풀려요. 여러 개 말고 하나만 골라 미세요.', '밀면 되는데 조건을 말로만 넘기면 새기 쉬워요. 글로 남기세요.'],
+};
+const B2_WHERE = {
+  비겁: ['모임비·선물·사람 사이의 지출이 먼저 나가기 쉬워요.', '누가 같이 사자고 하면 끊기 어려워요.'],
+  식상: ['기분 전환용 작은 지출이 쌓이기 쉬워요.', '재밌어 보이는 것에 지갑이 먼저 열려요.'],
+  재성: ['장바구니를 열면 결제 버튼이 가까워요.', '특가를 보면 계산 없이 담게 돼요.'],
+  관성: ['마감·납부 안내를 받으면 바로 결제하게 돼요.', '격식을 갖춰야 하는 자리에서 비용이 생겨요.'],
+  인성: ['배움·도구·구독에 돈을 쓰고 싶어지는 날이에요.', '편해지는 쪽으로 결제가 흘러가기 쉬워요.'],
+};
+const B2_HOW = {
+  비겁: '공동 결제는 한도 하나만 정해 두고, 나머지는 내일 다시 보세요.',
+  식상: '오늘은 장바구니에 담기만 하고 결제는 내일로 미루세요.',
+  재성: '카드 한 장만 쓰고, 한도 안에서만 움직이세요.',
+  관성: '자동이체 목록을 열어 안 쓰는 항목 하나만 정리하세요.',
+  인성: '이미 가진 것 중 하나를 끝내고 나서 다음을 결제하세요.',
+};
+const B2_WHY = {
+  비겁: '오늘 ${god}${josaPart2} 들어와 사람과 내 몫 사이에서 지갑이 열리기 쉬워요.',
+  식상: '오늘 ${god}${josaPart2} 들어와 꺼내고 쓰는 쪽으로 기운이 기울어요.',
+  재성: '오늘 ${god}${josaPart2} 들어와 돈을 직접 만지는 일이 눈에 띄어요.',
+  관성: '오늘 ${god}${josaPart2} 들어와 납부·마감이 지갑을 먼저 건드려요.',
+  인성: '오늘 ${god}${josaPart2} 들어와 배움과 편안함 쪽으로 지갑이 열려요.',
+};
+const josaPart2 = (g) => josaPart(g, '이', '가');
+const B4_FATIGUE = {
+  목: '눈과 목이 먼저 마르고, 아침에 몸이 굳어 있어요.',
+  화: '얼굴과 머리가 먼저 달아오르고, 마음이 급해져요.',
+  토: '배가 더부룩하고, 몸이 무겁게 가라앉아요.',
+  금: '호흡이 짧아지고, 어깨와 목이 굳어요.',
+  수: '허리와 다리에 힘이 빠지고, 손발이 차가워져요.',
+};
+
+function scenePopupData(c, no, body) {
+  const num = CIRCLED[no - 1] || `${no}`;
+  return {
+    no, total: 4, kind: 'scene',
+    title: TODAY_SCENE_TITLES[no - 1],
+    kicker: `SAJU-CHEMI · 오늘 일상팁 ${num}`,
+    sub: `${c.name} · ${c.dateLabel} · ${c.iljinLabel} · 오늘 ${c.score}점`,
+    cardrow: `오늘 일상팁 4장면 중 ${no}번째`,
+    lead: body.lead || '',
+    blocks: body.blocks || [],
+    tags: ['오늘 일상팁 4장면', `${num} ${TODAY_SCENE_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
+    stamp: `${no}/4`,
+  };
+}
+
+/* ① 오전 — 머리가 맑고 일이 풀리는 시간 */
+function scene1(c) {
+  const golden = c.golden || '오전 시간';
+  const goldenNote = c.hubItem('day', 'golden').body || '';
+  const focus = c.hubItem('work', 'focus');
+  return {
+    lead: `${DEC_MARK[c.decCode]} ${c.decLabel} — 오전에 결을 잡으면 하루가 가벼워져요.`,
+    blocks: [
+      {
+        k: '오늘 결정 신호', bg: '#dbeafe',
+        v: `${DEC_MARK[c.decCode]} ${c.decLabel}`,
+        p: c.pick(DEC_SHORT[c.decCode], 'dec'),
+        rows: [
+          ['오늘 결정', `${DEC_MARK[c.decCode]} ${c.decLabel}`],
+          ['기준', '○ 진행해도 됨 · △ 확인하고 결정 · × 오늘은 미루기'],
+          ['오늘 기운', `${c.iljinLabel} · ${c.tierWord} ${c.score}점`],
+        ],
+        why: `오늘 ${c.iljinLabel} 천간 ${c.iljin.stem}(${el(c.sEl)}) 기운이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 '${c.relLabel}'으로 닿아요. 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 일지 ${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} ${c.branchRel}${josaPart(c.branchRel, '을', '를')} 맺는 날이라, 오늘은 그 결에 맞춰 밀고 접는 게 편해요.`,
+        stamp: '1/4',
+      },
+      {
+        k: '오전에 승부 볼 일', bg: '#fef3c7',
+        v: c.pick(B1_WORK[c.relKey] || B1_WORK.same, 'work'),
+        p: c.pick(B1_STORY[c.relKey] || B1_STORY.same, 'story'),
+      },
+      {
+        k: '오전에 미뤄도 되는 일',
+        v: c.pick(B1_HOLD[c.relKey] || B1_HOLD.same, 'hold'),
+        p: '오늘 손대지 않아도 내일 아침에 다시 보면 훨씬 가볍게 풀려요. 미루는 것도 결정이에요.',
+      },
+      {
+        k: '오늘 골든타임', bg: '#dcfce7',
+        v: golden,
+        p: goldenNote || '그 시간에 제일 중요한 일 하나를 놓아 보세요.',
+        why: `오늘 천간 ${c.iljin.stem}(${el(c.sEl)}) 기운이 가장 또렷하게 오르는 시간이 ${golden}이에요. 이때 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 닿는 오늘 기운이 한껏 살아나요.`,
+      },
+      {
+        k: '집중이 잘 되는 곳',
+        v: c.lucky.place || '조용한 곳',
+        p: focus.body || '문 닫고 한 가지에만 집중해 보세요.',
+        hand: '알림은 끄고 한 가지만',
+      },
+    ],
+  };
+}
+
+/* ② 오후 — 말이 짧아지고 지갑이 흔들리는 고비 */
+function scene2(c) {
+  const g = c.todayGroup;
+  const talk = c.hubItem('people', 'talk');
+  const words = c.hubItem('people', 'words');
+  const gt = GROUP_TALK[g] || GROUP_TALK.비겁;
+  return {
+    lead: '오후가 되면 말이 먼저 날카로워지고, 그 김에 지갑도 같이 열려요.',
+    blocks: [
+      {
+        k: '오늘 잘 먹히는 말투', bg: '#dbeafe',
+        v: gt.voice,
+        p: talk.body || '짧게 던지고 한 번 물어보는 쪽이 잘 통해요.',
+        why: `오늘 ${c.iljin.stem}${c.iljin.branch}일이 내 일간 ${c.me.dayStem}에게 ${c.todayGod}${josaPart2(c.todayGod)} 들어와요. 내 사주에서 ${c.me.godDominant || c.todayGroup} 쪽이 가장 두터우니, 말도 그 결(${gt.voice})로 꺼낼 때 상대가 빨리 들어요.`,
+        stamp: '2/4',
+      },
+      {
+        k: '오늘 삼갈 말', bg: '#fee2e2',
+        v: words.body || gt.avoid,
+        p: '그 말이 나올 것 같으면 보내기 전에 한 번 읽고, 한 박자 두고 보내세요.',
+      },
+      {
+        k: '말이 잘 닿는 때',
+        v: c.golden || '오전 시간',
+        p: '중요한 연락이나 부탁은 이 시간에 몰아 보내세요. 늦은 밤 문자는 짧을수록 안전해요.',
+        hand: c.pick(['한 번 묻고 말하세요', '짧게, 결론부터'], 'b3hand'),
+      },
+      {
+        k: '지갑 열리는 순간', bg: '#fef3c7',
+        v: c.pick(MONEY_OPEN[g] || MONEY_OPEN.비겁, 'open'),
+        p: c.pick(B2_WHERE[g] || B2_WHERE.비겁, 'where'),
+        why: B2_WHY[g].replace('${god}', c.todayGod).replace('${josaPart2}', josaPart2(c.todayGod)),
+      },
+      {
+        k: '돈 모이는 곳',
+        v: MONEY_SAVE[g] || MONEY_SAVE.비겁,
+        p: '크게 버는 날이 아니라 새는 곳을 하나 막는 날이에요. 작은 확인 하나가 오늘의 실속이 돼요.',
+      },
+      {
+        k: '오늘 지갑 한 수', bg: '#dcfce7',
+        v: B2_HOW[g] || B2_HOW.비겁,
+        p: `오늘은 ${c.decLabel} 쪽이에요. 큰 결제일수록 하루 두고 보는 게 안전해요.`,
+        hand: c.lucky.avoid || '충동결제 하나만 참아보세요',
+      },
+    ],
+  };
+}
+
+/* ③ 사람·자리 — 오늘 나를 살리는 쪽 (사람 · 몸 · 행운 3종[색·방향·장소]) */
+function scene3(c) {
+  const match = c.hubItem('people', 'people-match');
+  const attract = c.hubItem('people', 'attract').rows || [];
+  const handle = c.hubItem('people', 'handle');
+  const gap = c.hubItem('people', 'gap');
+  const att = attract.find((r) => r.k === '끌리는 쪽')?.v || c.pick(ATTRACT_SHORT[c.relKey] || ATTRACT_SHORT.same, 'attract');
+  const hel = attract.find((r) => r.k === '도움 되는 쪽')?.v || c.pick(HELPFUL_SHORT[c.relKey] || HELPFUL_SHORT.same, 'helpful');
+  const goodEl = Object.keys(GENERATES).find((k) => GENERATES[k] === c.myEl) || '수';
+  const badEl = Object.keys(CONTROLS).find((k) => CONTROLS[k] === c.myEl) || '화';
+  const w = c.w || {};
+  const cond = w.today?.condition || {};
+  const foodName = w.today?.dish || (w.eat || [])[0]?.name || '따뜻한 물 한 잔';
+  const meals = (w.meals || []).map((m) => [m.when, m.menu || m.base || '']);
+  const l = c.lucky || {};
+  /* v14.4.4 규칙 유지 — 사주 균형 한 줄(luckyBalance)은 색 블록에만 */
+  const luckyElRaw = GENERATES[c.iljin.stemElement] || '';
+  const luckyEl = el(luckyElRaw);
+  const myEl = el(c.myEl);
+  const weakRaw = c.sd.weak?.e || c.me.lacking || '';
+  const strongRaw = c.sd.strong?.e || c.me.dominant || '';
+  const weakN = elCount(c.sd, weakRaw);
+  const rel = c.relLabel || '';
+  const iljin = `${c.iljin.stem || ''}${c.iljin.branch || ''}`;
+  const tStemEl = el(c.iljin.stemElement);
+  const tStem = `${c.iljin.stem || ''}(${tStemEl})`;
+  const luckyBalance = weakRaw === luckyElRaw
+    ? `마침 내 사주에서 ${luckyEl} 기운이 ${weakN}개로 가장 적게 자리한 빈칸이라, 오늘 이 기운을 하나 곁들이면 그 빈칸이 조금은 채워져요.`
+    : strongRaw === luckyElRaw
+      ? `다만 내 사주에는 ${luckyEl} 기운이 이미 넘치는 편이라, 크게 얹지 말고 작게만 곁들이는 게 좋아요.`
+      : `오늘은 '${rel}' — 내 일간 ${c.sd.stem}(${myEl})에게 오는 기운이라, 이 기운을 작게 곁들이면 하루가 한결 수월해져요.`;
+  return {
+    lead: '오늘 나를 살리는 쪽은 사람에게도, 한 끼에도, 손에 쥐는 색 한 조각에도 있어요.',
+    blocks: [
+      {
+        k: '오늘 끌리는 쪽', bg: '#fef3c7',
+        v: att,
+        p: '기분이 좋아지는 쪽이에요. 오늘은 그 쪽에 마음이 먼저 가기 쉬워요.',
+        stamp: '3/4',
+      },
+      {
+        k: '실제로 도움 되는 쪽',
+        v: hel,
+        p: '오늘 나를 편하게 놔두지 않고 한 번 더 확인해 주는 쪽이 진짜 도움이 돼요.',
+      },
+      {
+        k: '오늘 사람 한 수', bg: '#dbeafe',
+        rows: [
+          ['잘 붙는 기운', `${el(goodEl)} 기운 — 나를 채워주는 쪽`],
+          ['엇갈리기 쉬운 기운', `${el(badEl)} 기운 — 말이 어긋나기 쉬운 쪽`],
+        ],
+        p: match.body || '오늘은 오행 기준으로 나를 채워주는 쪽 사람과 말이 잘 붙어요. 이름보다 기운을 보고 고르세요.',
+        why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})을 낳아 주는 기운은 ${el(goodEl)}, 누르는 기운은 ${el(badEl)}이에요. 오늘 일진 ${c.iljinLabel} 위에서 그 두 기운의 차이가 평소보다 또렷해요.`,
+      },
+      {
+        k: '생각을 넘기는 법',
+        v: handle.body || '한 박자 숨 쉬고 답하세요.',
+        p: gap.body || '겉은 괜찮다고 넘기면서 속으로 계산이 길어지기 쉬운 날이에요. 한 번은 진짜 마음을 말로 꺼내 보세요.',
+        hand: c.pick(['기분 좋은 사람보다 도움 되는 사람', '말보다 행동으로 보여주는 쪽'], 'b7hand'),
+      },
+      {
+        k: '오늘 컨디션', bg: '#dcfce7',
+        v: cond.label ? `${cond.label}` : `${c.todayGroup} 쪽으로 기운이 쏠려요`,
+        p: cond.line || w.body || '오늘은 몸이 먼저예요. 하나만 챙겨도 달라져요.',
+        why: `오늘 ${c.iljinLabel} 천간 ${el(c.sEl)}·지지 ${el(c.bEl)} 기운이 내 ${w.label || el(c.yongEl)} 체질 위에 얹혀요. 그래서 평소보다 ${B4_FATIGUE[c.sEl] || '몸이 먼저 신호를 보내요.'}`,
+      },
+      {
+        k: '오늘 피로 포인트',
+        v: w.today?.avoid || (w.avoid || [])[0] || '늦은 밤 카페인',
+        p: `${w.today?.avoid ? `오늘 특히 조심할 건 '${w.today.avoid}'${josaPart(w.today.avoid, '이에요', '예요')}.` : '오늘은 늦은 카페인과 늦은 야식을 먼저 덜어내세요.'} 잠은 평소보다 30분 일찍 눈을 감는 쪽이 좋아요.`,
+      },
+      {
+        k: '잘 맞는 한 입', bg: '#fef3c7',
+        v: foodName,
+        p: `${w.today?.dish ? '오늘은 이 한 가지가 몸을 편하게 해줘요.' : '오늘은 평소 먹던 걸로 고르세요.'} 한 입은 가볍게, 늦은 밤 야식은 한 번 덜어내세요.`,
+        rows: meals.length ? meals.slice(0, 3) : [['한 입', foodName]],
+        hand: w.today?.activity ? `움직임 — ${w.today.activity}` : (w.workout || '짧게라도 걸어보세요'),
+      },
+      {
+        k: '오늘의 색', bg: '#f7fbf2',
+        v: l.color || '–',
+        p: '가방·지갑·입는 옷 한 조각이면 충분해요.',
+        why: `오늘 천간 ${tStem}의 기운이 낳아 주는 ${luckyEl} 기운이 오늘 하루의 온도 한 겹을 얹어 줘요. 그 기운을 닮은 ${l.color || '–'} 색을 가방이나 옷 한 조각에 얹어 두면, 밖에 나설 때 몸이 받는 인상이 한결 부드러워져요. ${luckyBalance}`,
+      },
+      {
+        k: '오늘의 방향',
+        v: l.direction || '–',
+        p: '앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.',
+        why: `오늘 천간 ${tStem}의 기운을 이어받는 쪽이 ${luckyEl} 기운이에요. 그 기운이 가리키는 곳은 ${josa(l.direction || '', '이에요', '예요')}. 앉는 자리나 걷는 길을 그쪽으로 틀어 보면 오늘 하루가 내 일간 ${c.sd.stem}(${myEl})에게 한결 부드럽게 붙어요.`,
+      },
+      {
+        k: '오늘의 장소',
+        v: l.place || '–',
+        p: '커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.',
+        why: `오늘 ${iljin}일은 ${tStemEl} 기운이 ${c.f.elementImage || '해'}처럼 오르는 날이에요. 그 열기를 받아 줄 ${luckyEl}의 자리가 마음까지 차분하게 눌러 줘서, 오늘의 자리는 ${josa(l.place || '', '이에요', '예요')}. 그곳에서 숨을 고르면 오늘 내 사주에 필요한 중심이 자연스럽게 잡혀요.`,
+      },
+    ],
+  };
+}
+
+/* ④ 밤 — 오늘을 접고 내일로 넘기는 법 */
+const TM_TONIGHT = {
+  관성: '오늘 밤 내일 보고·일정에서 확인할 것 하나만 메모해 두세요.',
+  재성: '오늘 밤 지출·정산에서 확인할 것 하나만 챙겨두세요.',
+  식상: '오늘 밤 내일 먼저 꺼낼 말 한 줄만 적어두세요.',
+  인성: '오늘 밤 내일 볼 자료 하나만 책상에 꺼내두세요.',
+  비겁: '오늘 밤 내일 순서 세 줄만 적어두세요.',
+};
+const TM_HEAD = {
+  in: '내 기운이 안으로 모이는 날', out: '내 기운이 밖으로 나가는 날', same: '오늘과 결이 같은 날',
+  press: '살짝 눌리는 날', push: '내가 방향을 잡아야 풀리는 날',
+};
+const TM_WHY = {
+  in: '내일 일진이 내 일간을 낳아 주는 쪽이라 몸과 마음이 먼저 채워져요.',
+  out: '내일 일진이 내 기운을 밖으로 빼가는 쪽이라, 설명할 일이 늘어요.',
+  same: '내일 일진이 오늘과 같은 결이라 하던 결을 이어 가기 좋아요.',
+  press: '내일 일진이 내 일간을 누르는 쪽이라 말과 결정을 한 번 더 줄이는 게 좋아요.',
+  push: '내일 일진이 내가 눌러야 풀리는 쪽이라, 방향을 먼저 잡아 두면 편해요.',
+};
+
+function scene4(c) {
+  const night = c.hubItem('night', 'night');
+  const empty = c.hubItem('night', 'empty');
+  const chance = c.hubItem('night', 'chance');
+  const amulet = c.h.amulet || '하나만 골라 끝까지';
+  const tm = c.h.tomorrow || {};
+  return {
+    lead: '잠들기 전에 한 줄만 비우면 오늘은 접히고, 내일은 가볍게 열려요.',
+    blocks: [
+      {
+        k: '잠들기 전 비울 생각', bg: '#dbeafe',
+        v: night.body || c.pick(NIGHT_SHORT[c.relKey] || NIGHT_SHORT.same, 'night'),
+        p: '오늘 안 끝낸 것 하나만 적어두고 그대로 덮으세요. 내일 아침에 보면 훨씬 작아져 있어요.',
+        stamp: '4/4',
+      },
+      {
+        k: '오늘의 부적', bg: '#fef3c7',
+        v: amulet,
+        p: '아침에 한 번, 잠들기 전에 한 번 떠올려 보세요.',
+        why: `오늘 ${c.iljinLabel} 일진이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 주는 결을 한 줄로 줄인 말이에요. 오늘 하루의 판단이 흔들릴 때 이 한 줄로 돌아오면 돼요.`,
+      },
+      {
+        k: '비워둘 것 하나',
+        v: empty.body || '책상 위 컵 하나 치우기',
+        p: chance.body || '눈에 안 띄는 확인 하나가 나중에 이득이 돼요.',
+        hand: c.pick(['오늘 하루 수고했어요', '적고 끄면 돼요'], 'b8hand'),
+      },
+      {
+        k: '내일로 넘기는 한 줄', bg: '#dcfce7',
+        v: `내일은 ${tm.label || c.tmLabel}`,
+        p: tm.line || '내일은 오늘과 다른 결로 기운이 바뀌어요.',
+        rows: [
+          ['내일 일진', tm.label || c.tmLabel],
+          ['내일 점수', `${tm.score ?? c.tm.score}점 · ${tm.tierWord || c.tmTierWord}`],
+          ['오늘 점수', `${c.score}점`],
+        ],
+        why: `내일 ${c.tmLabel}의 천간 ${c.tomorrow.stem}(${el(c.tomorrow.stemElement)})${josaPart(c.tomorrow.stem, '이', '가')} 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 ${c.tmGod}${josaPart(c.tmGod, '으로', '로')} 들어와요. 오늘 밤에 미리 결을 알아두면 내일 아침이 가벼워요.`,
+      },
+      {
+        k: '내일 아침에 할 한 가지',
+        v: ({ 비겁: '할 일 하나 적어두기', 식상: '먼저 꺼낼 말 한 줄', 재성: '정산 하나 확인하기', 관성: '일정표 한 번 보기', 인성: '자료 하나 펼쳐두기' }[c.tmGroup] || '할 일 하나만 정하기'),
+        p: '내일 아침에 딱 한 가지만 먼저 하면 하루가 가볍게 열려요.',
+        hand: c.pick(['오늘 밤 한 줄, 내일 아침 한 걸음', '미리 적어두면 내일이 가벼워요'], 'd10hand4'),
+      },
+    ],
+  };
+}
+
+export function todaySelfScenePopupOf(app, no) {
+  const c = todaySelfCtx(app);
+  const n = Math.min(4, Math.max(1, Number(no) || 1));
+  let body;
+  if (n === 1) body = scene1(c);
+  else if (n === 2) body = scene2(c);
+  else if (n === 3) body = scene3(c);
+  else body = scene4(c);
+  return scenePopupData(c, n, body);
+}
+
+/* ══════════════════════════════════════════════════════════
+   3장 — 오늘을 만든 속사정 6가지 — 카드 요약
    ══════════════════════════════════════════════════════════ */
 
 function yongStatusOf(c) {
@@ -522,9 +899,8 @@ export function todaySelfDetailDeck(app) {
   const c = todaySelfCtx(app);
   const st = yongStatusOf(c);
   const pm = pillarMainOf(c);
-  const gmMain = gongmangMainOf(c);
   const salTop = c.salList[0] || c.twelveSal || '화개살';
-  const salUse = SAL_USE[salTop] || SAL_USE[화개살];
+  const salUse = SAL_USE[salTop] || SAL_USE.화개살;
   const moneyCaution = {
     press: '오후 3~5시, 마음이 급해질 때',
     out: '저녁 7~9시, 기운이 빠질 때',
@@ -532,401 +908,70 @@ export function todaySelfDetailDeck(app) {
     same: '밤 9시 이후, 누워서 쇼핑할 때',
     push: '오후 5~7시, 밀어붙이고 싶을 때',
   }[c.relKey] || '오후~저녁, 들뜬 순간';
-  const bigMoney = c.decCode === 'O' ? '오늘은 조건을 확인하고 정리해도 돼요.' : c.decCode === '△' ? '작은 결정까지가 좋아요. 큰 건은 확인 뒤로 미루세요.' : '큰돈 결정은 오늘 접어두세요. 내일 다시 보는 쪽이 안전해요.';
   const trigger = GROUP_TRIGGER[c.todayGroup] || '작은 일에 마음이 상할 때';
-
-  const tmMa = {
-    in: '내 기운이 안으로 모이는 날', out: '내 기운이 밖으로 나가는 날', same: '오늘과 결이 같은 날',
-    press: '살짝 눌리는 날', push: '내가 방향을 잡아야 풀리는 날',
-  }[c.tm.key] || '무난한 날';
+  const tmMa = TM_HEAD[c.tm.key] || '무난한 날';
 
   return [
     {
-      no: 1, key: 'tdetail-1', title: TODAY_DETAIL_TITLES[0], bg: CARD_BG[0],
-      teaser: `${PAIR_STATUS_WORD[st]} — ${st === 'fill' ? `오늘 일진이 필요한 ${el(c.yongEl)} 기운을 채워줘요.` : st === 'over' ? `이미 넘치는 ${el(c.strongEl)} 기운을 더 얹는 날이에요.` : st === 'both' ? `채워주는 기운과 넘치는 기운이 같이 들어와요.` : st === 'lack' ? `가장 비어 있는 ${el(c.lackEl)} 기운이 오늘 닿아요.` : '오늘 일진은 내 빈 곳을 직접 채우지도, 더 얹지도 않아요.'}`,
-      chips: [`용신 ${el(c.yongEl)}`, `부족 ${el(c.lackEl)}`, PAIR_STATUS_WORD[st]],
+      no: 1, key: 'tdetail-1', title: TODAY_REASON_TITLES[0], bg: CARD_BG[0],
+      teaser: `오늘 ${c.todayGod}${josaPart(c.todayGod, '이', '가')} 중심을 잡아요. ${PAIR_STATUS_WORD[st]}, ${c.sd.yongsin?.label || `${el(c.yongEl)} 기운`} 쪽이 함께 움직여요.`,
+      chips: [`오늘 ${c.todayGod}`, `채움 ${el(c.yongEl)}`, PAIR_STATUS_WORD[st]],
     },
     {
-      no: 2, key: 'tdetail-2', title: TODAY_DETAIL_TITLES[1], bg: CARD_BG[1],
-      teaser: `오늘 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '이', '가')} ${c.todayGod}${josaPart(c.todayGod, '으로', '로')} 들어와요. ${GOD_EVENT[c.todayGod]?.head || ''}`,
-      chips: [`천간 ${c.todayGod}`, `지지 ${c.brGod}`],
+      no: 2, key: 'tdetail-2', title: TODAY_REASON_TITLES[1], bg: CARD_BG[1],
+      teaser: `${pm.hit ? `${pm.hit.label} ${pm.hit.br}` : pm.tie ? `${pm.tie.label} ${pm.tie.br}` : '네 기둥 무관'} — 공망은 ${c.gm.join('·')}${c.gmHitPillars.length ? `, 내 ${c.gmHitPillars.map((k) => PILLAR_AREA[k].label).join('·')}에 걸려요.` : '라 직접 걸린 곳은 없어요.'}`,
+      chips: [pm.hit ? `${pm.hit.label} ${pm.hit.br}` : (pm.tie ? `${pm.tie.label} ${pm.tie.br}` : '네 기둥 무관'), `공망 ${c.gm.join('·')}`],
     },
     {
-      no: 3, key: 'tdetail-3', title: TODAY_DETAIL_TITLES[2], bg: CARD_BG[2],
-      teaser: pm.hit ? `오늘 일지가 ${pm.hit.label}(${PILLAR_AREA[pm.hit.key].word}) 쪽을 ${pm.hit.br}${josaPart(pm.hit.br, '으로', '로')} 흔들어요.${pm.tie ? ` ${pm.tie.label}${josaPart(pm.tie.label, '은', '는')} ${pm.tie.br}${josaPart(pm.tie.br, '으로', '로')} 붙고요.` : ''}` : pm.tie ? `오늘 일지가 ${pm.tie.label}(${PILLAR_AREA[pm.tie.key].word})와 ${pm.tie.br}${josaPart(pm.tie.br, '으로', '로')} 붙어요. 흔드는 곳은 없어요.` : '오늘 일지는 내 네 기둥과 크게 부딪히거나 붙지 않아요. 조용한 날이에요.',
-      chips: [`지지 ${c.branchRel}`, pm.hit ? `${pm.hit.label} ${pm.hit.br}` : (pm.tie ? `${pm.tie.label} ${pm.tie.br}` : '네 기둥 무관')],
-    },
-    {
-      no: 4, key: 'tdetail-4', title: TODAY_DETAIL_TITLES[3], bg: CARD_BG[3],
-      teaser: c.salList.length ? `오늘 켜지는 살은 ${c.salList.join('·')}${c.twelveSal ? `, 십이신살로는 ${c.twelveSal}` : ''}. ${salUse.line}` : `오늘 새로 켜지는 살은 없고, 십이신살 ${c.twelveSal || '화개살'}${josaPart(c.twelveSal || '화개살', '이', '가')} 함께 돌아요. ${salUse.line}`,
+      no: 3, key: 'tdetail-3', title: TODAY_REASON_TITLES[2], bg: CARD_BG[2],
+      teaser: c.salList.length
+        ? `오늘 켜지는 살은 ${c.salList.join('·')}${c.twelveSal ? `, 십이신살로는 ${c.twelveSal}` : ''}. ${salUse.line}`
+        : `오늘 새로 켜지는 살은 없고, 십이신살 ${c.twelveSal || '화개살'}${josaPart(c.twelveSal || '화개살', '이', '가')} 함께 돌아요. ${salUse.line}`,
       chips: c.salList.length ? [c.salList[0], `${c.twelveSal || '십이신살'} · 십이신살`] : ['새로 켜지는 살 없음', `십이신살 ${c.twelveSal || '화개살'}`],
     },
     {
-      no: 5, key: 'tdetail-5', title: TODAY_DETAIL_TITLES[4], bg: CARD_BG[4],
-      teaser: `오늘 공망은 ${c.gm.join('·')}${c.gmHitPillars.length ? ` — 내 ${c.gmHitPillars.map((k) => PILLAR_AREA[k].label).join('·')}에 걸려요.` : ' — 내 네 기둥에 직접 걸린 곳은 없어요.'} ${gmMain.groups.map((g) => GROUP_AREA[g].label).join('·')} 쪽이 비어요.`,
-      chips: [`공망 ${c.gm.join('·')}`, gmMain.groups[0] ? GROUP_AREA[gmMain.groups[0]].label.split('·')[0] : '빈칸'],
-    },
-    {
-      no: 6, key: 'tdetail-6', title: TODAY_DETAIL_TITLES[5], bg: CARD_BG[5],
-      teaser: `오늘 설득은 '${GROUP_TALK[c.todayGroup].voice}' 쪽으로 가야 먹혀요. 윗사람에겐 결론부터, 거래처엔 조건부터 꺼내세요.`,
+      no: 4, key: 'tdetail-4', title: TODAY_REASON_TITLES[3], bg: CARD_BG[3],
+      teaser: `오늘 설득은 '${GROUP_TALK[c.todayGroup].voice}' 쪽. 예민 포인트는 '${trigger}'.`,
       chips: [`오늘 ${c.todayGod}`, `설득 ${c.decLabel}`],
     },
     {
-      no: 7, key: 'tdetail-7', title: TODAY_DETAIL_TITLES[6], bg: CARD_BG[6],
-      teaser: `오늘 내 모습은 '${c.todayGroup === '비겁' ? '솔직하고 당당한 쪽' : c.todayGroup === '식상' ? '말과 표정에 재주가 묻어나는 쪽' : c.todayGroup === '재성' ? '현실적이고 믿을 만한 쪽' : c.todayGroup === '관성' ? '차분하고 반듯한 쪽' : '조용히 잘 들어주는 쪽'}'으로 비쳐요. 먼저 움직이는 때는 ${c.golden}.`,
-      chips: [`보이는 결 ${c.todayGod}`, `타이밍 ${c.golden}`],
-    },
-    {
-      no: 8, key: 'tdetail-8', title: TODAY_DETAIL_TITLES[7], bg: CARD_BG[7],
-      teaser: `충동결제 주의 구간은 ${moneyCaution}. 큰돈은 ${c.decLabel}. ${bigMoney}`,
+      no: 5, key: 'tdetail-5', title: TODAY_REASON_TITLES[4], bg: CARD_BG[4],
+      teaser: `충동결제는 ${moneyCaution}. 큰돈은 ${c.decLabel}.`,
       chips: [`오늘 결정 ${c.decLabel}`, `주의 ${moneyCaution.split(',')[0]}`],
     },
     {
-      no: 9, key: 'tdetail-9', title: TODAY_DETAIL_TITLES[8], bg: CARD_BG[8],
-      teaser: `오늘 예민해지는 트리거는 '${trigger}'. 그 순간에 답하지 말고 한 박자 두고 보세요.`,
-      chips: [`트리거 ${c.todayGroup}`, '한 박자 두기'],
-    },
-    {
-      no: 10, key: 'tdetail-10', title: TODAY_DETAIL_TITLES[9], bg: CARD_BG[9],
-      teaser: `내일은 ${c.tmLabel} ${c.tm.score}점(${c.tmTierWord}) · ${tmMa}. 오늘 밤 ${c.tmGroup === '관성' ? '확인할 것 하나만 적어두세요' : c.tmGroup === '재성' ? '지출·정산 하나만 챙겨두세요' : c.tmGroup === '식상' ? '하고 싶은 말 하나만 메모해 두세요' : c.tmGroup === '인성' ? '자료 하나만 책상에 꺼내두세요' : '순서 세 줄만 적어두세요'}.`,
+      no: 6, key: 'tdetail-6', title: TODAY_REASON_TITLES[5], bg: CARD_BG[5],
+      teaser: `내일은 ${c.tmLabel} ${c.tm.score}점(${c.tmTierWord}) · ${tmMa}. 오늘 밤 한 줄이면 내일이 가벼워져요.`,
       chips: [`내일 ${c.tm.score}점`, `내일 ${c.tmGod}`],
     },
   ];
 }
 
 /* ══════════════════════════════════════════════════════════
-   일상팁 8가지 — 상세 팝업 데이터
+   3장 — 오늘을 만든 속사정 6가지 — 상세 팝업 데이터
    ══════════════════════════════════════════════════════════ */
 
-const B1_STORY = {
-  in: ['오늘은 머리가 맑아 판단이 빠른 날이에요. 고민하던 것 하나를 지금 정리하면 오래 끌지 않아요.', '정리해 둔 일을 끝내기 좋은 날이에요. 조건만 한 번 짚고 마무리하세요.'],
-  out: ['오늘은 내가 움직여야 굴러가요. 다만 남의 일까지 챙기다 정작 내 결정이 밀리기 쉬워요.', '설명할 일이 늘어요. 가장 급한 하나만 정하고 나머지는 내일로 넘기세요.'],
-  same: ['오늘은 평소 속도대로 가면 되는 날이에요. 크게 바꾸지 말고 확인만 잘하면 돼요.', '튀지도 가라앉지도 않아요. 하던 순서대로 움직이면 실수가 적어요.'],
-  press: ['오늘은 예민함이 앞서요. 그 자리에서 결정하면 뒤에 손보게 돼요. 하루 두고 보세요.', '마음이 급해지기 쉬워요. 답장과 계약은 한 박자 늦게가 안전해요.'],
-  push: ['오늘은 방향을 내가 잡아야 풀려요. 여러 개 말고 하나만 골라 미세요.', '밀면 되는데 조건을 말로만 넘기면 새기 쉬워요. 글로 남기세요.'],
-};
-
-function basicPopupData(c, no, body) {
+function reasonPopupData(c, no, body) {
   const num = CIRCLED[no - 1] || `${no}`;
   return {
-    no, total: 8, kind: 'basic',
-    title: `${TODAY_BASIC_TITLES[no - 1]} — ${TODAY_BASIC_SUBS[no - 1]}`,
-    kicker: `SAJU-CHEMI · 오늘 일상팁 ${num}`,
-    sub: `${c.name} · ${c.dateLabel} · ${c.iljinLabel} · 오늘 ${c.score}점`,
-    cardrow: `오늘 일상팁 8가지 중 ${no}번째`,
-    lead: body.lead || '',
-    blocks: body.blocks || [],
-    tags: ['오늘 일상팁 8가지', `${num} ${TODAY_BASIC_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
-    stamp: `${no}/8`,
-  };
-}
-
-function basic1(c) {
-  const d = c.hubItem('night', 'checks');
-  return {
-    lead: `${DEC_MARK[c.decCode]} ${c.decLabel}`,
-    blocks: [
-      {
-        k: '오늘 결정 신호', bg: '#dbeafe',
-        v: `${DEC_MARK[c.decCode]} ${c.decLabel}`,
-        p: c.pick(DEC_SHORT[c.decCode], 'dec'),
-        rows: [
-          ['오늘 결정', `${DEC_MARK[c.decCode]} ${c.decLabel}`],
-          ['기준', '○ 진행해도 됨 · △ 확인하고 결정 · × 오늘은 미루기'],
-          ['오늘 기운', `${c.iljinLabel} · ${c.tierWord} ${c.score}점`],
-        ],
-        why: `오늘 ${c.iljinLabel} 천간 ${c.iljin.stem}(${el(c.sEl)}) 기운이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 '${c.relLabel}'으로 닿아요. 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 일지 ${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} ${c.branchRel}${josaPart(c.branchRel, '을', '를')} 맺는 날이라, 오늘은 그 결에 맞춰 밀고 접는 게 편해요.`,
-        stamp: '1/8',
-      },
-      {
-        k: '오늘 승부 볼 일',
-        v: c.pick(B1_WORK[c.relKey] || B1_WORK.same, 'work'),
-        p: c.pick(B1_STORY[c.relKey] || B1_STORY.same, 'story'),
-      },
-      {
-        k: '미뤄도 되는 일',
-        v: c.pick(B1_HOLD[c.relKey] || B1_HOLD.same, 'hold'),
-        p: '오늘 손대지 않아도 내일 아침에 다시 보면 훨씬 가볍게 풀려요. 미루는 것도 결정이에요.',
-      },
-      {
-        k: '결정 전에 확인할 것', bg: '#fef3c7',
-        v: c.h.summary?.mistake || '조건을 말로만 넘기지 않기',
-        p: '숫자·날짜·조건 셋 중 하나만 글로 남겨도 오늘의 실수가 확 줄어요.',
-        tags: [c.tierWord, `${c.iljinLabel}`, `결정 ${c.decLabel}`],
-        hand: c.h.summary?.move || '확인은 한 번 더',
-      },
-    ],
-  };
-}
-
-const B2_WHERE = {
-  비겁: ['모임비·선물·사람 사이의 지출이 먼저 나가기 쉬워요.', '누가 같이 사자고 하면 끊기 어려워요.'],
-  식상: ['기분 전환용 작은 지출이 쌓이기 쉬워요.', '재밌어 보이는 것에 지갑이 먼저 열려요.'],
-  재성: ['장바구니를 열면 결제 버튼이 가까워요.', '특가를 보면 계산 없이 담게 돼요.'],
-  관성: ['마감·납부 안내를 받으면 바로 결제하게 돼요.', '격식을 갖춰야 하는 자리에서 비용이 생겨요.'],
-  인성: ['배움·도구·구독에 돈을 쓰고 싶어지는 날이에요.', '편해지는 쪽으로 결제가 흘러가기 쉬워요.'],
-};
-const B2_HOW = {
-  비겁: '공동 결제는 한도 하나만 정해 두고, 나머지는 내일 다시 보세요.',
-  식상: '오늘은 장바구니에 담기만 하고 결제는 내일로 미루세요.',
-  재성: '카드 한 장만 쓰고, 한도 안에서만 움직이세요.',
-  관성: '자동이체 목록을 열어 안 쓰는 항목 하나만 정리하세요.',
-  인성: '이미 가진 것 중 하나를 끝내고 나서 다음을 결제하세요.',
-};
-const B2_WHY = {
-  비겁: '오늘 ${god}${josaPart2} 들어와 사람과 내 몫 사이에서 지갑이 열리기 쉬워요.',
-  식상: '오늘 ${god}${josaPart2} 들어와 꺼내고 쓰는 쪽으로 기운이 기울어요.',
-  재성: '오늘 ${god}${josaPart2} 들어와 돈을 직접 만지는 일이 눈에 띄어요.',
-  관성: '오늘 ${god}${josaPart2} 들어와 납부·마감이 지갑을 먼저 건드려요.',
-  인성: '오늘 ${god}${josaPart2} 들어와 배움과 편안함 쪽으로 지갑이 열려요.',
-};
-const josaPart2 = (g) => josaPart(g, '이', '가');
-
-function basic2(c) {
-  const g = c.todayGroup;
-  return {
-    lead: '돈이 나가는 순간을 먼저 알면 지갑을 막을 수 있어요.',
-    blocks: [
-      {
-        k: '지갑 열리는 순간', bg: '#fef3c7',
-        v: c.pick(MONEY_OPEN[g] || MONEY_OPEN.비겁, 'open'),
-        p: c.pick(B2_WHERE[g] || B2_WHERE.비겁, 'where'),
-        why: B2_WHY[g].replace('${god}', c.todayGod).replace('${josaPart2}', josaPart2(c.todayGod)),
-        stamp: '2/8',
-      },
-      {
-        k: '돈 모이는 곳',
-        v: MONEY_SAVE[g] || MONEY_SAVE.비겁,
-        p: '크게 버는 날이 아니라 새는 곳을 하나 막는 날이에요. 작은 확인 하나가 오늘의 실속이 돼요.',
-      },
-      {
-        k: '오늘 지갑 한 수',
-        v: B2_HOW[g] || B2_HOW.비겁,
-        p: `오늘은 ${c.decLabel} 쪽이에요. 큰 결제일수록 하루 두고 보는 게 안전해요.`,
-        hand: c.lucky.avoid || '충동결제 하나만 참아보세요',
-      },
-    ],
-  };
-}
-
-function basic3(c) {
-  const talk = c.hubItem('people', 'talk');
-  const words = c.hubItem('people', 'words');
-  const gt = GROUP_TALK[c.todayGroup] || GROUP_TALK.비겁;
-  return {
-    lead: `오늘 ${c.todayGod}${josaPart(c.todayGod, '의', '의')} 날, 말투 하나만 바꿔도 반응이 달라져요.`,
-    blocks: [
-      {
-        k: '오늘 잘 먹히는 말투', bg: '#dbeafe',
-        v: gt.voice,
-        p: talk.body || '짧게 던지고 한 번 물어보는 쪽이 잘 통해요.',
-        why: `오늘 ${c.iljin.stem}${c.iljin.branch}일이 내 일간 ${c.me.dayStem}에게 ${c.todayGod}${josaPart2(c.todayGod)} 들어와요. 내 사주에서 ${c.me.godDominant || c.todayGroup} 쪽이 가장 두터우니, 말도 그 결(${gt.voice})로 꺼낼 때 상대가 빨리 들어요.`,
-        stamp: '3/8',
-      },
-      {
-        k: '오늘 삼갈 말', bg: '#fee2e2',
-        v: words.body || gt.avoid,
-        p: '그 말이 나올 것 같으면 보내기 전에 한 번 읽고, 한 박자 두고 보내세요.',
-      },
-      {
-        k: '오늘 말이 잘 닿는 때',
-        v: c.golden || '오전 시간',
-        p: '중요한 연락이나 부탁은 이 시간에 몰아 보내세요. 늦은 밤 문자는 짧을수록 안전해요.',
-        hand: c.pick(['한 번 묻고 말하세요', '짧게, 결론부터'], 'b3hand'),
-      },
-    ],
-  };
-}
-
-const B4_FATIGUE = {
-  목: '눈과 목이 먼저 마르고, 아침에 몸이 굳어 있어요.',
-  화: '얼굴과 머리가 먼저 달아오르고, 마음이 급해져요.',
-  토: '배가 더부룩하고, 몸이 무겁게 가라앉아요.',
-  금: '호흡이 짧아지고, 어깨와 목이 굳어요.',
-  수: '허리와 다리에 힘이 빠지고, 손발이 차가워져요.',
-};
-
-function basic4(c) {
-  const w = c.w || {};
-  const cond = w.today?.condition || {};
-  const foodName = w.today?.dish || (w.eat || [])[0]?.name || '따뜻한 물 한 잔';
-  const meals = (w.meals || []).map((m) => [m.when, m.menu || m.base || '']);
-  return {
-    lead: '오늘은 몸이 먼저예요 — 하나만 챙겨도 달라요',
-    blocks: [
-      {
-        k: '오늘 컨디션', bg: '#dcfce7',
-        v: cond.label ? `${cond.label}` : `${c.todayGroup} 쪽으로 기운이 쏠려요`,
-        p: cond.line || w.body || '오늘은 몸이 먼저예요. 하나만 챙겨도 달라져요.',
-        why: `오늘 ${c.iljinLabel} 천간 ${el(c.sEl)}·지지 ${el(c.bEl)} 기운이 내 ${w.label || el(c.yongEl)} 체질 위에 얹혀요. 그래서 평소보다 ${B4_FATIGUE[c.sEl] || '몸이 먼저 신호를 보내요.'}`,
-        stamp: '4/8',
-      },
-      {
-        k: '오늘 피로 포인트',
-        v: w.today?.avoid || (w.avoid || [])[0] || '늦은 밤 카페인',
-        p: `${w.today?.avoid ? `오늘 특히 조심할 건 '${w.today.avoid}'${josaPart(w.today.avoid, '이에요', '예요')}.` : '오늘은 늦은 카페인과 늦은 야식을 먼저 덜어내세요.'} 잠은 평소보다 30분 일찍 눈을 감는 쪽이 좋아요.`,
-      },
-      {
-        k: '잘 맞는 한 입', bg: '#fef3c7',
-        v: foodName,
-        p: `${w.today?.dish ? '오늘은 이 한 가지가 몸을 편하게 해줘요.' : '오늘은 평소 먹던 걸로 고르세요.'} 한 입은 가볍게, 늦은 밤 야식은 한 번 덜어내세요.`,
-        rows: meals.length ? meals.slice(0, 3) : [['한 입', foodName]],
-        hand: w.today?.activity ? `움직임 — ${w.today.activity}` : (w.workout || '짧게라도 걸어보세요'),
-      },
-    ],
-  };
-}
-
-const B5_NOTE = {
-  in: ['머리가 맑게 올라오는 시간이에요. 정리해 둔 일 하나를 여기서 끝내세요.', '판단이 제일 또렷한 때예요. 미뤄둔 결정 하나를 여기서 내려도 좋아요.'],
-  out: ['집중이 오래 안 가는 때예요. 짧게 하나만 하고 끊어 쉬세요.', '누가 말을 걸면 시간이 훅 가요. 이 시간만큼은 문 닫고 하세요.'],
-  same: ['하던 일 순서대로 마무리하기 좋은 시간이에요.', '확인해야 할 것 하나만 이때 해두면 실수가 줄어요.'],
-  press: ['이 시간엔 판단이 급해져요. 결정은 미루고 정리만 하세요.', '답장은 이 시간 지나서 보내세요. 지금 보내면 세게 읽혀요.'],
-  push: ['밀어야 할 하나를 이 시간에 붙잡으세요.', '조건과 일정을 이 시간에 글로 남겨두세요.'],
-};
-
-function basic5(c) {
-  const golden = c.hubItem('day', 'golden');
-  const timeRows = c.hubItem('day', 'time').rows || [];
-  const focus = c.hubItem('work', 'focus');
-  const goldenTime = c.golden || '오전 9시~11시';
-  return {
-    lead: `오늘 하루 중 기운이 가장 또렷한 때는 ${goldenTime}`,
-    blocks: [
-      {
-        k: '오늘 골든타임', bg: '#dcfce7',
-        v: goldenTime,
-        p: c.pick(B5_NOTE[c.relKey] || B5_NOTE.same, 'golden'),
-        why: `오늘 천간 ${c.iljin.stem}(${el(c.sEl)}) 기운이 가장 또렷하게 오르는 시간이 ${goldenTime}이에요. 이때 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 닿는 오늘 기운이 한껏 살아나요.`,
-        stamp: '5/8',
-      },
-      {
-        k: '오전 · 오후 · 밤 기분',
-        v: timeRows.map((r) => r.k).join(' → '),
-        rows: timeRows.map((r) => [r.k, r.v]),
-        p: '오전에는 머리가 맑고, 오후에는 확인과 정리, 밤에는 마무리만 하는 쪽이 오늘 결에 맞아요.',
-      },
-      {
-        k: '집중이 잘 되는 곳',
-        v: c.lucky.place || '조용한 곳',
-        p: focus.body || '문 닫고 한 가지에만 집중해 보세요.',
-        hand: '알림은 끄고 한 가지만',
-      },
-    ],
-  };
-}
-
-function basic7(c) {
-  const match = c.hubItem('people', 'people-match');
-  const attract = c.hubItem('people', 'attract').rows || [];
-  const handle = c.hubItem('people', 'handle');
-  const gap = c.hubItem('people', 'gap');
-  const att = attract.find((r) => r.k === '끌리는 쪽')?.v || c.pick(ATTRACT_SHORT[c.relKey] || ATTRACT_SHORT.same, 'attract');
-  const hel = attract.find((r) => r.k === '도움 되는 쪽')?.v || c.pick(HELPFUL_SHORT[c.relKey] || HELPFUL_SHORT.same, 'helpful');
-  const goodEl = Object.keys(GENERATES).find((k) => GENERATES[k] === c.myEl) || '수';
-  const badEl = Object.keys(CONTROLS).find((k) => CONTROLS[k] === c.myEl) || '화';
-  return {
-    lead: '오늘은 마음이 가는 쪽과 실제로 도움이 되는 쪽이 다를 수 있어요.',
-    blocks: [
-      {
-        k: '오늘 끌리는 쪽', bg: '#fef3c7',
-        v: att,
-        p: '기분이 좋아지는 쪽이에요. 오늘은 그 쪽에 마음이 먼저 가기 쉬워요.',
-        stamp: '7/8',
-      },
-      {
-        k: '실제로 도움 되는 쪽',
-        v: hel,
-        p: '오늘 나를 편하게 놔두지 않고 한 번 더 확인해 주는 쪽이 진짜 도움이 돼요.',
-      },
-      {
-        k: '오늘 사람 한 수', bg: '#dbeafe',
-        rows: [
-          ['잘 붙는 기운', `${el(goodEl)} 기운 — 나를 채워주는 쪽`],
-          ['엇갈리기 쉬운 기운', `${el(badEl)} 기운 — 말이 어긋나기 쉬운 쪽`],
-        ],
-        p: match.body || '오늘은 오행 기준으로 나를 채워주는 쪽 사람과 말이 잘 붙어요. 이름보다 기운을 보고 고르세요.',
-        why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})을 낳아 주는 기운은 ${el(goodEl)}, 누르는 기운은 ${el(badEl)}이에요. 오늘 일진 ${c.iljinLabel} 위에서 그 두 기운의 차이가 평소보다 또렷해요.`,
-      },
-      {
-        k: '사람에게 넘기는 법',
-        v: handle.body || '한 박자 숨 쉬고 답하세요.',
-        p: gap.body || '겉은 괜찮다고 넘기면서 속으로 계산이 길어지기 쉬운 날이에요. 한 번은 진짜 마음을 말로 꺼내 보세요.',
-        hand: c.pick(['기분 좋은 사람보다 도움 되는 사람', '말보다 행동으로 보여주는 쪽'], 'b7hand'),
-      },
-    ],
-  };
-}
-
-function basic8(c) {
-  const night = c.hubItem('night', 'night');
-  const empty = c.hubItem('night', 'empty');
-  const chance = c.hubItem('night', 'chance');
-  const amulet = c.h.amulet || '하나만 골라 끝까지';
-  return {
-    lead: '잠들기 전에 한 줄만 비우면 하루가 가벼워져요.',
-    blocks: [
-      {
-        k: '잠들기 전 비울 생각', bg: '#dbeafe',
-        v: night.body || c.pick(NIGHT_SHORT[c.relKey] || NIGHT_SHORT.same, 'night'),
-        p: '오늘 안 끝낸 것 하나만 적어두고 그대로 덮으세요. 내일 아침에 보면 훨씬 작아져 있어요.',
-        stamp: '8/8',
-      },
-      {
-        k: '오늘의 부적', bg: '#fef3c7',
-        v: amulet,
-        p: '아침에 한 번, 잠들기 전에 한 번 떠올려 보세요.',
-        why: `오늘 ${c.iljinLabel} 일진이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 주는 결을 한 줄로 줄인 말이에요. 오늘 하루의 판단이 흔들릴 때 이 한 줄로 돌아오면 돼요.`,
-      },
-      {
-        k: '비워둘 것 하나',
-        v: empty.body || '책상 위 컵 하나 치우기',
-        p: chance.body || '눈에 안 띠는 확인 하나가 나중에 이득이 돼요.',
-        hand: c.pick(['오늘 하루 수고했어요', '적고 끄면 돼요'], 'b8hand'),
-      },
-    ],
-  };
-}
-
-export function todaySelfBasicPopupOf(app, no) {
-  const c = todaySelfCtx(app);
-  const n = Math.min(8, Math.max(1, Number(no) || 1));
-  let body;
-  if (n === 1) body = basic1(c);
-  else if (n === 2) body = basic2(c);
-  else if (n === 3) body = basic3(c);
-  else if (n === 4) body = basic4(c);
-  else if (n === 5) body = basic5(c);
-  else if (n === 7) body = basic7(c);
-  else body = basic8(c);
-  return basicPopupData(c, n, body);
-}
-
-/* ══════════════════════════════════════════════════════════
-   속사정 10가지 — 상세 팝업 데이터
-   ══════════════════════════════════════════════════════════ */
-
-function detailPopupData(c, no, body) {
-  const num = CIRCLED[no - 1] || `${no}`;
-  return {
-    no, total: 10, kind: 'detail',
-    title: TODAY_DETAIL_TITLES[no - 1],
+    no, total: 6, kind: 'detail',
+    title: TODAY_REASON_TITLES[no - 1],
     kicker: `SAJU-CHEMI · 내 사주 속사정 ${num}`,
     sub: `${c.name} · ${c.dateLabel} · ${c.iljinLabel} · 오늘 ${c.score}점`,
-    cardrow: `내 사주 속사정 10가지 중 ${no}번째`,
+    cardrow: `내 사주 속사정 6가지 중 ${no}번째`,
     lead: body.lead || '',
     blocks: body.blocks || [],
-    tags: ['내 사주 속사정 10가지', `${num} ${TODAY_DETAIL_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
-    stamp: `${no}/10`,
+    tags: ['내 사주 속사정 6가지', `${num} ${TODAY_REASON_TITLES[no - 1]}`, `${c.iljinLabel} · ${c.tierWord}`],
+    stamp: `${no}/6`,
   };
 }
 
-function detail1(c) {
+/* ① 오늘 내 하루를 움직인 중심 기운 — 십성 작용 + 채워주는 기운 */
+function reason1(c) {
   const st = yongStatusOf(c);
   const yong = c.yongEl || c.lackEl;
   const lack = c.lackEl || yong;
   const strong = c.strongEl || c.me.dominant;
-  const has = (e) => c.todayEls.includes(e);
   const partOf = (e) => (c.sEl === e && c.bEl === e ? '천간과 지지 모두' : c.sEl === e ? '천간' : c.bEl === e ? '지지' : '');
   const statusText = {
     fill: `오늘 일진이 필요한 ${el(yong)} 기운을 채워줘요`,
@@ -945,44 +990,12 @@ function detail1(c) {
   const how = (c.sd.yongsin?.how || c.sd.weak?.fills || []).filter(Boolean).slice(0, 3);
   const lackN = elCount(c.sd, lack);
   const yongN = elCount(c.sd, yong);
-  return {
-    lead: statusText,
-    blocks: [
-      {
-        k: '오늘 용신 기운', bg: '#dcfce7',
-        v: `${c.sd.yongsin?.label || `${el(yong)} 기운`}`,
-        p: c.sd.yongsin?.why || `${el(yong)} 기운이 내 사주가 멈췄을 때 다시 뻗게 해주는 쪽이에요.`,
-        stamp: '1/10',
-      },
-      {
-        k: '오늘 일진이 채우나 얹나',
-        v: `오늘 ${c.iljinLabel} · ${el(c.sEl)}·${el(c.bEl)} 기운`,
-        p: story,
-        rows: [
-          ['오늘 천간', `${c.iljin.stem} · ${el(c.sEl)} 기운`],
-          ['오늘 지지', `${c.iljin.branch} · ${el(c.bEl)} 기운`],
-          ['내 용신', `${el(yong)} (${yongN}개)`],
-          ['가장 넘치는 기운', `${el(strong)} (${elCount(c.sd, strong)}개)`],
-        ],
-        why: `내 사주에서 가장 적은 기운은 ${el(lack)} ${lackN}개, 용신은 ${el(yong)} ${yongN}개예요. 오늘 ${c.iljinLabel}의 ${el(c.sEl)}·${el(c.bEl)} 기운이 그 빈 곳과 넘치는 곳 중 어디에 닿는지를 봤어요.`,
-      },
-      {
-        k: '생활에서 채우는 법', bg: '#fef3c7',
-        v: `오늘은 ${el(yong)} 기운을 생활에 한 가지만 섞어보세요`,
-        p: how.length ? `${how.join(', ')} 중 하나만 골라 해보세요.` : '산책·물 마시기처럼 작은 것 하나면 충분해요.',
-        hand: '하나면 충분해요',
-      },
-    ],
-  };
-}
-
-function detail2(c) {
   const g = GOD_EVENT[c.todayGod] || GOD_EVENT.비견;
   const bg = GOD_EVENT[c.brGod] || GOD_EVENT.비견;
   const dom = c.me.godDominant || c.todayGroup;
   const domN = (c.me.godCount || {})[dom] ?? 0;
   return {
-    lead: `오늘은 천간에 ${c.todayGod}, 지지에 ${c.brGod}${josaPart(c.brGod, '이', '가')} 들어와요.`,
+    lead: statusText,
     blocks: [
       {
         k: '오늘 들어온 십성', bg: '#dbeafe',
@@ -993,7 +1006,7 @@ function detail2(c) {
         ],
         p: `천간에서 ${c.todayGod}${josaPart(c.todayGod, '이', '가')} 먼저 들어오고, 아래 글자에서 ${c.brGod}${josaPart(c.brGod, '이', '가')} 받쳐줘요.`,
         why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})을 기준으로 오늘 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '은', '는')} ${c.todayGod}, 지지 ${c.iljin.branch}의 본기 ${BR_MAIN[c.iljin.branch] || ''}${josaPart(BR_MAIN[c.iljin.branch] || '', '은', '는')} ${c.brGod}${josaPart(c.brGod, '으로', '로')} 읽혀요. 평소 내 사주에서 ${dom}${josaPart(dom, '이', '가')} ${domN}개로 가장 두터우니, 그 결 위에 오늘 십성이 한 겹 얹힌 셈이에요.`,
-        stamp: '2/10',
+        stamp: '1/6',
       },
       {
         k: '일상에서 이렇게 나타나요',
@@ -1011,10 +1024,34 @@ function detail2(c) {
         p: g.care,
         hand: `${c.todayGod} ${g.head}`,
       },
+      {
+        k: '오늘 채워지는 기운', bg: '#f7fbf2',
+        v: `${c.sd.yongsin?.label || `${el(yong)} 기운`}`,
+        p: c.sd.yongsin?.why || `${el(yong)} 기운이 내 사주가 멈췄을 때 다시 뻗게 해주는 쪽이에요.`,
+        why: `내 사주에서 가장 적은 기운은 ${el(lack)} ${lackN}개, 채워주는 기운은 ${el(yong)} ${yongN}개예요. 오늘 ${c.iljinLabel}의 ${el(c.sEl)}·${el(c.bEl)} 기운이 그 빈 곳과 넘치는 곳 중 어디에 닿는지를 봤어요.`,
+      },
+      {
+        k: '오늘 일진이 채우나 얹나',
+        v: `오늘 ${c.iljinLabel} · ${el(c.sEl)}·${el(c.bEl)} 기운`,
+        p: story,
+        rows: [
+          ['오늘 천간', `${c.iljin.stem} · ${el(c.sEl)} 기운`],
+          ['오늘 지지', `${c.iljin.branch} · ${el(c.bEl)} 기운`],
+          ['채워주는 기운', `${el(yong)} (${yongN}개)`],
+          ['가장 넘치는 기운', `${el(strong)} (${elCount(c.sd, strong)}개)`],
+        ],
+      },
+      {
+        k: '생활에서 채우는 법', bg: '#fef3c7',
+        v: `오늘은 ${el(yong)} 기운을 생활에 한 가지만 섞어보세요`,
+        p: how.length ? `${how.join(', ')} 중 하나만 골라 해보세요.` : '산책·물 마시기처럼 작은 것 하나면 충분해요.',
+        hand: '하나면 충분해요',
+      },
     ],
   };
 }
 
+/* ② 오늘 변수나 헛수고가 생긴 이유 — 합·충·형 + 공망 */
 const REL_WORD = {
   육합: '서로 붙어 풀리는', 삼합: '셋이 모여 힘이 커지는', 반합: '두 글자만으로도 반쯤 붙는',
   합: '서로 합하는', 충: '정면으로 부딪히는', 형: '안에서 서먹하게 어긋나는', 파: '약속이 깨지기 쉬운',
@@ -1032,9 +1069,11 @@ const REL_ADVICE = {
   무관: '오늘은 크게 부딪히지 않는 날이에요. 하던 대로 차분히 가면 돼요.',
 };
 
-function detail3(c) {
+function reason2(c) {
   const pm = pillarMainOf(c);
-  const rows = c.pillarRels.map((x) => [
+  const gmMain = gongmangMainOf(c);
+  const gmText = c.gm.join(' · ');
+  const rowsP = c.pillarRels.map((x) => [
     x.label,
     `${x.pillar.stem}${x.pillar.branch} · 지지 ${x.br}${x.st !== '무관' ? ` · 천간 ${x.st}` : ''}`,
   ]);
@@ -1044,18 +1083,31 @@ function detail3(c) {
     : pm.tie
       ? `오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 ${pm.tie.label}(${PILLAR_AREA[pm.tie.key].area})의 ${pm.tie.pillar.branch}${josaPart(pm.tie.pillar.branch, '과', '와')} ${pm.tie.br}${josaPart(pm.tie.br, '으로', '로')} 붙어요. 오늘은 이쪽으로 길이 열려요.`
       : `오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 네 기둥과 크게 부딪히거나 붙지 않아요. 조용히 지나가는 날이에요.`;
+  const hitLine = c.gmHitPillars.length
+    ? `오늘 공망 ${gmText} 가운데 내 ${c.gmHitPillars.map((k) => `${PILLAR_AREA[k].label}(${c.byKey[k].branch})`).join('·')}에 걸려요. ${c.gmHitPillars.map((k) => `${PILLAR_AREA[k].area} 쪽은 오늘 기대를 크게 걸지 않는 편이 편해요.`).join(' ')}`
+    : `오늘 공망 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1] || '술', '은', '는')} 내 네 기둥 어디에도 직접 걸리지 않아요. 대신 공망의 기운이 닿는 영역에서 조금 조심하면 돼요.`;
+  const groupLines = gmMain.groups.map((g) => `${GROUP_AREA[g].label} — ${GROUP_AREA[g].line}`).join(' / ');
+  const groupHow = gmMain.groups.map((g) => ({
+    비겁: '동료·친구의 부탁은 오늘 다 받지 말고 하나만 골라 받으세요.',
+    식상: '말과 글은 오늘 다 쏟아내지 말고, 하나만 다듬어 내놓으세요.',
+    재성: '돈과 거래는 새로 벌이기보다 이미 잡힌 것만 확인하는 쪽이 안전해요.',
+    관성: '새 약속·새 규칙은 오늘 크게 잡지 말고 이미 있는 일정을 지키세요.',
+    인성: '공부·문서는 하나만 끝내고 나머지는 비워 두세요.',
+  }[g])).join(' ');
   return {
-    lead: pm.hit ? `${pm.hit.label}${josaPart(pm.hit.label, '이', '가')} 흔들리는 날` : pm.tie ? `${pm.tie.label}${josaPart(pm.tie.label, '이', '가')} 붙는 날` : '네 기둥이 조용한 날',
+    lead: pm.hit ? `${pm.hit.label}${josaPart(pm.hit.label, '이', '가')} 흔들리는 날 — 변수는 그 자리에서 먼저 와요.`
+      : pm.tie ? `${pm.tie.label}${josaPart(pm.tie.label, '이', '가')} 붙는 날 중에도 공망이 비어 있는 곳이 있어요.`
+        : '오늘은 네 기둥이 조용하고, 공망이 비어 있는 자리만 살짝 걸려요.',
     blocks: [
       {
         k: '오늘 일진과 네 기둥', bg: '#dbeafe',
         v: `${c.iljin.stem}${c.iljin.branch}일 × 내 사주`,
-        rows,
+        rows: rowsP,
         why: `내 사주의 연·월·일·시 네 지지와 오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '을', '를')} 하나씩 맞대어 합·충·형·파·해를 봤어요. 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '도', '도')} 네 기둥의 천간과 맞대어 봤어요.`,
-        stamp: '3/10',
+        stamp: '2/6',
       },
       {
-        k: pm.hit ? '가장 크게 흔들리는 곳' : (pm.tie ? '오늘 크게 붙는 곳' : '흔들리는 곳'),
+        k: '가장 크게 흔들리는 곳',
         v: main ? `${main.label} · ${main.br}` : '흔들림 없음',
         p: mainLine,
         ...(main ? { tags: [`${main.label} ${main.pillar.stem}${main.pillar.branch}`, `${REL_WORD[main.br]} 결`] } : {}),
@@ -1068,16 +1120,34 @@ function detail3(c) {
           : '오늘은 큰 사건 없이 하던 일에 집중하기 좋아요. 조용한 날일수록 기본을 지키는 게 이득이에요.',
       },
       {
-        k: '오늘 쓸 한 수',
+        k: '오늘의 공망 칸', bg: '#f7fbf2',
+        v: gmText,
+        p: `오늘 ${c.iljinLabel}의 공망은 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1], '이에요', '예요')}. 비어 있다고 못 쓰는 칸은 아니고, 남의 기준대로 애쓰면 잘 안 붙는 칸이에요.`,
+        why: `오늘 일진 ${c.iljinLabel}의 천간과 지지를 갑자 순에 맞춰 보면 공망이 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1], '이에요', '예요')}. 그 두 글자의 기운이 ${c.gmEls.map(el).join('·')} 쪽이라, 오늘 내 사주에서 그 기운이 맡는 영역을 같이 봤어요.`,
+      },
+      {
+        k: '헛수고하기 쉬운 영역',
+        v: groupLines || `${el(c.gmEls[0] || '토')} 기운이 맡는 영역`,
+        p: `${groupHow} 이 쪽은 남의 기대에 나를 다 맞추려 하면 오늘 헛수고가 되기 쉬워요. 내가 고른 것 하나만 붙잡으세요.`,
+        tags: c.gmEls.map((e) => `${el(e)} 기운`),
+      },
+      {
+        k: '내 사주에서 걸린 곳',
+        v: c.gmHitPillars.length ? c.gmHitPillars.map((k) => `${PILLAR_AREA[k].label} · ${PILLAR_AREA[k].word}`).join(' / ') : '직접 걸린 기둥은 없음',
+        p: hitLine,
+      },
+      {
+        k: '오늘 쓸 한 수', bg: '#dcfce7',
         v: pm.hit ? REL_ADVICE[pm.hit.br] : (pm.tie ? REL_ADVICE[pm.tie.br] : '하던 대로 차분히'),
-        p: `오늘 ${c.iljinLabel}과 내 일주 ${c.me.dayStem}${c.me.dayBranch}${josaPart(c.me.dayBranch, '은', '는')} ${c.branchRel === '무관' ? '크게 부딪히지 않는 결' : `${c.branchRel}${josaPart(c.branchRel, '의', '의')} 결`}이에요. 그 결을 거스르지 않게 한 박자 두고 움직이세요.`,
+        p: '오늘의 변수는 억지로 막기보다 한 박자 두고 넘기는 쪽이 남아요.',
         hand: main ? `${main.label} ${main.br} — ${REL_WORD[main.br]}` : '조용한 날',
       },
     ],
   };
 }
 
-function detail4(c) {
+/* ③ 오늘 뜻밖에 나를 도운 기운 — 귀인·신살 */
+function reason3(c) {
   const sals = c.salList;
   const twelveUse = SAL_USE[c.twelveSal] || {};
   const dupTwelve = sals.includes(c.twelveSal);
@@ -1092,7 +1162,7 @@ function detail4(c) {
           ? `오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 일주 ${c.me.dayStem}${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} 만나 위 살을 켜요. 어떤 식으로 쓰면 되는지는 아래 블록에서 하나씩 짚어드려요.`
           : `오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 일주와 특별한 살을 새로 켜지는 않아요. 대신 년지 기준 십이신살이 한 자리 돌고 있어요.`,
         why: `천을귀인·문창·학당·태극·암록·홍염·양인·금여는 내 일간 ${c.me.dayStem} 기준, 도화·역마·화개는 내 일지 ${c.me.dayBranch} 기준으로 오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '을', '를')} 맞대어 봤어요.`,
-        stamp: '4/10',
+        stamp: '3/6',
       },
       ...(sals.length ? sals.slice(0, 2).map((x, i) => ({
         k: i === 0 ? '오늘 이 살 쓰는 법' : '함께 켜진 살 쓰는 법',
@@ -1112,62 +1182,13 @@ function detail4(c) {
         p: natal.length
           ? `내 원국에 깔린 ${natal.join('·')}${josaPart(natal[natal.length - 1], '은', '는')} 오늘 일진과 만나 조금 더 또렷해져요.`
           : '원국에 살이 적은 편이라 오늘 켜지는 살의 색이 더 분명하게 느껴져요.',
-        hand: sals.length ? `${sals[0]} — ${(SAL_USE[sals[0]] || {}).line || ''}` : `${c.twelveSal || '화개살'} — ${twelveUse.line || ''}`,
+        hand: '오늘 한 번만 의식해 보세요',
       },
     ],
   };
 }
 
-function detail5(c) {
-  const gmMain = gongmangMainOf(c);
-  const gmText = c.gm.join(' · ');
-  const hitLine = c.gmHitPillars.length
-    ? `오늘 공망 ${gmText} 가운데 내 ${c.gmHitPillars.map((k) => `${PILLAR_AREA[k].label}(${c.byKey[k].branch})`).join('·')}에 걸려요. ${c.gmHitPillars.map((k) => `${PILLAR_AREA[k].area} 쪽은 오늘 기대를 크게 걸지 않는 편이 편해요.`).join(' ')}`
-    : `오늘 공망 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1] || '술', '은', '는')} 내 네 기둥 어디에도 직접 걸리지 않아요. 대신 공망의 기운이 닿는 영역에서 조금 조심하면 돼요.`;
-  const groupLines = gmMain.groups.map((g) => `${GROUP_AREA[g].label} — ${GROUP_AREA[g].line}`).join(' / ');
-  const groupHow = gmMain.groups.map((g) => ({
-    비겁: '동료·친구의 부탁은 오늘 다 받지 말고 하나만 골라 받으세요.',
-    식상: '말과 글은 오늘 다 쏟아내지 말고, 하나만 다듬어 내놓으세요.',
-    재성: '돈과 거래는 새로 벌이기보다 이미 잡힌 것만 확인하는 쪽이 안전해요.',
-    관성: '새 약속·새 규칙은 오늘 크게 잡지 말고 이미 있는 일정을 지키세요.',
-    인성: '공부·문서는 하나만 끝내고 나머지는 비워 두세요.',
-  }[g])).join(' ');
-  return {
-    lead: `오늘 공망은 ${gmText}`,
-    blocks: [
-      {
-        k: '오늘의 공망 칸', bg: '#dbeafe',
-        v: gmText,
-        p: `오늘 ${c.iljinLabel}의 공망은 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1], '이에요', '예요')}. 비어 있다고 못 쓰는 칸은 아니고, 남의 기준대로 애쓰면 잘 안 붙는 칸이에요.`,
-        why: `오늘 일진 ${c.iljinLabel}의 천간과 지지를 갑자 순에 맞춰 보면 공망이 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1], '이에요', '예요')}. 그 두 글자의 기운이 ${c.gmEls.map(el).join('·')} 쪽이라, 오늘 내 사주에서 그 기운이 맡는 영역을 같이 봤어요.`,
-        stamp: '5/10',
-      },
-      {
-        k: '헛수고하기 쉬운 영역',
-        v: groupLines || `${el(c.gmEls[0] || '토')} 기운이 맡는 영역`,
-        p: '이 쪽은 남의 기대에 나를 다 맞추려 하면 오늘 헛수고가 되기 쉬워요. 내가 고른 것 하나만 붙잡으세요.',
-        tags: c.gmEls.map((e) => `${el(e)} 기운`),
-      },
-      {
-        k: '내 사주에서 걸린 곳', bg: '#fef3c7',
-        v: c.gmHitPillars.length ? c.gmHitPillars.map((k) => `${PILLAR_AREA[k].label} · ${PILLAR_AREA[k].word}`).join(' / ') : '직접 걸린 기둥은 없음',
-        p: hitLine,
-      },
-      {
-        k: '오늘 공망을 쓰는 법',
-        v: '비워두는 것도 답이에요',
-        p: `${groupHow} 비어 있는 곳은 내가 고른 것 하나로 채우면 오히려 편해져요.`,
-        hand: c.gmHitPillars.length ? `${PILLAR_AREA[c.gmHitPillars[0]].word} 쪽은 한 박자 두기` : '비워두면 편해져요',
-      },
-    ],
-  };
-}
-
-function nthLine(c) {
-  const g = gongmangMainOf(c);
-  return g.groups.map((x) => GROUP_AREA[x].label).join('과 ') || `${el(c.gmEls[0] || '토')} 기운`;
-}
-
+/* ④ 말·협상이 먹히는 방식과 예민 포인트 — 협상·보고 + 멘탈·감정 */
 const REPORT_ORDER = {
   비겁: '내 얘기 한 줄 → 같이 할 일 → 부탁 순서',
   식상: '결론 한 줄 → 예시 하나 → 다음 행동',
@@ -1190,19 +1211,30 @@ const REPORT_CARE = {
   인성: '알아서 하라는 식의 말',
 };
 
-function detail6(c) {
+function reason4(c) {
   const g = c.todayGroup;
   const order = REPORT_ORDER[g] || REPORT_ORDER.비겁;
   const tone = REPORT_TONE[g] || REPORT_TONE.비겁;
+  const trigger = GROUP_TRIGGER[g] || '작은 일에 마음이 상할 때';
+  const shows = g === '비겁' ? '티를 내지 않으려고 더 쎄게 말하거나, 반대로 완전히 말을 줄여요.'
+    : g === '식상' ? '평소보다 말이 빨라지고, 한 번 더 강조하게 돼요.'
+      : g === '재성' ? '손해 계산이 머리에 박혀서 그 생각을 놓지 못해요.'
+        : g === '관성' ? '기준과 순서를 자꾸 되묻고 매달리게 돼요.'
+          : '말 없이 혼자 곱씹다가 저녁에 지쳐요.';
+  const releases = GROUP_RELEASE[g] || GROUP_RELEASE.비겁;
+  const branch = c.branchRel === '충' ? '오늘 일지가 내 일지와 충이라 부딪히는 말이 먼저 나오기 쉬워요.'
+    : c.branchRel === '형' ? '오늘 일지가 내 일지와 형이라 서먹한 감정이 쌓이기 쉬워요.'
+      : c.branchRel === '파' || c.branchRel === '해' ? '오늘 일지가 내 일지와 살짝 걸려서 작은 일이 크게 느껴져요.'
+        : '오늘 일지가 내 일지를 크게 건드리지 않아 감정 기복은 평소보다 적은 편이에요.';
   return {
-    lead: `오늘 설득은 '${tone}'${josaPart(tone, '이', '가')} 먹혀요`,
+    lead: `오늘은 '${tone}'${josaPart(tone, '이', '가')} 먹혀요. 예민한 순간은 '${trigger}'일 때예요.`,
     blocks: [
       {
         k: '오늘 통하는 설득 순서', bg: '#dbeafe',
         v: order,
         p: `오늘 ${c.iljinLabel}은 ${c.todayGod}${josaPart(c.todayGod, '의', '의')} 날이에요. 설명을 길게 늘어놓기보다 ${order}로 꺼내면 상대가 빨리 움직여요.`,
         why: `오늘 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '이', '가')} 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 ${c.todayGod}${josaPart(c.todayGod, '으로', '로')} 들어와, 설득도 ${c.todayGroup} 쪽 결을 따라야 해요. ${c.todayGod}${josaPart(c.todayGod, '은', '는')} ${c.todayGroup} 쪽이라 말의 순서와 톤이 그대로 먹혀요.`,
-        stamp: '6/10',
+        stamp: '4/6',
       },
       {
         k: '상대별 한 줄',
@@ -1218,10 +1250,85 @@ function detail6(c) {
         p: `${c.decLabel} 쪽인 날이라 말이 앞서기 쉬워요. 보내기 전에 한 번 읽고 보내면 오늘의 협상은 충분히 이득이에요.`,
         hand: c.pick(['결론 먼저, 조건은 글로', '짧게, 한 번에 하나만'], 'd6hand'),
       },
+      {
+        k: '오늘 예민한 트리거', bg: '#fee2e2',
+        v: trigger,
+        p: '그래서인지 오늘은 마음이 평소보다 쉽게 움직여요.',
+        why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 오늘 ${c.todayGod}${josaPart(c.todayGod, '이', '가')} 들어와요. ${c.todayGod}${josaPart(c.todayGod, '은', '는')} ${c.todayGroup} 쪽 결이라, ${GROUP_TRIGGER[c.todayGroup] || '작은 자극에도 마음이 먼저 움직이는'} 같은 순간이 평소보다 크게 다가와요.`,
+      },
+      {
+        k: '그래서 이렇게 나와요',
+        v: shows,
+        p: branch,
+        hand: '한 박자 두고 답하기',
+      },
+      {
+        k: '풀어내는 법', bg: '#dcfce7',
+        v: '감정이 올라올 때 바로 답하지 않기',
+        rows: releases.map((x, i) => [`방법 ${i + 1}`, x]),
+        p: '감정이 올라올 때 바로 답하지 말고 위 방법 중 하나만 해보세요. 오늘은 그것만으로 충분해요.',
+        hand: c.pick(['한 박자 두고 답하세요', '숨 한 번, 말 한 번'], 'd9hand'),
+      },
     ],
   };
 }
 
+/* ⑤ 돈·큰 결정, 오늘 해도 될까 — 지출·투자 + 결정 판정 */
+const SPEND_WINDOW = {
+  in: '점심 직후, 들뜬 김에 결제 버튼을 누를 때',
+  out: '저녁 7~9시, 기운이 빠지면서 충동이 올라올 때',
+  same: '밤 9시 이후, 누워서 쇼핑할 때',
+  press: '오후 3~5시, 마음이 급해질 때',
+  push: '오후 5~7시, 밀어붙이고 싶어질 때',
+};
+const SPEND_SAVE = {
+  비겁: '미뤄둔 정산·더치페이 하나를 오늘 확인하세요.',
+  식상: '안 쓰는 구독 하나를 점검하면 바로 이득이에요.',
+  재성: '카드 내역과 영수증을 한 번 훑으면 새는 돈이 보여요.',
+  관성: '자동이체와 납부일을 확인하세요.',
+  인성: '이미 산 책·강의·자료 중 하나를 끝내는 게 돈을 버는 일이에요.',
+};
+const BIG_MONEY = {
+  O: '오늘은 조건을 확인하고 정리해도 되는 날이에요. 숫자만 한 번 더 보세요.',
+  '△': '작은 결정까지가 좋아요. 큰 건은 조건을 확인하고 내일 다시 보세요.',
+  X: '큰돈 결정은 오늘 접어두세요. 내일 다시 보는 쪽이 훨씬 안전해요.',
+};
+
+function reason5(c) {
+  const win = SPEND_WINDOW[c.relKey] || SPEND_WINDOW.same;
+  return {
+    lead: `오늘 큰돈은 ${c.decLabel} 쪽 — 충동결제가 올라오는 때는 ${win}이에요.`,
+    blocks: [
+      {
+        k: '큰 결정, 오늘 해도 될까', bg: '#dbeafe',
+        v: `${DEC_MARK[c.decCode]} ${c.decLabel}`,
+        p: BIG_MONEY[c.decCode] || BIG_MONEY['△'],
+        why: `오늘 일진 ${c.iljinLabel}이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 '${c.relLabel}'으로 닿는 날이라, 결정은 이 결에 맞춰 밀고 접는 게 안전해요. 지지로는 ${c.branchRel}${josaPart(c.branchRel, '을', '를')} 맺어요.`,
+        stamp: '5/6',
+      },
+      {
+        k: '충동결제 주의 구간', bg: '#fee2e2',
+        v: win,
+        p: '오늘은 이 시간대에 지갑이 먼저 열려요. 그 전에 오늘 쓸 한도를 정해 두면 마음이 편해요.',
+        why: `오늘 ${c.iljinLabel}의 결이 '${c.relLabel}' 쪽이라, 하루 중 기운이 기울는 시간대에 판단이 급해지기 쉬워요. 그래서 결제 버튼은 그 시간대를 지나서 누르는 게 좋아요.`,
+      },
+      {
+        k: '오늘 돈 새는 곳 막기',
+        v: SPEND_SAVE[c.todayGroup] || SPEND_SAVE.비겁,
+        p: `오늘은 ${c.todayGod}${josaPart(c.todayGod, '의', '의')} 날이에요. 돈을 크게 버는 것보다 오늘은 새는 곳 하나를 막는 게 실속이에요.`,
+        hand: c.pick(['결제 전 하루 두고 보기', '한도 정하고 지갑 열기'], 'd8hand'),
+      },
+      {
+        k: '결정 전에 확인할 것', bg: '#fef3c7',
+        v: c.h.summary?.mistake || '조건을 말로만 넘기지 않기',
+        p: '숫자·날짜·조건 셋 중 하나만 글로 남겨도 오늘의 실수가 확 줄어요.',
+        hand: c.h.summary?.move || '확인은 한 번 더',
+      },
+    ],
+  };
+}
+
+/* ⑥ 내일 기운으로 넘어가는 예고 — 오늘 여운 + 내일 일진 예고 */
 const LOVE_LOOK_SHORT = {
   비겁: '솔직하고 당당한 쪽', 식상: '말과 표정에 재주가 있는 쪽', 재성: '믿을 만한 쪽',
   관성: '차분하고 반듯한 쪽', 인성: '잘 들어주는 쪽',
@@ -1248,19 +1355,25 @@ const LOVE_CARE = {
   인성: '말이 길어지면 상대가 지쳐요.',
 };
 
-function detail7(c) {
+function reason6(c) {
+  const tm = c.tm;
+  const tmKey = tm.key;
+  const diff = tm.score - c.score;
+  const diffText = diff > 0 ? `오늘보다 ${diff}점 높아요` : diff < 0 ? `오늘보다 ${Math.abs(diff)}점 낮아요` : '오늘과 같은 점수예요';
+  const tmGodEv = GOD_EVENT[c.tmGod] || GOD_EVENT.비견;
   const hasDohwa = c.salList.includes('도화살') || c.salList.includes('홍염살') || c.twelveSal === '년살';
+  const lookShort = LOVE_LOOK_SHORT[c.todayGroup] || LOVE_LOOK_SHORT.비겁;
   const look = LOVE_LOOK[c.todayGroup] || LOVE_LOOK.비겁;
   const timing = c.golden || '오전 시간';
   return {
-    lead: `${LOVE_LOOK_SHORT[c.todayGroup] || LOVE_LOOK_SHORT.비겁}${josaPart(LOVE_LOOK_SHORT[c.todayGroup] || LOVE_LOOK_SHORT.비겁, '으로', '로')} 비쳐요`,
+    lead: `내일은 ${c.tmLabel} ${tm.score}점(${c.tmTierWord}) · ${TM_HEAD[tmKey] || '무난한 날'}이에요.`,
     blocks: [
       {
-        k: '오늘 상대에게 비치는 나', bg: '#fef3c7',
-        v: LOVE_LOOK_SHORT[c.todayGroup] || LOVE_LOOK_SHORT.비겁,
+        k: '오늘 남는 여운', bg: '#fef3c7',
+        v: lookShort,
         p: look,
         why: `오늘 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '이', '가')} 내 일간 ${c.me.dayStem}에게 ${c.todayGod}${josaPart(c.todayGod, '으로', '로')} 들어와요. ${c.todayGod}${josaPart(c.todayGod, '의', '의')} 결이 밖에서 보이는 내 표정과 말투로 드러나요.`,
-        stamp: '7/10',
+        stamp: '6/6',
       },
       {
         k: '상대가 느끼는 결',
@@ -1280,124 +1393,6 @@ function detail7(c) {
         v: LOVE_CARE[c.todayGroup] || LOVE_CARE.비겁,
         p: '그 한 마디가 나올 것 같으면 보내기 전에 한 번 더 읽어보세요. 오늘은 그것만 참아도 분위기가 오래 가요.',
       },
-    ],
-  };
-}
-
-const SPEND_WINDOW = {
-  in: '점심 직후, 들뜬 김에 결제 버튼을 누를 때',
-  out: '저녁 7~9시, 기운이 빠지면서 충동이 올라올 때',
-  same: '밤 9시 이후, 누워서 쇼핑할 때',
-  press: '오후 3~5시, 마음이 급해질 때',
-  push: '오후 5~7시, 밀어붙이고 싶어질 때',
-};
-const SPEND_SAVE = {
-  비겁: '미뤄둔 정산·더치페이 하나를 오늘 확인하세요.',
-  식상: '안 쓰는 구독 하나를 점검하면 바로 이득이에요.',
-  재성: '카드 내역과 영수증을 한 번 훑으면 새는 돈이 보여요.',
-  관성: '자동이체와 납부일을 확인하세요.',
-  인성: '이미 산 책·강의·자료 중 하나를 끝내는 게 돈을 버는 일이에요.',
-};
-const BIG_MONEY = {
-  O: '오늘은 조건을 확인하고 정리해도 되는 날이에요. 숫자만 한 번 더 보세요.',
-  '△': '작은 결정까지가 좋아요. 큰 건은 조건을 확인하고 내일 다시 보세요.',
-  X: '큰돈 결정은 오늘 접어두세요. 내일 다시 보는 쪽이 훨씬 안전해요.',
-};
-
-function detail8(c) {
-  const win = SPEND_WINDOW[c.relKey] || SPEND_WINDOW.same;
-  return {
-    lead: `충동결제 주의 구간은 ${win}`,
-    blocks: [
-      {
-        k: '충동결제 주의 구간', bg: '#fee2e2',
-        v: win,
-        p: `오늘은 이 시간대에 지갑이 먼저 열려요. 그 전에 오늘 쓸 한도를 정해 두면 마음이 편해요.`,
-        why: `오늘 ${c.iljinLabel}의 결이 '${c.relLabel}' 쪽이라, 하루 중 기운이 기울는 시간대에 판단이 급해지기 쉬워요. 그래서 결제 버튼은 그 시간대를 지나서 누르는 게 좋아요.`,
-        stamp: '8/10',
-      },
-      {
-        k: '큰돈 결정 가능 여부', bg: '#dbeafe',
-        v: `${DEC_MARK[c.decCode]} ${c.decLabel}`,
-        p: BIG_MONEY[c.decCode] || BIG_MONEY['△'],
-      },
-      {
-        k: '오늘 돈 모이는 곳',
-        v: SPEND_SAVE[c.todayGroup] || SPEND_SAVE.비겁,
-        p: `오늘은 ${c.todayGod}${josaPart(c.todayGod, '의', '의')} 날이에요. 돈을 크게 버는 것보다 오늘은 새는 곳 하나를 막는 게 실속이에요.`,
-        hand: c.pick(['결제 전 하루 두고 보기', '한도 정하고 지갑 열기'], 'd8hand'),
-      },
-    ],
-  };
-}
-
-function detail9(c) {
-  const trigger = c.pick(GROUP_TRIGGER[c.todayGroup] ? [GROUP_TRIGGER[c.todayGroup]] : ['작은 일에 마음이 상할 때'], 'trigger');
-  const shows = c.todayGroup === '비겁' ? '티를 내지 않으려고 더 쎄게 말하거나, 반대로 완전히 말을 줄여요.'
-    : c.todayGroup === '식상' ? '평소보다 말이 빨라지고, 한 번 더 강조하게 돼요.'
-      : c.todayGroup === '재성' ? '손해 계산이 머리에 박혀서 그 생각을 놓지 못해요.'
-        : c.todayGroup === '관성' ? '기준과 순서를 자꾸 되묻고 매달리게 돼요.'
-          : '말 없이 혼자 곱씹다가 저녁에 지쳐요.';
-  const releases = GROUP_RELEASE[c.todayGroup] || GROUP_RELEASE.비겁;
-  const branch = c.branchRel === '충' ? '오늘 일지가 내 일지와 충이라 부딪히는 말이 먼저 나오기 쉬워요.'
-    : c.branchRel === '형' ? '오늘 일지가 내 일지와 형이라 서먹한 감정이 쌓이기 쉬워요.'
-      : c.branchRel === '파' || c.branchRel === '해' ? '오늘 일지가 내 일지와 살짝 걸려서 작은 일이 크게 느껴져요.'
-        : '오늘 일지가 내 일지를 크게 건드리지 않아 감정 기복은 평소보다 적은 편이에요.';
-  return {
-    lead: `오늘 예민해지는 트리거는 '${trigger}'`,
-    blocks: [
-      {
-        k: '오늘 예민한 트리거', bg: '#fee2e2',
-        v: trigger,
-        p: '그래서인지 오늘은 마음이 평소보다 쉽게 움직여요.',
-        why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 오늘 ${c.todayGod}${josaPart(c.todayGod, '이', '가')} 들어와요. ${c.todayGod}${josaPart(c.todayGod, '은', '는')} ${c.todayGroup} 쪽 결이라, ${GROUP_TRIGGER[c.todayGroup] || '작은 자극에도 마음이 먼저 움직이는'} 같은 순간이 평소보다 크게 다가와요.`,
-        stamp: '9/10',
-      },
-      {
-        k: '그래서 이렇게 나와요',
-        v: shows,
-        p: branch,
-        hand: '한 박자 두고 답하기',
-      },
-      {
-        k: '풀어내는 법', bg: '#dcfce7',
-        v: '감정이 올라올 때 바로 답하지 않기',
-        rows: releases.map((x, i) => [`방법 ${i + 1}`, x]),
-        p: '감정이 올라올 때 바로 답하지 말고 위 방법 중 하나만 해보세요. 오늘은 그것만으로 충분해요.',
-        hand: c.pick(['한 박자 두고 답하세요', '숨 한 번, 말 한 번'], 'd9hand'),
-      },
-    ],
-  };
-}
-
-const TM_HEAD = {
-  in: '내 기운이 안으로 모이는 날', out: '내 기운이 밖으로 나가는 날', same: '오늘과 결이 같은 날',
-  press: '살짝 눌리는 날', push: '내가 방향을 잡아야 풀리는 날',
-};
-const TM_TONIGHT = {
-  관성: '오늘 밤 내일 보고·일정에서 확인할 것 하나만 메모해 두세요.',
-  재성: '오늘 밤 지출·정산에서 확인할 것 하나만 챙겨두세요.',
-  식상: '오늘 밤 내일 먼저 꺼낼 말 한 줄만 적어두세요.',
-  인성: '오늘 밤 내일 볼 자료 하나만 책상에 꺼내두세요.',
-  비겁: '오늘 밤 내일 순서 세 줄만 적어두세요.',
-};
-const TM_WHY = {
-  in: '내일 일진이 내 일간을 낳아 주는 쪽이라 몸과 마음이 먼저 채워져요.',
-  out: '내일 일진이 내 기운을 밖으로 빼가는 쪽이라, 설명할 일이 늘어요.',
-  same: '내일 일진이 오늘과 같은 결이라 하던 결을 이어 가기 좋아요.',
-  press: '내일 일진이 내 일간을 누르는 쪽이라 말과 결정을 한 번 더 줄이는 게 좋아요.',
-  push: '내일 일진이 내가 눌러야 풀리는 쪽이라, 방향을 먼저 잡아 두면 편해요.',
-};
-
-function detail10(c) {
-  const tm = c.tm;
-  const tmKey = tm.key;
-  const diff = tm.score - c.score;
-  const diffText = diff > 0 ? `오늘보다 ${diff}점 높아요` : diff < 0 ? `오늘보다 ${Math.abs(diff)}점 낮아요` : '오늘과 같은 점수예요';
-  const tmGodEv = GOD_EVENT[c.tmGod] || GOD_EVENT.비견;
-  return {
-    lead: `내일은 ${c.tmLabel} ${tm.score}점(${c.tmTierWord}) · ${TM_HEAD[tmKey] || '무난한 날'}`,
-    blocks: [
       {
         k: '내일 일진', bg: '#dbeafe',
         v: `${c.tmLabel} · ${tm.score}점 · ${c.tmTierWord}`,
@@ -1408,7 +1403,6 @@ function detail10(c) {
         ],
         p: `${TM_HEAD[tmKey] || '무난한 날'}이에요. ${tmGodEv.day}`,
         why: `내일 ${c.tmLabel}의 천간 ${c.tomorrow.stem}(${el(c.tomorrow.stemElement)})${josaPart(c.tomorrow.stem, '이', '가')} 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 ${c.tmGod}${josaPart(c.tmGod, '으로', '로')} 들어와요. 일지 ${c.tomorrow.branch}${josaPart(c.tomorrow.branch, '은', '는')} 내 일지 ${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} ${tm.branchRel}${josaPart(tm.branchRel, '을', '를')} 맺어요.`,
-        stamp: '10/10',
       },
       {
         k: '오늘과 달라지는 점',
@@ -1424,7 +1418,6 @@ function detail10(c) {
         k: '내일 아침 첫 한 수',
         v: ({ 비겁: '내 몫부터 한 줄로 정리하기', 식상: '먼저 꺼낼 말 하나 정하기', 재성: '정산·지출 하나 확인하기', 관성: '일정·순서 하나 확인하기', 인성: '볼 자료 하나 펼쳐놓기' }[c.tmGroup] || '할 일 하나만 정하기'),
         p: `내일 아침에는 ${c.tmGod}${josaPart(c.tmGod, '의', '의')} 기운이 먼저 돌아요. 서두르지 말고 위 한 가지부터 하고 하루를 여세요.`,
-        hand: c.pick(['오늘 밤 한 줄, 내일 아침 한 걸음', '미리 적어두면 내일이 가벼워요'], 'd10hand'),
       },
     ],
   };
@@ -1432,17 +1425,13 @@ function detail10(c) {
 
 export function todaySelfDetailPopupOf(app, no) {
   const c = todaySelfCtx(app);
-  const n = Math.min(10, Math.max(1, Number(no) || 1));
+  const n = Math.min(6, Math.max(1, Number(no) || 1));
   let body;
-  if (n === 1) body = detail1(c);
-  else if (n === 2) body = detail2(c);
-  else if (n === 3) body = detail3(c);
-  else if (n === 4) body = detail4(c);
-  else if (n === 5) body = detail5(c);
-  else if (n === 6) body = detail6(c);
-  else if (n === 7) body = detail7(c);
-  else if (n === 8) body = detail8(c);
-  else if (n === 9) body = detail9(c);
-  else body = detail10(c);
-  return detailPopupData(c, n, body);
+  if (n === 1) body = reason1(c);
+  else if (n === 2) body = reason2(c);
+  else if (n === 3) body = reason3(c);
+  else if (n === 4) body = reason4(c);
+  else if (n === 5) body = reason5(c);
+  else body = reason6(c);
+  return reasonPopupData(c, n, body);
 }

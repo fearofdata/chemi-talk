@@ -306,7 +306,8 @@ export function buildTodayHub(me, iljin, self, daily, fortune, date = new Date()
   };
 }
 
-/* v14.5.1 — 오늘 탭 4장 큐브(일상팁 8가지 · 내 사주 속사정 10가지) 조립은 content/todaySelf.js 가 맡는다 */
+/* v14.6.0 — 오늘 탭 B안(하루 전체 이야기 · 하루 시간선 4장면 · 속사정 6가지) 조립은 content/todaySelf.js 가 맡는다 */
 export {
-  todaySelfBasicDeck, todaySelfDetailDeck, todaySelfBasicPopupOf, todaySelfDetailPopupOf, todaySelfCtx,
+  todaySelfStory, todaySelfSceneDeck, todaySelfDetailDeck, todaySelfScenePopupOf, todaySelfDetailPopupOf, todaySelfCtx,
+  TODAY_SCENE_TITLES, TODAY_SCENE_SUBS, TODAY_REASON_TITLES, TODAY_REASON_SUBS,
 } from '../content/todaySelf.js';

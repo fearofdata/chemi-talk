@@ -1,11 +1,11 @@
 /**
- * 오늘케미 v14.5.1 — 일상팁 8가지 · 둘만의 속사정 10가지 (100% 무료 개방)
+ * 오늘케미 v14.6.0 B안 — 1장 오늘 둘 사이 하루 이야기 · 2장 하루 시간선 4장면 · 3장 속사정 6가지 (100% 무료 개방)
  *
- *  · 2장 '오늘 일상팁 8가지' 카드와 상세 팝업 — 오늘 일진 × 두 사람 사주(십성·오행·일지) · 골든타임 ·
+ *  · 2장 '오늘 일상팁 4장면' 카드와 상세 팝업 — 오늘 일진 × 두 사람 사주(십성·오행·일지) · 골든타임 ·
  *    비는 오행(한 끼·한 잔) · 관계별 장소·화제·톡·칭찬·조심할 말 · 내일(KST +1일) 미리보기
- *  · 3장 '속사정 10가지' 카드와 상세 팝업 — 십성 분포 · 일지 합충 · 신살(도화·홍염·역마·화개·귀인 등,
+ *  · 3장 '속사정 6가지' 카드와 상세 팝업 — 십성 분포 · 일지 합충 · 신살(도화·홍염·역마·화개·귀인 등,
  *    없으면 없다고 정직하게) · 오늘 일진 · 앞으로 30일 변곡점 3일을 13종 관계에 맞춰 푼다
- *  · 자물쇠·가격·결제 유도 문구 0건 — 지금은 18종 모두 그대로 열린다
+ *  · 자물쇠·가격·결제 유도 문구 0건 — 지금은 팝업 10개 모두 그대로 열린다
  *  · 금지 표현·옛 라벨 0건 · 개발 용어 0건
  *  · 받침 조사는 josa 헬퍼로 맞춘다
  *  · 직장·가족·친구 관계에는 연애 표현(스킨십·밤의 취향·질투·밀당·설렘)을 쓰지 않는다
@@ -227,7 +227,7 @@ function gapKeyOf(da, db) {
   return 'even';
 }
 
-/* ── 관계 갈래 · 10종 테마 이름 ─────────────────────────── */
+/* ── 관계 갈래 · 6가지 테마 이름 ─────────────────────────── */
 const FAMILY_OF_REL = {
   썸: 'love', 연인: 'love', 배우자: 'love',
   상사: 'work', 동료: 'work', 부하직원: 'work', 거래처: 'work',
@@ -240,8 +240,8 @@ const FAMILY_META = {
   love: {
     pill: '연인 · 썸 전용', heading: '둘만의 속사정', sub: '십성과 일지로 읽은 둘만의 취향',
     sectionSub: '연인·썸 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '둘만의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
-    basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
+    line: '둘만의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
+    basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 밤에 조심할 한 가지',
     timeFriction: '부딪히기 쉬워요', timeAdvice: '서운한 말은 그 뒤로 미뤄 두세요',
     timeHand: '먼저 건네면 잘 받아요',
@@ -251,8 +251,8 @@ const FAMILY_META = {
   work: {
     pill: '직장 전용', heading: '일할 때의 속사정', sub: '십성과 일지로 읽은 일할 때의 결',
     sectionSub: '직장 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '일할 때의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
-    basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
+    line: '일할 때의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
+    basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 일할 때 조심할 한 가지',
     timeFriction: '말이 어긋나기 쉬워요', timeAdvice: '중요한 보고는 그 뒤로 미뤄 두세요',
     timeHand: '먼저 건네면 잘 받아요',
@@ -262,8 +262,8 @@ const FAMILY_META = {
   family: {
     pill: '가족 · 친척 전용', heading: '가족 사이의 속사정', sub: '십성과 일지로 읽은 가족 사이의 결',
     sectionSub: '가족·친척 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '가족 사이의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
-    basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
+    line: '가족 사이의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
+    basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 대화에서 조심할 한 가지',
     timeFriction: '말이 세게 들리기 쉬워요', timeAdvice: '서운한 얘기는 그 뒤로 미뤄 두세요',
     timeHand: '먼저 건네면 잘 받아요',
@@ -273,8 +273,8 @@ const FAMILY_META = {
   friend: {
     pill: '친구 전용', heading: '친구 사이의 속사정', sub: '십성과 일지로 읽은 친구 사이의 결',
     sectionSub: '친구 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
-    line: '친구 사이의 속사정 10가지', foot: '열면 10종 모두 스토리로 이어져요',
-    basicHand: '8종이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
+    line: '친구 사이의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
+    basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
     cautionLabel: '오늘 만날 때 조심할 한 가지',
     timeFriction: '농담이 세게 들리기 쉬워요', timeAdvice: '진지한 얘기는 그 뒤로 미뤄 두세요',
     timeHand: '먼저 건네면 잘 받아요',
@@ -285,19 +285,19 @@ const FAMILY_META = {
 export function familyMetaOf(rel) { return FAMILY_META[familyOf(rel)]; }
 export function familyMeta(fam) { return FAMILY_META[fam] || FAMILY_META.friend; }
 
-const LOVE_TITLES = ['스킨십 · 밤의 취향', '속마음 번역기', '반하는 포인트 · 공략법', '삐졌을 때 화해 매뉴얼', '돈 · 소비 · 계산 취향', '연락 · 답장 · 밀당 온도', '질투 · 서운함 트리거', '같이 결정할 때 역할', '선물 · 향 · 공간 취향', '앞으로 30일 변곡점 3일'];
+const LOVE_TITLES = [
+  '오늘 둘을 붙이거나 밀어낸 기운', '오늘 유독 예민하거나 어긋난 이유', '오늘 둘 사이 숨은 도우미',
+  '상대 속마음과 지금 먹히는 말·선물', '돈·연락 템포 맞추는 법', '앞으로 30일, 둘 사이 변곡점 3일',
+];
+const WORK_TITLES = [
+  '오늘 둘을 붙이거나 밀어낸 기운', '오늘 유독 예민하거나 어긋난 이유', '오늘 둘 사이 숨은 도우미',
+  '상대 속마음과 지금 먹히는 말·인정', '돈·보고 템포 맞추는 법', '앞으로 30일, 둘 사이 변곡점 3일',
+];
 const DETAIL_TITLES = {
   썸: LOVE_TITLES, 연인: LOVE_TITLES, 배우자: LOVE_TITLES,
-  상사: ['보고 스타일 · 업무 온도', '속마음 번역기', '신뢰 얻는 포인트 · 공략법', '어긋났을 때 수습 매뉴얼', '예산 · 성과 · 계산 취향', '보고 · 연락 · 답장 템포', '예민해지는 트리거', '같이 결정할 때 역할', '인정 · 격려 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  동료: ['협업 스타일 · 손발 온도', '속마음 번역기', '호흡 맞추는 포인트 · 공략법', '어긋났을 때 수습 매뉴얼', '예산 · 성과 · 계산 취향', '연락 · 답장 · 협업 템포', '예민해지는 트리거', '같이 결정할 때 역할', '인정 · 격려 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  부하직원: ['피드백 스타일 · 성장 온도', '속마음 번역기', '마음 얻는 포인트 · 공략법', '어긋났을 때 수습 매뉴얼', '성과 · 보상 · 계산 취향', '연락 · 보고 · 피드백 템포', '예민해지는 트리거', '같이 결정할 때 역할', '인정 · 격려 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  거래처: ['미팅 스타일 · 조율 온도', '속마음 번역기', '신뢰 얻는 포인트 · 공략법', '어긋났을 때 수습 매뉴얼', '조건 · 예산 · 계산 취향', '연락 · 미팅 · 답장 템포', '예민해지는 트리거', '같이 결정할 때 역할', '접대 · 격려 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  부모님: ['표현 · 다정함 거리', '속마음 번역기', '마음 여는 포인트 · 공략법', '서운해졌을 때 푸는 매뉴얼', '용돈 · 소비 · 계산 취향', '연락 · 안부 · 답장 템포', '서운함 · 눈치 보는 트리거', '같이 결정할 때 역할', '선물 · 향 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  '형제·자매': ['거리 · 다정함 표현', '속마음 번역기', '마음 여는 포인트 · 공략법', '티격태격 풀리는 매뉴얼', '돈 · 소비 · 계산 취향', '연락 · 답장 · 안부 템포', '서운함 · 예민해지는 트리거', '같이 결정할 때 역할', '선물 · 향 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  '장인·장모': ['예의 · 다정함 거리', '속마음 번역기', '마음 얻는 포인트 · 공략법', '어색해졌을 때 푸는 매뉴얼', '용돈 · 소비 · 계산 취향', '연락 · 안부 · 답장 템포', '눈치 보이는 트리거', '같이 결정할 때 역할', '선물 · 향 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  시부모님: ['예의 · 다정함 거리', '속마음 번역기', '마음 얻는 포인트 · 공략법', '어색해졌을 때 푸는 매뉴얼', '살림 · 소비 · 계산 취향', '연락 · 안부 · 답장 템포', '눈치 보이는 트리거', '같이 결정할 때 역할', '선물 · 향 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  친척: ['거리 · 다정함 표현', '속마음 번역기', '마음 여는 포인트 · 공략법', '어색해졌을 때 푸는 매뉴얼', '돈 · 소비 · 계산 취향', '연락 · 안부 · 답장 템포', '오해 · 눈치 보이는 트리거', '같이 결정할 때 역할', '선물 · 향 · 공간 취향', '앞으로 30일 변곡점 3일'],
-  친구: ['거리 · 장난 · 표현 온도', '속마음 번역기', '호감 얻는 포인트 · 공략법', '삐졌을 때 화해 매뉴얼', '돈 · 소비 · 계산 취향', '연락 · 답장 · 텀', '서운함 · 선 긋는 트리거', '같이 결정할 때 역할', '선물 · 향 · 공간 취향', '앞으로 30일 변곡점 3일'],
+  상사: WORK_TITLES, 동료: WORK_TITLES, 부하직원: WORK_TITLES, 거래처: WORK_TITLES,
+  부모님: LOVE_TITLES, '형제·자매': LOVE_TITLES, '장인·장모': LOVE_TITLES, 시부모님: LOVE_TITLES, 친척: LOVE_TITLES,
+  친구: LOVE_TITLES,
 };
 export function detailTitlesOf(rel) { return DETAIL_TITLES[rel] || DETAIL_TITLES.친구; }
 
@@ -510,19 +510,47 @@ export function monthPivotOf(app, s) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   2장 — 오늘 일상팁 8가지 카드
+   1장 — 오늘 둘 사이 하루 이야기 (원인 → 현상 → 남는 법)
    ══════════════════════════════════════════════════════════ */
+
+const PAIR_STORY_SCENE = {
+  me_hot: '그래서 {a} 쪽이 먼저 데워져 말을 걸고 {b} 쪽은 한 박자 늦게 받는 순서가 편해요.',
+  you_hot: '그래서 {b} 쪽이 먼저 데워져 말을 걸고 {a} 쪽은 한 박자 늦게 받는 순서가 편해요.',
+  both_hot: '그래서 두 사람 다 기운이 올라와 있어 아침부터 온도가 잘 맞고 대화도 평소보다 빨리 붙어요.',
+  both_cool: '그래서 두 사람 다 기운이 가라앉아 있어 아침엔 말수가 줄고 서로 조용히 있는 쪽이 편해요.',
+  even: '그래서 두 사람 온도가 비슷해 아침엔 같은 결로 출발하고 누가 먼저 나서지 않아도 대화가 매끄러워요.',
+};
+
+export function pairDayStory(app, s) {
+  const C = ctxOf(app, s);
+  const { a, b, daily, golden, avoidHour, today } = C;
+  const tEl = elLab(today.stemElement);
+  const gk = daily.gapKey || gapKeyOf(daily.dayA, daily.dayB);
+  const cause = `오늘 ${daily.iljinLabel}의 ${tEl} 기운이 ${a.name}에게는 ${daily.godA}${josaPart(daily.godA, '으로', '로')}, ${b.name}에게는 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 나란히 얹혀요.`;
+  const scene = (PAIR_STORY_SCENE[gk] || PAIR_STORY_SCENE.even)
+    .replace(/\{a\}/g, a.name).replace(/\{b\}/g, b.name);
+  const close = `첫 말은 ${golden || daily.timeLabel}에 꺼내고, ${avoidHour || '길게 붙는 때'}엔 한 박자 두면 오늘 하루가 부드럽게 남아요.`;
+  return `${cause} ${scene} ${close}`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   2장 — 하루 시간선 4장면 카드
+   ══════════════════════════════════════════════════════════ */
+
+const BASIC_TITLES = [
+  '오전·시작 · 오늘 둘의 온도차와 첫 호흡',
+  '낮·만남 · 오늘 잘 통하는 화제와 같이할 한 끼·장소',
+  '대화·고비 · 오늘 먹히는 칭찬과 피할 말',
+  '마무리 · 오늘 밤 한 줄과 내일 미리보기',
+];
+
 export function basicDeckOf(app, s, opt = {}) {
   const C = ctxOf(app, s);
-  const { a, b, rel, fam, meta, P, Q, ps, pair, daily, golden, avoidHour, today } = C;
+  const { a, b, fam, meta, pair, daily, golden, today } = C;
   const tm = tomorrowPackOf(app, s);
-  const tEl = elLab(today.stemElement);
   const tHanja = EL_HANJA[today.stemElement] || '';
-  const { tail: gapTail } = gapsOf(C);
-
   const lackA = a.lacking || '토';
   const lackB = b.lacking || '토';
-  const drinkKey = [lackA, lackB].includes('화') ? '화' : [lackA, lackB].includes('수') ? '수' : (lackA || '토');
   const sameLack = lackA === lackB;
   const foodMid = sameLack
     ? `${EL_FOOD_SHORT[lackA]}${josa(EL_FOOD_SHORT[lackA], '으로', '로')} 한 번에`
@@ -531,42 +559,30 @@ export function basicDeckOf(app, s, opt = {}) {
   const tmLabel = `내일 ${tm.il.mdw} ${tm.pair.todayScore}점`;
 
   const c1 = {
+    title: BASIC_TITLES[0],
     big: `${josa(a.name, '은', '는')} ${daily.tempA.word},<br>${josa(b.name, '은', '는')} ${daily.tempB.word}`,
-    sub: `오늘은 ${today.stem}${today.branch}(${tHanja})일. ${a.name}에겐 ${daily.godA}${josaPart(daily.godA, '이', '가')} 들어와 ${GOD_WANT[daily.godA]}. ${b.name}에겐 ${daily.godB}${josaPart(daily.godB, '이', '가')} 들어와 ${GOD_WANT[daily.godB]}. ${gapTail}`,
-    tags: [`나 · ${daily.tempA.word}`, `${b.name} · ${daily.tempB.word}`, `일지 ${daily.brA} × ${daily.brB}`],
+    sub: `오늘은 ${today.stem}${today.branch}(${tHanja})일. ${a.name}에겐 ${daily.godA}${josaPart(daily.godA, '이', '가')} 들어와 ${GOD_WANT[daily.godA]}. ${b.name}에겐 ${daily.godB}${josaPart(daily.godB, '이', '가')} 들어와 ${GOD_WANT[daily.godB]}.`,
+    tags: [`나 · ${daily.tempA.word}`, `${b.name} · ${daily.tempB.word}`, `첫 호흡 ${golden || daily.timeLabel}`],
+    hand: golden ? `${golden}에 첫 말을 꺼내면 잘 받아요` : meta.timeHand,
   };
   const c2 = {
-    mid: golden ? `${golden}, ${daily.timeLabel}` : daily.timeLabel,
-    sub: `${avoidHour || '길게 붙는 때'}엔 ${meta.timeFriction}. ${meta.timeAdvice}.`,
-    hand: meta.timeHand,
-  };
-  const c3 = {
-    mid: foodMid,
-    sub: `${a.name}에게 비는 ${elLab(lackA)}은 ${FOOD[lackA] || ''}, ${b.name}에게 비는 ${elLab(lackB)}은 ${FOOD[lackB] || ''}이에요.`,
-    hand: `한 잔은 ${josaRo(EL_DRINK[drinkKey])}`,
-  };
-  const c4 = {
-    mid: `${daily.place} · ${meta.activity30}`,
-    sub: `${daily.mood} ${daily.action2}`.trim(),
-    hand: meta.placeHand,
-  };
-  const c5 = {
+    title: BASIC_TITLES[1],
     mid: `“${topic}”`,
     say: daily.talkSay,
     copySay: daily.talkSay,
-    hand: rel === '동료' || fam === 'work' ? '한 번에 한 가지 요청만' : '한 번에 한 마디만',
+    sub: `${foodMid} · ${daily.place}`,
+    tags: [`한 끼 ${elLab(lackA)}·${elLab(lackB)}`, `어울리는 곳 · ${daily.place}`],
+    hand: fam === 'work' ? '한 번에 한 가지 요청만' : '한 번에 한 마디만',
   };
-  const c6 = {
+  const c3 = {
+    title: BASIC_TITLES[2],
     mid: `“${daily.praiseSay}”`,
-    sub: `${daily.praisePoint} ${daily.stateTip}`.trim(),
-    hand: meta.praiseHand,
-  };
-  const c7 = {
-    mid: daily.avoidTwo || daily.avoidText,
-    sub: daily.caution,
+    sub: `오늘 ${b.name} 쪽엔 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 이 한 마디가 잘 꽂혀요. 반대로 이 말은 오늘 세게 박혀요.`,
+    tags: ['칭찬 한 마디', '피할 말'],
     hand: meta.pickHand,
   };
-  const c8 = {
+  const c4 = {
+    title: BASIC_TITLES[3],
     dateLine: tmLabel,
     head: tm.daily.head,
     sub: `${josa(a.name, '은', '는')} ${tm.daily.tempA.word}, ${josa(b.name, '은', '는')} ${tm.daily.tempB.word}. ${tm.daily.lineQuote}`,
@@ -576,53 +592,65 @@ export function basicDeckOf(app, s, opt = {}) {
       `어울리는 곳 · ${tm.daily.place}`,
       `오늘 ${pair.todayScore}점 → 내일 ${tm.pair.todayScore}점`,
     ],
+    hand: '내일 아침에 한 줄만 떠올려요',
   };
-  return [c1, c2, c3, c4, c5, c6, c7, c8];
+  return [c1, c2, c3, c4];
 }
 
 /* ══════════════════════════════════════════════════════════
-   3장 — 둘만의 속사정 10가지 카드
+   3장 — 오늘을 만든 속사정 6가지 카드
    ══════════════════════════════════════════════════════════ */
+
+function pairHelperOf(C) {
+  const { a, b, fam, P, Q, ps } = C;
+  const love = fam === 'love';
+  const clean = (list) => (love ? list : list.filter((x) => !/도화|홍염/.test(x)));
+  const la = clean(P.sal.list || []);
+  const lb = clean(Q.sal.list || []);
+  const all = [...new Set([...la, ...lb])];
+  const guyinA = (P.sal.guyin || [])[0] || '';
+  const guyinB = (Q.sal.guyin || [])[0] || '';
+  const dohwa = Boolean(P.sal.dohwa || Q.sal.dohwa);
+  const dohwaBoth = Boolean(P.sal.dohwa && Q.sal.dohwa);
+  let helpLine = '';
+  if (love && dohwaBoth) helpLine = '두 사람 신살에 도화가 모두 있어 끌림이 서로 마주쳐요.';
+  else if (love && dohwa) helpLine = `신살을 보면 ${P.sal.dohwa ? a.name : b.name} 쪽에 도화가 있어 끌림을 먼저 여는 쪽이에요.`;
+  else if (guyinB || guyinA) helpLine = `신살을 보면 ${guyinB ? `${b.name} 쪽에 ${guyinB}` : `${a.name} 쪽에 ${guyinA}`}${josaPart(guyinB || guyinA, '이', '가')} 붙어 있어요.`;
+  else if (all.length) helpLine = `두 사람 신살에서 ${all.slice(0, 3).join('·')}${josaPart(all[all.length - 1], '이', '가')} 읽혀요.`;
+  else helpLine = '오늘 둘 사이를 특별히 돕는 살은 없어요.';
+  const honor = all.some((x) => x.includes('역마'));
+  const hwagae = all.some((x) => x.includes('화개'));
+  let tip;
+  if (love && dohwa) tip = { v: '애쓰지 않아도 표정과 말투에 분위기가 묻어나요', p: '오늘은 먼저 눈이 가는 쪽이 한 번 더 말을 걸어 보세요. 굳이 꾸미지 않아도 그 자체로 잘 통해요.' };
+  else if (guyinA || guyinB) tip = { v: '막힐 때 한 번 물어보면 길이 열려요', p: '혼자 끙끙대지 말고 막힌 곳을 한 줄로 적어서 물어보세요. 한 번 묻는 것만으로 길이 열려요.' };
+  else if (honor) tip = { v: '자리를 옮기면 답이 보여요', p: '머물러서 답이 안 나오면 장소를 바꿔 보세요. 밖으로 나가거나 다른 곳에서 얘기하는 것만으로 풀려요.' };
+  else if (hwagae) tip = { v: '혼자 깊게 파고드는 시간이 힘이 돼요', p: '사람 많은 자리보다 조용히 몰입하는 시간이 결과를 남겨요. 한 가지에만 집중해 보세요.' };
+  else tip = { v: '기본 화법 그대로가 답이에요', p: '오늘은 특별한 묘기보다 하던 대로 차분히 말을 주고받는 쪽이 제일 편해요.' };
+  return { love, la, lb, guyinA, guyinB, dohwa, dohwaBoth, helpLine, tip };
+}
+
 export function detailDeckOf(app, s) {
   const C = ctxOf(app, s);
-  const { a, b, fam, P, Q, ps, daily, golden, avoidHour, meta } = C;
-  const titles = detailTitlesOf(C.rel);
-  const P_ = PROFILE;
-  const tg = ps.tenGodAB;
-  const kv = `${GOD_WORD[P.dom]} ${P.domN} × ${GOD_WORD[Q.dom]} ${Q.domN}`;
-  const low = `${GOD_WORD[Q.lack]} ${Q.lackN} · ${GOD_WORD[P.lack]} ${P.lackN}`;
+  const { a, b, rel, fam, P, Q, ps, daily, golden } = C;
+  const titles = detailTitlesOf(rel);
+  const tEl = elLab(C.today.stemElement);
+  const help = pairHelperOf(C);
+  const isWork = fam === 'work';
 
-  const d1Teaser = fam === 'love'
-    ? `${josa(a.name, '은', '는')} ${P_[P.dom].love}. ${josa(b.name, '은', '는')} ${P_[Q.dom].love}. ${ps.brLong}.`
-    : `${josa(a.name, '은', '는')} ${P_[P.dom].trait}. ${josa(b.name, '은', '는')} ${P_[Q.dom].trait}.`;
-  const d1Chips = [ps.iljiChip, kv];
-
-  const d2Teaser = `${josa(b.name, '은', '는')} ${P_[Q.dom].talk2}.`;
-  const d3Teaser = fam === 'love'
-    ? `${b.name} 쪽은 ${P_[Q.dom].want}이 커요. ${praiseLine(Q.dom)}가 그 사람을 움직여요.`
-    : `${b.name} 쪽은 ${P_[Q.dom].want}이 커요. ${praiseLine(Q.dom)}가 ${fam === 'work' ? '신뢰를 열어요' : fam === 'family' ? '마음을 열어요' : '호감을 쌓아요'}.`;
-  const d4Teaser = `${josa(b.name, '은', '는')} ${P_[Q.dom].relax}. ${josa(a.name, '은', '는')} ${P_[P.dom].relax}.`;
-  const d5Teaser = `${josa(a.name, '은', '는')} ${P_[P.dom].money}. ${josa(b.name, '은', '는')} ${P_[Q.dom].money}.`;
-  const d6Teaser = `${josa(b.name, '은', '는')} ${P_[Q.dom].contact}. ${josa(a.name, '은', '는')} ${P_[P.dom].contact}.`;
-  const d7Teaser = `${a.name} 쪽은 ${P_[P.dom].trigger}. ${b.name} 쪽은 ${P_[Q.dom].trigger}.`;
-  const roleLine = C.s.roleLine || {};
-  const d8Teaser = `${a.name} 쪽은 ${roleLine.me || '조율자'}, ${b.name} 쪽은 ${roleLine.other || '추진가'}. ${roleLine.line || ''}`.trim();
-  const d9Teaser = `${josa(b.name, '은', '는')} ${P_[Q.dom].gift}. ${josa(a.name, '은', '는')} ${P_[P.dom].gift}.`;
-  const d10Teaser = '30일 안에 확 가까워지는 날 1일, 말 한 마디가 세게 박히는 날 2일을 미리 짚어드려요.';
-
-  const elChip = `${elLab(b.dominant || '금')} ${b.elementCount?.[b.dominant] ?? 0} × ${elLab(a.lacking || '토')} ${a.elementCount?.[a.lacking] ?? 0}`;
+  const d1Teaser = `오늘 ${daily.iljinLabel}의 ${tEl} 기운이 ${a.name}에게 ${daily.godA}, ${b.name}에게 ${daily.godB}로 들어와 ${daily.gapWord}.`;
+  const d2Teaser = `두 사람 일지 ${a.dayBranch}${b.dayBranch} 사이는 ${ps.br}. 오늘 말이 어긋나기 쉬운 지점이 따로 있어요.`;
+  const d3Teaser = help.helpLine;
+  const d4Teaser = `상대 말을 통역하면 ${PROFILE[Q.dom].talk2}. 지금은 “${daily.opener}” 한 마디가 잘 먹혀요.`;
+  const d5Teaser = `돈은 ${PROFILE[P.dom].money} 쪽과 ${PROFILE[Q.dom].money} 쪽, ${isWork ? '보고' : '연락'}은 ${PROFILE[Q.dom].contact}.`;
+  const d6Teaser = '30일 안에 확 가까워지는 날 1일, 말 한 마디가 세게 박히는 날 2일을 미리 짚어드려요.';
 
   const cards = [
-    { no: 1, teaser: d1Teaser, chips: d1Chips },
-    { no: 2, teaser: d2Teaser, chips: [kv, low] },
-    { no: 3, teaser: d3Teaser, chips: [`일간 ${stemHanja(a.dayStem)} × ${stemHanja(b.dayStem)}`, `${GOD_WORD[Q.dom]} ${Q.domN} · ${GOD_WORD[Q.lack]} ${Q.lackN}`] },
-    { no: 4, teaser: d4Teaser, chips: [`${GOD_WORD[Q.dom]} ${Q.domN}`, `${GOD_WORD[P.dom]} ${P.domN}`] },
-    { no: 5, teaser: d5Teaser, chips: [kv, `${P.dayBranchGod} · ${Q.dayBranchGod}`.trim()] },
-    { no: 6, teaser: d6Teaser, chips: [low, fam === 'love' ? '답장 온도' : '연락 템포'] },
-    { no: 7, teaser: d7Teaser, chips: [`${a.name} · ${GOD_WORD[P.dom]}`, `${b.name} · ${GOD_WORD[Q.dom]}`] },
-    { no: 8, teaser: d8Teaser, chips: [`${roleLine.me || '조율자'} · ${roleLine.other || '추진가'}`, `${TEN_GOD_SHORT[tg] ? '상대는 내게 ' + tg : '역할 나누기'}`] },
-    { no: 9, teaser: d9Teaser, chips: [elChip, '오행 보완'] },
-    { no: 10, teaser: d10Teaser, chips: ['30일 캘린더', '변곡점 3일'] },
+    { no: 1, teaser: d1Teaser, chips: [`${a.name} ${daily.godA} · ${b.name} ${daily.godB}`, `일지 ${daily.brA} × ${daily.brB}`] },
+    { no: 2, teaser: d2Teaser, chips: [ps.iljiChip, `${daily.gapWord}`] },
+    { no: 3, teaser: d3Teaser, chips: [help.love && help.dohwa ? '도화 · 끌림' : (help.guyinA || help.guyinB ? '귀인' : '신살'), '오늘의 도우미'] },
+    { no: 4, teaser: d4Teaser, chips: [`${GOD_WORD[Q.dom]} ${Q.domN}`, `${GOD_WORD[Q.lack]} ${Q.lackN}`] },
+    { no: 5, teaser: d5Teaser, chips: [`${GOD_WORD[P.dom]} ${P.domN}`, isWork ? '보고 템포' : '연락 템포'] },
+    { no: 6, teaser: d6Teaser, chips: ['30일 달력', '변곡점 3일'] },
   ];
   return cards.map((c, i) => ({
     no: c.no,
@@ -636,17 +664,13 @@ export function detailDeckOf(app, s) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   오늘 일상팁 8가지 상세 팝업
+   팝업 공통 머리
    ══════════════════════════════════════════════════════════ */
-const BASIC_TITLES = [
-  '오늘 둘의 온도차 스토리', '황금 · 조심 시간대', '같이 먹을 한 끼 · 한 잔', '같이 가볼 곳 · 30분 활동',
-  '대화 화제 · 바로 보낼 톡', '채워줄 빈칸 · 칭찬', '피할 말 · 조심 장면', '내일 케미 미리보기',
-];
 
 function popupOf(C, no, total, kind, lead, blocks) {
   const title = kind === 'basic' ? BASIC_TITLES[no - 1] : detailTitlesOf(C.rel)[no - 1];
-  const line = kind === 'basic' ? '오늘 일상팁 8가지' : C.meta.line;
-  const num = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'][no - 1] || `${no}`;
+  const line = kind === 'basic' ? '오늘 일상팁 4장면' : C.meta.line;
+  const num = ['①', '②', '③', '④', '⑤', '⑥'][no - 1] || `${no}`;
   return {
     no, total, kind, title,
     kicker: `SAJU-CHEMI · ${kind === 'basic' ? '오늘 일상팁' : C.meta.heading} ${num}`,
@@ -654,13 +678,18 @@ function popupOf(C, no, total, kind, lead, blocks) {
     cardrow: `${line} 중 ${no}번째`,
     lead,
     blocks,
-    tags: [C.meta.pill, kind === 'basic' ? '오늘 일상팁 8가지' : '십성×취향', `${num} ${title}`],
+    tags: [C.meta.pill, kind === 'basic' ? '오늘 일상팁 4장면' : '오늘을 만든 이유', `${num} ${title}`],
     stamp: `${no}/${total}`,
   };
 }
 
+/* ══════════════════════════════════════════════════════════
+   2장 — 하루 시간선 4장면 상세 팝업
+   ══════════════════════════════════════════════════════════ */
+
+/* ① 오전·시작 — 오늘 둘의 온도차와 첫 호흡 */
 function basic1(C) {
-  const { a, b, daily, pair, today } = C;
+  const { a, b, daily, pair, today, golden, avoidHour, meta } = C;
   const tEl = elLab(today.stemElement);
   const tH = EL_HANJA[today.stemElement] || '';
   return {
@@ -670,7 +699,7 @@ function basic1(C) {
         k: '오늘 둘 사이 온도차', bg: '#dbeafe',
         v: `${josa(a.name, '은', '는')} ${daily.tempA.word}, ${josa(b.name, '은', '는')} ${daily.tempB.word}`,
         p: daily.gapLine,
-        stamp: '1/8',
+        stamp: '1/4',
       },
       {
         k: `${a.name} 쪽 오늘 결`,
@@ -696,21 +725,11 @@ function basic1(C) {
         ],
         hand: daily.lineQuote,
       },
-    ],
-  };
-}
-
-function basic2(C) {
-  const { a, b, daily, golden, avoidHour, meta, today } = C;
-  return {
-    lead: `${golden || daily.timeLabel} — ${daily.timeLabel}`,
-    blocks: [
       {
-        k: '오늘 황금 시간대', bg: '#dcfce7',
+        k: '오늘 첫 호흡 — 황금 시간대', bg: '#dcfce7',
         v: `${golden || daily.timeLabel} · ${daily.timeLabel}`,
         p: `두 사람 일지와 비어 있는 기운까지 보고 고른 때예요. ${daily.timeLabel}라 중요한 말은 이때 꺼내면 잘 받아요.`,
         why: `${a.name} 일지 ${josa(a.dayBranch, '과', '와')} ${b.name} 일지 ${b.dayBranch} 사이에 오늘 기운이 가장 부드럽게 닿는 시간대예요.`,
-        stamp: '2/8',
       },
       {
         k: '오늘 조심 시간대', bg: '#fee2e2',
@@ -721,7 +740,7 @@ function basic2(C) {
       {
         k: '시간대를 쓰는 법',
         v: `${golden || daily.timeLabel}에 한 마디, ${avoidHour || '좋지 않은 때'}엔 한 박자`,
-        p: daily.talkWhy,
+        p: `중요한 말은 ${golden || daily.timeLabel}에 꺼내고, ${avoidHour || '길게 붙는 때'}엔 한 박자 두고 답하세요.`,
         why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와, 말을 꺼내는 때에 따라 받아들이는 온도가 달라져요.`,
         hand: meta.timeHand,
       },
@@ -729,8 +748,16 @@ function basic2(C) {
   };
 }
 
-function basic3(C) {
-  const { a, b, today, daily } = C;
+function stripSpeaker(text, name) {
+  const t = String(text || '');
+  const n = String(name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!n) return t;
+  return t.replace(new RegExp(`^${n}\\s*(님은|님께는|님께|쪽은|쪽 말투는)?\\s*`), '');
+}
+
+/* ② 낮·만남 — 오늘 잘 통하는 화제와 같이할 한 끼·장소 */
+function basic2(C) {
+  const { a, b, daily, meta, today, golden } = C;
   const lackA = a.lacking || '토';
   const lackB = b.lacking || '토';
   const countA = Number(a.elementCount?.[lackA] ?? 0);
@@ -740,15 +767,16 @@ function basic3(C) {
   const foodMid = sameLack
     ? `${EL_FOOD_SHORT[lackA]}${josa(EL_FOOD_SHORT[lackA], '으로', '로')} 한 번에`
     : `${EL_FOOD_SHORT[lackA]} + ${EL_FOOD_SHORT[lackB]}`;
+  const topics = [daily.topic, ...(daily.topics || [])].filter((t, i, arr) => t && arr.indexOf(t) === i).slice(0, 4);
   return {
-    lead: `${a.name}에게 비는 ${elLab(lackA)}, ${b.name}에게 비는 ${elLab(lackB)}`,
+    lead: `오늘 낮엔 ${daily.place}에서 ${foodMid} 한 상이 잘 어울려요.`,
     blocks: [
       {
         k: '내게 비는 기운', bg: '#fef3c7',
         v: `${elLab(lackA)} ${countA}개 — ${FOOD[lackA] || ''}`,
         p: `${a.name} 쪽 오행에서 ${elLab(lackA)}이 ${countA}개로 가장 적어요. 그 빈 기운을 ${FOOD[lackA] || ''}${josaPart(FOOD[lackA] || '', '으로', '로')} 채워 주면 마음이 한결 편해져요.`,
         why: `일간 ${a.dayStem}${a.dayElement}의 사주에서 ${elLab(lackA)}이 가장 적게 자리한 빈칸이에요.`,
-        stamp: '3/8',
+        stamp: '2/4',
       },
       {
         k: `${b.name}에게 비는 기운`,
@@ -763,19 +791,8 @@ function basic3(C) {
           ? `두 사람에게 같은 ${elLab(lackA)}이 비어 있어서 한 상에 ${EL_FOOD_SHORT[lackA]}${josaPart(EL_FOOD_SHORT[lackA], '을', '를')} 같이 놓아 보세요. 한 잔은 ${EL_DRINK[drinkKey]}${josaPart(EL_DRINK[drinkKey], '으로', '로')}.`
           : `둘 다 챙기려면 한 상에 ${josa(EL_FOOD_SHORT[lackA], '과', '와')} ${josaPart(EL_FOOD_SHORT[lackB], '을', '를')} 같이 놓아 보세요. 한 잔은 ${EL_DRINK[drinkKey]}${josaPart(EL_DRINK[drinkKey], '으로', '로')}.`,
         why: `오늘 ${today.stem}(${elLab(today.stemElement)}) 기운이 오르는 날이라, ${elLab(today.stemElement)}이 낳아 주는 기운 쪽 식사가 몸을 부드럽게 해 줘요.`,
-        rows: [
-          ['한 끼', foodMid],
-          ['한 잔', EL_DRINK[drinkKey]],
-        ],
+        rows: [['한 끼', foodMid], ['한 잔', EL_DRINK[drinkKey]]],
       },
-    ],
-  };
-}
-function basic4(C) {
-  const { a, b, daily, ps, meta, golden } = C;
-  return {
-    lead: daily.mood,
-    blocks: [
       {
         k: '오늘 어울리는 곳', bg: '#f7fbf2',
         v: daily.place,
@@ -785,74 +802,48 @@ function basic4(C) {
           ['분위기', daily.mood],
           ['30분 활동', meta.activity30],
         ],
-        why: `두 사람 일지 ${josa(a.dayBranch, '과', '와')} ${josa(b.dayBranch, '이', '가')} ${ps.br}으로 만나고, 오늘 ${C.daily.iljinLabel} 기운과 ${josa(daily.place, '이', '가')} 잘 어울려요.`,
-        stamp: '4/8',
+        why: `두 사람 일지 ${josa(a.dayBranch, '과', '와')} ${josa(b.dayBranch, '이', '가')} ${C.ps.br}으로 만나고, 오늘 ${daily.iljinLabel} 기운과 ${josa(daily.place, '이', '가')} 잘 어울려요.`,
       },
       {
         k: '30분 활동 제안',
         v: meta.activity30,
-        p: daily.action2,
+        p: '짧게라도 같이 몸을 움직이면 오늘 기분이 한결 부드러워져요.',
         why: `오늘은 ${daily.gapWord}. ${a.name} 쪽은 ${daily.tempA.word}, ${b.name} 쪽은 ${ira(daily.tempB.word)} 짧게 몸을 움직이며 기분을 맞추는 쪽이 편해요.`,
         hand: `${golden ? golden + '에 나서면 더 좋아요' : meta.placeHand}`,
       },
-    ],
-  };
-}
-
-function basic5(C) {
-  const { a, b, daily } = C;
-  const topics = [daily.topic, ...(daily.topics || [])].filter((t, i, arr) => t && arr.indexOf(t) === i).slice(0, 4);
-  return {
-    lead: `“${daily.topic}”`,
-    blocks: [
       {
         k: '오늘 화제를 여는 결', bg: '#dbeafe',
         v: `${b.name} 쪽은 오늘 ${daily.godB}`,
         p: daily.topicTip,
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(C.today.stemElement)} 기운이 ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와, 이 화제에 말문이 부드럽게 열려요.`,
-        stamp: '5/8',
+        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와, 이 화제에 말문이 부드럽게 열려요.`,
       },
       {
         k: '오늘 꺼내기 좋은 화제',
-        v: `“${daily.topic}”`,
         rows: topics.map((t, i) => [i === 0 ? '오늘 화제' : `화제 ${i + 1}`, t]),
+        p: '질문 하나를 던지고 상대 답을 기다리면 대화가 오래 이어져요.',
       },
       {
         k: '바로 보낼 톡', bg: '#fef3c7',
         v: `“${daily.talkSay}”`,
-        p: daily.talkWhy,
-        hand: `한 번에 한 마디만`,
-      },
-      {
-        k: '오늘 말투',
-        rows: [
-          [a.name || '나', stripSpeaker(daily.talkA, a.name)],
-          [b.name, stripSpeaker(daily.talkB, b.name)],
-        ],
-        p: daily.comfort,
+        p: '짧게 한 번 던지고 상대 답을 기다리면 오늘 대화가 부드럽게 열려요.',
+        hand: '한 번에 한 마디만',
       },
     ],
   };
 }
 
-function stripSpeaker(text, name) {
-  const t = String(text || '');
-  const n = String(name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  if (!n) return t;
-  return t.replace(new RegExp(`^${n}\\s*(님은|님께는|님께|쪽은|쪽 말투는)?\\s*`), '');
-}
-
-function basic6(C) {
-  const { a, b, daily, P, Q } = C;
+/* ③ 대화·고비 — 오늘 먹히는 칭찬과 피할 말 */
+function basic3(C) {
+  const { a, b, daily, meta, P, Q, avoidHour } = C;
   return {
     lead: daily.praisePoint,
     blocks: [
       {
         k: '오늘 채워줄 칭찬', bg: '#fef3c7',
-        v: `“${daily.praiseSay}”`,
+        v: `오늘 ${b.name}에게 통하는 말 — “${daily.praiseSay}”`,
         p: daily.praisePoint,
         why: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 ${GOD_WANT[daily.godB]}. ${PROFILE[Q.dom].praise} 같은 말이 특히 잘 꽂혀요.`,
-        stamp: '6/8',
+        stamp: '3/4',
       },
       {
         k: '칭찬이 통하는 이유',
@@ -863,59 +854,51 @@ function basic6(C) {
       {
         k: '한 번 더 보탤 말',
         v: daily.stateTip,
-        p: `${daily.comfort} ${a.name} 쪽은 ${PROFILE[P.dom].trait}.`,
+        p: `${a.name} 쪽은 ${PROFILE[P.dom].trait}.`,
         hand: '오늘은 이 한 마디로 충분해요',
       },
-    ],
-  };
-}
-
-function basic7(C) {
-  const { a, b, daily, meta } = C;
-  return {
-    lead: daily.avoidTwo || daily.avoidText,
-    blocks: [
       {
         k: '오늘 조심할 말', bg: '#fee2e2',
         v: daily.avoidTwo || daily.avoidText,
-        p: `이 말은 오늘 유독 세게 박혀요. ${daily.caution}`,
-        why: daily.cautionWhy,
-        stamp: '7/8',
+        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 이 말이 평소보다 세게 박혀요. 한 번 더 확인하는 말을 붙이세요.`,
+        rows: [['말이 세게 들리는 때', avoidHour || '길게 붙는 때']],
       },
       {
         k: '오늘 조심할 장면',
         v: daily.gapWord,
-        p: daily.stateTip,
-        rows: [
-          ['피할 말', daily.avoidText],
-          ['오늘의 온도차', daily.gapWord],
-          ['말이 세게 들리는 때', C.avoidHour || '길게 붙는 때'],
-        ],
+        p: `오늘은 ${daily.gapWord}이라 한 사람이 말을 걸면 다른 한 사람이 한 박자 늦게 받아요. 그 틈에 이 말이 나오기 쉬워요.`,
       },
       {
         k: '미리 막는 법', bg: '#dcfce7',
-        v: daily.comfort,
-        p: `${meta.timeAdvice}. ${daily.timeLabel}에 다시 꺼내면 훨씬 부드러워요.`,
+        v: meta.timeAdvice,
+        p: `${daily.timeLabel}에 다시 꺼내면 훨씬 부드러워요.`,
         hand: meta.pickHand,
       },
     ],
   };
 }
 
-function basic8(C, tm) {
-  const { a, b, pair, daily, today } = C;
+/* ④ 마무리 — 오늘 밤 한 줄과 내일 미리보기 */
+function basic4(C, tm) {
+  const { a, b, pair, daily } = C;
   const il = tm.il;
   const td = tm.daily;
   const diff = tm.pair.todayScore - pair.todayScore;
   const diffText = diff > 0 ? `내일은 오늘보다 ${diff}점 올라가요` : diff < 0 ? `내일은 오늘보다 ${Math.abs(diff)}점 내려가요` : '내일도 오늘과 같은 점수예요';
   return {
-    lead: tm.daily.head,
+    lead: `오늘 밤은 한 줄로 접고, 내일 ${il.mdw}의 ${tm.pair.todayScore}점짜리 하루를 미리 그려 둬요.`,
     blocks: [
+      {
+        k: '오늘 밤 한 줄', bg: '#dbeafe',
+        v: '오늘 하루는 여기서 접어요',
+        p: `잘한 것 하나만 떠올리고 아쉬운 건 내일 아침으로 넘기세요. 오늘 ${a.name} 쪽은 ${daily.tempA.word}, ${b.name} 쪽은 ${daily.tempB.word}이었어요.`,
+        stamp: '4/4',
+      },
       {
         k: '내일 일진과 점수', bg: '#dbeafe',
         v: `내일 ${il.mdw} · ${il.stem}${il.branch}일 · ${tm.pair.todayScore}점`,
-        p: `기본 궁합 ${tm.pair.score}점에 내일 일진이 붙으면 ${tm.pair.todayScore}점이에요. ${diffText}. ${td.scoreWhy}`,
-        stamp: '8/8',
+        p: `기본 궁합 ${tm.pair.score}점에 내일 일진이 붙으면 ${tm.pair.todayScore}점이에요. ${diffText}. 내일 두 사람 위에 얹히는 기운은 오늘과 결이 달라요.`,
+        why: `내일 ${il.stem}${il.branch}일의 천간 ${elLab(il.stemElement)} 기운이 두 사람 일간 위에 나란히 얹혀요.`,
       },
       {
         k: `${a.name} 쪽 내일 결`,
@@ -939,274 +922,245 @@ function basic8(C, tm) {
           ['분위기', td.mood],
           [td.talkLead, td.talkSay],
         ],
-        hand: td.lineQuote,
       },
     ],
   };
 }
 
 /* ══════════════════════════════════════════════════════════
-   속사정 10가지 상세 팝업
+   3장 — 오늘을 만든 속사정 6가지 상세 팝업
    ══════════════════════════════════════════════════════════ */
 
-/* ① 스킨십 · 밤의 취향 (연애) / 관계별 첫 테마 */
+/* ① 오늘 둘을 붙이거나 밀어낸 기운 — 오늘 일진 × 각자 십성 */
 function detail1(C) {
-  const { a, b, fam, P, Q, ps, daily, pair, today, meta, golden, avoidHour } = C;
-  const love = fam === 'love';
-  const salTitle = love ? '도화' : '합충';
-  const salK = love
-    ? `일지 × 도화 — ${a.name} ${P.dayBranchHanja} × ${b.name} ${Q.dayBranchHanja}`
-    : `일지 ${ps.br} — ${a.name} ${P.dayBranchHanja} × ${b.name} ${Q.dayBranchHanja}`;
-  const salSentence = love
-    ? (P.sal.dohwa && Q.sal.dohwa
-      ? '두 사람 신살에 도화가 모두 있어 끌림이 서로 마주쳐요.'
-      : P.sal.dohwa
-        ? `신살을 보면 ${a.name} 쪽에 도화가 있어 끌림을 먼저 여는 쪽이에요.`
-        : Q.sal.dohwa
-          ? `신살을 보면 ${b.name} 쪽에 도화가 있어 먼저 눈을 붙잡는 쪽이에요.`
-          : '두 사람 신살에는 도화가 없어요.')
-    : (Q.sal.guyin.length || P.sal.guyin.length
-      ? `신살을 보면 ${Q.sal.guyin.length ? `${b.name} 쪽에 ${Q.sal.guyin[0]}${josaPart(Q.sal.guyin[0], '이', '가')}` : `${a.name} 쪽에 ${P.sal.guyin[0]}${josaPart(P.sal.guyin[0], '이', '가')}`} 붙어 있어요.`
-      : '두 사람 신살에 귀인은 없지만, 일지 합충이 두 사람의 결을 만들어요.');
-  const lead = love
-    ? (isHarmony(ps.br) ? '첫눈에 타는 타입은 아니지만, 한 번 붙으면 오래 가요' : isFriction(ps.br) ? '부딪히면서도 자꾸 당기는 사이예요' : '겉은 차분한데, 마음이 움직이는 순간은 따로 있어요')
-    : (isHarmony(ps.br) ? '같이 굴러가면 결이 금세 맞는 사이예요' : isFriction(ps.br) ? '부딪히는 지점이 있어도 해법이 보여요' : '겉은 차분한데, 같이 있어 보면 결이 드러나요');
-  const rowsHead = love ? '리드' : '주도';
-  const rowMood = love ? '온도' : '분위기';
-  const pomWord = love ? '취향' : '성향';
+  const { a, b, daily, pair, today, golden, meta } = C;
+  const tEl = elLab(today.stemElement);
   return {
-    lead: `“${lead}”`,
+    lead: `오늘 ${daily.iljinLabel}의 ${tEl} 기운이 두 사람 위에 나란히 얹히면서 사이의 온도를 정해요.`,
     blocks: [
       {
-        k: '내 십성 × 상대 십성 × 일지', bg: '#dbeafe',
-        tags: [chipA(P), lackChip(P), chipB(Q), lackChip(Q), ps.iljiChip, ps.stemChip],
-        onTags: 2,
-        stamp: '1/10',
+        k: '오늘 둘 위에 얹힌 기운', bg: '#dbeafe',
+        v: `${daily.iljinLabel} · ${tEl} 기운`,
+        p: `오늘 ${daily.iljinLabel}의 ${tEl} 기운이 두 사람 위에 나란히 얹혀서, 둘 사이 온도를 ${pair.todayScore}점 쪽으로 옮겨 놨어요.`,
+        why: `오늘 천간 ${today.stem}(${tEl}) 기운이 ${a.name}(${a.dayStem}${a.dayBranch})에게 ${daily.godA}, ${b.name}(${b.dayStem}${b.dayBranch})에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와요. 지지 ${today.branch}${josaPart(today.branch, '은', '는')} ${a.name} 쪽에 ${daily.brA}, ${b.name} 쪽에 ${daily.brB}${josaPart(daily.brB, '로', '로')} 걸려요.`,
+        stamp: '1/6',
       },
       {
-        k: `${a.name}의 ${pomWord} — ${GOD_WORD[P.dom]} ${P.domN} · ${GOD_WORD[P.lack]} ${P.lackN} · 일지 ${P.dayBranchGod}`,
-        v: { love: PROFILE[P.dom].love, work: PROFILE[P.dom].work, family: PROFILE[P.dom].family, friend: PROFILE[P.dom].friend }[fam],
-        p: `${GOD_WORD[P.dom]}이 ${P.domN}개라 ${PROFILE[P.dom].trait}. ${GOD_WORD[P.lack]}이 ${P.lackN}개라 ${PROFILE[P.lack].lackLine}.`,
-        why: `${a.dayStem}${a.dayElement} 일간에 ${GOD_WORD[P.dom]}이 ${P.domN}개로 받쳐 주고, 일지 ${a.dayBranch}(${elLab(P.dayBranchEl)})에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
-        hand: `“${handFor(P.dom, fam)}”`,
-      },
-      {
-        k: `${b.name}의 ${pomWord} — ${GOD_WORD[Q.dom]} ${Q.domN} · ${GOD_WORD[Q.lack]} ${Q.lackN} · 일지 ${Q.dayBranchGod}`,
-        v: { love: PROFILE[Q.dom].love, work: PROFILE[Q.dom].work, family: PROFILE[Q.dom].family, friend: PROFILE[Q.dom].friend }[fam],
-        p: `${GOD_WORD[Q.dom]}이 ${Q.domN}개라 ${PROFILE[Q.dom].trait}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
-        why: `${b.dayStem}${b.dayElement} 일간에 ${GOD_WORD[Q.dom]}이 ${Q.domN}개로 받쳐 주고, 일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
-        hand: `“${handFor(Q.dom, fam)}”`,
-      },
-      {
-        k: salK, bg: '#fef3c7',
-        v: brHeadline(ps.br, fam),
-        p: `${salSentence} 일지 ${josa(a.dayBranch, '과', '와')} ${josa(b.dayBranch, '이', '가')} 만나 ${ps.brLong}. ${ps.elLong}.`,
+        k: '붙이는 기운과 밀어내는 기운',
+        v: `${daily.gapWord} · ${daily.scoreShift?.label || ''}`.trim(),
+        p: daily.bondsText,
         rows: [
-          [rowsHead, `${a.name} ${C.s.roleLine?.me || ''} · ${b.name} ${C.s.roleLine?.other || ''}`.trim()],
-          [rowMood, `${moodFor(P.dom, fam)} · ${moodFor(Q.dom, fam)}`],
-          ['템포', `${golden || daily.timeLabel}에 꺼내고 ${avoidHour || '좋지 않은 때'}엔 한 박자 두기`],
-          ['한 마디', `“${daily.opener}”`],
+          ['기본 궁합', `${pair.score}점`],
+          ['오늘', `${pair.todayScore}점`],
         ],
-        stamp: '1/10',
       },
       {
-        k: meta.cautionLabel, bg: '#fee2e2',
-        v: daily.caution,
-        p: daily.stateTip,
-        why: daily.cautionWhy,
+        k: `오늘 ${a.name} 쪽 기운`,
+        v: `${daily.godA} · ${daily.tempA.word}`,
+        p: `오늘 ${a.name} 쪽에 ${daily.godA}${josaPart(daily.godA, '이', '가')} 들어와 ${GOD_WANT[daily.godA]}.`,
+      },
+      {
+        k: `오늘 ${b.name} 쪽 기운`,
+        v: `${daily.godB} · ${daily.tempB.word}`,
+        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 들어와 ${GOD_WANT[daily.godB]}.`,
+      },
+      {
+        k: '오늘 둘을 이어 주는 한 수', bg: '#dcfce7',
+        v: daily.action,
+        p: daily.action2,
+        hand: golden ? `${golden}에 먼저 꺼내기` : meta.timeHand,
       },
     ],
   };
 }
 
-/* ② 속마음 번역기 */
+/* ② 오늘 유독 예민하거나 어긋난 이유 — 일지 합충·마찰 지점 */
 function detail2(C) {
-  const { a, b, P, Q, ps, daily, today } = C;
-  const pomWord = C.fam === 'love' ? '말 버릇' : '속마음';
+  const { a, b, fam, ps, daily, golden, meta } = C;
+  const brTxt = `${a.dayBranch} × ${b.dayBranch} · ${ps.br}${ps.brEl ? ` · ${elLab(ps.brEl)}` : ''}`;
+  return {
+    lead: `오늘 유독 예민해지는 건 두 사람 일지의 ${ps.br} 결 위에 오늘 기운이 겹치기 때문이에요.`,
+    blocks: [
+      {
+        k: '두 사람 일지 사이', bg: '#dbeafe',
+        v: brTxt,
+        p: `${brHeadline(ps.br, fam)}. ${ps.elLong}.`,
+        tags: [ps.iljiChip, ps.stemChip],
+        why: `일지 ${josa(a.dayBranch, '과', '와')} ${b.dayBranch}${josaPart(b.dayBranch, '이', '가')} 만나 ${ps.brLong}. 일간으로는 ${ps.elLong}.`,
+        stamp: '2/6',
+      },
+      {
+        k: '오늘 일지에 걸린 결',
+        v: `${daily.brA} · ${daily.brB}`,
+        p: `${josa(a.name, '은', '는')} 오늘 ${daily.brA}${josaPart(daily.brA, '을', '를')}, ${josa(b.name, '은', '는')} ${daily.brB}${josaPart(daily.brB, '을', '를')} 맺어요. 그 결이 겹치는 자리에서 말이 세게 들리기 쉬워요.`,
+        rows: [
+          [a.name, `일지 ${daily.brA}`],
+          [b.name, `일지 ${daily.brB}`],
+        ],
+      },
+      {
+        k: '오늘 유독 예민한 지점', bg: '#fee2e2',
+        v: daily.caution,
+        p: daily.cautionWhy,
+      },
+      {
+        k: '오늘 마찰을 줄이는 법', bg: '#dcfce7',
+        v: meta.timeAdvice,
+        p: `${daily.timeLabel}에 다시 꺼내면 훨씬 부드러워요.`,
+        hand: golden ? `${golden}에 한 번 더 얘기하기` : '한 박자 두기',
+      },
+    ],
+  };
+}
+
+/* ③ 오늘 둘 사이 숨은 도우미 — 신살·귀인 (없으면 없다고 정직하게) */
+function detail3(C) {
+  const { a, b, P, Q } = C;
+  const h = pairHelperOf(C);
+  const salLine = (S) => (S === P ? h.la : h.lb);
+  const la = salLine(P);
+  const lb = salLine(Q);
+  return {
+    lead: h.helpLine,
+    blocks: [
+      {
+        k: `${a.name} 쪽 신살`, bg: '#dbeafe',
+        v: la.length ? la.join(' · ') : '두드러진 살은 없어요',
+        p: la.length
+          ? `${a.name} 쪽 원국에서 ${la.join('·')}${josaPart(la[la.length - 1], '이', '가')} 읽혀요.`
+          : `${a.name} 쪽 원국에는 크게 튀는 살이 없어요.`,
+        why: `일간 ${a.dayStem} 기준 귀인과 일지 ${a.dayBranch} 기준 살을 함께 봤어요.`,
+        stamp: '3/6',
+      },
+      {
+        k: `${b.name} 쪽 신살`,
+        v: lb.length ? lb.join(' · ') : '두드러진 살은 없어요',
+        p: lb.length
+          ? `${b.name} 쪽 원국에서 ${lb.join('·')}${josaPart(lb[lb.length - 1], '이', '가')} 읽혀요.`
+          : `${b.name} 쪽 원국에는 크게 튀는 살이 없어요.`,
+        why: `일간 ${b.dayStem} 기준 귀인과 일지 ${b.dayBranch} 기준 살을 함께 봤어요.`,
+      },
+      {
+        k: '오늘 둘 사이 숨은 도우미', bg: '#fef3c7',
+        v: h.helpLine,
+        p: '신살은 사람을 끌어당기거나 막힌 곳을 트는 작은 지렛대예요. 큰 힘은 아니어도 오늘 한 번 써먹으면 분위기가 달라져요.',
+        why: h.love && h.dohwa
+          ? '천을귀인·문창·학당 같은 귀인과 도화·역마·화개를 두 사람 원국에서 읽었어요.'
+          : '천을귀인·문창·학당 같은 귀인과 역마·화개를 두 사람 원국에서 읽었어요.',
+      },
+      {
+        k: '오늘 도움이 되는 쓰임', bg: '#dcfce7',
+        v: h.tip.v,
+        p: h.tip.p,
+      },
+    ],
+  };
+}
+
+/* ④ 상대 속마음과 지금 먹히는 말·선물 */
+function detail4(C) {
+  const { a, b, fam, P, Q, ps, daily, golden, avoidHour, today } = C;
   return {
     lead: `“${PROFILE[Q.dom].talk2}”`,
     blocks: [
       {
-        k: '말 번역의 열쇠', bg: '#dbeafe',
-        v: `${a.name} 쪽 말투는 ${GOD_WORD[P.dom]}, ${b.name} 쪽 말투는 ${GOD_WORD[Q.dom]}`,
-        p: `${a.name} 쪽은 ${PROFILE[P.dom].talk}. ${b.name} 쪽은 ${PROFILE[Q.dom].talk}.`,
-        tags: [chipA(P), chipB(Q), lackChip(P), lackChip(Q)],
-        onTags: 2,
-        stamp: '2/10',
-      },
-      {
-        k: `${a.name}의 ${pomWord}`,
-        v: PROFILE[P.dom].talk2,
-        p: `${GOD_WORD[P.dom]}이 ${P.domN}개라 ${PROFILE[P.dom].trait}. ${GOD_WORD[P.lack]}이 ${P.lackN}개라 ${PROFILE[P.lack].lackLine}.`,
-        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 말끝이 ${bgPhrase(P.dayBranchGod)}으로 기울어요.`,
-      },
-      {
-        k: `${b.name}의 ${pomWord}`,
+        k: '상대 속마음 번역', bg: '#dbeafe',
         v: PROFILE[Q.dom].talk2,
         p: `${GOD_WORD[Q.dom]}이 ${Q.domN}개라 ${PROFILE[Q.dom].trait}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
         why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 말끝이 ${bgPhrase(Q.dayBranchGod)}으로 기울어요.`,
+        stamp: '4/6',
       },
       {
-        k: '오늘 하루 말 통역', bg: '#dcfce7',
-        v: `${a.name} 쪽은 오늘 ${daily.godA}, ${b.name} 쪽은 오늘 ${daily.godB}`,
-        p: daily.talkWhy,
-        rows: [
-          [`${b.name} 쪽 오늘 마음`, daily.tempB.line],
-          ['건넬 한 마디', `“${daily.opener}”`],
-        ],
-        hand: `“${daily.talkSay}”`,
-      },
-    ],
-  };
-}
-
-/* ③ 반하는 포인트 · 공략법 (관계별 이름) */
-function detail3(C) {
-  const { a, b, fam, P, Q, ps, daily, today } = C;
-  const verb = fam === 'love' ? '반하는' : fam === 'work' ? '신뢰가 쌓이는' : fam === 'family' ? '마음이 열리는' : '호감이 쌓이는';
-  return {
-    lead: PROFILE[Q.dom].praise,
-    blocks: [
-      {
-        k: '공략의 열쇠', bg: '#dbeafe',
-        v: `${a.name} 쪽은 ${GOD_WORD[P.dom]}, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '으로', '로')} 움직여요`,
-        p: `두 사람 사이에는 ${ps.elLong}. ${ps.brLong}.`,
-        tags: [ps.stemChip, ps.iljiChip, chipA(P), chipB(Q)],
-        onTags: 2,
-        stamp: '3/10',
+        k: '지금 먹히는 말',
+        v: `“${daily.opener}”`,
+        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 ${GOD_WANT[daily.godB]}. ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '을', '를')} 알아봐 주는 말이 오늘 가장 잘 먹혀요.`,
+        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와 ${PROFILE[Q.dom].want}${josaPart(PROFILE[Q.dom].want, '을', '를')} 한껏 키워요.`,
       },
       {
-        k: `${a.name} 쪽이 ${verb} 한 수`,
-        v: praiseLine(P.dom),
-        p: `${PROFILE[P.dom].trait}. ${PROFILE[P.dom].want}이 커서 이 한 마디에 마음이 열려요.`,
-        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
-        hand: `“${handFor(P.dom, fam)}”`,
-      },
-      {
-        k: `${b.name} 쪽이 ${verb} 한 수`,
-        v: praiseLine(Q.dom),
-        p: `${PROFILE[Q.dom].trait}. ${PROFILE[Q.dom].want}이 커서 이 한 마디에 마음이 열려요.`,
-        why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
+        k: '상대가 바라는 것',
+        v: PROFILE[Q.dom].want,
+        p: `${PROFILE[Q.dom].trait}.`,
         hand: `“${handFor(Q.dom, fam)}”`,
       },
       {
-        k: '오늘 바로 써먹을 한 수', bg: '#fef3c7',
-        v: `${b.name} 쪽 ${praiseLine(Q.dom)}`,
-        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 ${GOD_WANT[daily.godB]}. ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '을', '를')} 알아봐 주는 말이 오늘 가장 잘 먹혀요.`,
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와 ${PROFILE[Q.dom].want}${josaPart(PROFILE[Q.dom].want, '을', '를')} 한껏 키워요.`,
-        rows: [['오늘 한 마디', `“${daily.praiseSay}”`]],
+        k: '통하는 선물', bg: '#fef3c7',
+        v: PROFILE[Q.dom].gift,
+        p: `${PROFILE[Q.dom].trait}.`,
+        why: `일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 깔린 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 선물 고르는 눈에도 묻어나요.`,
       },
-    ],
-  };
-}
-
-/* ④ 삐졌을 때 화해 매뉴얼 (관계별 이름) */
-function detail4(C) {
-  const { a, b, fam, P, Q, ps, daily, golden, avoidHour, today } = C;
-  const titleWord = fam === 'work' ? '어긋났을 때의 순서' : fam === 'family' ? '서운해졌을 때의 순서' : '삐졌을 때의 순서';
-  return {
-    lead: `“${PROFILE[Q.dom].relax}”`,
-    blocks: [
       {
-        k: titleWord, bg: '#dbeafe',
+        k: '어긋났을 때의 순서',
         v: `${a.name} 쪽은 ${PROFILE[P.dom].relax}. ${b.name} 쪽은 ${PROFILE[Q.dom].relax}`,
         p: `서운함이 올라오면 ${a.name} 쪽은 ${GOD_WORD[P.dom]}${josaPart(GOD_WORD[P.dom], '을', '를')} 먼저 세우고, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '을', '를')} 먼저 세워요. 그래서 한 사람이 말로 풀자고 할 때 다른 한 사람은 한 박자 쉬고 싶어져요.`,
         why: ps.elLong + '.',
-        stamp: '4/10',
-      },
-      {
-        k: `${a.name} 쪽이 풀리는 법`,
-        v: praiseLine(P.dom),
-        p: `${PROFILE[P.dom].trait}. ${PROFILE[P.dom].need}.`,
-        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}${ira('쪽')}, 그 결을 건드리지 않는 쪽이 빨리 풀려요.`,
         hand: `“${handFor(P.dom, fam)}”`,
-        hand: `“${PROFILE[P.dom].hand}”`,
-      },
-      {
-        k: `${b.name} 쪽이 풀리는 법`,
-        v: praiseLine(Q.dom),
-        p: `${PROFILE[Q.dom].trait}. ${PROFILE[Q.dom].need}.`,
-        why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}${ira('쪽')}, 그 결을 건드리지 않는 쪽이 빨리 풀려요.`,
-        hand: `“${handFor(Q.dom, fam)}”`,
       },
       {
         k: '오늘 화해 타이밍', bg: '#dcfce7',
         v: `${golden || daily.timeLabel}${golden ? ' — ' + daily.timeLabel : ''}`,
-        p: `오늘 ${daily.iljinLabel} — ${a.name} 쪽은 ${daily.tempA.word}, ${b.name} 쪽은 ${daily.tempB.word}. ${daily.caution} ${daily.stateTip}`,
+        p: `오늘 ${daily.iljinLabel} — ${a.name} 쪽은 ${daily.tempA.word}, ${b.name} 쪽은 ${daily.tempB.word}. 그 온도 차이를 알고 다시 꺼내면 한결 부드러워요.`,
         rows: [
           ['피할 때', avoidHour || '길게 붙는 때'],
-          ['풀리는 말', `“${daily.praiseSay}”`],
+          ['다시 꺼낼 때', golden || daily.timeLabel],
         ],
-        why: daily.cautionWhy,
       },
     ],
   };
 }
 
-/* ⑤ 돈 · 소비 · 계산 취향 */
+/* ⑤ 돈·연락(보고) 템포 맞추는 법 */
 function detail5(C) {
-  const { a, b, P, Q, daily, today } = C;
+  const { a, b, fam, P, Q, daily, golden, avoidHour, today } = C;
   const payer = daily.tempB.level === 'up' ? b.name : a.name;
+  const isWork = fam === 'work';
+  const lastK = isWork ? '오늘 보고 타이밍' : '오늘 연락 타이밍';
   return {
-    lead: `“${PROFILE[P.dom].money} / ${PROFILE[Q.dom].money}”`,
+    lead: `돈은 ${GOD_WORD[P.dom]} 쪽과 ${GOD_WORD[Q.dom]} 쪽이 다르고, ${isWork ? '보고' : '연락'} 템포도 서로 달라요.`,
     blocks: [
       {
         k: '돈을 보는 눈', bg: '#dcfce7',
         v: `${a.name} 쪽은 ${GOD_WORD[P.dom]}, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '으로', '로')} 돈을 봐요`,
         p: `${PROFILE[P.dom].money}. ${PROFILE[Q.dom].money}.`,
-        tags: [chipA(P), chipB(Q), `일지 ${P.dayBranchGod} · ${Q.dayBranchGod}`.trim()],
-        onTags: 2,
-        stamp: '5/10',
+        tags: [chipA(P), chipB(Q)],
+        why: `일간 ${a.dayStem}${a.dayElement}에게 ${GOD_WORD[P.dom]}이 ${P.domN}개, ${b.dayStem}${b.dayElement}에게 ${GOD_WORD[Q.dom]}이 ${Q.domN}개라 돈을 만지는 방식이 달라요.`,
+        stamp: '5/6',
       },
       {
         k: `${a.name}의 씀씀이`,
         v: PROFILE[P.dom].money,
-        p: `${PROFILE[P.dom].trait}. ${GOD_WORD[P.lack]}이 ${P.lackN}개라 ${PROFILE[P.lack].lackLine}.`,
+        p: `${PROFILE[P.dom].trait}.`,
         why: `일지 ${a.dayBranch}(${elLab(P.dayBranchEl)})에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 돈을 ${BRANCH_GOD_MONEY[P.dayBranchGod] || '제 감각대로 쓰게 돼요'}.`,
       },
       {
         k: `${b.name}의 씀씀이`,
         v: PROFILE[Q.dom].money,
-        p: `${PROFILE[Q.dom].trait}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
+        p: `${PROFILE[Q.dom].trait}.`,
         why: `일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 돈을 ${BRANCH_GOD_MONEY[Q.dayBranchGod] || '제 감각대로 쓰게 돼요'}.`,
       },
       {
         k: '오늘 한턱 · 계산 한 수', bg: '#fef3c7',
         v: `오늘은 ${josa(payer, '이', '가')} 내는 쪽이 편해요`,
-        p: `${daily.tempA.line} ${daily.tempB.line}`,
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${a.name}에게 ${daily.godA}, ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와요.`,
-        hand: `한 번씩 나눠 내도 좋아요`,
+        p: `${a.name} 쪽은 오늘 ${daily.godA}, ${b.name} 쪽은 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와 셈이 엇갈리기 쉬워요. ${payer} 쪽이 먼저 내고 나중에 나눠 정하는 게 깔끔해요.`,
+        hand: '한 번씩 나눠 내도 좋아요',
       },
-    ],
-  };
-}
-
-/* ⑥ 연락 · 답장 · 밀당 온도 (관계별 이름) */
-function detail6(C) {
-  const { a, b, P, Q, daily, golden, avoidHour, today } = C;
-  const lastK = C.fam === 'work' ? '오늘 보고·연락 타이밍' : '오늘 연락 타이밍';
-  return {
-    lead: `“${PROFILE[Q.dom].contact}”`,
-    blocks: [
       {
         k: '연락의 기본 속도', bg: '#dbeafe',
-        v: `${a.name} 쪽은 ${GOD_WORD[P.dom]}, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '으로', '로')} 연락해요`,
+        v: `${a.name} 쪽은 ${GOD_WORD[P.dom]}, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '으로', '로')} ${isWork ? '보고' : '연락'}해요`,
         p: `${a.name} 쪽은 ${PROFILE[P.dom].contact}. ${b.name} 쪽은 ${PROFILE[Q.dom].contact}.`,
-        tags: [chipA(P), chipB(Q), lackChip(P), lackChip(Q)],
-        onTags: 2,
-        stamp: '6/10',
+        tags: [lackChip(P), lackChip(Q)],
+        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 답장이 ${bgPhrase(P.dayBranchGod)} 쪽이고, 일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)} 쪽이에요.`,
       },
       {
         k: `${a.name} 쪽 답장 해석`,
         v: PROFILE[P.dom].talk2,
-        p: `${PROFILE[P.dom].contact}. ${GOD_WORD[P.lack]}이 ${P.lackN}개라 ${PROFILE[P.lack].lackLine}.`,
-        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 답장의 온도도 ${bgPhrase(P.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
+        p: `${PROFILE[P.dom].contact}.`,
+        why: `일간 ${a.dayStem} 기준 ${GOD_WORD[P.dom]}이 ${P.domN}개라 ${isWork ? '보고' : '연락'}도 그 결로 가요.`,
       },
       {
         k: `${b.name} 쪽 답장 해석`,
         v: PROFILE[Q.dom].talk2,
-        p: `${PROFILE[Q.dom].contact}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
-        why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 답장의 온도도 ${bgPhrase(Q.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
+        p: `${PROFILE[Q.dom].contact}.`,
+        why: `일간 ${b.dayStem} 기준 ${GOD_WORD[Q.dom]}이 ${Q.domN}개라 ${isWork ? '보고' : '연락'}도 그 결로 가요.`,
       },
       {
         k: lastK, bg: '#dcfce7',
@@ -1214,160 +1168,23 @@ function detail6(C) {
         p: daily.talkWhy,
         why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와, 보내는 때와 길이에 따라 답이 달라져요.`,
         rows: [
-          ['연락 피할 때', avoidHour || '길게 붙는 때'],
-          ['바로 보낼 톡', `“${daily.talkSay}”`],
-        ],
-      },
-    ],
-  };
-}
-
-/* ⑦ 질투 · 서운함 트리거 (관계별 이름) */
-function detail7(C) {
-  const { a, b, P, Q, ps, daily, today } = C;
-  return {
-    lead: `“${PROFILE[P.dom].trigger}”`,
-    blocks: [
-      {
-        k: '서운함이 올라오는 결', bg: '#fee2e2',
-        v: `${a.name} 쪽은 ${GOD_WORD[P.dom]}, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '이', '가')} 먼저 예민해져요`,
-        p: `${a.name} 쪽은 ${PROFILE[P.dom].trigger}. ${b.name} 쪽은 ${PROFILE[Q.dom].trigger}.`,
-        why: ps.elLong + '.',
-        stamp: '7/10',
-      },
-      {
-        k: `${a.name} 쪽 트리거`,
-        v: PROFILE[P.dom].trigger,
-        p: `${PROFILE[P.dom].trait}. ${GOD_WORD[P.lack]}이 ${P.lackN}개라 ${PROFILE[P.lack].lackLine}.`,
-        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 그 지점을 건드리면 눈에 띄게 굳어요.`,
-      },
-      {
-        k: `${b.name} 쪽 트리거`,
-        v: PROFILE[Q.dom].trigger,
-        p: `${PROFILE[Q.dom].trait}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
-        why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 그 지점을 건드리면 눈에 띄게 굳어요.`,
-      },
-      {
-        k: '오늘은 이렇게 막아요', bg: '#dcfce7',
-        v: daily.gapWord,
-        p: `${daily.caution} ${daily.cautionWhy}`,
-        rows: [
-          ['오늘 조심할 말', daily.avoidText],
-          ['오늘 대신 건넬 말', `“${daily.opener}”`],
-        ],
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 얹혀 그 지점이 더 예민해져요.`,
-      },
-    ],
-  };
-}
-
-/* ⑧ 같이 결정할 때 역할 */
-function detail8(C) {
-  const { a, b, fam, P, Q, pair, ps, daily, golden, avoidHour, today, s } = C;
-  const roleLine = s.roleLine || {};
-  const tg = pair?.tenGod || ps.tenGodAB;
-  return {
-    lead: `“${roleLine.line || '한 사람이 이끌고 한 사람이 받쳐요'}”`,
-    blocks: [
-      {
-        k: '결정하는 방식', bg: '#dbeafe',
-        v: `${a.name} 쪽은 ${roleLine.me || '조율자'}, ${b.name} 쪽은 ${roleLine.other || '추진가'}`,
-        p: roleLine.line || '',
-        why: `${b.name}의 일간 ${b.dayStem}이 ${a.name}에게 ${tg}${josaPart(tg, '으로', '로')} 들어와 ${TEN_GOD_SHORT[tg] || '서로 다른 기운'}의 결이 오가요.`,
-        stamp: '8/10',
-      },
-      {
-        k: `${a.name} 쪽 역할`,
-        v: roleLine.me || '조율자',
-        p: `${PROFILE[P.dom].trait}. ${PROFILE[P.dom].work}.`,
-        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}이에요.`,
-        hand: `“${handFor(P.dom, fam)}”`,
-      },
-      {
-        k: `${b.name} 쪽 역할`,
-        v: roleLine.other || '추진가',
-        p: `${PROFILE[Q.dom].trait}. ${PROFILE[Q.dom].work}.`,
-        why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}이에요.`,
-        hand: `“${handFor(Q.dom, fam)}”`,
-      },
-      {
-        k: '둘이 정할 때 한 수', bg: '#fef3c7',
-        v: `${golden || daily.timeLabel}에 정하면 편해요`,
-        p: `${roleLine.tip || ''} 오늘은 ${daily.action}`.trim(),
-        rows: [
-          ['정하기 좋은 때', golden || daily.timeLabel],
           ['피할 때', avoidHour || '길게 붙는 때'],
-          ['오늘 맡길 것', daily.action],
+          ['한 번에 보낼 길이', '짧고 한 가지 요청만'],
         ],
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${a.name}에게 ${daily.godA}, ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와요.`,
       },
     ],
   };
 }
 
-/* ⑨ 선물 · 향 · 공간 취향 */
-function detail9(C) {
-  const { a, b, P, Q, ps, daily, today } = C;
-  const lackA = a.lacking || '토';
-  const lackB = b.lacking || '토';
-  const domA = a.dominant || '';
-  const domB = b.dominant || '';
-  const fillBits = [];
-  if (domB && domB === lackA) fillBits.push(`${b.name} 쪽의 ${elLab(domB)} 기운이 ${a.name} 쪽의 빈 ${elLab(lackA)}${josaPart(lackA, '을', '를')} 채워 줘요`);
-  if (domA && domA === lackB) fillBits.push(`${a.name} 쪽의 ${elLab(domA)} 기운이 ${b.name} 쪽의 빈 ${elLab(lackB)}${josaPart(lackB, '을', '를')} 채워 줘요`);
-  if (!fillBits.length) fillBits.push(a.lacking === b.lacking
-    ? `두 사람 모두 ${elLab(lackA)}이 비어 있어 같은 기운을 같이 채워 주는 사이예요`
-    : `${b.name} 쪽의 ${elLab(domB || lackB)} 기운이 ${a.name} 쪽의 빈 ${elLab(lackA)}${josaPart(lackA, '에', '에')} 부드럽게 닿아요`);
-  return {
-    lead: `“${PROFILE[P.dom].gift}”`,
-    blocks: [
-      {
-        k: '좋아하는 결', bg: '#dbeafe',
-        v: `${a.name} 쪽은 ${elLab(lackA)}이 비고, ${b.name} 쪽은 ${elLab(lackB)}이 비어요`,
-        p: `오행을 보면 ${a.name} 쪽은 ${josa(elLab(domA), '이', '가')} ${a.elementCount?.[domA] ?? 0}개로 넘치고 ${josa(elLab(lackA), '이', '가')} ${a.elementCount?.[lackA] ?? 0}개로 비어 있어요. ${b.name} 쪽은 ${josa(elLab(domB), '이', '가')} ${b.elementCount?.[domB] ?? 0}개로 넘치고 ${josa(elLab(lackB), '이', '가')} ${b.elementCount?.[lackB] ?? 0}개로 비어 있어요.`,
-        why: `${fillBits.join('. ')}.`,
-        tags: [`${elLab(domB)} ${b.elementCount?.[domB] ?? 0} × ${elLab(lackA)} ${a.elementCount?.[lackA] ?? 0}`, '오행 보완'],
-        stamp: '9/10',
-      },
-      {
-        k: `${a.name}에게 통하는 선물`,
-        v: PROFILE[P.dom].gift,
-        p: `${PROFILE[P.dom].trait}. ${GOD_WORD[P.lack]}이 ${P.lackN}개라 ${PROFILE[P.lack].lackLine}.`,
-        why: `일지 ${a.dayBranch}(${elLab(P.dayBranchEl)})에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(P.dayBranchGod)}이에요.`,
-      },
-      {
-        k: `${b.name}에게 통하는 선물`,
-        v: PROFILE[Q.dom].gift,
-        p: `${PROFILE[Q.dom].trait}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
-        why: `일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}이에요.`,
-      },
-      {
-        k: '오늘 곁들이면 좋은 것', bg: '#fef3c7',
-        v: `향은 ${EL_FRAGRANCE[lackA]}, 공간은 ${EL_SPACE[lackB]}`,
-        p: `오늘은 ${today.stem}${today.branch}(${EL_HANJA[today.stemElement]})일. ${a.name}에게 비는 ${elLab(lackA)}은 ${EL_FRAGRANCE[lackA]}, ${b.name}에게 비는 ${elLab(lackB)}은 ${EL_SPACE[lackB]}${josaPart(EL_SPACE[lackB], '으로', '로')} 채워 주면 좋아요.`,
-        rows: [
-          ['내 쪽 빈 기운', `${elLab(lackA)} · ${EL_FRAGRANCE[lackA]}`],
-          ['상대 쪽 빈 기운', `${elLab(lackB)} · ${EL_FRAGRANCE[lackB]}`],
-          ['오늘 어울리는 곳', daily.place],
-        ],
-        hand: '작아도 바로 쓰는 걸로',
-      },
-    ],
-  };
-}
-
-/* ⑩ 앞으로 30일 변곡점 3일 */
-function detail10(C, mp) {
+/* ⑥ 앞으로 30일, 둘 사이 변곡점 3일 — 30일 변곡점 3일 + 결론 */
+function detail6(C, mp) {
   const { a, b, pair, daily } = C;
   const dayBlock = (r, k, bg, withHead) => ({
     k,
     v: `${r.il.mdw} · ${r.il.stem}${r.il.branch}일 · ${r.score}점${withHead ? ` — ${r.daily.head}` : ''}`,
     p: `${a.name} 쪽에 ${r.daily.godA}${josaPart(r.daily.godA, '이', '가')}, ${b.name} 쪽에 ${r.daily.godB}${josaPart(r.daily.godB, '이', '가')} 들어와요. ${josa(a.name, '은', '는')} ${r.daily.tempA.word}, ${josa(b.name, '은', '는')} ${r.daily.tempB.word}.`,
-    why: `일지로는 ${a.name} 쪽이 ${r.daily.brA}, ${b.name} 쪽이 ${r.daily.brB}이고요. 기본 궁합 ${r.base}점에서 ${r.diff > 0 ? `+${r.diff}점` : r.diff < 0 ? `${r.diff}점` : '그대로'} 달라져요.`,
-    rows: [
-      ['그날의 결', r.daily.head],
-      ['그날 보낼 톡', `“${r.daily.talkSay}”`],
-    ],
+    why: `${r.il.mdw} 일지로는 ${a.name} 쪽이 ${r.daily.brA}, ${b.name} 쪽이 ${r.daily.brB}이고요, ${r.il.mdw} 기본 궁합 ${r.base}점에서 ${r.diff > 0 ? `+${r.diff}점` : r.diff < 0 ? `${r.diff}점` : '그대로'} 달라져요.`,
+    ...(withHead ? { rows: [['그날의 결', r.daily.head], ['그날 보낼 톡', `“${r.daily.talkSay}”`]] } : {}),
     bg,
   });
   const best = mp.best;
@@ -1379,7 +1196,7 @@ function detail10(C, mp) {
       v: `앞으로 30일 — 제일 밝은 날은 ${best.il.mdw}`,
       p: '앞으로 30일 동안 하루씩 일진이 두 사람 위에 얹힐 때 기운이 크게 달라지는 날이 있어요. 그중에 제일 가까워지는 날 1일과, 말 한 마디가 세게 박히기 쉬운 날 2일을 짚어드려요.',
       why: `오늘 점수는 ${pair.todayScore}점, 기본 궁합은 ${pair.score}점이에요. 하루 일진이 붙으면 이 점수가 오르내려요.`,
-      stamp: '10/10',
+      stamp: '6/6',
     },
     dayBlock(best, '확 가까워지는 날', '#dcfce7', true),
     dayBlock(w1, '말 한 마디 조심할 날 ①', '#fee2e2', false),
@@ -1398,7 +1215,7 @@ function detail10(C, mp) {
     },
   ].filter(Boolean);
   return {
-    lead: '“확 가까워지는 날 1일, 말 조심할 날 2일”',
+    lead: '확 가까워지는 날 1일, 말 조심할 날 2일 — 30일 안의 세 번의 변곡점이에요.',
     blocks,
   };
 }
@@ -1408,32 +1225,24 @@ function detail10(C, mp) {
    ══════════════════════════════════════════════════════════ */
 export function basicPopupOf(app, s, no) {
   const C = ctxOf(app, s);
-  const n = Math.min(8, Math.max(1, Number(no) || 1));
+  const n = Math.min(4, Math.max(1, Number(no) || 1));
   let body;
   if (n === 1) body = basic1(C);
   else if (n === 2) body = basic2(C);
   else if (n === 3) body = basic3(C);
-  else if (n === 4) body = basic4(C);
-  else if (n === 5) body = basic5(C);
-  else if (n === 6) body = basic6(C);
-  else if (n === 7) body = basic7(C);
-  else body = basic8(C, tomorrowPackOf(app, s));
-  return popupOf(C, n, 8, 'basic', body.lead || '', body.blocks || []);
+  else body = basic4(C, tomorrowPackOf(app, s));
+  return popupOf(C, n, 4, 'basic', body.lead || '', body.blocks || []);
 }
 
 export function detailPopupOf(app, s, no) {
   const C = ctxOf(app, s);
-  const n = Math.min(10, Math.max(1, Number(no) || 1));
+  const n = Math.min(6, Math.max(1, Number(no) || 1));
   let body;
   if (n === 1) body = detail1(C);
   else if (n === 2) body = detail2(C);
   else if (n === 3) body = detail3(C);
   else if (n === 4) body = detail4(C);
   else if (n === 5) body = detail5(C);
-  else if (n === 6) body = detail6(C);
-  else if (n === 7) body = detail7(C);
-  else if (n === 8) body = detail8(C);
-  else if (n === 9) body = detail9(C);
-  else body = detail10(C, monthPivotOf(app, s));
-  return popupOf(C, n, 10, 'detail', body.lead || '', body.blocks || []);
+  else body = detail6(C, monthPivotOf(app, s));
+  return popupOf(C, n, 6, 'detail', body.lead || '', body.blocks || []);
 }
