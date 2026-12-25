@@ -705,13 +705,11 @@ function basic1(C) {
         k: `${a.name} 쪽 오늘 결`,
         v: `${daily.godA} · ${daily.tempA.word}`,
         p: daily.tempA.line,
-        why: `오늘 ${daily.iljinLabel}의 천간 ${elLab(today.stemElement)} 기운이 ${a.name}(${a.dayStem}${a.dayBranch})에게 ${daily.godA}${josaPart(daily.godA, '으로', '로')} 들어왔어요.`,
       },
       {
         k: `${b.name} 쪽 오늘 결`,
         v: `${daily.godB} · ${daily.tempB.word}`,
         p: daily.tempB.line,
-        why: `오늘 ${daily.iljinLabel}의 천간 ${elLab(today.stemElement)} 기운이 ${b.name}(${b.dayStem}${b.dayBranch})에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어왔어요.`,
       },
       {
         k: '오늘 일진이 얹힌 방식',
@@ -729,19 +727,16 @@ function basic1(C) {
         k: '오늘 첫 호흡 — 황금 시간대', bg: '#dcfce7',
         v: `${golden || daily.timeLabel} · ${daily.timeLabel}`,
         p: `두 사람 일지와 비어 있는 기운까지 보고 고른 때예요. ${daily.timeLabel}라 중요한 말은 이때 꺼내면 잘 받아요.`,
-        why: `${a.name} 일지 ${josa(a.dayBranch, '과', '와')} ${b.name} 일지 ${b.dayBranch} 사이에 오늘 기운이 가장 부드럽게 닿는 시간대예요.`,
       },
       {
         k: '오늘 조심 시간대', bg: '#fee2e2',
         v: avoidHour || '길게 붙는 때',
         p: `${avoidHour || '길게 붙는 때'}엔 ${meta.timeFriction}. ${meta.timeAdvice}.`,
-        why: `오늘 ${today.stem}${today.branch}일의 지지가 두 사람 일지와 엇갈리는 때라 말이 조금 더 세게 들려요.`,
       },
       {
         k: '시간대를 쓰는 법',
         v: `${golden || daily.timeLabel}에 한 마디, ${avoidHour || '좋지 않은 때'}엔 한 박자`,
         p: `중요한 말은 ${golden || daily.timeLabel}에 꺼내고, ${avoidHour || '길게 붙는 때'}엔 한 박자 두고 답하세요.`,
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와, 말을 꺼내는 때에 따라 받아들이는 온도가 달라져요.`,
         hand: meta.timeHand,
       },
     ],
@@ -775,14 +770,12 @@ function basic2(C) {
         k: '내게 비는 기운', bg: '#fef3c7',
         v: `${elLab(lackA)} ${countA}개 — ${FOOD[lackA] || ''}`,
         p: `${a.name} 쪽 오행에서 ${elLab(lackA)}이 ${countA}개로 가장 적어요. 그 빈 기운을 ${FOOD[lackA] || ''}${josaPart(FOOD[lackA] || '', '으로', '로')} 채워 주면 마음이 한결 편해져요.`,
-        why: `일간 ${a.dayStem}${a.dayElement}의 사주에서 ${elLab(lackA)}이 가장 적게 자리한 빈칸이에요.`,
         stamp: '2/4',
       },
       {
         k: `${b.name}에게 비는 기운`,
         v: `${elLab(lackB)} ${countB}개 — ${FOOD[lackB] || ''}`,
         p: `${b.name} 쪽 오행에서 ${elLab(lackB)}이 ${countB}개로 가장 적어요. 오늘 한 끼에 이 기운을 하나 곁들여 주면 좋아요.`,
-        why: `일간 ${b.dayStem}${b.dayElement}의 사주에서 ${elLab(lackB)}이 가장 적게 자리한 빈칸이에요.`,
       },
       {
         k: '오늘 한 끼·한 잔 추천', bg: '#dcfce7',
@@ -790,7 +783,6 @@ function basic2(C) {
         p: sameLack
           ? `두 사람에게 같은 ${elLab(lackA)}이 비어 있어서 한 상에 ${EL_FOOD_SHORT[lackA]}${josaPart(EL_FOOD_SHORT[lackA], '을', '를')} 같이 놓아 보세요. 한 잔은 ${EL_DRINK[drinkKey]}${josaPart(EL_DRINK[drinkKey], '으로', '로')}.`
           : `둘 다 챙기려면 한 상에 ${josa(EL_FOOD_SHORT[lackA], '과', '와')} ${josaPart(EL_FOOD_SHORT[lackB], '을', '를')} 같이 놓아 보세요. 한 잔은 ${EL_DRINK[drinkKey]}${josaPart(EL_DRINK[drinkKey], '으로', '로')}.`,
-        why: `오늘 ${today.stem}(${elLab(today.stemElement)}) 기운이 오르는 날이라, ${elLab(today.stemElement)}이 낳아 주는 기운 쪽 식사가 몸을 부드럽게 해 줘요.`,
         rows: [['한 끼', foodMid], ['한 잔', EL_DRINK[drinkKey]]],
       },
       {
@@ -802,20 +794,17 @@ function basic2(C) {
           ['분위기', daily.mood],
           ['30분 활동', meta.activity30],
         ],
-        why: `두 사람 일지 ${josa(a.dayBranch, '과', '와')} ${josa(b.dayBranch, '이', '가')} ${C.ps.br}으로 만나고, 오늘 ${daily.iljinLabel} 기운과 ${josa(daily.place, '이', '가')} 잘 어울려요.`,
       },
       {
         k: '30분 활동 제안',
         v: meta.activity30,
         p: '짧게라도 같이 몸을 움직이면 오늘 기분이 한결 부드러워져요.',
-        why: `오늘은 ${daily.gapWord}. ${a.name} 쪽은 ${daily.tempA.word}, ${b.name} 쪽은 ${ira(daily.tempB.word)} 짧게 몸을 움직이며 기분을 맞추는 쪽이 편해요.`,
         hand: `${golden ? golden + '에 나서면 더 좋아요' : meta.placeHand}`,
       },
       {
         k: '오늘 화제를 여는 결', bg: '#dbeafe',
         v: `${b.name} 쪽은 오늘 ${daily.godB}`,
         p: daily.topicTip,
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와, 이 화제에 말문이 부드럽게 열려요.`,
       },
       {
         k: '오늘 꺼내기 좋은 화제',
@@ -842,14 +831,12 @@ function basic3(C) {
         k: '오늘 채워줄 칭찬', bg: '#fef3c7',
         v: `오늘 ${b.name}에게 통하는 말 — “${daily.praiseSay}”`,
         p: daily.praisePoint,
-        why: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 ${GOD_WANT[daily.godB]}. ${PROFILE[Q.dom].praise} 같은 말이 특히 잘 꽂혀요.`,
         stamp: '3/4',
       },
       {
         k: '칭찬이 통하는 이유',
         v: `${b.name} 쪽은 ${GOD_WORD[Q.dom]}이 ${Q.domN}개`,
         p: `${PROFILE[Q.dom].want}이 커요. ${PROFILE[Q.dom].trait}.`,
-        why: `일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)}${josaPart('쪽', '이에요', '예요')}.`,
       },
       {
         k: '한 번 더 보탤 말',
@@ -898,19 +885,16 @@ function basic4(C, tm) {
         k: '내일 일진과 점수', bg: '#dbeafe',
         v: `내일 ${il.mdw} · ${il.stem}${il.branch}일 · ${tm.pair.todayScore}점`,
         p: `기본 궁합 ${tm.pair.score}점에 내일 일진이 붙으면 ${tm.pair.todayScore}점이에요. ${diffText}. 내일 두 사람 위에 얹히는 기운은 오늘과 결이 달라요.`,
-        why: `내일 ${il.stem}${il.branch}일의 천간 ${elLab(il.stemElement)} 기운이 두 사람 일간 위에 나란히 얹혀요.`,
       },
       {
         k: `${a.name} 쪽 내일 결`,
         v: `${td.godA} · ${td.tempA.word}`,
         p: td.tempA.line,
-        why: `내일 ${il.stem}${il.branch}일의 천간 ${elLab(il.stemElement)} 기운이 ${a.name}(${a.dayStem}${a.dayBranch})에게 ${td.godA}${josaPart(td.godA, '으로', '로')} 들어와요. 일지로는 ${td.brA}이고요.`,
       },
       {
         k: `${b.name} 쪽 내일 결`,
         v: `${td.godB} · ${td.tempB.word}`,
         p: td.tempB.line,
-        why: `내일 ${il.stem}${il.branch}일의 천간 ${elLab(il.stemElement)} 기운이 ${b.name}(${b.dayStem}${b.dayBranch})에게 ${td.godB}${josaPart(td.godB, '으로', '로')} 들어와요. 일지로는 ${td.brB}이고요.`,
       },
       {
         k: '내일 시간대와 어울리는 곳', bg: '#dcfce7',
@@ -942,7 +926,6 @@ function detail1(C) {
         k: '오늘 둘 위에 얹힌 기운', bg: '#dbeafe',
         v: `${daily.iljinLabel} · ${tEl} 기운`,
         p: `오늘 ${daily.iljinLabel}의 ${tEl} 기운이 두 사람 위에 나란히 얹혀서, 둘 사이 온도를 ${pair.todayScore}점 쪽으로 옮겨 놨어요.`,
-        why: `오늘 천간 ${today.stem}(${tEl}) 기운이 ${a.name}(${a.dayStem}${a.dayBranch})에게 ${daily.godA}, ${b.name}(${b.dayStem}${b.dayBranch})에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와요. 지지 ${today.branch}${josaPart(today.branch, '은', '는')} ${a.name} 쪽에 ${daily.brA}, ${b.name} 쪽에 ${daily.brB}${josaPart(daily.brB, '로', '로')} 걸려요.`,
         stamp: '1/6',
       },
       {
@@ -986,7 +969,6 @@ function detail2(C) {
         v: brTxt,
         p: `${brHeadline(ps.br, fam)}. ${ps.elLong}.`,
         tags: [ps.iljiChip, ps.stemChip],
-        why: `일지 ${josa(a.dayBranch, '과', '와')} ${b.dayBranch}${josaPart(b.dayBranch, '이', '가')} 만나 ${ps.brLong}. 일간으로는 ${ps.elLong}.`,
         stamp: '2/6',
       },
       {
@@ -1029,7 +1011,6 @@ function detail3(C) {
         p: la.length
           ? `${a.name} 쪽 원국에서 ${la.join('·')}${josaPart(la[la.length - 1], '이', '가')} 읽혀요.`
           : `${a.name} 쪽 원국에는 크게 튀는 살이 없어요.`,
-        why: `일간 ${a.dayStem} 기준 귀인과 일지 ${a.dayBranch} 기준 살을 함께 봤어요.`,
         stamp: '3/6',
       },
       {
@@ -1038,15 +1019,11 @@ function detail3(C) {
         p: lb.length
           ? `${b.name} 쪽 원국에서 ${lb.join('·')}${josaPart(lb[lb.length - 1], '이', '가')} 읽혀요.`
           : `${b.name} 쪽 원국에는 크게 튀는 살이 없어요.`,
-        why: `일간 ${b.dayStem} 기준 귀인과 일지 ${b.dayBranch} 기준 살을 함께 봤어요.`,
       },
       {
         k: '오늘 둘 사이 숨은 도우미', bg: '#fef3c7',
         v: h.helpLine,
         p: '신살은 사람을 끌어당기거나 막힌 곳을 트는 작은 지렛대예요. 큰 힘은 아니어도 오늘 한 번 써먹으면 분위기가 달라져요.',
-        why: h.love && h.dohwa
-          ? '천을귀인·문창·학당 같은 귀인과 도화·역마·화개를 두 사람 원국에서 읽었어요.'
-          : '천을귀인·문창·학당 같은 귀인과 역마·화개를 두 사람 원국에서 읽었어요.',
       },
       {
         k: '오늘 도움이 되는 쓰임', bg: '#dcfce7',
@@ -1067,14 +1044,12 @@ function detail4(C) {
         k: '상대 속마음 번역', bg: '#dbeafe',
         v: PROFILE[Q.dom].talk2,
         p: `${GOD_WORD[Q.dom]}이 ${Q.domN}개라 ${PROFILE[Q.dom].trait}. ${GOD_WORD[Q.lack]}이 ${Q.lackN}개라 ${PROFILE[Q.lack].lackLine}.`,
-        why: `일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 말끝이 ${bgPhrase(Q.dayBranchGod)}으로 기울어요.`,
         stamp: '4/6',
       },
       {
         k: '지금 먹히는 말',
         v: `“${daily.opener}”`,
         p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 ${GOD_WANT[daily.godB]}. ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '을', '를')} 알아봐 주는 말이 오늘 가장 잘 먹혀요.`,
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name}에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와 ${PROFILE[Q.dom].want}${josaPart(PROFILE[Q.dom].want, '을', '를')} 한껏 키워요.`,
       },
       {
         k: '상대가 바라는 것',
@@ -1086,13 +1061,11 @@ function detail4(C) {
         k: '통하는 선물', bg: '#fef3c7',
         v: PROFILE[Q.dom].gift,
         p: `${PROFILE[Q.dom].trait}.`,
-        why: `일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 깔린 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 선물 고르는 눈에도 묻어나요.`,
       },
       {
         k: '어긋났을 때의 순서',
         v: `${a.name} 쪽은 ${PROFILE[P.dom].relax}. ${b.name} 쪽은 ${PROFILE[Q.dom].relax}`,
         p: `서운함이 올라오면 ${a.name} 쪽은 ${GOD_WORD[P.dom]}${josaPart(GOD_WORD[P.dom], '을', '를')} 먼저 세우고, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '을', '를')} 먼저 세워요. 그래서 한 사람이 말로 풀자고 할 때 다른 한 사람은 한 박자 쉬고 싶어져요.`,
-        why: ps.elLong + '.',
         hand: `“${handFor(P.dom, fam)}”`,
       },
       {
@@ -1122,20 +1095,17 @@ function detail5(C) {
         v: `${a.name} 쪽은 ${GOD_WORD[P.dom]}, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '으로', '로')} 돈을 봐요`,
         p: `${PROFILE[P.dom].money}. ${PROFILE[Q.dom].money}.`,
         tags: [chipA(P), chipB(Q)],
-        why: `일간 ${a.dayStem}${a.dayElement}에게 ${GOD_WORD[P.dom]}이 ${P.domN}개, ${b.dayStem}${b.dayElement}에게 ${GOD_WORD[Q.dom]}이 ${Q.domN}개라 돈을 만지는 방식이 달라요.`,
         stamp: '5/6',
       },
       {
         k: `${a.name}의 씀씀이`,
         v: PROFILE[P.dom].money,
         p: `${PROFILE[P.dom].trait}.`,
-        why: `일지 ${a.dayBranch}(${elLab(P.dayBranchEl)})에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 돈을 ${BRANCH_GOD_MONEY[P.dayBranchGod] || '제 감각대로 쓰게 돼요'}.`,
       },
       {
         k: `${b.name}의 씀씀이`,
         v: PROFILE[Q.dom].money,
         p: `${PROFILE[Q.dom].trait}.`,
-        why: `일지 ${b.dayBranch}(${elLab(Q.dayBranchEl)})에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 돈을 ${BRANCH_GOD_MONEY[Q.dayBranchGod] || '제 감각대로 쓰게 돼요'}.`,
       },
       {
         k: '오늘 한턱 · 계산 한 수', bg: '#fef3c7',
@@ -1148,25 +1118,21 @@ function detail5(C) {
         v: `${a.name} 쪽은 ${GOD_WORD[P.dom]}, ${b.name} 쪽은 ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '으로', '로')} ${isWork ? '보고' : '연락'}해요`,
         p: `${a.name} 쪽은 ${PROFILE[P.dom].contact}. ${b.name} 쪽은 ${PROFILE[Q.dom].contact}.`,
         tags: [lackChip(P), lackChip(Q)],
-        why: `일지 ${a.dayBranch}에 ${P.dayBranchGod}${josaPart(P.dayBranchGod, '이', '가')} 깔려 답장이 ${bgPhrase(P.dayBranchGod)} 쪽이고, 일지 ${b.dayBranch}에 ${Q.dayBranchGod}${josaPart(Q.dayBranchGod, '이', '가')} 깔려 ${bgPhrase(Q.dayBranchGod)} 쪽이에요.`,
       },
       {
         k: `${a.name} 쪽 답장 해석`,
         v: PROFILE[P.dom].talk2,
         p: `${PROFILE[P.dom].contact}.`,
-        why: `일간 ${a.dayStem} 기준 ${GOD_WORD[P.dom]}이 ${P.domN}개라 ${isWork ? '보고' : '연락'}도 그 결로 가요.`,
       },
       {
         k: `${b.name} 쪽 답장 해석`,
         v: PROFILE[Q.dom].talk2,
         p: `${PROFILE[Q.dom].contact}.`,
-        why: `일간 ${b.dayStem} 기준 ${GOD_WORD[Q.dom]}이 ${Q.domN}개라 ${isWork ? '보고' : '연락'}도 그 결로 가요.`,
       },
       {
         k: lastK, bg: '#dcfce7',
         v: `${golden || daily.timeLabel}에 한 마디`,
         p: daily.talkWhy,
-        why: `오늘 ${daily.iljinLabel}의 ${elLab(today.stemElement)} 기운이 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와, 보내는 때와 길이에 따라 답이 달라져요.`,
         rows: [
           ['피할 때', avoidHour || '길게 붙는 때'],
           ['한 번에 보낼 길이', '짧고 한 가지 요청만'],
@@ -1183,7 +1149,6 @@ function detail6(C, mp) {
     k,
     v: `${r.il.mdw} · ${r.il.stem}${r.il.branch}일 · ${r.score}점${withHead ? ` — ${r.daily.head}` : ''}`,
     p: `${a.name} 쪽에 ${r.daily.godA}${josaPart(r.daily.godA, '이', '가')}, ${b.name} 쪽에 ${r.daily.godB}${josaPart(r.daily.godB, '이', '가')} 들어와요. ${josa(a.name, '은', '는')} ${r.daily.tempA.word}, ${josa(b.name, '은', '는')} ${r.daily.tempB.word}.`,
-    why: `${r.il.mdw} 일지로는 ${a.name} 쪽이 ${r.daily.brA}, ${b.name} 쪽이 ${r.daily.brB}이고요, ${r.il.mdw} 기본 궁합 ${r.base}점에서 ${r.diff > 0 ? `+${r.diff}점` : r.diff < 0 ? `${r.diff}점` : '그대로'} 달라져요.`,
     ...(withHead ? { rows: [['그날의 결', r.daily.head], ['그날 보낼 톡', `“${r.daily.talkSay}”`]] } : {}),
     bg,
   });
@@ -1195,7 +1160,6 @@ function detail6(C, mp) {
       k: '앞으로 30일의 결', bg: '#dbeafe',
       v: `앞으로 30일 — 제일 밝은 날은 ${best.il.mdw}`,
       p: '앞으로 30일 동안 하루씩 일진이 두 사람 위에 얹힐 때 기운이 크게 달라지는 날이 있어요. 그중에 제일 가까워지는 날 1일과, 말 한 마디가 세게 박히기 쉬운 날 2일을 짚어드려요.',
-      why: `오늘 점수는 ${pair.todayScore}점, 기본 궁합은 ${pair.score}점이에요. 하루 일진이 붙으면 이 점수가 오르내려요.`,
       stamp: '6/6',
     },
     dayBlock(best, '확 가까워지는 날', '#dcfce7', true),
@@ -1210,7 +1174,6 @@ function detail6(C, mp) {
         ['조심할 날 ①', `${w1.il.mdw} (${w1.score}점)`],
         ...(w2 ? [['조심할 날 ②', `${w2.il.mdw} (${w2.score}점)`]] : []),
       ],
-      why: `오늘 일진은 내일이면 바뀌어요. 날짜마다 ${a.name}과 ${b.name} 위에 얹히는 십성이 달라지니, 그날의 기운에 맞춰 말을 고르면 돼요.`,
       hand: '날짜는 한 번 더 확인해 주세요',
     },
   ].filter(Boolean);

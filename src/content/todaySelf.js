@@ -605,7 +605,6 @@ function scene1(c) {
           ['기준', '○ 진행해도 됨 · △ 확인하고 결정 · × 오늘은 미루기'],
           ['오늘 기운', `${c.iljinLabel} · ${c.tierWord} ${c.score}점`],
         ],
-        why: `오늘 ${c.iljinLabel} 천간 ${c.iljin.stem}(${el(c.sEl)}) 기운이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 '${c.relLabel}'으로 닿아요. 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 일지 ${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} ${c.branchRel}${josaPart(c.branchRel, '을', '를')} 맺는 날이라, 오늘은 그 결에 맞춰 밀고 접는 게 편해요.`,
         stamp: '1/4',
       },
       {
@@ -622,7 +621,6 @@ function scene1(c) {
         k: '오늘 골든타임', bg: '#dcfce7',
         v: golden,
         p: goldenNote || '그 시간에 제일 중요한 일 하나를 놓아 보세요.',
-        why: `오늘 천간 ${c.iljin.stem}(${el(c.sEl)}) 기운이 가장 또렷하게 오르는 시간이 ${golden}이에요. 이때 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 닿는 오늘 기운이 한껏 살아나요.`,
       },
       {
         k: '집중이 잘 되는 곳',
@@ -647,7 +645,6 @@ function scene2(c) {
         k: '오늘 잘 먹히는 말투', bg: '#dbeafe',
         v: gt.voice,
         p: talk.body || '짧게 던지고 한 번 물어보는 쪽이 잘 통해요.',
-        why: `오늘 ${c.iljin.stem}${c.iljin.branch}일이 내 일간 ${c.me.dayStem}에게 ${c.todayGod}${josaPart2(c.todayGod)} 들어와요. 내 사주에서 ${c.me.godDominant || c.todayGroup} 쪽이 가장 두터우니, 말도 그 결(${gt.voice})로 꺼낼 때 상대가 빨리 들어요.`,
         stamp: '2/4',
       },
       {
@@ -665,7 +662,6 @@ function scene2(c) {
         k: '지갑 열리는 순간', bg: '#fef3c7',
         v: c.pick(MONEY_OPEN[g] || MONEY_OPEN.비겁, 'open'),
         p: c.pick(B2_WHERE[g] || B2_WHERE.비겁, 'where'),
-        why: B2_WHY[g].replace('${god}', c.todayGod).replace('${josaPart2}', josaPart2(c.todayGod)),
       },
       {
         k: '돈 모이는 곳',
@@ -734,7 +730,6 @@ function scene3(c) {
           ['엇갈리기 쉬운 기운', `${el(badEl)} 기운 — 말이 어긋나기 쉬운 쪽`],
         ],
         p: match.body || '오늘은 오행 기준으로 나를 채워주는 쪽 사람과 말이 잘 붙어요. 이름보다 기운을 보고 고르세요.',
-        why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})을 낳아 주는 기운은 ${el(goodEl)}, 누르는 기운은 ${el(badEl)}이에요. 오늘 일진 ${c.iljinLabel} 위에서 그 두 기운의 차이가 평소보다 또렷해요.`,
       },
       {
         k: '생각을 넘기는 법',
@@ -746,7 +741,6 @@ function scene3(c) {
         k: '오늘 컨디션', bg: '#dcfce7',
         v: cond.label ? `${cond.label}` : `${c.todayGroup} 쪽으로 기운이 쏠려요`,
         p: cond.line || w.body || '오늘은 몸이 먼저예요. 하나만 챙겨도 달라져요.',
-        why: `오늘 ${c.iljinLabel} 천간 ${el(c.sEl)}·지지 ${el(c.bEl)} 기운이 내 ${w.label || el(c.yongEl)} 체질 위에 얹혀요. 그래서 평소보다 ${B4_FATIGUE[c.sEl] || '몸이 먼저 신호를 보내요.'}`,
       },
       {
         k: '오늘 피로 포인트',
@@ -764,19 +758,16 @@ function scene3(c) {
         k: '오늘의 색', bg: '#f7fbf2',
         v: l.color || '–',
         p: '가방·지갑·입는 옷 한 조각이면 충분해요.',
-        why: `오늘 천간 ${tStem}의 기운이 낳아 주는 ${luckyEl} 기운이 오늘 하루의 온도 한 겹을 얹어 줘요. 그 기운을 닮은 ${l.color || '–'} 색을 가방이나 옷 한 조각에 얹어 두면, 밖에 나설 때 몸이 받는 인상이 한결 부드러워져요. ${luckyBalance}`,
       },
       {
         k: '오늘의 방향',
         v: l.direction || '–',
         p: '앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.',
-        why: `오늘 천간 ${tStem}의 기운을 이어받는 쪽이 ${luckyEl} 기운이에요. 그 기운이 가리키는 곳은 ${josa(l.direction || '', '이에요', '예요')}. 앉는 자리나 걷는 길을 그쪽으로 틀어 보면 오늘 하루가 내 일간 ${c.sd.stem}(${myEl})에게 한결 부드럽게 붙어요.`,
       },
       {
         k: '오늘의 장소',
         v: l.place || '–',
         p: '커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.',
-        why: `오늘 ${iljin}일은 ${tStemEl} 기운이 ${c.f.elementImage || '해'}처럼 오르는 날이에요. 그 열기를 받아 줄 ${luckyEl}의 자리가 마음까지 차분하게 눌러 줘서, 오늘의 자리는 ${josa(l.place || '', '이에요', '예요')}. 그곳에서 숨을 고르면 오늘 내 사주에 필요한 중심이 자연스럽게 잡혀요.`,
       },
     ],
   };
@@ -821,7 +812,6 @@ function scene4(c) {
         k: '오늘의 부적', bg: '#fef3c7',
         v: amulet,
         p: '아침에 한 번, 잠들기 전에 한 번 떠올려 보세요.',
-        why: `오늘 ${c.iljinLabel} 일진이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 주는 결을 한 줄로 줄인 말이에요. 오늘 하루의 판단이 흔들릴 때 이 한 줄로 돌아오면 돼요.`,
       },
       {
         k: '비워둘 것 하나',
@@ -838,7 +828,6 @@ function scene4(c) {
           ['내일 점수', `${tm.score ?? c.tm.score}점 · ${tm.tierWord || c.tmTierWord}`],
           ['오늘 점수', `${c.score}점`],
         ],
-        why: `내일 ${c.tmLabel}의 천간 ${c.tomorrow.stem}(${el(c.tomorrow.stemElement)})${josaPart(c.tomorrow.stem, '이', '가')} 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 ${c.tmGod}${josaPart(c.tmGod, '으로', '로')} 들어와요. 오늘 밤에 미리 결을 알아두면 내일 아침이 가벼워요.`,
       },
       {
         k: '내일 아침에 할 한 가지',
@@ -1005,7 +994,6 @@ function reason1(c) {
           ['지지', `${c.iljin.branch}(${el(c.bEl)}) → ${c.brGod} · ${c.brGroup}`],
         ],
         p: `천간에서 ${c.todayGod}${josaPart(c.todayGod, '이', '가')} 먼저 들어오고, 아래 글자에서 ${c.brGod}${josaPart(c.brGod, '이', '가')} 받쳐줘요.`,
-        why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})을 기준으로 오늘 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '은', '는')} ${c.todayGod}, 지지 ${c.iljin.branch}의 본기 ${BR_MAIN[c.iljin.branch] || ''}${josaPart(BR_MAIN[c.iljin.branch] || '', '은', '는')} ${c.brGod}${josaPart(c.brGod, '으로', '로')} 읽혀요. 평소 내 사주에서 ${dom}${josaPart(dom, '이', '가')} ${domN}개로 가장 두터우니, 그 결 위에 오늘 십성이 한 겹 얹힌 셈이에요.`,
         stamp: '1/6',
       },
       {
@@ -1028,7 +1016,6 @@ function reason1(c) {
         k: '오늘 채워지는 기운', bg: '#f7fbf2',
         v: `${c.sd.yongsin?.label || `${el(yong)} 기운`}`,
         p: c.sd.yongsin?.why || `${el(yong)} 기운이 내 사주가 멈췄을 때 다시 뻗게 해주는 쪽이에요.`,
-        why: `내 사주에서 가장 적은 기운은 ${el(lack)} ${lackN}개, 채워주는 기운은 ${el(yong)} ${yongN}개예요. 오늘 ${c.iljinLabel}의 ${el(c.sEl)}·${el(c.bEl)} 기운이 그 빈 곳과 넘치는 곳 중 어디에 닿는지를 봤어요.`,
       },
       {
         k: '오늘 일진이 채우나 얹나',
@@ -1103,7 +1090,6 @@ function reason2(c) {
         k: '오늘 일진과 네 기둥', bg: '#dbeafe',
         v: `${c.iljin.stem}${c.iljin.branch}일 × 내 사주`,
         rows: rowsP,
-        why: `내 사주의 연·월·일·시 네 지지와 오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '을', '를')} 하나씩 맞대어 합·충·형·파·해를 봤어요. 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '도', '도')} 네 기둥의 천간과 맞대어 봤어요.`,
         stamp: '2/6',
       },
       {
@@ -1123,7 +1109,6 @@ function reason2(c) {
         k: '오늘의 공망 칸', bg: '#f7fbf2',
         v: gmText,
         p: `오늘 ${c.iljinLabel}의 공망은 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1], '이에요', '예요')}. 비어 있다고 못 쓰는 칸은 아니고, 남의 기준대로 애쓰면 잘 안 붙는 칸이에요.`,
-        why: `오늘 일진 ${c.iljinLabel}의 천간과 지지를 갑자 순에 맞춰 보면 공망이 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1], '이에요', '예요')}. 그 두 글자의 기운이 ${c.gmEls.map(el).join('·')} 쪽이라, 오늘 내 사주에서 그 기운이 맡는 영역을 같이 봤어요.`,
       },
       {
         k: '헛수고하기 쉬운 영역',
@@ -1161,7 +1146,6 @@ function reason3(c) {
         p: sals.length
           ? `오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 일주 ${c.me.dayStem}${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} 만나 위 살을 켜요. 어떤 식으로 쓰면 되는지는 아래 블록에서 하나씩 짚어드려요.`
           : `오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 일주와 특별한 살을 새로 켜지는 않아요. 대신 년지 기준 십이신살이 한 자리 돌고 있어요.`,
-        why: `천을귀인·문창·학당·태극·암록·홍염·양인·금여는 내 일간 ${c.me.dayStem} 기준, 도화·역마·화개는 내 일지 ${c.me.dayBranch} 기준으로 오늘 일지 ${c.iljin.branch}${josaPart(c.iljin.branch, '을', '를')} 맞대어 봤어요.`,
         stamp: '3/6',
       },
       ...(sals.length ? sals.slice(0, 2).map((x, i) => ({
@@ -1233,7 +1217,6 @@ function reason4(c) {
         k: '오늘 통하는 설득 순서', bg: '#dbeafe',
         v: order,
         p: `오늘 ${c.iljinLabel}은 ${c.todayGod}${josaPart(c.todayGod, '의', '의')} 날이에요. 설명을 길게 늘어놓기보다 ${order}로 꺼내면 상대가 빨리 움직여요.`,
-        why: `오늘 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '이', '가')} 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 ${c.todayGod}${josaPart(c.todayGod, '으로', '로')} 들어와, 설득도 ${c.todayGroup} 쪽 결을 따라야 해요. ${c.todayGod}${josaPart(c.todayGod, '은', '는')} ${c.todayGroup} 쪽이라 말의 순서와 톤이 그대로 먹혀요.`,
         stamp: '4/6',
       },
       {
@@ -1254,7 +1237,6 @@ function reason4(c) {
         k: '오늘 예민한 트리거', bg: '#fee2e2',
         v: trigger,
         p: '그래서인지 오늘은 마음이 평소보다 쉽게 움직여요.',
-        why: `내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 오늘 ${c.todayGod}${josaPart(c.todayGod, '이', '가')} 들어와요. ${c.todayGod}${josaPart(c.todayGod, '은', '는')} ${c.todayGroup} 쪽 결이라, ${GROUP_TRIGGER[c.todayGroup] || '작은 자극에도 마음이 먼저 움직이는'} 같은 순간이 평소보다 크게 다가와요.`,
       },
       {
         k: '그래서 이렇게 나와요',
@@ -1303,14 +1285,12 @@ function reason5(c) {
         k: '큰 결정, 오늘 해도 될까', bg: '#dbeafe',
         v: `${DEC_MARK[c.decCode]} ${c.decLabel}`,
         p: BIG_MONEY[c.decCode] || BIG_MONEY['△'],
-        why: `오늘 일진 ${c.iljinLabel}이 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 '${c.relLabel}'으로 닿는 날이라, 결정은 이 결에 맞춰 밀고 접는 게 안전해요. 지지로는 ${c.branchRel}${josaPart(c.branchRel, '을', '를')} 맺어요.`,
         stamp: '5/6',
       },
       {
         k: '충동결제 주의 구간', bg: '#fee2e2',
         v: win,
         p: '오늘은 이 시간대에 지갑이 먼저 열려요. 그 전에 오늘 쓸 한도를 정해 두면 마음이 편해요.',
-        why: `오늘 ${c.iljinLabel}의 결이 '${c.relLabel}' 쪽이라, 하루 중 기운이 기울는 시간대에 판단이 급해지기 쉬워요. 그래서 결제 버튼은 그 시간대를 지나서 누르는 게 좋아요.`,
       },
       {
         k: '오늘 돈 새는 곳 막기',
@@ -1372,7 +1352,6 @@ function reason6(c) {
         k: '오늘 남는 여운', bg: '#fef3c7',
         v: lookShort,
         p: look,
-        why: `오늘 천간 ${c.iljin.stem}${josaPart(c.iljin.stem, '이', '가')} 내 일간 ${c.me.dayStem}에게 ${c.todayGod}${josaPart(c.todayGod, '으로', '로')} 들어와요. ${c.todayGod}${josaPart(c.todayGod, '의', '의')} 결이 밖에서 보이는 내 표정과 말투로 드러나요.`,
         stamp: '6/6',
       },
       {
@@ -1402,7 +1381,6 @@ function reason6(c) {
           ['오늘과 비교', diffText],
         ],
         p: `${TM_HEAD[tmKey] || '무난한 날'}이에요. ${tmGodEv.day}`,
-        why: `내일 ${c.tmLabel}의 천간 ${c.tomorrow.stem}(${el(c.tomorrow.stemElement)})${josaPart(c.tomorrow.stem, '이', '가')} 내 일간 ${c.me.dayStem}(${el(c.myEl)})에게 ${c.tmGod}${josaPart(c.tmGod, '으로', '로')} 들어와요. 일지 ${c.tomorrow.branch}${josaPart(c.tomorrow.branch, '은', '는')} 내 일지 ${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} ${tm.branchRel}${josaPart(tm.branchRel, '을', '를')} 맺어요.`,
       },
       {
         k: '오늘과 달라지는 점',

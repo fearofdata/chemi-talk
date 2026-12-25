@@ -13,7 +13,7 @@
  * 원칙: 여기서는 껍데기만 만든다. 계산·데이터는 core/ 와 main.js가 넘겨준 실제 값만 쓴다.
  *       레퍼런스의 예시 숫자(82점·김대리 같은 값)는 하나도 남기지 않는다.
  */
-import { ELEMENT_LABEL } from '../core/saju.js';
+import { ELEMENT_LABEL, tenGod, branchRelation } from '../core/saju.js';
 import { STEM_IMAGE } from '../content/sajuReport.js';
 import { RELATIONS, relationOf, voiceLabelFor, relationSelectHtml } from '../content/relation.js';
 import { dayOf } from '../core/calendarMonth.js';
@@ -463,6 +463,105 @@ const hubItem = (app, ch, k) => (app.todayHub?.chapters || [])
   .find((c) => c.key === ch)?.items?.find((i) => i.key === k) || {};
 const rowLine = (k, v, n = 46) => `<div class="pt-rowline"><b>${es(k)}</b><span>${es(clip(v, n))}</span></div>`;
 
+/* ── v14.7.0 접이식 '사주 풀이' — 탭마다 첫 장 아래 한 곳에 모은다 ──
+ * 팝업마다 반복하던 사주 풀이 줄은 걷어내고, 원리가 궁금할 때만 여기서 펼쳐 본다.
+ * 한자를 쓰지 않고 한글·오행 이름만 쓴다(화면의 다른 카드와 같은 표기). */
+const josaPart = (w, withF, withoutF) => {
+  const s = String(w || '').trim();
+  const c = s.charCodeAt(s.length - 1);
+  const fin = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0;
+  if (withF === '으로' && fin === 8) return withoutF;
+  return fin ? withF : withoutF;
+};
+const BR_WORD = {
+  육합: '서로 자연스럽게 당겨요', 삼합: '한 방향으로 모여요', 반합: '같은 방향을 봐요',
+  합: '서로 묶여요', 충: '정면으로 부딪혀요', 형: '서로 예민해져요',
+  파: '슬그머니 어긋나요', 해: '속으로 상하기 쉬워요', 무관: '부딪히는 데가 없어 호흡이 편해요',
+};
+
+function sajuPuriDetails({ key, title, lead, rows: list = [] }) {
+  const lines = list.filter((x) => x && x[1]);
+  return `<details class="pt-saju" data-saju="${d.esc(key)}">
+    <summary class="pt-saju-sum">
+      <span class="pt-saju-k">${es(title)}</span>
+      <span class="pt-saju-cta"><span class="pt-saju-more">펼쳐서 보기${TAP_ARROW}</span><span class="pt-saju-less">접기</span></span>
+    </summary>
+    <div class="pt-saju-body">
+      ${lead ? `<p class="pt-saju-lead">${es(lead)}</p>` : ''}
+      <div class="pt-rows">${lines.map(([k, v]) => `<div class="pt-rowline"><b>${es(k)}</b><span>${es(v)}</span></div>`).join('')}</div>
+    </div>
+  </details>`;
+}
+
+/** 오늘 탭 1장 — 오늘 일진 천간·지지 × 내 일간·일지 */
+function todaySajuPuri(app) {
+  const t = app.today || {};
+  const h = app.todayHub || {};
+  const sd = app.sajuDetail || {};
+  const f = app.todayFortune || {};
+  const day = (sd.pillars || []).find((x) => x.isDay) || {};
+  const sEl = elLab(t.stemElement);
+  const bEl = elLab(t.branchElement);
+  const myEl = elLab(sd.dayElement);
+  const dayBrEl = elLab(day.branchElement);
+  const iljin = h.iljinLabel || `${t.stem || ''}${t.branch || ''}일`;
+  const god = t.stem && sd.stem ? tenGod(sd.stem, t.stem) : '';
+  const br = t.branch && day.branch ? branchRelation(t.branch, day.branch) : (f.branchRel || '무관');
+  return sajuPuriDetails({
+    key: 'today',
+    title: '오늘의 사주 풀이',
+    lead: `오늘 ${iljin}은 위 글자 ${t.stem}(${sEl}) 기운이 내 일간 ${sd.stem}(${myEl})에게 '${f.relationLabel || ''}' 쪽으로 닿아요. 아래 글자 ${t.branch}(${bEl})는 내 일지 ${day.branch}(${dayBrEl})와 ${BR_WORD[br] || BR_WORD.무관}.`,
+    rows: [
+      ['오늘 일진', `${iljin} · 위 ${t.stem}(${sEl}) · 아래 ${t.branch}(${bEl})`],
+      ['내 일간', `${sd.stem}(${myEl}) · 나를 뜻하는 글자`],
+      ['내 일지', `${day.branch}(${dayBrEl}) · 내가 발을 딛는 글자`],
+      ['오늘 십성', `${god} · ${f.relationLabel || ''}`],
+      ['오늘의 결', `${f.elementLine || ''}`],
+    ],
+  });
+}
+
+/** 오늘케미 탭 1장 — 오늘 일진 × 나·상대 일간·일지·십성 */
+function todayPairSajuPuri(app, v) {
+  const { pair, a, b, daily } = v;
+  const t = app.today || {};
+  const h = app.todayHub || {};
+  const sEl = elLab(t.stemElement);
+  const bEl = elLab(t.branchElement);
+  const iljin = h.iljinLabel || daily.iljinLabel || `${t.stem || ''}${t.branch || ''}일`;
+  return sajuPuriDetails({
+    key: 'todaychemi',
+    title: '오늘 둘의 사주 풀이',
+    lead: `오늘 ${iljin}은 위 글자 ${t.stem}(${sEl}) 기운이 내 일간 ${a.dayStem}(${elLab(a.dayElement)})에게 ${daily.godA}, ${b.name}의 일간 ${b.dayStem}(${elLab(b.dayElement)})에게 ${daily.godB}${josaPart(daily.godB, '으로', '로')} 들어와요. 아래 글자 ${t.branch}(${bEl})는 지지로 내 일지 ${a.dayBranch}(${elLab(a.dayBranchElement)})에 ${daily.brA}, ${b.name}의 일지 ${b.dayBranch}(${elLab(b.dayBranchElement)})에 ${daily.brB} 쪽이에요.`,
+    rows: [
+      ['오늘 일진', `${iljin} · 위 ${t.stem}(${sEl}) · 아래 ${t.branch}(${bEl})`],
+      ['내 일간', `${a.dayStem}(${elLab(a.dayElement)}) · 오늘 ${daily.godA}`],
+      [`${b.name} 일간`, `${b.dayStem}(${elLab(b.dayElement)}) · 오늘 ${daily.godB}`],
+      ['내 일지', `${a.dayBranch}(${elLab(a.dayBranchElement)}) · 오늘 ${daily.brA}`],
+      [`${b.name} 일지`, `${b.dayBranch}(${elLab(b.dayBranchElement)}) · 오늘 ${daily.brB}`],
+      ['두 사람 사이', `${pair.elementLine || ''} · ${b.name}${josaPart(b.name, '은', '는')} 내게 ${pair.tenGod || ''}`],
+    ],
+  });
+}
+
+/** 케미궁합 탭 1장 — 나·상대 일간·일지·오행·십성 */
+function chemiSajuPuri(app, v) {
+  const { pair, a, b } = v;
+  return sajuPuriDetails({
+    key: 'chemi',
+    title: '기본 궁합 사주 풀이',
+    lead: `나 ${a.dayStem}(${elLab(a.dayElement)}) 일간 · ${a.dayBranch}(${elLab(a.dayBranchElement)}) 일지와 ${b.name} ${b.dayStem}(${elLab(b.dayElement)}) 일간 · ${b.dayBranch}(${elLab(b.dayBranchElement)}) 일지의 궁합이에요. ${pair.elementLine || ''}. ${b.name}${josaPart(b.name, '은', '는')} 내게 ${pair.tenGod || ''}${josaPart(pair.tenGod || '', '으로', '로')} 들어와요.`,
+    rows: [
+      ['나', `${a.dayStem}(${elLab(a.dayElement)}) 일간 · ${a.dayBranch}(${elLab(a.dayBranchElement)}) 일지`],
+      [b.name, `${b.dayStem}(${elLab(b.dayElement)}) 일간 · ${b.dayBranch}(${elLab(b.dayBranchElement)}) 일지`],
+      ['오행', pair.elementLine || ''],
+      ['일지', `${pair.branchRelation} · ${BR_WORD[pair.branchRelation] || ''}`],
+      ['십성', `${b.name}${josaPart(b.name, '은', '는')} 내게 ${pair.tenGod || ''}`],
+      ['기본 케미', `${pair.score}점 · ${pair.band.label}`],
+    ],
+  });
+}
+
 /** 고른 날 하루 — 달력에서 날짜를 누르면 이 카드가 갈아끼워진다 */
 export function paperDayInner(sel) {
   if (!sel) return `${lab('고른 날')}<div class="pt-big">날짜를 눌러 보세요</div>`;
@@ -520,6 +619,7 @@ function todayScorePage(app) {
       <div class="pt-hand-corner pt-hand-left">${hand(clip(h.amulet, 16), 17)}</div>
       <div class="pt-tags">${chip('사주 근거', 'open-why', 'data-why="today-1"')}</div>`,
     { tilt: 'l2', cls: 'pt-tall', tap: 'today-energy', tapLabel: '펼쳐서 보기', style: `background:${EL_BG[el] || 'var(--pt-water-bg)'}` })}
+    ${todaySajuPuri(app)}
     <div class="pt-grid2 pt-quad">
       ${card(`${lab('오전 · 오후 · 밤 기분', 'var(--pt-earth)')}
         <div class="pt-rows">${timeRows.map((r) => rowLine(r.k, r.v, 62)).join('')}</div>
@@ -899,6 +999,7 @@ function pairTodayPage(app) {
       </div>
       ${sticker('오늘!', 'right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3')}`,
     { tilt: 'l2', tap: 'chemi-today', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-water-bg)' })}
+    ${todayPairSajuPuri(app, v)}
     <div class="pt-grid2 pt-quad">
       ${card(`${lab('오늘 온도차')}
         ${hand(daily.gapWord, 15)}
@@ -1105,6 +1206,7 @@ function pairScorePage(app) {
       <div class="pt-sub">태어난 날의 여덟 글자로 두 사람 결이 어디서 통하고 어디서 부딪히는지 봐요. 오늘 기운은 ‘오늘케미’ 탭에 따로 담았어요.</div>
       <div class="pt-tags">${tags.map((t) => `<span class="pt-chip">#${es(t)}</span>`).join('')}<span class="pt-chip">${es(rel)}</span>${chip('사주 근거', 'open-why', 'data-why="chemi-1"')}</div>`,
     { tilt: 'l2', cls: 'pt-slim', tap: 'chemi-us', tapLabel: '펼쳐서 보기', style: 'background:var(--pt-wood-bg)' })}
+    ${chemiSajuPuri(app, v)}
     ${card(`${lab('케미 지수')}
       <div class="pt-poster-score">${pair.score}<span style="font-size:13px;font-weight:800">점</span></div>
       <div class="pt-big">${es(pair.band.label)}</div>

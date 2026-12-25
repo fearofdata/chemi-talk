@@ -186,7 +186,6 @@ function todayEnergy(app) {
   const tStemEl = elLab(t?.stemElement);
   const tBranchEl = elLab(t?.branchElement);
   const dayName = `${day.stem || ''}${day.branch || ''}`;
-  const why = `${dayRelLine(t, sd, f)}. ${dayBrLine(t, sd, f)}. 내 사주는 ${sd.strength?.plain || ''}이고, ${dayCoda(f)}`;
   return `<h2>오늘의 기운</h2>
     <p class="sub">${es(h.dateLabel)} · ${es(h.iljinLabel)} · ${es(h.elementLabel || `${tStemEl} 기운`)}</p>
     ${hand(`${h.tierWord} · ${h.score}점 · ${decMark(dec.code)} ${dec.label || ''}`)}
@@ -197,7 +196,6 @@ function todayEnergy(app) {
     }
     ${block('이번 주에서 오늘', p(item(h, 'day', 'week').body))}
     ${block('오늘 결정', v(`${decMark(dec.code)} ${dec.label}`) + p(dec.why))}
-    ${whyBlock(why)}
     ${block('점수 읽는 법', p(scoreCalm(h.score)))}
     ${block('오늘 마주한 글자', rows([
     ['오늘 일진', `${t?.stem || ''}${t?.branch || ''}일 · ${tStemEl}/${tBranchEl}`],
@@ -688,7 +686,6 @@ function chemiUs(app) {
     + rows([['서운한 날', origin?.life?.diff], ['편해지는 법', origin?.life?.comfort]]))}
     ${(origin?.fill || []).length ? block('서로 채워주는 자리', list(origin.fill)) : ''}
     ${block('이 사이 한 가지', p(voice.fact))}
-    ${whyBlock(`나 ${a.dayStem}(${elLab(a.dayElement)})${josaPart(a.dayStem, '과', '와')} ${b.name} ${b.dayStem}(${elLab(b.dayElement)}) 사이에서는 ${PAIR_EL(a, b, pr)}. ${pairBrLine(a, b, pr)}. 게다가 ${b.name}의 일간이 내게 ${pr.tenGod || ''}${josaPart(pr.tenGod || '', '으로', '로')} 들어와 ${TG_SHORT[pr.tenGod] || '서로 다른 기운'}의 결이 오가요. 그래서 두 사람 사이를 한 마디로 '${voice.nickname || ''}'이라고 부르는 거예요.`)}
     ${close}`;
 }
 
@@ -696,7 +693,6 @@ function chemiScore(app) {
   const s = pair(app);
   if (!s) return '';
   const { pair: pr, a, b } = s;
-  const t = app.today || {};
   const el = pr.elementRelation || {};
   /* 생·극은 방향이 있다 — 상대가 내게 오는 날은 주어를 상대로 바꾼다 */
   const elArrow = el.direction === 'theirsToMine' ? ' (상대가 내게)' : el.direction === 'mineToTheirs' ? ' (내가 상대에게)' : '';
@@ -717,7 +713,6 @@ function chemiScore(app) {
   ]))}
     ${block('이 점수를 읽는 법', p(`${pairScoreCalm(pr.score)} 오늘 점수는 하루 기운이 붙어서 매일 달라져요.`, true))}
     ${(pr.chips || []).length ? block('두 사람을 읽은 글자', tags((pr.chips || []).map((c) => String(c).replace(/^#/, '').replace(/_/g, ' ')))) : ''}
-    ${whyBlock(`나 ${a.dayStem}(${elLab(a.dayElement)})${josaPart(a.dayStem, '과', '와')} ${b.name} ${b.dayStem}(${elLab(b.dayElement)}) 사이는 ${PAIR_EL(a, b, pr)}. ${pairBrLine(a, b, pr)}. 여기에 ${b.name}${josaPart(b.name, '이', '가')} 내게 ${pr.tenGod || ''}${josaPart(pr.tenGod || '', '으로', '로')} 들어오는 결까지 겹쳐 두 사람의 기본 케미는 ${pr.score}점 · ${pr.band.label || ''} 쪽이에요. 오늘 ${iljinOf(t)}일의 ${elLab(t.stemElement)} 기운이 두 사람 위에 얹히면 오늘 하루의 온도는 ${pr.todayScore}점 · ${pr.todayBand?.label || ''} 쪽으로 달라져요.`)}
     ${close}`;
 }
 
@@ -881,7 +876,6 @@ function chemiToday(app) {
     ${block('기본 궁합에서 오늘까지', v(`기본 궁합 ${pr.score}점 → 오늘 ${pr.todayScore}점 (${sh.label || ''})`) + p(daily?.scoreWhy || ''), 'background:#fef3c7')}
     ${block('오늘 둘의 기운', v(daily?.bondsText || between.bonds || '') + p(between.line || ''), 'background:#dcfce7')}
     ${talk.topic ? block('오늘의 대화 주제', q(talk.topic)) : ''}
-    ${whyBlock(todayPairStory(app, s))}
     ${close}`;
 }
 

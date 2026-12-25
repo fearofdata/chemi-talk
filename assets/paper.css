@@ -1209,3 +1209,43 @@ body.leg-open { overflow: hidden; }
 .pt-grid2.pt-scenes { align-items: stretch; }
 .pt-grid2.pt-scenes > .pt-card { display: flex; flex-direction: column; min-width: 0; }
 .pt-grid2.pt-scenes > .pt-card .pt-tags { margin-top: auto; padding-top: 4px; }
+
+/* ════════════════════════════════════════════════════════════
+   v14.7.0 — 탭마다 한 곳에 모은 접이식 '사주 풀이'
+   · 팝업 안 반복 사주 풀이는 걷어내고, 탭 첫 장 아래 접이식 한 곳에만 둔다
+   · 접힌 채로 두고 원리가 궁금할 때만 펼쳐 본다 (native details/summary)
+   ========================================================== */
+.pt-saju {
+  position: relative; z-index: 2;
+  background: var(--pt-card);
+  border: var(--pt-border); border-radius: var(--pt-radius);
+  box-shadow: var(--pt-shadow);
+  padding: 9px 12px;
+  min-width: 0;
+}
+.pt-saju > summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 24px; -webkit-tap-highlight-color: transparent;
+}
+.pt-saju > summary::-webkit-details-marker { display: none; }
+.pt-saju > summary::marker { content: ''; }
+.pt-saju-k { font-size: 11.5px; font-weight: 900; letter-spacing: .01em; color: var(--pt-wood); min-width: 0; }
+.pt-saju-cta {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 1px;
+  background: var(--pt-ink); color: #fef08a; border: 1.5px solid var(--pt-ink); border-radius: 99px;
+  padding: 3px 9px; font-size: 10px; font-weight: 800; line-height: 1.25; white-space: nowrap;
+  box-shadow: 1px 2px 0 rgba(41, 37, 36, .22);
+}
+.pt-saju-less { display: none; }
+.pt-saju[open] .pt-saju-more { display: none; }
+.pt-saju[open] .pt-saju-less { display: inline; }
+.pt-saju-body { margin-top: 8px; padding-top: 8px; border-top: 1.5px dashed rgba(41, 37, 36, .25); min-width: 0; }
+.pt-saju-lead { margin: 0; font-size: 11.6px; font-weight: 800; line-height: 1.55; color: var(--pt-ink); word-break: keep-all; }
+.pt-saju-body .pt-rows { margin-top: 6px; gap: 3px; }
+.pt-saju-body .pt-rowline { font-size: 10.6px; }
+.pt-saju-body .pt-rowline b { font-size: 9.6px; }
+
+/* 케미궁합 장은 화면에 딱 맞춰 넘기지만, 접이식 사주 풀이를 펼치면 그 장이 길어지므로 이어서 스크롤한다 */
+.pt-sc[data-sc="chemi"]:has(.pt-saju[open]) { scroll-snap-type: none; }
+.pt-sc[data-sc="chemi"]:has(.pt-saju[open]) > .pt-pg { height: auto; min-height: 100%; overflow: visible; scroll-snap-align: none; }
