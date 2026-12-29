@@ -7748,7 +7748,7 @@
       const st2 = stemRelation(iljin.stem, p3.stem);
       return { key: k2, ...PILLAR_AREA[k2], pillar: p3, br, st: st2 };
     }).filter(Boolean);
-    const hubItem2 = (ch, k2) => {
+    const hubItem = (ch, k2) => {
       var _a2, _b2;
       return ((_b2 = (_a2 = (h2.chapters || []).find((c2) => c2.key === ch)) == null ? void 0 : _a2.items) == null ? void 0 : _b2.find((i2) => i2.key === k2)) || {};
     };
@@ -7805,7 +7805,7 @@
       salList,
       twelveSal,
       pillarRels,
-      hubItem: hubItem2,
+      hubItem,
       pick: pick3
     };
   }
@@ -9589,7 +9589,7 @@
       return null;
     }
   }
-  var APP_VERSION = "14.0.2";
+  var APP_VERSION = "15.0.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -13380,11 +13380,11 @@
   function tenGodPanelHtml(sd, key) {
     const p3 = sd && sd.panels ? sd.panels[key] : null;
     if (!p3) return "";
-    const head = `<div class="tghead"><span class="tgpill">${es(p3.label)}</span><span class="tgstage">${es(p3.stageText)}</span></div>
+    const head2 = `<div class="tghead"><span class="tgpill">${es(p3.label)}</span><span class="tgstage">${es(p3.stageText)}</span></div>
     <p class="tglead">${es(p3.lead)}</p>`;
     if (p3.empty) {
       return `<div class="tengod" data-tengod-panel data-pillar="${p3.key}">
-      ${head}
+      ${head2}
       <div class="tgempty">
         <p>\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB9D0\uB144\xB7\uC18D\uB9C8\uC74C \uC790\uB9AC\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694.</p>
         <button type="button" class="btn ghost sm" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uC785\uB825\uD558\uAE30</button>
@@ -13397,7 +13397,7 @@
       <p class="tgdesc">${es(r2.desc)}</p>
       <p class="tgread">${es(r2.read)}</p>
     </div>`).join("");
-    return `<div class="tengod" data-tengod-panel data-pillar="${p3.key}">${head}<div class="tgrows">${rows2}</div></div>`;
+    return `<div class="tengod" data-tengod-panel data-pillar="${p3.key}">${head2}<div class="tgrows">${rows2}</div></div>`;
   }
   function rxItemHtml(app2, it2) {
     if (it2.checks) {
@@ -14488,11 +14488,11 @@
       const lh = Math.round(size * 1.5);
       setFont(this.ctx, size, 800, F2.sans);
       const rows2 = [];
-      let row = [];
+      let row2 = [];
       let rowW = 0;
       const flush = () => {
-        if (row.length) rows2.push({ pills: row });
-        row = [];
+        if (row2.length) rows2.push({ pills: row2 });
+        row2 = [];
         rowW = 0;
       };
       list2.forEach((c2) => {
@@ -14504,12 +14504,12 @@
           rows2.push({ block: { lines } });
           return;
         }
-        if (row.length && rowW + cw > this.w) {
-          rows2.push({ pills: row });
-          row = [];
+        if (row2.length && rowW + cw > this.w) {
+          rows2.push({ pills: row2 });
+          row2 = [];
           rowW = 0;
         }
-        row.push({ ...c2, w: cw });
+        row2.push({ ...c2, w: cw });
         rowW += cw + gapX;
       });
       flush();
@@ -16526,16 +16526,7 @@
   // src/ui/paper.js
   var es4 = (t2) => esc(safe(t2));
   var TAP_ARROW = '<i class="pt-tap-ar" aria-hidden="true"> \u203A</i>';
-  var REFRESH_ICON = '<i class="pt-refresh-ar" aria-hidden="true">\u21BB</i>';
   var tapText = (label) => `${es4(label)}${TAP_ARROW}`;
-  var elLab2 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
-  var ELS2 = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
-  var EL_LINE2 = { \uBAA9: "var(--pt-wood)", \uD654: "var(--pt-fire)", \uD1A0: "var(--pt-earth)", \uAE08: "var(--pt-metal)", \uC218: "var(--pt-water)" };
-  var EL_BG2 = { \uBAA9: "var(--pt-wood-bg)", \uD654: "var(--pt-fire-bg)", \uD1A0: "var(--pt-earth-bg)", \uAE08: "var(--pt-metal-bg)", \uC218: "var(--pt-water-bg)" };
-  var EL_INK2 = { \uBAA9: "var(--pt-wood)", \uD654: "#b91c1c", \uD1A0: "var(--pt-earth)", \uAE08: "#78716c", \uC218: "#1d4ed8" };
-  var EL_SOFT = { \uBAA9: "#a3e635", \uD654: "#fca5a5", \uD1A0: "#fbbf24", \uAE08: "#78716c", \uC218: "#7dd3fc" };
-  var WEEK = ["\uC77C", "\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0"];
-  var arrowSvg = (dir) => `<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style="display:block;margin:0 auto"><path d="M${dir === "l" ? 7.5 : 4.5} 2 L${dir === "l" ? 3.5 : 8.5} 6 L${dir === "l" ? 7.5 : 4.5} 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   var pad24 = (n2) => String(n2).padStart(2, "0");
   var decMark4 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   function card(inner, opt = {}) {
@@ -16547,54 +16538,6 @@
   var hand = (t2, size = 18, cls = "") => `<span class="pt-hand${cls ? ` ${cls}` : ""}" style="font-size:${size}px">${es4(t2)}</span>`;
   var tape = (style) => `<span class="pt-tape" style="${style}" aria-hidden="true"></span>`;
   var stamp = (t2, style) => `<span class="pt-stamp" style="${style}" aria-hidden="true">${es4(t2)}</span>`;
-  var sticker = (t2, style) => `<span class="pt-sticker" style="${style}" aria-hidden="true">${es4(t2)}</span>`;
-  var chip = (t2, act, attrs = "", on = false) => `<button type="button" class="pt-chip${on ? " on" : ""}" data-act="${act}" ${attrs}>${es4(t2)}</button>`;
-  var topRow = (title, side) => `<div class="pt-top"><span class="pt-title">${es4(title)}</span>${side || ""}</div>`;
-  var dateSide = (t2) => `<span class="pt-date">${es4(t2)}</span>`;
-  var handSide = (t2, size = 19) => `<span class="pt-hand" style="font-size:${size}px">${es4(t2)}</span>`;
-  function barWidth(n2, max) {
-    if (!n2) return 4;
-    return Math.round(8 + n2 / Math.max(1, max) * 62);
-  }
-  function barLine(label, n2, color, max, note = "") {
-    const w2 = n2 ? barWidth(n2, max) : 4;
-    const bg = n2 ? color : "#d6d3d1";
-    return `<div class="pt-barline"><b>${es4(label)}</b><span class="pt-bar" style="width:${w2}px;background:${bg}"></span><span class="pt-barn">${n2}</span>` + (note ? hand(note, 15) : "") + "</div>";
-  }
-  function homeMeValues(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h;
-    const st2 = app2.state.me || {};
-    const dr = app2.ui.draft || {};
-    return {
-      name: (_b = (_a = dr.name) != null ? _a : st2.name) != null ? _b : "",
-      birth: normBirth((_d = (_c = dr.birth) != null ? _c : st2.birth) != null ? _d : ""),
-      time: (_e2 = dr.time) != null ? _e2 : st2.time || "",
-      gender: (_g = (_f = dr.gender) != null ? _f : st2.gender) != null ? _g : "",
-      cal: (_h = dr.cal) != null ? _h : st2.cal === "lunar" ? "lunar" : "solar",
-      leap: dr.cal ? Boolean(dr.leap) : Boolean(st2.leap)
-    };
-  }
-  function normBirth(v3) {
-    const s2 = String(v3 || "");
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s2)) return s2;
-    const digits = s2.replace(/\D/g, "");
-    return digits.length === 8 ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}` : s2;
-  }
-  function homePartnerValues(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k;
-    const id = (_a = app2.state.lastPair) == null ? void 0 : _a.bId;
-    const saved = id && app2.state.people.find((p3) => p3.id === id) || {};
-    const dr = app2.ui.draftPartner || {};
-    return {
-      name: (_c = (_b = dr.name) != null ? _b : saved.name) != null ? _c : "",
-      birth: normBirth((_e2 = (_d = dr.birth) != null ? _d : saved.birth) != null ? _e2 : ""),
-      time: (_f = dr.time) != null ? _f : saved.time || "",
-      gender: (_h = (_g = dr.gender) != null ? _g : saved.gender) != null ? _h : "",
-      relation: (_j = (_i = dr.relation) != null ? _i : saved.relation) != null ? _j : "\uCE5C\uAD6C",
-      cal: (_k = dr.cal) != null ? _k : saved.cal === "lunar" ? "lunar" : "solar",
-      leap: dr.cal ? Boolean(dr.leap) : Boolean(saved.leap)
-    };
-  }
   var birthText2 = (iso) => {
     const s2 = String(iso || "");
     const m2 = s2.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -16651,25 +16594,6 @@
       { tilt, style: bg ? `background:${bg}` : "" }
     );
   }
-  function savedPersonCard({ who, kicker, name, birth, time, gender, cal, relation, id, tilt, bg, note }) {
-    const meta = [gender === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131", cal === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"].filter(Boolean).join(" \xB7 ");
-    const tapeStyle = who === "you" ? "right:14px;top:-15px;transform:rotate(4deg)" : "left:14px;top:-15px;transform:rotate(-5deg)";
-    return card(
-      `${tape(tapeStyle)}
-    <div class="pt-lab">${es4(kicker)} ${note ? hand(note, 15) : ""}</div>
-    <div class="pt-frow pt-namerow" style="align-items:center">
-      <span class="pt-pname">${es4(name)}</span>
-      <span class="pt-sub pt-pmeta" style="margin:0">${es4(meta)}</span>
-      ${who === "me" ? `<button type="button" class="pt-chip" data-act="home-me-reset" aria-label="\uC0C8\uB85C \uC785\uB825" title="\uC0C8\uB85C \uC785\uB825">${REFRESH_ICON}</button>` : `<button type="button" class="pt-chip" data-act="home-you-reset" data-id="${esc(id || "")}" aria-label="\uC0C8\uB85C \uC785\uB825" title="\uC0C8\uB85C \uC785\uB825">${REFRESH_ICON}</button>`}
-    </div>
-    <div class="pt-sub pt-birthline">${es4(birth || "")}${time ? ` \xB7 ${es4(time)}` : " \xB7 \uC2DC\uAC04 \uBAA8\uB984"}</div>
-    ${relation ? `<div class="pt-tags pt-relsave" data-rel-save="${esc(id || "")}">
-      <span class="pt-fk">\uAD00\uACC4</span>
-      ${relationSelectHtml({ value: relation, act: "rel-change", idData: esc(id || ""), cls: "pt-sel pt-sel-sm", aria: "\uAD00\uACC4 \uBC14\uAFB8\uAE30" })}
-    </div>` : ""}`,
-      { tilt, style: bg ? `background:${bg}` : "" }
-    );
-  }
   function homePreviewInner(kind, info) {
     if (kind === "me") {
       if (!info) {
@@ -16687,141 +16611,16 @@
     return `<div class="pt-pv-k">\u{1F49E} ${es4(info.title || "")} \xB7 \uC624\uB298 \uCF00\uBBF8 ${es4(String(info.score))}\uC810</div>
     <div class="pt-pv-t">\u201C${es4(info.line || "")}\u201D</div>`;
   }
-  var SHARE_KINDS = {
-    today: { cls: "today" },
-    me: { cls: "me" },
-    todayChemi: { cls: "todaychemi" },
-    chemi: { cls: "chemi" }
-  };
-  function shareCta(kind) {
-    const k2 = SHARE_KINDS[kind] ? kind : "chemi";
-    const L2 = SHARE_KINDS[k2];
-    return `<div class="pt-share ${L2.cls}" data-share="${k2}">
-    <div class="pt-share-sub pt-share-row1">
-      <button type="button" class="pt-share-hero" data-act="share-image" data-kind="${k2}">\u{1F4F8} \uACB0\uACFC \uC800\uC7A5</button>
-      <button type="button" class="pt-share-subbtn pt-share-kakao" data-act="share-kakao" data-kind="${k2}">\u{1F4AC} \uCE74\uD1A1 \uACF5\uC720</button>
-    </div>
-    <div class="pt-share-sub pt-share-row2">
-      <button type="button" class="pt-share-subbtn" data-act="open-invite">\u{1F517} \uCD08\uB300 \uB9C1\uD06C</button>
-      <button type="button" class="pt-share-subbtn" data-act="share-preview" data-kind="${k2}">\u{1F5BC} \uBBF8\uB9AC\uBCF4\uAE30</button>
-    </div>
-  </div>`;
-  }
-  function homePeopleBlock(app2) {
-    const addChip = `<button type="button" class="pt-chip pt-people-addchip" data-act="open-add" aria-label="\uC0AC\uB78C \uCD94\uAC00" title="\uC0AC\uB78C \uCD94\uAC00">\uFF0B \uCD94\uAC00</button>`;
-    const add = `<button type="button" class="pt-person pt-add" data-act="open-add" style="margin-top:6px">
-      <span class="pt-ava" style="background:#fff">\uFF0B</span>
-      <span class="pt-pinfo"><b>\uC0C8 \uC0AC\uB78C \uC0DD\uC77C \uB123\uAE30</b><span class="pt-sub">\uC0DD\uC77C\uB9CC \uC54C\uBA74 \uC624\uB298 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uB098\uC640\uC694</span></span>
-    </button>`;
-    const head = (n2) => `<div class="pt-people-head">
-      <div class="pt-lab">\uB0B4 \uC0AC\uB78C\uB4E4 \xB7 ${n2}\uBA85</div>
-      ${addChip}
-    </div>`;
-    if (!app2.people.length) {
-      return `<div class="pt-home-people">
-      ${head(0)}
-      ${add}
-    </div>`;
-    }
-    const rows2 = app2.people.map((p3) => {
-      var _a, _b;
-      const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p3.id]) == null ? void 0 : _b.score;
-      return `<div class="pt-person-row">
-    <button type="button" class="pt-person" data-act="open-person" data-id="${esc(p3.id)}">
-      <span class="pt-ava" style="background:${EL_BG2[p3.dayElement] || "var(--pt-water-bg)"}">${es4(initials(p3.name))}</span>
-      <span class="pt-pinfo"><b>${es4(p3.name)}</b>
-        <span class="pt-sub">${es4(relationOf(p3))} \xB7 ${es4(birthLabel(p3.raw))}</span></span>
-      <span class="pt-pscore-wrap"><b class="pt-pscore">${score != null ? score : "\u2013"}</b><i class="pt-pscore-k">\uC624\uB298</i></span>
-    </button>
-    <button type="button" class="pt-person-remove" data-act="home-remove-person" data-id="${esc(p3.id)}" aria-label="\uBAA9\uB85D\uC5D0\uC11C \uBE7C\uAE30" title="\uBAA9\uB85D\uC5D0\uC11C \uBE7C\uAE30">\u2212</button>
-  </div>`;
-    }).join("");
-    return `<div class="pt-home-people">
-    ${head(app2.people.length)}
-    <div class="pt-people">${rows2}${add}</div>
-    <div class="pt-handcenter" style="margin-top:4px">${hand("\uC0AC\uB78C\uC744 \uB204\uB974\uBA74 \uADF8 \uC0AC\uB78C \uC624\uB298 \uCF00\uBBF8\uB85C \uAC00\uC694", 14)}</div>
-  </div>`;
-  }
-  function renderHome2(app2) {
-    var _a, _b, _c, _d;
-    const me2 = homeMeValues(app2);
-    const partner = homePartnerValues(app2);
-    const panel = app2.ui.homePanel === "me" ? "me" : "chemi";
-    const isMe = panel === "me";
-    const meSaved = Boolean((_a = app2.state.me) == null ? void 0 : _a.birth);
-    const partnerId = ((_b = app2.state.lastPair) == null ? void 0 : _b.bId) || "";
-    const partnerSaved = Boolean(partnerId && ((_c = app2.state.people.find((p3) => p3.id === partnerId)) == null ? void 0 : _c.birth));
-    const now = app2.todayDate || /* @__PURE__ */ new Date();
-    const meName = ((_d = app2.state.me) == null ? void 0 : _d.name) || "\uB098";
-    const editingMe = Boolean(app2.ui.homeEditMe);
-    const meCol = (prefix) => editingMe ? homePersonCard({ prefix, who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3", editing: true }) : savedPersonCard({ who: "me", kicker: "\uB098 \xB7 ME", name: meName, birth: birthText2(app2.state.me.birth), time: app2.state.me.time, gender: app2.state.me.gender, cal: app2.state.me.cal, tilt: "l3", note: prefix === "hm" ? "\uC9C0\uB09C\uBC88 \uC815\uBCF4 \uCC44\uC6CC\uB480\uC5B4\uC694" : "" });
-    const meBlock = meSaved ? `${meCol("hm")}
-      ${editingMe ? "" : '<button type="button" class="pt-btn" data-act="go-me">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>'}
-      <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner("me", null)}</div>
-      <p class="pt-note">${editingMe ? "\uACE0\uCE5C \uB4A4 \uC800\uC7A5\uC744 \uB204\uB974\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694" : "\uBC14\uAFB8\uBA74 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uB2E4\uC2DC \uACC4\uC0B0\uB3FC\uC694"}</p>` : `<form id="form-home-me" autocomplete="off">
-      ${homePersonCard({ prefix: "hm", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
-      <button type="submit" class="pt-btn">\uB0B4 \uC0AC\uC8FC \uC5F4\uC5B4\uBCF4\uAE30</button>
-      <div class="pt-preview" id="home-pv-me" aria-live="polite">${homePreviewInner("me", null)}</div>
-    </form>`;
-    const youCol = () => partnerSaved ? savedPersonCard({ who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", name: partner.name, birth: birthText2(partner.birth), time: partner.time, gender: partner.gender, cal: partner.cal, relation: partner.relation, id: partnerId, tilt: "r3", bg: "var(--pt-earth-bg)" }) : homePersonCard({ prefix: "hp", who: "you", kicker: "\uC0C1\uB300 \xB7 YOU", person: partner, withRelation: true, tilt: "r3", bg: "var(--pt-earth-bg)" });
-    const pairHint = meSaved ? app2.people.length ? "\uC0C1\uB300\uB97C \uBC14\uAFB8\uB824\uBA74 \uC0AC\uB78C \uCE74\uB4DC\uB97C \uB20C\uB7EC\uC694" : "\uC0C1\uB300 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694" : partnerSaved ? "\uB0B4 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694" : app2.people.length ? "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB124 \uBC88\uC9F8 \uAE30\uB465\uAE4C\uC9C0!" : "\uC0C1\uB300 \uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694";
-    const pairBlock = meSaved && partnerSaved ? `<div class="pt-hcols">
-        ${meCol("hc")}
-        ${youCol()}
-      </div>
-      <button type="button" class="pt-btn" data-act="go-chemi">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
-      <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner("chemi", null)}</div>
-      ${app2.people.length ? `<div class="pt-handcenter">${hand("\uC0C1\uB300\uB97C \uBC14\uAFB8\uB824\uBA74 \uC0AC\uB78C \uCE74\uB4DC\uB97C \uB20C\uB7EC\uC694", 15)}</div>` : ""}` : `<form id="form-home-chemi" autocomplete="off">
-      <div class="pt-hcols">
-        ${meSaved ? meCol("hc") : homePersonCard({ prefix: "hc", who: "me", kicker: "\uB098 \xB7 ME", person: me2, meSync: true, tilt: "l3" })}
-        ${youCol()}
-      </div>
-      <button type="submit" class="pt-btn">\uC6B0\uB9AC \uCF00\uBBF8 \uC5F4\uC5B4\uBCF4\uAE30</button>
-      <div class="pt-preview" id="home-pv-chemi" aria-live="polite">${homePreviewInner("chemi", null)}</div>
-      <div class="pt-handcenter">${hand(pairHint, 15)}</div>
-    </form>`;
-    return `<div class="pt-view on" id="pt-v-home">
-  <div class="pt-home pt-grain" data-mode="${panel}">
-    <div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad24(now.getMonth() + 1)}</span></div>
-    <div class="pt-hero">
-      <div class="pt-hero-h">${isMe ? "\uC0DD\uC77C \uD558\uB098\uB85C,<br>\uB0B4 \uC0AC\uC8FC \uC804\uBD80." : "\uB458\uC758 \uC0DD\uC77C\uB85C,<br>\uC6B0\uB9AC \uC0AC\uC774 \uC804\uBD80."}</div>
-      <div class="pt-sub pt-hero-sub">${isMe ? "\uAC00\uC785 \uC5C6\uC774 \uC624\uB298 \uC6B4\uC138\uBD80\uD130 \uD0C0\uACE0\uB09C \uACB0\uAE4C\uC9C0 \uBC14\uB85C \uC5F4\uB824\uC694." : "\uC0C1\uC0AC\xB7\uC5F0\uC778\xB7\uAC00\uC871\xB7\uCE5C\uAD6C, 13\uAC00\uC9C0 \uAD00\uACC4\uB85C \uB450 \uC0AC\uB78C \uACB0\uC744 \uBD10\uC694."}</div>
-    </div>
-    <div class="pt-modes" role="tablist" aria-label="\uC785\uB825 \uAC08\uB798">
-      <button type="button" role="tab" class="pt-chip pt-mode ${isMe ? "on on-me" : "off"}" data-act="home-panel" data-panel="me" aria-selected="${isMe}">\u{1F464} \uB0B4 \uC0AC\uC8FC \uBCF4\uAE30</button>
-      <button type="button" role="tab" class="pt-chip pt-mode ${isMe ? "off" : "on on-chemi"}" data-act="home-panel" data-panel="chemi" aria-selected="${!isMe}">\u{1F49E} \uCF00\uBBF8 \uBCF4\uAE30</button>
-    </div>
-    <div class="pt-privacy">\u{1F512} \uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC548\uC804\uD558\uAC8C \uC800\uC7A5\uB3FC\uC694</div>
-    <section class="pt-hpanel" data-hpanel="me" ${isMe ? "" : "hidden"}>${meBlock}</section>
-    <section class="pt-hpanel" data-hpanel="chemi" ${isMe ? "hidden" : ""}>${pairBlock}</section>
-    ${homePeopleBlock(app2)}
-    <nav class="pt-seo-links" aria-label="\uC0AC\uC8FC \uAC00\uC774\uB4DC">
-      <span class="pt-seo-k">\uC0AC\uC8FC \uAC00\uC774\uB4DC</span>
-      <a href="./today/">\uC624\uB298\uC758 \uC0AC\uC8FC \uC6B4\uC138</a>
-      <a href="./couple/">\uCEE4\uD50C \uC0AC\uC8FC \uAD81\uD569</a>
-      <a href="./work/">\uC9C1\uC7A5 \uB3D9\uB8CC \uCF00\uBBF8</a>
-      <a href="./friend/">\uCE5C\uAD6C \uCF00\uBBF8</a>
-    </nav>
-    <nav class="pt-legal" aria-label="\uC57D\uAD00\uACFC \uBC29\uCE68">
-      <button type="button" data-act="legal" data-kind="privacy">\uAC1C\uC778\uC815\uBCF4\uCC98\uB9AC\uBC29\uCE68</button>
-      <span class="pt-legal-dot" aria-hidden="true">\xB7</span>
-      <button type="button" data-act="legal" data-kind="terms">\uC774\uC6A9\uC57D\uAD00</button>
-      <span class="pt-legal-dot" aria-hidden="true">\xB7</span>
-      <button type="button" data-act="legal" data-kind="contact">\uBB38\uC758\uCC98</button>
-    </nav>
-  </div>
-  </div>`;
-  }
   function renderInvitePaper(app2) {
     const inv = app2.invite;
     const done = app2.invitePair;
     const now = app2.todayDate || /* @__PURE__ */ new Date();
-    const head = `<div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad24(now.getMonth() + 1)} \xB7 \uCD08\uB300\uC7A5</span></div>`;
+    const head2 = `<div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad24(now.getMonth() + 1)} \xB7 \uCD08\uB300\uC7A5</span></div>`;
     if (done) {
       const { pair: pair2 } = done;
       return `<div class="pt-phone"><div class="pt-view on" id="pt-v-invite">
       <div class="pt-home pt-grain">
-        ${head}
+        ${head2}
         <div class="pt-hero">
           <div class="pt-center-h">${es4(pair2.nickname)}</div>
           <div class="pt-sub pt-hero-sub">${es4(pair2.a.name)} \xD7 ${es4(pair2.b.name)} \xB7 ${pair2.score}\uC810 \xB7 ${es4(pair2.band.label)}</div>
@@ -16845,7 +16644,7 @@
     }
     return `<div class="pt-phone"><div class="pt-view on" id="pt-v-invite">
     <div class="pt-home pt-grain">
-      ${head}
+      ${head2}
       <div class="pt-hero">
         <div class="pt-logo-wrap" style="animation:none">
           <div class="pt-logo-box" style="background:var(--pt-earth-bg)">
@@ -16865,112 +16664,6 @@
     </div>
     </div></div>`;
   }
-  var GOD_LINE = {
-    \uBE44\uAC81: "var(--pt-wood)",
-    \uC2DD\uC0C1: "var(--pt-fire)",
-    \uC7AC\uC131: "var(--pt-earth)",
-    \uAD00\uC131: "var(--pt-metal)",
-    \uC778\uC131: "var(--pt-water)"
-  };
-  var hubItem = (app2, ch, k2) => {
-    var _a, _b, _c;
-    return ((_c = (_b = (((_a = app2.todayHub) == null ? void 0 : _a.chapters) || []).find((c2) => c2.key === ch)) == null ? void 0 : _b.items) == null ? void 0 : _c.find((i2) => i2.key === k2)) || {};
-  };
-  var rowLine = (k2, v3, n2 = 46) => `<div class="pt-rowline"><b>${es4(k2)}</b><span>${es4(clip(v3, n2))}</span></div>`;
-  var josaPart3 = (w2, withF, withoutF) => {
-    const s2 = String(w2 || "").trim();
-    const c2 = s2.charCodeAt(s2.length - 1);
-    const fin = c2 >= 44032 && c2 <= 55203 ? (c2 - 44032) % 28 : 0;
-    if (withF === "\uC73C\uB85C" && fin === 8) return withoutF;
-    return fin ? withF : withoutF;
-  };
-  var BR_WORD = {
-    \uC721\uD569: "\uC11C\uB85C \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uB04C\uB9AC\uB294 \uC0AC\uC774\uC608\uC694",
-    \uC0BC\uD569: "\uAC19\uC740 \uBC29\uD5A5\uC73C\uB85C \uD798\uC774 \uD655 \uBAA8\uC5EC\uC694",
-    \uBC18\uD569: "\uBC18\uCABD\uB9CC \uAC19\uC740 \uBC29\uD5A5\uC744 \uBD10\uC694",
-    \uD569: "\uC11C\uB85C \uBB36\uC774\uB294 \uC0AC\uC774\uC608\uC694",
-    \uCDA9: "\uC815\uBA74\uC73C\uB85C \uB9C8\uC8FC \uC11C \uBD80\uB52A\uD788\uB294 \uC0AC\uC774\uC608\uC694",
-    \uD615: "\uC11C\uB85C \uC608\uBBFC\uD574\uC9C0\uB294 \uC0AC\uC774\uC608\uC694",
-    \uD30C: "\uC2AC\uADF8\uBA38\uB2C8 \uC5B4\uAE0B\uB098\uAE30 \uC26C\uC6CC\uC694",
-    \uD574: "\uC18D\uC73C\uB85C \uC0C1\uD558\uAE30 \uC26C\uC6CC\uC694",
-    \uBB34\uAD00: "\uC11C\uB85C \uBD80\uB52A\uD788\uB294 \uB370\uAC00 \uC5C6\uC5B4 \uD638\uD761\uC774 \uD3B8\uD574\uC694"
-  };
-  function sajuPuriDetails({ key, title, lead, rows: list2 = [] }) {
-    const lines = list2.filter((x2) => x2 && x2[1]);
-    return `<details class="pt-saju" data-saju="${esc(key)}">
-    <summary class="pt-saju-sum">
-      <span class="pt-saju-k">${es4(title)}</span>
-      <span class="pt-saju-cta"><span class="pt-saju-more">\uD3BC\uCCD0\uC11C \uBCF4\uAE30${TAP_ARROW}</span><span class="pt-saju-less">\uC811\uAE30</span></span>
-    </summary>
-    <div class="pt-saju-body">
-      ${lead ? `<p class="pt-saju-lead">${es4(lead)}</p>` : ""}
-      <div class="pt-rows">${lines.map(([k2, v3]) => `<div class="pt-rowline"><b>${es4(k2)}</b><span>${es4(v3)}</span></div>`).join("")}</div>
-    </div>
-  </details>`;
-  }
-  function todaySajuPuri(app2) {
-    const t2 = app2.today || {};
-    const h2 = app2.todayHub || {};
-    const sd = app2.sajuDetail || {};
-    const f2 = app2.todayFortune || {};
-    const day = (sd.pillars || []).find((x2) => x2.isDay) || {};
-    const sEl = elLab2(t2.stemElement);
-    const bEl = elLab2(t2.branchElement);
-    const myEl = elLab2(sd.dayElement);
-    const dayBrEl = elLab2(day.branchElement);
-    const iljin = h2.iljinLabel || `${t2.stem || ""}${t2.branch || ""}\uC77C`;
-    const god = t2.stem && sd.stem ? tenGod(sd.stem, t2.stem) : "";
-    const br = t2.branch && day.branch ? branchRelation(t2.branch, day.branch) : f2.branchRel || "\uBB34\uAD00";
-    return sajuPuriDetails({
-      key: "today",
-      title: "\uC624\uB298\uC758 \uC0AC\uC8FC \uD480\uC774",
-      lead: `\uC624\uB298 ${iljin}\uC740 \uC704 \uAE00\uC790 ${t2.stem}(${sEl}) \uAE30\uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${myEl})\uC5D0\uAC8C '${f2.relationLabel || ""}' \uCABD\uC73C\uB85C \uB2FF\uC544\uC694. \uC544\uB798 \uAE00\uC790 ${t2.branch}(${bEl})\uB294 \uB0B4 \uC544\uB798 \uAE00\uC790 ${day.branch}(${dayBrEl})\uC640 ${BR_WORD[br] || BR_WORD.\uBB34\uAD00}.`,
-      rows: [
-        ["\uC624\uB298 \uAE30\uC6B4", `${iljin} \xB7 \uC704 ${t2.stem}(${sEl}) \xB7 \uC544\uB798 ${t2.branch}(${bEl})`],
-        ["\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${sd.stem}(${myEl}) \xB7 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790`],
-        ["\uB0B4 \uC544\uB798 \uAE00\uC790", `${day.branch}(${dayBrEl}) \xB7 \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uB294 \uAE00\uC790`],
-        ["\uC624\uB298 \uAC15\uD574\uC9C0\uB294 \uAE30\uBD84", `${godPlain(god)} \xB7 ${f2.relationLabel || ""}`],
-        ["\uC624\uB298\uC758 \uACB0", `${f2.elementLine || ""}`]
-      ]
-    });
-  }
-  function todayPairSajuPuri(app2, v3) {
-    const { pair: pair2, a: a2, b: b2, daily } = v3;
-    const t2 = app2.today || {};
-    const h2 = app2.todayHub || {};
-    const sEl = elLab2(t2.stemElement);
-    const bEl = elLab2(t2.branchElement);
-    const iljin = h2.iljinLabel || daily.iljinLabel || `${t2.stem || ""}${t2.branch || ""}\uC77C`;
-    return sajuPuriDetails({
-      key: "todaychemi",
-      title: "\uC624\uB298 \uB458\uC758 \uC0AC\uC8FC \uD480\uC774",
-      lead: `\uC624\uB298 ${iljin}\uC740 \uC704 \uAE00\uC790 ${t2.stem}(${sEl}) \uAE30\uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${a2.dayStem}(${elLab2(a2.dayElement)})\uC5D0\uAC8C ${daily.godA}, ${b2.name}\uC758 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${b2.dayStem}(${elLab2(b2.dayElement)})\uC5D0\uAC8C ${daily.godB}${josaPart3(daily.godB, "\uC73C\uB85C", "\uB85C")} \uB4E4\uC5B4\uC640\uC694. \uC544\uB798 \uAE00\uC790 ${t2.branch}(${bEl})\uB294 \uC544\uB798 \uAE00\uC790\uB85C \uB0B4 \uCABD ${a2.dayBranch}(${elLab2(a2.dayBranchElement)})\uC5D0 ${daily.brA}, ${b2.name} \uCABD ${b2.dayBranch}(${elLab2(b2.dayBranchElement)})\uC5D0 ${daily.brB} \uCABD\uC774\uC5D0\uC694.`,
-      rows: [
-        ["\uC624\uB298 \uAE30\uC6B4", `${iljin} \xB7 \uC704 ${t2.stem}(${sEl}) \xB7 \uC544\uB798 ${t2.branch}(${bEl})`],
-        ["\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${a2.dayStem}(${elLab2(a2.dayElement)}) \xB7 \uC624\uB298 ${daily.godA}`],
-        [`${b2.name}\uC758 \uAE00\uC790`, `${b2.dayStem}(${elLab2(b2.dayElement)}) \xB7 \uC624\uB298 ${daily.godB}`],
-        ["\uB0B4 \uC544\uB798 \uAE00\uC790", `${a2.dayBranch}(${elLab2(a2.dayBranchElement)}) \xB7 \uC624\uB298 ${daily.brA}`],
-        [`${b2.name}\uC758 \uC544\uB798 \uAE00\uC790`, `${b2.dayBranch}(${elLab2(b2.dayBranchElement)}) \xB7 \uC624\uB298 ${daily.brB}`],
-        ["\uB450 \uC0AC\uB78C \uC0AC\uC774", `${pair2.elementLine || ""} \xB7 ${b2.name}${josaPart3(b2.name, "\uC740", "\uB294")} \uB0B4\uAC8C ${godPlain(pair2.tenGod || "")}`]
-      ]
-    });
-  }
-  function chemiSajuPuri(app2, v3) {
-    const { pair: pair2, a: a2, b: b2 } = v3;
-    return sajuPuriDetails({
-      key: "chemi",
-      title: "\uAE30\uBCF8 \uAD81\uD569 \uC0AC\uC8FC \uD480\uC774",
-      lead: `\uB098 ${a2.dayStem}(${elLab2(a2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${a2.dayBranch}(${elLab2(a2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790\uC640 ${b2.name} ${b2.dayStem}(${elLab2(b2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${b2.dayBranch}(${elLab2(b2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790\uC758 \uAD81\uD569\uC774\uC5D0\uC694. ${pair2.elementLine || ""}. ${b2.name}${josaPart3(b2.name, "\uC740", "\uB294")} \uB0B4\uAC8C '${godPlain(pair2.tenGod || "")}'${josaPart3(godPlain(pair2.tenGod || ""), "\uC73C\uB85C", "\uB85C")} \uB4E4\uC5B4\uC640\uC694.`,
-      rows: [
-        ["\uB098", `${a2.dayStem}(${elLab2(a2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${a2.dayBranch}(${elLab2(a2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790`],
-        [b2.name, `${b2.dayStem}(${elLab2(b2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${b2.dayBranch}(${elLab2(b2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790`],
-        ["\uAE30\uC6B4", pair2.elementLine || ""],
-        ["\uC544\uB798 \uAE00\uC790", `${RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation} \xB7 ${BR_WORD[pair2.branchRelation] || ""}`],
-        ["\uC624\uB298 \uC131\uD5A5", `${b2.name}${josaPart3(b2.name, "\uC740", "\uB294")} \uB0B4\uAC8C ${godPlain(pair2.tenGod || "")}`],
-        ["\uAE30\uBCF8 \uCF00\uBBF8", `${pair2.score}\uC810 \xB7 ${pair2.band.label}`]
-      ]
-    });
-  }
   function paperDayInner(sel) {
     if (!sel) return `${lab("\uACE0\uB978 \uB0A0")}<div class="pt-big">\uB0A0\uC9DC\uB97C \uB20C\uB7EC \uBCF4\uC138\uC694</div>`;
     const tapHint = `<span class="pt-tap">${tapText("\uD3BC\uCCD0\uC11C \uBCF4\uAE30")}</span>`;
@@ -16980,744 +16673,6 @@
     <div class="pt-sub">${es4(clip(sel.line, 46))}</div>
     <div class="pt-tags"><span class="pt-chip">${decMark4(sel.decision.code)} ${es4(sel.decision.label)}</span>
       <span class="pt-chip">${es4(sel.levelWord)}</span></div>${tapHint}`;
-  }
-  function calGrid(app2, cal, sel) {
-    const head = WEEK.map((w2) => `<div class="pt-calw">${w2}</div>`).join("");
-    const cells = (cal.rows || []).flat().map((c2) => {
-      if (c2.blank) return '<div class="pt-calc"></div>';
-      const on = sel && c2.date === sel.date;
-      const tone = c2.level === "good" ? "good" : c2.level === "bad" || c2.level === "caution" ? "care" : "";
-      const mark = tone === "good" ? '<i class="pt-mark good" aria-hidden="true">\u25CB</i>' : tone === "care" ? '<i class="pt-mark care" aria-hidden="true">\u25B3</i>' : '<i class="pt-mark none" aria-hidden="true">\xB7</i>';
-      const label = `${c2.day}\uC77C${c2.isToday ? " \uC624\uB298" : ""}${c2.level === "good" ? " \uC88B\uC740 \uB0A0" : c2.level === "bad" || c2.level === "caution" ? " \uC870\uC2EC\uD560 \uB0A0" : ""}${on ? " \xB7 \uACE0\uB978 \uB0A0" : ""}`;
-      return `<button type="button" class="pt-calc vcal-cell${on ? " sel" : ""}${c2.isToday ? " today" : ""}" data-act="day" data-date="${c2.date}" aria-label="${label}" aria-pressed="${on ? "true" : "false"}"><span>${c2.day}</span>${mark}</button>`;
-    }).join("");
-    return `<div class="pt-cal">${head}${cells}</div>`;
-  }
-  var TODAY_CIRC = ["\u2460", "\u2461", "\u2462", "\u2463", "\u2464", "\u2465", "\u2466", "\u2467", "\u2468", "\u2469"];
-  function todayScorePage(app2) {
-    var _a, _b, _c;
-    const h2 = app2.todayHub;
-    const el3 = ((_a = app2.today) == null ? void 0 : _a.stemElement) || app2.sajuDetail.dayElement || "\uC218";
-    const dec = h2.summary.decision || {};
-    const timeRows = hubItem(app2, "day", "time").rows || [];
-    const checks = ((_c = (((_b = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _b.items) || []).find((i2) => i2.key === "checks")) == null ? void 0 : _c.checks) || [];
-    const story = todaySelfStory(app2);
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC624\uB298" data-cube="\uC624\uB298">
-    ${topRow("\uC624\uB298", dateSide(`${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()} ${WEEK[app2.todayDate.getDay()]}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
-    ${card(
-      `${tape("left:16px;top:-11px;transform:rotate(-6deg)")}
-      ${lab(`\uC624\uB298\uC758 \uAE30\uC6B4 \xB7 ${elLab2(el3)}\uC758 \uB0A0`, EL_INK2[el3] || "")}
-      <div class="pt-score">${h2.score}<span>\uC810</span></div>
-      <div class="pt-big">${es4(clip(h2.summary.headline || h2.summary.line, 34))}</div>
-      <div class="pt-story" data-story="today">
-        <div class="pt-story-k">\uC624\uB298 \uB0B4 \uD558\uB8E8 \uC804\uCCB4 \uC774\uC57C\uAE30</div>
-        <div class="pt-story-t">${es4(story)}</div>
-      </div>
-      <div class="pt-tags"><span class="pt-chip">${es4(h2.tierWord)}</span><span class="pt-chip">${decMark4(dec.code)} ${es4(dec.label)}</span></div>
-      <div class="pt-hand-corner pt-hand-left">${hand(clip(h2.amulet, 16), 17)}</div>
-      <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="today-1"')}</div>`,
-      { tilt: "l2", cls: "pt-tall", tap: "today-energy", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: `background:${EL_BG2[el3] || "var(--pt-water-bg)"}` }
-    )}
-    ${todaySajuPuri(app2)}
-    <div class="pt-grid2 pt-quad">
-      ${card(
-      `${lab("\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24 \uAE30\uBD84", "var(--pt-earth)")}
-        <div class="pt-rows">${timeRows.map((r2) => rowLine(r2.k, r2.v, 62)).join("")}</div>
-        <div class="pt-tags">${chip("\uC2DC\uAC04\uB300 \uB354 \uBCF4\uAE30", "open-flow-sheet")}</div>`,
-      { tilt: "r2", cls: "pt-third", style: "background:var(--pt-earth-bg)" }
-    )}
-      ${card(
-      `${lab("\uC624\uB298 \uCC59\uAE38 \uAC83")}
-        <div class="pt-checks">${checks.map((c2) => {
-        var _a2;
-        return `<button type="button" class="pt-check${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${c2.id}">${es4(c2.text)}</button>`;
-      }).join("")}</div>
-        ${sticker("\uD560 \uC77C", "right:8px;top:-11px;transform:rotate(6deg);background:#fef9c3")}`,
-      { tilt: "l2", cls: "pt-third", style: "background:var(--pt-card)" }
-    )}
-    </div>
-    ${card(
-      `<div class="pt-cardhead">${lab("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", "var(--pt-earth)")}${chip("\uBD80\uC801 \uCE74\uB4DC \uC800\uC7A5", "open-today-share")}</div>
-      <div class="pt-mini-body">${es4(clip(hubItem(app2, "day", "week").body, 84))}</div>`,
-      { tilt: "r2", cls: "pt-slim", tap: "today-quote", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
-    )}
-    <div class="pt-handcenter">${hand(clip(h2.summary.move, 30), 16)}</div>
-  </section>`;
-  }
-  function todayDeckCard(it2, opt = {}) {
-    const inner = `${lab(`${TODAY_CIRC[it2.no - 1] || it2.no} ${it2.title}`)}` + (it2.rows && it2.rows.length ? `<div class="pt-rows">${it2.rows.map((r2) => rowLine(r2.k, r2.v, 24)).join("")}</div>` : `<div class="${it2.big ? "pt-big" : "pt-dmid"}">${es4(it2.mid)}</div>`) + `<div class="pt-sub">${es4(clip(it2.sub, 96))}</div><div class="pt-tags">${(it2.chips || []).map((c2) => `<span class="pt-chip">${es4(c2)}</span>`).join("")}</div>` + (it2.hand ? `<div class="pt-handcenter" style="margin-top:4px">${hand(it2.hand, 13)}</div>` : "");
-    return card(inner, {
-      tilt: opt.tilt || "l2",
-      cls: opt.cls || "pt-third",
-      style: `background:${it2.bg}`,
-      tap: it2.key,
-      tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30"
-    });
-  }
-  function todayBasicPage(app2) {
-    const h2 = app2.todayHub;
-    const deck = todaySelfSceneDeck(app2);
-    const dec = h2.summary.decision || {};
-    const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
-    const wd = WEEK[app2.todayDate.getDay()];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="\uC624\uB298 \uC77C\uC0C1\uD301 4\uC7A5\uBA74" data-cube="\uC77C\uC0C1\uD301">
-    ${topRow("\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74", dateSide(`${md} ${wd}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
-    <div class="pt-strip">
-      <span class="pt-chip on">${es4(h2.tierWord)}</span>
-      <span class="pt-chip">\uC624\uB298 ${h2.score}\uC810</span>
-      <span class="pt-chip">${decMark4(dec.code)} ${es4(dec.label)}</span>
-      ${hand("4\uC7A5\uBA74\uC774 \uB9E4\uC77C \uC0C8\uB85C \uB098\uC640\uC694", 14.5)}
-    </div>
-    <div class="pt-grid2 pt-quad pt-scenes">
-      ${deck.map((it2, i2) => todayDeckCard(it2, {
-      tilt: i2 % 2 === 0 ? "l2" : "r2",
-      cls: it2.no === 3 ? "pt-third pt-hcard" : "pt-third"
-    })).join("")}
-    </div>
-    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">4\uC7A5\uBA74 \uBAA8\uB450 \uB20C\uB7EC\uC11C \uC2A4\uD1A0\uB9AC\uB85C \uBCFC \uC218 \uC788\uC5B4\uC694</span></div>
-  </section>`;
-  }
-  function todaySelfDetailPage(app2) {
-    const h2 = app2.todayHub;
-    const deck = todaySelfDetailDeck(app2);
-    const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
-    const wd = WEEK[app2.todayDate.getDay()];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 6\uAC00\uC9C0" data-cube="\uC18D\uC0AC\uC815">
-    ${topRow("\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 6\uAC00\uC9C0", dateSide(`${md} ${wd}\uC694\uC77C \xB7 ${h2.iljinLabel}`))}
-    <div class="pt-detailbar">
-      <span class="pt-tape" aria-hidden="true"></span>
-      <div class="pt-detailbar-title">\uB0B4 \uC0AC\uC8FC \xD7 \uC624\uB298 \uAE30\uC6B4 <em>\xB7</em> 6\uAC00\uC9C0 \uC18D\uC0AC\uC815</div>
-      <div class="pt-detailbar-sub">${es4(`${h2.dateLabel} \xB7 ${h2.iljinLabel} \xB7 ${h2.tierWord} ${h2.score}\uC810`)}</div>
-    </div>
-    <div class="pt-pstrip">
-      <span class="pt-chip on">${es4(h2.tierWord)}</span>
-      <span class="pt-chip">\uC624\uB298 ${h2.score}\uC810</span>
-      ${hand("6\uAC00\uC9C0 \uBAA8\uB450 \uBB34\uB8CC\uB85C \uC5F4\uB824 \uC788\uC5B4\uC694", 14)}
-    </div>
-    ${deck.map((it2, i2) => card(
-      `<div class="pt-dhead">
-      <span class="pt-dtitle">${TODAY_CIRC[i2] || it2.no} ${es4(it2.title)}</span>
-      <span class="pt-pill-open">\uD3BC\uCCD0\uC11C \uBCF4\uAE30${TAP_ARROW}</span>
-    </div>
-    <div class="pt-dteaser">${es4(it2.teaser)}</div>
-    <div class="pt-tags">${(it2.chips || []).map((c2) => `<span class="pt-chip">${es4(c2)}</span>`).join("")}</div>`,
-      { cls: "pt-dcard", tilt: i2 % 2 === 0 ? "l3" : "r3", style: `background:${it2.bg}`, tap: it2.key, tapLabel: false }
-    )).join("")}
-    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">\uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uC624\uB298 \uB0B4 \uC0AC\uC8FC\uB85C \uD47C \uC774\uC57C\uAE30\uAC00 \uC5F4\uB824\uC694</span></div>
-  </section>`;
-  }
-  function todayFlowPage(app2) {
-    const cal = app2.calendar;
-    const sel = app2.calendarDay;
-    const now = app2.todayDate;
-    const goodList = ((cal == null ? void 0 : cal.rows) || []).flat().filter((c2) => c2.date && c2.level === "good").map((c2) => c2.day);
-    const goodDays = goodList.length;
-    const busy = ((cal == null ? void 0 : cal.rows) || []).flat().filter((c2) => c2.date && (c2.level === "bad" || c2.level === "caution")).length;
-    const strip = Array.from({ length: 10 }, (_2, i2) => {
-      const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i2);
-      const day = dayOf(app2.me, dt);
-      const tone = day.level === "good" ? "good" : day.level === "bad" || day.level === "caution" ? "care" : "";
-      const mark = tone === "good" ? "\u25CB" : tone === "care" ? "\u25B3" : "\xB7";
-      const label = `${dt.getMonth() + 1}\uC6D4 ${dt.getDate()}\uC77C ${WEEK[dt.getDay()]}\uC694\uC77C \xB7 ${day.score}\uC810${tone === "good" ? " \uC88B\uC740 \uB0A0" : tone === "care" ? " \uC870\uC2EC\uD560 \uB0A0" : ""}`;
-      return `<button type="button" class="pt-calc vcal-cell${i2 === 0 ? " today" : ""}" data-act="day" data-date="${day.date}" aria-label="${es4(label)}"><span class="pt-calw" style="font-size:8.5px">${WEEK[dt.getDay()]}</span><span>${dt.getDate()}</span><i class="pt-mark ${tone || "none"}" aria-hidden="true">${mark}</i></button>`;
-    }).join("");
-    return `<section class="pt-pg pt-grain" data-page="4" data-label="10\uC77C \uB2EC\uB825 \xB7 \uACF5\uC720" data-cube="\uACF5\uC720">
-    ${topRow("10\uC77C \uB2EC\uB825 \xB7 \uACF5\uC720", dateSide(cal ? cal.label : "\uC55E\uC73C\uB85C 10\uC77C"))}
-    ${card(
-      `${lab("\uC55E\uC73C\uB85C 10\uC77C", "var(--pt-earth)")}${hand("\u25CB \uC88B\uC740 \uB0A0 \xB7 \u25B3 \uC870\uC2EC", 14)}
-      <div class="pt-strip" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;text-align:center;margin-top:5px;">${strip}</div>
-      <div class="pt-sub">\uC88B\uC740 \uB0A0 ${goodDays}\uAC1C \xB7 \uC870\uC2EC\uD560 \uB0A0 ${busy}\uAC1C${goodList.length ? ` \xB7 \uC774\uB2EC \uC88B\uC740 \uB0A0 ${es4(goodList.slice(0, 6).join("\xB7"))}\uC77C` : ""}</div>`,
-      { cls: "pt-slim", tilt: "l2" }
-    )}
-    ${card(
-      `${lab("\uC774\uB2EC \uB2EC\uB825")}
-      <div class="pt-calnav">
-        <button type="button" class="pt-mini" data-act="month-prev" aria-label="\uC774\uC804 \uB2EC">${arrowSvg("l")}</button>
-        <button type="button" class="pt-mini" data-act="month-next" aria-label="\uB2E4\uC74C \uB2EC">${arrowSvg("r")}</button>
-        <button type="button" class="pt-mini pt-mini-wide" data-act="year-sheet">12\uB2EC</button>
-        <button type="button" class="pt-mini pt-mini-wide" data-act="today-jump" aria-label="\uC774\uBC88 \uB2EC \uC624\uB298\uB85C \uB3CC\uC544\uAC00\uAE30">\uC624\uB298\uB85C</button>
-      </div>
-      ${cal ? calGrid(app2, cal, sel) : '<p class="pt-sub">\uC0DD\uC77C\uC744 \uB123\uC73C\uBA74 \uD558\uB8E8\uD558\uB8E8 \uC6B4\uC138\uAC00 \uC5F4\uB824\uC694.</p>'}
-      <div class="pt-daycard" id="cal-day" data-paper="1" data-act="detail" data-key="cal-day" role="button" tabindex="0" style="margin-top:auto">${paperDayInner(sel)}</div>`,
-      { cls: "pt-calcard pt-fill" }
-    )}
-    ${shareCta("today")}
-  </section>`;
-  }
-  function renderToday(app2) {
-    if (!app2.me || !app2.sajuDetail || !app2.self || !app2.todayHub) return renderHome2(app2);
-    return `<div class="pt-view on" id="pt-v-today">
-    <div class="pt-sc" data-sc="today">
-      ${todayScorePage(app2)}${todayBasicPage(app2)}${todaySelfDetailPage(app2)}${todayFlowPage(app2)}
-    </div>
-  </div>`;
-  }
-  function mePillarsPage(app2) {
-    const sd = app2.sajuDetail;
-    const r2 = app2.self;
-    const day = sd.pillars.find((p3) => p3.isDay) || {};
-    const order = ["hour", "day", "month", "year"];
-    const byKey = Object.fromEntries(sd.pillars.map((p3) => [p3.key, p3]));
-    const stemImg = STEM_IMAGE[day.stem] || {};
-    const tags2 = [`${sd.strong.label} \uAE30\uC6B4`, `${sd.weak.label} \uBD80\uC871`];
-    const cells = order.map((k2) => {
-      const p3 = byKey[k2];
-      if (!p3) {
-        return `<button type="button" class="pt-pil is-empty" data-act="pillar-sheet" data-key="${k2}">
-        <span class="pt-pil-k">\uB54C \uAE30\uB465</span><b>?</b><span class="pt-pil-g">\uC2DC\uAC04 \uBAA8\uB984</span></button>`;
-      }
-      return `<button type="button" class="pt-pil${p3.isDay ? " is-day" : ""}" data-act="pillar-sheet" data-key="${k2}">
-      <span class="pt-pil-k">${es4(p3.label)}</span><b>${es4(p3.stemHanja)}${es4(p3.branchHanja)}</b>
-      <span class="pt-pil-g">${es4(p3.stem)}${es4(p3.branch)} \xB7 ${es4(godPlain(p3.stemGod))}</span></button>`;
-    }).join("");
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790" data-cube="\uC0AC\uC8FC">
-    ${topRow("\uB0B4 \uC0AC\uC8FC", sd.hasHour ? handSide(r2.character.nickname, 20) : `<span class="pt-topside">${chip("\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30", "edit-me-time")}${handSide(r2.character.nickname, 20)}</span>`)}
-    <div class="pt-grid2 pt-grow">
-      ${card(
-      `${tape("right:18px;top:-11px;transform:rotate(5deg)")}
-        ${lab("\uB0A0 \uAE30\uB465")}
-        <div class="pt-hanja">${es4(day.stemHanja)}${es4(day.branchHanja)}</div>
-        <div class="pt-big">${es4(day.stem)}${es4(day.branch)}</div>
-        <div class="pt-sub">${es4(sd.dayPoint)}</div>
-        <div class="pt-tags">${tags2.map((t2) => `<span class="pt-chip">#${es4(t2)}</span>`).join("")}${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-1"')}</div>
-        <div class="pt-hand-corner">${hand(clip(sd.geukguk.plain, 14), 15)}</div>`,
-      { tilt: "l2", cls: "pt-tall", tap: "me-ilju", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
-    )}
-      <div class="pt-col">
-        ${card(`${lab("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790")}<div class="pt-big">${es4(day.stem)} ${es4(day.stemHanja)}</div>
-          <div class="pt-sub">${es4(elLab2(day.stemElement))} \xB7 ${es4(stemImg.image || "")}</div>`, { tilt: "r2", cls: "pt-half", tap: "me-daystem", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" })}
-        ${card(`${lab("\uBCC4\uBA85", "var(--pt-earth)")}<div class="pt-big">${es4(r2.character.nickname)}</div>
-          <div class="pt-sub">${es4(clip(r2.character.tag, 18))}</div>`, { tilt: "l2", cls: "pt-half", tap: "me-nickname", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" })}
-      </div>
-    </div>
-    ${card(
-      `${lab(`\uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790 ${sd.hasHour ? "" : "\xB7 \uB54C \uAE30\uB465 \uBE44\uC5B4 \uC788\uC74C"}`)}${hand("\uB204\uB974\uBA74 \uAE30\uB465 \uD480\uC774", 15)}
-      <div class="pt-pils">${cells}</div>
-      <div class="pt-rows" style="margin-top:auto; padding-top:12px">
-        ${rowLine("\uD0C0\uACE0\uB09C \uACB0", sd.geukguk.plain, 40)}
-        ${rowLine("\uADE0\uD615", sd.strength.label, 30)}
-      </div>`,
-      { cls: "pt-slim pt-fill" }
-    )}
-    <div class="pt-handcenter">${hand(`\uACC4\uC0B0 \uAE30\uC900 \xB7 ${calcBasis(app2.state.me || {})}`, 14)}</div>
-  </section>`;
-  }
-  function meTenGodPage(app2) {
-    var _a, _b;
-    const sd = app2.sajuDetail;
-    const max = Math.max(1, ...sd.godBars.map((b2) => b2.n));
-    const bars2 = sd.godBars.map((b2) => barLine(b2.label, b2.n, GOD_LINE[b2.group], max)).join("");
-    const pillarRows = ["year", "month", "day", "hour"].map((k2) => {
-      var _a2;
-      const p3 = (_a2 = sd.panels) == null ? void 0 : _a2[k2];
-      const names = p3 && !p3.empty ? p3.rows.map((x2) => x2.name).filter(Boolean).join(" \xB7 ") : "\uC2DC\uAC04 \uBAA8\uB984";
-      return rowLine(p3 && !p3.empty ? p3.label : "\uB54C \uAE30\uB465", names, 40);
-    }).join("");
-    const core = ((_a = sd.sinsal) == null ? void 0 : _a.core) || [];
-    const second = ((_b = sd.sinsal) == null ? void 0 : _b.second) || [];
-    const salChips = [
-      ...core.map((s2) => `<span class="pt-chip on">${es4(salPlain(s2.name))}</span>`),
-      ...second.map((s2) => `<span class="pt-chip">${es4(salPlain(s2.name))}</span>`)
-    ].join("");
-    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5" data-cube="\uC131\uD5A5">
-    ${topRow("\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5", handSide(sd.godTopLabel, 19))}
-    ${card(
-      `${lab("\uC131\uD5A5 \uBD84\uD3EC")}
-      <div class="pt-bars">${bars2}</div>
-      <div>${hand(`${sd.godTopLabel} \uCABD\uC774 \uC81C\uC77C \uB450\uAEBC\uC6CC\uC694`, 16)}</div>`,
-      { cls: "pt-slim" }
-    )}
-    ${card(
-      `${lab("\uB0B4 \uC548\uC758 4\uAC00\uC9C0 \uC131\uD5A5")}<div class="pt-rows">${pillarRows}</div>`,
-      { tilt: "l2", cls: "pt-slim", tap: "me-ilju", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
-    )}
-    ${card(
-      `${lab("\uD0C0\uACE0\uB09C \uD2B9\uC9D5 \xB7 \uD575\uC2EC", "var(--pt-earth)")}
-      <div class="pt-tags">${salChips || '<span class="pt-chip">\uB208\uC5D0 \uB744\uB294 \uD2B9\uC9D5\uC740 \uC5C6\uC5B4\uC694</span>'}</div>
-      ${core[0] ? `<div class="pt-sub">${es4(clip(core[0].plain, 70))}</div>` : `<div class="pt-sub">${es4("\uC774 \uC0AC\uC8FC\uC5D0\uC11C\uB294 \uD06C\uAC8C \uD280\uB294 \uD2B9\uC9D5 \uC5C6\uC774 \uB2F4\uBC31\uD55C \uD3B8\uC774\uC5D0\uC694.")}</div>`}`,
-      { tilt: "r2", cls: "pt-slim", style: "background:var(--pt-earth-bg)" }
-    )}
-    ${card(
-      `${lab("\uB2E4\uC12F \uAC08\uB798, \uD55C \uC904 \uB73B", "var(--pt-earth)")}
-      <div class="pt-sub">\uB0B4 \uD798\uC740 \uB0B4 \uBAAB\uC744 \uCC59\uAE30\uACE0 \uBC84\uD2F0\uB294 \uD798, \uD45C\uD604\uC740 \uC548\uC5D0 \uC788\uB294 \uAC78 \uAEBC\uB0B4 \uBCF4\uC5EC\uC8FC\uB294 \uD798\uC774\uC5D0\uC694. \uB3C8\uC740 \uD604\uC2E4\uB85C \uC7A1\uC544 \uC190\uC5D0 \uC950\uB294 \uD798, \uADDC\uCE59\uC740 \uD3C9\uAC00\uC640 \uAE30\uC900 \uC548\uC5D0\uC11C \uC11C\uB294 \uD798, \uBC30\uC6C0\uC740 \uBC1B\uC544\uB4E4\uC774\uACE0 \uCC44\uC6B0\uB294 \uD798\uC774\uC5D0\uC694.</div>`,
-      { tilt: "l3", cls: "pt-slim pt-hideshort", style: "" }
-    )}
-    ${core[0] ? `<div class="pt-handcenter">${hand(clip(core[0].desc, 40), 14)}</div>` : ""}
-  </section>`;
-  }
-  function meElementPage(app2) {
-    const sd = app2.sajuDetail;
-    const max = Math.max(1, ...sd.bars.map((b2) => b2.n));
-    const bars2 = sd.bars.map((b2) => {
-      const over = (sd.overflowing || []).includes(b2.e);
-      const empty = (sd.emptyEls || []).includes(b2.e) && b2.n <= 1;
-      const note = empty ? "\uBE44\uC5B4 \uC788\uC5B4\uC694" : over ? "\uB118\uCE58\uB294 \uAE30\uC6B4!" : "";
-      return barLine(b2.label, b2.n, EL_LINE2[b2.e], max, note);
-    }).join("");
-    const fit = String(sd.geukguk.fit || "").split(" \xB7 ").filter(Boolean);
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uAE30\uC6B4\uACFC \uC131\uD5A5" data-cube="\uAE30\uC6B4">
-    ${topRow("\uAE30\uC6B4\uACFC \uC131\uD5A5", handSide(sd.strength.innerPct != null ? `\uB0B4 \uD3B8 ${sd.strength.innerPct}%` : sd.strength.plain, 19))}
-    ${card(`${lab("\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC")}<div class="pt-bars">${bars2}</div>
-      <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-4"')}</div>`, { cls: "pt-slim", tap: "me-element", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" })}
-    <div class="pt-grid2 pt-quad pt-grow">
-      ${card(
-      `${lab("\uC131\uACA9 \xB7 \uAC15\uC810")}<div class="pt-mini-body">${es4(clip(sd.strong.text, 44))}</div>`,
-      { tilt: "l2", cls: "pt-third", tap: "me-strong", style: "background:var(--pt-wood-bg)" }
-    )}
-      ${card(
-      `${lab("\uC57D\uC810 \xB7 \uC870\uC2EC", "#b91c1c")}<div class="pt-mini-body">${es4(`${sd.weak.label}\uC774 \uBE44\uBA74 \u2014 ${clip(sd.weak.text, 40)}`)}</div>`,
-      { tilt: "r2", cls: "pt-third", tap: "me-weak", style: "background:var(--pt-fire-bg)" }
-    )}
-      ${card(
-      `${lab("\uC798 \uB9DE\uB294 \uC77C", "var(--pt-earth)")}<div class="pt-mini-body">${es4(clip(fit[0] || sd.geukguk.plain, 26))}</div>`,
-      { cls: "pt-third", tap: "me-fit", style: "background:var(--pt-earth-bg)" }
-    )}
-      ${card(
-      `${lab("\uCC44\uC6B8 \uAE30\uC6B4", "#1d4ed8")}<div class="pt-mini-body">${es4(sd.yongsin.label)}<br>${es4(clip((sd.yongsin.how || [])[0] || "", 24))}</div>`,
-      { tilt: "l2", cls: "pt-third", tap: "me-fill", style: "background:var(--pt-water-bg)" }
-    )}
-    </div>
-  </section>`;
-  }
-  function meDaeunPage(app2) {
-    var _a, _b, _c;
-    const sd = app2.sajuDetail;
-    const cur = sd.daeun.current;
-    const list2 = sd.daeun.list || [];
-    const year = sd.year || {};
-    const chips = list2.slice(0, 8).map((x2) => {
-      const on = cur && x2.startAge === cur.startAge;
-      return `<span class="pt-chip${on ? " on" : ""}">${x2.startAge}~${x2.endAge} ${es4(x2.ganzhi || "")}</span>`;
-    }).join("");
-    return `<section class="pt-pg pt-grain" data-page="4" data-label="\uD070 \uC6B4\uACFC \uC62C\uD574" data-cube="\uD070\uC6B4">
-    ${topRow("\uD070 \uC6B4\uACFC \uC62C\uD574", handSide(cur ? "\uC9C0\uAE08 \uC5EC\uAE30!" : "\uC62C\uD574\uBD80\uD130", 19))}
-    ${card(
-      `${tape("left:18px;top:-11px;transform:rotate(-4deg)")}
-      ${lab(cur ? `\uC9C0\uAE08 \uD070 \uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138` : "\uD070 \uC6B4")}
-      <div class="pt-hanja pt-hanja-sm">${es4(cur ? cur.ganzhi || "" : "\u2013")}</div>
-      <div class="pt-big">${es4(cur ? `${godPlain(cur.stemGod)} \uD070 \uC6B4` : "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694")}</div>
-      <div class="pt-sub">${es4(cur ? clip(cur.tip || sd.strength.desc, 52) : sd.strength.desc)}</div>
-      ${sticker("\uC9C0\uAE08!", "right:12px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
-      { tilt: "l3", cls: "pt-slim", tap: "me-daeun", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
-    )}
-    ${card(`${lab("10\uB144 \uD070 \uC6B4")}<div class="pt-tags">${chips}</div>
-      <div>${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="me-7"')}</div>`, { cls: "pt-slim", tap: "me-daeun", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" })}
-    ${card(
-      `${lab(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${year.label || ""}`, "var(--pt-earth)")}
-      <div class="pt-big">${es4(clip(year.head, 24))}</div>
-      <div class="pt-sub">${es4(clip(year.body, 60))}</div>
-      <div class="pt-tags"><span class="pt-chip">${es4(Array.isArray(year.pillar) ? year.pillar.join("") : year.pillar || "")} \xB7 ${es4(godPlain(year.stemGod) || "")}</span>
-        <span class="pt-chip">\uC774\uB2EC ${es4(Array.isArray((_a = sd.month) == null ? void 0 : _a.pillar) ? sd.month.pillar.join("") : ((_b = sd.month) == null ? void 0 : _b.pillar) || "")} \xB7 ${es4(godPlain((_c = sd.month) == null ? void 0 : _c.stemGod) || "")}</span></div>`,
-      { tilt: "r3", cls: "pt-slim", tap: "me-year", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-earth-bg)" }
-    )}
-    ${shareCta("me")}
-  </section>`;
-  }
-  function renderMe(app2) {
-    if (!app2.me || !app2.sajuDetail || !app2.self || !app2.todayHub) return renderHome2(app2);
-    return `<div class="pt-view on" id="pt-v-me">
-    <div class="pt-sc" data-sc="me">
-      ${mePillarsPage(app2)}${meTenGodPage(app2)}${meElementPage(app2)}${meDaeunPage(app2)}
-    </div>
-  </div>`;
-  }
-  function pairEmptyPage(label, page2, app2) {
-    const people = (app2 == null ? void 0 : app2.people) || [];
-    if (!people.length) {
-      return `<section class="pt-pg pt-grain" data-page="${page2}" data-label="${label}" data-cube="\uCF00\uBBF8">
-    ${topRow(label, handSide("\uC0DD\uC77C\uB9CC", 18))}
-    ${card(`${lab("\uC544\uC9C1 \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694")}
-      <div class="pt-big">\uC0DD\uC77C \uD558\uB098\uB85C<br>\uC624\uB298 \uCF00\uBBF8\uAC00 \uC5F4\uB824\uC694</div>
-      <div class="pt-sub">\uC774\uB984\uACFC \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uB450 \uC0AC\uB78C \uC0AC\uC774\uAC00 \uBC14\uB85C \uB098\uC640\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</div>
-      ${hand("\uCCAB \uC0AC\uB78C\uC744 \uC62C\uB824\uBCF4\uC138\uC694", 18)}`, { tilt: "l2", cls: "pt-empty", style: "background:var(--pt-earth-bg)" })}
-    <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="open-add">+ \uC0AC\uB78C \uCD94\uAC00</button>
-      <button type="button" class="pt-btn-sub" data-act="go-home">\uD648\uC73C\uB85C</button>
-    </div>
-  </section>`;
-    }
-    const what = label === "\uCF00\uBBF8\uAD81\uD569" ? "\uAD81\uD569" : "\uC624\uB298 \uCF00\uBBF8";
-    const goTab = label === "\uCF00\uBBF8\uAD81\uD569" ? "chemi" : "todaychemi";
-    const rows2 = people.map((p3) => {
-      var _a, _b;
-      const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p3.id]) == null ? void 0 : _b.score;
-      return `<button type="button" class="pt-person" data-act="open-person" data-id="${esc(p3.id)}" data-tab="${goTab}">
-      <span class="pt-ava" style="background:${EL_BG2[p3.dayElement] || "var(--pt-water-bg)"}">${es4(initials(p3.name))}</span>
-      <span class="pt-pinfo"><b>${es4(p3.name)}</b>
-        <span class="pt-sub">${es4(relationOf(p3))} \xB7 ${es4(birthLabel(p3.raw))}</span></span>
-      <span class="pt-pscore-wrap"><b class="pt-pscore">${score != null ? score : "\u2013"}</b><i class="pt-pscore-k">\uC624\uB298</i></span>
-    </button>`;
-    }).join("");
-    return `<section class="pt-pg pt-grain" data-page="${page2}" data-label="${label}" data-cube="\uCF00\uBBF8" data-select="you">
-    ${topRow(label, handSide("\uC0C1\uB300 \uACE0\uB974\uAE30", 18))}
-    ${card(`${lab("\uC0C1\uB300\uB97C \uACE8\uB77C \uC8FC\uC138\uC694")}
-      <div class="pt-big">\uB204\uAD6C\uC640\uC758 ${es4(what)}\uC778\uC9C0<br>\uACE8\uB77C \uC8FC\uC138\uC694</div>
-      <div class="pt-sub">\uC544\uC9C1 \uC774\uBC88\uC5D0 \uACE0\uB978 \uC0C1\uB300\uAC00 \uC5C6\uC5B4\uC694. \uB0B4 \uC0AC\uB78C\uB4E4\uC5D0\uC11C \uD55C \uBA85\uC744 \uB204\uB974\uAC70\uB098, \uC0C8 \uC0AC\uB78C \uC0DD\uC77C\uC744 \uB123\uC5B4 \uC8FC\uC138\uC694.</div>
-      ${hand("\uB204\uB974\uBA74 \uBC14\uB85C \uC5F4\uB824\uC694", 18)}`, { tilt: "l2", cls: "pt-empty", style: "background:var(--pt-earth-bg)" })}
-    <div class="pt-home-people">
-      <div class="pt-people-head"><div class="pt-lab">\uB0B4 \uC0AC\uB78C\uB4E4 \xB7 ${people.length}\uBA85</div></div>
-      <div class="pt-people">${rows2}</div>
-    </div>
-    <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="open-add">+ \uC0AC\uB78C \uCD94\uAC00</button>
-      <button type="button" class="pt-btn-sub" data-act="go-home">\uD648\uC73C\uB85C</button>
-    </div>
-  </section>`;
-  }
-  function pairTodayPage(app2) {
-    const v3 = pairView(app2);
-    const { pair: pair2, a: a2, b: b2, daily, golden } = v3;
-    const sh = daily.scoreShift || {};
-    const story = pairDayStory(app2, v3);
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uC624\uB298 \uC628\uB3C4\uCC28" data-cube="\uC624\uB298">
-    ${topRow(daily.pageLabel, dateSide(`${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()} \xB7 \uB098 \xD7 ${b2.name}`))}
-    ${card(
-      `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
-      ${lab(daily.scoreLabel, "#1d4ed8")}
-      <div class="pt-score">${pair2.todayScore}<span>\uC810</span></div>
-      <div class="pt-big">${es4(clip(daily.head, 34))}</div>
-      <div class="pt-shift">
-        <span class="pt-shift-k">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810</span>
-        <i class="pt-shift-ar" aria-hidden="true">\u2192</i>
-        <b class="pt-shift-v ${sh.dir || "same"}">\uC624\uB298 ${pair2.todayScore}\uC810</b>
-        <em class="pt-shift-d ${sh.dir || "same"}">${es4(sh.label || "")}</em>
-      </div>
-      <div class="pt-story" data-story="todaychemi">
-        <div class="pt-story-k">\uC624\uB298 \uB458 \uC0AC\uC774 \uD558\uB8E8 \uC774\uC57C\uAE30</div>
-        <div class="pt-story-t">${es4(story)}</div>
-      </div>
-      <div class="pt-sub">${es4(clip(daily.scoreWhy, 78))}</div>
-      <div>${hand(golden ? `${daily.timeLabel} ${golden}` : daily.gapWord, 16)}</div>
-      <div class="pt-tags">
-        <span class="pt-chip">\uB098 \xB7 ${es4(daily.tempA.word)}</span>
-        <span class="pt-chip">${es4(b2.name)} \xB7 ${es4(daily.tempB.word)}</span>
-        ${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-3"')}
-      </div>
-      ${sticker("\uC624\uB298!", "right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3")}`,
-      { tilt: "l2", tap: "chemi-today", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
-    )}
-    ${todayPairSajuPuri(app2, v3)}
-    <div class="pt-grid2 pt-quad">
-      ${card(
-      `${lab("\uC624\uB298 \uC628\uB3C4\uCC28")}
-        ${hand(daily.gapWord, 15)}
-        <div class="pt-rows">
-          ${rowLine("\uB098", `${daily.tempA.word} \xB7 ${daily.godA}`, 26)}
-          ${rowLine(b2.name, `${daily.tempB.word} \xB7 ${daily.godB}`, 26)}
-        </div>
-        <div class="pt-sub">${es4(clip(daily.gapLine, 54))}</div>`,
-      { tilt: "l2", cls: "pt-third", tap: "chemi-today", style: "background:var(--pt-wood-bg)" }
-    )}
-      ${card(
-      `${lab(daily.bondsLabel, "var(--pt-earth)")}
-        <div class="pt-mini-body">${es4(clip(daily.bondsText, 48))}</div>
-        <div class="pt-rows">
-          ${rowLine("\uC624\uB298 \uAE30\uC6B4", `${daily.iljinLabel} \xB7 ${daily.todayEl} \uAE30\uC6B4`, 24)}
-          ${rowLine("\uB098", `${daily.godA} \xB7 ${daily.brA}`, 22)}
-          ${rowLine(b2.name, `${daily.godB} \xB7 ${daily.brB}`, 22)}
-        </div>`,
-      { tilt: "r2", cls: "pt-third", tap: "chemi-today", style: "background:var(--pt-earth-bg)" }
-    )}
-    </div>
-    ${card(
-      `${lab(daily.lineLabel)}
-      <div class="pt-big pt-quote">\u201C${es4(clip(daily.lineQuote, 54))}\u201D</div>
-      <div class="pt-tags"><span class="pt-chip">${es4(v3.rel)}</span><span class="pt-chip">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810</span></div>`,
-      { cls: "pt-slim" }
-    )}
-  </section>`;
-  }
-  function pairBasicPage(app2) {
-    const v3 = pairView(app2);
-    const { b: b2, rel, pair: pair2, daily } = v3;
-    const topics = paperTopics(app2);
-    const idx = (app2.ui.topicIdx || 0) % Math.max(1, topics.length);
-    const topic = topics[idx] || daily.topic;
-    const [b1, b22, b3, b4] = basicDeckOf(app2, v3, { topic });
-    const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
-    const wd = WEEK[app2.todayDate.getDay()];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="2" data-label="\uC624\uB298 \uC77C\uC0C1\uD301 4\uC7A5\uBA74" data-cube="\uC77C\uC0C1\uD301">
-    <div class="pt-top">
-      <span class="pt-title">\uC624\uB298 \uCF00\uBBF8</span>
-      <span class="pt-date">${es4(`${md} ${wd}\uC694\uC77C \xB7 \uB098 \xD7 ${b2.name}`)}</span>
-    </div>
-    <div class="pt-strip">
-      <span class="pt-chip on">${es4(rel)}</span>
-      <span class="pt-chip">\uC624\uB298 ${pair2.todayScore}\uC810</span>
-      <span class="pt-chip">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810</span>
-      ${hand("4\uC7A5\uBA74\uC774 \uB9E4\uC77C \uC0C8\uB85C \uB098\uC640\uC694", 14.5)}
-    </div>
-    ${card(
-      `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
-      ${sticker("\uC624\uB298!", "right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3")}
-      ${lab(`\u2460 ${b1.title}`, "#1d4ed8")}
-      <div class="pt-big">${b1.big}</div>
-      <div class="pt-sub">${es4(b1.sub)}</div>
-      <div class="pt-tags">${b1.tags.map((t2) => `<span class="pt-chip">${es4(t2)}</span>`).join("")}</div>
-      ${b1.hand ? `<div class="pt-handcenter" style="margin-top:4px">${hand(b1.hand, 14)}</div>` : ""}`,
-      { tilt: "l2", cls: "pt-hcard", tap: "basic-1", style: "background:var(--pt-water-bg)" }
-    )}
-    <div class="pt-grid2 pt-quad">
-      ${card(
-      `${lab(`\u2461 ${b22.title}`, "var(--pt-earth)")}
-        <div class="pt-big pt-quote" id="pt-topic">${es4(b22.mid)}</div>
-        <div class="pt-say">${es4(b22.say)}</div>
-        <div class="pt-sub">${es4(b22.sub)}</div>
-        <div class="pt-tags">${chip("\uB2E4\uB978 \uC8FC\uC81C \u21BB", "topic-shuffle")}${chip("\uD1A1 \uADF8\uB300\uB85C \uBCF5\uC0AC", "copy-first", `data-text="${esc(b22.copySay)}"`)}</div>`,
-      { tilt: "l2", cls: "pt-third", tap: "basic-2", style: "background:var(--pt-wood-bg)" }
-    )}
-      ${card(
-      `${lab(`\u2462 ${b3.title}`, "#1d4ed8")}
-        <div class="pt-big pt-quote">${es4(b3.mid)}</div>
-        <div class="pt-sub">${es4(b3.sub)}</div>
-        ${hand(b3.hand, 13)}`,
-      { tilt: "r2", cls: "pt-third", tap: "basic-3", style: "background:var(--pt-earth-bg)" }
-    )}
-    </div>
-    ${card(
-      `${sticker("\uB0B4\uC77C!", "right:14px;top:-12px;transform:rotate(7deg);background:#fef9c3")}
-      ${lab(`\u2463 ${b4.title}`)}
-      <div class="pt-big">${es4(b4.dateLine)}<br>${es4(b4.head)}</div>
-      <div class="pt-sub">${es4(b4.sub)}</div>
-      <div class="pt-tags">${b4.tags.map((t2) => `<span class="pt-chip">${es4(t2)}</span>`).join("")}</div>`,
-      { tilt: "l2", cls: "pt-hcard", tap: "basic-4", style: "background:var(--pt-wood-bg)" }
-    )}
-    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">4\uC7A5\uBA74 \uBAA8\uB450 \uB20C\uB7EC\uC11C \uC2A4\uD1A0\uB9AC\uB85C \uBCFC \uC218 \uC788\uC5B4\uC694</span></div>
-  </section>`;
-  }
-  function pairDetailPage(app2) {
-    const v3 = pairView(app2);
-    const { a: a2, b: b2, pair: pair2 } = v3;
-    const meta = familyMetaOf(v3.rel);
-    const items = detailDeckOf(app2, v3);
-    const md = `${app2.todayDate.getMonth() + 1}.${app2.todayDate.getDate()}`;
-    const CIRCLED2 = ["\u2460", "\u2461", "\u2462", "\u2463", "\u2464", "\u2465"];
-    return `<section class="pt-pg pt-grain pt-pg-tall" data-page="3" data-label="${es4(meta.heading)}" data-cube="\uC18D\uC0AC\uC815">
-    <div class="pt-top">
-      <span class="pt-title">${es4(meta.heading)}</span>
-      <span class="pt-date">${es4(`${md} \xB7 ${a2.name} \xD7 ${b2.name}`)}</span>
-    </div>
-    <div class="pt-detailbar">
-      <span class="pt-tape" aria-hidden="true"></span>
-      <div class="pt-detailbar-title">${es4(meta.line)}</div>
-      <div class="pt-detailbar-sub">${es4(meta.sectionSub)}</div>
-    </div>
-    <div class="pt-pstrip">
-      <span class="pt-chip on">${es4(meta.pill)}</span>
-      <span class="pt-chip">\uC624\uB298 ${pair2.todayScore}\uC810</span>
-      ${hand(meta.strip, 14)}
-    </div>
-    ${items.map((it2, i2) => card(
-      `<div class="pt-dhead">
-      <span class="pt-dtitle">${CIRCLED2[i2] || it2.no} ${es4(it2.title)}</span>
-      <span class="pt-pill-open">${es4(it2.pill)}${TAP_ARROW}</span>
-    </div>
-    <div class="pt-dteaser">${es4(it2.teaser)}</div>
-    <div class="pt-tags">${it2.chips.map((c2) => `<span class="pt-chip">${es4(c2)}</span>`).join("")}</div>`,
-      { cls: "pt-dcard", tilt: i2 % 2 === 0 ? "l3" : "r3", style: `background:${it2.bg}`, tap: it2.key, tapLabel: false }
-    )).join("")}
-    <div class="pt-handcenter"><span class="pt-hand" style="font-size:15px">${es4(meta.foot)}</span></div>
-  </section>`;
-  }
-  function modeTabsFor(rel, mode, modeDefault) {
-    const work = ["\uC0C1\uC0AC", "\uB3D9\uB8CC", "\uBD80\uD558\uC9C1\uC6D0", "\uAC70\uB798\uCC98"];
-    if (work.includes(rel)) return [["work", "\uC77C\uD560 \uB54C"], ["life", "\uC0AC\uC11D\uC5D0\uC11C"]];
-    if (["\uC378", "\uC5F0\uC778", "\uBC30\uC6B0\uC790"].includes(rel)) return [["life", "\uC0AC\uC11D\uC5D0\uC11C"], ["work", "\uB9C8\uC8FC \uC549\uC558\uC744 \uB54C"]];
-    return [["life", "\uD3B8\uD558\uAC8C"], ["work", "\uC608\uC758 \uAC16\uCDB0\uC11C"]];
-  }
-  function speakText(text, name) {
-    const t2 = String(text || "");
-    const n2 = String(name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (!n2) return t2;
-    return t2.replace(new RegExp(`^${n2}\\s*(\uB2D8\uC740|\uB2D8\uAED8\uB294|\uB2D8\uAED8|\uCABD\uC740|\uCABD \uB9D0\uD22C\uB294)?\\s*`), "");
-  }
-  function pairModePage(app2) {
-    const v3 = pairView(app2);
-    const { a: a2, b: b2, rel, daily, golden, avoidHour, mode } = v3;
-    const rows2 = mode === "work" ? daily.workRows : daily.lifeRows;
-    const TIME_LABELS = {
-      \uC0C1\uC0AC: { best: "\uBCF4\uACE0\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uB9D0 \uC544\uAEF4\uC57C \uD560 \uB54C" },
-      \uB3D9\uB8CC: { best: "\uC77C\uD560 \uB54C \uC798 \uB9DE\uB294 \uB54C", worst: "\uC5C5\uBB34\uB85C \uBD80\uB52A\uD788\uB294 \uB54C" },
-      \uBD80\uD558\uC9C1\uC6D0: { best: "\uB9D0 \uAC78\uAE30 \uC88B\uC740 \uB54C", worst: "\uD53C\uB4DC\uBC31 \uD53C\uD560 \uB54C" },
-      \uAC70\uB798\uCC98: { best: "\uC5F0\uB77D\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uC870\uAC74\uC774 \uC5B4\uAE0B\uB098\uB294 \uB54C" },
-      \uC378: { best: "\uC5F0\uB77D\uC774 \uB2FF\uB294 \uB54C", worst: "\uB2F5\uC7A5\uC774 \uB2A6\uB294 \uB54C" },
-      \uC5F0\uC778: { best: "\uB9C8\uC74C\uC774 \uC5F4\uB9AC\uB294 \uB54C", worst: "\uBD80\uB52A\uD788\uAE30 \uC26C\uC6B4 \uB54C" },
-      \uBC30\uC6B0\uC790: { best: "\uB9D0\uC774 \uD1B5\uD558\uB294 \uB54C", worst: "\uD53C\uACE4\uC774 \uC62C\uB77C\uC624\uB294 \uB54C" },
-      \uBD80\uBAA8\uB2D8: { best: "\uD1B5\uD654\uAC00 \uC774\uC5B4\uC9C0\uB294 \uB54C", worst: "\uB9D0\uC774 \uC5B4\uAE0B\uB098\uB294 \uB54C" },
-      "\uD615\uC81C\xB7\uC790\uB9E4": { best: "\uC5F0\uB77D\uC774 \uB2FF\uB294 \uB54C", worst: "\uD2F0\uACA9\uD0DC\uACA9\uD558\uB294 \uB54C" },
-      "\uC7A5\uC778\xB7\uC7A5\uBAA8": { best: "\uC778\uC0AC\uB4DC\uB9AC\uAE30 \uC88B\uC740 \uB54C", worst: "\uC870\uC2EC\uD574\uC57C \uD560 \uB54C" },
-      \uC2DC\uBD80\uBAA8\uB2D8: { best: "\uC5F0\uB77D \uC62C\uB9AC\uAE30 \uC88B\uC740 \uB54C", worst: "\uB208\uCE58 \uBCF4\uC774\uB294 \uB54C" },
-      \uCE5C\uCC99: { best: "\uC548\uBD80\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uC5B4\uC0C9\uD574\uC9C0\uAE30 \uC26C\uC6B4 \uB54C" },
-      \uCE5C\uAD6C: { best: "\uBD84\uC704\uAE30 \uC88B\uC740 \uB54C", worst: "\uB18D\uB2F4\uC774 \uC138\uC9C0\uB294 \uB54C" }
-    };
-    const timeLabels = TIME_LABELS[rel] || TIME_LABELS.\uCE5C\uAD6C;
-    return `<section class="pt-pg pt-grain" data-page="4" data-label="\uAD00\uACC4 \uBAA8\uB4DC \xB7 \uACF5\uC720" data-cube="\uACF5\uC720">
-    ${topRow("\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC", handSide(rel, 18))}
-    ${card(
-      `${lab("\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC")}${hand(mode === v3.modeDefault ? "\uC774 \uAD00\uACC4\uB294 \uC5EC\uAE30\uBD80\uD130 \uBD10\uC694" : "\uB20C\uB7EC\uC11C \uBC14\uB85C \uBC14\uAFD4\uC694", 15)}
-      <div class="pt-tags" role="tablist" aria-label="\uBCF4\uB294 \uBC29\uC2DD">
-        ${modeTabsFor(rel, mode, v3.modeDefault).map(([k2, l2]) => `<button type="button" class="pt-chip${mode === k2 ? " on" : ""}" data-act="pair-mode" data-key="${k2}" role="tab" aria-selected="${mode === k2}">${l2}</button>`).join("")}
-      </div>
-      <div class="pt-rows">
-        ${rowLine(timeLabels.best, golden || daily.planSide, 24)}
-        ${rowLine(timeLabels.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D", 24)}
-      </div>
-      <div class="pt-rows">${rows2.map((r2) => rowLine(r2.k, r2.v, 54)).join("")}</div>
-      <div class="pt-handcenter" style="margin-top:6px">${hand(mode === "work" ? daily.handMode : daily.handLife, 15)}</div>`,
-      { cls: "", tilt: "l2", tap: "today-chemi-mode", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
-    )}
-    ${card(
-      `${lab(daily.talkCardLabel, "var(--pt-earth)")}
-      <div class="pt-rows">
-        ${rowLine(a2.name, speakText(daily.talkA, a2.name), 56)}
-        ${rowLine(b2.name, speakText(daily.talkB, b2.name), 56)}
-      </div>
-      <div class="pt-tags"><span class="pt-chip">${es4(clip(daily.comfort, 30))}</span></div>`,
-      { tilt: "r2", cls: "pt-slim", tap: "today-chemi-talk", style: "background:var(--pt-earth-bg)" }
-    )}
-    <div class="pt-btnrow">
-      <button type="button" class="pt-btn" data-act="go-chemi-fit">\uCF00\uBBF8\uAD81\uD569 \uC790\uC138\uD788 \uBCF4\uAE30</button>
-      <button type="button" class="pt-btn-sub" data-act="go-home">\uC0C1\uB300 \uBC14\uAFB8\uAE30</button>
-    </div>
-    ${shareCta("todayChemi")}
-  </section>`;
-  }
-  function renderTodayChemi(app2) {
-    if (!app2.me) return renderHome2(app2);
-    const pages = app2.pair ? `${pairTodayPage(app2)}${pairBasicPage(app2)}${pairDetailPage(app2)}${pairModePage(app2)}` : pairEmptyPage("\uC624\uB298 \uCF00\uBBF8", 1, app2);
-    return `<div class="pt-view on" id="pt-v-todaychemi">
-    <div class="pt-sc" data-sc="todaychemi">${pages}</div>
-  </div>`;
-  }
-  function pairScorePage(app2) {
-    const v3 = pairView(app2);
-    const { pair: pair2, a: a2, b: b2, rel } = v3;
-    const tags2 = (pair2.chips || []).slice(0, 3).map((t2) => String(t2).replace(/^#/, "").replace(/_/g, " "));
-    return `<section class="pt-pg pt-grain" data-page="1" data-label="\uCF00\uBBF8 \uC9C0\uC218" data-cube="\uCF00\uBBF8">
-    ${topRow("\uCF00\uBBF8\uAD81\uD569", dateSide(`\uB098 \xD7 ${b2.name}`))}
-    ${card(
-      `${tape("left:18px;top:-11px;transform:rotate(-5deg)")}
-      ${lab("\uC0AC\uC8FC \uAD81\uD569")}
-      <div class="pt-big pt-big-2">${es4(a2.dayStem)}${es4(a2.dayBranch)} \xD7 ${es4(b2.dayStem)}${es4(b2.dayBranch)}</div>
-      <div class="pt-sub">\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uC5EC\uB35F \uAE00\uC790\uB85C \uB450 \uC0AC\uB78C \uACB0\uC774 \uC5B4\uB514\uC11C \uD1B5\uD558\uACE0 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0 \uBD10\uC694. \uC624\uB298 \uAE30\uC6B4\uC740 \u2018\uC624\uB298\uCF00\uBBF8\u2019 \uD0ED\uC5D0 \uB530\uB85C \uB2F4\uC558\uC5B4\uC694.</div>
-      <div class="pt-tags">${tags2.map((t2) => `<span class="pt-chip">#${es4(t2)}</span>`).join("")}<span class="pt-chip">${es4(rel)}</span>${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-1"')}</div>`,
-      { tilt: "l2", cls: "pt-slim", tap: "chemi-us", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-wood-bg)" }
-    )}
-    ${chemiSajuPuri(app2, v3)}
-    ${card(
-      `${lab("\uCF00\uBBF8 \uC9C0\uC218")}
-      <div class="pt-poster-score">${pair2.score}<span style="font-size:13px;font-weight:800">\uC810</span></div>
-      <div class="pt-big">${es4(pair2.band.label)}</div>
-      <div class="pt-sub">${es4(clip(pair2.band.line, 58))}</div>
-      ${pair2.score >= 80 ? stamp("\uCF00\uBBF8 \uC778\uC99D", "right:14px;top:-12px;font-size:12px") : ""}
-      <div class="pt-tags"><span class="pt-chip">${es4(pair2.how.badge || pair2.how.label)}</span></div>
-      <div class="pt-handcenter" style="margin-top:auto; padding-top:8px">${hand("\uC22B\uC790\uBCF4\uB2E4 \uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB294\uC9C0\uAC00 \uBA3C\uC800\uC608\uC694", 14)}</div>`,
-      { tilt: "r2", cls: "pt-slim pt-fill", tap: "chemi-score", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fluoro)" }
-    )}
-    ${card(
-      `${lab("\uC810\uC218 \uAD6C\uC131")}
-      <div class="pt-rows">
-        ${rowLine("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${a2.dayStem} \xB7 ${b2.dayStem} \u2192 ${pair2.stemLine || pair2.stemRelation}`, 44)}
-        ${rowLine("\uC544\uB798 \uAE00\uC790", `${a2.dayBranch} \xB7 ${b2.dayBranch} \u2192 ${RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation}`, 40)}
-        ${rowLine("\uAE30\uC6B4", pair2.elementLine || "", 44)}
-      </div>
-      <div class="pt-tags">${chip("\uC0AC\uC8FC \uADFC\uAC70", "open-why", 'data-why="chemi-2"')}</div>`,
-      { cls: "pt-slim", tap: "chemi-score", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
-    )}
-  </section>`;
-  }
-  function pairElementPage(app2) {
-    var _a, _b, _c;
-    const v3 = pairView(app2);
-    const { pair: pair2, a: a2, b: b2, point, fitPoint, fightPoint, rem } = v3;
-    const maxA = Math.max(1, ...ELS2.map((e2) => {
-      var _a2;
-      return ((_a2 = a2.elementCount) == null ? void 0 : _a2[e2]) || 0;
-    }));
-    const maxB = Math.max(1, ...ELS2.map((e2) => {
-      var _a2;
-      return ((_a2 = b2.elementCount) == null ? void 0 : _a2[e2]) || 0;
-    }));
-    const maxBoth = Math.max(maxA, maxB, 1);
-    const twoBars = ELS2.map((e2) => {
-      var _a2, _b2;
-      const na = ((_a2 = a2.elementCount) == null ? void 0 : _a2[e2]) || 0;
-      const nb = ((_b2 = b2.elementCount) == null ? void 0 : _b2[e2]) || 0;
-      return `<div class="pt-barline pt-two"><b>${elLab2(e2)}</b><span class="pt-bk">\uB098</span>
-      <span class="pt-bar" style="width:${na ? Math.round(6 + na / maxBoth * 50) : 4}px;background:${na ? EL_LINE2[e2] : "#d6d3d1"}"></span>
-      <span class="pt-barn">${na}</span><span class="pt-bsep">\xB7</span><span class="pt-bk">${es4(initials(b2.name))}</span>
-      <span class="pt-bar" style="width:${nb ? Math.round(6 + nb / maxBoth * 50) : 4}px;background:${nb ? EL_SOFT[e2] : "#d6d3d1"}"></span>
-      <span class="pt-barn">${nb}</span></div>`;
-    }).join("");
-    const fill2 = (((_a = v3.origin) == null ? void 0 : _a.fill) || [])[0] || "";
-    return `<section class="pt-pg pt-grain" data-page="2" data-label="\uAE30\uC6B4\uC758 \uACB0" data-cube="\uAE30\uC6B4">
-    ${topRow("\uAE30\uC6B4\uC758 \uACB0", handSide(((_b = pair2.elementRelation) == null ? void 0 : _b.type) === "\uBE44" ? "\uAC19\uC740 \uACB0" : pair2.elementLine || "", 17))}
-    ${card(
-      `${lab(`\uB098 vs ${b2.name}`)}
-      <div class="pt-bars">${twoBars}</div>
-      <div class="pt-sub">${es4(clip(pair2.elementLine || "", 60))}</div>
-      ${fill2 ? `<div>${hand(clip(fill2, 30), 15)}</div>` : ""}`,
-      { cls: "pt-slim", tap: "chemi-us", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30" }
-    )}
-    <div class="pt-grid2 pt-quad">
-      ${card(
-      `${lab("\uC798 \uB9DE\uB294 \uC810")}<div class="pt-mini-body">${es4(clip(fitPoint || point, 48))}</div>`,
-      { tilt: "l2", cls: "pt-third", tap: "chemi-fit", style: "background:var(--pt-wood-bg)" }
-    )}
-      ${card(
-      `${lab("\uBD80\uB52A\uD788\uB294 \uC810", "#b91c1c")}<div class="pt-mini-body">${es4(clip(fightPoint, 48))}</div>
-        ${stamp("\uC8FC\uC758", "right:8px;bottom:8px;font-size:10px;border-width:2px")}`,
-      { tilt: "r2", cls: "pt-third", tap: "chemi-fight", tapAt: "l", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-fire-bg)" }
-    )}
-    </div>
-    ${card(
-      `${lab("\uC2E4\uC804 \uCC98\uBC29", "#1d4ed8")}
-      <div class="pt-rows">
-        ${rowLine("\uD53C\uD560 \uB9D0", (rem.mines || [])[0] || "", 52)}
-        ${rowLine("\uD53C\uD560 \uD589\uB3D9", (rem.mines || [])[1] || "", 52)}
-        ${rowLine("\uAC74\uB12C \uB9D0", rem.opener || "", 52)}
-        ${rowLine("\uAE30\uBD84 \uD480\uAE30", ((_c = rem.praise) == null ? void 0 : _c.say) || "", 52)}
-        ${rowLine("\uC5B4\uC6B8\uB9AC\uB294 \uACF3", rem.place || "", 40)}
-      </div>
-      <div class="pt-tags">${chip("\uCC98\uBC29 \uC790\uC138\uD788", "open-prescription")}</div>`,
-      { cls: "pt-slim pt-grow", tap: "chemi-action2", tapLabel: "\uD3BC\uCCD0\uC11C \uBCF4\uAE30", style: "background:var(--pt-water-bg)" }
-    )}
-  </section>`;
-  }
-  function pairSavePage(app2) {
-    var _a, _b, _c, _d;
-    const v3 = pairView(app2);
-    const { pair: pair2, a: a2, b: b2, rel, voice } = v3;
-    const tags2 = (pair2.chips || []).slice(0, 3).map((t2) => String(t2).replace(/^#/, "").replace(/_/g, " "));
-    return `<section class="pt-pg pt-grain" data-page="3" data-label="\uC800\uC7A5 \xB7 \uCD08\uB300" data-cube="\uC800\uC7A5">
-    ${topRow("\uC800\uC7A5 \xB7 \uCD08\uB300", handSide("\uD55C \uC7A5\uC73C\uB85C", 19))}
-    ${card(
-      `${tape("left:50%;top:-11px;transform:translateX(-50%) rotate(-3deg)")}
-      ${lab("SAJU-CHEMI")}
-      <div class="pt-big pt-big-2">\uB098 \xD7 ${es4(b2.name)}</div>
-      <div class="pt-poster-score">${pair2.score}\uC810</div>
-      <div class="pt-big">${es4(clip(pair2.band.label, 20))}</div>
-      <div class="pt-tags">${tags2.map((t2) => `<span class="pt-chip">#${es4(t2)}</span>`).join("")}<span class="pt-chip">${es4(rel)}</span></div>
-      ${pair2.score >= 80 ? stamp("\uCF00\uBBF8 \uC778\uC99D", "right:14px;top:-12px;font-size:12px") : ""}
-      ${sticker("\u2605", "left:10px;top:-13px;transform:rotate(-8deg);background:#fef9c3")}`,
-      { tilt: "l2", cls: "pt-poster pt-grow", style: "background:var(--pt-wood-bg)" }
-    )}
-    ${card(
-      `${lab("\uC0C1\uB300 \uC815\uBCF4")}
-      <div class="pt-mini-body">${es4(b2.name)} \xB7 ${es4(birthText2((_a = b2.raw) == null ? void 0 : _a.birth) || "")} \xB7 ${es4(((_b = b2.raw) == null ? void 0 : _b.time) || "\uC2DC\uAC04 \uBAA8\uB984")}<br>${((_c = b2.raw) == null ? void 0 : _c.gender) === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131"} \xB7 ${es4(rel)} \xB7 ${((_d = b2.raw) == null ? void 0 : _d.cal) === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"}</div>
-      <div class="pt-tags">${chip("\uC0C1\uB300 \uC815\uBCF4 \uC218\uC815", "open-edit-person", `data-id="${esc(b2.id)}"`)}</div>`,
-      { cls: "pt-slim" }
-    )}
-    ${shareCta("chemi")}
-    <div class="pt-handcenter">${hand(voiceLabelFor(rel, pair2.score) || "\uC800\uC7A5\uC774 \uC548 \uB418\uBA74 \uAE38\uAC8C \uB20C\uB7EC \uC800\uC7A5", 15)}</div>
-  </section>`;
-  }
-  function renderChemi(app2) {
-    if (!app2.me) return renderHome2(app2);
-    const pages = app2.pair ? `${pairScorePage(app2)}${pairElementPage(app2)}${pairSavePage(app2)}` : pairEmptyPage("\uCF00\uBBF8\uAD81\uD569", 1, app2);
-    return `<div class="pt-view on" id="pt-v-chemi">
-    <div class="pt-sc" data-sc="chemi">${pages}</div>
-  </div>`;
   }
   function paperTopics(app2) {
     var _a, _b, _c;
@@ -17735,148 +16690,8 @@
     if (day && !out.includes(day)) out.push(day);
     return [...new Set(out.filter(Boolean))];
   }
-  var TABS = [
-    ["home", "\u{1F3E0}", "\uD648"],
-    ["today", "\u2600\uFE0F", "\uC624\uB298"],
-    ["me", "\u{1F4DC}", "\uB0B4\uC0AC\uC8FC"],
-    ["todaychemi", "\u{1F498}", "\uC624\uB298\uCF00\uBBF8"],
-    ["chemi", "\u{1F49E}", "\uCF00\uBBF8\uAD81\uD569"]
-  ];
-  var PAIR_TABS = ["todaychemi", "chemi"];
-  function renderApp(app2) {
-    const tab = app2.tab === "today" || app2.tab === "me" || app2.tab === "todaychemi" || app2.tab === "chemi" ? app2.tab : "home";
-    const body = app2.invite ? "" : tab === "today" ? renderToday(app2) : tab === "me" ? renderMe(app2) : tab === "todaychemi" ? renderTodayChemi(app2) : tab === "chemi" ? renderChemi(app2) : renderHome2(app2);
-    const tabs = TABS.map(([key, icon, label]) => `<button type="button" data-act="tab" data-tab="${key}" class="${tab === key ? "on" : ""}" aria-current="${tab === key ? "page" : "false"}"><span class="ti" aria-hidden="true">${icon}</span><span class="tn">${label}</span></button>`).join("");
-    const arcOn = PAIR_TABS.includes(tab) ? Boolean(app2.pair) : tab !== "home";
-    return `<div class="pt-phone">
-    ${body}
-    <div class="pt-arcbar${arcOn ? " on" : ""}" id="pt-arcbar" data-arc="${tab}">
-      <div class="pt-cubedeck" id="pt-cubedeck" role="navigation" aria-label="\uC7A5 \uBC14\uB85C\uAC00\uAE30"></div>
-      <button type="button" class="pt-arccap" id="pt-arccap" data-act="arc-capsule" aria-label="\uB2E4\uC74C \uC7A5"></button>
-    </div>
-    <div class="pt-tabbar" id="pt-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${tabs}</div>
-  </div>`;
-  }
-  var rafId = 0;
   function pageHeight(sc) {
     return sc ? sc.clientHeight || 1 : 1;
-  }
-  function arcNavState(labels, idx) {
-    const list2 = (labels || []).map((s2) => String(s2 || "").replace(/\s+/g, " ").trim());
-    const total = Math.max(1, list2.length);
-    const last = total - 1;
-    const i2 = Math.min(last, Math.max(0, Number(idx) || 0));
-    const left = last - i2;
-    const label = list2[i2] || "";
-    if (left > 0) {
-      const next = list2[i2 + 1] || "";
-      return {
-        last: false,
-        dir: "next",
-        index: i2 + 1,
-        total,
-        label,
-        next,
-        leftText: `${left}\uC7A5 \uB0A8\uC74C`,
-        target: i2 + 1,
-        text: `${i2 + 1}/${total} \xB7 ${label} \xB7 ${left}\uC7A5 \uB0A8\uC74C`,
-        aria: `${i2 + 1}\uC7A5 ${label} \u2014 \uB2E4\uC74C \uC7A5 ${next}\uB85C`
-      };
-    }
-    return {
-      last: true,
-      dir: "top",
-      index: total,
-      total,
-      label,
-      next: list2[0] || "",
-      leftText: "\u2191 \uCC98\uC74C\uC73C\uB85C",
-      target: 0,
-      text: `${total}/${total} \xB7 ${label} \xB7 \u2191 \uCC98\uC74C\uC73C\uB85C`,
-      aria: `\uCC98\uC74C\uC73C\uB85C ${list2[0] || ""} \u2014 \uB9E8 \uC704\uB85C`
-    };
-  }
-  function cubePose(offset) {
-    const off = Number(offset) || 0;
-    const a2 = Math.abs(off);
-    const dir = off === 0 ? 0 : off < 0 ? -1 : 1;
-    if (a2 === 0) return { dx: 0, dy: -14, rot: 0, scale: 1.12, opacity: 1, z: 5, far: false };
-    if (a2 === 1) return { dx: dir * 76, dy: -6, rot: dir * 15, scale: 0.86, opacity: 0.95, z: 4, far: false };
-    if (a2 === 2) return { dx: dir * 122, dy: 22, rot: dir * 27, scale: 0.68, opacity: 0.55, z: 3, far: true };
-    return { dx: dir * 152, dy: 38, rot: dir * 34, scale: 0.52, opacity: 0.3, z: 2, far: true };
-  }
-  function cubeLabelOf(pg, i2) {
-    var _a, _b;
-    const cube = String(((_a = pg == null ? void 0 : pg.dataset) == null ? void 0 : _a.cube) || "").trim();
-    if (cube) return cube;
-    const label = String(((_b = pg == null ? void 0 : pg.dataset) == null ? void 0 : _b.label) || "").trim();
-    const first = label.split(/\s*·\s*/)[0].split(" ")[0];
-    return (first || `${i2 + 1}`).slice(0, 4);
-  }
-  function mountPaper(app2) {
-    var _a;
-    const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
-    const arc = document.getElementById("pt-arcbar");
-    const deck = document.getElementById("pt-cubedeck");
-    const cap = document.getElementById("pt-arccap");
-    if (!sc || !arc || !deck || !arc.classList.contains("on")) return;
-    const pages = Array.from(sc.querySelectorAll(".pt-pg"));
-    if (!pages.length) return;
-    const view = arc.dataset.arc || app2.tab || "me";
-    const labels = pages.map((pg, i2) => cubeLabelOf(pg, i2));
-    const lastPos = Math.max(0, pages.length - 1);
-    const escAttr = (s2) => String(s2 || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    deck.innerHTML = labels.map((label, i2) => {
-      const full = pages[i2].dataset.label || label;
-      return `<button type="button" class="pt-cube" data-act="jump-page" data-page="${i2}" data-tone="${i2 % 4}" aria-label="${i2 + 1}\uC7A5 ${escAttr(full)} \u2014 \uBC14\uB85C \uAC00\uAE30">${esc(label)}</button>`;
-    }).join("");
-    const cubes = Array.from(deck.querySelectorAll(".pt-cube"));
-    let cur = -1;
-    const topOf = (pg) => {
-      const scRect = sc.getBoundingClientRect();
-      return Math.max(0, Math.round(pg.getBoundingClientRect().top - scRect.top + sc.scrollTop));
-    };
-    const idxNow = () => {
-      const at2 = sc.scrollTop + 12;
-      let idx = 0;
-      for (let i2 = 0; i2 < pages.length; i2 += 1) {
-        if (topOf(pages[i2]) <= at2) idx = i2;
-      }
-      return Math.min(lastPos, Math.max(0, idx));
-    };
-    const renderArc = () => {
-      const idx = idxNow();
-      if (idx !== cur) {
-        cur = idx;
-        cubes.forEach((el3, i2) => {
-          const off = i2 - idx;
-          const p3 = cubePose(off);
-          el3.style.transform = `translate(-50%, 0) translate(${p3.dx}px, ${p3.dy}px) rotate(${p3.rot}deg) scale(${p3.scale})`;
-          el3.style.opacity = String(p3.opacity);
-          el3.style.zIndex = String(p3.z);
-          el3.classList.toggle("is-on", off === 0);
-          el3.classList.toggle("is-far", p3.far);
-          el3.setAttribute("aria-current", off === 0 ? "true" : "false");
-        });
-        if (cap) {
-          const st2 = arcNavState(labels, idx);
-          cap.textContent = st2.text;
-          cap.classList.toggle("is-last", st2.last);
-          cap.setAttribute("aria-label", st2.aria);
-        }
-      }
-      if (!app2.ui.paperPage) app2.ui.paperPage = {};
-      app2.ui.paperPage[view] = idx;
-    };
-    const onScroll = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(renderArc);
-    };
-    sc.addEventListener("scroll", onScroll, { passive: true });
-    const saved = Math.min(lastPos, ((_a = app2.ui.paperPage) == null ? void 0 : _a[view]) || 0);
-    if (saved) sc.scrollTop = topOf(pages[saved]);
-    renderArc();
-    window.addEventListener("resize", renderArc);
   }
   function paperPageIndex(app2) {
     const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");
@@ -17906,40 +16721,834 @@
     else sc.scrollTop = target;
   }
 
-  // src/ui/paperDetail.js
+  // src/ui/v15.js
   var es5 = (t2) => esc(safe(t2));
+  var WEEK = ["\uC77C", "\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0"];
+  var elLab2 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
+  var decMark5 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
+  var EL_BG2 = { \uBAA9: "#e8f3ec", \uD654: "#fdecec", \uD1A0: "#fdf3e2", \uAE08: "#f1f2f3", \uC218: "#e8f0fa" };
+  var EL_LINE2 = { \uBAA9: "#65a30d", \uD654: "#ef4444", \uD1A0: "#d97706", \uAE08: "#a8a29e", \uC218: "#38bdf8" };
+  var EL_INK2 = { \uBAA9: "#15803d", \uD654: "#b91c1c", \uD1A0: "#b45309", \uAE08: "#57534e", \uC218: "#1d4ed8" };
+  var GOD_LINE = { \uBE44\uAC81: "#65a30d", \uC2DD\uC0C1: "#ef4444", \uC7AC\uC131: "#d97706", \uAD00\uC131: "#a8a29e", \uC778\uC131: "#38bdf8" };
+  var ELS2 = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
+  var V15_TABS = [["me", "\uB098"], ["today", "\uC624\uB298"], ["chemi", "\uCF00\uBBF8"]];
+  var mdw = (date) => `${date.getMonth() + 1}.${date.getDate()} ${WEEK[date.getDay()]}`;
+  var detOpen = (app2, key) => {
+    var _a, _b;
+    return ((_b = (_a = app2.ui) == null ? void 0 : _a.detailsOpen) == null ? void 0 : _b[key]) ? " open" : "";
+  };
+  function tabbar2(tab) {
+    return `<nav class="v15-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${V15_TABS.map(([key, label]) => `<button type="button" role="tab" data-act="tab" data-tab="${key}" class="${tab === key ? "on" : ""}" aria-selected="${tab === key ? "true" : "false"}" aria-current="${tab === key ? "page" : "false"}"><span class="v15-tn">${label}</span></button>`).join("")}</nav>`;
+  }
+  var head = (title, sub = "") => `<header class="v15-head"><h1 class="v15-h1">${es5(title)}</h1>${sub ? `<span class="v15-head-sub">${es5(sub)}</span>` : ""}</header>`;
+  var row = (k2, v3) => v3 ? `<div class="v15-row"><b>${es5(k2)}</b><span>${es5(v3)}</span></div>` : "";
+  function tapRow(key, title, sub, extra = "") {
+    return `<button type="button" class="v15-taprow" data-act="detail" data-key="${es5(key)}"${extra}><b>${es5(title)}</b>${sub ? `<span>${es5(clip(sub, 70))}</span>` : ""}<i aria-hidden="true">\u203A</i></button>`;
+  }
+  function barRow(label, n2, max, color, note = "") {
+    const pct = n2 ? Math.max(6, Math.round(n2 / Math.max(1, max) * 100)) : 0;
+    return `<div class="v15-barline"><b>${es5(label)}</b><span class="v15-bar"><i style="width:${pct}%;background:${color}"></i></span><span class="v15-barn">${n2}${note ? ` \xB7 ${es5(note)}` : ""}</span></div>`;
+  }
+  function subDetails(app2, key, title, inner) {
+    return `<details class="v15-subdetails" data-dkey="${es5(key)}"${detOpen(app2, key)}><summary class="v15-subsum"><span>${es5(title)}</span><i class="v15-chev" aria-hidden="true">\u203A</i></summary><div class="v15-subbody">${inner}</div></details>`;
+  }
+  function ctaRow(kind) {
+    const k2 = ["today", "me", "todayChemi", "chemi"].includes(kind) ? kind : "chemi";
+    return `<div class="v15-cta-row" data-cta="${k2}">
+    <button type="button" class="v15-btn v15-btn-primary" data-act="share-image" data-kind="${k2}">\uACB0\uACFC \uC800\uC7A5</button>
+    <button type="button" class="v15-btn v15-btn-kakao" data-act="share-kakao" data-kind="${k2}">\uCE74\uD1A1 \uACF5\uC720</button>
+    <button type="button" class="v15-btn v15-btn-light" data-act="open-invite">\uCD08\uB300 \uB9C1\uD06C</button>
+  </div>`;
+  }
+  function onboardingView() {
+    return `<div class="v15-phone v15-onboard-phone">
+    <div class="v15-scroll" id="v15-scroll">
+      <main class="v15-main v15-onboard" data-v15tab="onboarding">
+        <div class="v15-brand">SAJU-CHEMI</div>
+        <h1 class="v15-onboard-h">\uB0B4 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br>\uC624\uB298 \uC6B4\uC138\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</h1>
+        <p class="v15-onboard-sub">\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uCD9C\uC0DD\uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
+        <form id="form-v15-onboard" class="v15-card v15-form" autocomplete="off" novalidate>
+          <div class="v15-field">
+            <label class="v15-label" for="me-name"><span>\uC774\uB984</span><em>\uC120\uD0DD \xB7 16\uC790\uAE4C\uC9C0</em></label>
+            <input class="v15-input" type="text" id="me-name" placeholder="\uC774\uB984 \uB610\uB294 \uBCC4\uBA85" maxlength="16" autocomplete="off" aria-label="\uC774\uB984 \uB610\uB294 \uBCC4\uBA85 (\uC120\uD0DD)"/>
+          </div>
+          <div class="v15-field" data-birth-field="me">
+            <div class="v15-label"><span data-cal-label>\uC0DD\uB144\uC6D4\uC77C</span>
+              <span class="v15-segsm" role="group" aria-label="\uC591\uB825 \uC74C\uB825" data-seg="me-cal">
+                <button type="button" data-act="cal" data-target="me" data-value="solar" class="on" aria-pressed="true">\uC591\uB825</button>
+                <button type="button" data-act="cal" data-target="me" data-value="lunar" aria-pressed="false">\uC74C\uB825</button>
+              </span>
+            </div>
+            <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="me-birth" placeholder="\uC608: 1992.05.14" maxlength="10" aria-label="\uC0DD\uB144\uC6D4\uC77C (\uC608: 1992.05.14)"/>
+            <span class="v15-segsm" role="group" aria-label="\uD3C9\uB2EC \uC724\uB2EC" data-leap-seg="me" hidden>
+              <button type="button" data-act="leap" data-target="me" data-value="0" class="on" aria-pressed="true">\uD3C9\uB2EC</button>
+              <button type="button" data-act="leap" data-target="me" data-value="1" aria-pressed="false">\uC724\uB2EC</button>
+            </span>
+            <input type="hidden" id="me-cal" value="solar"/>
+            <input type="hidden" id="me-leap" value="0"/>
+            <p class="birth-note hidden" id="me-cal-note" data-cal-note></p>
+          </div>
+          <div class="v15-field">
+            <div class="v15-label"><span>\uCD9C\uC0DD\uC2DC\uAC04</span><em>\uC120\uD0DD \xB7 \uBAA8\uB974\uBA74 \uBE44\uC6CC\uB3C4 \uB3FC\uC694</em></div>
+            <div class="v15-time">
+              <span class="v15-segsm" role="group" aria-label="\uC624\uC804 \uC624\uD6C4" data-seg="me-ampm">
+                <button type="button" data-act="ampm" data-target="me" data-value="AM" class="on" aria-pressed="true">\uC624\uC804</button>
+                <button type="button" data-act="ampm" data-target="me" data-value="PM" aria-pressed="false">\uC624\uD6C4</button>
+              </span>
+              <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="me-time" placeholder="\uC608: 0930" maxlength="5" aria-label="\uCD9C\uC0DD\uC2DC\uAC04 (\uC608: 0930)"/>
+              <button type="button" class="v15-ghost" data-act="time-none" data-target="me">\uC2DC\uAC04 \uBAA8\uB984</button>
+            </div>
+            <input type="hidden" id="me-ampm" value="AM"/>
+          </div>
+          <div class="v15-field">
+            <div class="v15-label"><span>\uC131\uBCC4</span><em>\uD544\uC218</em></div>
+            <span class="v15-segsm v15-segsm-wide" role="group" aria-label="\uC131\uBCC4" data-seg="me">
+              <button type="button" data-act="gender" data-target="me" data-value="F" aria-pressed="false">\uC5EC\uC131</button>
+              <button type="button" data-act="gender" data-target="me" data-value="M" aria-pressed="false">\uB0A8\uC131</button>
+            </span>
+            <input type="hidden" id="me-gender" value=""/>
+          </div>
+          <button type="submit" class="v15-btn v15-btn-primary v15-btn-lg">\uC624\uB298 \uC6B4\uC138 \uBCF4\uAE30</button>
+          <p class="v15-note">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uC785\uB825\uD55C \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>
+        </form>
+      </main>
+    </div>
+  </div>`;
+  }
+  function yesterdayDelta(app2) {
+    var _a;
+    try {
+      const base2 = app2.todayDate || /* @__PURE__ */ new Date();
+      const y2 = new Date(base2.getFullYear(), base2.getMonth(), base2.getDate() - 1);
+      const ys = todayScore(app2.me, computeTodayIljin(y2));
+      const diff = Number(((_a = app2.todayHub) == null ? void 0 : _a.score) || 0) - ys.score;
+      if (!Number.isFinite(diff)) return null;
+      if (diff === 0) return { dir: "same", text: "\uC5B4\uC81C\uC640 \uBE44\uC2B7" };
+      return { dir: diff > 0 ? "up" : "down", text: `\uC5B4\uC81C\uBCF4\uB2E4 ${diff > 0 ? "+" : ""}${diff}` };
+    } catch (e2) {
+      return null;
+    }
+  }
+  function todaySajuRows(app2) {
+    const t2 = app2.today || {};
+    const h2 = app2.todayHub || {};
+    const sd = app2.sajuDetail || {};
+    const f2 = app2.todayFortune || {};
+    const day = (sd.pillars || []).find((x2) => x2.isDay) || {};
+    const sEl = elLab2(t2.stemElement);
+    const bEl = elLab2(t2.branchElement);
+    const myEl = elLab2(sd.dayElement);
+    const dayBrEl = elLab2(day.branchElement);
+    const iljin = h2.iljinLabel || `${t2.stem || ""}${t2.branch || ""}\uC77C`;
+    const god = t2.stem && sd.stem ? tenGod(sd.stem, t2.stem) : "";
+    const br = t2.branch && day.branch ? branchRelation(t2.branch, day.branch) : f2.branchRel || "\uBB34\uAD00";
+    const brWord = {
+      \uC721\uD569: "\uC11C\uB85C \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uB04C\uB9AC\uB294 \uC0AC\uC774\uC608\uC694",
+      \uC0BC\uD569: "\uAC19\uC740 \uBC29\uD5A5\uC73C\uB85C \uD798\uC774 \uD655 \uBAA8\uC5EC\uC694",
+      \uBC18\uD569: "\uBC18\uCABD\uB9CC \uAC19\uC740 \uBC29\uD5A5\uC744 \uBD10\uC694",
+      \uD569: "\uC11C\uB85C \uBB36\uC774\uB294 \uC0AC\uC774\uC608\uC694",
+      \uCDA9: "\uC815\uBA74\uC73C\uB85C \uB9C8\uC8FC \uC11C \uBD80\uB52A\uD788\uB294 \uC0AC\uC774\uC608\uC694",
+      \uD615: "\uC11C\uB85C \uC608\uBBFC\uD574\uC9C0\uB294 \uC0AC\uC774\uC608\uC694",
+      \uD30C: "\uC2AC\uADF8\uBA38\uB2C8 \uC5B4\uAE0B\uB098\uAE30 \uC26C\uC6CC\uC694",
+      \uD574: "\uC18D\uC73C\uB85C \uC0C1\uD558\uAE30 \uC26C\uC6CC\uC694",
+      \uBB34\uAD00: "\uC11C\uB85C \uBD80\uB52A\uD788\uB294 \uB370\uAC00 \uC5C6\uC5B4 \uD638\uD761\uC774 \uD3B8\uD574\uC694"
+    };
+    return {
+      lead: `\uC624\uB298 ${iljin}\uC740 \uC704 \uAE00\uC790 ${t2.stem}(${sEl}) \uAE30\uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${myEl})\uC5D0\uAC8C '${f2.relationLabel || ""}' \uCABD\uC73C\uB85C \uB2FF\uC544\uC694. \uC544\uB798 \uAE00\uC790 ${t2.branch}(${bEl})\uB294 \uB0B4 \uC544\uB798 \uAE00\uC790 ${day.branch}(${dayBrEl})\uC640 ${brWord[br] || brWord.\uBB34\uAD00}.`,
+      rows: [
+        ["\uC624\uB298 \uAE30\uC6B4", `${iljin} \xB7 \uC704 ${t2.stem}(${sEl}) \xB7 \uC544\uB798 ${t2.branch}(${bEl})`],
+        ["\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${sd.stem}(${myEl}) \xB7 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790`],
+        ["\uB0B4 \uC544\uB798 \uAE00\uC790", `${day.branch}(${dayBrEl}) \xB7 \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uB294 \uAE00\uC790`],
+        ["\uC624\uB298 \uAC15\uD574\uC9C0\uB294 \uAE30\uBD84", `${godPlain(god)} \xB7 ${f2.relationLabel || ""}`],
+        ["\uC624\uB298\uC758 \uACB0", f2.elementLine || ""]
+      ].filter((x2) => x2[1])
+    };
+  }
+  function tenDayStrip(app2) {
+    const now = app2.todayDate || /* @__PURE__ */ new Date();
+    const cells = Array.from({ length: 10 }, (_2, i2) => {
+      const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i2);
+      const day = dayOf(app2.me, dt);
+      const tone = day.level === "good" ? "good" : day.level === "bad" || day.level === "caution" ? "care" : "";
+      const mark = tone === "good" ? "\u25CB" : tone === "care" ? "\u25B3" : "\xB7";
+      const label = `${dt.getMonth() + 1}\uC6D4 ${dt.getDate()}\uC77C ${WEEK[dt.getDay()]}\uC694\uC77C \xB7 ${day.score}\uC810`;
+      return `<button type="button" class="v15-daycell${i2 === 0 ? " today" : ""}${tone ? ` ${tone}` : ""}" data-act="v15-day" data-date="${day.date}" aria-label="${es5(label)}"><em>${WEEK[dt.getDay()]}</em><b>${dt.getDate()}</b><i aria-hidden="true">${mark}</i></button>`;
+    }).join("");
+    return `<div class="v15-daystrip">${cells}</div>`;
+  }
+  function todayView(app2) {
+    var _a, _b, _c, _d, _e2, _f;
+    const h2 = app2.todayHub;
+    const f2 = app2.todayFortune || {};
+    const r2 = app2.self || {};
+    const sd = app2.sajuDetail || {};
+    const now = app2.todayDate || /* @__PURE__ */ new Date();
+    const myName = ((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098";
+    const checks = ((_c = (((_b = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _b.items) || []).find((i2) => i2.key === "checks")) == null ? void 0 : _c.checks) || [];
+    const timeRows = ((_e2 = (((_d = h2.chapters.find((c2) => c2.key === "day")) == null ? void 0 : _d.items) || []).find((i2) => i2.key === "time")) == null ? void 0 : _e2.rows) || [];
+    const dec = h2.summary.decision || {};
+    const delta = yesterdayDelta(app2);
+    const lucky = f2.lucky || {};
+    const el3 = ((_f = app2.today) == null ? void 0 : _f.stemElement) || sd.dayElement || "\uC218";
+    const story = todaySelfStory(app2);
+    const scenes = todaySelfSceneDeck(app2);
+    const details = todaySelfDetailDeck(app2);
+    const pts = f2.points || [];
+    const saju = todaySajuRows(app2);
+    const dayItem = (k2) => {
+      var _a2;
+      return (((_a2 = h2.chapters.find((c2) => c2.key === "day")) == null ? void 0 : _a2.items) || []).find((i2) => i2.key === k2) || {};
+    };
+    const hero = `<section class="v15-card v15-hero" data-hero="today">
+    <div class="v15-hero-top">
+      <span class="v15-kicker">${es5(mdw(now))} \xB7 \uC624\uB298 \xB7 ${es5(h2.iljinLabel)}</span>
+      <span class="v15-pill" style="background:${EL_BG2[el3] || "#eef2f1"};color:${EL_INK2[el3] || "#0f766e"}">${es5(h2.tierWord)}</span>
+    </div>
+    <div class="v15-score-row">
+      <span class="v15-score">${h2.score}<small>\uC810</small></span>
+      ${delta ? `<span class="v15-delta ${delta.dir}">${es5(delta.text)}</span>` : ""}
+    </div>
+    <h2 class="v15-hero-h">${es5(h2.summary.headline || h2.summary.line)}</h2>
+    <p class="v15-hero-sub">${es5(h2.summary.line)}</p>
+    <div class="v15-hero-foot">
+      <span class="v15-tag">${decMark5(dec.code)} ${es5(dec.label)}</span>
+      <button type="button" class="v15-more" data-act="detail" data-key="today-energy">\uC624\uB298\uC758 \uAE30\uC6B4 \uB354 \uBCF4\uAE30 \u203A</button>
+    </div>
+  </section>`;
+    const checksCard = `<section class="v15-card v15-checks-card">
+    <div class="v15-k">\uC624\uB298 \uBC14\uB85C \uCC59\uAE38 3\uAC00\uC9C0</div>
+    <div class="v15-checks" data-hub-checklist>
+      ${checks.map((c2, i2) => {
+      var _a2, _b2;
+      return `<button type="button" class="v15-check${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${es5(c2.id)}" aria-pressed="${((_b2 = app2.checks) == null ? void 0 : _b2[c2.id]) ? "true" : "false"}"><i class="v15-num">${i2 + 1}</i><span>${es5(c2.text)}</span></button>`;
+    }).join("")}
+    </div>
+  </section>`;
+    const timeCard = `<section class="v15-card">
+    <div class="v15-k">\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24 \uAE30\uBD84</div>
+    <div class="v15-rows">${timeRows.map((t2) => row(t2.k, t2.v)).join("")}</div>
+    <button type="button" class="v15-more v15-more-b" data-act="open-flow-sheet">\uC2DC\uAC04\uB300 \uB354 \uBCF4\uAE30 \u203A</button>
+  </section>`;
+    const luckyCard = `<section class="v15-card">
+    <div class="v15-k">\uD589\uC6B4 3\uC885</div>
+    <div class="v15-lucky-grid">
+      <div class="v15-lucky-i"><i class="v15-swatch" style="background:${es5(lucky.colorHex || "#e5e7eb")}"></i><b>\uC0C9</b><span>${es5(lucky.color || "\u2013")}</span></div>
+      <div class="v15-lucky-i"><b>\uBC29\uD5A5</b><span>${es5(lucky.direction || "\u2013")}</span></div>
+      <div class="v15-lucky-i"><b>\uC7A5\uC18C</b><span>${es5(lucky.place || "\u2013")}</span></div>
+    </div>
+    <div class="v15-lucky-time"><b>\uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04</b><span>${es5(h2.golden || "\u2013")}</span></div>
+    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-lucky">\uD589\uC6B4 3\uC885 \uC790\uC138\uD788 \u203A</button>
+  </section>`;
+    const more = `<details class="v15-card v15-details" data-dkey="today-more"${detOpen(app2, "today-more")}>
+    <summary class="v15-sum"><span>\uC790\uC138\uD55C \uD480\uC774 \uBCF4\uAE30</span><i class="v15-chev" aria-hidden="true">\u203A</i></summary>
+    <div class="v15-dbody">
+      <div class="v15-sec">
+        <div class="v15-k">\uC624\uB298 \uB0B4 \uD558\uB8E8 \uC804\uCCB4 \uC774\uC57C\uAE30</div>
+        <p class="v15-p">${es5(story)}</p>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uC624\uB298 \uC77C \xB7 \uB3C8 \xB7 \uC0AC\uB78C</div>
+        <div class="v15-rows">${pts.map((x2) => row(x2.k, x2.v)).join("")}</div>
+        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-areas">\uC77C\xB7\uB3C8\xB7\uC0AC\uB78C \uB354 \uBCF4\uAE30 \u203A</button>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74</div>
+        <div class="v15-taprows">${scenes.map((s2) => tapRow(s2.key, s2.title, s2.sub)).join("")}</div>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 6\uAC00\uC9C0</div>
+        <div class="v15-taprows">${details.map((s2) => tapRow(s2.key, s2.title, s2.teaser)).join("")}</div>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uC55E\uC73C\uB85C 10\uC77C</div>
+        ${tenDayStrip(app2)}
+        <p class="v15-note">\u25CB \uC88B\uC740 \uB0A0 \xB7 \u25B3 \uC870\uC2EC\uD560 \uB0A0 \xB7 \uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0 \uD480\uC774\uAC00 \uC5F4\uB824\uC694</p>
+      </div>
+      ${subDetails(app2, "today-saju", "\uC624\uB298\uC758 \uC0AC\uC8FC \uD480\uC774", `<p class="v15-p">${es5(saju.lead)}</p><div class="v15-rows">${saju.rows.map(([k2, v3]) => row(k2, v3)).join("")}</div>`)}
+      <div class="v15-sec">
+        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-quote">\uC624\uB298\uC758 \uD55C\uB9C8\uB514 \xB7 \uBD80\uC801 \uBCF4\uAE30 \u203A</button>
+      </div>
+    </div>
+  </details>`;
+    return `${head("\uC624\uB298", `${es5(mdw(now))} \xB7 ${es5(myName)}`)}
+    ${hero}
+    ${checksCard}
+    ${timeCard}
+    ${luckyCard}
+    ${more}
+    ${ctaRow("today")}
+    <p class="v15-footnote">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>
+    <nav class="v15-seolinks" aria-label="\uC0AC\uC8FC \uAC00\uC774\uB4DC">
+      <a href="./today/">\uC624\uB298\uC758 \uC0AC\uC8FC \uC6B4\uC138</a><span aria-hidden="true">\xB7</span>
+      <a href="./couple/">\uCEE4\uD50C \uC0AC\uC8FC \uAD81\uD569</a><span aria-hidden="true">\xB7</span>
+      <a href="./work/">\uC9C1\uC7A5 \uB3D9\uB8CC \uCF00\uBBF8</a><span aria-hidden="true">\xB7</span>
+      <a href="./friend/">\uCE5C\uAD6C \uCF00\uBBF8</a>
+    </nav>`;
+  }
+  function meView(app2) {
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z;
+    const r2 = app2.self || {};
+    const sd = app2.sajuDetail || {};
+    const st2 = app2.state.me || {};
+    const day = (sd.pillars || []).find((p3) => p3.isDay) || {};
+    const stemImg = STEM_IMAGE[day.stem] || {};
+    const salCore = ((_a = sd.sinsal) == null ? void 0 : _a.core) || [];
+    const salSecond = ((_b = sd.sinsal) == null ? void 0 : _b.second) || [];
+    const maxGod = Math.max(1, ...(sd.godBars || []).map((b2) => b2.n));
+    const godBars = (sd.godBars || []).map((b2) => barRow(b2.label, b2.n, maxGod, GOD_LINE[b2.group] || "#0f766e")).join("");
+    const salChips = [
+      ...salCore.map((s2) => `<span class="v15-chip on">${es5(salPlain(s2.name))}</span>`),
+      ...salSecond.map((s2) => `<span class="v15-chip">${es5(salPlain(s2.name))}</span>`)
+    ].join("");
+    const order = ["hour", "day", "month", "year"];
+    const byKey = Object.fromEntries((sd.pillars || []).map((p3) => [p3.key, p3]));
+    const pillarCells = order.map((k2) => {
+      const p3 = byKey[k2];
+      if (!p3) {
+        return `<button type="button" class="v15-pil is-empty" data-act="pillar-sheet" data-key="${k2}"><span>\uB54C \uAE30\uB465</span><b>?</b><em>\uC2DC\uAC04 \uBAA8\uB984</em></button>`;
+      }
+      return `<button type="button" class="v15-pil${p3.isDay ? " is-day" : ""}" data-act="pillar-sheet" data-key="${k2}"><span>${es5(p3.label)}</span><b>${es5(p3.stemHanja)}${es5(p3.branchHanja)}</b><em>${es5(p3.stem)}${es5(p3.branch)} \xB7 ${es5(godPlain(p3.stemGod))}</em></button>`;
+    }).join("");
+    const pillarRows = ["year", "month", "day", "hour"].map((k2) => {
+      var _a2;
+      const p3 = (_a2 = sd.panels) == null ? void 0 : _a2[k2];
+      const names = p3 && !p3.empty ? (p3.rows || []).map((x2) => x2.name).filter(Boolean).join(" \xB7 ") : "\uC2DC\uAC04 \uBAA8\uB984";
+      return `<button type="button" class="v15-taprow" data-act="pillar-sheet" data-key="${k2}"><b>${es5(p3 && !p3.empty ? p3.label : "\uB54C \uAE30\uB465")}</b><span>${es5(names)}</span><i aria-hidden="true">\u203A</i></button>`;
+    }).join("");
+    const maxEl = Math.max(1, ...(sd.bars || []).map((b2) => b2.n));
+    const elBars = (sd.bars || []).map((b2) => {
+      const over = (sd.overflowing || []).includes(b2.e);
+      const empty = (sd.emptyEls || []).includes(b2.e) && b2.n <= 1;
+      const note = empty ? "\uBE44\uC5B4 \uC788\uC5B4\uC694" : over ? "\uB118\uCE58\uB294 \uAE30\uC6B4" : "";
+      return barRow(b2.label, b2.n, maxEl, EL_LINE2[b2.e], note);
+    }).join("");
+    const fitBits = String(((_c = sd.geukguk) == null ? void 0 : _c.fit) || "").split(" \xB7 ").filter(Boolean);
+    const cur = (_d = sd.daeun) == null ? void 0 : _d.current;
+    const daeunList = ((_e2 = sd.daeun) == null ? void 0 : _e2.list) || [];
+    const daeunChips = daeunList.slice(0, 8).map((x2) => {
+      const on = cur && x2.startAge === cur.startAge;
+      return `<span class="v15-chip${on ? " on" : ""}">${x2.startAge}~${x2.endAge} ${es5(x2.ganzhi || "")}</span>`;
+    }).join("");
+    const year = sd.year || {};
+    const profile = `<section class="v15-card v15-profile" data-v15profile>
+    <span class="v15-ava" style="background:${EL_BG2[sd.dayElement] || "#eef2f1"}">${es5(initials(st2.name || "\uB098"))}</span>
+    <span class="v15-profile-info"><b>${es5(st2.name || "\uB098")}</b><span>${es5(birthLabel(st2))} \xB7 ${st2.gender === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131"} \xB7 ${st2.cal === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"}</span></span>
+    <button type="button" class="v15-btn v15-btn-light v15-btn-sm" data-act="open-edit-me">\uC218\uC815</button>
+  </section>`;
+    const hero = `<section class="v15-card v15-hero" data-hero="me">
+    <div class="v15-hero-top"><span class="v15-kicker">\uD0C0\uACE0\uB09C \uACB0 \xB7 ${es5(day.stem || "")}${es5(day.branch || "")} \xB7 ${es5(stemImg.image || "")}</span><span class="v15-pill">${es5(((_f = r2.character) == null ? void 0 : _f.tag) || "")}</span></div>
+    <h2 class="v15-hero-h">${es5(((_g = r2.character) == null ? void 0 : _g.nickname) || "")}</h2>
+    <p class="v15-hero-sub">${es5(((_h = r2.character) == null ? void 0 : _h.fact) || "")}</p>
+    <div class="v15-2box v15-2box-gap">
+      <div class="v15-mini v15-mini-text"><b>\uAC15\uC810</b><span>${es5(((_i = sd.strong) == null ? void 0 : _i.text) || "")}</span></div>
+      <div class="v15-mini v15-mini-text"><b>\uC870\uC2EC</b><span>${es5(((_j = sd.weak) == null ? void 0 : _j.text) || "")}</span></div>
+    </div>
+    <div class="v15-rows v15-mt">
+      ${row("\uD0C0\uACE0\uB09C \uACB0", (_k = sd.geukguk) == null ? void 0 : _k.plain)}
+      ${row("\uADE0\uD615", (_l = sd.strength) == null ? void 0 : _l.plain)}
+    </div>
+    <div class="v15-hero-foot"><span class="v15-tag">${es5(((_m = r2.balance) == null ? void 0 : _m.label) || "")}</span><button type="button" class="v15-more" data-act="detail" data-key="me-ilju">\uB0A0 \uAE30\uB465 \uD480\uC774 \u203A</button></div>
+  </section>`;
+    const traits = `<section class="v15-card" data-v15traits>
+    <div class="v15-k">\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5</div>
+    <div class="v15-bars">${godBars}</div>
+    <p class="v15-note v15-mt">${es5(sd.godTopLabel || "")} \uCABD\uC774 \uC81C\uC77C \uB450\uAEBC\uC6CC\uC694</p>
+    ${r2.innate ? `<p class="v15-p v15-mt">${es5(r2.innate)}</p>` : ""}
+    <div class="v15-chips v15-mt">${salChips || '<span class="v15-chip">\uB208\uC5D0 \uB744\uB294 \uD2B9\uC9D5\uC740 \uC5C6\uC5B4\uC694</span>'}</div>
+    ${salCore[0] ? `<p class="v15-note">${es5(salCore[0].plain || "")}</p>` : ""}
+  </section>`;
+    const dPillars = subDetails(app2, "me-pillars", "\uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790", `
+    <div class="v15-pillars">${pillarCells}</div>
+    <div class="v15-rows v15-mt">
+      ${row("\uD0C0\uACE0\uB09C \uACB0", (_n = sd.geukguk) == null ? void 0 : _n.plain)}
+      ${row("\uADE0\uD615", (_o = sd.strength) == null ? void 0 : _o.plain)}
+      ${row("\uC798 \uB9DE\uB294 \uC77C", fitBits.slice(0, 2).join(" \xB7 ") || ((_p = sd.geukguk) == null ? void 0 : _p.plain))}
+    </div>
+    <p class="v15-note v15-mt">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>
+    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="me-daystem">\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \uC790\uC138\uD788 \u203A</button>
+  `);
+    const dInner = subDetails(app2, "me-inner", "\uB0B4 \uC548\uC758 4\uAC00\uC9C0 \uC131\uD5A5", `
+    <div class="v15-taprows">${pillarRows}</div>
+    <p class="v15-note">\uAE30\uB465\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC758 \uC131\uD5A5 \uD480\uC774\uAC00 \uC5F4\uB824\uC694</p>
+  `);
+    const dEl = subDetails(app2, "me-elements", "\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC", `
+    <div class="v15-bars">${elBars}</div>
+    <div class="v15-rows v15-mt">
+      ${row("\uB109\uB109\uD55C \uAE30\uC6B4", `${((_q = sd.strong) == null ? void 0 : _q.label) || ""} \u2014 ${((_r = sd.strong) == null ? void 0 : _r.text) || ""}`)}
+      ${row("\uBE44\uB294 \uAE30\uC6B4", `${((_s = sd.weak) == null ? void 0 : _s.label) || ""} \u2014 ${((_t = sd.weak) == null ? void 0 : _t.text) || ""}`)}
+    </div>
+    <div class="v15-2box v15-2box-gap v15-mt">
+      <div class="v15-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_u = sd.yongsin) == null ? void 0 : _u.label) || "")}</span></div>
+      <div class="v15-mini"><b>\uC798 \uB9DE\uB294 \uC77C</b><span>${es5(fitBits[0] || ((_v = sd.geukguk) == null ? void 0 : _v.plain) || "")}</span></div>
+    </div>
+    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="me-element">\uAE30\uC6B4\uACFC \uC131\uD5A5 \uC790\uC138\uD788 \u203A</button>
+  `);
+    const dDaeun = subDetails(app2, "me-daeun", "10\uB144 \uD070 \uC6B4", `
+    ${cur ? `<div class="v15-mini v15-mini-text"><b>\uC9C0\uAE08 \uD070 \uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138</b><span>${es5(cur.ganzhi || "")} \xB7 ${es5(godPlain(cur.stemGod))} \uD070 \uC6B4</span><p class="v15-note">${es5(clip(cur.tip || ((_w = sd.strength) == null ? void 0 : _w.desc) || "", 90))}</p></div>` : `<p class="v15-note">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694</p><button type="button" class="v15-more v15-more-b" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30 \u203A</button>`}
+    ${daeunChips ? `<div class="v15-chips v15-mt">${daeunChips}</div>` : ""}
+    <div class="v15-rows v15-mt">
+      ${row(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${year.label || ""}`, clip(year.head || year.body || "", 90))}
+      ${row("\uC774\uB2EC", `${Array.isArray((_x = sd.month) == null ? void 0 : _x.pillar) ? sd.month.pillar.join("") : ((_y = sd.month) == null ? void 0 : _y.pillar) || ""} \xB7 ${godPlain((_z = sd.month) == null ? void 0 : _z.stemGod) || ""}`)}
+    </div>
+    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="me-daeun">\uD070 \uC6B4 \uC790\uC138\uD788 \u203A</button>
+  `);
+    return `${head("\uB098", `${es5(st2.name || "\uB098")}\uC758 \uC0AC\uC8FC`)}
+    ${profile}
+    ${hero}
+    ${traits}
+    ${dPillars}
+    ${dInner}
+    ${dEl}
+    ${dDaeun}
+    ${ctaRow("me")}
+    <button type="button" class="v15-resetme" data-act="v15-reset-me">\uB0B4 \uC815\uBCF4 \uC9C0\uC6B0\uACE0 \uB2E4\uC2DC \uB123\uAE30</button>
+    <p class="v15-footnote">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>`;
+  }
+  function partnerFormHtml(app2) {
+    const dr = app2.ui.draftPartner || {};
+    const rel = RELATIONS.includes(dr.relation) ? dr.relation : "";
+    const cal = "solar";
+    return `<form id="form-v15-add-partner" class="v15-form" autocomplete="off" novalidate>
+    <div class="v15-field">
+      <label class="v15-label" for="np-name"><span>\uC0C1\uB300 \uC774\uB984</span><em>16\uC790\uAE4C\uC9C0</em></label>
+      <input class="v15-input" type="text" id="np-name" placeholder="\uC608: \uC9C0\uC740" maxlength="16" autocomplete="off"/>
+    </div>
+    <div class="v15-field">
+      <label class="v15-label" for="np-relation"><span>\uAD00\uACC4</span><em>13\uC885 \xB7 \uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</em></label>
+      ${relationSelectHtml({ value: rel, act: "relation-select", target: "np", id: "np-relation", cls: "v15-select", placeholder: "\uAD00\uACC4\uB97C \uACE8\uB77C \uC8FC\uC138\uC694" })}
+    </div>
+    <div class="v15-field" data-birth-field="np">
+      <div class="v15-label"><span data-cal-label>\uC0DD\uB144\uC6D4\uC77C</span>
+        <span class="v15-segsm" role="group" aria-label="\uC591\uB825 \uC74C\uB825" data-seg="np-cal">
+          <button type="button" data-act="cal" data-target="np" data-value="solar" class="on" aria-pressed="true">\uC591\uB825</button>
+          <button type="button" data-act="cal" data-target="np" data-value="lunar" aria-pressed="false">\uC74C\uB825</button>
+        </span>
+      </div>
+      <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="np-birth" placeholder="\uC608: 1990.07.02" maxlength="10"/>
+      <span class="v15-segsm" role="group" aria-label="\uD3C9\uB2EC \uC724\uB2EC" data-leap-seg="np" hidden>
+        <button type="button" data-act="leap" data-target="np" data-value="0" class="on" aria-pressed="true">\uD3C9\uB2EC</button>
+        <button type="button" data-act="leap" data-target="np" data-value="1" aria-pressed="false">\uC724\uB2EC</button>
+      </span>
+      <input type="hidden" id="np-cal" value="${cal}"/>
+      <input type="hidden" id="np-leap" value="0"/>
+      <p class="birth-note hidden" id="np-cal-note" data-cal-note></p>
+    </div>
+    <div class="v15-field">
+      <div class="v15-label"><span>\uCD9C\uC0DD\uC2DC\uAC04</span><em>\uC120\uD0DD \xB7 \uBAA8\uB974\uBA74 \uBE44\uC6CC\uB3C4 \uB3FC\uC694</em></div>
+      <div class="v15-time">
+        <span class="v15-segsm" role="group" aria-label="\uC624\uC804 \uC624\uD6C4" data-seg="np-ampm">
+          <button type="button" data-act="ampm" data-target="np" data-value="AM" class="on" aria-pressed="true">\uC624\uC804</button>
+          <button type="button" data-act="ampm" data-target="np" data-value="PM" aria-pressed="false">\uC624\uD6C4</button>
+        </span>
+        <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="np-time" placeholder="\uC608: 0930" maxlength="5"/>
+        <button type="button" class="v15-ghost" data-act="time-none" data-target="np">\uC2DC\uAC04 \uBAA8\uB984</button>
+      </div>
+      <input type="hidden" id="np-ampm" value="AM"/>
+    </div>
+    <div class="v15-field">
+      <div class="v15-label"><span>\uC131\uBCC4</span><em>\uD544\uC218</em></div>
+      <span class="v15-segsm v15-segsm-wide" role="group" aria-label="\uC131\uBCC4" data-seg="np">
+        <button type="button" data-act="gender" data-target="np" data-value="F" aria-pressed="false">\uC5EC\uC131</button>
+        <button type="button" data-act="gender" data-target="np" data-value="M" aria-pressed="false">\uB0A8\uC131</button>
+      </span>
+      <input type="hidden" id="np-gender" value=""/>
+    </div>
+    <button type="submit" class="v15-btn v15-btn-primary v15-btn-lg">\uCF00\uBBF8 \uBCF4\uAE30</button>
+  </form>`;
+  }
+  function partnerPickerHtml(app2) {
+    const people = app2.people || [];
+    const rows2 = people.map((p3) => {
+      var _a, _b;
+      const score = (_b = (_a = app2.scores) == null ? void 0 : _a[p3.id]) == null ? void 0 : _b.score;
+      return `<button type="button" class="v15-person" data-act="v15-pick" data-id="${es5(p3.id)}">
+      <span class="v15-ava" style="background:${EL_BG2[p3.dayElement] || "#eef2f1"}">${es5(initials(p3.name))}</span>
+      <span class="v15-pinfo"><b>${es5(p3.name)}</b><span>${es5(relationOf(p3))} \xB7 ${es5(birthLabel(p3.raw || p3))}</span></span>
+      <span class="v15-pscore">${score != null ? score : "\u2013"}<i>\uC624\uB298</i></span>
+    </button>`;
+    }).join("");
+    return `<section class="v15-card" data-v15picker>
+    <div class="v15-k">\uB204\uAD6C\uC640\uC758 \uCF00\uBBF8\uB97C \uBCFC\uAE4C\uC694?</div>
+    <div class="v15-people">${rows2}</div>
+    <button type="button" class="v15-btn v15-btn-light v15-cta-mt" data-act="open-add">+ \uC0C8 \uC0AC\uB78C \uCD94\uAC00</button>
+  </section>`;
+  }
+  function pairTodaySajuRows(app2, v3) {
+    const { pair: pair2, a: a2, b: b2, daily } = v3;
+    const t2 = app2.today || {};
+    const h2 = app2.todayHub || {};
+    const sEl = elLab2(t2.stemElement);
+    const bEl = elLab2(t2.branchElement);
+    const iljin = h2.iljinLabel || daily.iljinLabel || `${t2.stem || ""}${t2.branch || ""}\uC77C`;
+    const josa4 = (w2, wf, wo) => {
+      const s2 = String(w2 || "").trim();
+      const c2 = s2.charCodeAt(s2.length - 1);
+      const fin = c2 >= 44032 && c2 <= 55203 ? (c2 - 44032) % 28 : 0;
+      if (wf === "\uC73C\uB85C" && fin === 8) return wo;
+      return fin ? wf : wo;
+    };
+    return {
+      lead: `\uC624\uB298 ${iljin}\uC740 \uC704 \uAE00\uC790 ${t2.stem}(${sEl}) \uAE30\uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${a2.dayStem}(${elLab2(a2.dayElement)})\uC5D0\uAC8C ${daily.godA}, ${b2.name}\uC758 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${b2.dayStem}(${elLab2(b2.dayElement)})\uC5D0\uAC8C ${daily.godB}${josa4(daily.godB, "\uC73C\uB85C", "\uB85C")} \uB4E4\uC5B4\uC640\uC694. \uC544\uB798 \uAE00\uC790 ${t2.branch}(${bEl})\uB294 \uC544\uB798 \uAE00\uC790\uB85C \uB0B4 \uCABD ${a2.dayBranch}(${elLab2(a2.dayBranchElement)})\uC5D0 ${daily.brA}, ${b2.name} \uCABD ${b2.dayBranch}(${elLab2(b2.dayBranchElement)})\uC5D0 ${daily.brB} \uCABD\uC774\uC5D0\uC694.`,
+      rows: [
+        ["\uC624\uB298 \uAE30\uC6B4", `${iljin} \xB7 \uC704 ${t2.stem}(${sEl}) \xB7 \uC544\uB798 ${t2.branch}(${bEl})`],
+        ["\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${a2.dayStem}(${elLab2(a2.dayElement)}) \xB7 \uC624\uB298 ${daily.godA}`],
+        [`${b2.name}\uC758 \uAE00\uC790`, `${b2.dayStem}(${elLab2(b2.dayElement)}) \xB7 \uC624\uB298 ${daily.godB}`],
+        ["\uB0B4 \uC544\uB798 \uAE00\uC790", `${a2.dayBranch}(${elLab2(a2.dayBranchElement)}) \xB7 \uC624\uB298 ${daily.brA}`],
+        [`${b2.name}\uC758 \uC544\uB798 \uAE00\uC790`, `${b2.dayBranch}(${elLab2(b2.dayBranchElement)}) \xB7 \uC624\uB298 ${daily.brB}`],
+        ["\uB450 \uC0AC\uB78C \uC0AC\uC774", `${pair2.elementLine || ""} \xB7 ${b2.name}${josa4(b2.name, "\uC740", "\uB294")} \uB0B4\uAC8C ${godPlain(pair2.tenGod || "")}`]
+      ].filter((x2) => x2[1])
+    };
+  }
+  function baseSajuRows(v3) {
+    const { pair: pair2, a: a2, b: b2 } = v3;
+    const josa4 = (w2, wf, wo) => {
+      const s2 = String(w2 || "").trim();
+      const c2 = s2.charCodeAt(s2.length - 1);
+      const fin = c2 >= 44032 && c2 <= 55203 ? (c2 - 44032) % 28 : 0;
+      if (wf === "\uC73C\uB85C" && fin === 8) return wo;
+      return fin ? wf : wo;
+    };
+    const brWord = {
+      \uC721\uD569: "\uC11C\uB85C \uC790\uC5F0\uC2A4\uB7FD\uAC8C \uB04C\uB9AC\uB294 \uC0AC\uC774\uC608\uC694",
+      \uC0BC\uD569: "\uAC19\uC740 \uBC29\uD5A5\uC73C\uB85C \uD798\uC774 \uD655 \uBAA8\uC5EC\uC694",
+      \uBC18\uD569: "\uBC18\uCABD\uB9CC \uAC19\uC740 \uBC29\uD5A5\uC744 \uBD10\uC694",
+      \uD569: "\uC11C\uB85C \uBB36\uC774\uB294 \uC0AC\uC774\uC608\uC694",
+      \uCDA9: "\uC815\uBA74\uC73C\uB85C \uB9C8\uC8FC \uC11C \uBD80\uB52A\uD788\uB294 \uC0AC\uC774\uC608\uC694",
+      \uD615: "\uC11C\uB85C \uC608\uBBFC\uD574\uC9C0\uB294 \uC0AC\uC774\uC608\uC694",
+      \uD30C: "\uC2AC\uADF8\uBA38\uB2C8 \uC5B4\uAE0B\uB098\uAE30 \uC26C\uC6CC\uC694",
+      \uD574: "\uC18D\uC73C\uB85C \uC0C1\uD558\uAE30 \uC26C\uC6CC\uC694",
+      \uBB34\uAD00: "\uC11C\uB85C \uBD80\uB52A\uD788\uB294 \uB370\uAC00 \uC5C6\uC5B4 \uD638\uD761\uC774 \uD3B8\uD574\uC694"
+    };
+    return {
+      lead: `\uB098 ${a2.dayStem}(${elLab2(a2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${a2.dayBranch}(${elLab2(a2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790\uC640 ${b2.name} ${b2.dayStem}(${elLab2(b2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${b2.dayBranch}(${elLab2(b2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790\uC758 \uAD81\uD569\uC774\uC5D0\uC694. ${pair2.elementLine || ""}. ${b2.name}${josa4(b2.name, "\uC740", "\uB294")} \uB0B4\uAC8C '${godPlain(pair2.tenGod || "")}'${josa4(godPlain(pair2.tenGod || ""), "\uC73C\uB85C", "\uB85C")} \uB4E4\uC5B4\uC640\uC694.`,
+      rows: [
+        ["\uB098", `${a2.dayStem}(${elLab2(a2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${a2.dayBranch}(${elLab2(a2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790`],
+        [b2.name, `${b2.dayStem}(${elLab2(b2.dayElement)}) \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 \xB7 ${b2.dayBranch}(${elLab2(b2.dayBranchElement)}) \uC544\uB798 \uAE00\uC790`],
+        ["\uAE30\uC6B4", pair2.elementLine || ""],
+        ["\uC544\uB798 \uAE00\uC790", `${RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation} \xB7 ${brWord[pair2.branchRelation] || ""}`],
+        ["\uC624\uB298 \uC131\uD5A5", `${b2.name}${josa4(b2.name, "\uC740", "\uB294")} \uB0B4\uAC8C ${godPlain(pair2.tenGod || "")}`],
+        ["\uAE30\uBCF8 \uCF00\uBBF8", `${pair2.score}\uC810 \xB7 ${pair2.band.label}`]
+      ].filter((x2) => x2[1])
+    };
+  }
+  function pairBaseBar(app2, v3) {
+    const { a: a2, b: b2 } = v3;
+    const maxA = Math.max(1, ...ELS2.map((e2) => {
+      var _a;
+      return ((_a = a2.elementCount) == null ? void 0 : _a[e2]) || 0;
+    }));
+    const maxB = Math.max(1, ...ELS2.map((e2) => {
+      var _a;
+      return ((_a = b2.elementCount) == null ? void 0 : _a[e2]) || 0;
+    }));
+    const maxBoth = Math.max(maxA, maxB, 1);
+    return ELS2.map((e2) => {
+      var _a, _b;
+      const na = ((_a = a2.elementCount) == null ? void 0 : _a[e2]) || 0;
+      const nb = ((_b = b2.elementCount) == null ? void 0 : _b[e2]) || 0;
+      return `<div class="v15-two-bar">
+      <b>${es5(elLab2(e2))}</b>
+      <span class="v15-bar"><i style="width:${na ? Math.max(6, Math.round(na / maxBoth * 100)) : 0}%;background:${EL_LINE2[e2]}"></i></span>
+      <span class="v15-barn">${na}</span>
+      <span class="v15-barn v15-barn-2">${nb}</span>
+      <span class="v15-bar v15-bar-soft"><i style="width:${nb ? Math.max(6, Math.round(nb / maxBoth * 100)) : 0}%;background:${EL_LINE2[e2]};opacity:.45"></i></span>
+    </div>`;
+    }).join("");
+  }
+  function chemiTodayHtml(app2, v3) {
+    var _a, _b, _c;
+    const { pair: pair2, a: a2, b: b2, rel, daily, golden, avoidHour, mode } = v3;
+    const now = app2.todayDate || /* @__PURE__ */ new Date();
+    const sh = daily.scoreShift || {};
+    const deltaText = sh.dir === "up" ? `\uAE30\uBCF8 ${sh.base} \u2192 \uC624\uB298 ${sh.today} \xB7 +${sh.diff}` : sh.dir === "down" ? `\uAE30\uBCF8 ${sh.base} \u2192 \uC624\uB298 ${sh.today} \xB7 ${sh.diff}` : `\uAE30\uBCF8 \uAD81\uD569\uACFC \uBE44\uC2B7`;
+    const acts = [
+      { k: "\uC624\uB298 \uD574\uBCFC \uAC83", v: daily.action || "" },
+      { k: "\uC624\uB298 \uD53C\uD560 \uAC83", v: daily.avoidText || daily.avoidTwo || "" },
+      { k: "\uBA3C\uC800 \uAC74\uB12C \uB9D0", v: daily.opener || "" }
+    ].filter((x2) => x2.v);
+    const story = pairDayStory(app2, v3);
+    const basicDeck = basicDeckOf(app2, v3, { topic: daily.topic });
+    const detailDeck = detailDeckOf(app2, v3);
+    const saju = pairTodaySajuRows(app2, v3);
+    const modeRows = mode === "work" ? daily.workRows : daily.lifeRows;
+    const timeLabels = {
+      \uC0C1\uC0AC: { best: "\uBCF4\uACE0\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uB9D0 \uC544\uAEF4\uC57C \uD560 \uB54C" },
+      \uB3D9\uB8CC: { best: "\uC77C\uD560 \uB54C \uC798 \uB9DE\uB294 \uB54C", worst: "\uC5C5\uBB34\uB85C \uBD80\uB52A\uD788\uB294 \uB54C" },
+      \uBD80\uD558\uC9C1\uC6D0: { best: "\uB9D0 \uAC78\uAE30 \uC88B\uC740 \uB54C", worst: "\uD53C\uB4DC\uBC31 \uD53C\uD560 \uB54C" },
+      \uAC70\uB798\uCC98: { best: "\uC5F0\uB77D\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uC870\uAC74\uC774 \uC5B4\uAE0B\uB098\uB294 \uB54C" },
+      \uC378: { best: "\uC5F0\uB77D\uC774 \uB2FF\uB294 \uB54C", worst: "\uB2F5\uC7A5\uC774 \uB2A6\uB294 \uB54C" },
+      \uC5F0\uC778: { best: "\uB9C8\uC74C\uC774 \uC5F4\uB9AC\uB294 \uB54C", worst: "\uBD80\uB52A\uD788\uAE30 \uC26C\uC6B4 \uB54C" },
+      \uBC30\uC6B0\uC790: { best: "\uB9D0\uC774 \uD1B5\uD558\uB294 \uB54C", worst: "\uD53C\uACE4\uC774 \uC62C\uB77C\uC624\uB294 \uB54C" },
+      \uBD80\uBAA8\uB2D8: { best: "\uD1B5\uD654\uAC00 \uC774\uC5B4\uC9C0\uB294 \uB54C", worst: "\uB9D0\uC774 \uC5B4\uAE0B\uB098\uB294 \uB54C" },
+      "\uD615\uC81C\xB7\uC790\uB9E4": { best: "\uC5F0\uB77D\uC774 \uB2FF\uB294 \uB54C", worst: "\uD2F0\uACA9\uD0DC\uACA9\uD558\uB294 \uB54C" },
+      "\uC7A5\uC778\xB7\uC7A5\uBAA8": { best: "\uC778\uC0AC\uB4DC\uB9AC\uAE30 \uC88B\uC740 \uB54C", worst: "\uC870\uC2EC\uD574\uC57C \uD560 \uB54C" },
+      \uC2DC\uBD80\uBAA8\uB2D8: { best: "\uC5F0\uB77D \uC62C\uB9AC\uAE30 \uC88B\uC740 \uB54C", worst: "\uB208\uCE58 \uBCF4\uC774\uB294 \uB54C" },
+      \uCE5C\uCC99: { best: "\uC548\uBD80\uD558\uAE30 \uC88B\uC740 \uB54C", worst: "\uC5B4\uC0C9\uD574\uC9C0\uAE30 \uC26C\uC6B4 \uB54C" },
+      \uCE5C\uAD6C: { best: "\uBD84\uC704\uAE30 \uC88B\uC740 \uB54C", worst: "\uB18D\uB2F4\uC774 \uC138\uC9C0\uB294 \uB54C" }
+    };
+    const tl = timeLabels[rel] || timeLabels.\uCE5C\uAD6C;
+    const modeTabs = (() => {
+      const work = ["\uC0C1\uC0AC", "\uB3D9\uB8CC", "\uBD80\uD558\uC9C1\uC6D0", "\uAC70\uB798\uCC98"];
+      if (work.includes(rel)) return [["work", "\uC77C\uD560 \uB54C"], ["life", "\uC0AC\uC11D\uC5D0\uC11C"]];
+      if (["\uC378", "\uC5F0\uC778", "\uBC30\uC6B0\uC790"].includes(rel)) return [["life", "\uC0AC\uC11D\uC5D0\uC11C"], ["work", "\uB9C8\uC8FC \uC549\uC558\uC744 \uB54C"]];
+      return [["life", "\uD3B8\uD558\uAC8C"], ["work", "\uC608\uC758 \uAC16\uCDB0\uC11C"]];
+    })();
+    const hero = `<section class="v15-card v15-hero" data-hero="today-us">
+    <div class="v15-hero-top">
+      <span class="v15-kicker">${es5(mdw(now))} \xB7 ${es5(daily.pageLabel || "\uC624\uB298 \uC6B0\uB9AC")} \xB7 ${es5(rel)}</span>
+      <span class="v15-pill">${es5(((_a = pair2.todayBand) == null ? void 0 : _a.label) || "")}</span>
+    </div>
+    <div class="v15-score-row">
+      <span class="v15-score">${pair2.todayScore}<small>\uC810</small></span>
+      <span class="v15-delta ${sh.dir || "same"}">${es5(deltaText)}</span>
+    </div>
+    <h2 class="v15-hero-h">${es5(daily.head)}</h2>
+    <p class="v15-hero-sub">${es5(daily.lineQuote || daily.scoreWhy)}</p>
+    <div class="v15-hero-foot">
+      <span class="v15-tag">${es5(a2.name)} \xD7 ${es5(b2.name)}</span>
+      <button type="button" class="v15-more" data-act="detail" data-key="chemi-today">\uC624\uB298 \uC628\uB3C4\uCC28 \uB354 \uBCF4\uAE30 \u203A</button>
+    </div>
+  </section>`;
+    const actsCard = `<section class="v15-card" data-v15acts>
+    <div class="v15-k">\uC624\uB298 \uBC14\uB85C \uCC59\uAE38 3\uAC00\uC9C0</div>
+    <div class="v15-checks">
+      ${acts.map((x2, i2) => `<div class="v15-check v15-check-ro"><i class="v15-num">${i2 + 1}</i><span><b>${es5(x2.k)}</b> ${es5(x2.v)}</span></div>`).join("")}
+    </div>
+  </section>`;
+    const states = `<div class="v15-2box" data-v15states>
+    <div class="v15-mini"><b>\uB0B4 \uC0C1\uD0DC \xB7 ${es5(a2.name)}</b><span>${es5(((_b = daily.tempA) == null ? void 0 : _b.word) || "")}</span><em>${es5(daily.godA || "")}</em></div>
+    <div class="v15-mini"><b>\uC0C1\uB300 \uC0C1\uD0DC \xB7 ${es5(b2.name)}</b><span>${es5(((_c = daily.tempB) == null ? void 0 : _c.word) || "")}</span><em>${es5(daily.godB || "")}</em></div>
+  </div>`;
+    const more = `<details class="v15-card v15-details" data-dkey="chemi-today-more"${detOpen(app2, "chemi-today-more")}>
+    <summary class="v15-sum"><span>\uC790\uC138\uD55C \uD480\uC774 \uBCF4\uAE30</span><i class="v15-chev" aria-hidden="true">\u203A</i></summary>
+    <div class="v15-dbody">
+      <div class="v15-sec">
+        <div class="v15-k">\uC624\uB298 \uB458 \uC0AC\uC774 \uD558\uB8E8 \uC774\uC57C\uAE30</div>
+        <p class="v15-p">${es5(story)}</p>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uC624\uB298 \uD575\uC2EC \uC694\uC57D</div>
+        <div class="v15-rows">
+          ${row("\uC88B\uC740 \uB300\uD654 \uC2DC\uAC04", golden || daily.timeLabel)}
+          ${row("\uD53C\uD560 \uAC83", daily.avoidText || daily.avoidTwo)}
+          ${row("\uC628\uB3C4\uCC28", daily.gapWord)}
+          ${row("\uC9C0\uAE08 \uAE30\uC6B4", daily.bondsText)}
+        </div>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74</div>
+        <div class="v15-taprows">${basicDeck.map((x2, i2) => tapRow(`basic-${i2 + 1}`, x2.title, x2.sub || x2.big || x2.mid || "")).join("")}</div>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">${es5(familyMetaOf(rel).heading || "\uB458 \uC0AC\uC774 \uC18D\uC0AC\uC815")} 6\uAC00\uC9C0</div>
+        <div class="v15-taprows">${detailDeck.map((x2) => tapRow(x2.key, x2.title, x2.teaser)).join("")}</div>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC</div>
+        <div class="v15-chips">${modeTabs.map(([k2, l2]) => `<button type="button" class="v15-chip${mode === k2 ? " on" : ""}" data-act="pair-mode" data-key="${k2}" aria-pressed="${mode === k2}">${l2}</button>`).join("")}</div>
+        <div class="v15-rows v15-mt">
+          ${row(tl.best, golden || daily.planSide)}
+          ${row(tl.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D")}
+          ${modeRows.map((r2) => row(r2.k, r2.v)).join("")}
+        </div>
+        <div class="v15-rows v15-mt">
+          ${row(a2.name, String(daily.talkA || "").replace(new RegExp(`^${String(a2.name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*(\uB2D8\uC740|\uB2D8\uAED8\uB294|\uB2D8\uAED8|\uCABD\uC740|\uCABD \uB9D0\uD22C\uB294)?\\s*`), ""))}
+          ${row(b2.name, String(daily.talkB || "").replace(new RegExp(`^${String(b2.name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*(\uB2D8\uC740|\uB2D8\uAED8\uB294|\uB2D8\uAED8|\uCABD\uC740|\uCABD \uB9D0\uD22C\uB294)?\\s*`), ""))}
+        </div>
+        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-chemi-mode">\uAD00\uACC4 \uBAA8\uB4DC \uC790\uC138\uD788 \u203A</button>
+      </div>
+      ${subDetails(app2, "chemi-today-saju", "\uC624\uB298 \uB458\uC758 \uC0AC\uC8FC \uD480\uC774", `<p class="v15-p">${es5(saju.lead)}</p><div class="v15-rows">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>`)}
+    </div>
+  </details>`;
+    return `${hero}${actsCard}${states}${more}${ctaRow("todayChemi")}`;
+  }
+  function chemiBaseHtml(app2, v3) {
+    var _a, _b, _c;
+    const { pair: pair2, a: a2, b: b2, rel, fitPoint, point, fightPoint, rem, voice } = v3;
+    const tags2 = (pair2.chips || []).slice(0, 3).map((t2) => String(t2).replace(/^#/, "").replace(/_/g, " "));
+    const saju = baseSajuRows(v3);
+    const fitText = fitPoint || point || "";
+    const remRows = [
+      ["\uD53C\uD560 \uB9D0", (rem.mines || [])[0] || ""],
+      ["\uAC74\uB12C \uB9D0", rem.opener || ""],
+      ["\uAE30\uBD84 \uD480\uAE30", ((_a = rem.praise) == null ? void 0 : _a.say) || ""],
+      ["\uC5B4\uC6B8\uB9AC\uB294 \uACF3", rem.place || ""]
+    ].filter((x2) => x2[1]);
+    const hero = `<section class="v15-card v15-hero" data-hero="base">
+    <div class="v15-hero-top">
+      <span class="v15-kicker">${es5(a2.name)} \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 \uAE30\uBCF8 \uAD81\uD569</span>
+      <span class="v15-pill">${es5(pair2.band.label)}</span>
+    </div>
+    <div class="v15-score-row">
+      <span class="v15-score">${pair2.score}<small>\uC810</small></span>
+      ${pair2.score >= 80 ? '<span class="v15-delta up">\uC544\uC8FC \uC798 \uB9DE\uB294 \uC0AC\uC774</span>' : ""}
+    </div>
+    <h2 class="v15-hero-h">${es5(pair2.nickname || pair2.band.label)}</h2>
+    <p class="v15-hero-sub">${es5(pair2.band.line)}</p>
+    <div class="v15-hero-foot">
+      <span class="v15-tag">${es5(((_b = pair2.how) == null ? void 0 : _b.badge) || ((_c = pair2.how) == null ? void 0 : _c.label) || "")}</span>
+      <button type="button" class="v15-more" data-act="detail" data-key="chemi-us">\uC6B0\uB9AC \uCF00\uBBF8 \uB354 \uBCF4\uAE30 \u203A</button>
+    </div>
+    <div class="v15-chips v15-mt">${tags2.map((t2) => `<span class="v15-chip">#${es5(t2)}</span>`).join("")}</div>
+  </section>`;
+    const fitFight = `<div class="v15-2box" data-v15fitfight>
+    <button type="button" class="v15-mini v15-mini-tap v15-mini-good" data-act="detail" data-key="chemi-fit"><b>\uC798 \uB9DE\uB294 \uC810</b><span>${es5(clip(fitText, 90))}</span></button>
+    <button type="button" class="v15-mini v15-mini-tap v15-mini-warn" data-act="detail" data-key="chemi-fight"><b>\uBD80\uB52A\uD788\uB294 \uC810</b><span>${es5(clip(fightPoint, 90))}</span></button>
+  </div>`;
+    const remedy = `<section class="v15-card" data-v15remedy>
+    <div class="v15-k">\uC2E4\uC804 \uCC98\uBC29</div>
+    <div class="v15-rows">${remRows.map(([k2, val]) => row(k2, val)).join("")}</div>
+    <button type="button" class="v15-more v15-more-b" data-act="open-prescription">\uCC98\uBC29 \uC790\uC138\uD788 \u203A</button>
+  </section>`;
+    const more = `<details class="v15-card v15-details" data-dkey="chemi-base-more"${detOpen(app2, "chemi-base-more")}>
+    <summary class="v15-sum"><span>\uC790\uC138\uD55C \uD480\uC774 \uBCF4\uAE30</span><i class="v15-chev" aria-hidden="true">\u203A</i></summary>
+    <div class="v15-dbody">
+      <div class="v15-sec">
+        <div class="v15-k">\uC810\uC218 \uAD6C\uC131</div>
+        <div class="v15-rows">
+          ${row("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${a2.dayStem} \xB7 ${b2.dayStem} \u2192 ${pair2.stemLine || pair2.stemRelation}`)}
+          ${row("\uC544\uB798 \uAE00\uC790", `${a2.dayBranch} \xB7 ${b2.dayBranch} \u2192 ${RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation}`)}
+          ${row("\uAE30\uC6B4", pair2.elementLine || "")}
+        </div>
+        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="chemi-score">\uC810\uC218 \uAD6C\uC131 \uC790\uC138\uD788 \u203A</button>
+      </div>
+      <div class="v15-sec">
+        <div class="v15-k">\uAE30\uC6B4\uC758 \uACB0 \xB7 \uB098 vs ${es5(b2.name)}</div>
+        <div class="v15-twobars">${pairBaseBar(app2, v3)}</div>
+        <p class="v15-note v15-mt">\uAC01 \uAE30\uC6B4\uC758 \uAC1C\uC218\uB97C \uB098\uC640 ${es5(b2.name)} \uC21C\uC11C\uB85C \uB098\uB780\uD788 \uBE44\uAD50\uD588\uC5B4\uC694</p>
+      </div>
+      ${subDetails(app2, "chemi-base-saju", "\uAE30\uBCF8 \uAD81\uD569 \uC0AC\uC8FC \uD480\uC774", `<p class="v15-p">${es5(saju.lead)}</p><div class="v15-rows">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>`)}
+      <div class="v15-sec">
+        <div class="v15-k">\uC6B0\uB9AC \uC0AC\uC774 \uD55C \uC904</div>
+        <p class="v15-p">${es5(voiceLabelFor(rel, pair2.score) || pair2.tag || "")}</p>
+      </div>
+    </div>
+  </details>`;
+    return `${hero}${fitFight}${remedy}${more}${ctaRow("chemi")}`;
+  }
+  function chemiView(app2) {
+    var _a;
+    const seg = app2.ui.chemiSeg === "base" ? "base" : "today";
+    const now = app2.todayDate || /* @__PURE__ */ new Date();
+    const meName = ((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098";
+    const people = app2.people || [];
+    const pair2 = app2.pair;
+    const b2 = (pair2 == null ? void 0 : pair2.b) || null;
+    const segSwitch = `<div class="v15-seg" role="tablist" aria-label="\uCF00\uBBF8 \uBCF4\uAE30">
+    <button type="button" role="tab" data-act="v15-seg" data-seg="today" class="${seg === "today" ? "on" : ""}" aria-selected="${seg === "today" ? "true" : "false"}">\uC624\uB298 \uC6B0\uB9AC</button>
+    <button type="button" role="tab" data-act="v15-seg" data-seg="base" class="${seg === "base" ? "on" : ""}" aria-selected="${seg === "base" ? "true" : "false"}">\uAE30\uBCF8 \uAD81\uD569</button>
+  </div>`;
+    const pairBar = pair2 ? `<div class="v15-card v15-pairbar" data-v15pairbar>
+        <span class="v15-pair-name">${es5(meName)} <i>\xD7</i> ${es5(b2.name)} <em>(${es5(relationOf(b2))})</em></span>
+        <button type="button" class="v15-pairbtn" data-act="v15-pair-sheet" aria-label="\uC0C1\uB300\uC640 \uAD00\uACC4 \uBC14\uAFB8\uAE30">\uC0C1\uB300\xB7\uAD00\uACC4 \uBC14\uAFB8\uAE30 \u25BE</button>
+      </div>` : `<button type="button" class="v15-card v15-pairbar v15-pairbar-empty" data-act="v15-pair-sheet" data-v15pairbar>
+        <span class="v15-pair-name">${es5(meName)} <i>\xD7</i> <em>\uC0C1\uB300\uB97C \uACE8\uB77C \uC8FC\uC138\uC694</em></span>
+        <span class="v15-pairbtn">\uC0C1\uB300\xB7\uAD00\uACC4 \uBC14\uAFB8\uAE30 \u25BE</span>
+      </button>`;
+    let body = "";
+    if (!pair2) {
+      if (!people.length) {
+        body = `<section class="v15-card" data-v15partner-entry>
+        <div class="v15-k">\uC0C1\uB300 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74 \uC624\uB298 \uC6B0\uB9AC \uCF00\uBBF8\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</div>
+        <p class="v15-note v15-mb">\uAD00\uACC4\uB294 13\uC885 \uC911\uC5D0\uC11C \uACE0\uB974\uBA74 \uADF8 \uAD00\uACC4 \uB9D0\uD22C\uB85C \uBB38\uAD6C\uAC00 \uBC14\uB00C\uC5B4\uC694. \uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
+        ${partnerFormHtml(app2)}
+      </section>`;
+      } else {
+        body = partnerPickerHtml(app2);
+      }
+    } else {
+      let v3 = null;
+      try {
+        v3 = pairView(app2);
+      } catch (e2) {
+        v3 = null;
+      }
+      if (!v3) {
+        body = `<section class="v15-card"><div class="v15-k">\uCF00\uBBF8\uB97C \uACC4\uC0B0\uD558\uC9C0 \uBABB\uD588\uC5B4\uC694</div><p class="v15-note">\uC0C1\uB300\uB97C \uB2E4\uC2DC \uACE8\uB77C \uC8FC\uC138\uC694.</p></section>`;
+      } else if (seg === "base") {
+        body = chemiBaseHtml(app2, v3);
+      } else {
+        body = chemiTodayHtml(app2, v3);
+      }
+    }
+    const sub = pair2 ? `${es5(meName)} \xD7 ${es5(b2.name)} \xB7 ${es5(mdw(now))}` : `${es5(meName)} \xB7 ${es5(mdw(now))}`;
+    return `${head("\uCF00\uBBF8", sub)}
+    ${segSwitch}
+    ${pairBar}
+    ${body}
+    <p class="v15-footnote">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>`;
+  }
+  function sheetPairManagerHtml(app2) {
+    var _a;
+    const people = app2.people || [];
+    const curId = ((_a = app2.state.lastPair) == null ? void 0 : _a.bId) || "";
+    const rows2 = people.map((p3) => {
+      var _a2, _b;
+      const score = (_b = (_a2 = app2.scores) == null ? void 0 : _a2[p3.id]) == null ? void 0 : _b.score;
+      const on = p3.id === curId;
+      return `<div class="v15-pm-row${on ? " on" : ""}" data-pm-id="${es5(p3.id)}">
+      <button type="button" class="v15-pm-pick" data-act="v15-pick-person" data-id="${es5(p3.id)}" aria-label="${es5(p3.name)} \uCF00\uBBF8 \uBCF4\uAE30">
+        <span class="v15-ava" style="background:${EL_BG2[p3.dayElement] || "#eef2f1"}">${es5(initials(p3.name))}</span>
+        <span class="v15-pinfo"><b>${es5(p3.name)}${on ? " \xB7 \uBCF4\uACE0 \uC788\uB294 \uC911" : ""}</b><span>${es5(birthLabel(p3.raw || p3))} \xB7 \uC624\uB298 ${score != null ? score : "\u2013"}\uC810</span></span>
+        <span class="v15-pm-go" aria-hidden="true">\u203A</span>
+      </button>
+      <div class="v15-pm-tools">
+        ${relationSelectHtml({ value: relationOf(p3), act: "rel-change", idData: es5(p3.id), cls: "v15-select v15-select-sm", aria: `${p3.name} \uAD00\uACC4 \uBC14\uAFB8\uAE30` })}
+        <button type="button" class="v15-iconbtn" data-act="open-edit-person" data-id="${es5(p3.id)}">\uC218\uC815</button>
+        <button type="button" class="v15-iconbtn danger" data-act="v15-remove-person" data-id="${es5(p3.id)}">\uC0AD\uC81C</button>
+      </div>
+    </div>`;
+    }).join("");
+    return `<h2>\uC0C1\uB300\xB7\uAD00\uACC4 \uBC14\uAFB8\uAE30</h2>
+    <p class="sub">\uBCF4\uACE0 \uC2F6\uC740 \uC0AC\uB78C\uC744 \uACE0\uB974\uAC70\uB098, \uC0C8 \uC0AC\uB78C\uC744 \uCD94\uAC00\uD574\uC694. \uAD00\uACC4\uB294 13\uC885 \uC911\uC5D0\uC11C \uACE0\uB974\uBA74 \uB9D0\uD22C\uAC00 \uBC14\uB00C\uC5B4\uC694.</p>
+    <div class="v15-pm-list">${rows2 || '<p class="v15-note">\uC544\uC9C1 \uC800\uC7A5\uD55C \uC0AC\uB78C\uC774 \uC5C6\uC5B4\uC694. \uC544\uB798\uC5D0\uC11C \uC0C8 \uC0AC\uB78C\uC744 \uCD94\uAC00\uD574 \uC8FC\uC138\uC694.</p>'}</div>
+    <div class="v15-cta-row v15-cta-mt">
+      <button type="button" class="v15-btn v15-btn-primary" data-act="open-add">+ \uC0C8 \uC0AC\uB78C \uCD94\uAC00</button>
+      <button type="button" class="v15-btn v15-btn-light" data-act="close-sheet">\uB2EB\uAE30</button>
+    </div>`;
+  }
+  function renderV15(app2) {
+    var _a, _b;
+    if (!((_b = (_a = app2.state) == null ? void 0 : _a.me) == null ? void 0 : _b.birth)) return onboardingView();
+    const tab = ["me", "today", "chemi"].includes(app2.tab) ? app2.tab : "today";
+    const body = tab === "today" ? todayView(app2) : tab === "me" ? meView(app2) : chemiView(app2);
+    return `<div class="v15-phone"><div class="v15-scroll" id="v15-scroll"><main class="v15-main v15-${tab}" data-v15tab="${tab}">${body}</main></div>${tabbar2(tab)}</div>`;
+  }
+
+  // src/ui/paperDetail.js
+  var es6 = (t2) => esc(safe(t2));
   var elLab3 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
   var EL_LINE3 = { \uBAA9: "#65a30d", \uD654: "#ef4444", \uD1A0: "#d97706", \uAE08: "#a8a29e", \uC218: "#38bdf8" };
-  var block = (label, inner, style = "") => `<div class="pd-b"${style ? ` style="${style}"` : ""}>` + (label ? `<div class="pd-k">${es5(label)}</div>` : "") + inner + "</div>";
-  var v2 = (t2, cls = "") => `<div class="pd-v${cls ? ` ${cls}` : ""}">${es5(t2)}</div>`;
-  var p2 = (t2, dim = false) => t2 ? `<p class="pd-p${dim ? " dim" : ""}">${es5(t2)}</p>` : "";
-  var q2 = (t2) => t2 ? `<p class="pd-q">\u201C${es5(t2)}\u201D</p>` : "";
+  var block = (label, inner, style = "") => `<div class="pd-b"${style ? ` style="${style}"` : ""}>` + (label ? `<div class="pd-k">${es6(label)}</div>` : "") + inner + "</div>";
+  var v2 = (t2, cls = "") => `<div class="pd-v${cls ? ` ${cls}` : ""}">${es6(t2)}</div>`;
+  var p2 = (t2, dim = false) => t2 ? `<p class="pd-p${dim ? " dim" : ""}">${es6(t2)}</p>` : "";
+  var q2 = (t2) => t2 ? `<p class="pd-q">\u201C${es6(t2)}\u201D</p>` : "";
   var rows = (items) => {
     const list2 = (items || []).filter((x2) => x2 && x2[0] && x2[1]);
     if (!list2.length) return "";
-    return `<div class="pd-rows">${list2.map(([k2, val]) => `<div class="pd-row"><span class="pd-rk">${es5(k2)}</span><span class="pd-rv">${es5(val)}</span></div>`).join("")}</div>`;
+    return `<div class="pd-rows">${list2.map(([k2, val]) => `<div class="pd-row"><span class="pd-rk">${es6(k2)}</span><span class="pd-rv">${es6(val)}</span></div>`).join("")}</div>`;
   };
   var list = (items) => {
     const l2 = (items || []).filter(Boolean);
-    return l2.length ? `<ul class="pd-list">${l2.map((t2) => `<li>${es5(t2)}</li>`).join("")}</ul>` : "";
+    return l2.length ? `<ul class="pd-list">${l2.map((t2) => `<li>${es6(t2)}</li>`).join("")}</ul>` : "";
   };
   var tags = (items) => {
     const l2 = (items || []).filter(Boolean);
-    return l2.length ? `<div class="pd-tags">${l2.map((t2) => `<span class="pt-chip">${es5(t2)}</span>`).join("")}</div>` : "";
+    return l2.length ? `<div class="pd-tags">${l2.map((t2) => `<span class="pt-chip">${es6(t2)}</span>`).join("")}</div>` : "";
   };
-  var hand2 = (t2) => t2 ? `<span class="pd-hand">${es5(t2)}</span>` : "";
+  var hand2 = (t2) => t2 ? `<span class="pd-hand">${es6(t2)}</span>` : "";
   var close = '<button type="button" class="btn ghost mt8" data-act="close-sheet">\uB2EB\uAE30</button>';
   var bars = (items) => {
     const max = Math.max(1, ...items.map((x2) => x2.n));
-    return `<div class="pd-bars">${items.map((x2) => `<div class="pd-bar"><b>${es5(x2.k)}</b><i style="width:${x2.n ? Math.round(8 + x2.n / max * 68) : 4}px;background:${x2.n ? x2.color || "#a8a29e" : "#d6d3d1"}"></i><span>${x2.n}${x2.note ? ` \xB7 ${es5(x2.note)}` : ""}</span></div>`).join("")}</div>`;
+    return `<div class="pd-bars">${items.map((x2) => `<div class="pd-bar"><b>${es6(x2.k)}</b><i style="width:${x2.n ? Math.round(8 + x2.n / max * 68) : 4}px;background:${x2.n ? x2.color || "#a8a29e" : "#d6d3d1"}"></i><span>${x2.n}${x2.note ? ` \xB7 ${es6(x2.note)}` : ""}</span></div>`).join("")}</div>`;
   };
-  var decMark5 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
+  var decMark6 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   var item = (h2, ch, k2) => {
     var _a, _b;
     return ((_b = (_a = ((h2 == null ? void 0 : h2.chapters) || []).find((c2) => c2.key === ch)) == null ? void 0 : _a.items) == null ? void 0 : _b.find((i2) => i2.key === k2)) || {};
   };
   var whyBlock = (text) => text ? block("\uC0AC\uC8FC \uD480\uC774", p2(text), "background:#f7fbf2") : "";
-  var whyLine = (text) => text ? `<p class="pd-why"><b>\uC0AC\uC8FC\uB85C \uBCF4\uBA74</b> ${es5(text)}</p>` : "";
+  var whyLine = (text) => text ? `<p class="pd-why"><b>\uC0AC\uC8FC\uB85C \uBCF4\uBA74</b> ${es6(text)}</p>` : "";
   var elCount2 = (sd, e2) => {
     var _a, _b;
     return Number((_b = (_a = ((sd == null ? void 0 : sd.bars) || []).find((b2) => b2.e === e2)) == null ? void 0 : _a.n) != null ? _b : 0);
@@ -17949,12 +17558,12 @@
     const c2 = s2.charCodeAt(s2.length - 1);
     return c2 >= 44032 && c2 <= 55203 ? (c2 - 44032) % 28 : 0;
   };
-  var josaPart4 = (w2, withFinal, withoutFinal) => {
+  var josaPart3 = (w2, withFinal, withoutFinal) => {
     const fin = finalOf3(w2);
     if (withFinal === "\uC73C\uB85C" && fin === 8) return withoutFinal;
     return fin !== 0 ? withFinal : withoutFinal;
   };
-  var josa3 = (w2, withFinal, withoutFinal) => `${w2}${josaPart4(w2, withFinal, withoutFinal)}`;
+  var josa3 = (w2, withFinal, withoutFinal) => `${w2}${josaPart3(w2, withFinal, withoutFinal)}`;
   function todayEnergy(app2) {
     const h2 = app2.todayHub;
     const f2 = app2.todayFortune || {};
@@ -17966,12 +17575,12 @@
     const tBranchEl = elLab3(t2 == null ? void 0 : t2.branchElement);
     const dayName = `${day.stem || ""}${day.branch || ""}`;
     return `<h2>\uC624\uB298\uC758 \uAE30\uC6B4</h2>
-    <p class="sub">${es5(h2.dateLabel)} \xB7 ${es5(h2.iljinLabel)} \xB7 ${es5(h2.elementLabel || `${tStemEl} \uAE30\uC6B4`)}</p>
-    ${hand2(`${h2.tierWord} \xB7 ${h2.score}\uC810 \xB7 ${decMark5(dec.code)} ${dec.label || ""}`)}
+    <p class="sub">${es6(h2.dateLabel)} \xB7 ${es6(h2.iljinLabel)} \xB7 ${es6(h2.elementLabel || `${tStemEl} \uAE30\uC6B4`)}</p>
+    ${hand2(`${h2.tierWord} \xB7 ${h2.score}\uC810 \xB7 ${decMark6(dec.code)} ${dec.label || ""}`)}
     ${block("\uC624\uB298 \uD55C \uC904", v2(h2.summary.headline || h2.summary.line) + p2(h2.summary.line) + p2(f2.elementLine, true))}
-    ${block("\uC624\uB298\uC758 \uAE30\uC6B4\uC774 \uD558\uB294 \uC77C", v2(`${tStemEl} \xB7 ${(t2 == null ? void 0 : t2.stem) || ""}${(t2 == null ? void 0 : t2.branch) || ""}\uC77C`) + p2(f2.elementImage) + p2(`\uC704 \uAE00\uC790 ${t2 == null ? void 0 : t2.stem}(${tStemEl})${josaPart4(tStemEl, "\uC740", "\uB294")} \uC624\uB298\uC758 \uAC89, \uC544\uB798 \uAE00\uC790 ${t2 == null ? void 0 : t2.branch}(${tBranchEl})${josaPart4(tBranchEl, "\uC740", "\uB294")} \uC18D\uC774\uC5D0\uC694. \uC774 \uB450 \uAE00\uC790\uAC00 \uB0B4 \uB0A0 \uAE30\uB465 ${dayName}${josaPart4(dayName, "\uACFC", "\uC640")} \uB9CC\uB098 \uC624\uB298 \uD558\uB8E8\uC758 \uACF5\uAE30\uAC00 \uB9CC\uB4E4\uC5B4\uC838\uC694.`))}
+    ${block("\uC624\uB298\uC758 \uAE30\uC6B4\uC774 \uD558\uB294 \uC77C", v2(`${tStemEl} \xB7 ${(t2 == null ? void 0 : t2.stem) || ""}${(t2 == null ? void 0 : t2.branch) || ""}\uC77C`) + p2(f2.elementImage) + p2(`\uC704 \uAE00\uC790 ${t2 == null ? void 0 : t2.stem}(${tStemEl})${josaPart3(tStemEl, "\uC740", "\uB294")} \uC624\uB298\uC758 \uAC89, \uC544\uB798 \uAE00\uC790 ${t2 == null ? void 0 : t2.branch}(${tBranchEl})${josaPart3(tBranchEl, "\uC740", "\uB294")} \uC18D\uC774\uC5D0\uC694. \uC774 \uB450 \uAE00\uC790\uAC00 \uB0B4 \uB0A0 \uAE30\uB465 ${dayName}${josaPart3(dayName, "\uACFC", "\uC640")} \uB9CC\uB098 \uC624\uB298 \uD558\uB8E8\uC758 \uACF5\uAE30\uAC00 \uB9CC\uB4E4\uC5B4\uC838\uC694.`))}
     ${block("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", p2(item(h2, "day", "week").body))}
-    ${block("\uC624\uB298 \uACB0\uC815", v2(`${decMark5(dec.code)} ${dec.label}`) + p2(dec.why))}
+    ${block("\uC624\uB298 \uACB0\uC815", v2(`${decMark6(dec.code)} ${dec.label}`) + p2(dec.why))}
     ${block("\uC810\uC218 \uC77D\uB294 \uBC95", p2(scoreCalm(h2.score)))}
     ${block("\uC624\uB298 \uB9C8\uC8FC\uD55C \uAE00\uC790", rows([
       ["\uC624\uB298 \uAE30\uC6B4", `${(t2 == null ? void 0 : t2.stem) || ""}${(t2 == null ? void 0 : t2.branch) || ""}\uC77C \xB7 ${tStemEl}/${tBranchEl}`],
@@ -17987,7 +17596,7 @@
     const h2 = app2.todayHub;
     const pts = f2.points || [];
     return `<h2>\uBD84\uC57C\uBCC4 \uC6B4\uC138</h2>
-    <p class="sub">${es5(h2.dateLabel)} \xB7 ${es5(f2.tierLabel || h2.tierWord)} \xB7 ${h2.score}\uC810</p>
+    <p class="sub">${es6(h2.dateLabel)} \xB7 ${es6(f2.tierLabel || h2.tierWord)} \xB7 ${h2.score}\uC810</p>
     ${hand2(`${f2.relationLabel || "\uC624\uB298"} \xB7 \uBD84\uC57C\uB9C8\uB2E4 \uCC59\uAE38 \uAC83 \uD558\uB098\uC529`)}
     ${pts.map((x2) => block(x2.k, p2(x2.v))).join("")}
     ${close}`;
@@ -18003,7 +17612,7 @@
     const sd = app2.sajuDetail;
     const t2 = app2.today || {};
     return `<h2>\uC624\uB298 \uC870\uC2EC\uD560 \uAC83</h2>
-    <p class="sub">${es5(h2.dateLabel)} \xB7 ${es5(dec.label)} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0</p>
+    <p class="sub">${es6(h2.dateLabel)} \xB7 ${es6(dec.label)} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0</p>
     ${hand2("\uC774 \uD558\uB098\uB9CC \uD53C\uD558\uBA74 \uD558\uB8E8\uAC00 \uD3B8\uD574\uC838\uC694")}
     ${block("\uD53C\uD560 \uC2E4\uC218", v2(h2.summary.mistake) + p2(`\uC624\uB298\uC740 '${dec.label || ""}' \uCABD\uC774\uB77C, \uD3C9\uC18C\uBCF4\uB2E4 \uB9D0\uACFC \uD310\uB2E8\uC774 \uC55E\uC11C\uAE30 \uC26C\uC6CC\uC694.`), "background:#fee2e2")}
     ${block("\uBAB8\uC774 \uBA3C\uC800 \uBCF4\uB0B4\uB294 \uC2E0\uD638", v2((sw == null ? void 0 : sw.label) || "") + p2((sw == null ? void 0 : sw.tip) || h2.summary.line))}
@@ -18011,7 +17620,7 @@
     ${block("\uADF8\uB798\uB3C4 \uAE09\uD558\uBA74 \uC774\uB807\uAC8C", list(DAY_CHECK[level]))}
     ${checks.length ? block("\uC624\uB298 \uCC59\uAE38 \uAC83", checks.map((c2) => {
       var _a2;
-      return `<button class="chk${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${c2.id}"><span class="box" aria-hidden="true"></span><span class="tx">${es5(c2.text)}</span></button>`;
+      return `<button class="chk${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${c2.id}"><span class="box" aria-hidden="true"></span><span class="tx">${es6(c2.text)}</span></button>`;
     }).join("")) : ""}
     ${block("\uBC94\uC704\uB97C \uC881\uD600 \uB450\uBA74", p2(CALM.calendar, true))}
     ${close}`;
@@ -18056,7 +17665,7 @@
     const sd = app2.sajuDetail || {};
     const t2 = app2.today || {};
     return `<h2>\uC624\uB298\uC758 \uD55C\uB9C8\uB514</h2>
-    <p class="sub">${es5(h2.dateLabel)} \xB7 \uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB9AC\uBA74 \uB418\uB294 \uD55C \uC904</p>
+    <p class="sub">${es6(h2.dateLabel)} \xB7 \uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB9AC\uBA74 \uB418\uB294 \uD55C \uC904</p>
     ${block("\uC624\uB298\uC758 \uBD80\uC801", v2(h2.amulet, "lg") + p2("\uC544\uCE68\uC5D0 \uD55C \uBC88, \uC7A0\uB4E4\uAE30 \uC804\uC5D0 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694."), "background:#fef3c7")}
     ${block("\uBE44\uC6B8 \uAC83 \uD558\uB098", p2(item(h2, "night", "empty").body))}
     ${block("\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", p2(item(h2, "night", "chance").body))}
@@ -18075,7 +17684,7 @@
     const words = item(h2, "people", "words");
     const gap = item(h2, "people", "gap");
     return `<h2>\uC0AC\uB78C \uB9CC\uB0A0 \uB54C</h2>
-    <p class="sub">${es5(h2.dateLabel)} \xB7 \uC624\uB298 \uD1A1\uACFC \uB9CC\uB0A8\uC5D0 \uC4F0\uB294 \uB9D0</p>
+    <p class="sub">${es6(h2.dateLabel)} \xB7 \uC624\uB298 \uD1A1\uACFC \uB9CC\uB0A8\uC5D0 \uC4F0\uB294 \uB9D0</p>
     ${hand2("\uC624\uB298\uC740 \uC774 \uB9D0\uD22C\uAC00 \uC798 \uBA39\uD600\uC694")}
     ${block("\uC624\uB298 \uC798 \uBA39\uD788\uB294 \uB9D0\uD22C", p2(talk.body))}
     ${block("\uC798 \uBD99\uB294 \uC0AC\uB78C \xB7 \uD53C\uD560 \uC0AC\uB78C", p2(match.body))}
@@ -18094,7 +17703,7 @@
     const t2 = app2.today || {};
     if (!w2) {
       return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
-      <p class="sub">${es5(h2.dateLabel)} \xB7 \uCCB4\uC9C8 \uC548\uB0B4</p>
+      <p class="sub">${es6(h2.dateLabel)} \xB7 \uCCB4\uC9C8 \uC548\uB0B4</p>
       ${block("\uC9C0\uAE08\uB3C4 \uBCFC \uC218 \uC788\uB294 \uAC83", v2(h2.summary.line) + p2("\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uCEE8\uB514\uC158 \uD328\uD134\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694."))}
       ${close}`;
     }
@@ -18102,10 +17711,10 @@
     const meals = w2.meals || [];
     const eat = w2.eat || [];
     return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
-    <p class="sub">${es5(w2.label)} \uCCB4\uC9C8 \xB7 ${es5(cond.label || "\uC624\uB298 \uCEE8\uB514\uC158")}</p>
+    <p class="sub">${es6(w2.label)} \uCCB4\uC9C8 \xB7 ${es6(cond.label || "\uC624\uB298 \uCEE8\uB514\uC158")}</p>
     ${hand2("\uC624\uB298\uC740 \uBAB8\uC774 \uBA3C\uC800\uC608\uC694 \u2014 \uD558\uB098\uB9CC \uCC59\uACA8\uB3C4 \uB2EC\uB77C\uC694")}
     ${block("\uC624\uB298 \uC0C1\uD0DC", v2(cond.line || ((_b = w2.today) == null ? void 0 : _b.line) || "") + p2(w2.body))}
-    ${meals.length ? block("\uC624\uB298 \uB07C\uB2C8", meals.map((m2) => `<div class="pd-row"><span class="pd-rk">${es5(m2.when)}</span><span class="pd-rv">${es5(m2.menu || m2.base)}${m2.extra && !String(m2.menu || "").includes(m2.extra) ? ` \u2014 ${es5(m2.extra)}` : ""}</span></div>`).join("")) : ""}
+    ${meals.length ? block("\uC624\uB298 \uB07C\uB2C8", meals.map((m2) => `<div class="pd-row"><span class="pd-rk">${es6(m2.when)}</span><span class="pd-rv">${es6(m2.menu || m2.base)}${m2.extra && !String(m2.menu || "").includes(m2.extra) ? ` \u2014 ${es6(m2.extra)}` : ""}</span></div>`).join("")) : ""}
     ${block("\uC624\uB298 \uC785\uC5D0", list(eat.map((x2) => `${x2.name || x2}${x2.why ? ` \u2014 ${x2.why}` : ""}`)))}
     ${block("\uC7A0", p2(w2.sleep))}
     ${block("\uC6C0\uC9C1\uC784", p2(w2.workout || (w2.activity || [])[0] || ""))}
@@ -18119,7 +17728,7 @@
     const it2 = (k2) => item(h2, "work", k2);
     const cards = ["worktime", "money", "focus", "distract"].map((k2) => it2(k2)).filter((x2) => x2.body);
     return `<h2>\uC77C\uD558\uACE0 \uB3C8 \uC4F8 \uB54C</h2>
-    <p class="sub">${es5(h2.dateLabel)} \xB7 \uC624\uB298 \uAC78\uB9AC\uB294 \uAC83\uB4E4</p>
+    <p class="sub">${es6(h2.dateLabel)} \xB7 \uC624\uB298 \uAC78\uB9AC\uB294 \uAC83\uB4E4</p>
     ${hand2("\uC77C \uD558\uB098\uB9CC \uACE8\uB77C \uB05D\uAE4C\uC9C0")}
     ${cards.map((x2) => block(x2.title, p2(x2.body))).join("")}
     ${block("\uC624\uB298 \uBC14\uB85C \uD560 \uAC83", v2(h2.summary.move, "lg"), "background:#dcfce7")}
@@ -18136,17 +17745,17 @@
     const sal = sinsal ? [...sinsal.core || [], ...sinsal.secondary || []] : [];
     const hidden = (panel.hidden || []).map((x2) => `${x2.tag || "\uC18D\uB9C8\uC74C"} \u2014 ${godPlain(x2.god || "")}(${elLab3(x2.element)})`);
     return `<h2>\uB0B4 \uB0A0 \uAE30\uB465</h2>
-    <p class="sub">${es5(day.stem)}${es5(day.branch)} \uB0A0 \uAE30\uB465 \xB7 ${es5(sd.dayPoint)} \xB7 ${es5(r2.character.nickname)}</p>
+    <p class="sub">${es6(day.stem)}${es6(day.branch)} \uB0A0 \uAE30\uB465 \xB7 ${es6(sd.dayPoint)} \xB7 ${es6(r2.character.nickname)}</p>
     ${hand2(`\uB098\uB97C \uB73B\uD558\uB294 \uC790\uB9AC \xB7 ${day.stemHanja || ""}${day.branchHanja || ""}`)}
     ${block("\uD55C \uC904\uB85C", v2(sd.dayPoint, "lg") + p2(r2.character.tag) + p2(r2.innate))}
     ${story.headline ? block(`${story.label || "\uB0A0 \uAE30\uB465"} \xB7 ${story.field || ""}`, v2(story.headline) + p2(story.body) + p2(story.clause, true)) : ""}
     ${panel.lead ? block(`${panel.label || "\uB0A0 \uAE30\uB465"}\uB97C \uC77D\uB294 \uBC95`, p2(panel.lead) + p2(panel.stageText, true)) : ""}
-    ${(panel.rows || []).map((row) => block(`${row.tag} \u2014 ${row.name}`, v2(row.plain) + p2(row.desc) + p2(row.read))).join("")}
+    ${(panel.rows || []).map((row2) => block(`${row2.tag} \u2014 ${row2.name}`, v2(row2.plain) + p2(row2.desc) + p2(row2.read))).join("")}
     ${hidden.length ? block("\uC774 \uCE78\uC758 \uC18D\uB9C8\uC74C", list(hidden)) : ""}
     ${panel.stagePlain ? block("\uAE30\uC6B4\uC758 12\uB2E8\uACC4", v2(stagePlainOf2(panel.stage || "")) + p2(panel.stagePlain)) : ""}
     ${story.hidden ? block("\uAC89\uACFC \uC18D", p2(story.hidden), "background:#dbeafe") : ""}
-    ${sal.length ? block("\uC774 \uC790\uB9AC\uC5D0 \uC788\uB294 \uD0C0\uACE0\uB09C \uD2B9\uC9D5", sal.map((s2) => `<div class="tgh"><span class="tghk">${s2.good ? "\uB3C4\uC6C0" : "\uC870\uC2EC"}</span><span class="tghm"><b>${es5(salPlain(s2.name))}</b><span>${es5(s2.plain || "")}</span></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es5(s2.at || s2.desc || "")}</p>`).join("")) : ""}
-    ${whyBlock(`\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${day.stem || ""}${day.branch || ""}${josaPart4(`${day.stem || ""}${day.branch || ""}`, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab3(day.stemElement)})${josaPart4(elLab3(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab3(day.branchElement)})${josaPart4(elLab3(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_e2 = sd.strength) == null ? void 0 : _e2.plain) || ""}\uC774\uB77C \uACA9\uC740 ${((_f = sd.geukguk) == null ? void 0 : _f.name) || ""}, ${((_g = sd.geukguk) == null ? void 0 : _g.plain) || ""}${josaPart4(((_h = sd.geukguk) == null ? void 0 : _h.plain) || "", "\uC774\uB77C", "\uB77C")} ${sd.dayPoint || ""} \uAC19\uC740 \uACB0\uC774 \uC0B6 \uC804\uBC18\uC5D0 \uAE54\uB824\uC694.`)}
+    ${sal.length ? block("\uC774 \uC790\uB9AC\uC5D0 \uC788\uB294 \uD0C0\uACE0\uB09C \uD2B9\uC9D5", sal.map((s2) => `<div class="tgh"><span class="tghk">${s2.good ? "\uB3C4\uC6C0" : "\uC870\uC2EC"}</span><span class="tghm"><b>${es6(salPlain(s2.name))}</b><span>${es6(s2.plain || "")}</span></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es6(s2.at || s2.desc || "")}</p>`).join("")) : ""}
+    ${whyBlock(`\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${day.stem || ""}${day.branch || ""}${josaPart3(`${day.stem || ""}${day.branch || ""}`, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab3(day.stemElement)})${josaPart3(elLab3(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab3(day.branchElement)})${josaPart3(elLab3(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_e2 = sd.strength) == null ? void 0 : _e2.plain) || ""}\uC774\uB77C \uACA9\uC740 ${((_f = sd.geukguk) == null ? void 0 : _f.name) || ""}, ${((_g = sd.geukguk) == null ? void 0 : _g.plain) || ""}${josaPart3(((_h = sd.geukguk) == null ? void 0 : _h.plain) || "", "\uC774\uB77C", "\uB77C")} ${sd.dayPoint || ""} \uAC19\uC740 \uACB0\uC774 \uC0B6 \uC804\uBC18\uC5D0 \uAE54\uB824\uC694.`)}
     ${close}`;
   }
   function meDaystem(app2) {
@@ -18154,9 +17763,9 @@
     const sd = app2.sajuDetail;
     const day = (sd.pillars || []).find((x2) => x2.isDay) || {};
     const stem = sd.stem;
-    const stemHtml = `<div class="pd-v lg"><span style="font-size:26px">${es5(sd.stemHanja || "")}</span> ${es5(stem)} \xB7 ${es5(elLab3(sd.dayElement))}</div>`;
-    return `<h2>\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${es5(stem)}</h2>
-    <p class="sub">${es5(sd.stemImage || "")} \xB7 ${es5(sd.stemVerb || "")} \uC0AC\uB78C</p>
+    const stemHtml = `<div class="pd-v lg"><span style="font-size:26px">${es6(sd.stemHanja || "")}</span> ${es6(stem)} \xB7 ${es6(elLab3(sd.dayElement))}</div>`;
+    return `<h2>\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${es6(stem)}</h2>
+    <p class="sub">${es6(sd.stemImage || "")} \xB7 ${es6(sd.stemVerb || "")} \uC0AC\uB78C</p>
     ${hand2("\uC0AC\uC8FC\uC5D0\uC11C \uB098 \uC790\uC2E0\uC744 \uB73B\uD558\uB294 \uAE00\uC790")}
     ${block("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", stemHtml + p2(`${sd.stemImage ? `${sd.stemImage}\uCC98\uB7FC ` : ""}${sd.stemVerb || ""} \uCABD\uC73C\uB85C \uC0B6\uC774 \uD750\uB974\uB294 \uC0AC\uB78C\uC774\uB77C\uB294 \uB73B\uC774\uC5D0\uC694.`))}
     ${block("\uAC89\uC73C\uB85C \uBCF4\uC774\uB294 \uB098", v2(sd.dayPoint) + p2(sd.dayElementLabel || elLab3(sd.dayElement)))}
@@ -18170,7 +17779,7 @@
     const r2 = app2.self;
     const sum = ((_a = sd.story) == null ? void 0 : _a.summary) || {};
     return `<h2>\uB0B4 \uBCC4\uBA85</h2>
-    <p class="sub">${es5(r2.character.nickname)} \xB7 ${es5(r2.character.tag)}</p>
+    <p class="sub">${es6(r2.character.nickname)} \xB7 ${es6(r2.character.tag)}</p>
     ${hand2("\uC0AC\uC8FC \uB124 \uAE30\uB465\uC744 \uACB9\uCCD0\uC11C \uBD99\uC778 \uC774\uB984\uC774\uC5D0\uC694")}
     ${sum.headline ? block(`\uB124 \uAE30\uB465 \uD55C \uC904 \xB7 ${sum.title || ""}`, v2(sum.headline)) : ""}
     ${block("\uC774 \uBCC4\uBA85\uC774 \uB098\uC628 \uBC14\uD0D5", rows([
@@ -18196,12 +17805,12 @@
     const life = ((_a = sd.strong) == null ? void 0 : _a.life) || {};
     const wlife = ((_b = sd.weak) == null ? void 0 : _b.life) || {};
     return `<h2>\uAE30\uC6B4\uACFC \uC131\uD5A5</h2>
-    <p class="sub">${es5(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}${((_d = sd.strength) == null ? void 0 : _d.innerPct) != null ? ` \xB7 \uB0B4 \uD3B8 ${sd.strength.innerPct}%` : ((_e2 = sd.strength) == null ? void 0 : _e2.score) != null ? ` \xB7 \uADE0\uD615 ${sd.strength.score}\uC810` : ""}</p>
+    <p class="sub">${es6(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}${((_d = sd.strength) == null ? void 0 : _d.innerPct) != null ? ` \xB7 \uB0B4 \uD3B8 ${sd.strength.innerPct}%` : ((_e2 = sd.strength) == null ? void 0 : _e2.score) != null ? ` \xB7 \uADE0\uD615 ${sd.strength.score}\uC810` : ""}</p>
     ${hand2(`\uAC00\uC7A5 \uB9CE\uC740 \uAE30\uC6B4 ${(sd.overflowing || []).map((e2) => elLab3(e2)).join("\xB7") || ((_f = sd.strong) == null ? void 0 : _f.label) || ""} \xB7 \uAC00\uC7A5 \uC801\uC740 \uAE30\uC6B4 ${(sd.emptyEls || []).map((e2) => elLab3(e2)).join("\xB7") || ((_g = sd.weak) == null ? void 0 : _g.label) || ""}`)}
     ${block("\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC", barHtml + p2("\uD55C\uCABD \uAE30\uC6B4\uC774 \uB9CE\uC73C\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uC5B4 \uC788\uC73C\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694.", true))}
     ${block("\uAE30\uB465 \uC0AC\uC774 \uAD00\uACC4", list((sd.relations || []).map((r2) => `${RELATION_PLAIN[r2.type] || r2.type} \u2014 ${r2.text}`)) + p2("\uBD99\uB294 \uC0AC\uC774\uC640 \uBD80\uB52A\uD788\uB294 \uC0AC\uC774\uAC00 \uC788\uC5B4\uC694. \uC88B\uACE0 \uB098\uC068\uC774 \uC544\uB2C8\uB77C \uC4F0\uB294 \uBC29\uC2DD\uC774 \uB2EC\uB77C\uC694.", true))}
     ${((_h = sd.gongmangStory) == null ? void 0 : _h.desc) ? block("\uC870\uAE08 \uBE44\uC5B4 \uC788\uB294 \uBD80\uBD84 (\uD798\uC774 \uB35C \uC2E4\uB9AC\uB294 \uCABD)", p2(sd.gongmangStory.desc) + p2(sd.gongmangStory.metaphor, true) + list(sd.gongmangStory.how || [])) : ""}
-    ${whyBlock(`\uB124 \uAE30\uB465 \uC5EC\uB35F \uAE00\uC790\uC5D0\uC11C ${((_i = sd.strong) == null ? void 0 : _i.label) || ""} \uAE30\uC6B4\uC774 ${elCount2(sd, (_j = sd.strong) == null ? void 0 : _j.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC138\uACE0, ${((_k = sd.weak) == null ? void 0 : _k.label) || ""} \uAE30\uC6B4\uC740 ${elCount2(sd, (_l = sd.weak) == null ? void 0 : _l.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC801\uC5B4\uC694.${(((_m = sd.weak) == null ? void 0 : _m.also) || []).length ? ` \uACB9\uCCD0 \uBE44\uB294 ${(sd.weak.also || []).join("\xB7")} \uC790\uB9AC\uAE4C\uC9C0 \uD568\uAED8 \uBE44\uC5B4 \uC788\uC8E0.` : ""} \uD55C\uCABD\uC774 \uB118\uCE58\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694. \uB0B4 \uC0AC\uC8FC\uB294 \uB0B4 \uD3B8 ${(_o = (_n = sd.strength) == null ? void 0 : _n.innerPct) != null ? _o : "\u2013"}%, \uBC14\uAE65\uC73C\uB85C \uBED7\uB294 \uAE30\uC6B4 ${(_q = (_p = sd.strength) == null ? void 0 : _p.outerPct) != null ? _q : "\u2013"}%\uB77C ${((_r = sd.strength) == null ? void 0 : _r.plain) || ""}${josaPart4(((_s = sd.strength) == null ? void 0 : _s.plain) || "", "\uC73C\uB85C", "\uB85C")} \uC77D\uD788\uACE0, \uC131\uD5A5\uC5D0\uC11C\uB294 ${sd.godTopLabel || ""} \uCABD\uC774 \uAC00\uC7A5 \uB450\uD130\uC6CC\uC694.`)}
+    ${whyBlock(`\uB124 \uAE30\uB465 \uC5EC\uB35F \uAE00\uC790\uC5D0\uC11C ${((_i = sd.strong) == null ? void 0 : _i.label) || ""} \uAE30\uC6B4\uC774 ${elCount2(sd, (_j = sd.strong) == null ? void 0 : _j.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC138\uACE0, ${((_k = sd.weak) == null ? void 0 : _k.label) || ""} \uAE30\uC6B4\uC740 ${elCount2(sd, (_l = sd.weak) == null ? void 0 : _l.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC801\uC5B4\uC694.${(((_m = sd.weak) == null ? void 0 : _m.also) || []).length ? ` \uACB9\uCCD0 \uBE44\uB294 ${(sd.weak.also || []).join("\xB7")} \uC790\uB9AC\uAE4C\uC9C0 \uD568\uAED8 \uBE44\uC5B4 \uC788\uC8E0.` : ""} \uD55C\uCABD\uC774 \uB118\uCE58\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694. \uB0B4 \uC0AC\uC8FC\uB294 \uB0B4 \uD3B8 ${(_o = (_n = sd.strength) == null ? void 0 : _n.innerPct) != null ? _o : "\u2013"}%, \uBC14\uAE65\uC73C\uB85C \uBED7\uB294 \uAE30\uC6B4 ${(_q = (_p = sd.strength) == null ? void 0 : _p.outerPct) != null ? _q : "\u2013"}%\uB77C ${((_r = sd.strength) == null ? void 0 : _r.plain) || ""}${josaPart3(((_s = sd.strength) == null ? void 0 : _s.plain) || "", "\uC73C\uB85C", "\uB85C")} \uC77D\uD788\uACE0, \uC131\uD5A5\uC5D0\uC11C\uB294 ${sd.godTopLabel || ""} \uCABD\uC774 \uAC00\uC7A5 \uB450\uD130\uC6CC\uC694.`)}
     ${close}`;
   }
   function meStrong(app2) {
@@ -18212,7 +17821,7 @@
     const monthP = (sd.pillars || []).find((x2) => x2.key === "month") || {};
     const basisText = monthP.branch ? `\uB2EC \uAE30\uB465 \uC544\uB798 \uAE00\uC790 ${monthP.branch}\uC758 ${godPlain(monthP.branchGod || monthP.stemGod || "")} \uC790\uB9AC` : "";
     return `<h2>\uC131\uACA9 \xB7 \uAC15\uC810</h2>
-    <p class="sub">${es5(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 ${es5(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}</p>
+    <p class="sub">${es6(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 ${es6(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}</p>
     ${hand2("\uB0B4 \uD798\uC774 \uC5B4\uB514\uC11C \uC138\uAC8C \uB098\uC624\uB294\uC9C0")}
     ${block("\uAC15\uC810 \uD55C \uC904", v2(((_d = sd.geukguk) == null ? void 0 : _d.plain) || "") + p2((_e2 = sd.geukguk) == null ? void 0 : _e2.desc) + p2(basisText, true))}
     ${block("\uB118\uCE58\uB294 \uAE30\uC6B4\uC774 \uB9CC\uB4DC\uB294 \uAC83", v2(((_f = sd.strong) == null ? void 0 : _f.label) || "") + p2((_g = sd.strong) == null ? void 0 : _g.text) + rows([["\uC131\uACA9", life.personality], ["\uC77C\uD560 \uB54C", life.work], ["\uBAB8", life.condition], ["\uC0AC\uB78C \uC0AC\uC774", life.relation]]), "background:#dcfce7")}
@@ -18228,7 +17837,7 @@
     const sd = app2.sajuDetail;
     const life = ((_a = sd.weak) == null ? void 0 : _a.life) || {};
     return `<h2>\uC57D\uC810 \xB7 \uC870\uC2EC\uD560 \uC810</h2>
-    <p class="sub">${es5(((_b = sd.weak) == null ? void 0 : _b.label) || "")} \uAE30\uC6B4\uC774 \uBE44\uC5B4 \uC788\uB294 \uC790\uB9AC \xB7 \uB0A0 \uAE30\uB465 \uC131\uC9C8\uACFC\uB294 \uB2E4\uB978 \uCE35\uC774\uC5D0\uC694</p>
+    <p class="sub">${es6(((_b = sd.weak) == null ? void 0 : _b.label) || "")} \uAE30\uC6B4\uC774 \uBE44\uC5B4 \uC788\uB294 \uC790\uB9AC \xB7 \uB0A0 \uAE30\uB465 \uC131\uC9C8\uACFC\uB294 \uB2E4\uB978 \uCE35\uC774\uC5D0\uC694</p>
     ${hand2("\uC57D\uC810\uC774 \uC544\uB2C8\uB77C, \uCC44\uC6CC\uC57C \uD560 \uC790\uB9AC\uC608\uC694")}
     ${block("\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4", v2(`${((_c = sd.weak) == null ? void 0 : _c.label) || ""} \uAE30\uC6B4\uC774 \uBE44\uBA74 \u2014 ${((_d = sd.weak) == null ? void 0 : _d.text) || ""}`) + p2(`\uB0A0 \uAE30\uB465(${sd.stem}${((_e2 = (sd.pillars || []).find((x2) => x2.isDay)) == null ? void 0 : _e2.branch) || ""})\uC740 ${sd.dayPoint} \uCABD\uC778\uB370, ${((_f = sd.weak) == null ? void 0 : _f.label) || ""} \uC790\uB9AC\uAC00 \uBE44\uC5B4\uC11C \uADF8 \uD798\uC774 \uC57D\uD574\uC9C0\uB294 \uAC70\uC608\uC694. \uB458\uC740 \uB2E4\uB978 \uCE35\uC774\uB77C \uAC19\uC774 \uBD10\uC57C \uD574\uC694.`), "background:#fee2e2")}
     ${block("\uC0DD\uD65C\uC5D0\uC11C \uC774\uB807\uAC8C \uB098\uC640\uC694", rows([["\uC131\uACA9", life.personality], ["\uC77C\uD560 \uB54C", life.work], ["\uBAB8", life.condition], ["\uC0AC\uB78C \uC0AC\uC774", life.relation]]))}
@@ -18243,7 +17852,7 @@
     const areas = Object.fromEntries((sd.areas || []).map((a2) => [a2.key, a2]));
     const fit = String(((_a = sd.geukguk) == null ? void 0 : _a.fit) || "").split(" \xB7 ").filter(Boolean);
     return `<h2>\uC798 \uB9DE\uB294 \uC77C</h2>
-    <p class="sub">${es5(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 \uB0B4 \uC774\uB984\uC744 \uAC78 \uC218 \uC788\uB294 \uC790\uB9AC</p>
+    <p class="sub">${es6(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 \uB0B4 \uC774\uB984\uC744 \uAC78 \uC218 \uC788\uB294 \uC790\uB9AC</p>
     ${hand2("\uC2DC\uD0A4\uB294 \uC77C\uBCF4\uB2E4 \uB0B4\uAC00 \uC815\uD55C \uC77C")}
     ${block("\uB0B4 \uC774\uB984\uC744 \uAC78 \uC77C", v2(fit[0] || ((_c = sd.geukguk) == null ? void 0 : _c.plain) || "") + tags(fit.slice(1)) + p2("\uB0B4 \uC774\uB984\uC744 \uAC78 \uC218 \uC788\uB294 \uC77C\uBD80\uD130 \uACE8\uB77C \uBCF4\uC138\uC694.", true))}
     ${areas.work ? block(areas.work.title, v2(areas.work.head) + p2(areas.work.body)) : ""}
@@ -18256,7 +17865,7 @@
     const sd = app2.sajuDetail;
     const y2 = sd.yongsin || {};
     return `<h2>\uCC44\uC6B8 \uAE30\uC6B4</h2>
-    <p class="sub">${es5(y2.label || "")} \xB7 ${es5(elLab3(y2.element))}</p>
+    <p class="sub">${es6(y2.label || "")} \xB7 ${es6(elLab3(y2.element))}</p>
     ${hand2("\uBAA8\uC790\uB780 \uAC78 \uC5B5\uC9C0\uB85C \uCC44\uC6B0\uC9C0 \uB9D0\uACE0, \uC0DD\uD65C\uC5D0 \uC11E\uC5B4\uC694")}
     ${block("\uC65C \uC774 \uAE30\uC6B4\uC778\uAC00", v2(y2.label || "") + p2(y2.why))}
     ${block("\uC0DD\uD65C\uC5D0\uC11C \uCC44\uC6B0\uB294 \uBC95", list(y2.how || []))}
@@ -18276,9 +17885,9 @@
     ${hand2(cur ? cur.tip : "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uB2E8\uC704 \uD070 \uC6B4\uB3C4 \uC5F4\uB824\uC694")}
     ${cur ? block(`\uC9C0\uAE08 10\uB144 \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4`, v2(`${cur.ganzhi} \xB7 ${godPlain(cur.stemGod)} \uD070 \uC6B4`) + p2(cur.tip) + rows([["\uC704 \uAE00\uC790", `${cur.stem} \xB7 ${godPlain(cur.stemGod)}`], ["\uC544\uB798 \uAE00\uC790", `${cur.branch} \xB7 ${godPlain(cur.branchGod || "")}`], ["\uAE30\uC6B4\uC758 12\uB2E8\uACC4", stagePlainOf2(cur.stage || "")], ["\uD0C0\uACE0\uB09C \uD2B9\uC9D5", (cur.sal || []).map(salPlain).join(" \xB7 ") || "\uC5C6\uC74C"]]), "background:#dcfce7") : ""}
     ${next ? block(`\uB2E4\uC74C 10\uB144 \xB7 ${next.startAge}\u2013${next.endAge}\uC0B4`, v2(`${next.ganzhi} \xB7 ${godPlain(next.stemGod)} \uD070 \uC6B4`) + p2(next.tip)) : ""}
-    ${block("10\uB144\uB9C8\uB2E4 \uBC14\uB00C\uB294 \uD070 \uC6B4", list_.map((x2) => `<div class="pd-row"><span class="pd-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="pd-rv">${es5(x2.ganzhi)} \xB7 ${es5(godPlain(x2.stemGod))}${x2.tip ? ` \u2014 ${es5(x2.tip)}` : ""}</span></div>`).join(""))}
+    ${block("10\uB144\uB9C8\uB2E4 \uBC14\uB00C\uB294 \uD070 \uC6B4", list_.map((x2) => `<div class="pd-row"><span class="pd-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="pd-rv">${es6(x2.ganzhi)} \xB7 ${es6(godPlain(x2.stemGod))}${x2.tip ? ` \u2014 ${es6(x2.tip)}` : ""}</span></div>`).join(""))}
     ${block("\uD070 \uC6B4 \uC77D\uB294 \uBC95", p2("10\uB144\uC740 \uD070 \uBC29\uD5A5\uC774\uC5D0\uC694. \uADF8 \uC548\uC5D0\uC11C \uC62C\uD574\xB7\uC774\uB2EC\uC774 \uC2E4\uC81C \uD558\uB8E8\uB97C \uC815\uD574\uC694. \uADF8\uB798\uC11C \uD070 \uC6B4\uC774 \uC88B\uC544\uB3C4 \uC624\uB298\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uCCB4\uAC10\uC774 \uC548 \uB098\uC694.", true))}
-    ${whyBlock(cur ? `\uD070 \uC6B4\uC740 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uC744 \uB530\uB77C 10\uB144\uB9C8\uB2E4 \uD070 \uC790\uB9AC\uAC00 \uBC14\uB00C\uB294 \uC6B4\uC774\uC5D0\uC694. \uC9C0\uAE08\uC740 ${cur.startAge}\u2013${cur.endAge}\uC0B4, ${cur.ganzhi}(${godPlain(cur.stemGod)}) \uD070 \uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab3(sd.dayElement)})\uC5D0\uAC8C '${godPlain(cur.stemGod)}'${josaPart4(godPlain(cur.stemGod), "\uC774", "\uAC00")} \uB4E4\uC5B4\uC624\uB294 10\uB144\uC774\uB77C, \uC774 10\uB144\uC758 \uC0C9\uC774 \uC62C\uD574\uC640 \uC774\uB2EC, \uC624\uB298 \uD558\uB8E8\uC758 \uD310\uB2E8\uAE4C\uC9C0 \uC740\uADFC\uD788 \uAE30\uC6B8\uC5EC\uC694.${next ? ` \uB2E4\uC74C 10\uB144\uC740 ${next.ganzhi}(${godPlain(next.stemGod)}) \uD070 \uC6B4\uC774\uB77C \uADF8\uB54C\uB294 '${godPlain(next.stemGod)}' \uCABD \uACB0\uC774 \uC0B6\uC758 \uC911\uC2EC\uC73C\uB85C \uC62C\uB77C\uC640\uC694.` : ""} \uC774 \uD070 \uD2C0 \uC704\uC5D0\uC11C \uC62C\uD574\uC640 \uC774\uB2EC, \uADF8\uB9AC\uACE0 \uC624\uB298 \uD558\uB8E8\uAC00 \uC6C0\uC9C1\uC774\uB294 \uAC70\uC608\uC694.` : `\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uB300\uB85C 10\uB144 \uB2E8\uC704 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694. \uC9C0\uAE08\uC740 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab3(sd.dayElement)})\uC5D0\uAC8C \uC62C\uD574\uC640 \uC774\uB2EC\uC758 \uAE30\uC6B4\uC774 \uC5B4\uB5BB\uAC8C \uB2FF\uB294\uC9C0\uBD80\uD130 \uD480\uACE0 \uC788\uC5B4\uC694.`)}
+    ${whyBlock(cur ? `\uD070 \uC6B4\uC740 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uC744 \uB530\uB77C 10\uB144\uB9C8\uB2E4 \uD070 \uC790\uB9AC\uAC00 \uBC14\uB00C\uB294 \uC6B4\uC774\uC5D0\uC694. \uC9C0\uAE08\uC740 ${cur.startAge}\u2013${cur.endAge}\uC0B4, ${cur.ganzhi}(${godPlain(cur.stemGod)}) \uD070 \uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab3(sd.dayElement)})\uC5D0\uAC8C '${godPlain(cur.stemGod)}'${josaPart3(godPlain(cur.stemGod), "\uC774", "\uAC00")} \uB4E4\uC5B4\uC624\uB294 10\uB144\uC774\uB77C, \uC774 10\uB144\uC758 \uC0C9\uC774 \uC62C\uD574\uC640 \uC774\uB2EC, \uC624\uB298 \uD558\uB8E8\uC758 \uD310\uB2E8\uAE4C\uC9C0 \uC740\uADFC\uD788 \uAE30\uC6B8\uC5EC\uC694.${next ? ` \uB2E4\uC74C 10\uB144\uC740 ${next.ganzhi}(${godPlain(next.stemGod)}) \uD070 \uC6B4\uC774\uB77C \uADF8\uB54C\uB294 '${godPlain(next.stemGod)}' \uCABD \uACB0\uC774 \uC0B6\uC758 \uC911\uC2EC\uC73C\uB85C \uC62C\uB77C\uC640\uC694.` : ""} \uC774 \uD070 \uD2C0 \uC704\uC5D0\uC11C \uC62C\uD574\uC640 \uC774\uB2EC, \uADF8\uB9AC\uACE0 \uC624\uB298 \uD558\uB8E8\uAC00 \uC6C0\uC9C1\uC774\uB294 \uAC70\uC608\uC694.` : `\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uB300\uB85C 10\uB144 \uB2E8\uC704 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694. \uC9C0\uAE08\uC740 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab3(sd.dayElement)})\uC5D0\uAC8C \uC62C\uD574\uC640 \uC774\uB2EC\uC758 \uAE30\uC6B4\uC774 \uC5B4\uB5BB\uAC8C \uB2FF\uB294\uC9C0\uBD80\uD130 \uD480\uACE0 \uC788\uC5B4\uC694.`)}
     ${close}`;
   }
   function meYear(app2) {
@@ -18286,12 +17895,12 @@
     const y2 = sd.year || {};
     const m2 = sd.month || {};
     const chips = (app2.yearChips || []).slice(0, 12);
-    return `<h2>${es5(y2.label || "\uC62C\uD574")} \uC6B4\uC138</h2>
-    <p class="sub">${es5(Array.isArray(y2.pillar) ? y2.pillar.join("") : y2.pillar || "")} ${es5(godPlain(y2.stemGod) || "")} \xB7 \uC774\uB2EC ${es5(Array.isArray(m2.pillar) ? m2.pillar.join("") : m2.pillar || "")} ${es5(godPlain(m2.stemGod) || "")}</p>
+    return `<h2>${es6(y2.label || "\uC62C\uD574")} \uC6B4\uC138</h2>
+    <p class="sub">${es6(Array.isArray(y2.pillar) ? y2.pillar.join("") : y2.pillar || "")} ${es6(godPlain(y2.stemGod) || "")} \xB7 \uC774\uB2EC ${es6(Array.isArray(m2.pillar) ? m2.pillar.join("") : m2.pillar || "")} ${es6(godPlain(m2.stemGod) || "")}</p>
     ${hand2("\uC62C\uD574 \uC6B4 \uC548\uC5D0\uC11C \uC774\uB2EC\uC744 \uBD10\uC694")}
     ${block(`\uC62C\uD574 \xB7 ${y2.label || ""}`, v2(y2.head) + p2(y2.body) + rows([["\uAE00\uC790", `${Array.isArray(y2.pillar) ? y2.pillar.join("") : y2.pillar || ""} \xB7 ${godPlain(y2.stemGod) || ""}`], ["\uAE30\uC6B4", elLab3(y2.element)], ["\uAE30\uD68C", y2.chance], ["\uC870\uC2EC", y2.caution], ["\uC544\uB798 \uAE00\uC790", y2.branchLine]]))}
     ${block(`\uC774\uB2EC \xB7 ${m2.label || ""}`, v2(m2.head) + p2(m2.body) + rows([["\uAE00\uC790", `${Array.isArray(m2.pillar) ? m2.pillar.join("") : m2.pillar || ""} \xB7 ${godPlain(m2.stemGod) || ""}`], ["\uAE30\uD68C", m2.chance], ["\uC870\uC2EC", m2.caution], ["\uC544\uB798 \uAE00\uC790", m2.branchLine]]), "background:#fef3c7")}
-    ${chips.length ? block("12\uB2EC \uD55C\uB208\uC5D0", `<div class="ychips">${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="detail" data-key="cal-month" data-arg="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es5(c2.word)}</span><span>${es5(c2.pillar)} \xB7 ${es5(godPlain(c2.stemGod))}</span></button>`).join("")}</div>` + p2("\uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uC774\uC57C\uAE30\uB97C \uB354 \uBCFC \uC218 \uC788\uC5B4\uC694.", true)) : ""}
+    ${chips.length ? block("12\uB2EC \uD55C\uB208\uC5D0", `<div class="ychips">${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="detail" data-key="cal-month" data-arg="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es6(c2.word)}</span><span>${es6(c2.pillar)} \xB7 ${es6(godPlain(c2.stemGod))}</span></button>`).join("")}</div>` + p2("\uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uC774\uC57C\uAE30\uB97C \uB354 \uBCFC \uC218 \uC788\uC5B4\uC694.", true)) : ""}
     ${close}`;
   }
   function meBasic(app2) {
@@ -18299,7 +17908,7 @@
     const me2 = app2.state.me || {};
     const sd = app2.sajuDetail;
     return `<h2>\uB0B4 \uC815\uBCF4</h2>
-    <p class="sub">${es5(me2.name || "\uB098")} \xB7 ${es5(birthLabel(me2))}</p>
+    <p class="sub">${es6(me2.name || "\uB098")} \xB7 ${es6(birthLabel(me2))}</p>
     ${hand2("\uC774 \uC815\uBCF4 \uD558\uB098\uB85C \uC624\uB298\xB7\uC0AC\uC8FC\xB7\uCF00\uBBF8\uAC00 \uB2E4 \uD3BC\uCCD0\uC838\uC694")}
     ${block("\uC800\uC7A5\uB41C \uAC12", rows([
       ["\uC774\uB984", me2.name || "\uB098"],
@@ -18361,7 +17970,7 @@
     if (!s2) return "";
     const { pair: pr, a: a2, b: b2, rel, meta, voice, origin, meet, roleLine } = s2;
     return `<h2>\uC6B0\uB9AC \uCF00\uBBF8</h2>
-    <p class="sub">\uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${pr.score}\uC810 ${es5(pr.band.label)}</p>
+    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${pr.score}\uC810 ${es6(pr.band.label)}</p>
     ${hand2(voice.nickname)}
     ${block("\uC774 \uC0AC\uC774\uB97C \uD55C \uB9C8\uB514\uB85C", v2(voice.nickname, "lg") + p2(voice.tag) + q2(pr.band.line))}
     ${block("\uB450 \uC0AC\uB78C", rows([
@@ -18388,7 +17997,7 @@
     const elArrow = el3.direction === "theirsToMine" ? " (\uC0C1\uB300\uAC00 \uB0B4\uAC8C)" : el3.direction === "mineToTheirs" ? " (\uB0B4\uAC00 \uC0C1\uB300\uC5D0\uAC8C)" : "";
     const elText = el3.type === "\uBE44" ? `${elLab3(a2.dayElement)}\xB7${elLab3(b2.dayElement)} \uAC19\uC740 \uAE30\uC6B4` : `${elementRelationText(a2.dayElement, b2.dayElement)}${elArrow}`;
     return `<h2>\uC810\uC218 \uAD6C\uC131</h2>
-    <p class="sub">${pr.score}\uC810 \xB7 ${es5(pr.band.label)} \xB7 ${es5(pr.how.label)}</p>
+    <p class="sub">${pr.score}\uC810 \xB7 ${es6(pr.band.label)} \xB7 ${es6(pr.how.label)}</p>
     ${hand2(`\uC624\uB298 ${pr.todayScore}\uC810 \xB7 ${((_a = pr.todayBand) == null ? void 0 : _a.label) || ""}`)}
     ${block("\uCD1D\uC810", `<div class="pd-num">${pr.score}<i>\uC810</i></div>` + p2(pr.band.line) + p2(GLOSS[pairGlossKey(pr)] || "", true))}
     ${block("\uB450 \uC0AC\uB78C \uC0AC\uC774\uC5D0 \uB193\uC778 \uAC83", rows([
@@ -18419,7 +18028,7 @@
     const sits = (meta == null ? void 0 : meta.situations) || SITUATIONS;
     const blocks = s2.sitBlocks || sits.map((x2) => ({ ...x2, point: "", doTogether: "", cheats: [] }));
     return `<h2>\uC798 \uB9DE\uB294 \uC810</h2>
-    <p class="sub">\uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(s2.rel)} \xB7 \uC9C0\uAE08\uC740 '${es5((sits.find((x2) => x2.key === s2.sit) || {}).label || "")}' \uAE30\uC900</p>
+    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(s2.rel)} \xB7 \uC9C0\uAE08\uC740 '${es6((sits.find((x2) => x2.key === s2.sit) || {}).label || "")}' \uAE30\uC900</p>
     ${hand2("\uAC19\uC774 \uC788\uC744 \uB54C \uC0B4\uC544\uB098\uB294 \uCABD")}
     ${block("\uC774 \uC0AC\uC774\uAC00 \uC798 \uB9DE\uB294 \uC9C0\uC810", v2(fitPoint || point))}
     ${block("\uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", p2(together))}
@@ -18438,7 +18047,7 @@
     const { b: b2, fightPoint, fightBans, fightCheats, fightAfter, day } = s2;
     const sit2 = (((_a = s2.meta) == null ? void 0 : _a.situations) || SITUATIONS).find((x2) => x2.key === "fight");
     return `<h2>\uBD80\uB52A\uD788\uB294 \uC810</h2>
-    <p class="sub">\uB098 \xD7 ${es5(b2.name)} \xB7 ${es5((sit2 == null ? void 0 : sit2.label) || "")} \uAE30\uC900</p>
+    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6((sit2 == null ? void 0 : sit2.label) || "")} \uAE30\uC900</p>
     ${hand2("\uBD80\uB52A\uD788\uB294 \uC9C0\uC810\uC774 \uC788\uB2E8 \uB73B\uC774\uC9C0, \uC548 \uB9DE\uB294 \uC0AC\uC778\uC740 \uC544\uB2C8\uC5D0\uC694")}
     ${block("\uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB098", v2(fightPoint), "background:#fee2e2")}
     ${block("\uC774 \uB9D0\uC740 \uAE08\uC9C0", list(fightBans))}
@@ -18455,10 +18064,10 @@
     const { b: b2, voice, day } = s2;
     const lens = voice.lens || {};
     return `<h2>\uB300\uD654 \uBC29\uC2DD</h2>
-    <p class="sub">\uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(voice.nickname)}</p>
+    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(voice.nickname)}</p>
     ${hand2("\uAC19\uC740 \uB9D0\uB3C4 \uC774 \uC0AC\uC774\uC5D0\uC120 \uC774\uB807\uAC8C \uB4E4\uB824\uC694")}
     ${block("\uB0B4\uAC00 \uBCF4\uB294 \uAC83", p2(lens.myLens))}
-    ${block(`${b2.name}${josaPart4(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uAC83`, p2(lens.theirLens))}
+    ${block(`${b2.name}${josaPart3(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uAC83`, p2(lens.theirLens))}
     ${block("\uD1B5\uC5ED\uD558\uBA74", v2(lens.translated, "lg"), "background:#fef3c7")}
     ${lens.experiment ? block("\uD55C \uBC88 \uD574\uBCFC \uC2E4\uD5D8", p2(lens.experiment), "background:#dcfce7") : ""}
     ${((_a = day == null ? void 0 : day.talk) == null ? void 0 : _a.mood) ? block("\uC624\uB298 \uC774 \uC0AC\uC774 \uACF5\uAE30", p2(day.talk.mood)) : ""}
@@ -18469,8 +18078,8 @@
     if (!s2) return "";
     const { b: b2, rel, daily, mode } = s2;
     const modeWord = todayModeWord(rel, mode);
-    return `<h2>${es5(daily.sceneLabel)}</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
+    return `<h2>${es6(daily.sceneLabel)}</h2>
+    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)}</p>
     ${hand2(daily.head)}
     ${block("\uC624\uB298 \uC774 \uC7A5\uBA74", v2(daily.scene), "background:#dbeafe")}
     ${block("\uC624\uB298 \uD55C \uC218", rows([[daily.rowLabels.action, daily.action], [daily.rowLabels.more, daily.action2]]))}
@@ -18482,8 +18091,8 @@
     if (!s2) return "";
     const { b: b2, rel, daily, mode, day } = s2;
     const modeWord = todayModeWord(rel, mode);
-    return `<h2>${es5(daily.cautionLabel)}</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
+    return `<h2>${es6(daily.cautionLabel)}</h2>
+    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)}</p>
     ${hand2(daily.gapWord)}
     ${block("\uC624\uB298 \uC870\uC2EC\uD560 \uC7A5\uBA74", v2(daily.caution) + p2(daily.cautionWhy), "background:#fee2e2")}
     ${block(daily.avoidLabel, v2(daily.avoidText), "background:#fee2e2")}
@@ -18502,7 +18111,7 @@
     const modeHand = mode === "work" ? daily.handMode : daily.handLife;
     const modeNote = mode === modeDefault ? "\uC774 \uAD00\uACC4\uC758 \uAE30\uBCF8 \uBCF4\uAE30\uC608\uC694." : "\uB20C\uB7EC\uC11C \uB2E4\uB978 \uCABD\uC73C\uB85C\uB3C4 \uBC14\uAFD4 \uBCFC \uC218 \uC788\uC5B4\uC694.";
     return `<h2>\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)}</p>
+    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)}</p>
     ${hand2(((_a = day == null ? void 0 : day.between) == null ? void 0 : _a.head) || daily.head)}
     ${block("\uC9C0\uAE08 \uBCF4\uB294 \uAE30\uC900", v2(`${rel} \xB7 ${modeWord}`) + p2(`${tabs.map((x2) => `'${x2[1]}'`).join(" \xB7 ")} \uC911 \uC9C0\uAE08\uC740 '${modeWord}' \uCABD\uC774\uC5D0\uC694. ${modeNote}`), "background:#fef3c7")}
     ${block(`\uC624\uB298 ${modeWord}`, rows(modeRows.map((r2) => [r2.k, r2.v])) + p2(modeHand, true), "background:var(--pt-wood-bg)")}
@@ -18517,7 +18126,7 @@
     const talkA = stripSpeaker(daily.talkA, a2.name);
     const talkB = stripSpeaker(daily.talkB, b2.name);
     return `<h2>\uC624\uB298 \uD1A1</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 ${es5(modeWord)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
+    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
     ${hand2(daily.gapWord)}
     ${block("\uC624\uB298\uC758 \uB9D0\uD22C", rows([[a2.name || "\uB098", talkA], [b2.name, talkB]]) + p2(daily.comfort, true), "background:#dcfce7")}
     ${block(daily.openLabel, q2(daily.opener))}
@@ -18531,7 +18140,7 @@
     if (!s2) return "";
     const { b: b2, closerCheats, closerPoint } = s2;
     return `<h2>\uD568\uAED8\uD558\uBA74 \uC88B\uC740 \uC77C</h2>
-    <p class="sub">\uB098 \xD7 ${es5(b2.name)} \xB7 \uC774 \uC0AC\uC774\uAC00 \uC0B4\uC544\uB098\uB294 \uC790\uB9AC</p>
+    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 \uC774 \uC0AC\uC774\uAC00 \uC0B4\uC544\uB098\uB294 \uC790\uB9AC</p>
     ${hand2("\uAC19\uC774 \uD560 \uAC8C \uC815\uD574\uC9C0\uBA74 \uAD00\uACC4\uAC00 \uD3B8\uD574\uC838\uC694")}
     ${closerPoint ? block("\uB354 \uAC00\uAE4C\uC6CC\uC9C0\uACE0 \uC2F6\uC744 \uB54C", v2(closerPoint) + list(closerCheats)) : ""}
     ${block("\uC5B4\uC6B8\uB9AC\uB294 \uACF3", p2(((_a = s2.rem) == null ? void 0 : _a.place) || "") + p2(`\uD53C\uD560 \uAC83 \u2014 ${((_b = s2.rem) == null ? void 0 : _b.avoid) || ""}`, true))}
@@ -18546,7 +18155,7 @@
     const talk = (day == null ? void 0 : day.talk) || {};
     const sh = (daily == null ? void 0 : daily.scoreShift) || {};
     return `<h2>\uC624\uB298 \uC628\uB3C4\uCC28</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(s2.rel)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
+    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(s2.rel)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
     ${hand2(golden ? `\uACE8\uB4E0\uD0C0\uC784 ${golden}` : (daily == null ? void 0 : daily.gapWord) || "")}
     ${block("\uC624\uB298 \uC628\uB3C4\uCC28", rows([["\uB098", ((_a = daily == null ? void 0 : daily.tempA) == null ? void 0 : _a.line) || ""], [b2.name, ((_b = daily == null ? void 0 : daily.tempB) == null ? void 0 : _b.line) || ""]]) + p2((daily == null ? void 0 : daily.gapLine) || "", true), "background:#dbeafe")}
     ${block("\uAE30\uBCF8 \uAD81\uD569\uC5D0\uC11C \uC624\uB298\uAE4C\uC9C0", v2(`\uAE30\uBCF8 \uAD81\uD569 ${pr.score}\uC810 \u2192 \uC624\uB298 ${pr.todayScore}\uC810 (${sh.label || ""})`) + p2((daily == null ? void 0 : daily.scoreWhy) || ""), "background:#fef3c7")}
@@ -18563,12 +18172,12 @@
     const verdict = (day == null ? void 0 : day.verdict) || "mixed";
     const tone = verdict === "caution" ? "\uC624\uB298\uC740 \uD55C \uBC88 \uB354 \uB450\uACE0 \uD558\uB294 \uCABD\uC774 \uC88B\uC544\uC694." : verdict === "smooth" ? "\uC624\uB298\uC740 \uBC14\uB85C \uD574\uBD10\uB3C4 \uC798 \uBD99\uC5B4\uC694." : "\uC624\uB298\uC740 \uC9E7\uAC8C \uD55C \uBC88\uB9CC \uD574\uBCF4\uC138\uC694.";
     return `<h2>\uC624\uB298 \uCC59\uAE38 \uC810</h2>
-    <p class="sub">\uB098 \xD7 ${es5(b2.name)} \xB7 ${es5(s2.rel)} \xB7 \uC624\uB298 \uCC59\uAE38 \uC810</p>
+    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(s2.rel)} \xB7 \uC624\uB298 \uCC59\uAE38 \uC810</p>
     ${hand2("\uB9D0\uBCF4\uB2E4 \uD589\uB3D9 \uD558\uB098\uAC00 \uC624\uB298\uC744 \uBC14\uAFD4\uC694")}
     ${block("\uC624\uB298 \uCC59\uAE38 \uC810", v2(second || "\uC9E7\uAC8C \uD55C \uBC88 \uC548\uBD80\uB97C \uB098\uB220 \uBCF4\uC138\uC694"))}
     ${block("\uC65C \uC774\uAC78 \uCC59\uAE30\uB098", p2(fitPoint || point))}
     ${block("\uC624\uB298 \uC774\uB807\uAC8C \uD558\uBA74", p2(`${tone} ${(rem == null ? void 0 : rem.action) ? `\uAC19\uC774 \uD574\uBCFC \uAC83 \u2014 ${rem.action}` : ""}`.trim()))}
-    ${block("\uB2E4\uC74C\uC5D0 \uB610 \uC4F8 \uC218 \uC788\uAC8C", p2(`\uC624\uB298 \uBC18\uC751\uC774 \uC5B4\uB560\uB294\uC9C0 \uD55C \uC904\uB9CC \uB0A8\uACA8 \uBCF4\uC138\uC694. ${es5(b2.name)} \uCABD\uC774 \uD3B8\uD574\uD558\uB294 \uC9C0\uC810\uC774 \uBCF4\uC774\uBA74 \uADF8\uAC8C \uC774 \uC0AC\uC774\uC758 \uADDC\uCE59\uC774 \uB3FC\uC694.`), "background:#fef3c7")}
+    ${block("\uB2E4\uC74C\uC5D0 \uB610 \uC4F8 \uC218 \uC788\uAC8C", p2(`\uC624\uB298 \uBC18\uC751\uC774 \uC5B4\uB560\uB294\uC9C0 \uD55C \uC904\uB9CC \uB0A8\uACA8 \uBCF4\uC138\uC694. ${es6(b2.name)} \uCABD\uC774 \uD3B8\uD574\uD558\uB294 \uC9C0\uC810\uC774 \uBCF4\uC774\uBA74 \uADF8\uAC8C \uC774 \uC0AC\uC774\uC758 \uADDC\uCE59\uC774 \uB3FC\uC694.`), "background:#fef3c7")}
     ${close}`;
   }
   function todayChemiTopics(app2) {
@@ -18580,46 +18189,46 @@
     const push = (label, t2) => {
       if (t2 && !seen.has(t2)) {
         seen.add(t2);
-        out.push(`<div class="pd-row"><span class="pd-rk">${es5(label)}</span><span class="pd-rv">${es5(t2)}</span></div>`);
+        out.push(`<div class="pd-row"><span class="pd-rk">${es6(label)}</span><span class="pd-rv">${es6(t2)}</span></div>`);
       }
     };
     push("\uC624\uB298", daily.topic || "");
     (daily.topics || []).forEach((t2, i2) => push(`\uD654\uC81C ${i2 + 1}`, t2));
     return `<h2>\uC624\uB298 \uB300\uD654 \uD654\uC81C</h2>
-    <p class="sub">${es5(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es5(s2.b.name)} \xB7 ${es5(s2.rel)}</p>
+    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(s2.b.name)} \xB7 ${es6(s2.rel)}</p>
     ${hand2("\uC9C8\uBB38 \uD558\uB098\uBA74 \uB300\uD654\uAC00 \uD480\uB824\uC694")}
     ${block("\uC624\uB298 \uD654\uC81C\uB97C \uC5EC\uB294 \uACB0", p2(daily.topicTip || ""))}
     ${block("\uC624\uB298 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uD654\uC81C", out.length ? `<div class="pd-rows">${out.join("")}</div>` : p2("\uC0AC\uB78C\uC744 \uD55C \uBA85 \uB354 \uB123\uC73C\uBA74 \uB300\uD654 \uD654\uC81C\uAC00 \uC5F4\uB824\uC694."))}
     ${close}`;
   }
   function pdBlockHtml(b2) {
-    const paras = (Array.isArray(b2.p) ? b2.p : [b2.p]).filter(Boolean).map((t2) => `<p class="pd-p">${es5(t2)}</p>`).join("");
-    const tagsHtml = b2.tags && b2.tags.length ? `<div class="pd-tags">${b2.tags.map((t2, i2) => `<span class="pt-chip${i2 < (b2.onTags || 0) ? " on" : ""}">${es5(t2)}</span>`).join("")}</div>` : "";
-    const handHtml = b2.hand ? `<span class="pd-hand">${es5(b2.hand)}</span>` : "";
-    const stampHtml = b2.stamp ? `<span class="pd-stamp" aria-hidden="true">${es5(b2.stamp)}</span>` : "";
-    const inner = (b2.v ? `<div class="pd-v${b2.lg ? " lg" : ""}">${es5(b2.v)}</div>` : "") + paras + tagsHtml + (b2.rows && b2.rows.length ? rows(b2.rows) : "") + (b2.why ? whyLine(b2.why) : "") + handHtml + stampHtml;
-    return `<div class="pd-b"${b2.bg ? ` style="background:${b2.bg}"` : ""}>${b2.k ? `<div class="pd-k">${es5(b2.k)}</div>` : ""}${inner}</div>`;
+    const paras = (Array.isArray(b2.p) ? b2.p : [b2.p]).filter(Boolean).map((t2) => `<p class="pd-p">${es6(t2)}</p>`).join("");
+    const tagsHtml = b2.tags && b2.tags.length ? `<div class="pd-tags">${b2.tags.map((t2, i2) => `<span class="pt-chip${i2 < (b2.onTags || 0) ? " on" : ""}">${es6(t2)}</span>`).join("")}</div>` : "";
+    const handHtml = b2.hand ? `<span class="pd-hand">${es6(b2.hand)}</span>` : "";
+    const stampHtml = b2.stamp ? `<span class="pd-stamp" aria-hidden="true">${es6(b2.stamp)}</span>` : "";
+    const inner = (b2.v ? `<div class="pd-v${b2.lg ? " lg" : ""}">${es6(b2.v)}</div>` : "") + paras + tagsHtml + (b2.rows && b2.rows.length ? rows(b2.rows) : "") + (b2.why ? whyLine(b2.why) : "") + handHtml + stampHtml;
+    return `<div class="pd-b"${b2.bg ? ` style="background:${b2.bg}"` : ""}>${b2.k ? `<div class="pd-k">${es6(b2.k)}</div>` : ""}${inner}</div>`;
   }
   function pairPopup(app2, kind, no) {
     const s2 = (app2 == null ? void 0 : app2.pair) ? pairView(app2) : null;
     if (!s2) return "";
     const data = kind === "basic" ? basicPopupOf(app2, s2, no) : detailPopupOf(app2, s2, no);
-    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es5(t2)}</span>`).join("")}</div>` : "";
-    return `<h2>${es5(data.title)}</h2>
-    <p class="sub">${es5(data.sub)}</p>
-    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es5(data.cardrow)}</span></div>
-    ${data.lead ? `<span class="pd-lead">${es5(data.lead)}</span>` : ""}
+    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es6(t2)}</span>`).join("")}</div>` : "";
+    return `<h2>${es6(data.title)}</h2>
+    <p class="sub">${es6(data.sub)}</p>
+    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es6(data.cardrow)}</span></div>
+    ${data.lead ? `<span class="pd-lead">${es6(data.lead)}</span>` : ""}
     ${(data.blocks || []).map(pdBlockHtml).join("")}
     ${tagsHtml}
     ${close}`;
   }
   function todaySelfPopup(app2, kind, no) {
     const data = kind === "scene" ? todaySelfScenePopupOf(app2, no) : todaySelfDetailPopupOf(app2, no);
-    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es5(t2)}</span>`).join("")}</div>` : "";
-    return `<h2>${es5(data.title)}</h2>
-    <p class="sub">${es5(data.sub)}</p>
-    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es5(data.cardrow)}</span></div>
-    ${data.lead ? `<span class="pd-lead">${es5(data.lead)}</span>` : ""}
+    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es6(t2)}</span>`).join("")}</div>` : "";
+    return `<h2>${es6(data.title)}</h2>
+    <p class="sub">${es6(data.sub)}</p>
+    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es6(data.cardrow)}</span></div>
+    ${data.lead ? `<span class="pd-lead">${es6(data.lead)}</span>` : ""}
     ${(data.blocks || []).map(pdBlockHtml).join("")}
     ${tagsHtml}
     ${close}`;
@@ -18632,10 +18241,10 @@
     const red = sel.level === "bad" || sel.level === "caution";
     const check = red ? (DAY_CHECK[sel.level === "bad" ? "bad" : "caution"] || [])[0] : "";
     return `<h2>${sel.month}\uC6D4 ${sel.day}\uC77C</h2>
-    <p class="sub">${es5(sel.iljinLabel)} \xB7 ${es5(sel.levelWord)} \xB7 ${sel.score}\uC810</p>
+    <p class="sub">${es6(sel.iljinLabel)} \xB7 ${es6(sel.levelWord)} \xB7 ${sel.score}\uC810</p>
     ${hand2(((_a = sel.decision) == null ? void 0 : _a.label) || "")}
     ${block("\uC774\uB0A0 \uD558\uB8E8", v2(sel.line) + p2(sel.relLine), red ? "background:#fee2e2" : "background:#fef3c7")}
-    ${block("\uC774\uB0A0 \uACB0\uC815", v2(`${decMark5((_b = sel.decision) == null ? void 0 : _b.code)} ${((_c = sel.decision) == null ? void 0 : _c.label) || ""}`) + p2(`\uC624\uB298 \uAE30\uC6B4 ${sel.iljinLabel}\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem || ""}(${elLab3(sd.dayElement)})\uC5D0\uAC8C \uB2FF\uB294 \uACB0\uC774\uC5D0\uC694.`, true))}
+    ${block("\uC774\uB0A0 \uACB0\uC815", v2(`${decMark6((_b = sel.decision) == null ? void 0 : _b.code)} ${((_c = sel.decision) == null ? void 0 : _c.label) || ""}`) + p2(`\uC624\uB298 \uAE30\uC6B4 ${sel.iljinLabel}\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem || ""}(${elLab3(sd.dayElement)})\uC5D0\uAC8C \uB2FF\uB294 \uACB0\uC774\uC5D0\uC694.`, true))}
     ${red ? block("\uC774\uB0A0 \uCC59\uAE38 \uAC83", list(DAY_CHECK[sel.level === "bad" ? "bad" : "caution"]) + p2(CALM.calendar, true)) : block("\uC774\uB0A0 \uC4F0\uBA74 \uC88B\uC740 \uAC83", p2("\uC88B\uC740 \uB0A0\uC740 \uBBF8\uB904\uB454 \uC77C\uC744 \uAEBC\uB0B4\uAE30 \uC88B\uC544\uC694. \uD655\uB2F5\uC740 \uADF8\uB0A0 \uC548\uC5D0 \uD558\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694."))}
     ${close}`;
   }
@@ -18648,7 +18257,7 @@
     const y2 = (_c = (_b = app2.ui.month) == null ? void 0 : _b.y) != null ? _c : app2.todayDate.getFullYear();
     if (!c2) return "";
     return `<h2>${y2}\uB144 ${c2.month}\uC6D4</h2>
-    <p class="sub">${es5(c2.pillar)} ${es5(c2.stemGod)} \xB7 ${es5(c2.word)} \xB7 ${c2.score}\uC810</p>
+    <p class="sub">${es6(c2.pillar)} ${es6(c2.stemGod)} \xB7 ${es6(c2.word)} \xB7 ${c2.score}\uC810</p>
     ${hand2(c2.level === "good" ? "\uBBF8\uB904\uB454 \uAC78 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uB2EC" : "\uD55C \uBC15\uC790 \uB450\uACE0 \uAC00\uB294 \uB2EC")}
     ${block("\uC774\uB2EC \uC6B4\uC138", v2(`${c2.word} \u2014 ${c2.pillar} ${c2.stemGod}`) + p2(c2.level === "good" ? "\uC0C8\uB85C \uC2DC\uC791\uD558\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694. \uC0AC\uB78C \uB9CC\uB098\uB294 \uC790\uB9AC\uB3C4 \uC774 \uB2EC\uC774 \uC88B\uC544\uC694." : "\uD06C\uAC8C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC9C0\uD0A4\uB294 \uCABD\uC774 \uD3B8\uD574\uC694. \uD655\uB2F5\uC740 \uD558\uB8E8 \uB450\uACE0 \uD558\uB294 \uAC8C \uC548\uC804\uD574\uC694."))}
     ${block("\uC774\uB2EC\uC758 \uAE00\uC790", rows([["\uB2EC \uAE30\uB465", `${c2.pillar} ${c2.stemGod}`], ["\uC810\uC218", `${c2.score}\uC810`], ["\uD3C9\uAC00", c2.word]]))}
@@ -18963,13 +18572,17 @@
       formStep: 1,
       /* 홈 두 패널 — 오른쪽(케미)이 기본, 왼쪽은 내 사주 */
       homePanel: "chemi",
+      /* v15 — 케미 탭 두 갈래: today(오늘 우리) | base(기본 궁합) */
+      chemiSeg: "today",
+      /* v15 — 접이식 <details> 펼침 상태 (다시 그려도 열린 자리 유지) */
+      detailsOpen: {},
       /* 벤토 카드에서 펼쳐 둔 상세 — 탭마다 하나 (다시 그려도 열린 자리를 지킨다) */
       bentoOpen: {},
       /* 홈에서 아직 저장하지 않은 입력 — 두 패널이 같이 쓴다 */
       draft: null,
       draftPartner: null
     },
-    tab: "home",
+    tab: "today",
     checks: {},
     checkDate: isoOf2(/* @__PURE__ */ new Date()),
     checkMe: null,
@@ -19067,7 +18680,7 @@
   }
   function trackNewCombo() {
     if (!app.me || app.invite) return;
-    const tab = app.tab;
+    const tab = app.tab === "chemi" ? app.ui.chemiSeg === "base" ? "chemi" : "todaychemi" : app.tab;
     if (!COMBO_TABS.includes(tab)) return;
     const dateKey = kstDateKey();
     const me2 = comboWhoKey(app.me, "\uB098");
@@ -19078,7 +18691,7 @@
     } else if (tab === "today") {
       combo = `today|${me2}|${dateKey}`;
     } else {
-      if (!app.pair || !app.ui.pairOpen) return;
+      if (!app.pair) return;
       const partner = app.pair.b;
       rel = relationOf(partner);
       const other = comboWhoKey(partner, "\uC0C1\uB300");
@@ -19275,22 +18888,20 @@
       app.group = null;
     }
   }
-  var HASH_TABS = ["home", "today", "me", "todaychemi", "chemi"];
-  var TAB_ALIAS = { calendar: "today", start: "home" };
-  var PAIR_TABS2 = ["todaychemi", "chemi"];
+  var HASH_TABS = ["me", "today", "chemi"];
+  var TAB_ALIAS = { home: "today", calendar: "today", todaychemi: "chemi", start: "today", input: "chemi" };
+  var PAIR_TABS = ["chemi"];
   function normTab(tab) {
     const t2 = TAB_ALIAS[tab] || tab;
-    return HASH_TABS.includes(t2) ? t2 : "home";
+    return HASH_TABS.includes(t2) ? t2 : "today";
   }
   var sheetPushed = false;
   var sheetOpen = false;
   var suppressPop = false;
   var pendingAfterPop = null;
-  function hashFor(tab, pairId) {
-    if (tab === "input") return "#input";
-    const t2 = normTab(tab);
-    if (PAIR_TABS2.includes(t2) && pairId) return `#${t2}/${pairId}`;
-    return `#${t2}`;
+  function hashFor(tab) {
+    if (tab === "input") return "#chemi";
+    return `#${normTab(tab)}`;
   }
   function readHash() {
     const raw = String(location.hash || "").replace(/^#\/?/, "");
@@ -19308,7 +18919,7 @@
     }
   }
   function applyTabState(tab, pairId) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e2;
     const prevB = ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "";
     const toastEl = document.getElementById("toast");
     if (toastEl) {
@@ -19321,63 +18932,59 @@
     app.ui.selectMode = false;
     app.ui.selected = [];
     app.ui.bentoOpen = {};
-    if (PAIR_TABS2.includes(app.tab)) {
+    if (PAIR_TABS.includes(app.tab)) {
       resetPairCaches();
       const pid = pairId === "people" ? "" : pairId;
-      const picked = pid === PREVIEW_ID ? ((_b = app.ui.preview) == null ? void 0 : _b.birth) ? { id: PREVIEW_ID } : null : pid ? app.state.people.find((p3) => p3.id === pid) : null;
-      const lastId = (_c = app.state.lastPair) == null ? void 0 : _c.bId;
-      const fallback = picked || (lastId === PREVIEW_ID ? ((_d = app.ui.preview) == null ? void 0 : _d.birth) ? { id: PREVIEW_ID } : null : null) || (lastId ? app.state.people.find((p3) => p3.id === lastId) : null) || null;
-      if (fallback) {
-        app.state.lastPair = { aId: "me", bId: fallback.id };
-        app.ui.pairOpen = true;
-        if (prevB !== fallback.id) app.ui.pairModeRel = null;
+      let picked = null;
+      if (pid === PREVIEW_ID) picked = ((_b = app.ui.preview) == null ? void 0 : _b.birth) ? { id: PREVIEW_ID } : null;
+      else if (pid) picked = app.state.people.find((p3) => p3.id === pid) || null;
+      if (picked) {
+        app.state.lastPair = { aId: "me", bId: picked.id };
+        if (prevB !== picked.id) app.ui.pairModeRel = null;
         save();
-      } else {
-        app.state.lastPair = null;
-        app.ui.pairOpen = false;
       }
+      const curId = ((_c = app.state.lastPair) == null ? void 0 : _c.bId) || "";
+      if (curId && curId !== PREVIEW_ID && !app.state.people.some((p3) => p3.id === curId)) app.state.lastPair = null;
+      app.ui.pairOpen = Boolean((_d = app.state.lastPair) == null ? void 0 : _d.bId);
     } else {
-      app.ui.pairOpen = false;
+      app.ui.pairOpen = Boolean((_e2 = app.state.lastPair) == null ? void 0 : _e2.bId);
     }
-    if (!(PAIR_TABS2.includes(app.tab) && pairId === PREVIEW_ID)) app.ui.preview = null;
+    if (!(app.tab === "chemi" && pairId === PREVIEW_ID)) app.ui.preview = null;
   }
   function navigate(tab, pairId = "", opts = {}) {
     var _a;
     const isInput = tab === "input";
-    if (!((_a = app.state.me) == null ? void 0 : _a.birth) && tab !== "home" && !isInput && !app.invite) {
-      toast("\uC0DD\uC77C\uC744 \uBA3C\uC800 \uB123\uC5B4\uC8FC\uC138\uC694");
-      applyTabState("home");
-      writeHash("#home", opts.replace === true);
+    if (!((_a = app.state.me) == null ? void 0 : _a.birth) && !app.invite) {
+      applyTabState("today");
+      writeHash("#today", opts.replace === true);
       render();
       return;
     }
-    applyTabState(isInput ? "todaychemi" : tab, pairId);
+    applyTabState(isInput ? "chemi" : tab, pairId);
     if (app.tab === "today") track("view_today", { via: "navigate" });
     else if (app.tab === "me") track("view_me_saju", { via: "navigate" });
-    else if (app.tab === "todaychemi") track("view_today_chemi", { via: "navigate" });
-    else if (app.tab === "chemi") track("view_chemi", { via: "navigate" });
-    if (app.tab === "home") app.ui.homePanel = "chemi";
-    if (!app.ui.paperPage) app.ui.paperPage = {};
-    if (app.tab === "home") app.ui.paperPage = {};
-    else app.ui.paperPage[app.tab] = 0;
-    writeHash(hashFor(tab, pairId), opts.replace === true);
+    else if (app.tab === "chemi") {
+      if (app.ui.chemiSeg === "base") track("view_chemi", { via: "navigate" });
+      else track("view_today_chemi", { via: "navigate" });
+    }
+    writeHash(hashFor(tab), opts.replace === true);
     render();
-    if (isInput && !app.invite) openSheet(sheetAddPersonHtml(), { push: false });
+    if (isInput && !app.invite) openSheet(sheetAddPersonHtml());
   }
   function syncFromHash() {
     var _a;
     if (app.invite) return;
     if (!((_a = app.state.me) == null ? void 0 : _a.birth)) {
-      applyTabState("home");
-      writeHash("#home", true);
+      applyTabState("today");
+      writeHash("#today", true);
       render();
       return;
     }
     const route = readHash();
-    const tab = route.tab === "input" ? "todaychemi" : route.tab;
-    applyTabState(tab, route.pairId);
+    const tab = route.tab === "input" ? "chemi" : route.tab;
+    applyTabState(tab, "");
     render();
-    if (route.tab === "input") openSheet(sheetAddPersonHtml(), { push: false });
+    if (route.tab === "input") openSheet(sheetAddPersonHtml());
   }
   window.addEventListener("popstate", () => {
     if (suppressPop) {
@@ -19396,7 +19003,7 @@
   });
   function currentView() {
     if (app.invite) return renderInvitePaper(app);
-    return renderApp(app);
+    return renderV15(app);
   }
   function animatePage(pageEl) {
     if (!pageEl) return;
@@ -19461,27 +19068,15 @@
     }
   }
   function render(opts = {}) {
+    var _a;
     derive();
     trackNewCombo();
     const root = document.getElementById("app");
-    const prev = root.querySelector(".feed");
-    const keep = opts.keep === true && prev;
-    const active = keep ? prev.querySelector(".page.is-active") : null;
-    const keepIdx = active ? Number(active.dataset.idx) : 0;
-    const prevBento = root.querySelector(".bento");
-    const keepBento = opts.keep === true && prevBento ? { top: prevBento.scrollTop, page: prevBento.dataset.bentoPage || "" } : null;
+    const prevScroll = ((_a = root.querySelector(".v15-scroll")) == null ? void 0 : _a.scrollTop) || 0;
+    document.documentElement.setAttribute("data-v15", app.invite ? "0" : "1");
     root.innerHTML = currentView();
-    mountPaper(app);
-    if (app.tab === "home" && !app.invite) refreshHomePreview();
-    const next = root.querySelector(".feed");
-    if (next) {
-      const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
-      next.scrollTop = target ? target.offsetTop : 0;
-    }
-    const bento = root.querySelector(".bento");
-    if (bento && keepBento && (bento.dataset.bentoPage || "") === keepBento.page) {
-      bento.scrollTop = keepBento.top;
-    }
+    const sc = root.querySelector(".v15-scroll");
+    if (sc) sc.scrollTop = opts.keep === true || opts.keepScroll === true ? prevScroll : 0;
     window.scrollTo(0, 0);
     if (app.tab === "home" && !app.invite && app.ui.homeEditMe) {
       const prefix = app.ui.homePanel === "me" ? "hm" : "hc";
@@ -19599,7 +19194,7 @@
   function openSheet(html, opts = {}) {
     const root = document.getElementById("sheet-root");
     sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="\uB2EB\uAE30">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">SAJU-CHEMI \xB7 \uC885\uC774 \uD55C \uC7A5</div>${html}</div></div>`;
+    root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="\uB2EB\uAE30">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">SAJU-CHEMI</div>${html}</div></div>`;
     const sheet = root.querySelector(".sheet");
     const title = sheet == null ? void 0 : sheet.querySelector("h2");
     if (title) {
@@ -19726,7 +19321,7 @@
     node.setAttribute("role", "alert");
     node.textContent = msg;
     const anchor = anchorSel ? form.querySelector(anchorSel) : null;
-    const field = anchor ? anchor.closest(".field") : null;
+    const field = anchor ? anchor.closest(".field") || anchor.closest(".v15-field") : null;
     (field || host).appendChild(node);
     const wrap = anchor ? anchor.closest(".inputwrap") : null;
     if (wrap) wrap.classList.add("err");
@@ -20336,13 +19931,75 @@ ${pair2.band.line}
     el3.click();
   });
   document.addEventListener("click", async (ev) => {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s;
     const el3 = ev.target.closest("[data-act]");
     if (!el3) return;
     const act = el3.dataset.act;
     if (el3.closest(".pt-home")) scheduleHomePreview();
     if (act === "tab") {
       navigate(el3.dataset.tab);
+      return;
+    }
+    if (act === "v15-seg") {
+      const next = el3.dataset.seg === "base" ? "base" : "today";
+      if (app.ui.chemiSeg === next) return;
+      app.ui.chemiSeg = next;
+      track(next === "base" ? "view_chemi" : "view_today_chemi", { via: "segment" });
+      render();
+      return;
+    }
+    if (act === "v15-pair-sheet") {
+      openSheet(sheetPairManagerHtml(app));
+      return;
+    }
+    if (act === "v15-pick") {
+      const id = el3.dataset.id || "";
+      if (!app.state.people.some((p3) => p3.id === id)) return;
+      app.state.lastPair = { aId: "me", bId: id };
+      app.ui.pairModeRel = null;
+      resetPairCaches();
+      save();
+      navigate("chemi", id);
+      return;
+    }
+    if (act === "v15-pick-person") {
+      closeSheetTo("chemi", el3.dataset.id || "");
+      return;
+    }
+    if (act === "v15-remove-person") {
+      const id = el3.dataset.id || "";
+      if (!id) return;
+      const wasOpen = ((_a = app.state.lastPair) == null ? void 0 : _a.bId) === id;
+      app.state.people = app.state.people.filter((p3) => p3.id !== id);
+      if (wasOpen) app.state.lastPair = null;
+      resetPairCaches();
+      save();
+      if (document.querySelector("#sheet-root .sheet-wrap.on")) openSheet(sheetPairManagerHtml(app));
+      render({ keep: true });
+      toast("\uBAA9\uB85D\uC5D0\uC11C \uBE90\uC5B4\uC694");
+      return;
+    }
+    if (act === "v15-reset-me") {
+      if (window.confirm("\uB0B4 \uC815\uBCF4\uB97C \uC9C0\uC6B0\uACE0 \uCC98\uC74C\uBD80\uD130 \uB2E4\uC2DC \uB123\uC744\uAE4C\uC694?")) {
+        app.state.me = null;
+        app.state.lastPair = null;
+        app.ui.detailsOpen = {};
+        resetMeCaches();
+        app.checks = {};
+        app.checkMe = "";
+        save();
+        navigate("today", "", { replace: true });
+        toast("\uB0B4 \uC815\uBCF4\uB97C \uC9C0\uC6E0\uC5B4\uC694 \xB7 \uC0DD\uC77C\uC744 \uB2E4\uC2DC \uB123\uC5B4 \uC8FC\uC138\uC694");
+      }
+      return;
+    }
+    if (act === "v15-day") {
+      const iso = el3.dataset.date || "";
+      if (!iso || !app.me) return;
+      const [sy, sm, sd] = iso.split("-").map(Number);
+      app.calendarDay = dayOf(app.me, new Date(sy, sm - 1, sd));
+      const html = paperDetailHtml(app, "cal-day");
+      if (html) openSheet(html);
       return;
     }
     if (act === "bento") {
@@ -20360,11 +20017,11 @@ ${pair2.band.line}
       return;
     }
     if (act === "start") {
-      navigate(app.me ? "today" : "home");
+      navigate(app.me ? "today" : "today");
       return;
     }
     if (act === "go-home") {
-      navigate("home");
+      navigate("today");
       return;
     }
     if (act === "open-flow-sheet") {
@@ -20512,8 +20169,8 @@ ${pair2.band.line}
       return;
     }
     if (act === "go-chemi") {
-      const rel = (_a = app.ui.draftPartner) == null ? void 0 : _a.relation;
-      const pid = (_b = app.state.lastPair) == null ? void 0 : _b.bId;
+      const rel = (_b = app.ui.draftPartner) == null ? void 0 : _b.relation;
+      const pid = (_c = app.state.lastPair) == null ? void 0 : _c.bId;
       const person = pid && pid !== PREVIEW_ID ? app.state.people.find((p3) => p3.id === pid) : null;
       if (rel && person && person.relation !== rel) {
         person.relation = rel;
@@ -20521,10 +20178,11 @@ ${pair2.band.line}
         resetPairCaches();
         save();
       }
-      navigate("todaychemi");
+      navigate("chemi");
       return;
     }
     if (act === "go-chemi-fit") {
+      app.ui.chemiSeg = "base";
       navigate("chemi");
       return;
     }
@@ -20533,7 +20191,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "close-pair") {
-      navigate("home");
+      navigate("chemi");
       return;
     }
     if (act === "who-me") {
@@ -20562,7 +20220,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "next-person") {
-      const cur = (_c = app.state.lastPair) == null ? void 0 : _c.bId;
+      const cur = (_d = app.state.lastPair) == null ? void 0 : _d.bId;
       const idx = app.people.findIndex((p3) => p3.id === cur);
       if (app.people.length < 2) {
         toast("\uB2E4\uB978 \uC0AC\uB78C\uC744 \uBA3C\uC800 \uB4F1\uB85D\uD574 \uC8FC\uC138\uC694");
@@ -20573,7 +20231,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "compare-others") {
-      const cur = (_d = app.state.lastPair) == null ? void 0 : _d.bId;
+      const cur = (_e2 = app.state.lastPair) == null ? void 0 : _e2.bId;
       const others = app.people.filter((p3) => p3.id !== cur).slice(0, 2).map((p3) => p3.id);
       if (!others.length) {
         navigate("input");
@@ -20597,8 +20255,8 @@ ${pair2.band.line}
       const sd = app.sajuDetail;
       if (!sd) return;
       app.ui.pillar = key;
-      const p3 = (_e2 = sd.panels) == null ? void 0 : _e2[key];
-      const salGroup = (_g = (_f = sd.sinsalStory) == null ? void 0 : _f.groups) == null ? void 0 : _g.find((g2) => g2.key === key);
+      const p3 = (_f = sd.panels) == null ? void 0 : _f[key];
+      const salGroup = (_h = (_g = sd.sinsalStory) == null ? void 0 : _g.groups) == null ? void 0 : _h.find((g2) => g2.key === key);
       const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
       const salBlock = salList.length ? `<div class="divider"></div>
       <div class="tgbox">
@@ -20682,7 +20340,7 @@ ${pair2.band.line}
       const relation = s2.role && s2.role.includes("\uB3D9\uB8CC") ? "\uB3D9\uB8CC" : "\uCE5C\uAD6C";
       app.ui.preview = { name: s2.name, birth: s2.birth, time: "", gender: s2.gender, relation, cal: "solar", leap: false, preset: s2.key };
       app.state.lastPair = { aId: "me", bId: PREVIEW_ID };
-      navigate("todaychemi", PREVIEW_ID);
+      navigate("chemi", PREVIEW_ID);
       toast(`${s2.name} \uC608\uC2DC\uC608\uC694 \xB7 \uC800\uC7A5\uB418\uC9C0 \uC54A\uC544\uC694`, { ms: 2800 });
       return;
     }
@@ -20732,7 +20390,7 @@ ${pair2.band.line}
     }
     if (act === "jump-month") {
       const m2 = Number(el3.dataset.month);
-      app.ui.month = { y: (_i = (_h = app.ui.month) == null ? void 0 : _h.y) != null ? _i : app.todayDate.getFullYear(), m: m2 };
+      app.ui.month = { y: (_j = (_i = app.ui.month) == null ? void 0 : _i.y) != null ? _j : app.todayDate.getFullYear(), m: m2 };
       const first = new Date(app.ui.month.y, m2 - 1, 1);
       app.ui.selectedDate = isoOf2(first);
       closeSheet();
@@ -20780,7 +20438,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "open-person") {
-      navigate(el3.dataset.tab === "chemi" ? "chemi" : "todaychemi", el3.dataset.id);
+      navigate("chemi", el3.dataset.id);
       return;
     }
     if (act === "open-pair") {
@@ -20829,7 +20487,7 @@ ${pair2.band.line}
     }
     if (act === "pair-mode") {
       app.ui.pairMode = el3.dataset.key === "life" ? "life" : "work";
-      app.ui.pairModeRel = relationOf((_j = app.pair) == null ? void 0 : _j.b);
+      app.ui.pairModeRel = relationOf((_k = app.pair) == null ? void 0 : _k.b);
       render({ keep: true });
       return;
     }
@@ -20885,7 +20543,7 @@ ${pair2.band.line}
     }
     if (act === "toggle-acc") {
       app.ui.accOpen = !app.ui.accOpen;
-      (_k = document.querySelector(".acc")) == null ? void 0 : _k.classList.toggle("open", app.ui.accOpen);
+      (_l = document.querySelector(".acc")) == null ? void 0 : _l.classList.toggle("open", app.ui.accOpen);
       return;
     }
     if (act === "open-today-share") {
@@ -20905,13 +20563,13 @@ ${pair2.band.line}
         const total = wrap.querySelectorAll('[data-act="check-item"]').length;
         const now = wrap.querySelectorAll('[data-act="check-item"].on').length;
         count.textContent = `${now}/${total}`;
-        const chapTag = (_l = el3.closest("[data-hub-chapter]")) == null ? void 0 : _l.querySelector("[data-chap-check]");
+        const chapTag = (_m = el3.closest("[data-hub-chapter]")) == null ? void 0 : _m.querySelector("[data-chap-check]");
         if (chapTag) chapTag.textContent = ` \xB7 \uCCB4\uD06C ${now}/${total}`;
       }
       return;
     }
     if (act === "open-add") {
-      navigate("input");
+      openSheet(sheetAddPersonHtml());
       return;
     }
     if (act === "open-why") {
@@ -21002,7 +20660,7 @@ ${pair2.band.line}
     if (act === "home-remove-person") {
       const id = el3.dataset.id || "";
       if (!id) return;
-      const wasOpen = ((_m = app.state.lastPair) == null ? void 0 : _m.bId) === id;
+      const wasOpen = ((_n = app.state.lastPair) == null ? void 0 : _n.bId) === id;
       app.state.people = app.state.people.filter((p3) => p3.id !== id);
       if (app.scores && id) delete app.scores[id];
       if (wasOpen) {
@@ -21055,15 +20713,15 @@ ${pair2.band.line}
     if (act === "remove-person") {
       const id = el3.dataset.id;
       app.state.people = app.state.people.filter((p3) => p3.id !== id);
-      const wasOpen = ((_n = app.state.lastPair) == null ? void 0 : _n.bId) === id;
+      const wasOpen = ((_o = app.state.lastPair) == null ? void 0 : _o.bId) === id;
       if (wasOpen) {
         app.state.lastPair = app.state.people[0] ? { aId: "me", bId: app.state.people[0].id } : null;
       }
       resetPairCaches();
       save();
       toast("\uC0AD\uC81C\uD588\uC5B4\uC694");
-      if (PAIR_TABS2.includes(app.tab) && app.ui.pairOpen) {
-        const nextId = wasOpen ? ((_o = app.state.lastPair) == null ? void 0 : _o.bId) || "" : ((_p = app.state.lastPair) == null ? void 0 : _p.bId) || "";
+      if (PAIR_TABS.includes(app.tab) && app.ui.pairOpen) {
+        const nextId = wasOpen ? ((_p = app.state.lastPair) == null ? void 0 : _p.bId) || "" : ((_q = app.state.lastPair) == null ? void 0 : _q.bId) || "";
         closeSheetTo(app.tab, nextId);
         return;
       }
@@ -21092,7 +20750,7 @@ ${pair2.band.line}
       return;
     }
     if (act === "invite-save") {
-      if (!app.state.me && ((_q = app.inviteSaved) == null ? void 0 : _q.me)) app.state.me = app.inviteSaved.me;
+      if (!app.state.me && ((_r = app.inviteSaved) == null ? void 0 : _r.me)) app.state.me = app.inviteSaved.me;
       const inv = app.invite;
       const invName = String((inv == null ? void 0 : inv.n) || "").trim() || "\uCE5C\uAD6C";
       if (inv && !app.state.people.some((p3) => p3.birth === inv.b && p3.name === invName)) {
@@ -21114,8 +20772,9 @@ ${pair2.band.line}
       app.invite = null;
       app.inviteSaved = null;
       app.ui.pairOpen = true;
+      app.ui.chemiSeg = "today";
       resetPairCaches();
-      navigate("todaychemi", ((_r = app.state.lastPair) == null ? void 0 : _r.bId) || "", { replace: true });
+      navigate("chemi", ((_s = app.state.lastPair) == null ? void 0 : _s.bId) || "", { replace: true });
       return;
     }
     if (act === "invite-restart") {
@@ -21134,14 +20793,67 @@ ${pair2.band.line}
   document.addEventListener("input", (ev) => {
     if (ev.target.id !== "people-search") return;
     const q3 = ev.target.value.trim().toLowerCase();
-    document.querySelectorAll(".person").forEach((row) => {
-      const name = (row.dataset.name || "").toLowerCase();
-      row.style.display = !q3 || name.includes(q3) ? "" : "none";
+    document.querySelectorAll(".person").forEach((row2) => {
+      const name = (row2.dataset.name || "").toLowerCase();
+      row2.style.display = !q3 || name.includes(q3) ? "" : "none";
     });
   });
+  document.addEventListener("toggle", (ev) => {
+    var _a;
+    const el3 = ev.target;
+    if (!el3 || el3.tagName !== "DETAILS") return;
+    const key = (_a = el3.dataset) == null ? void 0 : _a.dkey;
+    if (!key) return;
+    if (!app.ui.detailsOpen) app.ui.detailsOpen = {};
+    if (el3.open) app.ui.detailsOpen[key] = true;
+    else delete app.ui.detailsOpen[key];
+  }, true);
   document.addEventListener("submit", async (ev) => {
     const form = ev.target;
     ev.preventDefault();
+    if (form.id === "form-v15-onboard") {
+      const me2 = readPerson("me");
+      if (!await ensureLunar(me2)) return;
+      const err = validatePerson({ ...me2, name: me2.name || "\uB098" }, { needName: false, who: "\uB0B4" });
+      if (err) {
+        showFormError(form, "me", err);
+        return;
+      }
+      app.state.me = { name: me2.name || "", birth: me2.birth, time: me2.time, gender: me2.gender, cal: me2.cal, leap: me2.leap };
+      resetMeCaches();
+      app.ui.draft = null;
+      app.ui.situation = "usual";
+      save();
+      track("onboarding_complete", { via: "form" });
+      toast(`${app.state.me.name || "\uB098"} \uC800\uC7A5\uB428 \u2014 \uC624\uB298\uBD80\uD130 \uBCFC\uAC8C\uC694`);
+      navigate("today", "", { replace: true });
+      return;
+    }
+    if (form.id === "form-v15-add-partner") {
+      const p3 = readPerson("np");
+      if (!await ensureLunar(p3)) return;
+      const err = validatePerson(p3, { needRelation: true, who: "\uC0C1\uB300" });
+      if (err) {
+        showFormError(form, "np", err);
+        return;
+      }
+      const name = p3.name || "\uC0C1\uB300";
+      let person = app.state.people.find((x2) => x2.birth === p3.birth && x2.name === name && !x2.preset);
+      if (person) Object.assign(person, { time: p3.time, gender: p3.gender, relation: p3.relation, cal: p3.cal, leap: p3.leap });
+      else {
+        person = { id: uid(), name, birth: p3.birth, time: p3.time, gender: p3.gender, relation: p3.relation, cal: p3.cal, leap: p3.leap, preset: null };
+        app.state.people.push(person);
+      }
+      app.state.lastPair = { aId: "me", bId: person.id };
+      app.ui.draftPartner = null;
+      app.ui.pairModeRel = null;
+      app.ui.chemiSeg = "today";
+      resetPairCaches();
+      save();
+      toast(`${person.name} \xB7 ${person.relation} \uCF00\uBBF8\uB97C \uC5F4\uC5C8\uC5B4\uC694`);
+      navigate("chemi", person.id, { replace: true });
+      return;
+    }
     if (form.id === "form-home-me") {
       await submitHomeMe(form);
       return;
@@ -21161,9 +20873,10 @@ ${pair2.band.line}
       const person = { id: uid(), ...p3, preset: null };
       app.state.people.push(person);
       app.state.lastPair = { aId: "me", bId: person.id };
+      app.ui.chemiSeg = "today";
       resetPairCaches();
       save();
-      closeSheetTo("todaychemi", person.id);
+      closeSheetTo("chemi", person.id);
       toast(`${p3.name} \uCD94\uAC00\uB428`);
       return;
     }
@@ -21297,7 +21010,7 @@ ${pair2.band.line}
     if (form) clearFormError(form);
   });
   (async function boot() {
-    var _a, _b;
+    var _a, _b, _c;
     initKakao();
     if (typeof window !== "undefined") window.addEventListener("load", initKakao);
     applyTheme(app.ui.theme);
@@ -21321,40 +21034,32 @@ ${pair2.band.line}
     if (inv && inv.b) {
       app.invite = inv;
       app.inviteSnapshot = inv;
-      app.tab = "todaychemi";
+      app.tab = "chemi";
     } else {
       derive();
       const routeTab = TAB_ALIAS[route.tab] || route.tab;
       const tabOk = route.tab !== "start" && HASH_TABS.includes(routeTab);
-      app.tab = app.me && tabOk ? routeTab : "home";
-      if (PAIR_TABS2.includes(app.tab)) app.ui.pairOpen = route.pairId !== "people";
+      app.tab = app.me && tabOk ? routeTab : "today";
+      app.ui.pairOpen = Boolean((_a = app.state.lastPair) == null ? void 0 : _a.bId);
     }
     if (!app.invite) {
-      if (entry.mode) app.ui.homePanel = entry.mode;
+      if (entry.mode || entry.rel) app.ui.chemiSeg = "today";
       if (entry.rel) {
         app.ui.draftPartner = { ...app.ui.draftPartner || {}, relation: entry.rel };
         if (app.me && !route.tab) {
           const same = app.state.people.find((p3) => (p3.relation || "\uCE5C\uAD6C") === entry.rel);
           if (same) app.state.lastPair = { aId: "me", bId: same.id };
         }
+        if (app.me && !route.tab && !((_b = app.state.lastPair) == null ? void 0 : _b.bId)) app.tab = "chemi";
       }
-      if (entry.mode && app.me && !route.tab) app.tab = entry.mode === "me" ? "today" : "todaychemi";
+      if (entry.mode && app.me && !route.tab) app.tab = entry.mode === "me" ? "today" : "chemi";
       if (entry.mode || entry.rel) {
         track("seo_page_view", { surface: "app_landing", mode: entry.mode || "chemi", rel: entry.rel || "", tab: app.tab });
       }
     }
-    if (PAIR_TABS2.includes(app.tab) && route.pairId && route.pairId !== "people" && route.pairId !== PREVIEW_ID) {
-      const person = app.state.people.find((p3) => p3.id === route.pairId);
-      if (!person) {
-        badRoute = true;
-        app.ui.preview = null;
-      }
-      app.ui.pairOpen = false;
-    }
-    if (PAIR_TABS2.includes(app.tab) && app.ui.pairOpen && !app.state.people.length) app.ui.pairOpen = false;
-    if (PAIR_TABS2.includes(app.tab) && app.ui.pairOpen && !((_a = app.state.lastPair) == null ? void 0 : _a.bId)) app.ui.pairOpen = false;
+    if (PAIR_TABS.includes(app.tab)) app.ui.pairOpen = Boolean((_c = app.state.lastPair) == null ? void 0 : _c.bId);
     if (badRoute) toast("\uC5C6\uB294 \uCF00\uBBF8 \uC8FC\uC18C\uC608\uC694 \xB7 \uC0C1\uB300\uB97C \uB2E4\uC2DC \uACE8\uB77C \uC8FC\uC138\uC694", { ms: 3e3 });
-    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab, PAIR_TABS2.includes(app.tab) && app.ui.pairOpen ? ((_b = app.state.lastPair) == null ? void 0 : _b.bId) || "" : "") : "#home";
+    const startHash = inv && inv.b ? location.hash : app.me ? hashFor(app.tab) : "#today";
     try {
       history.replaceState({}, "", startHash);
     } catch (e2) {
@@ -21515,7 +21220,28 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "14.8.0",
+    version: "15.0.0",
+    /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
+    v15: () => ({
+      tab: app.tab,
+      seg: app.ui.chemiSeg,
+      onboarding: Boolean(document.querySelector(".v15-onboard")),
+      hasPair: Boolean(app.pair),
+      tabs: Array.from(document.querySelectorAll(".v15-tabbar button")).map((b2) => ({ k: b2.dataset.tab, on: b2.classList.contains("on"), label: (b2.textContent || "").trim() })),
+      scroll: (() => {
+        const el3 = document.getElementById("v15-scroll");
+        return el3 ? { top: el3.scrollTop, h: el3.scrollHeight, client: el3.clientHeight } : null;
+      })()
+    }),
+    setSeg: (s2) => {
+      app.ui.chemiSeg = s2 === "base" ? "base" : "today";
+      render();
+      return app.ui.chemiSeg;
+    },
+    openPairSheet: () => {
+      openSheet(sheetPairManagerHtml(app));
+      return true;
+    },
     /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
     paper: () => {
       const sc = document.querySelector(".pt-sc.on") || document.querySelector(".pt-sc");

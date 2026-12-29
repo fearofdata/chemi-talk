@@ -26,6 +26,7 @@ import { SITUATIONS } from './content/archetype.js';
 import { salPlain } from './content/sajuAdvanced.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
+import { renderV15, sheetPairManagerHtml } from './ui/v15.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
 import { LEGAL, legalBodyHtml } from './content/legal.js';
 import * as d from './ui/dom.js';
@@ -152,13 +153,17 @@ const app = {
     formStep: 1,
     /* 홈 두 패널 — 오른쪽(케미)이 기본, 왼쪽은 내 사주 */
     homePanel: 'chemi',
+    /* v15 — 케미 탭 두 갈래: today(오늘 우리) | base(기본 궁합) */
+    chemiSeg: 'today',
+    /* v15 — 접이식 <details> 펼침 상태 (다시 그려도 열린 자리 유지) */
+    detailsOpen: {},
     /* 벤토 카드에서 펼쳐 둔 상세 — 탭마다 하나 (다시 그려도 열린 자리를 지킨다) */
     bentoOpen: {},
     /* 홈에서 아직 저장하지 않은 입력 — 두 패널이 같이 쓴다 */
     draft: null,
     draftPartner: null,
   },
-  tab: 'home',
+  tab: 'today',
   checks: {},
   checkDate: isoOf(new Date()),
   checkMe: null,
@@ -270,7 +275,8 @@ function writeComboSet(dateKey, list) {
 
 function trackNewCombo() {
   if (!app.me || app.invite) return;
-  const tab = app.tab;
+  /* v15 — 케미 탭은 두 갈래(오늘 우리·기본 궁합)로 조합을 나눠 센다 */
+  const tab = app.tab === 'chemi' ? (app.ui.chemiSeg === 'base' ? 'chemi' : 'todaychemi') : app.tab;
   if (!COMBO_TABS.includes(tab)) return;
   const dateKey = kstDateKey();
   const me = comboWhoKey(app.me, '나');
@@ -281,7 +287,7 @@ function trackNewCombo() {
   } else if (tab === 'today') {
     combo = `today|${me}|${dateKey}`;
   } else {
-    if (!app.pair || !app.ui.pairOpen) return;
+    if (!app.pair) return;
     const partner = app.pair.b;
     rel = relationOf(partner);
     const other = comboWhoKey(partner, '상대');
@@ -473,25 +479,22 @@ function derive() {
 }
 
 /* ---------------- 화면 경로 — 뒤로가기가 앱을 나가지 않게 ---------------- */
-/* v13 — 하단 고정 5탭: 홈 · 오늘 · 내사주 · 오늘케미 · 케미궁합 */
-const HASH_TABS = ['home', 'today', 'me', 'todaychemi', 'chemi'];
-/* 예전 주소(#calendar)는 오늘 탭의 10일 달력으로 연다 */
-const TAB_ALIAS = { calendar: 'today', start: 'home' };
-const PAIR_TABS = ['todaychemi', 'chemi'];
+/* v15 — 하단 고정 3탭: 나 · 오늘 · 케미 (예전 주소는 새 탭으로 이어 연다) */
+const HASH_TABS = ['me', 'today', 'chemi'];
+const TAB_ALIAS = { home: 'today', calendar: 'today', todaychemi: 'chemi', start: 'today', input: 'chemi' };
+const PAIR_TABS = ['chemi'];
 function normTab(tab) {
   const t = TAB_ALIAS[tab] || tab;
-  return HASH_TABS.includes(t) ? t : 'home';
+  return HASH_TABS.includes(t) ? t : 'today';
 }
 let sheetPushed = false;
 let sheetOpen = false;
 let suppressPop = false;
 let pendingAfterPop = null;
 
-function hashFor(tab, pairId) {
-  if (tab === 'input') return '#input';
-  const t = normTab(tab);
-  if (PAIR_TABS.includes(t) && pairId) return `#${t}/${pairId}`;
-  return `#${t}`;
+function hashFor(tab) {
+  if (tab === 'input') return '#chemi';
+  return `#${normTab(tab)}`;
 }
 
 function readHash() {
@@ -524,81 +527,70 @@ function applyTabState(tab, pairId) {
   app.ui.groupIds = [];
   app.ui.selectMode = false;
   app.ui.selected = [];
-  /* 탭을 옮기면 벤토 카드는 접힌 자리에서 시작한다 (한 화면 그리드부터) */
+  /* 탭을 옮기면 벤토 카드는 접힌 자리에서 시작한다 */
   app.ui.bentoOpen = {};
   if (PAIR_TABS.includes(app.tab)) {
-    /* v14.4.2 — 오늘케미·케미궁합에 새로 들어올 때마다 이전 조합의 케미 캐시를 버리고 새로 계산한다 */
+    /* v14.4.2 — 케미 탭에 새로 들어올 때마다 이전 조합의 케미 캐시를 버리고 새로 계산한다 */
     resetPairCaches();
-    /* 두 케미 탭은 주소로 지목한 사람 · 이번 화면에서 고른 사람만 연다.
-       v14.4.3 — 상대를 아직 고르지 않았으면 첫 사람을 자동으로 물리지 않고 상대 선택 화면을 띄운다. */
+    /* v15 — 주소·시트에서 지목한 사람이 있으면 그 사람으로 바꾼다.
+       지목이 없으면 이번 화면에서 고른 상대를 그대로 둔다 (새로고침이면 늘 빈 상대). */
     const pid = pairId === 'people' ? '' : pairId;
-    const picked = pid === PREVIEW_ID
-      ? (app.ui.preview?.birth ? { id: PREVIEW_ID } : null)
-      : (pid ? app.state.people.find((p) => p.id === pid) : null);
-    const lastId = app.state.lastPair?.bId;
-    const fallback = picked
-      || (lastId === PREVIEW_ID ? (app.ui.preview?.birth ? { id: PREVIEW_ID } : null) : null)
-      || (lastId ? app.state.people.find((p) => p.id === lastId) : null)
-      || null;
-    if (fallback) {
-      app.state.lastPair = { aId: 'me', bId: fallback.id };
-      app.ui.pairOpen = true;
-      /* 다른 사람으로 넘어가면 그 사람 관계의 기본 보기 방식부터 */
-      if (prevB !== fallback.id) app.ui.pairModeRel = null;
+    let picked = null;
+    if (pid === PREVIEW_ID) picked = app.ui.preview?.birth ? { id: PREVIEW_ID } : null;
+    else if (pid) picked = app.state.people.find((p) => p.id === pid) || null;
+    if (picked) {
+      app.state.lastPair = { aId: 'me', bId: picked.id };
+      if (prevB !== picked.id) app.ui.pairModeRel = null;
       save();
-    } else {
-      app.state.lastPair = null;
-      app.ui.pairOpen = false;
     }
+    /* 고른 사람이 목록에서 사라졌으면 선택도 비운다 */
+    const curId = app.state.lastPair?.bId || '';
+    if (curId && curId !== PREVIEW_ID && !app.state.people.some((p) => p.id === curId)) app.state.lastPair = null;
+    app.ui.pairOpen = Boolean(app.state.lastPair?.bId);
   } else {
-    app.ui.pairOpen = false;
+    app.ui.pairOpen = Boolean(app.state.lastPair?.bId);
   }
   /* 목록·다른 탭으로 나오면 예시 미리보기는 접는다 (저장된 사람 목록은 그대로) */
-  if (!(PAIR_TABS.includes(app.tab) && pairId === PREVIEW_ID)) app.ui.preview = null;
+  if (!(app.tab === 'chemi' && pairId === PREVIEW_ID)) app.ui.preview = null;
 }
 
 /** 화면 이동 — 주소를 먼저 바꾸고 그린다. 뒤로 가면 이전 화면으로 돌아온다 */
 function navigate(tab, pairId = '', opts = {}) {
   const isInput = tab === 'input';
-  /* 아직 내 생일이 없으면 결과 화면 대신 홈 입력으로 */
-  if (!app.state.me?.birth && tab !== 'home' && !isInput && !app.invite) {
-    d.toast('생일을 먼저 넣어주세요');
-    applyTabState('home');
-    writeHash('#home', opts.replace === true);
+  /* 아직 내 생일이 없으면 결과 화면 대신 온보딩(오늘 자리)을 보여준다 */
+  if (!app.state.me?.birth && !app.invite) {
+    applyTabState('today');
+    writeHash('#today', opts.replace === true);
     render();
     return;
   }
-  applyTabState(isInput ? 'todaychemi' : tab, pairId);
+  applyTabState(isInput ? 'chemi' : tab, pairId);
   if (app.tab === 'today') track('view_today', { via: 'navigate' });
   else if (app.tab === 'me') track('view_me_saju', { via: 'navigate' });
-  else if (app.tab === 'todaychemi') track('view_today_chemi', { via: 'navigate' });
-  else if (app.tab === 'chemi') track('view_chemi', { via: 'navigate' });
-  /* 홈으로 들어올 때는 늘 케미 패널(기본)부터 — 넘겨 보던 패널은 화면 안에서만 기억한다 */
-  if (app.tab === 'home') app.ui.homePanel = 'chemi';
-  /* 탭을 열면 늘 그 탭의 첫 장부터 — 보던 장은 화면 안 이동(시트·모드 전환)에서만 기억한다 */
-  if (!app.ui.paperPage) app.ui.paperPage = {};
-  if (app.tab === 'home') app.ui.paperPage = {};
-  else app.ui.paperPage[app.tab] = 0;
-  writeHash(hashFor(tab, pairId), opts.replace === true);
+  else if (app.tab === 'chemi') {
+    if (app.ui.chemiSeg === 'base') track('view_chemi', { via: 'navigate' });
+    else track('view_today_chemi', { via: 'navigate' });
+  }
+  writeHash(hashFor(tab), opts.replace === true);
   render();
-  if (isInput && !app.invite) openSheet(sheetAddPersonHtml(), { push: false });
+  if (isInput && !app.invite) openSheet(sheetAddPersonHtml());
 }
 
 /** 주소가 바뀌었을 때(뒤로가기·앞으로가기) 화면도 따라간다 */
 function syncFromHash() {
   if (app.invite) return;
   if (!app.state.me?.birth) {
-    /* 아직 내 정보가 없으면 어느 주소로 와도 홈 입력이 첫 화면이다 */
-    applyTabState('home');
-    writeHash('#home', true);
+    /* 아직 내 정보가 없으면 어느 주소로 와도 온보딩이 첫 화면이다 */
+    applyTabState('today');
+    writeHash('#today', true);
     render();
     return;
   }
   const route = readHash();
-  const tab = route.tab === 'input' ? 'todaychemi' : route.tab;
-  applyTabState(tab, route.pairId);
+  const tab = route.tab === 'input' ? 'chemi' : route.tab;
+  applyTabState(tab, '');
   render();
-  if (route.tab === 'input') openSheet(sheetAddPersonHtml(), { push: false });
+  if (route.tab === 'input') openSheet(sheetAddPersonHtml());
 }
 
 window.addEventListener('popstate', () => {
@@ -621,7 +613,7 @@ window.addEventListener('popstate', () => {
 
 function currentView() {
   if (app.invite) return renderInvitePaper(app);
-  return renderApp(app);
+  return renderV15(app);
 }
 
 /* ---------------- 풀스크린 피드 모션 ---------------- */
@@ -786,29 +778,12 @@ function render(opts = {}) {
   derive();
   trackNewCombo();
   const root = document.getElementById('app');
-  const prev = root.querySelector('.feed');
-  const keep = opts.keep === true && prev;
-  const active = keep ? prev.querySelector('.page.is-active') : null;
-  const keepIdx = active ? Number(active.dataset.idx) : 0;
-  /* 다시 그려도 보던 자리를 지킨다 — 스크롤을 내려 읽던 중에 값만 바뀔 때 */
-  const prevBento = root.querySelector('.bento');
-  const keepBento = opts.keep === true && prevBento
-    ? { top: prevBento.scrollTop, page: prevBento.dataset.bentoPage || '' }
-    : null;
-
+  /* v15 — 다시 그릴 때 스크롤·펼침 자리를 지킨다 */
+  const prevScroll = root.querySelector('.v15-scroll')?.scrollTop || 0;
+  document.documentElement.setAttribute('data-v15', app.invite ? '0' : '1');
   root.innerHTML = currentView();
-  mountPaper(app);
-  if (app.tab === 'home' && !app.invite) refreshHomePreview();
-
-  const next = root.querySelector('.feed');
-  if (next) {
-    const target = keep && keepIdx ? next.querySelector(`[data-idx="${keepIdx}"]`) : null;
-    next.scrollTop = target ? target.offsetTop : 0;
-  }
-  const bento = root.querySelector('.bento');
-  if (bento && keepBento && (bento.dataset.bentoPage || '') === keepBento.page) {
-    bento.scrollTop = keepBento.top;
-  }
+  const sc = root.querySelector('.v15-scroll');
+  if (sc) sc.scrollTop = (opts.keep === true || opts.keepScroll === true) ? prevScroll : 0;
   window.scrollTo(0, 0);
   /* 홈에서 '수정'을 눌러 카드가 입력 칸으로 바뀌면 바로 이름 칸에 커서를 둔다 */
   if (app.tab === 'home' && !app.invite && app.ui.homeEditMe) {
@@ -945,7 +920,7 @@ function openSheet(html, opts = {}) {
   const root = document.getElementById('sheet-root');
   /* 시트는 화면 밖 대화 상자 — 스크린리더가 제목부터 읽고, Esc로 닫힌다 */
   sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="닫기">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">SAJU-CHEMI · 종이 한 장</div>${html}</div></div>`;
+  root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="닫기">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">SAJU-CHEMI</div>${html}</div></div>`;
   const sheet = root.querySelector('.sheet');
   const title = sheet?.querySelector('h2');
   if (title) {
@@ -1082,7 +1057,7 @@ function formError(form, step, msg, anchorSel) {
   node.setAttribute('role', 'alert');
   node.textContent = msg;
   const anchor = anchorSel ? form.querySelector(anchorSel) : null;
-  const field = anchor ? anchor.closest('.field') : null;
+  const field = anchor ? (anchor.closest('.field') || anchor.closest('.v15-field')) : null;
   (field || host).appendChild(node);
   const wrap = anchor ? anchor.closest('.inputwrap') : null;
   if (wrap) wrap.classList.add('err');
@@ -1815,8 +1790,65 @@ document.addEventListener('click', async (ev) => {
   const act = el.dataset.act;
   if (el.closest('.pt-home')) scheduleHomePreview();
   if (act === 'tab') {
-    /* 탭은 늘 그 탭의 첫 화면으로 — 케미는 목록부터 */
+    /* 탭은 늘 그 탭의 첫 화면으로 */
     navigate(el.dataset.tab);
+    return;
+  }
+  /* ── v15 3탭(나·오늘·케미) 동작 ───────────────────────────── */
+  if (act === 'v15-seg') {
+    const next = el.dataset.seg === 'base' ? 'base' : 'today';
+    if (app.ui.chemiSeg === next) return;
+    app.ui.chemiSeg = next;
+    track(next === 'base' ? 'view_chemi' : 'view_today_chemi', { via: 'segment' });
+    render();
+    return;
+  }
+  if (act === 'v15-pair-sheet') { openSheet(sheetPairManagerHtml(app)); return; }
+  if (act === 'v15-pick') {
+    const id = el.dataset.id || '';
+    if (!app.state.people.some((p) => p.id === id)) return;
+    app.state.lastPair = { aId: 'me', bId: id };
+    app.ui.pairModeRel = null;
+    resetPairCaches();
+    save();
+    navigate('chemi', id);
+    return;
+  }
+  if (act === 'v15-pick-person') { closeSheetTo('chemi', el.dataset.id || ''); return; }
+  if (act === 'v15-remove-person') {
+    const id = el.dataset.id || '';
+    if (!id) return;
+    const wasOpen = app.state.lastPair?.bId === id;
+    app.state.people = app.state.people.filter((p) => p.id !== id);
+    if (wasOpen) app.state.lastPair = null;
+    resetPairCaches();
+    save();
+    if (document.querySelector('#sheet-root .sheet-wrap.on')) openSheet(sheetPairManagerHtml(app));
+    render({ keep: true });
+    d.toast('목록에서 뺐어요');
+    return;
+  }
+  if (act === 'v15-reset-me') {
+    if (window.confirm('내 정보를 지우고 처음부터 다시 넣을까요?')) {
+      app.state.me = null;
+      app.state.lastPair = null;
+      app.ui.detailsOpen = {};
+      resetMeCaches();
+      app.checks = {};
+      app.checkMe = '';
+      save();
+      navigate('today', '', { replace: true });
+      d.toast('내 정보를 지웠어요 · 생일을 다시 넣어 주세요');
+    }
+    return;
+  }
+  if (act === 'v15-day') {
+    const iso = el.dataset.date || '';
+    if (!iso || !app.me) return;
+    const [sy, sm, sd] = iso.split('-').map(Number);
+    app.calendarDay = dayOf(app.me, new Date(sy, sm - 1, sd));
+    const html = paperDetailHtml(app, 'cal-day');
+    if (html) openSheet(html);
     return;
   }
   if (act === 'bento') { toggleBento(el); return; }
@@ -1827,8 +1859,8 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'bento-close') { bentoApply(bentoRoot(el), ''); return; }
-  if (act === 'start') { navigate(app.me ? 'today' : 'home'); return; }
-  if (act === 'go-home') { navigate('home'); return; }
+  if (act === 'start') { navigate(app.me ? 'today' : 'today'); return; }
+  if (act === 'go-home') { navigate('today'); return; }
   if (act === 'open-flow-sheet') { sheetTimeFlow(); return; }
   /* 지면 카드를 누르면 종이 상세 시트 — 한 줄짜리 카드의 풀이를 여기서 펼친다 */
   if (act === 'detail') {
@@ -1972,12 +2004,12 @@ document.addEventListener('click', async (ev) => {
     const pid = app.state.lastPair?.bId;
     const person = pid && pid !== PREVIEW_ID ? app.state.people.find((p) => p.id === pid) : null;
     if (rel && person && person.relation !== rel) { person.relation = rel; app.ui.pairModeRel = null; resetPairCaches(); save(); }
-    navigate('todaychemi');
+    navigate('chemi');
     return;
   }
-  if (act === 'go-chemi-fit') { navigate('chemi'); return; }
+  if (act === 'go-chemi-fit') { app.ui.chemiSeg = 'base'; navigate('chemi'); return; }
   if (act === 'go-calendar') { navigate('today'); return; }
-  if (act === 'close-pair') { navigate('home'); return; }
+  if (act === 'close-pair') { navigate('chemi'); return; }
   if (act === 'who-me') { sheetEditMe(); return; }
   if (act === 'page-jump') {
     const feed = document.querySelector('.feed');
@@ -2109,7 +2141,7 @@ document.addEventListener('click', async (ev) => {
     const relation = s.role && s.role.includes('동료') ? '동료' : '친구';
     app.ui.preview = { name: s.name, birth: s.birth, time: '', gender: s.gender, relation, cal: 'solar', leap: false, preset: s.key };
     app.state.lastPair = { aId: 'me', bId: PREVIEW_ID };
-    navigate('todaychemi', PREVIEW_ID);
+    navigate('chemi', PREVIEW_ID);
     d.toast(`${s.name} 예시예요 · 저장되지 않아요`, { ms: 2800 });
     return;
   }
@@ -2207,8 +2239,8 @@ document.addEventListener('click', async (ev) => {
   }
 
   if (act === 'open-person') {
-    /* v14.4.3 — 케미궁합의 상대 선택 화면에서 누르면 그 탭 그대로, 홈 목록은 오늘케미로 */
-    navigate(el.dataset.tab === 'chemi' ? 'chemi' : 'todaychemi', el.dataset.id);
+    /* v15 — 어느 화면에서 누르든 케미 탭에서 그 사람을 연다 */
+    navigate('chemi', el.dataset.id);
     return;
   }
 
@@ -2339,7 +2371,7 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
-  if (act === 'open-add') { navigate('input'); return; }
+  if (act === 'open-add') { openSheet(sheetAddPersonHtml()); return; }
   if (act === 'open-why') { openSheet(evidenceSheetHtml(app, el.dataset.why || 'today-1')); return; }
   if (act === 'open-prescription') { openSheet(prescriptionSheetHtml(app)); return; }
   if (act === 'open-self-share') { sheetSelfShare(); return; }
@@ -2496,8 +2528,9 @@ document.addEventListener('click', async (ev) => {
     app.invite = null;
     app.inviteSaved = null;
     app.ui.pairOpen = true;
+    app.ui.chemiSeg = 'today';
     resetPairCaches();
-    navigate('todaychemi', app.state.lastPair?.bId || '', { replace: true });
+    navigate('chemi', app.state.lastPair?.bId || '', { replace: true });
     return;
   }
 
@@ -2527,10 +2560,60 @@ document.addEventListener('input', (ev) => {
   });
 });
 
+/* 접이식 <details> 펼침 자리 기억 (v15) */
+document.addEventListener('toggle', (ev) => {
+  const el = ev.target;
+  if (!el || el.tagName !== 'DETAILS') return;
+  const key = el.dataset?.dkey;
+  if (!key) return;
+  if (!app.ui.detailsOpen) app.ui.detailsOpen = {};
+  if (el.open) app.ui.detailsOpen[key] = true;
+  else delete app.ui.detailsOpen[key];
+}, true);
+
 /* 폼 제출 */
 document.addEventListener('submit', async (ev) => {
   const form = ev.target;
   ev.preventDefault();
+
+  if (form.id === 'form-v15-onboard') {
+    const me = readPerson('me');
+    if (!(await ensureLunar(me))) return;
+    const err = validatePerson({ ...me, name: me.name || '나' }, { needName: false, who: '내' });
+    if (err) { showFormError(form, 'me', err); return; }
+    app.state.me = { name: me.name || '', birth: me.birth, time: me.time, gender: me.gender, cal: me.cal, leap: me.leap };
+    resetMeCaches();
+    app.ui.draft = null;
+    app.ui.situation = 'usual';
+    save();
+    track('onboarding_complete', { via: 'form' });
+    d.toast(`${app.state.me.name || '나'} 저장됨 — 오늘부터 볼게요`);
+    navigate('today', '', { replace: true });
+    return;
+  }
+
+  if (form.id === 'form-v15-add-partner') {
+    const p = readPerson('np');
+    if (!(await ensureLunar(p))) return;
+    const err = validatePerson(p, { needRelation: true, who: '상대' });
+    if (err) { showFormError(form, 'np', err); return; }
+    const name = p.name || '상대';
+    let person = app.state.people.find((x) => x.birth === p.birth && x.name === name && !x.preset);
+    if (person) Object.assign(person, { time: p.time, gender: p.gender, relation: p.relation, cal: p.cal, leap: p.leap });
+    else {
+      person = { id: uid(), name, birth: p.birth, time: p.time, gender: p.gender, relation: p.relation, cal: p.cal, leap: p.leap, preset: null };
+      app.state.people.push(person);
+    }
+    app.state.lastPair = { aId: 'me', bId: person.id };
+    app.ui.draftPartner = null;
+    app.ui.pairModeRel = null;
+    app.ui.chemiSeg = 'today';
+    resetPairCaches();
+    save();
+    d.toast(`${person.name} · ${person.relation} 케미를 열었어요`);
+    navigate('chemi', person.id, { replace: true });
+    return;
+  }
 
   if (form.id === 'form-home-me') { await submitHomeMe(form); return; }
 
@@ -2544,9 +2627,10 @@ document.addEventListener('submit', async (ev) => {
     const person = { id: uid(), ...p, preset: null };
     app.state.people.push(person);
     app.state.lastPair = { aId: 'me', bId: person.id };
+    app.ui.chemiSeg = 'today';
     resetPairCaches();
     save();
-    closeSheetTo('todaychemi', person.id);
+    closeSheetTo('chemi', person.id);
     d.toast(`${p.name} 추가됨`);
     return;
   }
@@ -2703,21 +2787,20 @@ document.addEventListener('input', (ev) => {
   if (inv && inv.b) {
     app.invite = inv;
     app.inviteSnapshot = inv;
-    app.tab = 'todaychemi';
+    app.tab = 'chemi';
   } else {
     derive();
-    /* 앱을 열면 홈 입력부터 — 저장된 탭 주소로 들어온 때만 그 탭을 연다 */
+    /* v15 — 앱을 열면 `오늘` 탭부터 (저장된 탭 주소로 들어온 때만 그 탭을 연다) */
     const routeTab = TAB_ALIAS[route.tab] || route.tab;
     const tabOk = route.tab !== 'start' && HASH_TABS.includes(routeTab);
-    app.tab = app.me && tabOk ? routeTab : 'home';
-    /* v14.4.3 — 두 케미 탭 주소로 바로 열어도 상대는 자동 선택하지 않는다 (상대 선택 화면부터) */
-    if (PAIR_TABS.includes(app.tab)) app.ui.pairOpen = route.pairId !== 'people';
+    app.tab = app.me && tabOk ? routeTab : 'today';
+    app.ui.pairOpen = Boolean(app.state.lastPair?.bId);
   }
   /* v14.4.3 — 초기 로드에서는 상대를 자동으로 고르지 않는다 (people[0] 자동 선택 제거) */
-  /* SEO 개별 페이지에서 온 링크 — 오늘 탭 · 오늘케미 탭과 관계를 바로 잡아 둔다
-     (/today/ → 오늘, /couple/·/work/·/friend/ → 오늘케미 + 그 관계) */
+  /* SEO 개별 페이지에서 온 링크 — 오늘 탭 · 케미 탭과 관계를 바로 잡아 둔다
+     (/today/ → 오늘, /couple/·/work/·/friend/ → 케미 + 그 관계) */
   if (!app.invite) {
-    if (entry.mode) app.ui.homePanel = entry.mode;
+    if (entry.mode || entry.rel) app.ui.chemiSeg = 'today';
     if (entry.rel) {
       app.ui.draftPartner = { ...(app.ui.draftPartner || {}), relation: entry.rel };
       /* 이미 저장된 사람 중 그 관계가 있으면 그 사람으로 바로 연다 */
@@ -2725,26 +2808,17 @@ document.addEventListener('input', (ev) => {
         const same = app.state.people.find((p) => (p.relation || '친구') === entry.rel);
         if (same) app.state.lastPair = { aId: 'me', bId: same.id };
       }
+      if (app.me && !route.tab && !app.state.lastPair?.bId) app.tab = 'chemi';
     }
-    if (entry.mode && app.me && !route.tab) app.tab = entry.mode === 'me' ? 'today' : 'todaychemi';    if (entry.mode || entry.rel) {
+    if (entry.mode && app.me && !route.tab) app.tab = entry.mode === 'me' ? 'today' : 'chemi';
+    if (entry.mode || entry.rel) {
       track('seo_page_view', { surface: 'app_landing', mode: entry.mode || 'chemi', rel: entry.rel || '', tab: app.tab });
     }
   }
-  if (PAIR_TABS.includes(app.tab) && route.pairId && route.pairId !== 'people' && route.pairId !== PREVIEW_ID) {
-    /* v14.4.3 — 주소에 남아 있던 상대 id(`#오늘케미/p1`)로도 선택을 되살리지 않는다.
-       새로고침·재진입 때는 상대 선택 화면부터 보여 주고, 해시도 사람 없는 주소로 정리한다. */
-    const person = app.state.people.find((p) => p.id === route.pairId);
-    if (!person) {
-      /* 없는 사람 주소 — 잘못된 해시를 지우고 상대 선택 화면으로 */
-      badRoute = true;
-      app.ui.preview = null;
-    }
-    app.ui.pairOpen = false;
-  }
-  if (PAIR_TABS.includes(app.tab) && app.ui.pairOpen && !app.state.people.length) app.ui.pairOpen = false;
-  if (PAIR_TABS.includes(app.tab) && app.ui.pairOpen && !app.state.lastPair?.bId) app.ui.pairOpen = false;
+  /* v15 — 주소에 남은 상대 id로 선택을 되살리지 않는다 (새로고침이면 상대 미선택부터) */
+  if (PAIR_TABS.includes(app.tab)) app.ui.pairOpen = Boolean(app.state.lastPair?.bId);
   if (badRoute) d.toast('없는 케미 주소예요 · 상대를 다시 골라 주세요', { ms: 3000 });
-  const startHash = inv && inv.b ? location.hash : (app.me ? hashFor(app.tab, PAIR_TABS.includes(app.tab) && app.ui.pairOpen ? (app.state.lastPair?.bId || '') : '') : '#home');
+  const startHash = inv && inv.b ? location.hash : (app.me ? hashFor(app.tab) : '#today');
   try { history.replaceState({}, '', startHash); } catch (e) { /* noop */ }
   render();
 })();
@@ -2867,7 +2941,21 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.8.0',
+  version: '15.0.0',
+  /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
+  v15: () => ({
+    tab: app.tab,
+    seg: app.ui.chemiSeg,
+    onboarding: Boolean(document.querySelector('.v15-onboard')),
+    hasPair: Boolean(app.pair),
+    tabs: Array.from(document.querySelectorAll('.v15-tabbar button')).map((b) => ({ k: b.dataset.tab, on: b.classList.contains('on'), label: (b.textContent || '').trim() })),
+    scroll: (() => {
+      const el = document.getElementById('v15-scroll');
+      return el ? { top: el.scrollTop, h: el.scrollHeight, client: el.clientHeight } : null;
+    })(),
+  }),
+  setSeg: (s) => { app.ui.chemiSeg = s === 'base' ? 'base' : 'today'; render(); return app.ui.chemiSeg; },
+  openPairSheet: () => { openSheet(sheetPairManagerHtml(app)); return true; },
   /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');
