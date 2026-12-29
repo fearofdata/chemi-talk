@@ -6,6 +6,7 @@ import { branchRelation, stemRelation, elementRelation, tenGod, iljinAffinity, d
 import { ARCHETYPES, SITUATIONS, scoreBand } from '../content/archetype.js';
 import { DAILY, ILJIN_RELATION_LINE } from '../content/daily.js';
 import * as PD from '../content/pairDeep.js';
+import { RELATION_PLAIN } from '../content/sajuReport.js';
 
 export function hashStr(str) {
   let h = 2166136261;
@@ -84,12 +85,13 @@ function chipsOf(a, b, arch) {
   /* 방향을 뒤집어 쓰지 않는다 — 土가 金을 낳으면 #토생금 */
   const from = rel.direction === 'theirsToMine' ? b.dayElement : a.dayElement;
   const to = rel.direction === 'theirsToMine' ? a.dayElement : b.dayElement;
-  const relChip = rel.type === '생' ? `#${from}생${to}` : rel.type === '극' ? `#${from}극${to}` : `#같은_${a.dayElement}`;
+  const elKo = (e) => ELEMENT_LABEL[e] || e || '';
+  const relChip = rel.type === '생' ? `#${elKo(from)}이_${elKo(to)}를_낳는_쪽` : rel.type === '극' ? `#${elKo(from)}이_${elKo(to)}를_누르는_쪽` : `#같은_${elKo(a.dayElement)}_기운`;
   const out = [
-    `#일간_${a.dayStem}${a.dayElement}`,
-    `#일간_${b.dayStem}${b.dayElement}`,
+    `#나를_뜻하는_글자_${a.dayStem}${elKo(a.dayElement)}`,
+    `#나를_뜻하는_글자_${b.dayStem}${elKo(b.dayElement)}`,
     relChip,
-    `#일지_${br}`,
+    `#아래_글자_${RELATION_PLAIN[br] || br}`,
   ];
   out.push(`#${arch.tag.replace(/\s/g, '')}`);
   out.push('#사주케미');

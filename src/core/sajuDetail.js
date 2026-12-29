@@ -3,7 +3,7 @@
  * 계산은 core/saju.js(원국) + core/sajuEngine.js(격국·용신·신강·12운성·지장간·신살·대운·공망),
  * 문구는 content/sajuReport.js · tenGods.js · sajuAdvanced.js.
  */
-import { ELEMENTS, ELEMENT_LABEL, GOD_GROUPS, tenGod } from './saju.js';
+import { ELEMENTS, ELEMENT_LABEL, GOD_GROUPS, tenGod, godPlain } from './saju.js';
 import {
   STEM_IMAGE, BRANCH_IMAGE, ELEMENT_COLOR, ELEMENT_SOFT, ELEMENT_TRAIT,
   GOD_GROUP_LABEL, AREA_WORK, AREA_MONEY, AREA_LOVE, AREA_PEOPLE,
@@ -130,7 +130,7 @@ export function buildSajuDetail(me, flow, adv) {
       const self = DAY_STEM_SELF[p.stem] || DAY_STEM_SELF.갑;
       rows.push({
         tag: '위 글자',
-        name: '일간 · 나 본인',
+        name: '나를 뜻하는 글자 · 나 본인',
         plain: self.plain,
         desc: `${p.stem} · ${(STEM_IMAGE[p.stem] || {}).image || ''}`,
         read: self.read,
@@ -141,7 +141,7 @@ export function buildSajuDetail(me, flow, adv) {
       if (m) {
         rows.push({
           tag: '위 글자',
-          name: god,
+          name: godPlain(god),
           plain: m.plain,
           desc: m.desc,
           read: (TEN_GOD_AT[key] || {})[god] || '',
@@ -153,7 +153,7 @@ export function buildSajuDetail(me, flow, adv) {
     if (bm) {
       rows.push({
         tag: key === 'day' ? '아래 글자 · 배우자 자리' : '아래 글자',
-        name: branchGod,
+        name: godPlain(branchGod),
         plain: bm.plain,
         desc: bm.desc,
         read: (TEN_GOD_AT[key] || {})[branchGod] || '',
@@ -376,7 +376,7 @@ export function buildSajuDetail(me, flow, adv) {
       plain: geukInfo.plain,
       desc: geukInfo.desc,
       fit: geukInfo.fit,
-      basis: monthGod ? `월지 ${monthPillar.branch} 본기 ${monthGod}으로 봤어요` : '',
+      basis: monthGod ? `달 기둥 아래 글자 ${monthPillar.branch}의 '${godPlain(monthGod)}' 기준으로 봤어요` : '',
       engine: engineGeuk,
       adjusted: Boolean(engineGeuk && !specialGeuk && ['종왕격', '종약격'].includes(engineGeuk)),
     },

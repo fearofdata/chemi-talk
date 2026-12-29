@@ -13,7 +13,8 @@
  *  · 콘텐츠는 접지 않는다. 카드를 눌러야 보이는 숨김 없음 — 스크롤로 다 읽힌다.
  *  · 카드 하나가 곧 버튼인 자리(체크리스트)는 카드 전체가 눌린다.
  */
-import { ELEMENT_LABEL } from '../core/saju.js';
+import { ELEMENT_LABEL, godPlain } from '../core/saju.js';
+import { RELATION_PLAIN } from '../content/sajuReport.js';
 import { CALM, DAY_CHECK, scoreCalm } from '../content/trust.js';
 import { DAY_DO, DAY_AVOID } from '../content/calendar.js';
 import { SITUATIONS } from '../content/archetype.js';
@@ -170,7 +171,7 @@ export function flowToday(app) {
       body: CP(sum.line),
       foot: `${h.iljinLabel || ''} · ${h.elementLabel || ''} 기운`,
     }),
-    fcard({ tone: 'c-white', label: '일진', big: `<span class="bn-cv">${es(h.iljinLabel)}</span>`, body: CP(`${h.elementLabel}이 도는 날이에요`) }),
+    fcard({ tone: 'c-white', label: '오늘 기운', big: `<span class="bn-cv">${es(h.iljinLabel)}</span>`, body: CP(`${h.elementLabel}이 도는 날이에요`) }),
     fcard({ tone: 'c-white', label: '오늘 결정', big: `<span class="bn-cv">${decMark(dcs.code)} ${es(dcs.label)}</span>`, body: CP(dcs.why) }),
     fcard({
       tone: 'c-white',
@@ -347,7 +348,7 @@ export function flowMe(app) {
     if (!p) {
       return fcard({
         tone: 'c-white',
-        label: '시주 · 말년',
+        label: '때 기둥 · 말년',
         big: '<span class="bn-cv sm">시간을 넣으면 채워져요</span>',
         body: CP('출생시간을 넣으면 네 번째 기둥과 말년 이야기가 붙어요.'),
         attrs: 'data-fc="hour"',
@@ -376,8 +377,8 @@ export function flowMe(app) {
     fcard({
       tone: 'c-white',
       span: 'wide',
-      label: '원국표',
-      big: '<span class="bn-cv sm">네 기둥과 오행을 한눈에</span>',
+      label: '네 기둥 표',
+      big: '<span class="bn-cv sm">네 기둥과 기운을 한눈에</span>',
       body: `<div class="bn-cvisual">${vPillars(sd.pillars || [], sd.hasHour)}</div>`
         + CP('칸을 누르면 그 자리 풀이가 열려요.'),
     }),
@@ -401,11 +402,11 @@ export function flowMe(app) {
       { k: '몸', v: sd.strong.life.condition },
       { k: '사람 사이', v: sd.strong.life.relation },
     ] : []);
-  const g2 = group('score', '02', '오행 & 기질', [
+  const g2 = group('score', '02', '기운 & 기질', [
     fcard({
       tone: 'c-white',
       span: 'wide',
-      label: `오행 분포 · ${sd.strength?.plain || ''}`,
+      label: `다섯 기운 분포 · ${sd.strength?.plain || ''}`,
       big: `<span class="bn-cv sm">가장 많은 기운은 ${es(sd.strong?.label)}</span>`,
       body: `<div class="bn-cvisual">${vBars({ bars: sd.bars || [] })}</div>` + CP(sd.strength?.desc),
     }),
@@ -431,9 +432,9 @@ export function flowMe(app) {
     }),
     fcard({
       tone: 'c-white',
-      label: '격(국)',
-      big: `<span class="bn-cv">${es(sd.geukguk?.name)}</span>`,
-      body: CP(sd.geukguk?.plain),
+      label: '타고난 결',
+      big: `<span class="bn-cv">${es(sd.geukguk?.plain)}</span>`,
+      body: CP(sd.geukguk?.desc),
     }),
     fcard({
       tone: 'c-lime',
@@ -449,7 +450,7 @@ export function flowMe(app) {
       tone: 'c-white',
       span: 'wide',
       label: '더 보기',
-      big: '오행·기질 근거 보기',
+      big: '기운·기질 근거 보기',
       body: CACT([FBTN('사주 근거', 'open-why', 'data-why="me-4"'), FBTN('기둥 자세히', 'ilju-detail')]),
     }),
   ]);
@@ -467,7 +468,7 @@ export function flowMe(app) {
     fcard({ tone: 'c-white', span: 'wide', label: '가까운 사람에게 보이는 나', big: `<span class="bn-cv sm">${es(splitSent(r.character?.fact)[0])}</span>`, body: CP(splitSent(r.character?.fact)[1]) }),
     fcard({
       tone: 'c-white',
-      label: '일주',
+      label: '날 기둥',
       big: `<span class="bn-cv sm">${es(`${day.stem || ''}${day.branch || ''} — ${sd.dayPoint || ''}`)}</span>`,
       body: CP(clip(dayRead, 90)),
     }),
@@ -543,11 +544,11 @@ export function flowMe(app) {
 
   /* 06 올해 운세 · 10년 대운 */
   const daeun = (sd.daeun?.list || []).slice(0, 4);
-  const g6 = group('flow', '06', '올해 운세 · 10년 대운', [
+  const g6 = group('flow', '06', '올해 운세 · 10년 큰 운', [
     fcard({
       tone: 'c-lime',
       label: '지금 10년',
-      big: `<span class="bn-cv">${es(cur ? cur.ganzhi : '지금 대운')}</span>`,
+      big: `<span class="bn-cv">${es(cur ? cur.ganzhi : '지금 큰 운')}</span>`,
       body: CP(cur ? `${cur.stemGod} · ${cur.startAge}–${cur.endAge}살` : ''),
     }),
     fcard({
@@ -565,7 +566,7 @@ export function flowMe(app) {
     fcard({
       tone: 'c-lav',
       label: '다음 10년',
-      big: `<span class="bn-cv">${es(next ? next.ganzhi : '다음 대운')}</span>`,
+      big: `<span class="bn-cv">${es(next ? next.ganzhi : '다음 큰 운')}</span>`,
       body: CP(next ? `${next.stemGod} · ${next.startAge}살부터` : ''),
     }),
     fcard({
@@ -587,7 +588,7 @@ export function flowMe(app) {
     fcard({
       tone: 'c-white',
       span: 'wide',
-      label: '10년 대운 타임라인',
+      label: '10년 큰 운 타임라인',
       big: '10년마다 자리가 바뀌어요',
       body: CROWS(daeun.map((x) => ({ k: `${x.startAge}–${x.endAge}살`, v: `${x.ganzhi} · ${x.stemGod}${x.tip ? ` — ${x.tip}` : ''}` }))),
     }),
@@ -631,14 +632,14 @@ export function flowChemi(app) {
       tone: 'c-yellow',
       label: '나 · ME',
       big: `<span class="bn-cv">${es(a.name)}</span>`,
-      body: CP(`${a.dayStem}${a.dayBranch} 일주 · ${elLabel(elA)} 기운`),
+      body: CP(`${a.dayStem}${a.dayBranch} 날 기둥 · ${elLabel(elA)} 기운`),
       attrs: 'data-fc="me"',
     }),
     fcard({
       tone: 'c-care',
       label: `${b.name} · YOU`,
       big: `<span class="bn-cv">${es(b.name)}</span>`,
-      body: CP(`${b.dayStem}${b.dayBranch} 일주 · ${elLabel(elB)} 기운`),
+      body: CP(`${b.dayStem}${b.dayBranch} 날 기둥 · ${elLabel(elB)} 기운`),
       attrs: 'data-fc="you"',
     }),
     fcard({
@@ -715,11 +716,11 @@ export function flowChemi(app) {
       body: CP(pair.todayBand?.label || ''),
     }),
     fcard({ tone: 'c-white', label: '계산 범위', big: `<span class="bn-cv sm">${es(pair.how?.label)}</span>`, body: CP('출생시간까지 넣었는지에 따라 범위가 달라져요.') }),
-    fcard({ tone: 'c-white', label: '일간 관계', big: `<span class="bn-cv sm">${es(`${a.dayStem} · ${b.dayStem}`)}</span>`, body: CP(`상대는 내게 ${pair.tenGod}`) }),
-    fcard({ tone: 'c-white', label: '일지 관계', big: `<span class="bn-cv sm">${es(`${a.dayBranch} · ${b.dayBranch}`)}</span>`, body: CP(pair.branchRelation) }),
+    fcard({ tone: 'c-white', label: '나를 뜻하는 글자 관계', big: `<span class="bn-cv sm">${es(`${a.dayStem} · ${b.dayStem}`)}</span>`, body: CP(`상대는 내게 ${godPlain(pair.tenGod)}`) }),
+    fcard({ tone: 'c-white', label: '아래 글자 관계', big: `<span class="bn-cv sm">${es(`${a.dayBranch} · ${b.dayBranch}`)}</span>`, body: CP(RELATION_PLAIN[pair.branchRelation] || pair.branchRelation) }),
     fcard({
       tone: 'c-white',
-      label: '오행 관계',
+      label: '기운 관계',
       big: `<span class="bn-cv sm">${es(`${elLabel(elA)} · ${elLabel(elB)}`)}</span>`,
       body: CP(pair.elementRelation?.type === '생' ? '낳는 사이' : pair.elementRelation?.type === '극' ? '누르는 사이' : '같은 결'),
     }),
@@ -887,7 +888,7 @@ export function calDayCards(app, sel) {
     }),
     fcard({
       tone: 'c-white',
-      label: '일진',
+      label: '오늘 기운',
       big: `<span class="bn-cv sm">${es(sel.iljinLabel)}</span>`,
       body: CP(`${sel.elementLabel} 기운이 들어오는 날`),
     }),
@@ -985,7 +986,7 @@ export function flowPeople(app) {
     ]),
     group('guide', '02', '이렇게 읽으면 돼요', [
       fcard({ tone: 'c-lime', span: 'wide', label: '오늘 케미', big: '<span class="bn-cv sm">매일 새로 계산해요</span>', body: CP('두 사람 기운이 오늘 날짜와 만나는 방식으로 봐요.') }),
-      fcard({ tone: 'c-white', label: '잘 맞는 것 · 부딪히는 것', big: '<span class="bn-cv sm">안 맞는다는 뜻은 아니에요</span>', body: CP('일주와 오행이 만나는 자리에서 갈려요.') }),
+      fcard({ tone: 'c-white', label: '잘 맞는 것 · 부딪히는 것', big: '<span class="bn-cv sm">안 맞는다는 뜻은 아니에요</span>', body: CP('날 기둥과 기운이 만나는 자리에서 갈려요.') }),
       fcard({ tone: 'c-lav', label: '실전 처방', big: '<span class="bn-cv sm">바로 쓸 네 가지</span>', body: CP('건넬 말과 아낄 말을 네 갈래로 정리해 드려요.') }),
     ]),
     group('invite', '03', '초대 링크 보내기', [

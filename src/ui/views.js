@@ -6,11 +6,11 @@
 import { powerDynamic, originOf, todayPairView, remedyOf, analyzeGroup, pick, pairGolden } from '../core/scoring.js';
 import { SITUATIONS } from '../content/archetype.js';
 import { SAMPLE_PEOPLE } from '../content/samples.js';
-import { ELEMENT_LABEL, TEN_GOD_GROUP } from '../core/saju.js';
+import { ELEMENT_LABEL, TEN_GOD_GROUP, godPlain } from '../core/saju.js';
 import { NEXT, CALM, DAY_CHECK, PAIR_CHECK } from '../content/trust.js';
 import { calcBasis } from './evidence.js';
 import { lunarNote } from '../core/lunar.js';
-import { STEM_IMAGE, BRANCH_IMAGE, ELEMENT_TRAIT, GOD_GROUP_LABEL } from '../content/sajuReport.js';
+import { STEM_IMAGE, BRANCH_IMAGE, ELEMENT_TRAIT, GOD_GROUP_LABEL, RELATION_PLAIN } from '../content/sajuReport.js';
 import {
   RELATIONS, RELATION_META, relationOf, metaOf, defaultModeFor, WORK_GROUP, WORK_VOICE, WORK_ROLE,
   WORK_MEET, WORK_PRAISE, FRIEND_LABEL, LOVE_LINE, friendTone, relationSelectHtml,
@@ -194,7 +194,7 @@ function stepForm({ id, prefix, person, submitLabel, step = 1, withRelation = fa
         </div>
       </div>
       ${withRelation ? `<div class="field"><div class="label">관계 <span class="opt">필수 · 말투가 여기서 갈려요</span></div>${relationSeg(prefix, person.relation || '')}</div>` : ''}
-      <div class="field"><div class="label">성별 <span class="opt">필수 · 대운·인연 해석에 쓰여요</span></div>${genderSeg(prefix, person.gender || '')}</div>
+      <div class="field"><div class="label">성별 <span class="opt">필수 · 큰 운·인연 해석에 쓰여요</span></div>${genderSeg(prefix, person.gender || '')}</div>
       ${extra}
     </div>
     <div class="fstep" data-fstep="2" ${s === 2 ? '' : 'hidden'}>
@@ -399,7 +399,7 @@ function pageTodayCover(app, h, sd) {
       <span class="chip ac">${decMark(h.summary.decision.code)} ${es(h.summary.decision.label)}</span>
       <span class="chip">${es(h.golden)}</span>
     </div>`,
-    foot: `<span class="foot-note">오늘 지수는 내 원국과 오늘 날짜로 계산했어요.</span>`,
+    foot: `<span class="foot-note">오늘 지수는 내 네 기둥과 오늘 날짜로 계산했어요.</span>`,
   });
 }
 
@@ -489,14 +489,14 @@ function pageIdentity(app, sd, r) {
   const day = sd.pillars.find((p) => p.isDay);
   const row = sd.panels?.day?.rows?.[0];
   const glyph = day ? `${day.stemHanja}${day.branchHanja}` : '';
-  const plain = row?.plain || (day ? `${day.stem}${day.branch} 일주` : '내 일주');
-  const tech = [glyph ? `${glyph} (${day.stem}${day.branch})` : '', sd.geukguk.name, sd.strength.plain].filter(Boolean).join(' · ');
+  const plain = row?.plain || (day ? `${day.stem}${day.branch} 날 기둥` : '내 날 기둥');
+  const tech = [glyph ? `${glyph} (${day.stem}${day.branch})` : '', sd.geukguk.plain, sd.strength.plain].filter(Boolean).join(' · ');
   return page({
     no: 1,
-    label: '일주 정체성',
+    label: '날 기둥 정체성',
     first: true,
     why: 'me-1',
-    action: `<button class="mini" data-act="ilju-detail">일주 자세히</button>`,
+    action: `<button class="mini" data-act="ilju-detail">날 기둥 자세히</button>`,
     visual: vField(`
       <div class="vplain">${es(plain)}</div>
       <div class="vline" aria-hidden="true"></div>
@@ -519,14 +519,14 @@ function pageWonguk(app, sd, r) {
   </button>`;
   return page({
     no: 2,
-    label: '원국표',
+    label: '네 기둥 표',
     why: 'me-2',
     action: `<button class="mini" data-act="ilju-detail">기둥 풀이</button>`,
     visual: vPillars(sd.pillars, sd.hasHour),
-    head: es(clip2(`태어난 네 기둥 — 나는 ${day ? `${day.stem}${day.branch}` : ''} 일주`, 34)),
+    head: es(clip2(`태어난 네 기둥 — 나는 ${day ? `${day.stem}${day.branch}` : ''} 날 기둥`, 34)),
     desc: es('빨간 칸이 나를 뜻해요. 칸을 누르면 그 자리 풀이가 열려요.'),
     act: sd.hasHour ? NEXT.pillars[0] : NEXT.pillars[2],
-    body: `${badge}${BB('일주 한 줄', [`<p class="bb-l">${es(clip(sd.panels?.day?.rows?.[0]?.read || sd.dayPoint, 66))}</p>`])}`,
+    body: `${badge}${BB('날 기둥 한 줄', [`<p class="bb-l">${es(clip(sd.panels?.day?.rows?.[0]?.read || sd.dayPoint, 66))}</p>`])}`,
     foot: `<span class="foot-note">${es(r.name)} · ${es(d.birthLabel(app.state.me))} 기준</span>`,
   });
 }
@@ -538,7 +538,7 @@ function pagePillars(app, sd) {
     const p = story?.pillars?.find((x) => x.key === key);
     if (!p) return '';
     return `<div class="pcard ${key === 'day' ? 'is-day' : ''}">
-      <div class="pc-top"><span class="pc-key">${es(p.label)}</span><span class="pc-field">${es(p.field)}</span><span class="pc-stage">${es(p.stageLabel || p.stage || '')}</span></div>
+      <div class="pc-top"><span class="pc-key">${es(p.label)}</span><span class="pc-field">${es(p.field)}</span><span class="pc-stage">${es(stagePlainOf(p.stageLabel || p.stage || ''))}</span></div>
       <p class="pc-h">${es(clip(p.headline, 34))}</p>
     </div>`;
   }).join('');
@@ -575,7 +575,7 @@ function pageEnergy(app, sd) {
       { k: '성격 기운', v: `${sd.godTopLabel} ${top ? top.pct : 0}% — ${top ? top.label : ''}` },
       rel ? { k: '기둥 사이', v: clip(rel, 40) } : null,
     ]),
-    foot: `<span class="foot-note">${es(sd.geukguk.name)} · ${es(sd.strength.plain)}</span>`,
+    foot: `<span class="foot-note">${es(sd.geukguk.plain)} · ${es(sd.strength.plain)}</span>`,
   });
 }
 
@@ -618,13 +618,13 @@ function pageFlow(app, sd) {
     why: 'me-7',
     visual: vFlow({
       rows: [
-        { k: '지금', glyph: glyphOf(cur), title: cur ? `${cur.ganzhi} · ${cur.startAge}–${cur.endAge}살` : '지금 대운' },
+        { k: '지금', glyph: glyphOf(cur), title: cur ? `${cur.ganzhi} · ${cur.startAge}–${cur.endAge}살` : '지금 큰 운' },
         { k: '올해', glyph: '', title: `${year.label || ''} ${year.stemGod || ''}`.trim() },
         { k: '이달', glyph: '', title: `${month.label || ''} ${month.stemGod || ''}`.trim() },
       ],
       sub: cur ? `${cur.stemGod} · ${cur.startAge}살부터 이어진 자리` : '',
     }),
-    head: es(clip2(cur ? `지금은 ${cur.stemGod} 대운` : `${year.label || '올해'}의 결`, 30)),
+    head: es(clip2(cur ? `지금은 '${godPlain(cur.stemGod)}' 큰 운` : `${year.label || '올해'}의 결`, 30)),
     desc: es(clip(cur?.tip || year.head || '', 64)),
     act: nextOf(NEXT.flow[flowKey] || NEXT.flow.균형, `${app.me?.key}|flow`),
     body: [
@@ -787,7 +787,7 @@ export function renderCalendar(app) {
       <div class="cal-day" id="cal-day" aria-live="polite">${dayCardHtml(app, sel)}</div>
       <p class="foot-note">날짜를 누르면 그날 하루가 바로 아래에 열려요. 좋은 날은 금색, 조심할 날은 빨간색 칸이에요.</p>`
       : '<p class="sub">생일을 넣으면 하루하루 운세가 열려요.</p>'}
-    <p class="colophon">일진과 내 원국이 만나는 방식으로 봤어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
+    <p class="colophon">오늘 기운과 내 네 기둥이 만나는 방식으로 봤어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
   </main>
   ${tabbar('calendar')}`;
 }
@@ -1215,13 +1215,13 @@ export function selfLongData(app) {
   const byKey = Object.fromEntries(sd.pillars.map((p) => [p.key, p]));
   const cells = ['hour', 'day', 'month', 'year'].map((k) => {
     const p = byKey[k];
-    if (!p) return { key: k, label: '시주', empty: true };
+    if (!p) return { key: k, label: '때 기둥', empty: true };
     return {
       key: k,
       label: p.label,
       hanja: `${p.stemHanja}${p.branchHanja}`,
       ganji: `${p.stem}${p.branch}`,
-      god: p.stemGod,
+      god: godPlain(p.stemGod),
       isDay: p.isDay,
     };
   });
@@ -1259,7 +1259,7 @@ export function selfLongData(app) {
     nickname: r.character.nickname,
     tag: r.character.tag,
     modeLabel: sd.hasHour ? '출생시간까지 본 사주' : '생년월일로 본 사주',
-    chips: [sd.geukguk.name, sd.strength.label, `${sd.dayElementLabel} 일간`].filter(Boolean),
+    chips: [sd.geukguk.plain, sd.strength.label, `${sd.dayElementLabel} 기운`].filter(Boolean),
     meLine: [
       me.name || '나',
       birthText(me.birth) || '',
@@ -1310,7 +1310,7 @@ export function selfLongData(app) {
     },
     ilju: {
       hanja: `${day.stemHanja || ''}${day.branchHanja || ''}`,
-      ko: `${day.stem || ''}${day.branch || ''}일주`,
+      ko: `${day.stem || ''}${day.branch || ''} 날 기둥`,
       dayPoint: sd.dayPoint,
       nickname: r.character.nickname,
       tag: r.character.tag,
@@ -1320,7 +1320,7 @@ export function selfLongData(app) {
       stemHanja: day.stemHanja || '',
       stemElement: elLabel(day.stemElement),
       stemImage: day.stemImage || '',
-      tags: [`${sd.strong.label} 기운`, `${sd.weak.label} 부족`, sd.geukguk.name].filter(Boolean),
+      tags: [`${sd.strong.label} 기운`, `${sd.weak.label} 부족`, sd.geukguk.plain].filter(Boolean),
       geukgukPlain: sd.geukguk.plain,
       geukgukDesc: sd.geukguk.desc,
       geukgukBasis: sd.geukguk.basis,
@@ -1344,7 +1344,7 @@ export function selfLongData(app) {
       weak: sd.weak,
       weakLife: sd.weak.life || {},
       fit: String(sd.geukguk.fit || '').split(' · ').filter(Boolean),
-      geukgukName: sd.geukguk.name,
+      geukgukName: sd.geukguk.plain,
       godTopLabel: sd.godTopLabel,
       yongsin: { label: sd.yongsin.label, why: sd.yongsin.why, how: yongHow },
     },
@@ -1392,7 +1392,7 @@ export function chemiLongData(app) {
     relLabel: relationOf(b),
     stemLine: pair.stemLine || pair.stemRelation || '',
     stemRelation: pair.stemRelation || '',
-    branchRelation: pair.branchRelation || '',
+    branchRelation: RELATION_PLAIN[pair.branchRelation] || pair.branchRelation || '',
     dayStem: { a: a.dayStem || '', b: b.dayStem || '' },
     dayBranch: { a: a.dayBranch || '', b: b.dayBranch || '' },
     roleLine: v.roleLine || {},
@@ -1557,7 +1557,7 @@ export function renderPeople(app) {
       <span>${app.ui.selected.length}명 선택</span>
       <button class="btn primary sm" data-act="open-group" ${app.ui.selected.length >= 2 ? '' : 'disabled'}>${app.ui.selected.length >= 3 ? '모임 케미 보기' : '둘 사이 케미'}</button>
     </div>` : ''}
-    <p class="colophon">생일로 원국을 세우고, 두 사람의 기운이 만나는 방식으로 봤어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
+    <p class="colophon">생일로 네 기둥을 세우고, 두 사람의 기운이 만나는 방식으로 봤어요. 재미로 보는 콘텐츠이고 사람을 단정하지 않아요.</p>
   </main>
   ${tabbar('chemi')}`;
 }

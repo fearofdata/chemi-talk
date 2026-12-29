@@ -12,7 +12,8 @@
  *  · v14.3.0 — 오늘 일진이 내 사주(a)·상대 사주(b)에 각각 얹는 십성·오행 관계·일지 관계와
  *              온도차(dayA · dayB)를 계산값 그대로 받아, 13가지 관계의 ‘오늘 장면’ 이야기로 풀어 쓴다.
  */
-import { ELEMENT_LABEL, dayFocusOf } from '../core/saju.js';
+import { ELEMENT_LABEL, dayFocusOf, godPlain } from '../core/saju.js';
+import { RELATION_PLAIN } from './sajuReport.js';
 
 function hash(str) {
   let h = 2166136261;
@@ -1975,13 +1976,17 @@ export function pairDailyOf(ctx) {
   /* ── 오늘 기운을 말로 — 십성·오행 관계·일지 관계 ── */
   const effA = GOD_EFFECT[infoA.god] || '평소 결대로 움직이는';
   const effB = GOD_EFFECT[infoB.god] || '평소 결대로 움직이는';
-  const godRoA = josaRo(infoA.god);
-  const godRoB = josaRo(infoB.god);
-  const brRoA = josaRo(infoA.branchRel);
-  const brRoB = josaRo(infoB.branchRel);
+  const godNameA = godPlain(infoA.god);
+  const godNameB = godPlain(infoB.god);
+  const brNameA = RELATION_PLAIN[infoA.branchRel] || infoA.branchRel;
+  const brNameB = RELATION_PLAIN[infoB.branchRel] || infoB.branchRel;
+  const godRoA = josaRo(godNameA);
+  const godRoB = josaRo(godNameB);
+  const brRoA = josaRo(brNameA);
+  const brRoB = josaRo(brNameB);
   const tElI = withName(tEl || '오늘', '이', '가');
 
-  const energyLine = `오늘 ${iljin}, ${tEl} 기운이 ${a.name}(${a.dayStem || ''}${a.dayBranch || ''})에게는 ${godRoA}, ${b.name}(${b.dayStem || ''}${b.dayBranch || ''})에게는 ${godRoB} 얹혀요. 일지로는 ${a.name} 쪽이 ${infoA.branchRel}, ${b.name} 쪽이 ${infoB.branchRel}이고요.`;
+  const energyLine = `오늘 ${iljin}, ${tEl} 기운이 ${a.name}(${a.dayStem || ''}${a.dayBranch || ''})에게는 ${godRoA}, ${b.name}(${b.dayStem || ''}${b.dayBranch || ''})에게는 ${godRoB} 얹혀요. 아래 글자로는 ${a.name} 쪽이 ${brNameA}, ${b.name} 쪽이 ${brNameB}이고요.`;
 
   /* 오늘 온도차 — 두 사람의 온도(level)를 나란히 */
   const tempA = {
@@ -2030,17 +2035,17 @@ export function pairDailyOf(ctx) {
         ? '한쪽은 기운을 받고 한쪽은 눌려 기본 궁합과 비슷한데 온도차만 벌어졌어요'
         : '오늘 기운이 크게 흔들지 않아 기본 궁합과 비슷하게 가요';
   const scoreTail = (pack.scoreTail && pack.scoreTail[dir]) || '';
-  const scoreWhy = `오늘 ${iljin} ${tElI} ${a.name}에게는 ${infoA.god}·${brRoA}, ${b.name}에게는 ${infoB.god}·${brRoB} 얹혀서 ${cause}. ${scoreTail}`.trim();
+  const scoreWhy = `오늘 ${iljin} ${tElI} ${a.name}에게는 ${godNameA}·${brRoA}, ${b.name}에게는 ${godNameB}·${brRoB} 얹혀서 ${cause}. ${scoreTail}`.trim();
   const scoreShift = { base: score, today: todayScore, diff, dir, label: shiftLabel, word: shiftWord };
 
   /* 온도차·말투 — 오늘 십성 갈래가 말을 어떻게 만드는지 */
   const talkWhy = `오늘 ${b.name} 쪽은 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}. 그래서 ${pack.stage || rel}에 나눌 ${withName(pack.talkLead, '은', '는')} 한 번에 한 마디가 잘 먹혀요.`;
   const topicTip = `오늘 ${b.name} 쪽은 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}. ${GOD_TOPIC[infoB.group] || GOD_TOPIC.비겁} ${pack.stage || rel}에 꺼내면 더 잘 붙어요.`;
-  const cautionWhy = `오늘 ${b.name} 쪽에 ${withName(infoB.god, '이', '가')} 얹혀 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}. ${pack.stage || rel}에는 말이 세게 나갈 자리면 한 박자 두고 꺼내요.`;
+  const cautionWhy = `오늘 ${b.name} 쪽에 ${withName(godNameB, '이', '가')} 얹혀 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}. ${pack.stage || rel}에는 말이 세게 나갈 자리면 한 박자 두고 꺼내요.`;
 
   const speak = speakLines(pack, a, b, root);
-  const talkA = `${speak.talkA} 오늘은 ${withName(infoA.god, '이', '가')} 얹혀 ${TODAY_TALK[infoA.group] || TODAY_TALK.비겁}.`.trim();
-  const talkB = `${speak.talkB} 오늘은 ${withName(infoB.god, '이', '가')} 얹혀 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}.`.trim();
+  const talkA = `${speak.talkA} 오늘은 ${withName(godNameA, '이', '가')} 얹혀 ${TODAY_TALK[infoA.group] || TODAY_TALK.비겁}.`.trim();
+  const talkB = `${speak.talkB} 오늘은 ${withName(godNameB, '이', '가')} 얹혀 ${TODAY_TALK[infoB.group] || TODAY_TALK.비겁}.`.trim();
 
   const bondWords = pack.bondWords || {};
   const bondOf = (k, fallback) => bondWords[k] || fallback || '';
@@ -2091,12 +2096,16 @@ export function pairDailyOf(ctx) {
     todayBrEl: tBrEl,
     dayA: infoA,
     dayB: infoB,
-    godA: infoA.god,
-    godB: infoB.god,
+    godA: godNameA,
+    godB: godNameB,
+    godKeyA: infoA.god,
+    godKeyB: infoB.god,
     groupA: infoA.group,
     groupB: infoB.group,
-    brA: infoA.branchRel,
-    brB: infoB.branchRel,
+    brA: brNameA,
+    brB: brNameB,
+    brKeyA: infoA.branchRel,
+    brKeyB: infoB.branchRel,
     energyLine,
     tempA,
     tempB,

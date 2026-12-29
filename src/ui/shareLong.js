@@ -9,6 +9,8 @@
  *  · 맨 아래에 chemitalk.kr 워터마크
  */
 
+import { godPlain } from '../core/saju.js';
+
 const W = 1080;
 const PAD = 56;
 const GAP = 22; /* 카드 사이 */
@@ -548,7 +550,7 @@ class Flow {
         ctx.textBaseline = 'middle';
         ctx.fillStyle = C.faint;
         setFont(ctx, 23, 800, F.sans);
-        ctx.fillText(c.empty ? '시주' : c.label, x + boxW / 2, y + 34);
+        ctx.fillText(c.empty ? '때 기둥' : c.label, x + boxW / 2, y + 34);
         ctx.fillStyle = c.empty ? C.faint : C.ink;
         setFont(ctx, c.empty ? 46 : 58, 900, F.sans);
         ctx.fillText(c.empty ? '?' : c.hanja, x + boxW / 2, y + boxH / 2 + 4);
@@ -928,9 +930,9 @@ export function drawSajuLong(canvas, data) {
   blocks.push(makeHeader(ctx, data, 'me'));
 
   /* 01 · 내 일주 */
-  blocks.push(makeSection(ctx, '01', '내 일주', data.ilju.hasHour ? '출생시간 반영' : '시간 모름'));
+  blocks.push(makeSection(ctx, '01', '내 날 기둥', data.ilju.hasHour ? '출생시간 반영' : '시간 모름'));
   pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tape: true, tilt: -0.7 }, (f) => {
-    f.lab('일주');
+    f.lab('날 기둥');
     f.text(data.ilju.hanja, { size: 104, weight: 900, lh: 124, color: C.ink });
     f.big(data.ilju.ko, { size: 42, mt: 2 });
     f.sub(data.ilju.dayPoint, { size: 30, mt: 4 });
@@ -938,7 +940,7 @@ export function drawSajuLong(canvas, data) {
     f.hand(data.ilju.geukgukPlain, { mt: 16 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
-    f.lab('일간 · 별명');
+    f.lab('나를 뜻하는 글자 · 별명');
     f.big(`${data.ilju.stem} ${data.ilju.stemHanja}`, { size: 40 });
     f.sub(`${data.ilju.stemElement} · ${data.ilju.stemImage}`, { size: 30, mt: 2 });
     f.big(data.ilju.nickname, { size: 40, mt: 18 });
@@ -948,16 +950,16 @@ export function drawSajuLong(canvas, data) {
     f.text(data.ilju.innate, { size: 32, lh: 48, mb: 4 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
-    f.lab(`사주 여덟 글자${data.ilju.hasHour ? '' : ' · 시주 비어 있음'}`);
+    f.lab(`사주 여덟 글자${data.ilju.hasHour ? '' : ' · 때 기둥 비어 있음'}`);
     f.pillars(data.ilju.cells, { mt: 6 });
     f.sub(data.ilju.geukgukBasis || data.ilju.geukgukDesc, { size: 26, mt: 14 });
   }));
 
   /* 02 · 오행과 성향 */
   const el = data.element;
-  blocks.push(makeSection(ctx, '02', '오행과 성향', el.innerPct != null ? `내 편 ${el.innerPct}%` : el.strengthLabel));
+  blocks.push(makeSection(ctx, '02', '기운과 성향', el.innerPct != null ? `내 편 ${el.innerPct}%` : el.strengthLabel));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
-    f.lab('오행 분포');
+    f.lab('다섯 기운 분포');
     f.bars(el.bars.map((b) => ({
       ...b,
       note: (el.emptyEls || []).includes(b.e) && b.n <= 1 ? '비어 있어요' : (el.overflowing || []).includes(b.e) ? '넘치는 기운!' : '',
@@ -1004,32 +1006,32 @@ export function drawSajuLong(canvas, data) {
 
   /* 04 · 대운과 올해 · 이달 */
   const fl = data.flow;
-  blocks.push(makeSection(ctx, '04', '대운과 올해', fl.year?.label || ''));
+  blocks.push(makeSection(ctx, '04', '큰 운과 올해', fl.year?.label || ''));
   pushBlk(blocks, makeCard(ctx, { bg: C.woodBg, tape: true, tilt: -0.5 }, (f) => {
     const cur = fl.daeun;
-    f.lab(cur ? `지금 대운 · ${cur.startAge}~${cur.endAge}세` : '대운');
+    f.lab(cur ? `지금 큰 운 · ${cur.startAge}~${cur.endAge}세` : '큰 운');
     if (cur) {
       f.text(cur.ganzhi || '', { size: 76, weight: 900, lh: 92, color: C.ink });
-      f.big(`${cur.stemGod} 대운`, { size: 40, mt: 2 });
+      f.big(`${godPlain(cur.stemGod)} 큰 운`, { size: 40, mt: 2 });
       f.sub(cur.tip || '', { size: 30, mt: 4 });
     } else {
-      f.big('시간을 넣으면 대운이 열려요', { size: 38 });
+      f.big('태어난 시간을 넣으면 10년 단위 큰 운도 열려요', { size: 34 });
     }
-    if (fl.daeunStart != null) f.hand(`대운 시작 ${fl.daeunStart}세`, { mt: 12 });
+    if (fl.daeunStart != null) f.hand(`큰 운 시작 ${fl.daeunStart}세`, { mt: 12 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
-    f.lab('대운');
+    f.lab('10년 큰 운');
     f.chips((fl.daeunList || []).map((x) => ({
       t: `${x.startAge}~${x.endAge} ${x.ganzhi || ''}`.trim(),
       on: Boolean(fl.daeun && x.startAge === fl.daeun.startAge),
     })));
-    f.sub('검은 칩이 지금 대운이에요', { size: 26, mt: 12 });
+    f.sub('검은 칩이 지금 큰 운이에요', { size: 26, mt: 12 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.earthBg, tilt: 0.4 }, (f) => {
     f.lab(`올해 운세 · ${fl.year?.label || ''}`, C.earth);
     f.big(fl.year?.head || '', { size: 40 });
     f.sub(fl.year?.body || '', { size: 30, mt: 8 });
-    f.chips([`${fl.year?.stemGod || ''}운`.trim()].filter(Boolean), { mt: 10 });
+    f.chips([godPlain(fl.year?.stemGod || '')].filter(Boolean), { mt: 10 });
     if (fl.year?.chance) f.hand(`기회 — ${fl.year.chance}`, { mt: 12 });
     if (fl.year?.caution) f.sub(`조심 — ${fl.year.caution}`, { size: 28, mt: 8 });
     f.sub(fl.year?.branchLine, { size: 28, mt: 8 });
@@ -1038,7 +1040,7 @@ export function drawSajuLong(canvas, data) {
     f.lab(`이달 운세 · ${fl.month?.label || ''}`, C.waterInk);
     f.big(fl.month?.head || '', { size: 40 });
     f.sub(fl.month?.body || '', { size: 30, mt: 8 });
-    f.chips([`${fl.month?.stemGod || ''}운`.trim()].filter(Boolean), { mt: 10 });
+    f.chips([godPlain(fl.month?.stemGod || '')].filter(Boolean), { mt: 10 });
     if (fl.month?.chance) f.hand(`기회 — ${fl.month.chance}`, { mt: 12 });
     if (fl.month?.caution) f.sub(`조심 — ${fl.month.caution}`, { size: 28, mt: 8 });
     f.sub(fl.month?.branchLine, { size: 28, mt: 8 });
@@ -1052,7 +1054,7 @@ export function drawSajuLong(canvas, data) {
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('계산 기준');
     f.sub(data.meLine, { size: 28 });
-    f.sub(`${data.modeLabel} · 만세력으로 세운 원국이에요`, { size: 26, mt: 6 });
+    f.sub(`${data.modeLabel} · 생일로 세운 네 기둥이에요`, { size: 26, mt: 6 });
   }));
   blocks.push(makeFooter(ctx, data.caption, 'chemitalk.kr'));
 
@@ -1166,15 +1168,15 @@ export function drawChemiLong(canvas, data) {
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
     f.lab('점수 구성');
     f.rows([
-      { k: '일간', v: `${data.dayStem.a} · ${data.dayStem.b} → ${data.stemLine}` },
-      { k: '일지', v: `${data.dayBranch.a} · ${data.dayBranch.b} → ${data.branchRelation}` },
+      { k: '나를 뜻하는 글자', v: `${data.dayStem.a} · ${data.dayStem.b} → ${data.stemLine}` },
+      { k: '아래 글자', v: `${data.dayBranch.a} · ${data.dayBranch.b} → ${data.branchRelation}` },
       { k: '관계', v: data.relLabel },
       { k: '주도권', v: data.roleLine?.line || '' },
     ]);
     f.hand(`나 ${data.a.ko} · ${data.b.name} ${data.b.ko}`, { mt: 14 });
   }));
   pushBlk(blocks, makeCard(ctx, { bg: C.card }, (f) => {
-    f.lab(`오행 비교 · 나 vs ${data.b.name}`);
+    f.lab(`기운 비교 · 나 vs ${data.b.name}`);
     f.sub(`위 진한 막대가 ${data.a.name}, 아래 연한 막대가 ${data.b.name}`, { size: 26, mb: 4 });
     f.duoBars(data.els.a, data.els.b, { mt: 14 });
     f.chips(ELS.map((e) => `${e} ${data.els.a?.[e] || 0} : ${data.els.b?.[e] || 0}`), { size: 22, mt: 6 });

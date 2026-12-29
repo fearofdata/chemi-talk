@@ -8,7 +8,9 @@
  *  · 화면에 개발 용어(localStorage·JSON·payload 같은 것) 0건.
  *  · 마크업은 종이 토큰(.pd-*)만 쓴다 — 시트 껍데기는 #sheet-root 가 종이 옷을 입힌다.
  */
-import { ELEMENT_LABEL, elementRelation, elementRelationText, GENERATES, CONTROLS } from '../core/saju.js';
+import { ELEMENT_LABEL, elementRelation, elementRelationText, GENERATES, CONTROLS, godPlain, godGroupPlain, PILLAR_SHORT } from '../core/saju.js';
+import { RELATION_PLAIN } from '../content/sajuReport.js';
+import { salPlain, stagePlainOf } from '../content/sajuAdvanced.js';
 import { FOOD } from '../content/todayHub.js';
 import { talkOf } from '../core/scoring.js';
 import { CALM, DAY_CHECK, scoreCalm, pairScoreCalm } from '../content/trust.js';
@@ -91,7 +93,7 @@ const iljinOf = (t) => `${t?.stem || ''}${t?.branch || ''}`;
 const REL_VERB = {
   in: (s, m) => `${s}${josaPart(s, '이', '가')} ${m}${josaPart(m, '을', '를')} 낳아 안으로 불어넣어 주는`,
   out: (s, m) => `내 ${m} 기운이 ${s}${josaPart(s, '을', '를')} 살려 주느라 밖으로 뻗는`,
-  same: (s, m) => `내 일간과 같은 ${m} 기운이 한 번 더 켜지는`,
+  same: (s, m) => `나를 뜻하는 글자와 같은 ${m} 기운이 한 번 더 켜지는`,
   press: (s, m) => `${s}${josaPart(s, '이', '가')} 내 ${m} 기운을 세게 누르는`,
   push: (s, m) => `내 ${m} 기운이 ${s}${josaPart(s, '을', '를')} 눌러 정리해야 하는`,
 };
@@ -110,14 +112,14 @@ const REL_AREA = {
   push: '기운을 내가 밀어야 하니 일은 하나만 골라 끝까지 하고, 돈은 조건을 글로 남기고, 사람에게는 결론만 짧게 말하는 쪽이 오늘 내 사주에 딱 맞아요.',
 };
 const BR_TAIL = {
-  육합: '육합이라 서로 자연스럽게 당겨요',
-  삼합: '삼합이라 한 방향으로 모여요',
-  반합: '반합이라 같은 방향을 봐요',
-  합: '합이라 서로 묶여요',
-  충: '충이라 정면으로 마주 서 부딪혀요',
-  형: '형이라 서로 예민해져요',
-  파: '파라 슬그머니 어긋나요',
-  해: '해라 속으로 상하기 쉬워요',
+  육합: '서로 자연스럽게 끌리는 사이예요',
+  삼합: '같은 방향으로 힘이 확 모여요',
+  반합: '반쪽만 같은 방향을 봐요',
+  합: '서로 묶이는 사이예요',
+  충: '정면으로 마주 서 부딪히는 사이예요',
+  형: '서로 예민해지는 사이예요',
+  파: '슬그머니 어긋나기 쉬워요',
+  해: '속으로 상하기 쉬워요',
   무관: '서로 부딪히는 데가 없어 호흡이 편해요',
 };
 const BR_LEAD = { 육합: '게다가', 삼합: '게다가', 반합: '게다가', 합: '게다가', 충: '다만', 형: '다만', 파: '다만', 해: '다만', 무관: '한편' };
@@ -128,11 +130,11 @@ const dayRelLine = (t, sd, f) => {
   const fn = REL_VERB[f?.relationKey];
   return fn
     ? `오늘 ${iljinOf(t)}일은 ${fn(s, m)} 날이에요`
-    : `오늘 ${iljinOf(t)}일의 ${s} 기운이 내 일간 ${sd.stem}(${m})에게 닿는 날이에요`;
+    : `오늘 ${iljinOf(t)}일의 ${s} 기운이 나를 뜻하는 글자 ${sd.stem}(${m})에게 닿는 날이에요`;
 };
 const dayBrCore = (t, sd, f) => {
   const day = (sd.pillars || []).find((x) => x.isDay) || {};
-  return `${t?.branch || ''}(${elLab(t?.branchElement)}) 쪽과 내 일주 ${day.stem || ''}${day.branch || ''}(${elLab(day.branchElement)}) 쪽은 ${BR_TAIL[f?.branchRel] || BR_TAIL.무관}`;
+  return `${t?.branch || ''}(${elLab(t?.branchElement)}) 쪽과 내 날 기둥 ${day.stem || ''}${day.branch || ''}(${elLab(day.branchElement)}) 쪽은 ${BR_TAIL[f?.branchRel] || BR_TAIL.무관}`;
 };
 const dayBrLine = (t, sd, f) => `${BR_LEAD[f?.branchRel] || '한편'} ${dayBrCore(t, sd, f)}`;
 const dayCoda = (f) => `${BR_FRICTION.includes(f?.branchRel) ? '그래도' : '그래서'} ${REL_CLOSE[f?.relationKey] || ''}`;
@@ -141,7 +143,7 @@ const dayCoda = (f) => `${BR_FRICTION.includes(f?.branchRel) ? '그래도' : '�
 const PAIR_EL = (a, b, pr) => {
   const A = elLab(a.dayElement); const B = elLab(b.dayElement);
   const el = pr?.elementRelation || {};
-  if (el.type === '비') return `일간이 모두 ${A} 기운이라 같은 결을 나눠 가져요`;
+  if (el.type === '비') return `나를 뜻하는 글자가 모두 ${A} 기운이라 같은 결을 나눠 가져요`;
   if (el.type === '생') {
     return el.direction === 'theirsToMine'
       ? `${josa(B, '이', '가')} ${A}${josaPart(A, '을', '를')} 낳아 주는 사이예요`
@@ -155,17 +157,17 @@ const PAIR_EL = (a, b, pr) => {
   return `${A}와 ${B} 기운이 서로 엇갈리지 않고 각자 도는 사이예요`;
 };
 const PAIR_BR = {
-  육합: '육합으로 서로 자연스럽게 당겨요',
-  삼합: '삼합으로 한 방향에 모여요',
-  반합: '반합으로 같은 방향을 봐요',
-  합: '합으로 서로 묶여요',
-  충: '충이라 정면으로 부딪히는 자리가 있어요',
-  형: '형이라 서로 예민해지는 자리가 있어요',
-  파: '파라 은근히 걸리는 자리가 있어요',
-  해: '해라 속으로 상하기 쉬운 자리가 있어요',
+  육합: '서로 자연스럽게 끌리는 사이예요',
+  삼합: '같은 방향으로 힘이 확 모여요',
+  반합: '반쪽만 같은 방향을 봐요',
+  합: '서로 묶이는 사이예요',
+  충: '정면으로 부딪히는 자리가 있어요',
+  형: '서로 예민해지는 자리가 있어요',
+  파: '은근히 걸리는 자리가 있어요',
+  해: '속으로 상하기 쉬운 자리가 있어요',
   무관: '서로 부딪히는 데가 없어 호흡이 편해요',
 };
-const pairBrLine = (a, b, pr) => `일지 ${a.dayBranch}${josaPart(a.dayBranch, '과', '와')} ${b.dayBranch}${josaPart(b.dayBranch, '이', '가')} 만나 ${PAIR_BR[pr?.branchRelation] || PAIR_BR.무관}`;
+const pairBrLine = (a, b, pr) => `아래 글자 ${a.dayBranch}${josaPart(a.dayBranch, '과', '와')} ${b.dayBranch}${josaPart(b.dayBranch, '이', '가')} 만나 ${PAIR_BR[pr?.branchRelation] || PAIR_BR.무관}`;
 const TG_SHORT = {
   비견: '나와 같은 결', 겁재: '일을 키우는 승부의 결', 식신: '편하게 만들어 내는 재주',
   상관: '톡 쏘는 말과 재주', 편재: '넓게 도는 돈과 인맥', 정재: '꾸준히 쌓는 살림',
@@ -192,17 +194,17 @@ function todayEnergy(app) {
     ${block('오늘 한 줄', v(h.summary.headline || h.summary.line) + p(h.summary.line) + p(f.elementLine, true))}
     ${block('오늘의 기운이 하는 일', v(`${tStemEl} · ${t?.stem || ''}${t?.branch || ''}일`)
     + p(f.elementImage)
-    + p(`위 글자 ${t?.stem}(${tStemEl})${josaPart(tStemEl, '은', '는')} 오늘의 겉, 아래 글자 ${t?.branch}(${tBranchEl})${josaPart(tBranchEl, '은', '는')} 속이에요. 이 두 글자가 내 일주 ${dayName}${josaPart(dayName, '과', '와')} 만나 오늘 하루의 공기가 만들어져요.`))
+    + p(`위 글자 ${t?.stem}(${tStemEl})${josaPart(tStemEl, '은', '는')} 오늘의 겉, 아래 글자 ${t?.branch}(${tBranchEl})${josaPart(tBranchEl, '은', '는')} 속이에요. 이 두 글자가 내 날 기둥 ${dayName}${josaPart(dayName, '과', '와')} 만나 오늘 하루의 공기가 만들어져요.`))
     }
     ${block('이번 주에서 오늘', p(item(h, 'day', 'week').body))}
     ${block('오늘 결정', v(`${decMark(dec.code)} ${dec.label}`) + p(dec.why))}
     ${block('점수 읽는 법', p(scoreCalm(h.score)))}
     ${block('오늘 마주한 글자', rows([
-    ['오늘 일진', `${t?.stem || ''}${t?.branch || ''}일 · ${tStemEl}/${tBranchEl}`],
-    ['내 일간', `${sd.stem}(${sd.stemHanja}) · ${elLab(sd.dayElement)}`],
-    ['내 일주', `${dayName}일`],
-    ['일간 관계', f.relationLabel || ''],
-    ['지지 관계', `${f.branchRel || ''} ${f.branchLine || ''}`.trim()],
+    ['오늘 기운', `${t?.stem || ''}${t?.branch || ''}일 · ${tStemEl}/${tBranchEl}`],
+    ['나를 뜻하는 글자', `${sd.stem}(${sd.stemHanja}) · ${elLab(sd.dayElement)}`],
+    ['내 날 기둥', `${dayName}일`],
+    ['나를 뜻하는 글자 관계', f.relationLabel || ''],
+    ['아래 글자 관계', `${f.branchRel || ''} ${f.branchLine || ''}`.trim()],
   ]))}
     ${close}`;
 }
@@ -266,23 +268,23 @@ function todayLucky(app) {
     ? `마침 내 사주에서 ${luckyEl} 기운이 ${weakN}개로 가장 적게 자리한 빈칸이라, 오늘 이 기운을 하나 곁들이면 그 빈칸이 조금은 채워져요.`
     : strongRaw === luckyElRaw
       ? `다만 내 사주에는 ${luckyEl} 기운이 이미 넘치는 편이라, 크게 얹지 말고 작게만 곁들이는 게 좋아요.`
-      : `오늘은 '${rel}' — 내 일간 ${sd.stem}(${myEl})에게 오는 기운이라, 이 기운을 작게 곁들이면 하루가 한결 수월해져요.`;
+      : `오늘은 '${rel}' — 나를 뜻하는 글자 ${sd.stem}(${myEl})에게 오는 기운이라, 이 기운을 작게 곁들이면 하루가 한결 수월해져요.`;
   return `<h2>행운 3종</h2>
     <p class="sub">오늘 손에 쥐면 좋은 색·방향·장소·시간</p>
     ${hand('크게 바꾸지 않아도, 하나만 바꿔보세요')}
     ${block('색', v(l.color || '–')
     + `<div class="pd-tags"><span class="pt-chip" style="background:${l.colorHex || '#fffefa'}">오늘의 색</span></div>`
     + p('가방·지갑·입는 옷 한 조각이면 충분해요.')
-    + whyLine(`오늘 천간 ${tStem}의 기운이 낳아 주는 ${luckyEl} 기운이 오늘 하루의 온도 한 겹을 얹어 줘요. 그 기운을 닮은 ${l.color || '–'} 색을 가방이나 옷 한 조각에 얹어 두면, 밖에 나설 때 몸이 받는 인상이 한결 부드러워져요. ${luckyBalance}`))}
+    + whyLine(`오늘 위 글자 ${tStem}의 기운이 낳아 주는 ${luckyEl} 기운이 오늘 하루의 온도 한 겹을 얹어 줘요. 그 기운을 닮은 ${l.color || '–'} 색을 가방이나 옷 한 조각에 얹어 두면, 밖에 나설 때 몸이 받는 인상이 한결 부드러워져요. ${luckyBalance}`))}
     ${block('방향', v(l.direction || '–')
     + p('앉는 자리나 걷는 코스를 그쪽으로 잡아보세요.')
-    + whyLine(`오늘 천간 ${tStem}의 기운을 이어받는 쪽이 ${luckyEl} 기운이에요. 그 기운이 가리키는 곳은 ${josa(l.direction || '', '이에요', '예요')}. 앉는 자리나 걷는 길을 그쪽으로 틀어 보면 오늘 하루가 내 일간 ${sd.stem}(${myEl})에게 한결 부드럽게 붙어요.`))}
+    + whyLine(`오늘 위 글자 ${tStem}의 기운을 이어받는 쪽이 ${luckyEl} 기운이에요. 그 기운이 가리키는 곳은 ${josa(l.direction || '', '이에요', '예요')}. 앉는 자리나 걷는 길을 그쪽으로 틀어 보면 오늘 하루가 나를 뜻하는 글자 ${sd.stem}(${myEl})에게 한결 부드럽게 붙어요.`))}
     ${block('장소', v(l.place || '–')
     + p('커피 한 잔을 들고 앉을 곳을 여기로 정해두면 좋아요.')
     + whyLine(`오늘 ${iljin}일은 ${tStemEl} 기운이 ${f.elementImage || '해'}처럼 오르는 날이에요. 그 열기를 받아 줄 ${luckyEl}의 자리가 마음까지 차분하게 눌러 줘서, 오늘의 자리는 ${josa(l.place || '', '이에요', '예요')}. 그곳에서 숨을 고르면 오늘 내 사주에 필요한 중심이 자연스럽게 잡혀요.`))}
     ${block('시간', v(h.golden || '–')
     + p(item(h, 'day', 'golden').body)
-    + whyLine(`하루 중 오늘 천간 ${tStem}의 기운이 가장 또렷하게 오르는 때가 ${josa(h.golden || '', '이에요', '예요')}. 이때 내 일간 ${sd.stem}(${myEl})에게 닿는 오늘 기운이 한껏 살아나니, 제일 중요한 일 하나를 여기에 놓아 보세요.${strongRaw === luckyElRaw ? ` 다만 내 사주에는 ${luckyEl} 기운이 넘치는 편이라, 이 시간에도 한 번 쉬어 가는 걸 잊지 마세요.` : ''}`))}
+    + whyLine(`하루 중 오늘 위 글자 ${tStem}의 기운이 가장 또렷하게 오르는 때가 ${josa(h.golden || '', '이에요', '예요')}. 이때 나를 뜻하는 글자 ${sd.stem}(${myEl})에게 닿는 오늘 기운이 한껏 살아나니, 제일 중요한 일 하나를 여기에 놓아 보세요.${strongRaw === luckyElRaw ? ` 다만 내 사주에는 ${luckyEl} 기운이 넘치는 편이라, 이 시간에도 한 번 쉬어 가는 걸 잊지 마세요.` : ''}`))}
     ${bite.body ? block('기분 풀리는 한 입', p(bite.body) + tags((bite.chips || []).map((c) => `${c.k} ${c.v}`))
     + whyLine(`내 사주에서 ${elLab(lackRaw)} 기운이 ${lackN}개로 가장 적어 늘 목마른 자리예요. 그 빈 곳을 채워 주는 ${josa(food, '이', '가')} 오늘 한 입에 딱 맞고, 몸부터 편하게 만들어 두면 오늘의 기운도 한결 부드럽게 받아요.`)) : ''}
     ${close}`;
@@ -378,19 +380,19 @@ function meIlju(app) {
   const story = (sd.story?.pillars || []).find((x) => x.key === 'day') || {};
   const sinsal = sd.sinsalStory?.groups?.find((g) => g.key === 'day');
   const sal = sinsal ? [...(sinsal.core || []), ...(sinsal.secondary || [])] : [];
-  const hidden = (panel.hidden || []).map((x) => `${x.tag || '속마음'} — ${x.god || ''}(${elLab(x.element)})`);
-  return `<h2>내 일주</h2>
-    <p class="sub">${es(day.stem)}${es(day.branch)}일주 · ${es(sd.dayPoint)} · ${es(r.character.nickname)}</p>
+  const hidden = (panel.hidden || []).map((x) => `${x.tag || '속마음'} — ${godPlain(x.god || '')}(${elLab(x.element)})`);
+  return `<h2>내 날 기둥</h2>
+    <p class="sub">${es(day.stem)}${es(day.branch)} 날 기둥 · ${es(sd.dayPoint)} · ${es(r.character.nickname)}</p>
     ${hand(`나를 뜻하는 자리 · ${day.stemHanja || ''}${day.branchHanja || ''}`)}
     ${block('한 줄로', v(sd.dayPoint, 'lg') + p(r.character.tag) + p(r.innate))}
-    ${story.headline ? block(`${story.label || '일주'} · ${story.field || ''}`, v(story.headline) + p(story.body) + p(story.clause, true)) : ''}
-    ${panel.lead ? block(`${panel.label || '일주'}를 읽는 법`, p(panel.lead) + p(panel.stageText, true)) : ''}
+    ${story.headline ? block(`${story.label || '날 기둥'} · ${story.field || ''}`, v(story.headline) + p(story.body) + p(story.clause, true)) : ''}
+    ${panel.lead ? block(`${panel.label || '날 기둥'}를 읽는 법`, p(panel.lead) + p(panel.stageText, true)) : ''}
     ${(panel.rows || []).map((row) => block(`${row.tag} — ${row.name}`, v(row.plain) + p(row.desc) + p(row.read))).join('')}
     ${hidden.length ? block('이 칸의 속마음', list(hidden)) : ''}
-    ${panel.stagePlain ? block('12운성', v(panel.stage || '') + p(panel.stagePlain)) : ''}
+    ${panel.stagePlain ? block('기운의 12단계', v(stagePlainOf(panel.stage || '')) + p(panel.stagePlain)) : ''}
     ${story.hidden ? block('겉과 속', p(story.hidden), 'background:#dbeafe') : ''}
-    ${sal.length ? block('이 칸에 앉은 신살', sal.map((s) => `<div class="tgh"><span class="tghk">${s.good ? '도움' : '조심'}</span><span class="tghm"><b>${es(s.name)}</b><span>${es(s.plain || '')}</span></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es(s.at || s.desc || '')}</p>`).join('')) : ''}
-    ${whyBlock(`태어난 날의 간지 ${day.stem || ''}${day.branch || ''}${josaPart(`${day.stem || ''}${day.branch || ''}`, '이', '가')} 바로 나를 뜻하는 일주예요. 위 글자 ${day.stem || ''}(${elLab(day.stemElement)})${josaPart(elLab(day.stemElement), '은', '는')} 내가 타고난 성질이고, 아래 글자 ${day.branch || ''}(${elLab(day.branchElement)})${josaPart(elLab(day.branchElement), '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}이라 격은 ${sd.geukguk?.name || ''}, ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이라', '라')} ${sd.dayPoint || ''} 같은 결이 삶 전반에 깔려요.`)}
+    ${sal.length ? block('이 자리에 있는 타고난 특징', sal.map((s) => `<div class="tgh"><span class="tghk">${s.good ? '도움' : '조심'}</span><span class="tghm"><b>${es(salPlain(s.name))}</b><span>${es(s.plain || '')}</span></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es(s.at || s.desc || '')}</p>`).join('')) : ''}
+    ${whyBlock(`태어난 날의 두 글자 ${day.stem || ''}${day.branch || ''}${josaPart(`${day.stem || ''}${day.branch || ''}`, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 위 글자 ${day.stem || ''}(${elLab(day.stemElement)})${josaPart(elLab(day.stemElement), '은', '는')} 내가 타고난 성질이고, 아래 글자 ${day.branch || ''}(${elLab(day.branchElement)})${josaPart(elLab(day.branchElement), '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}이라 격은 ${sd.geukguk?.name || ''}, ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이라', '라')} ${sd.dayPoint || ''} 같은 결이 삶 전반에 깔려요.`)}
     ${close}`;
 }
 
@@ -399,10 +401,10 @@ function meDaystem(app) {
   const day = (sd.pillars || []).find((x) => x.isDay) || {};
   const stem = sd.stem;
   const stemHtml = `<div class="pd-v lg"><span style="font-size:26px">${es(sd.stemHanja || '')}</span> ${es(stem)} · ${es(elLab(sd.dayElement))}</div>`;
-  return `<h2>일간 ${es(stem)}</h2>
+  return `<h2>나를 뜻하는 글자 ${es(stem)}</h2>
     <p class="sub">${es(sd.stemImage || '')} · ${es(sd.stemVerb || '')} 사람</p>
     ${hand('사주에서 나 자신을 뜻하는 글자')}
-    ${block('일간', stemHtml + p(`${sd.stemImage ? `${sd.stemImage}처럼 ` : ''}${sd.stemVerb || ''} 쪽으로 삶이 흐르는 사람이라는 뜻이에요.`))}
+    ${block('나를 뜻하는 글자', stemHtml + p(`${sd.stemImage ? `${sd.stemImage}처럼 ` : ''}${sd.stemVerb || ''} 쪽으로 삶이 흐르는 사람이라는 뜻이에요.`))}
     ${block('겉으로 보이는 나', v(sd.dayPoint) + p(sd.dayElementLabel || elLab(sd.dayElement)))}
     ${block('가까운 사람에게 보이는 나', p(app.self.character.fact))}
     ${block('오늘 이 글자가 받는 기운', p(`${app.todayHub?.summary?.line || ''}`))}
@@ -418,8 +420,8 @@ function meNickname(app) {
     ${hand('사주 네 기둥을 겹쳐서 붙인 이름이에요')}
     ${sum.headline ? block(`네 기둥 한 줄 · ${sum.title || ''}`, v(sum.headline)) : ''}
     ${block('이 별명이 나온 바탕', rows([
-    ['일주', `${sd.pillars.find((x) => x.isDay)?.stemHanja || ''}${sd.pillars.find((x) => x.isDay)?.branchHanja || ''} · ${sd.dayPoint}`],
-    ['일간', `${sd.stem} · ${elLab(sd.dayElement)}`],
+    ['날 기둥', `${sd.pillars.find((x) => x.isDay)?.stemHanja || ''}${sd.pillars.find((x) => x.isDay)?.branchHanja || ''} · ${sd.dayPoint}`],
+    ['나를 뜻하는 글자', `${sd.stem} · ${elLab(sd.dayElement)}`],
     ['격', `${sd.geukguk?.name || ''} · ${sd.geukguk?.plain || ''}`],
     ['강약', sd.strength?.plain || ''],
   ]))}
@@ -439,13 +441,13 @@ function meElement(app) {
   })));
   const life = sd.strong?.life || {};
   const wlife = sd.weak?.life || {};
-  return `<h2>오행과 성향</h2>
+  return `<h2>기운과 성향</h2>
     <p class="sub">${es(sd.strength?.plain || '')}${sd.strength?.innerPct != null ? ` · 내 편 ${sd.strength.innerPct}%` : (sd.strength?.score != null ? ` · 균형 ${sd.strength.score}점` : '')}</p>
     ${hand(`가장 많은 기운 ${(sd.overflowing || []).map((e) => elLab(e)).join('·') || sd.strong?.label || ''} · 가장 적은 기운 ${(sd.emptyEls || []).map((e) => elLab(e)).join('·') || sd.weak?.label || ''}`)}
-    ${block('오행 분포', barHtml + p('한쪽 기운이 많으면 삶이 그쪽으로 기울고, 비어 있으면 그 자리에서 먼저 지쳐요.', true))}
-    ${block('기둥 사이 관계', list((sd.relations || []).map((r) => `${r.type} — ${r.text}`)) + p('합은 서로 붙는 사이, 충은 부딪히는 사이예요. 좋고 나쁨이 아니라 쓰는 방식이 달라요.', true))}
-    ${sd.gongmangStory?.desc ? block('공망 — 비어 있는 칸', p(sd.gongmangStory.desc) + p(sd.gongmangStory.metaphor, true) + list(sd.gongmangStory.how || [])) : ''}
-    ${whyBlock(`네 기둥 여덟 글자에서 ${sd.strong?.label || ''} 기운이 ${elCount(sd, sd.strong?.e)}개로 가장 세고, ${sd.weak?.label || ''} 기운은 ${elCount(sd, sd.weak?.e)}개로 가장 적어요.${(sd.weak?.also || []).length ? ` 겹쳐 비는 ${(sd.weak.also || []).join('·')} 자리까지 함께 비어 있죠.` : ''} 한쪽이 넘치면 삶이 그쪽으로 기울고, 비면 그 자리에서 먼저 지쳐요. 내 사주는 내 편 ${sd.strength?.innerPct ?? '–'}%, 바깥으로 뻗는 기운 ${sd.strength?.outerPct ?? '–'}%라 ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '으로', '로')} 읽히고, 십성에서는 ${sd.godTopLabel || ''} 쪽이 가장 두터워요.`)}
+    ${block('다섯 기운 분포', barHtml + p('한쪽 기운이 많으면 삶이 그쪽으로 기울고, 비어 있으면 그 자리에서 먼저 지쳐요.', true))}
+    ${block('기둥 사이 관계', list((sd.relations || []).map((r) => `${RELATION_PLAIN[r.type] || r.type} — ${r.text}`)) + p('붙는 사이와 부딪히는 사이가 있어요. 좋고 나쁨이 아니라 쓰는 방식이 달라요.', true))}
+    ${sd.gongmangStory?.desc ? block('조금 비어 있는 부분 (힘이 덜 실리는 쪽)', p(sd.gongmangStory.desc) + p(sd.gongmangStory.metaphor, true) + list(sd.gongmangStory.how || [])) : ''}
+    ${whyBlock(`네 기둥 여덟 글자에서 ${sd.strong?.label || ''} 기운이 ${elCount(sd, sd.strong?.e)}개로 가장 세고, ${sd.weak?.label || ''} 기운은 ${elCount(sd, sd.weak?.e)}개로 가장 적어요.${(sd.weak?.also || []).length ? ` 겹쳐 비는 ${(sd.weak.also || []).join('·')} 자리까지 함께 비어 있죠.` : ''} 한쪽이 넘치면 삶이 그쪽으로 기울고, 비면 그 자리에서 먼저 지쳐요. 내 사주는 내 편 ${sd.strength?.innerPct ?? '–'}%, 바깥으로 뻗는 기운 ${sd.strength?.outerPct ?? '–'}%라 ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '으로', '로')} 읽히고, 성향에서는 ${sd.godTopLabel || ''} 쪽이 가장 두터워요.`)}
     ${close}`;
 }
 
@@ -454,7 +456,7 @@ function meStrong(app) {
   const areas = Object.fromEntries((sd.areas || []).map((a) => [a.key, a]));
   const life = sd.strong?.life || {};
   const monthP = (sd.pillars || []).find((x) => x.key === 'month') || {};
-  const basisText = monthP.branch ? `월지 ${monthP.branch} 본기 ${monthP.branchGod || monthP.stemGod || ''} 자리` : '';
+  const basisText = monthP.branch ? `달 기둥 아래 글자 ${monthP.branch}의 ${godPlain(monthP.branchGod || monthP.stemGod || '')} 자리` : '';
   return `<h2>성격 · 강점</h2>
     <p class="sub">${es(sd.geukguk?.name || '')} · ${es(sd.strength?.plain || '')}</p>
     ${hand('내 힘이 어디서 세게 나오는지')}
@@ -473,9 +475,9 @@ function meWeak(app) {
   const sd = app.sajuDetail;
   const life = sd.weak?.life || {};
   return `<h2>약점 · 조심할 점</h2>
-    <p class="sub">${es(sd.weak?.label || '')} 기운이 비어 있는 자리 · 일주 성질과는 다른 층이에요</p>
+    <p class="sub">${es(sd.weak?.label || '')} 기운이 비어 있는 자리 · 날 기둥 성질과는 다른 층이에요</p>
     ${hand('약점이 아니라, 채워야 할 자리예요')}
-    ${block('비어 있는 기운', v(`${sd.weak?.label || ''} 기운이 비면 — ${sd.weak?.text || ''}`) + p(`일주(${sd.stem}${(sd.pillars || []).find((x) => x.isDay)?.branch || ''})는 ${sd.dayPoint} 쪽인데, ${sd.weak?.label || ''} 자리가 비어서 그 힘이 약해지는 거예요. 둘은 다른 층이라 같이 봐야 해요.`), 'background:#fee2e2')}
+    ${block('비어 있는 기운', v(`${sd.weak?.label || ''} 기운이 비면 — ${sd.weak?.text || ''}`) + p(`날 기둥(${sd.stem}${(sd.pillars || []).find((x) => x.isDay)?.branch || ''})은 ${sd.dayPoint} 쪽인데, ${sd.weak?.label || ''} 자리가 비어서 그 힘이 약해지는 거예요. 둘은 다른 층이라 같이 봐야 해요.`), 'background:#fee2e2')}
     ${block('생활에서 이렇게 나와요', rows([['성격', life.personality], ['일할 때', life.work], ['몸', life.condition], ['사람 사이', life.relation]]))}
     ${block('채우는 법', list(sd.weak?.fills || []))}
     ${(sd.weak?.also || []).length ? block('겹쳐 비는 자리', v((sd.weak.also || []).join(' · '))) : ''}
@@ -519,17 +521,17 @@ function meDaeun(app) {
   const cur = sd.daeun?.current;
   const next = sd.daeun?.next;
   const list_ = sd.daeun?.list || [];
-  return `<h2>10년 대운</h2>
-    <p class="sub">${cur ? `${cur.ganzhi} · ${cur.stemGod} · ${cur.startAge}–${cur.endAge}살` : '대운을 보려면 출생시간이 필요해요'}</p>
-    ${hand(cur ? cur.tip : '시간을 넣으면 10년 대운이 열려요')}
-    ${cur ? block(`지금 10년 · ${cur.startAge}–${cur.endAge}살`, v(`${cur.ganzhi} ${cur.stemGod} 대운`) + p(cur.tip)
-    + rows([['천간', `${cur.stem} · ${cur.stemGod}`], ['지지', `${cur.branch} · ${cur.branchGod || ''}`], ['12운성', cur.stage || ''], ['신살', (cur.sal || []).join(' · ') || '없음']]), 'background:#dcfce7') : ''}
-    ${next ? block(`다음 10년 · ${next.startAge}–${next.endAge}살`, v(`${next.ganzhi} ${next.stemGod} 대운`) + p(next.tip)) : ''}
-    ${block('10년마다 바뀌는 대운', list_.map((x) => `<div class="pd-row"><span class="pd-rk">${x.startAge}–${x.endAge}살</span><span class="pd-rv">${es(x.ganzhi)} · ${es(x.stemGod)}${x.tip ? ` — ${es(x.tip)}` : ''}</span></div>`).join(''))}
-    ${block('대운 읽는 법', p('10년은 큰 방향이에요. 그 안에서 올해·이달이 실제 하루를 정해요. 그래서 대운이 좋아도 오늘을 대충 넘기면 체감이 안 나요.', true))}
+  return `<h2>10년 큰 운</h2>
+    <p class="sub">${cur ? `${cur.ganzhi} · ${godPlain(cur.stemGod)} · ${cur.startAge}–${cur.endAge}살` : '큰 운을 보려면 출생시간이 필요해요'}</p>
+    ${hand(cur ? cur.tip : '시간을 넣으면 10년 단위 큰 운도 열려요')}
+    ${cur ? block(`지금 10년 · ${cur.startAge}–${cur.endAge}살`, v(`${cur.ganzhi} · ${godPlain(cur.stemGod)} 큰 운`) + p(cur.tip)
+    + rows([['위 글자', `${cur.stem} · ${godPlain(cur.stemGod)}`], ['아래 글자', `${cur.branch} · ${godPlain(cur.branchGod || '')}`], ['기운의 12단계', stagePlainOf(cur.stage || '')], ['타고난 특징', (cur.sal || []).map(salPlain).join(' · ') || '없음']]), 'background:#dcfce7') : ''}
+    ${next ? block(`다음 10년 · ${next.startAge}–${next.endAge}살`, v(`${next.ganzhi} · ${godPlain(next.stemGod)} 큰 운`) + p(next.tip)) : ''}
+    ${block('10년마다 바뀌는 큰 운', list_.map((x) => `<div class="pd-row"><span class="pd-rk">${x.startAge}–${x.endAge}살</span><span class="pd-rv">${es(x.ganzhi)} · ${es(godPlain(x.stemGod))}${x.tip ? ` — ${es(x.tip)}` : ''}</span></div>`).join(''))}
+    ${block('큰 운 읽는 법', p('10년은 큰 방향이에요. 그 안에서 올해·이달이 실제 하루를 정해요. 그래서 큰 운이 좋아도 오늘을 대충 넘기면 체감이 안 나요.', true))}
     ${whyBlock(cur
-    ? `대운은 태어난 달의 결을 따라 10년마다 큰 자리가 바뀌는 운이에요. 지금은 ${cur.startAge}–${cur.endAge}살, ${cur.ganzhi}(${cur.stemGod}) 대운이 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 ${cur.stemGod}${josaPart(cur.stemGod, '이', '가')} 들어오는 10년이라, 이 10년의 색이 올해와 이달, 오늘 하루의 판단까지 은근히 기울여요.${next ? ` 다음 10년은 ${next.ganzhi}(${next.stemGod}) 대운이라 그때는 ${next.stemGod} 쪽 결이 삶의 중심으로 올라와요.` : ''} 이 큰 틀 위에서 올해와 이달, 그리고 오늘 하루가 움직이는 거예요.`
-    : `출생시간까지 넣으면 태어난 달의 결대로 10년 대운이 열려요. 지금은 내 일간 ${sd.stem}(${elLab(sd.dayElement)})에게 올해와 이달의 기운이 어떻게 닿는지부터 풀고 있어요.`)}
+    ? `큰 운은 태어난 달의 결을 따라 10년마다 큰 자리가 바뀌는 운이에요. 지금은 ${cur.startAge}–${cur.endAge}살, ${cur.ganzhi}(${godPlain(cur.stemGod)}) 큰 운이 나를 뜻하는 글자 ${sd.stem}(${elLab(sd.dayElement)})에게 '${godPlain(cur.stemGod)}'${josaPart(godPlain(cur.stemGod), '이', '가')} 들어오는 10년이라, 이 10년의 색이 올해와 이달, 오늘 하루의 판단까지 은근히 기울여요.${next ? ` 다음 10년은 ${next.ganzhi}(${godPlain(next.stemGod)}) 큰 운이라 그때는 '${godPlain(next.stemGod)}' 쪽 결이 삶의 중심으로 올라와요.` : ''} 이 큰 틀 위에서 올해와 이달, 그리고 오늘 하루가 움직이는 거예요.`
+    : `출생시간까지 넣으면 태어난 달의 결대로 10년 단위 큰 운이 열려요. 지금은 나를 뜻하는 글자 ${sd.stem}(${elLab(sd.dayElement)})에게 올해와 이달의 기운이 어떻게 닿는지부터 풀고 있어요.`)}
     ${close}`;
 }
 
@@ -539,13 +541,13 @@ function meYear(app) {
   const m = sd.month || {};
   const chips = (app.yearChips || []).slice(0, 12);
   return `<h2>${es(y.label || '올해')} 운세</h2>
-    <p class="sub">${es(y.pillar || '')} ${es(y.stemGod || '')} · 이달 ${es(m.pillar || '')} ${es(m.stemGod || '')}</p>
+    <p class="sub">${es(Array.isArray(y.pillar) ? y.pillar.join('') : (y.pillar || ''))} ${es(godPlain(y.stemGod) || '')} · 이달 ${es(Array.isArray(m.pillar) ? m.pillar.join('') : (m.pillar || ''))} ${es(godPlain(m.stemGod) || '')}</p>
     ${hand('올해 운 안에서 이달을 봐요')}
     ${block(`올해 · ${y.label || ''}`, v(y.head) + p(y.body)
-    + rows([['기둥', `${y.pillar || ''} ${y.stemGod || ''}`], ['기운', elLab(y.element)], ['기회', y.chance], ['조심', y.caution], ['아래 글자', y.branchLine]]))}
+    + rows([['글자', `${Array.isArray(y.pillar) ? y.pillar.join('') : (y.pillar || '')} · ${godPlain(y.stemGod) || ''}`], ['기운', elLab(y.element)], ['기회', y.chance], ['조심', y.caution], ['아래 글자', y.branchLine]]))}
     ${block(`이달 · ${m.label || ''}`, v(m.head) + p(m.body)
-    + rows([['기둥', `${m.pillar || ''} ${m.stemGod || ''}`], ['기회', m.chance], ['조심', m.caution], ['아래 글자', m.branchLine]]), 'background:#fef3c7')}
-    ${chips.length ? block('12달 한눈에', `<div class="ychips">${chips.map((c) => `<button class="ychip ${c.level}" data-act="detail" data-key="cal-month" data-arg="${c.month}"><b>${c.month}월</b><span>${es(c.word)}</span><span>${es(c.pillar)} · ${es(c.stemGod)}</span></button>`).join('')}</div>` + p('달을 누르면 그 달 이야기를 더 볼 수 있어요.', true)) : ''}
+    + rows([['글자', `${Array.isArray(m.pillar) ? m.pillar.join('') : (m.pillar || '')} · ${godPlain(m.stemGod) || ''}`], ['기회', m.chance], ['조심', m.caution], ['아래 글자', m.branchLine]]), 'background:#fef3c7')}
+    ${chips.length ? block('12달 한눈에', `<div class="ychips">${chips.map((c) => `<button class="ychip ${c.level}" data-act="detail" data-key="cal-month" data-arg="${c.month}"><b>${c.month}월</b><span>${es(c.word)}</span><span>${es(c.pillar)} · ${es(godPlain(c.stemGod))}</span></button>`).join('')}</div>` + p('달을 누르면 그 달 이야기를 더 볼 수 있어요.', true)) : ''}
     ${close}`;
 }
 
@@ -563,9 +565,9 @@ function meBasic(app) {
     ['달력', me.cal === 'lunar' ? (me.leap ? '음력 윤달' : '음력') : '양력'],
   ]))}
     ${block('이 값으로 나온 것', rows([
-    ['일주', `${sd.pillars.find((x) => x.isDay)?.stemHanja || ''}${sd.pillars.find((x) => x.isDay)?.branchHanja || ''} · ${sd.dayPoint}`],
+    ['날 기둥', `${sd.pillars.find((x) => x.isDay)?.stemHanja || ''}${sd.pillars.find((x) => x.isDay)?.branchHanja || ''} · ${sd.dayPoint}`],
     ['격', sd.geukguk?.name || ''],
-    ['지금 대운', sd.daeun?.current ? `${sd.daeun.current.ganzhi} ${sd.daeun.current.stemGod}` : '시간을 넣으면 열려요'],
+    ['지금 큰 운', sd.daeun?.current ? `${sd.daeun.current.ganzhi} · ${godPlain(sd.daeun.current.stemGod)}` : '시간을 넣으면 열려요'],
     ['오늘 점수', `${app.todayHub?.score ?? '–'}점`],
   ]))}
     ${block('바꾸면', p('오늘 운세부터 케미까지 새로 펼쳐져요. 저장은 이 기기에만 남아요.', true))}
@@ -646,9 +648,9 @@ const todayPairBase = (app, s) => {
   const bDay = `${b.dayStem || ''}${b.dayBranch || ''}`;
   const daily = s?.daily || {};
   const godLine = daily.godA && daily.godB
-    ? ` 십성으로는 내게 ${daily.godA}, ${b.name}에게 ${josa(daily.godB, '이', '가')} 얹혀요. 일지로는 내 쪽 ${daily.brA}, ${b.name} 쪽 ${daily.brB}이고요.`
+    ? ` 오늘 성향으로는 내게 ${daily.godA}, ${b.name}에게 ${josa(daily.godB, '이', '가')} 얹혀요. 아래 글자로는 내 쪽 ${daily.brA}, ${b.name} 쪽 ${daily.brB}이고요.`
     : '';
-  return `오늘 ${iljin}일은 하늘의 ${t.stem || ''}(${tEl}) 기운과 땅의 ${t.branch || ''}(${tBrEl}) 기운이 하루를 이루는 날이에요. 그 기운이 내 일주 ${aDay}(${aEl})${josaPart(aDay, '과', '와')} ${b.name}의 일주 ${bDay}(${bEl}) 위에 나란히 얹히면, 내 쪽은 ${dayTouchLine(t.stemElement, a.dayElement)}. ${b.name} 쪽은 ${dayTouchLine(t.stemElement, b.dayElement)}.${godLine} 두 사람은 ${PAIR_EL(a, b, pr)}. ${pairBrLine(a, b, pr)}. 오늘 이 기운까지 겹치면 둘 사이 온도는 ${pr.todayScore}점 · ${pr.todayBand?.label || ''} 쪽이에요.`;
+  return `오늘 ${iljin}일은 하늘의 ${t.stem || ''}(${tEl}) 기운과 땅의 ${t.branch || ''}(${tBrEl}) 기운이 하루를 이루는 날이에요. 그 기운이 내 날 기둥 ${aDay}(${aEl})${josaPart(aDay, '과', '와')} ${b.name}의 날 기둥 ${bDay}(${bEl}) 위에 나란히 얹히면, 내 쪽은 ${dayTouchLine(t.stemElement, a.dayElement)}. ${b.name} 쪽은 ${dayTouchLine(t.stemElement, b.dayElement)}.${godLine} 두 사람은 ${PAIR_EL(a, b, pr)}. ${pairBrLine(a, b, pr)}. 오늘 이 기운까지 겹치면 둘 사이 온도는 ${pr.todayScore}점 · ${pr.todayBand?.label || ''} 쪽이에요.`;
 };
 const todayPairStory = (app, s, focus = '') => {
   const base = todayPairBase(app, s);
@@ -675,9 +677,9 @@ function chemiUs(app) {
     ${block('두 사람', rows([
     ['나', `${a.dayStem}${a.dayBranch}일 · ${elLab(a.dayElement)}`],
     [`${b.name}`, `${b.dayStem}${b.dayBranch}일 · ${elLab(b.dayElement)}`],
-    ['일간', pr.stemLine || pr.stemRelation || ''],
-    ['일지', pr.branchRelation || ''],
-    ['오행', `${elLab(a.dayElement)} · ${elLab(b.dayElement)}`],
+    ['나를 뜻하는 글자', pr.stemLine || pr.stemRelation || ''],
+    ['아래 글자', RELATION_PLAIN[pr.branchRelation] || pr.branchRelation || ''],
+    ['기운', `${elLab(a.dayElement)} · ${elLab(b.dayElement)}`],
   ]))}
     ${meet?.line ? block('사주로 본 두 사람', v(meet.title) + p(meet.line) + p(meet.tip, true)) : ''}
     ${block('관계 주도권', v(`나 · ${roleLine?.me || ''} / ${b.name} · ${roleLine?.other || ''}`) + p(roleLine?.line))}
@@ -704,10 +706,10 @@ function chemiScore(app) {
     ${hand(`오늘 ${pr.todayScore}점 · ${pr.todayBand?.label || ''}`)}
     ${block('총점', `<div class="pd-num">${pr.score}<i>점</i></div>` + p(pr.band.line) + p(GLOSS[pairGlossKey(pr)] || '', true))}
     ${block('두 사람 사이에 놓인 것', rows([
-    ['일간', `${a.dayStem} · ${b.dayStem} → ${pr.stemLine || pr.stemRelation || ''}`],
-    ['일지', `${a.dayBranch} · ${b.dayBranch} → ${pr.branchRelation || ''}`],
-    ['오행', elText],
-    ['십성', `상대는 내게 ${pr.tenGod || ''}`],
+    ['나를 뜻하는 글자', `${a.dayStem} · ${b.dayStem} → ${pr.stemLine || pr.stemRelation || ''}`],
+    ['아래 글자', `${a.dayBranch} · ${b.dayBranch} → ${RELATION_PLAIN[pr.branchRelation] || pr.branchRelation || ''}`],
+    ['기운', elText],
+    ['오늘 성향', `상대는 내게 ${godPlain(pr.tenGod || '')}`],
     ['기본 궁합', `${pr.score}점 · ${pr.band.label}`],
     ['오늘', `${pr.todayScore}점 · ${pr.todayBand?.label || ''} (하루 기운이 붙은 값)`],
   ]))}
@@ -983,7 +985,7 @@ function calDay(app) {
     <p class="sub">${es(sel.iljinLabel)} · ${es(sel.levelWord)} · ${sel.score}점</p>
     ${hand(sel.decision?.label || '')}
     ${block('이날 하루', v(sel.line) + p(sel.relLine), red ? 'background:#fee2e2' : 'background:#fef3c7')}
-    ${block('이날 결정', v(`${decMark(sel.decision?.code)} ${sel.decision?.label || ''}`) + p(`일진 ${sel.iljinLabel}이 내 일간 ${sd.stem || ''}(${elLab(sd.dayElement)})에게 닿는 결이에요.`, true))}
+    ${block('이날 결정', v(`${decMark(sel.decision?.code)} ${sel.decision?.label || ''}`) + p(`오늘 기운 ${sel.iljinLabel}이 나를 뜻하는 글자 ${sd.stem || ''}(${elLab(sd.dayElement)})에게 닿는 결이에요.`, true))}
     ${red ? block('이날 챙길 것', list(DAY_CHECK[sel.level === 'bad' ? 'bad' : 'caution']) + p(CALM.calendar, true)) : block('이날 쓰면 좋은 것', p('좋은 날은 미뤄둔 일을 꺼내기 좋아요. 확답은 그날 안에 하는 쪽이 잘 붙어요.'))}
     ${close}`;
 }

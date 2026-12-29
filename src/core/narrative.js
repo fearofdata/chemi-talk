@@ -5,7 +5,7 @@
  */
 import { TEN_GOD_GROUP, ELEMENT_LABEL } from './saju.js';
 import { PILLAR_POSITION, DAY_STEM_SELF, TEN_GOD_MEANING } from '../content/tenGods.js';
-import { GEUKGUK, DAY_STRENGTH, STAGES12, SINSAL_INFO, GONGMANG } from '../content/sajuAdvanced.js';
+import { GEUKGUK, DAY_STRENGTH, STAGES12, SINSAL_INFO, GONGMANG, salPlain } from '../content/sajuAdvanced.js';
 import { ELEMENT_TRAIT, GOD_GROUP_LABEL } from '../content/sajuReport.js';
 import { PILLAR_STORY, HIDDEN_LAYER, SUMMARY, SINSAL_STORY, STORY_LABEL } from '../content/pillarStory.js';
 
@@ -180,26 +180,27 @@ export function buildSinsalNarrative(me, adv) {
   const hardInDay = dayGroup ? dayGroup.core.find((s) => !s.good) : null;
   const firstHard = hardInDay || hardCore[0] || null;
 
+  const dayPlain = dayNames.map(salPlain);
   let open;
   if (dayNames.length === 0) open = SINSAL_STORY.openDayNone;
   else if (dayNames.length === 1) {
-    open = SINSAL_STORY.openDayOne.replaceAll('{names}', dayNames[0]).replaceAll('{josa}', iGa(dayNames[0]));
+    open = SINSAL_STORY.openDayOne.replaceAll('{names}', dayPlain[0]).replaceAll('{josa}', iGa(dayPlain[0]));
   } else {
-    open = SINSAL_STORY.openDayMany.replaceAll('{names}', dayNames.join(' · ')).replaceAll('{josa}', iGa(dayNames[dayNames.length - 1]));
+    open = SINSAL_STORY.openDayMany.replaceAll('{names}', dayPlain.join(' · ')).replaceAll('{josa}', iGa(dayPlain[dayPlain.length - 1]));
   }
 
   let close;
   if (!all.length) close = SINSAL_STORY.closeEmpty;
   else if (hardCore.length && goodCore.length) {
-    const hardName = firstHard ? firstHard.name : '결단이 센 기운';
+    const hardName = firstHard ? salPlain(firstHard.name) : '결단이 센 기운';
     close = SINSAL_STORY.closeMixed
-      .replaceAll('{dayName}', dayNames[0] || (all[0] && all[0].name) || '이 자리')
+      .replaceAll('{dayName}', dayPlain[0] || (all[0] && salPlain(all[0].name)) || '이 자리')
       .replaceAll('{hardName}', hardName)
       .replaceAll('{josa2}', eulReul(hardName));
   } else if (hardCore.length && !goodCore.length) {
-    close = SINSAL_STORY.closeHard.replaceAll('{dayName}', dayNames[0] || (all[0] && all[0].name) || '이 자리');
+    close = SINSAL_STORY.closeHard.replaceAll('{dayName}', dayPlain[0] || (all[0] && salPlain(all[0].name)) || '이 자리');
   } else {
-    close = SINSAL_STORY.closeGood.replaceAll('{dayName}', dayNames[0] || (all[0] && all[0].name) || '이 자리');
+    close = SINSAL_STORY.closeGood.replaceAll('{dayName}', dayPlain[0] || (all[0] && salPlain(all[0].name)) || '이 자리');
   }
 
   const bullets = [];

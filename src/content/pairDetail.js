@@ -12,8 +12,10 @@
  */
 import {
   ELEMENT_LABEL, STEMS, STEM_ELEMENT, BRANCHES, BRANCH_ELEMENT,
-  tenGod, upcomingIljinDays, tomorrowIljinOf,
+  tenGod, upcomingIljinDays, tomorrowIljinOf, godPlain, godGroupPlain,
 } from '../core/saju.js';
+import { RELATION_PLAIN } from './sajuReport.js';
+import { salPlain } from './sajuAdvanced.js';
 import { analyzePair, todayPairView, pairGolden } from '../core/scoring.js';
 import { pairDailyOf } from './pairDaily.js';
 import { STEM_IMAGE, BRANCH_IMAGE } from './sajuReport.js';
@@ -43,7 +45,7 @@ const josaRo = (w) => josa(w, '으로', '로');
 const isFriction = (br) => ['충', '형', '파', '해'].includes(br);
 const isHarmony = (br) => ['육합', '삼합', '반합'].includes(br);
 
-const GOD_WORD = { 비겁: '주관', 식상: '표현', 재성: '재성', 관성: '규칙', 인성: '배움' };
+const GOD_WORD = { 비겁: '주관', 식상: '표현', 재성: '돈', 관성: '규칙', 인성: '배움' };
 const TEMP_RANK = { up: 3, ok: 2, low: 1, spent: 0 };
 const TEMP_WORD = { up: '기운이 올라온 날', ok: '무난한 날', low: '살짝 가라앉은 날', spent: '기운이 빠진 날' };
 
@@ -238,7 +240,7 @@ export function familyOf(rel) { return FAMILY_OF_REL[rel] || 'friend'; }
 
 const FAMILY_META = {
   love: {
-    pill: '연인 · 썸 전용', heading: '둘만의 속사정', sub: '십성과 일지로 읽은 둘만의 취향',
+    pill: '연인 · 썸 전용', heading: '둘만의 속사정', sub: '타고난 성향으로 본 둘만의 취향',
     sectionSub: '연인·썸 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
     line: '둘만의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
     basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
@@ -249,7 +251,7 @@ const FAMILY_META = {
     placeHand: '짧아도 손을 잡고', praiseHand: '말 한 마디면 충분해요',
   },
   work: {
-    pill: '직장 전용', heading: '일할 때의 속사정', sub: '십성과 일지로 읽은 일할 때의 결',
+    pill: '직장 전용', heading: '일할 때의 속사정', sub: '타고난 성향으로 본 일할 때의 합',
     sectionSub: '직장 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
     line: '일할 때의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
     basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
@@ -260,7 +262,7 @@ const FAMILY_META = {
     placeHand: '짧게 움직이며 풀어요', praiseHand: '한 마디면 충분해요',
   },
   family: {
-    pill: '가족 · 친척 전용', heading: '가족 사이의 속사정', sub: '십성과 일지로 읽은 가족 사이의 결',
+    pill: '가족 · 친척 전용', heading: '가족 사이의 속사정', sub: '타고난 성향으로 본 가족 사이의 합',
     sectionSub: '가족·친척 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
     line: '가족 사이의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
     basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
@@ -271,7 +273,7 @@ const FAMILY_META = {
     placeHand: '짧아도 같이 걸어요', praiseHand: '한 마디면 충분해요',
   },
   friend: {
-    pill: '친구 전용', heading: '친구 사이의 속사정', sub: '십성과 일지로 읽은 친구 사이의 결',
+    pill: '친구 전용', heading: '친구 사이의 속사정', sub: '타고난 성향으로 본 친구 사이의 합',
     sectionSub: '친구 전용 — 관계를 바꾸면 말투와 내용이 따라 바뀌어요',
     line: '친구 사이의 속사정 6가지', foot: '열면 6가지 모두 스토리로 이어져요',
     basicHand: '4장면이 매일 새로 나와요', strip: '한 줄은 먼저 보여드려요',
@@ -336,7 +338,7 @@ function personProfile(p) {
   const counts = p?.godCount || {};
   const domN = Number(counts[dom] ?? 0);
   const lackN = Number(counts[lack] ?? 0);
-  const dayPillar = (p?.pillarsDetail || []).find((x) => x.label === '일주') || {};
+  const dayPillar = (p?.pillarsDetail || []).find((x) => x.key === 'day') || {};
   const dayBranchEl = BRANCH_ELEMENT[BRANCHES.indexOf(p?.dayBranch)] || p?.dayBranchElement || '';
   return {
     p, name: p?.name || '',
@@ -355,37 +357,38 @@ function personProfile(p) {
 function elPairShort(a, b, er) {
   const ea = a.dayElement;
   const eb = b.dayElement;
-  if (er.type === '비') return `같은 ${ea}`;
-  if (er.type === '생') return er.direction === 'mineToTheirs' ? `${ea}생${eb}` : `${eb}생${ea}`;
-  if (er.type === '극') return er.direction === 'mineToTheirs' ? `${ea}극${eb}` : `${eb}극${ea}`;
-  return `${ea}·${eb} 다른 결`;
+  if (er.type === '비') return `같은 ${elLab(ea)} 기운`;
+  if (er.type === '생') return er.direction === 'mineToTheirs' ? `${elLab(ea)}이 ${elLab(eb)}를 낳는 쪽` : `${elLab(eb)}이 ${elLab(ea)}를 낳는 쪽`;
+  if (er.type === '극') return er.direction === 'mineToTheirs' ? `${elLab(ea)}이 ${elLab(eb)}를 누르는 쪽` : `${elLab(eb)}이 ${elLab(ea)}를 누르는 쪽`;
+  return `${elLab(ea)}·${elLab(eb)} 다른 결`;
 }
 
 function elLongPhrase(a, b, er) {
   const ea = a.dayElement; const eb = b.dayElement;
-  const pairName = `일간 ${a.dayStem}×${b.dayStem}은`;
+  const pairName = `나를 뜻하는 글자 ${a.dayStem}×${b.dayStem}은`;
   if (er.type === '비') return `${pairName} 같은 ${elLab(ea)} 기운이라 서로 닮아 가는 사이예요`;
   if (er.type === '생') {
     if (er.direction === 'mineToTheirs') return `${pairName} ${a.name} 쪽이 ${b.name} 쪽을 살려 주는 결이라, ${a.name} 쪽이 먼저 주면 ${b.name} 쪽이 금세 따라와요`;
     return `${pairName} ${b.name} 쪽이 ${a.name} 쪽을 살려 주는 결이라, ${b.name} 쪽이 먼저 챙겨 주면 ${a.name} 쪽이 금세 따라와요`;
   }
   if (er.type === '극') {
-    if (er.direction === 'mineToTheirs') return `${pairName} ${ea}극${eb}이라, ${b.name} 쪽이 먼저 다가가도 마지막 선은 ${a.name} 쪽이 그어요`;
-    return `${pairName} ${eb}극${ea}이라, ${a.name} 쪽이 먼저 다가가도 마지막 선은 ${b.name} 쪽이 그어요`;
+    if (er.direction === 'mineToTheirs') return `${pairName} ${elLab(ea)}이 ${elLab(eb)}를 누르는 관계라, ${b.name} 쪽이 먼저 다가가도 마지막 선은 ${a.name} 쪽이 그어요`;
+    return `${pairName} ${elLab(eb)}이 ${elLab(ea)}를 누르는 관계라, ${a.name} 쪽이 먼저 다가가도 마지막 선은 ${b.name} 쪽이 그어요`;
   }
   return `${pairName} 서로 엇갈리지 않고 각자 제 결대로 도는 사이예요`;
 }
 
 function brLongPhrase(a, b, br, brEl) {
-  if ((br === '삼합' || br === '반합') && brEl) return `${br}으로 ${elLab(brEl)} 기운을 만들어요`;
+  if (br === '삼합' && brEl) return `${elLab(brEl)} 기운으로 같은 방향에 힘이 확 모여요`;
+  if (br === '반합' && brEl) return `${elLab(brEl)} 기운 쪽으로 같은 방향을 봐요`;
   return ({
-    육합: '육합으로 서로 자연스럽게 당겨요',
-    삼합: '삼합으로 한 방향에 모여요',
-    반합: '반합으로 같은 방향을 봐요',
-    충: '충이라 정면으로 부딪혀요',
-    형: '형이라 서로 예민해져요',
-    파: '파라 슬그머니 어긋나요',
-    해: '해라 속으로 상하기 쉬워요',
+    육합: '서로 자연스럽게 끌리는 사이예요',
+    삼합: '같은 방향으로 힘이 확 모여요',
+    반합: '반쯤 같은 방향을 보는 사이예요',
+    충: '정면으로 부딪히는 사이예요',
+    형: '서로 예민해지는 사이예요',
+    파: '슬그머니 어긋나기 쉬워요',
+    해: '속으로 상하기 쉬워요',
     무관: '서로 부딪히는 데가 없어 호흡이 편해요',
   })[br] || '서로 부딪히는 데가 없어 호흡이 편해요';
 }
@@ -410,8 +413,8 @@ function pairSigOf(a, b, pair) {
     br, brEl, er,
     brLong: brLongPhrase(a, b, br, brEl),
     elLong: elLongPhrase(a, b, er),
-    stemChip: `일간 ${stemHanja(a.dayStem)} × ${stemHanja(b.dayStem)} · ${elPairShort(a, b, er)}`,
-    iljiChip: `일지 ${branchHanja(a.dayBranch)}${branchHanja(b.dayBranch)} ${br}${brEl ? ` · ${EL_HANJA[brEl]}` : ''}`,
+    stemChip: `나를 뜻하는 글자 ${stemHanja(a.dayStem)} × ${stemHanja(b.dayStem)} · ${elPairShort(a, b, er)}`,
+    iljiChip: `아래 글자 ${branchHanja(a.dayBranch)}${branchHanja(b.dayBranch)} ${RELATION_PLAIN[br] || br}${brEl ? ` · ${EL_HANJA[brEl]}` : ''}`,
     tenGodAB: pair?.tenGod || tenGod(a.dayStem, b.dayStem),
     tenGodBA: tenGod(b.dayStem, a.dayStem),
   };
@@ -444,8 +447,8 @@ function ctxOf(app, s) {
   };
 }
 
-function chipA(P) { return `${P.name} · ${P.p.dayStem}${P.p.dayElement} 일간 · ${GOD_WORD[P.dom]} ${P.domN}`; }
-function chipB(Q) { return `${Q.name} · ${Q.p.dayStem}${Q.p.dayElement} 일간 · ${GOD_WORD[Q.dom]} ${Q.domN}`; }
+function chipA(P) { return `${P.name} · ${P.p.dayStem}${P.p.dayElement} · ${GOD_WORD[P.dom]} ${P.domN}`; }
+function chipB(Q) { return `${Q.name} · ${Q.p.dayStem}${Q.p.dayElement} · ${GOD_WORD[Q.dom]} ${Q.domN}`; }
 function lackChip(P) { return `${GOD_WORD[P.lack]} ${P.lackN}`; }
 
 const praiseLine = (g) => `${PROFILE[g].praise} 한 마디`;
@@ -561,7 +564,7 @@ export function basicDeckOf(app, s, opt = {}) {
   const c1 = {
     title: BASIC_TITLES[0],
     big: `${josa(a.name, '은', '는')} ${daily.tempA.word},<br>${josa(b.name, '은', '는')} ${daily.tempB.word}`,
-    sub: `오늘은 ${today.stem}${today.branch}(${tHanja})일. ${a.name}에겐 ${daily.godA}${josaPart(daily.godA, '이', '가')} 들어와 ${GOD_WANT[daily.godA]}. ${b.name}에겐 ${daily.godB}${josaPart(daily.godB, '이', '가')} 들어와 ${GOD_WANT[daily.godB]}.`,
+    sub: `오늘은 ${today.stem}${today.branch}(${tHanja})일. ${a.name}에겐 ${daily.godA}${josaPart(daily.godA, '이', '가')} 들어와 ${GOD_WANT[daily.godKeyA]}. ${b.name}에겐 ${daily.godB}${josaPart(daily.godB, '이', '가')} 들어와 ${GOD_WANT[daily.godKeyB]}.`,
     tags: [`나 · ${daily.tempA.word}`, `${b.name} · ${daily.tempB.word}`, `첫 호흡 ${golden || daily.timeLabel}`],
     hand: golden ? `${golden}에 첫 말을 꺼내면 잘 받아요` : meta.timeHand,
   };
@@ -605,21 +608,24 @@ function pairHelperOf(C) {
   const { a, b, fam, P, Q, ps } = C;
   const love = fam === 'love';
   const clean = (list) => (love ? list : list.filter((x) => !/도화|홍염/.test(x)));
-  const la = clean(P.sal.list || []);
-  const lb = clean(Q.sal.list || []);
+  const laRaw = clean(P.sal.list || []);
+  const lbRaw = clean(Q.sal.list || []);
+  const la = laRaw.map(salPlain);
+  const lb = lbRaw.map(salPlain);
   const all = [...new Set([...la, ...lb])];
   const guyinA = (P.sal.guyin || [])[0] || '';
   const guyinB = (Q.sal.guyin || [])[0] || '';
   const dohwa = Boolean(P.sal.dohwa || Q.sal.dohwa);
   const dohwaBoth = Boolean(P.sal.dohwa && Q.sal.dohwa);
   let helpLine = '';
-  if (love && dohwaBoth) helpLine = '두 사람 신살에 도화가 모두 있어 끌림이 서로 마주쳐요.';
-  else if (love && dohwa) helpLine = `신살을 보면 ${P.sal.dohwa ? a.name : b.name} 쪽에 도화가 있어 끌림을 먼저 여는 쪽이에요.`;
-  else if (guyinB || guyinA) helpLine = `신살을 보면 ${guyinB ? `${b.name} 쪽에 ${guyinB}` : `${a.name} 쪽에 ${guyinA}`}${josaPart(guyinB || guyinA, '이', '가')} 붙어 있어요.`;
-  else if (all.length) helpLine = `두 사람 신살에서 ${all.slice(0, 3).join('·')}${josaPart(all[all.length - 1], '이', '가')} 읽혀요.`;
-  else helpLine = '오늘 둘 사이를 특별히 돕는 살은 없어요.';
-  const honor = all.some((x) => x.includes('역마'));
-  const hwagae = all.some((x) => x.includes('화개'));
+  if (love && dohwaBoth) helpLine = '두 사람 모두 사람을 끄는 힘이 있어 끌림이 서로 마주쳐요.';
+  else if (love && dohwa) helpLine = `타고난 특징을 보면 ${P.sal.dohwa ? a.name : b.name} 쪽에 사람을 끄는 힘이 있어 끌림을 먼저 여는 쪽이에요.`;
+  else if (guyinB || guyinA) helpLine = `타고난 특징을 보면 ${guyinB ? `${b.name} 쪽에 ${salPlain(guyinB)}` : `${a.name} 쪽에 ${salPlain(guyinA)}`}${josaPart(salPlain(guyinB || guyinA), '이', '가')} 붙어 있어요.`;
+  else if (all.length) helpLine = `두 사람 타고난 특징에서 ${all.slice(0, 3).join('·')}${josaPart(all[all.length - 1], '이', '가')} 읽혀요.`;
+  else helpLine = '오늘 둘 사이를 특별히 돕는 특징은 없어요.';
+  const allRaw = [...laRaw, ...lbRaw];
+  const honor = allRaw.some((x) => x.includes('역마'));
+  const hwagae = allRaw.some((x) => x.includes('화개'));
   let tip;
   if (love && dohwa) tip = { v: '애쓰지 않아도 표정과 말투에 분위기가 묻어나요', p: '오늘은 먼저 눈이 가는 쪽이 한 번 더 말을 걸어 보세요. 굳이 꾸미지 않아도 그 자체로 잘 통해요.' };
   else if (guyinA || guyinB) tip = { v: '막힐 때 한 번 물어보면 길이 열려요', p: '혼자 끙끙대지 말고 막힌 곳을 한 줄로 적어서 물어보세요. 한 번 묻는 것만으로 길이 열려요.' };
@@ -638,16 +644,16 @@ export function detailDeckOf(app, s) {
   const isWork = fam === 'work';
 
   const d1Teaser = `오늘 ${daily.iljinLabel}의 ${tEl} 기운이 ${a.name}에게 ${daily.godA}, ${b.name}에게 ${daily.godB}로 들어와 ${daily.gapWord}.`;
-  const d2Teaser = `두 사람 일지 ${a.dayBranch}${b.dayBranch} 사이는 ${ps.br}. 오늘 말이 어긋나기 쉬운 지점이 따로 있어요.`;
+  const d2Teaser = `두 사람 아래 글자 ${a.dayBranch}·${b.dayBranch} 사이는 ${RELATION_PLAIN[ps.br] || ps.br}. 오늘 말이 어긋나기 쉬운 지점이 따로 있어요.`;
   const d3Teaser = help.helpLine;
   const d4Teaser = `상대 말을 통역하면 ${PROFILE[Q.dom].talk2}. 지금은 “${daily.opener}” 한 마디가 잘 먹혀요.`;
   const d5Teaser = `돈은 ${PROFILE[P.dom].money} 쪽과 ${PROFILE[Q.dom].money} 쪽, ${isWork ? '보고' : '연락'}은 ${PROFILE[Q.dom].contact}.`;
   const d6Teaser = '30일 안에 확 가까워지는 날 1일, 말 한 마디가 세게 박히는 날 2일을 미리 짚어드려요.';
 
   const cards = [
-    { no: 1, teaser: d1Teaser, chips: [`${a.name} ${daily.godA} · ${b.name} ${daily.godB}`, `일지 ${daily.brA} × ${daily.brB}`] },
+    { no: 1, teaser: d1Teaser, chips: [`${a.name} ${daily.godA} · ${b.name} ${daily.godB}`, `아래 글자 ${daily.brA} × ${daily.brB}`] },
     { no: 2, teaser: d2Teaser, chips: [ps.iljiChip, `${daily.gapWord}`] },
-    { no: 3, teaser: d3Teaser, chips: [help.love && help.dohwa ? '도화 · 끌림' : (help.guyinA || help.guyinB ? '귀인' : '신살'), '오늘의 도우미'] },
+    { no: 3, teaser: d3Teaser, chips: [help.love && help.dohwa ? '사람 끄는 힘' : (help.guyinA || help.guyinB ? '도와주는 복' : '타고난 특징'), '오늘의 도우미'] },
     { no: 4, teaser: d4Teaser, chips: [`${GOD_WORD[Q.dom]} ${Q.domN}`, `${GOD_WORD[Q.lack]} ${Q.lackN}`] },
     { no: 5, teaser: d5Teaser, chips: [`${GOD_WORD[P.dom]} ${P.domN}`, isWork ? '보고 템포' : '연락 템포'] },
     { no: 6, teaser: d6Teaser, chips: ['30일 달력', '변곡점 3일'] },
@@ -712,13 +718,13 @@ function basic1(C) {
         p: daily.tempB.line,
       },
       {
-        k: '오늘 일진이 얹힌 방식',
+        k: '오늘 기운이 얹힌 방식',
         v: `${daily.iljinLabel} · ${tEl} 기운`,
         p: daily.energyLine,
         rows: [
-          ['일진', `${daily.iljinLabel} (${tH})`],
-          ['내 십성', `${daily.godA} · 일지 ${daily.brA}`],
-          [`${b.name} 십성`, `${daily.godB} · 일지 ${daily.brB}`],
+          ['오늘 기운', `${daily.iljinLabel} (${tH})`],
+          ['내 오늘 성향', `${daily.godA} · 아래 글자 ${daily.brA}`],
+          [`${b.name} 오늘 성향`, `${daily.godB} · 아래 글자 ${daily.brB}`],
           ['기본 궁합 → 오늘', `${pair.score}점 → ${pair.todayScore}점 (${daily.scoreShift.label})`],
         ],
         hand: daily.lineQuote,
@@ -726,7 +732,7 @@ function basic1(C) {
       {
         k: '오늘 첫 호흡 — 황금 시간대', bg: '#dcfce7',
         v: `${golden || daily.timeLabel} · ${daily.timeLabel}`,
-        p: `두 사람 일지와 비어 있는 기운까지 보고 고른 때예요. ${daily.timeLabel}라 중요한 말은 이때 꺼내면 잘 받아요.`,
+        p: `두 사람 아래 글자와 비어 있는 기운까지 보고 고른 때예요. ${daily.timeLabel}라 중요한 말은 이때 꺼내면 잘 받아요.`,
       },
       {
         k: '오늘 조심 시간대', bg: '#fee2e2',
@@ -769,13 +775,13 @@ function basic2(C) {
       {
         k: '내게 비는 기운', bg: '#fef3c7',
         v: `${elLab(lackA)} ${countA}개 — ${FOOD[lackA] || ''}`,
-        p: `${a.name} 쪽 오행에서 ${elLab(lackA)}이 ${countA}개로 가장 적어요. 그 빈 기운을 ${FOOD[lackA] || ''}${josaPart(FOOD[lackA] || '', '으로', '로')} 채워 주면 마음이 한결 편해져요.`,
+        p: `${a.name} 쪽 기운에서 ${elLab(lackA)}이 ${countA}개로 가장 적어요. 그 빈 기운을 ${FOOD[lackA] || ''}${josaPart(FOOD[lackA] || '', '으로', '로')} 채워 주면 마음이 한결 편해져요.`,
         stamp: '2/4',
       },
       {
         k: `${b.name}에게 비는 기운`,
         v: `${elLab(lackB)} ${countB}개 — ${FOOD[lackB] || ''}`,
-        p: `${b.name} 쪽 오행에서 ${elLab(lackB)}이 ${countB}개로 가장 적어요. 오늘 한 끼에 이 기운을 하나 곁들여 주면 좋아요.`,
+        p: `${b.name} 쪽 기운에서 ${elLab(lackB)}이 ${countB}개로 가장 적어요. 오늘 한 끼에 이 기운을 하나 곁들여 주면 좋아요.`,
       },
       {
         k: '오늘 한 끼·한 잔 추천', bg: '#dcfce7',
@@ -882,9 +888,9 @@ function basic4(C, tm) {
         stamp: '4/4',
       },
       {
-        k: '내일 일진과 점수', bg: '#dbeafe',
+        k: '내일 분위기와 점수', bg: '#dbeafe',
         v: `내일 ${il.mdw} · ${il.stem}${il.branch}일 · ${tm.pair.todayScore}점`,
-        p: `기본 궁합 ${tm.pair.score}점에 내일 일진이 붙으면 ${tm.pair.todayScore}점이에요. ${diffText}. 내일 두 사람 위에 얹히는 기운은 오늘과 결이 달라요.`,
+        p: `기본 궁합 ${tm.pair.score}점에 내일 기운이 붙으면 ${tm.pair.todayScore}점이에요. ${diffText}. 내일 두 사람 위에 얹히는 기운은 오늘과 결이 달라요.`,
       },
       {
         k: `${a.name} 쪽 내일 결`,
@@ -940,12 +946,12 @@ function detail1(C) {
       {
         k: `오늘 ${a.name} 쪽 기운`,
         v: `${daily.godA} · ${daily.tempA.word}`,
-        p: `오늘 ${a.name} 쪽에 ${daily.godA}${josaPart(daily.godA, '이', '가')} 들어와 ${GOD_WANT[daily.godA]}.`,
+        p: `오늘 ${a.name} 쪽에 ${daily.godA}${josaPart(daily.godA, '이', '가')} 들어와 ${GOD_WANT[daily.godKeyA]}.`,
       },
       {
         k: `오늘 ${b.name} 쪽 기운`,
         v: `${daily.godB} · ${daily.tempB.word}`,
-        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 들어와 ${GOD_WANT[daily.godB]}.`,
+        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 들어와 ${GOD_WANT[daily.godKeyB]}.`,
       },
       {
         k: '오늘 둘을 이어 주는 한 수', bg: '#dcfce7',
@@ -960,24 +966,24 @@ function detail1(C) {
 /* ② 오늘 유독 예민하거나 어긋난 이유 — 일지 합충·마찰 지점 */
 function detail2(C) {
   const { a, b, fam, ps, daily, golden, meta } = C;
-  const brTxt = `${a.dayBranch} × ${b.dayBranch} · ${ps.br}${ps.brEl ? ` · ${elLab(ps.brEl)}` : ''}`;
+  const brTxt = `${a.dayBranch} × ${b.dayBranch} · ${RELATION_PLAIN[ps.br] || ps.br}${ps.brEl ? ` · ${elLab(ps.brEl)}` : ''}`;
   return {
-    lead: `오늘 유독 예민해지는 건 두 사람 일지의 ${ps.br} 결 위에 오늘 기운이 겹치기 때문이에요.`,
+    lead: `오늘 유독 예민해지는 건 두 사람 아래 글자의 ${RELATION_PLAIN[ps.br] || ps.br} 결 위에 오늘 기운이 겹치기 때문이에요.`,
     blocks: [
       {
-        k: '두 사람 일지 사이', bg: '#dbeafe',
+        k: '두 사람 아래 글자 사이', bg: '#dbeafe',
         v: brTxt,
         p: `${brHeadline(ps.br, fam)}. ${ps.elLong}.`,
         tags: [ps.iljiChip, ps.stemChip],
         stamp: '2/6',
       },
       {
-        k: '오늘 일지에 걸린 결',
+        k: '오늘 아래 글자에 걸린 결',
         v: `${daily.brA} · ${daily.brB}`,
         p: `${josa(a.name, '은', '는')} 오늘 ${daily.brA}${josaPart(daily.brA, '을', '를')}, ${josa(b.name, '은', '는')} ${daily.brB}${josaPart(daily.brB, '을', '를')} 맺어요. 그 결이 겹치는 자리에서 말이 세게 들리기 쉬워요.`,
         rows: [
-          [a.name, `일지 ${daily.brA}`],
-          [b.name, `일지 ${daily.brB}`],
+          [a.name, `아래 글자 ${daily.brA}`],
+          [b.name, `아래 글자 ${daily.brB}`],
         ],
       },
       {
@@ -1006,24 +1012,24 @@ function detail3(C) {
     lead: h.helpLine,
     blocks: [
       {
-        k: `${a.name} 쪽 신살`, bg: '#dbeafe',
-        v: la.length ? la.join(' · ') : '두드러진 살은 없어요',
+        k: `${a.name} 쪽 타고난 특징`, bg: '#dbeafe',
+        v: la.length ? la.join(' · ') : '두드러진 특징은 없어요',
         p: la.length
-          ? `${a.name} 쪽 원국에서 ${la.join('·')}${josaPart(la[la.length - 1], '이', '가')} 읽혀요.`
-          : `${a.name} 쪽 원국에는 크게 튀는 살이 없어요.`,
+          ? `${a.name} 쪽 네 기둥에서 ${la.join('·')}${josaPart(la[la.length - 1], '이', '가')} 읽혀요.`
+          : `${a.name} 쪽 네 기둥에는 크게 튀는 특징이 없어요.`,
         stamp: '3/6',
       },
       {
-        k: `${b.name} 쪽 신살`,
-        v: lb.length ? lb.join(' · ') : '두드러진 살은 없어요',
+        k: `${b.name} 쪽 타고난 특징`,
+        v: lb.length ? lb.join(' · ') : '두드러진 특징은 없어요',
         p: lb.length
-          ? `${b.name} 쪽 원국에서 ${lb.join('·')}${josaPart(lb[lb.length - 1], '이', '가')} 읽혀요.`
-          : `${b.name} 쪽 원국에는 크게 튀는 살이 없어요.`,
+          ? `${b.name} 쪽 네 기둥에서 ${lb.join('·')}${josaPart(lb[lb.length - 1], '이', '가')} 읽혀요.`
+          : `${b.name} 쪽 네 기둥에는 크게 튀는 특징이 없어요.`,
       },
       {
         k: '오늘 둘 사이 숨은 도우미', bg: '#fef3c7',
         v: h.helpLine,
-        p: '신살은 사람을 끌어당기거나 막힌 곳을 트는 작은 지렛대예요. 큰 힘은 아니어도 오늘 한 번 써먹으면 분위기가 달라져요.',
+        p: '이런 타고난 특징은 사람을 끌어당기거나 막힌 곳을 트는 작은 지렛대예요. 큰 힘은 아니어도 오늘 한 번 써먹으면 분위기가 달라져요.',
       },
       {
         k: '오늘 도움이 되는 쓰임', bg: '#dcfce7',
@@ -1049,7 +1055,7 @@ function detail4(C) {
       {
         k: '지금 먹히는 말',
         v: `“${daily.opener}”`,
-        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 ${GOD_WANT[daily.godB]}. ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '을', '를')} 알아봐 주는 말이 오늘 가장 잘 먹혀요.`,
+        p: `오늘 ${b.name} 쪽에 ${daily.godB}${josaPart(daily.godB, '이', '가')} 얹혀 ${GOD_WANT[daily.godKeyB]}. ${GOD_WORD[Q.dom]}${josaPart(GOD_WORD[Q.dom], '을', '를')} 알아봐 주는 말이 오늘 가장 잘 먹혀요.`,
       },
       {
         k: '상대가 바라는 것',
@@ -1159,7 +1165,7 @@ function detail6(C, mp) {
     {
       k: '앞으로 30일의 결', bg: '#dbeafe',
       v: `앞으로 30일 — 제일 밝은 날은 ${best.il.mdw}`,
-      p: '앞으로 30일 동안 하루씩 일진이 두 사람 위에 얹힐 때 기운이 크게 달라지는 날이 있어요. 그중에 제일 가까워지는 날 1일과, 말 한 마디가 세게 박히기 쉬운 날 2일을 짚어드려요.',
+      p: '앞으로 30일 동안 하루씩 그날 기운이 두 사람 위에 얹힐 때 기운이 크게 달라지는 날이 있어요. 그중에 제일 가까워지는 날 1일과, 말 한 마디가 세게 박히기 쉬운 날 2일을 짚어드려요.',
       stamp: '6/6',
     },
     dayBlock(best, '확 가까워지는 날', '#dcfce7', true),

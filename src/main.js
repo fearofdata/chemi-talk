@@ -23,6 +23,7 @@ import { sampleByKey } from './content/samples.js';
 import { drawTodayCard, downloadCanvas } from './ui/share.js';
 import { drawTodayLong, drawSajuLong, drawTodayChemiLong, drawChemiLong, warmShareFonts } from './ui/shareLong.js';
 import { SITUATIONS } from './content/archetype.js';
+import { salPlain } from './content/sajuAdvanced.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
@@ -1258,9 +1259,9 @@ const LONG_TITLE = {
 };
 const LONG_SUB = {
   today: '오늘 탭의 점수·행운 3종·일·돈·사람·컨디션만 한 장의 긴 이미지로 저장해요.',
-  me: '내사주 탭의 여덟 글자·오행·성향·대운·올해만 한 장의 긴 이미지로 저장해요.',
+  me: '내사주 탭의 여덟 글자·기운·성향·큰 운·올해만 한 장의 긴 이미지로 저장해요.',
   todayChemi: '오늘케미 탭의 오늘 지수·대화 주제·추천 행동·바로 보낼 톡만 한 장의 긴 이미지로 저장해요.',
-  chemi: '케미궁합 탭의 케미 지수·오행의 결·잘 맞는 점·부딪히는 점·실전 처방만 한 장의 긴 이미지로 저장해요.',
+  chemi: '케미궁합 탭의 케미 지수·기운의 결·잘 맞는 점·부딪히는 점·실전 처방만 한 장의 긴 이미지로 저장해요.',
 };
 
 function longFileName(kind) {
@@ -1708,7 +1709,7 @@ function shareCardContent(kindRaw) {
       || '오늘 지수와 한 줄, 행운 3종을 생일 하나로 바로 볼 수 있어요.';
   } else if (kind === 'me') {
     title = `내 사주 한 장 — ${myName} 사주 풀이`;
-    desc = '생일 하나로 보는 내 사주 — 여덟 글자, 십성, 신살, 대운과 올해 운세를 한 장에.';
+    desc = '생일 하나로 보는 내 기질, 잘 풀리는 시기, 올해 운세를 한 장에.';
   } else if (kind === 'todayChemi') {
     title = `${myName} × ${partnerName} 오늘 케미`;
     desc = [pair && pair.todayScore != null ? `오늘 둘의 케미 ${pair.todayScore}점` : '', pair?.todayBand?.line || ''].filter(Boolean).join(' · ')
@@ -2026,10 +2027,10 @@ document.addEventListener('click', async (ev) => {
     const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
     const salBlock = salList.length ? `<div class="divider"></div>
       <div class="tgbox">
-        <div class="tgbox-t">이 자리의 신살</div>
+        <div class="tgbox-t">이 자리의 타고난 특징</div>
         ${salList.map((s) => `<div class="tgh">
           <div class="tghk">${s.good ? '도움' : '조심'}</div>
-          <div class="tghm"><b>${d.esc(s.name)}</b><span>${d.esc(s.plain || '')}</span></div>
+          <div class="tghm"><b>${d.esc(salPlain(s.name))}</b><span>${d.esc(s.plain || '')}</span></div>
           <p class="tgdesc">${d.esc(s.at || s.desc || '')}</p>
         </div>`).join('')}
       </div>` : '';
@@ -2048,8 +2049,8 @@ document.addEventListener('click', async (ev) => {
     if (!sd) return;
     const day = sd.pillars.find((x) => x.isDay);
     openSheet(`
-      <h2>${day ? `${day.stemHanja}${day.branchHanja}` : '일주'}${day ? ` (${d.esc(day.stem)}${d.esc(day.branch)})` : ''} · 네 기둥</h2>
-      <p class="sub">${d.esc(sd.geukguk.name)} · ${d.esc(sd.strength.plain)}</p>
+      <h2>${day ? `${day.stemHanja}${day.branchHanja}` : '날 기둥'}${day ? ` (${d.esc(day.stem)}${d.esc(day.branch)})` : ''} · 네 기둥</h2>
+      <p class="sub">${d.esc(sd.geukguk.plain)} · ${d.esc(sd.strength.plain)}</p>
       ${tenGodPanelHtml(sd, 'day')}
       ${sd.story ? `<div class="divider"></div><p class="tgfoot">${d.esc(sd.story.summary.headline)}</p>${sd.story.summary.paragraphs.map((t) => `<p class="card-body">${d.esc(t)}</p>`).join('')}` : ''}
       <button class="btn ghost mt16" data-act="close-sheet">닫기</button>
@@ -2866,7 +2867,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '14.7.0',
+  version: '14.8.0',
   /* v12 종이 지면 검증용 — 지금 화면의 장·반원 큐브 네비·탭 */
   paper: () => {
     const sc = document.querySelector('.pt-sc.on') || document.querySelector('.pt-sc');

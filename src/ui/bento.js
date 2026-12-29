@@ -7,7 +7,8 @@
  *  · 카드를 누르면 그 카드의 자세한 칸으로 내려간다(보조 동작) — 콘텐츠는 누르지 않아도 다 읽힌다.
  *  · 로직·데이터·계산은 core/ 그대로 쓴다 — 여기서는 껍데기만 벤토로 바꾼다.
  */
-import { ELEMENT_LABEL } from '../core/saju.js';
+import { ELEMENT_LABEL, PILLAR_SHORT } from '../core/saju.js';
+import { RELATION_PLAIN } from '../content/sajuReport.js';
 import {
   topbar, tabbar, clip, clip2, safe, legendHtml, monthGrid,
 } from './feed.js';
@@ -18,6 +19,7 @@ import {
 import * as d from './dom.js';
 
 const es = (t) => d.esc(safe(t));
+const relPlain = (r) => RELATION_PLAIN[r] || r || '';
 const elLabel = (e) => ELEMENT_LABEL[e] || e || '';
 const decMark = (code) => ({ O: '○', X: '×', '△': '△' }[code] || code || '');
 
@@ -175,8 +177,8 @@ export function renderMeBento(app) {
   const byKey = Object.fromEntries(sd.pillars.map((p) => [p.key, p]));
   const pills = PILL_ORDER.map((k) => {
     const p = byKey[k];
-    if (!p) return '<span class="bn-pil is-empty"><b>?</b><i>시</i></span>';
-    return `<span class="bn-pil ${k === 'day' ? 'is-day' : ''}"><b>${es(p.stemHanja)}${es(p.branchHanja)}</b><i>${es(p.label.replace('주', ''))}</i></span>`;
+    if (!p) return '<span class="bn-pil is-empty"><b>?</b><i>때</i></span>';
+    return `<span class="bn-pil ${k === 'day' ? 'is-day' : ''}"><b>${es(p.stemHanja)}${es(p.branchHanja)}</b><i>${es(PILLAR_SHORT[k] || p.label)}</i></span>`;
   }).join('');
   const areas = Object.fromEntries((sd.areas || []).map((a) => [a.key, a]));
   const year = sd.year || {};
@@ -190,7 +192,7 @@ export function renderMeBento(app) {
       label: '사주 네 기둥',
       mid: sd.geukguk.plain,
       big: `<span class="bn-pils">${pills}</span>`,
-      sub: `${day.stem || ''}${day.branch || ''} 일주 · ${sd.geukguk.name}`,
+      sub: `${day.stem || ''}${day.branch || ''} 날 기둥 · ${sd.geukguk.name}`,
       cls: 'wide',
     }),
     card({
@@ -308,7 +310,7 @@ export function renderChemiBento(app) {
       style: faceVars(elB),
       label: '부딪히는 것',
       big: `<span class="bn-q">${es(fightPoint)}</span>`,
-      sub: `일지 ${pair.branchRelation} · 조율법 있어요`,
+      sub: `아래 글자 ${relPlain(pair.branchRelation)} · 조율법 있어요`,
     }),
     card({
       area: 'closer',

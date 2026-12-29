@@ -33,8 +33,23 @@ const STEM_CHUNG = ['갑경', '을신', '병임', '정계'];
 
 const pairKey = (a, b) => [a, b].sort().join('');
 
-/** 원국 안의 기둥 위치 이름 (시 → 일 → 월 → 연 순서로 보여준다) */
-export const PILLAR_LABEL = { hour: '시주', day: '일주', month: '월주', year: '연주' };
+/** 기둥 위치를 화면에 보여줄 때 쓰는 쉬운 이름 (때 → 날 → 달 → 해 순서로 보여준다) */
+export const PILLAR_LABEL = { hour: '때 기둥', day: '날 기둥', month: '달 기둥', year: '해 기둥' };
+/** 기둥 위치를 한 글자로 줄인 이름 — 원국표 머리글 */
+export const PILLAR_SHORT = { hour: '때', day: '날', month: '달', year: '해' };
+
+/** 십성 10종을 화면에 보여줄 때 쓰는 쉬운 이름 (계산·조회 키는 그대로 십성 이름을 쓴다) */
+export const GOD_PLAIN = {
+  비견: '나와 같은 기운', 겁재: '겨루는 기운',
+  식신: '편하게 짓는 재주', 상관: '톡 쏘는 재주',
+  편재: '넓게 도는 돈', 정재: '꾸준히 모으는 돈',
+  편관: '밀어붙이는 기운', 정관: '반듯한 규칙',
+  편인: '남다른 눈', 정인: '품는 배움',
+};
+/** 십성 5묶음을 화면에 보여줄 때 쓰는 쉬운 이름 */
+export const GOD_GROUP_PLAIN = { 비겁: '내 힘', 식상: '표현', 재성: '돈', 관성: '규칙', 인성: '배움' };
+export const godPlain = (g) => GOD_PLAIN[g] || g || '';
+export const godGroupPlain = (g) => GOD_GROUP_PLAIN[g] || g || '';
 
 /** 같은 조합인지 양방향 비교 */
 function inPairs(list, a, b) {
@@ -101,8 +116,8 @@ export function stemRelationText(a, b) {
   const rel = elementRelation(STEM_ELEMENT[STEMS.indexOf(a)], STEM_ELEMENT[STEMS.indexOf(b)]);
   const el = elementRelationText(STEM_ELEMENT[STEMS.indexOf(a)], STEM_ELEMENT[STEMS.indexOf(b)]);
   const god = tenGod(a, b);
-  if (rel.type === '비') return `같은 기운 · 상대는 내게 ${god}`;
-  return `${rel.type === '생' ? '상생' : '상극'} · ${el} · 상대는 내게 ${god}`;
+  if (rel.type === '비') return `같은 기운 · 상대는 내게 ${godPlain(god)}`;
+  return `${el} · 상대는 내게 ${godPlain(god)}`;
 }
 
 export function stemRelation(a, b) {

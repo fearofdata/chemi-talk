@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "14.7.0",
-  "description": "SAJU-CHEMI — 전 탭 사주 풀이 통합: 팝업 안 반복 사주 풀이 제거 · 탭마다 첫 장 아래 접이식 사주 풀이 1곳 (v14.7.0)",
+  "version": "14.8.0",
+  "description": "SAJU-CHEMI — 어려운 사주 용어를 일상어로 전면 순화 (v14.8.0)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

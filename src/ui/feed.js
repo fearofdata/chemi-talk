@@ -7,6 +7,7 @@
  */
 import * as d from './dom.js';
 import { hanjaNote } from '../content/hanja.js';
+import { PILLAR_SHORT } from '../core/saju.js';
 
 export const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -356,16 +357,16 @@ export function vPillars(pillars, hasHour) {
   const byKey = Object.fromEntries(pillars.map((p) => [p.key, p]));
   const head = order.map((k) => {
     const p = byKey[k];
-    return `<div class="vpillar-head ${k === 'day' ? 'is-day' : ''}">${p ? d.esc(p.label.replace('주', '')) : '시'}</div>`;
+    return `<div class="vpillar-head ${k === 'day' ? 'is-day' : ''}">${p ? d.esc(PILLAR_SHORT[k] || p.label) : '때'}</div>`;
   }).join('');
   const body = order.map((k) => {
     const p = byKey[k];
     if (!p) {
-      return `<button class="vpillar is-empty ${k === 'day' ? 'is-day' : ''}" data-act="pillar-sheet" data-key="hour" aria-label="시주 자리 풀이">
+      return `<button class="vpillar is-empty ${k === 'day' ? 'is-day' : ''}" data-act="pillar-sheet" data-key="hour" aria-label="때 기둥 풀이">
         <span class="vp-hj">?</span><span class="vp-hg">시간 모름</span>
       </button>`;
     }
-    return `<button class="vpillar ${k === 'day' ? 'is-day' : ''}" data-act="pillar-sheet" data-key="${k}" aria-label="${d.esc(p.label)} ${d.esc(p.stem)}${d.esc(p.branch)} 자리 풀이">
+    return `<button class="vpillar ${k === 'day' ? 'is-day' : ''}" data-act="pillar-sheet" data-key="${k}" aria-label="${d.esc(p.label)} ${d.esc(p.stem)}${d.esc(p.branch)} 풀이">
       <span class="vp-bar" style="background:${colorHex(p.stemElement)}"></span>
       <span class="vp-hj" style="color:${colorHex(p.stemElement)}">${d.esc(p.stemHanja)}</span>
       <span class="vp-hg">(${d.esc(p.stem)})</span>
@@ -379,7 +380,7 @@ export function vPillars(pillars, hasHour) {
   return `<div class="vpillars">
     <div class="vpillar-row head">${head}</div>
     <div class="vpillar-row">${body}</div>
-    <p class="vp-note">${hasHour ? '태어난 시간까지 넣은 네 기둥' : '시간을 모르면 세 기둥으로 봐요'} · 빨간 칸이 나를 뜻하는 일주예요</p>
+    <p class="vp-note">${hasHour ? '태어난 시간까지 넣은 네 기둥' : '시간을 모르면 세 기둥으로 봐요'} · 빨간 칸이 나를 뜻하는 날 기둥이에요</p>
   </div>`;
 }
 

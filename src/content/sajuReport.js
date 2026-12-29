@@ -391,6 +391,7 @@ export const DAY_BRANCH_FLOW = {
 
 /* ⑤ 원국 안의 합·충 표기 */
 export const RELATION_PLAIN = {
+  무관: '따로 노는 사이',
   육합: '서로 당기는 사이',
   삼합: '한 방향으로 모이는 사이',
   반합: '두 글자가 같은 방향을 보는 사이',
