@@ -30,7 +30,6 @@ const decMark = (code) => ({ O: '○', X: '×', '△': '△' }[code] || code || 
 
 const EL_BG = { 목: '#e8f3ec', 화: '#fdecec', 토: '#fdf3e2', 금: '#f1f2f3', 수: '#e8f0fa' };
 const EL_LINE = { 목: '#65a30d', 화: '#ef4444', 토: '#d97706', 금: '#a8a29e', 수: '#38bdf8' };
-const EL_INK = { 목: '#15803d', 화: '#b91c1c', 토: '#b45309', 금: '#57534e', 수: '#1d4ed8' };
 const GOD_LINE = { 비겁: '#65a30d', 식상: '#ef4444', 재성: '#d97706', 관성: '#a8a29e', 인성: '#38bdf8' };
 const ELS = ['목', '화', '토', '금', '수'];
 
@@ -38,6 +37,9 @@ export const V15_TABS = [['me', '나'], ['today', '오늘'], ['chemi', '케미']
 
 const mdw = (date) => `${date.getMonth() + 1}.${date.getDate()} ${WEEK[date.getDay()]}`;
 const detOpen = (app, key) => (app.ui?.detailsOpen?.[key] ? ' open' : '');
+/* v15.2.0 — 모노 모눈 노트 다꾸 장식: 마스킹 테이프 + 작은 빨간 도장 (둘 다 pointer-events: none) */
+const tape = (pos = 'a') => `<i class="v15-tape v15-tape-${pos}" aria-hidden="true"></i>`;
+const stamp = (text) => `<span class="v15-stamp" aria-hidden="true">${es(text)}</span>`;
 
 /* ── 공통 조각 ─────────────────────────────────────────────── */
 
@@ -95,7 +97,7 @@ function onboardingView() {
         <div class="v15-brand">SAJU-CHEMI</div>
         <h1 class="v15-onboard-h">내 생일만 넣으면<br>오늘 운세가 바로 열려요</h1>
         <p class="v15-onboard-sub">가입 없이 이 기기에만 저장돼요. 출생시간은 몰라도 돼요.</p>
-        <form id="form-v15-onboard" class="v15-card v15-form" autocomplete="off" novalidate>
+        <form id="form-v15-onboard" class="v15-card v15-form" autocomplete="off" novalidate>${tape('a')}
           <div class="v15-field">
             <label class="v15-label" for="me-name"><span>이름</span><em>선택 · 16자까지</em></label>
             <input class="v15-input" type="text" id="me-name" placeholder="이름 또는 별명" maxlength="16" autocomplete="off" aria-label="이름 또는 별명 (선택)"/>
@@ -218,7 +220,6 @@ function todayView(app) {
   const dec = h.summary.decision || {};
   const delta = yesterdayDelta(app);
   const lucky = f.lucky || {};
-  const el = app.today?.stemElement || sd.dayElement || '수';
   const story = todaySelfStory(app);
   const scenes = todaySelfSceneDeck(app);
   const details = todaySelfDetailDeck(app);
@@ -232,16 +233,19 @@ function todayView(app) {
   const bite = nightItem('bite');
 
   const hero = `<section class="v15-card v15-hero" data-hero="today">
+    ${tape('a')}
     <div class="v15-hero-top">
       <span class="v15-kicker">${es(mdw(now))} · 오늘 · ${es(iljin)}</span>
-      <span class="v15-pill" style="background:${EL_BG[el] || '#eef2f1'};color:${EL_INK[el] || '#0f766e'}">${es(h.tierWord)}</span>
+      ${stamp('GOOD DAY')}
     </div>
     <div class="v15-score-row">
       <span class="v15-score">${h.score}<small>점</small></span>
       ${delta ? `<span class="v15-delta ${delta.dir}">${es(delta.text)}</span>` : ''}
+      <span class="v15-pill">${es(h.tierWord)}</span>
     </div>
     <h2 class="v15-hero-h">${es(h.summary.headline || h.summary.line)}</h2>
     <p class="v15-hero-sub">${es(h.summary.line)}</p>
+    ${h.golden ? `<p class="v15-memo">↳ ${es(h.golden)} · 잘 풀리는 시간 <span aria-hidden="true">✎</span></p>` : ''}
     <div class="v15-hero-foot">
       <span class="v15-tag">${decMark(dec.code)} ${es(dec.label)}</span>
     </div>
@@ -273,7 +277,8 @@ function todayView(app) {
   </section>`;
 
   const luckyCard = `<section class="v15-card" data-v15lucky>
-    <div class="v15-k">행운 3종</div>
+    ${tape('b')}
+    <div class="v15-k v15-krow"><span>행운 3종</span><span class="v15-handnote">오늘 챙겨보기!</span></div>
     <div class="v15-lucky-grid">
       <div class="v15-lucky-i"><i class="v15-swatch" style="background:${es(lucky.colorHex || '#e5e7eb')}"></i><b>색</b><span>${es(lucky.color || '–')}</span></div>
       <div class="v15-lucky-i"><b>방향</b><span>${es(lucky.direction || '–')}</span></div>
@@ -411,7 +416,8 @@ function meView(app) {
   </section>`;
 
   const hero = `<section class="v15-card v15-hero" data-hero="me">
-    <div class="v15-hero-top"><span class="v15-kicker">타고난 결 · ${es(day.stem || '')}${es(day.branch || '')} · ${es(stemImg.image || '')}</span><span class="v15-pill">${es(r.character?.tag || '')}</span></div>
+    ${tape('a')}
+    <div class="v15-hero-top"><span class="v15-kicker">타고난 결 · ${es(day.stem || '')}${es(day.branch || '')} · ${es(stemImg.image || '')}</span>${stamp('MY SAJU')}</div>
     <h2 class="v15-hero-h">${es(r.character?.nickname || '')}</h2>
     <p class="v15-hero-sub">${es(r.character?.fact || '')}</p>
     <div class="v15-2box v15-2box-gap">
@@ -422,10 +428,11 @@ function meView(app) {
       ${row('타고난 결', sd.geukguk?.plain)}
       ${row('균형', sd.strength?.plain)}
     </div>
-    <div class="v15-hero-foot"><span class="v15-tag">${es(r.balance?.label || '')}</span></div>
+    <div class="v15-hero-foot">${r.character?.tag ? `<span class="v15-pill">${es(r.character.tag)}</span>` : ''}<span class="v15-tag">${es(r.balance?.label || '')}</span></div>
   </section>`;
 
   const traits = `<section class="v15-card" data-v15traits>
+    ${tape('b')}
     <div class="v15-k">타고난 성향과 특징</div>
     <div class="v15-bars">${godBars}</div>
     <p class="v15-note v15-mt">${es(sd.godTopLabel || '')} 쪽이 제일 두꺼워요</p>
@@ -708,13 +715,15 @@ function chemiTodayHtml(app, v) {
   };
 
   const hero = `<section class="v15-card v15-hero" data-hero="today-us">
+    ${tape('a')}
     <div class="v15-hero-top">
       <span class="v15-kicker">${es(mdw(now))} · ${es(daily.pageLabel || '오늘 우리')} · ${es(rel)}</span>
-      <span class="v15-pill">${es(pair.todayBand?.label || '')}</span>
+      ${stamp('TODAY US')}
     </div>
     <div class="v15-score-row">
       <span class="v15-score">${pair.todayScore}<small>점</small></span>
       <span class="v15-delta ${sh.dir || 'same'}">${es(deltaText)}</span>
+      <span class="v15-pill">${es(pair.todayBand?.label || '')}</span>
     </div>
     <h2 class="v15-hero-h">${es(daily.head)}</h2>
     <p class="v15-hero-sub">${es(daily.lineQuote || daily.scoreWhy)}</p>
@@ -805,13 +814,15 @@ function chemiBaseHtml(app, v) {
   const fill = (origin?.fill || []).filter(Boolean);
 
   const hero = `<section class="v15-card v15-hero" data-hero="base">
+    ${tape('a')}
     <div class="v15-hero-top">
       <span class="v15-kicker">${es(a.name)} × ${es(b.name)} · ${es(rel)} · 기본 궁합</span>
-      <span class="v15-pill">${es(pair.band.label)}</span>
+      ${stamp('CHEMI')}
     </div>
     <div class="v15-score-row">
       <span class="v15-score">${pair.score}<small>점</small></span>
       ${pair.score >= 80 ? '<span class="v15-delta up">아주 잘 맞는 사이</span>' : ''}
+      <span class="v15-pill">${es(pair.band.label)}</span>
     </div>
     <h2 class="v15-hero-h">${es(pair.nickname || pair.band.label)}</h2>
     <p class="v15-hero-sub">${es(pair.band.line)}</p>

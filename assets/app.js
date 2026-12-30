@@ -9599,7 +9599,7 @@
       return null;
     }
   }
-  var APP_VERSION = "15.1.1";
+  var APP_VERSION = "15.2.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -16738,7 +16738,6 @@
   var decMark5 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   var EL_BG2 = { \uBAA9: "#e8f3ec", \uD654: "#fdecec", \uD1A0: "#fdf3e2", \uAE08: "#f1f2f3", \uC218: "#e8f0fa" };
   var EL_LINE2 = { \uBAA9: "#65a30d", \uD654: "#ef4444", \uD1A0: "#d97706", \uAE08: "#a8a29e", \uC218: "#38bdf8" };
-  var EL_INK2 = { \uBAA9: "#15803d", \uD654: "#b91c1c", \uD1A0: "#b45309", \uAE08: "#57534e", \uC218: "#1d4ed8" };
   var GOD_LINE = { \uBE44\uAC81: "#65a30d", \uC2DD\uC0C1: "#ef4444", \uC7AC\uC131: "#d97706", \uAD00\uC131: "#a8a29e", \uC778\uC131: "#38bdf8" };
   var ELS2 = ["\uBAA9", "\uD654", "\uD1A0", "\uAE08", "\uC218"];
   var V15_TABS = [["me", "\uB098"], ["today", "\uC624\uB298"], ["chemi", "\uCF00\uBBF8"]];
@@ -16747,6 +16746,8 @@
     var _a, _b;
     return ((_b = (_a = app2.ui) == null ? void 0 : _a.detailsOpen) == null ? void 0 : _b[key]) ? " open" : "";
   };
+  var tape2 = (pos = "a") => `<i class="v15-tape v15-tape-${pos}" aria-hidden="true"></i>`;
+  var stamp2 = (text) => `<span class="v15-stamp" aria-hidden="true">${es5(text)}</span>`;
   function tabbar2(tab) {
     return `<nav class="v15-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${V15_TABS.map(([key, label]) => `<button type="button" role="tab" data-act="tab" data-tab="${key}" class="${tab === key ? "on" : ""}" aria-selected="${tab === key ? "true" : "false"}" aria-current="${tab === key ? "page" : "false"}"><span class="v15-tn">${label}</span></button>`).join("")}</nav>`;
   }
@@ -16784,7 +16785,7 @@
         <div class="v15-brand">SAJU-CHEMI</div>
         <h1 class="v15-onboard-h">\uB0B4 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br>\uC624\uB298 \uC6B4\uC138\uAC00 \uBC14\uB85C \uC5F4\uB824\uC694</h1>
         <p class="v15-onboard-sub">\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uCD9C\uC0DD\uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
-        <form id="form-v15-onboard" class="v15-card v15-form" autocomplete="off" novalidate>
+        <form id="form-v15-onboard" class="v15-card v15-form" autocomplete="off" novalidate>${tape2("a")}
           <div class="v15-field">
             <label class="v15-label" for="me-name"><span>\uC774\uB984</span><em>\uC120\uD0DD \xB7 16\uC790\uAE4C\uC9C0</em></label>
             <input class="v15-input" type="text" id="me-name" placeholder="\uC774\uB984 \uB610\uB294 \uBCC4\uBA85" maxlength="16" autocomplete="off" aria-label="\uC774\uB984 \uB610\uB294 \uBCC4\uBA85 (\uC120\uD0DD)"/>
@@ -16894,7 +16895,7 @@
     return `<div class="v15-daystrip">${cells}</div>`;
   }
   function todayView(app2) {
-    var _a, _b, _c, _d, _e2, _f;
+    var _a, _b, _c, _d, _e2;
     const h2 = app2.todayHub;
     const f2 = app2.todayFortune || {};
     const sd = app2.sajuDetail || {};
@@ -16910,7 +16911,6 @@
     const dec = h2.summary.decision || {};
     const delta = yesterdayDelta(app2);
     const lucky = f2.lucky || {};
-    const el3 = ((_f = app2.today) == null ? void 0 : _f.stemElement) || sd.dayElement || "\uC218";
     const story = todaySelfStory(app2);
     const scenes = todaySelfSceneDeck(app2);
     const details = todaySelfDetailDeck(app2);
@@ -16923,16 +16923,19 @@
     const dayName = `${dayP.stem || ""}${dayP.branch || ""}`;
     const bite = nightItem("bite");
     const hero = `<section class="v15-card v15-hero" data-hero="today">
+    ${tape2("a")}
     <div class="v15-hero-top">
       <span class="v15-kicker">${es5(mdw(now))} \xB7 \uC624\uB298 \xB7 ${es5(iljin)}</span>
-      <span class="v15-pill" style="background:${EL_BG2[el3] || "#eef2f1"};color:${EL_INK2[el3] || "#0f766e"}">${es5(h2.tierWord)}</span>
+      ${stamp2("GOOD DAY")}
     </div>
     <div class="v15-score-row">
       <span class="v15-score">${h2.score}<small>\uC810</small></span>
       ${delta ? `<span class="v15-delta ${delta.dir}">${es5(delta.text)}</span>` : ""}
+      <span class="v15-pill">${es5(h2.tierWord)}</span>
     </div>
     <h2 class="v15-hero-h">${es5(h2.summary.headline || h2.summary.line)}</h2>
     <p class="v15-hero-sub">${es5(h2.summary.line)}</p>
+    ${h2.golden ? `<p class="v15-memo">\u21B3 ${es5(h2.golden)} \xB7 \uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04 <span aria-hidden="true">\u270E</span></p>` : ""}
     <div class="v15-hero-foot">
       <span class="v15-tag">${decMark5(dec.code)} ${es5(dec.label)}</span>
     </div>
@@ -16961,7 +16964,8 @@
     <button type="button" class="v15-more v15-more-b" data-act="open-flow-sheet">\uC2DC\uAC04\uB300 \uB354 \uBCF4\uAE30 \u203A</button>
   </section>`;
     const luckyCard = `<section class="v15-card" data-v15lucky>
-    <div class="v15-k">\uD589\uC6B4 3\uC885</div>
+    ${tape2("b")}
+    <div class="v15-k v15-krow"><span>\uD589\uC6B4 3\uC885</span><span class="v15-handnote">\uC624\uB298 \uCC59\uACA8\uBCF4\uAE30!</span></div>
     <div class="v15-lucky-grid">
       <div class="v15-lucky-i"><i class="v15-swatch" style="background:${es5(lucky.colorHex || "#e5e7eb")}"></i><b>\uC0C9</b><span>${es5(lucky.color || "\u2013")}</span></div>
       <div class="v15-lucky-i"><b>\uBC29\uD5A5</b><span>${es5(lucky.direction || "\u2013")}</span></div>
@@ -17083,20 +17087,22 @@
     <button type="button" class="v15-btn v15-btn-light v15-btn-sm" data-act="open-edit-me">\uC218\uC815</button>
   </section>`;
     const hero = `<section class="v15-card v15-hero" data-hero="me">
-    <div class="v15-hero-top"><span class="v15-kicker">\uD0C0\uACE0\uB09C \uACB0 \xB7 ${es5(day.stem || "")}${es5(day.branch || "")} \xB7 ${es5(stemImg.image || "")}</span><span class="v15-pill">${es5(((_f = r2.character) == null ? void 0 : _f.tag) || "")}</span></div>
-    <h2 class="v15-hero-h">${es5(((_g = r2.character) == null ? void 0 : _g.nickname) || "")}</h2>
-    <p class="v15-hero-sub">${es5(((_h = r2.character) == null ? void 0 : _h.fact) || "")}</p>
+    ${tape2("a")}
+    <div class="v15-hero-top"><span class="v15-kicker">\uD0C0\uACE0\uB09C \uACB0 \xB7 ${es5(day.stem || "")}${es5(day.branch || "")} \xB7 ${es5(stemImg.image || "")}</span>${stamp2("MY SAJU")}</div>
+    <h2 class="v15-hero-h">${es5(((_f = r2.character) == null ? void 0 : _f.nickname) || "")}</h2>
+    <p class="v15-hero-sub">${es5(((_g = r2.character) == null ? void 0 : _g.fact) || "")}</p>
     <div class="v15-2box v15-2box-gap">
-      <div class="v15-mini v15-mini-text"><b>\uAC15\uC810</b><span>${es5(((_i = sd.strong) == null ? void 0 : _i.text) || "")}</span></div>
-      <div class="v15-mini v15-mini-text"><b>\uC870\uC2EC</b><span>${es5(((_j = sd.weak) == null ? void 0 : _j.text) || "")}</span></div>
+      <div class="v15-mini v15-mini-text"><b>\uAC15\uC810</b><span>${es5(((_h = sd.strong) == null ? void 0 : _h.text) || "")}</span></div>
+      <div class="v15-mini v15-mini-text"><b>\uC870\uC2EC</b><span>${es5(((_i = sd.weak) == null ? void 0 : _i.text) || "")}</span></div>
     </div>
     <div class="v15-rows v15-mt">
-      ${row("\uD0C0\uACE0\uB09C \uACB0", (_k = sd.geukguk) == null ? void 0 : _k.plain)}
-      ${row("\uADE0\uD615", (_l = sd.strength) == null ? void 0 : _l.plain)}
+      ${row("\uD0C0\uACE0\uB09C \uACB0", (_j = sd.geukguk) == null ? void 0 : _j.plain)}
+      ${row("\uADE0\uD615", (_k = sd.strength) == null ? void 0 : _k.plain)}
     </div>
-    <div class="v15-hero-foot"><span class="v15-tag">${es5(((_m = r2.balance) == null ? void 0 : _m.label) || "")}</span></div>
+    <div class="v15-hero-foot">${((_l = r2.character) == null ? void 0 : _l.tag) ? `<span class="v15-pill">${es5(r2.character.tag)}</span>` : ""}<span class="v15-tag">${es5(((_m = r2.balance) == null ? void 0 : _m.label) || "")}</span></div>
   </section>`;
     const traits = `<section class="v15-card" data-v15traits>
+    ${tape2("b")}
     <div class="v15-k">\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5</div>
     <div class="v15-bars">${godBars}</div>
     <p class="v15-note v15-mt">${es5(sd.godTopLabel || "")} \uCABD\uC774 \uC81C\uC77C \uB450\uAEBC\uC6CC\uC694</p>
@@ -17370,13 +17376,15 @@
       return t2.replace(new RegExp(`^${n2}\\s*(\uB2D8\uC740|\uB2D8\uAED8\uB294|\uB2D8\uAED8|\uCABD\uC740|\uCABD \uB9D0\uD22C\uB294)?\\s*`), "");
     };
     const hero = `<section class="v15-card v15-hero" data-hero="today-us">
+    ${tape2("a")}
     <div class="v15-hero-top">
       <span class="v15-kicker">${es5(mdw(now))} \xB7 ${es5(daily.pageLabel || "\uC624\uB298 \uC6B0\uB9AC")} \xB7 ${es5(rel)}</span>
-      <span class="v15-pill">${es5(((_a = pair2.todayBand) == null ? void 0 : _a.label) || "")}</span>
+      ${stamp2("TODAY US")}
     </div>
     <div class="v15-score-row">
       <span class="v15-score">${pair2.todayScore}<small>\uC810</small></span>
       <span class="v15-delta ${sh.dir || "same"}">${es5(deltaText)}</span>
+      <span class="v15-pill">${es5(((_a = pair2.todayBand) == null ? void 0 : _a.label) || "")}</span>
     </div>
     <h2 class="v15-hero-h">${es5(daily.head)}</h2>
     <p class="v15-hero-sub">${es5(daily.lineQuote || daily.scoreWhy)}</p>
@@ -17454,13 +17462,15 @@
     const oneLine = voiceLabelFor(rel, pair2.score) || pair2.tag || "";
     const fill2 = ((origin == null ? void 0 : origin.fill) || []).filter(Boolean);
     const hero = `<section class="v15-card v15-hero" data-hero="base">
+    ${tape2("a")}
     <div class="v15-hero-top">
       <span class="v15-kicker">${es5(a2.name)} \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 \uAE30\uBCF8 \uAD81\uD569</span>
-      <span class="v15-pill">${es5(pair2.band.label)}</span>
+      ${stamp2("CHEMI")}
     </div>
     <div class="v15-score-row">
       <span class="v15-score">${pair2.score}<small>\uC810</small></span>
       ${pair2.score >= 80 ? '<span class="v15-delta up">\uC544\uC8FC \uC798 \uB9DE\uB294 \uC0AC\uC774</span>' : ""}
+      <span class="v15-pill">${es5(pair2.band.label)}</span>
     </div>
     <h2 class="v15-hero-h">${es5(pair2.nickname || pair2.band.label)}</h2>
     <p class="v15-hero-sub">${es5(pair2.band.line)}</p>
@@ -21327,7 +21337,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "15.1.1",
+    version: "15.2.0",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,
