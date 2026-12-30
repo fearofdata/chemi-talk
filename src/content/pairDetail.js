@@ -618,8 +618,8 @@ function pairHelperOf(C) {
   const dohwa = Boolean(P.sal.dohwa || Q.sal.dohwa);
   const dohwaBoth = Boolean(P.sal.dohwa && Q.sal.dohwa);
   let helpLine = '';
-  if (love && dohwaBoth) helpLine = '두 사람 모두 사람을 끄는 힘이 있어 끌림이 서로 마주쳐요.';
-  else if (love && dohwa) helpLine = `타고난 특징을 보면 ${P.sal.dohwa ? a.name : b.name} 쪽에 사람을 끄는 힘이 있어 끌림을 먼저 여는 쪽이에요.`;
+  if (love && dohwaBoth) helpLine = `두 사람 모두 ${salPlain('도화살')}이 있어 끌림이 서로 마주쳐요.`;
+  else if (love && dohwa) helpLine = `타고난 특징을 보면 ${P.sal.dohwa ? a.name : b.name} 쪽에 ${salPlain('도화살')}이 있어 끌림을 먼저 여는 쪽이에요.`;
   else if (guyinB || guyinA) helpLine = `타고난 특징을 보면 ${guyinB ? `${b.name} 쪽에 ${salPlain(guyinB)}` : `${a.name} 쪽에 ${salPlain(guyinA)}`}${josaPart(salPlain(guyinB || guyinA), '이', '가')} 붙어 있어요.`;
   else if (all.length) helpLine = `두 사람 타고난 특징에서 ${all.slice(0, 3).join('·')}${josaPart(all[all.length - 1], '이', '가')} 읽혀요.`;
   else helpLine = '오늘 둘 사이를 특별히 돕는 특징은 없어요.';
@@ -653,7 +653,7 @@ export function detailDeckOf(app, s) {
   const cards = [
     { no: 1, teaser: d1Teaser, chips: [`${a.name} ${daily.godA} · ${b.name} ${daily.godB}`, `아래 글자 ${daily.brA} × ${daily.brB}`] },
     { no: 2, teaser: d2Teaser, chips: [ps.iljiChip, `${daily.gapWord}`] },
-    { no: 3, teaser: d3Teaser, chips: [help.love && help.dohwa ? '사람 끄는 힘' : (help.guyinA || help.guyinB ? '도와주는 복' : '타고난 특징'), '오늘의 도우미'] },
+    { no: 3, teaser: d3Teaser, chips: [help.love && help.dohwa ? salPlain('도화살') : (help.guyinA || help.guyinB ? salPlain(help.guyinB || help.guyinA) : '타고난 특징'), '오늘의 도우미'] },
     { no: 4, teaser: d4Teaser, chips: [`${GOD_WORD[Q.dom]} ${Q.domN}`, `${GOD_WORD[Q.lack]} ${Q.lackN}`] },
     { no: 5, teaser: d5Teaser, chips: [`${GOD_WORD[P.dom]} ${P.domN}`, isWork ? '보고 템포' : '연락 템포'] },
     { no: 6, teaser: d6Teaser, chips: ['30일 달력', '변곡점 3일'] },

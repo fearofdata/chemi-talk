@@ -10,7 +10,7 @@
  */
 import { ELEMENT_LABEL, elementRelation, elementRelationText, GENERATES, CONTROLS, godPlain, godGroupPlain, PILLAR_SHORT } from '../core/saju.js';
 import { RELATION_PLAIN } from '../content/sajuReport.js';
-import { salPlain, stagePlainOf } from '../content/sajuAdvanced.js';
+import { salLabel, stagePlainOf } from '../content/sajuAdvanced.js';
 import { FOOD } from '../content/todayHub.js';
 import { talkOf } from '../core/scoring.js';
 import { CALM, DAY_CHECK, scoreCalm, pairScoreCalm } from '../content/trust.js';
@@ -391,7 +391,7 @@ function meIlju(app) {
     ${hidden.length ? block('이 칸의 속마음', list(hidden)) : ''}
     ${panel.stagePlain ? block('기운의 12단계', v(stagePlainOf(panel.stage || '')) + p(panel.stagePlain)) : ''}
     ${story.hidden ? block('겉과 속', p(story.hidden), 'background:#dbeafe') : ''}
-    ${sal.length ? block('이 자리에 있는 타고난 특징', sal.map((s) => `<div class="tgh"><span class="tghk">${s.good ? '도움' : '조심'}</span><span class="tghm"><b>${es(salPlain(s.name))}</b><span>${es(s.plain || '')}</span></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es(s.at || s.desc || '')}</p>`).join('')) : ''}
+    ${sal.length ? block('이 자리에 있는 타고난 특징', sal.map((s) => `<div class="tgh"><span class="tghk">${s.good ? '도움' : '조심'}</span><span class="tghm"><b>${es(salLabel(s.name))}</b></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es(s.at || s.desc || '')}</p>`).join('')) : ''}
     ${whyBlock(`태어난 날의 두 글자 ${day.stem || ''}${day.branch || ''}${josaPart(`${day.stem || ''}${day.branch || ''}`, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 위 글자 ${day.stem || ''}(${elLab(day.stemElement)})${josaPart(elLab(day.stemElement), '은', '는')} 내가 타고난 성질이고, 아래 글자 ${day.branch || ''}(${elLab(day.branchElement)})${josaPart(elLab(day.branchElement), '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}이라 격은 ${sd.geukguk?.name || ''}, ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이라', '라')} ${sd.dayPoint || ''} 같은 결이 삶 전반에 깔려요.`)}
     ${close}`;
 }
@@ -525,7 +525,7 @@ function meDaeun(app) {
     <p class="sub">${cur ? `${cur.ganzhi} · ${godPlain(cur.stemGod)} · ${cur.startAge}–${cur.endAge}살` : '큰 운을 보려면 출생시간이 필요해요'}</p>
     ${hand(cur ? cur.tip : '시간을 넣으면 10년 단위 큰 운도 열려요')}
     ${cur ? block(`지금 10년 · ${cur.startAge}–${cur.endAge}살`, v(`${cur.ganzhi} · ${godPlain(cur.stemGod)} 큰 운`) + p(cur.tip)
-    + rows([['위 글자', `${cur.stem} · ${godPlain(cur.stemGod)}`], ['아래 글자', `${cur.branch} · ${godPlain(cur.branchGod || '')}`], ['기운의 12단계', stagePlainOf(cur.stage || '')], ['타고난 특징', (cur.sal || []).map(salPlain).join(' · ') || '없음']]), 'background:#dcfce7') : ''}
+    + rows([['위 글자', `${cur.stem} · ${godPlain(cur.stemGod)}`], ['아래 글자', `${cur.branch} · ${godPlain(cur.branchGod || '')}`], ['기운의 12단계', stagePlainOf(cur.stage || '')], ['타고난 특징', (cur.sal || []).map(salLabel).join(' · ') || '없음']]), 'background:#dcfce7') : ''}
     ${next ? block(`다음 10년 · ${next.startAge}–${next.endAge}살`, v(`${next.ganzhi} · ${godPlain(next.stemGod)} 큰 운`) + p(next.tip)) : ''}
     ${block('10년마다 바뀌는 큰 운', list_.map((x) => `<div class="pd-row"><span class="pd-rk">${x.startAge}–${x.endAge}살</span><span class="pd-rv">${es(x.ganzhi)} · ${es(godPlain(x.stemGod))}${x.tip ? ` — ${es(x.tip)}` : ''}</span></div>`).join(''))}
     ${block('큰 운 읽는 법', p('10년은 큰 방향이에요. 그 안에서 올해·이달이 실제 하루를 정해요. 그래서 큰 운이 좋아도 오늘을 대충 넘기면 체감이 안 나요.', true))}

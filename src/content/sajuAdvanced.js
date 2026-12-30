@@ -338,7 +338,9 @@ export const SINSAL_INFO = {
   },
 };
 
-/* ④-1 신살 이름을 화면에 보여줄 때 쓰는 쉬운 이름 — 조회 키는 그대로 신살 이름을 쓴다 */
+/* ④-1 신살 이름을 화면에 보여줄 때 — 시그니처 고유명사 먼저, 바로 옆에 쉬운 풀이를 병기한다
+   예: '천을귀인 · 도와주는 복' · '도화살 · 사람 끄는 힘' · '화개살 · 몰입하는 힘'
+   조회 키는 그대로 신살 이름을 쓴다 (v15.1.0 — v14.8.0에서 지웠던 이름을 되살림) */
 export const SAL_PLAIN = {
   천을귀인: '도와주는 복', 월덕귀인: '덕 보는 복', 천덕귀인: '봐주는 복',
   문창귀인: '글 재주', 학당귀인: '가르치는 재주', 태극귀인: '이해하는 눈',
@@ -349,10 +351,22 @@ export const SAL_PLAIN = {
   겁살: '갑자기 끊기는 기운', 재살: '걸려 상하는 기운', 천살: '막히는 기운', 지살: '자리 옮기는 기운',
   년살: '감정이 드러나는 기운', 월살: '가라앉는 기운', 암록: '조용한 도움',
 };
-export const salPlain = (name) => {
-  const n = String(name || '');
-  return SAL_PLAIN[n] || SAL_PLAIN[n.replace(/살$/, '')] || SAL_PLAIN[`${n}살`] || n;
+const salKeyOf = (name) => {
+  const n = String(name || '').trim();
+  if (!n) return '';
+  if (SAL_PLAIN[n]) return n;
+  const bare = n.replace(/살$/, '');
+  if (bare !== n && SAL_PLAIN[bare]) return bare;
+  if (SAL_PLAIN[`${n}살`]) return `${n}살`;
+  return '';
 };
+/** 이름표 — '고유명사 · 쉬운 풀이'. 모르는 이름은 이름 그대로 */
+export const salLabel = (name) => {
+  const key = salKeyOf(name);
+  return key ? `${key} · ${SAL_PLAIN[key]}` : String(name || '').trim();
+};
+/** 화면 문장·칩이 함께 쓰는 이름표 (salLabel 과 같은 값) */
+export const salPlain = salLabel;
 
 /* ⑤ 공망 — 내 사주에서 비어 있는 자리(방 하나가 비어 있는 집의 비유) */
 export const GONGMANG = {

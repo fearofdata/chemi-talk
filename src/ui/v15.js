@@ -1,18 +1,20 @@
 /**
- * chemi-talk v15.0.0 — C안 · 3탭 통합 (나 / 오늘 / 케미) + 단일 세로 스크롤 + 플랫 디자인
+ * chemi-talk v15.1.0 — C안 3탭 통합(나 / 오늘 / 케미) + 단일 세로 스크롤 + 플랫 디자인
  *
  *  · 첫 진입(내 생일 없음): 한 화면 온보딩(이름·생일·시간·성별) → 저장하면 바로 `오늘` 탭
  *  · 하단 내비: 나 · 오늘 · 케미 3개 (큐브·아치·세로 스냅 없음)
  *  · 각 탭은 자연스러운 한 장 세로 스크롤 — 카드 겹침·가로 넘침 없음
  *  · 데이터는 core/ 가 이미 낸 값만 쓴다. 새 계산·추측 없음.
- *  · 문구는 v14.8.0 일상어 순화 그대로 이어 쓴다 (어려운 사주 용어 0건).
+ *  · v15.1.0 — 시그니처 신살·귀인은 `고유명사 · 쉬운 풀이`로 병기하고,
+ *    `자세히 / 더 보기` 팝업을 걷어 짧은 핵심은 카드 안에 바로 보여준다.
+ *    접이식은 화면 맨 아래 `사주 풀이` 하나, 팝업은 기둥 풀이(나) · 시간대(오늘)만.
  */
-import { computeTodayIljin, ELEMENT_LABEL, tenGod, branchRelation, godPlain } from '../core/saju.js';
+import { computeTodayIljin, ELEMENT_LABEL, tenGod, branchRelation, godPlain, elementRelationText } from '../core/saju.js';
 import { todayScore } from '../core/todayFortune.js';
 import { dayOf } from '../core/calendarMonth.js';
 import { todaySelfStory, todaySelfSceneDeck, todaySelfDetailDeck } from '../core/todayHub.js';
 import { STEM_IMAGE, RELATION_PLAIN } from '../content/sajuReport.js';
-import { salPlain } from '../content/sajuAdvanced.js';
+import { salLabel } from '../content/sajuAdvanced.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
 import { RELATIONS, relationOf, relationSelectHtml, voiceLabelFor } from '../content/relation.js';
 import { calcBasis } from './evidence.js';
@@ -49,17 +51,28 @@ const head = (title, sub = '') => `<header class="v15-head"><h1 class="v15-h1">$
 
 const row = (k, v) => (v ? `<div class="v15-row"><b>${es(k)}</b><span>${es(v)}</span></div>` : '');
 
-function tapRow(key, title, sub, extra = '') {
-  return `<button type="button" class="v15-taprow" data-act="detail" data-key="${es(key)}"${extra}><b>${es(title)}</b>${sub ? `<span>${es(clip(sub, 70))}</span>` : ''}<i aria-hidden="true">›</i></button>`;
-}
-
 function barRow(label, n, max, color, note = '') {
   const pct = n ? Math.max(6, Math.round((n / Math.max(1, max)) * 100)) : 0;
   return `<div class="v15-barline"><b>${es(label)}</b><span class="v15-bar"><i style="width:${pct}%;background:${color}"></i></span><span class="v15-barn">${n}${note ? ` · ${es(note)}` : ''}</span></div>`;
 }
 
-function subDetails(app, key, title, inner) {
-  return `<details class="v15-subdetails" data-dkey="${es(key)}"${detOpen(app, key)}><summary class="v15-subsum"><span>${es(title)}</span><i class="v15-chev" aria-hidden="true">›</i></summary><div class="v15-subbody">${inner}</div></details>`;
+/* 받침에 따라 조사 고르기 */
+const josaPart = (w, wf, wo) => {
+  const s = String(w || '').trim();
+  const c = s.charCodeAt(s.length - 1);
+  const fin = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0;
+  if (wf === '으로' && fin === 8) return wo;
+  return fin ? wf : wo;
+};
+
+/* v15.1.0 — 팝업 대신 본문에 바로 읽히는 한 줄 목록 */
+function listRow(title, sub = '') {
+  return `<div class="v15-taprow v15-taprow-plain"><b>${es(title)}</b>${sub ? `<span>${es(sub)}</span>` : ''}</div>`;
+}
+
+/* v15.1.0 — 화면 맨 아래 하나뿐인 접이식 `사주 풀이` */
+function sajuFold(app, key, inner) {
+  return `<details class="v15-card v15-details" data-dkey="${es(key)}"${detOpen(app, key)}><summary class="v15-sum"><span>사주 풀이</span><i class="v15-chev" aria-hidden="true">›</i></summary><div class="v15-dbody">${inner}</div></details>`;
 }
 
 function ctaRow(kind) {
@@ -195,12 +208,13 @@ function tenDayStrip(app) {
 function todayView(app) {
   const h = app.todayHub;
   const f = app.todayFortune || {};
-  const r = app.self || {};
   const sd = app.sajuDetail || {};
+  const t = app.today || {};
   const now = app.todayDate || new Date();
   const myName = app.state.me?.name || '나';
   const checks = (h.chapters.find((c) => c.key === 'night')?.items || []).find((i) => i.key === 'checks')?.checks || [];
   const timeRows = (h.chapters.find((c) => c.key === 'day')?.items || []).find((i) => i.key === 'time')?.rows || [];
+  const nightItem = (k) => (h.chapters.find((c) => c.key === 'night')?.items || []).find((i) => i.key === k) || {};
   const dec = h.summary.decision || {};
   const delta = yesterdayDelta(app);
   const lucky = f.lucky || {};
@@ -210,11 +224,16 @@ function todayView(app) {
   const details = todaySelfDetailDeck(app);
   const pts = f.points || [];
   const saju = todaySajuRows(app);
-  const dayItem = (k) => (h.chapters.find((c) => c.key === 'day')?.items || []).find((i) => i.key === k) || {};
+  const sEl = elLab(t.stemElement);
+  const bEl = elLab(t.branchElement);
+  const iljin = h.iljinLabel || `${t.stem || ''}${t.branch || ''}일`;
+  const dayP = (sd.pillars || []).find((x) => x.isDay) || {};
+  const dayName = `${dayP.stem || ''}${dayP.branch || ''}`;
+  const bite = nightItem('bite');
 
   const hero = `<section class="v15-card v15-hero" data-hero="today">
     <div class="v15-hero-top">
-      <span class="v15-kicker">${es(mdw(now))} · 오늘 · ${es(h.iljinLabel)}</span>
+      <span class="v15-kicker">${es(mdw(now))} · 오늘 · ${es(iljin)}</span>
       <span class="v15-pill" style="background:${EL_BG[el] || '#eef2f1'};color:${EL_INK[el] || '#0f766e'}">${es(h.tierWord)}</span>
     </div>
     <div class="v15-score-row">
@@ -225,8 +244,18 @@ function todayView(app) {
     <p class="v15-hero-sub">${es(h.summary.line)}</p>
     <div class="v15-hero-foot">
       <span class="v15-tag">${decMark(dec.code)} ${es(dec.label)}</span>
-      <button type="button" class="v15-more" data-act="detail" data-key="today-energy">오늘의 기운 더 보기 ›</button>
     </div>
+  </section>`;
+
+  /* v15.1.0 — `오늘의 기운 더 보기` 팝업을 카드로 끌어내림 */
+  const energyCard = `<section class="v15-card" data-v15energy>
+    <div class="v15-k">오늘의 기운</div>
+    <div class="v15-rows">
+      ${row('오늘 기운', `${iljin} · 위 ${t.stem || ''}(${sEl}) · 아래 ${t.branch || ''}(${bEl})`)}
+      ${row('기운의 결', f.elementLine)}
+      ${row('오늘 결정', `${decMark(dec.code)} ${dec.label}${dec.why ? ` — ${dec.why}` : ''}`)}
+    </div>
+    <p class="v15-p v15-mt">${f.elementImage ? `오늘 기운은 ${es(f.elementImage)} 같은 결이에요. ` : ''}위 글자 ${es(t.stem || '')}(${es(sEl)})은 오늘의 겉, 아래 글자 ${es(t.branch || '')}(${es(bEl)})은 속이고, 이 두 글자가 내 날 기둥 ${es(dayName)}${josaPart(dayName, '과', '와')} 만나 오늘 하루의 공기가 만들어져요.</p>
   </section>`;
 
   const checksCard = `<section class="v15-card v15-checks-card">
@@ -236,13 +265,14 @@ function todayView(app) {
     </div>
   </section>`;
 
+  /* 오늘 탭에 남기는 유일한 팝업 — 시간대 상세 */
   const timeCard = `<section class="v15-card">
     <div class="v15-k">오전 · 오후 · 밤 기분</div>
-    <div class="v15-rows">${timeRows.map((t) => row(t.k, t.v)).join('')}</div>
+    <div class="v15-rows">${timeRows.map((x) => row(x.k, x.v)).join('')}</div>
     <button type="button" class="v15-more v15-more-b" data-act="open-flow-sheet">시간대 더 보기 ›</button>
   </section>`;
 
-  const luckyCard = `<section class="v15-card">
+  const luckyCard = `<section class="v15-card" data-v15lucky>
     <div class="v15-k">행운 3종</div>
     <div class="v15-lucky-grid">
       <div class="v15-lucky-i"><i class="v15-swatch" style="background:${es(lucky.colorHex || '#e5e7eb')}"></i><b>색</b><span>${es(lucky.color || '–')}</span></div>
@@ -250,47 +280,61 @@ function todayView(app) {
       <div class="v15-lucky-i"><b>장소</b><span>${es(lucky.place || '–')}</span></div>
     </div>
     <div class="v15-lucky-time"><b>잘 풀리는 시간</b><span>${es(h.golden || '–')}</span></div>
-    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-lucky">행운 3종 자세히 ›</button>
+    <p class="v15-note v15-mt">색은 가방·옷 한 조각, 방향은 앉는 자리나 걷는 길, 장소는 커피 한 잔 들고 앉을 곳이면 충분해요.${bite.body ? ` 기분 풀리는 한 입 — ${es(clip(bite.body, 46))}` : ''}</p>
   </section>`;
 
-  const more = `<details class="v15-card v15-details" data-dkey="today-more"${detOpen(app, 'today-more')}>
-    <summary class="v15-sum"><span>자세한 풀이 보기</span><i class="v15-chev" aria-hidden="true">›</i></summary>
-    <div class="v15-dbody">
-      <div class="v15-sec">
-        <div class="v15-k">오늘 내 하루 전체 이야기</div>
-        <p class="v15-p">${es(story)}</p>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">오늘 일 · 돈 · 사람</div>
-        <div class="v15-rows">${pts.map((x) => row(x.k, x.v)).join('')}</div>
-        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-areas">일·돈·사람 더 보기 ›</button>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">오늘 일상팁 · 하루 4장면</div>
-        <div class="v15-taprows">${scenes.map((s) => tapRow(s.key, s.title, s.sub)).join('')}</div>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">내 사주 속사정 6가지</div>
-        <div class="v15-taprows">${details.map((s) => tapRow(s.key, s.title, s.teaser)).join('')}</div>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">앞으로 10일</div>
-        ${tenDayStrip(app)}
-        <p class="v15-note">○ 좋은 날 · △ 조심할 날 · 날짜를 누르면 그날 풀이가 열려요</p>
-      </div>
-      ${subDetails(app, 'today-saju', '오늘의 사주 풀이', `<p class="v15-p">${es(saju.lead)}</p><div class="v15-rows">${saju.rows.map(([k, v]) => row(k, v)).join('')}</div>`)}
-      <div class="v15-sec">
-        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-quote">오늘의 한마디 · 부적 보기 ›</button>
-      </div>
+  const areasCard = `<section class="v15-card" data-v15areas>
+    <div class="v15-k">오늘 일 · 돈 · 사람</div>
+    <div class="v15-rows">${pts.map((x) => row(x.k, x.v)).join('')}</div>
+  </section>`;
+
+  const storyCard = `<section class="v15-card" data-v15story>
+    <div class="v15-k">오늘 내 하루 전체 이야기</div>
+    <p class="v15-p">${es(story)}</p>
+  </section>`;
+
+  const scenesCard = `<section class="v15-card" data-v15scenes>
+    <div class="v15-k">오늘 일상팁 · 하루 4장면</div>
+    <div class="v15-taprows">${scenes.map((s) => listRow(s.title, s.sub || s.mid || '')).join('')}</div>
+  </section>`;
+
+  const reasonsCard = `<section class="v15-card" data-v15reasons>
+    <div class="v15-k">내 사주 속사정 6가지</div>
+    <div class="v15-taprows">${details.map((s) => listRow(s.title, s.teaser)).join('')}</div>
+  </section>`;
+
+  /* v15.1.0 — `오늘의 한마디 · 부적 보기` 팝업을 카드로 */
+  const quoteCard = `<section class="v15-card" data-v15quote>
+    <div class="v15-k">오늘의 한마디</div>
+    <p class="v15-quote">“${es(h.amulet || '')}”</p>
+    <div class="v15-rows v15-mt">
+      ${row('비울 것 하나', nightItem('empty').body)}
+      ${row('잠들기 전 한 생각', nightItem('night').body)}
+      ${row('은근히 들어오는 기회', nightItem('chance').body)}
     </div>
-  </details>`;
+  </section>`;
+
+  const tenDayCard = `<section class="v15-card">
+    <div class="v15-k">앞으로 10일</div>
+    ${tenDayStrip(app)}
+    <p class="v15-note v15-mt">○ 좋은 날 · △ 조심할 날 · 날짜를 누르면 그날 풀이가 열려요</p>
+  </section>`;
+
+  const sajuFoldHtml = sajuFold(app, 'today-saju', `<p class="v15-p">${es(saju.lead)}</p><div class="v15-rows v15-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}</div>`);
 
   return `${head('오늘', `${es(mdw(now))} · ${es(myName)}`)}
     ${hero}
+    ${energyCard}
     ${checksCard}
     ${timeCard}
     ${luckyCard}
-    ${more}
+    ${areasCard}
+    ${storyCard}
+    ${scenesCard}
+    ${reasonsCard}
+    ${quoteCard}
+    ${tenDayCard}
+    ${sajuFoldHtml}
     ${ctaRow('today')}
     <p class="v15-footnote">재미로 보는 콘텐츠예요 · 내 정보는 이 기기에만 저장돼요</p>
     <nav class="v15-seolinks" aria-label="사주 가이드">
@@ -300,10 +344,6 @@ function todayView(app) {
       <a href="./friend/">친구 케미</a>
     </nav>`;
 }
-
-/* ══════════════════════════════════════════════════════════
-   나 탭 — 내 정보 · 타고난 성향 · 접이식 깊은 풀이
-   ══════════════════════════════════════════════════════════ */
 
 function meView(app) {
   const r = app.self || {};
@@ -315,12 +355,16 @@ function meView(app) {
   const salSecond = sd.sinsal?.second || [];
   const maxGod = Math.max(1, ...(sd.godBars || []).map((b) => b.n));
   const godBars = (sd.godBars || []).map((b) => barRow(b.label, b.n, maxGod, GOD_LINE[b.group] || '#0f766e')).join('');
-  const salChips = [
-    ...salCore.map((s) => `<span class="v15-chip on">${es(salPlain(s.name))}</span>`),
-    ...salSecond.map((s) => `<span class="v15-chip">${es(salPlain(s.name))}</span>`),
-  ].join('');
+  /* v15.1.0 — 시그니처 고유명사 · 쉬운 풀이 병기 (같은 이름표는 한 번만) */
+  const seenSal = new Set();
+  const salItems = [
+    ...salCore.map((s) => ({ s, on: true })),
+    ...salSecond.map((s) => ({ s, on: false })),
+  ].map((x) => ({ ...x, label: salLabel(x.s.name) }))
+    .filter((x) => { if (!x.label || seenSal.has(x.label)) return false; seenSal.add(x.label); return true; });
+  const salChips = salItems.map((x) => `<span class="v15-chip${x.on ? ' on' : ''}">${es(x.label)}</span>`).join('');
 
-  /* 4기둥 — 사주 여덟 글자 */
+  /* 4기둥 — 사주 여덟 글자 (기둥을 누르면 그 자리 풀이 팝업) */
   const order = ['hour', 'day', 'month', 'year'];
   const byKey = Object.fromEntries((sd.pillars || []).map((p) => [p.key, p]));
   const pillarCells = order.map((k) => {
@@ -328,7 +372,8 @@ function meView(app) {
     if (!p) {
       return `<button type="button" class="v15-pil is-empty" data-act="pillar-sheet" data-key="${k}"><span>때 기둥</span><b>?</b><em>시간 모름</em></button>`;
     }
-    return `<button type="button" class="v15-pil${p.isDay ? ' is-day' : ''}" data-act="pillar-sheet" data-key="${k}"><span>${es(p.label)}</span><b>${es(p.stemHanja)}${es(p.branchHanja)}</b><em>${es(p.stem)}${es(p.branch)} · ${es(godPlain(p.stemGod))}</em></button>`;
+    const godTxt = godPlain(p.stemGod);
+    return `<button type="button" class="v15-pil${p.isDay ? ' is-day' : ''}" data-act="pillar-sheet" data-key="${k}"><span>${es(p.label)}</span><b>${es(p.stemHanja)}${es(p.branchHanja)}</b><em>${es(p.stem)}${es(p.branch)}${godTxt ? ` · ${es(godTxt)}` : ''}</em></button>`;
   }).join('');
 
   /* 내 안의 4가지 성향 — 기둥별 성향 이름 */
@@ -356,6 +401,8 @@ function meView(app) {
     return `<span class="v15-chip${on ? ' on' : ''}">${x.startAge}~${x.endAge} ${es(x.ganzhi || '')}</span>`;
   }).join('');
   const year = sd.year || {};
+  const mon = sd.month || {};
+  const monPillar = Array.isArray(mon.pillar) ? mon.pillar.join('') : (mon.pillar || '');
 
   const profile = `<section class="v15-card v15-profile" data-v15profile>
     <span class="v15-ava" style="background:${EL_BG[sd.dayElement] || '#eef2f1'}">${es(d.initials(st.name || '나'))}</span>
@@ -375,7 +422,7 @@ function meView(app) {
       ${row('타고난 결', sd.geukguk?.plain)}
       ${row('균형', sd.strength?.plain)}
     </div>
-    <div class="v15-hero-foot"><span class="v15-tag">${es(r.balance?.label || '')}</span><button type="button" class="v15-more" data-act="detail" data-key="me-ilju">날 기둥 풀이 ›</button></div>
+    <div class="v15-hero-foot"><span class="v15-tag">${es(r.balance?.label || '')}</span></div>
   </section>`;
 
   const traits = `<section class="v15-card" data-v15traits>
@@ -384,58 +431,84 @@ function meView(app) {
     <p class="v15-note v15-mt">${es(sd.godTopLabel || '')} 쪽이 제일 두꺼워요</p>
     ${r.innate ? `<p class="v15-p v15-mt">${es(r.innate)}</p>` : ''}
     <div class="v15-chips v15-mt">${salChips || '<span class="v15-chip">눈에 띄는 특징은 없어요</span>'}</div>
-    ${salCore[0] ? `<p class="v15-note">${es(salCore[0].plain || '')}</p>` : ''}
+    ${salCore[0] ? `<p class="v15-note v15-mt">${es(salCore[0].desc || '')}</p>` : ''}
   </section>`;
 
-  const dPillars = subDetails(app, 'me-pillars', '사주 여덟 글자', `
+  /* v15.1.0 — 접이식 4개를 본문 카드로 펼침 (팝업은 기둥 클릭만 유지) */
+  const pillarsCard = `<section class="v15-card" data-v15pillars>
+    <div class="v15-k">사주 여덟 글자</div>
     <div class="v15-pillars">${pillarCells}</div>
+    <p class="v15-note v15-mt">기둥을 누르면 그 자리의 풀이가 열려요</p>
     <div class="v15-rows v15-mt">
       ${row('타고난 결', sd.geukguk?.plain)}
       ${row('균형', sd.strength?.plain)}
       ${row('잘 맞는 일', fitBits.slice(0, 2).join(' · ') || sd.geukguk?.plain)}
     </div>
-    <p class="v15-note v15-mt">계산 기준 · ${es(calcBasis(st))}</p>
-    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="me-daystem">나를 뜻하는 글자 자세히 ›</button>
-  `);
+  </section>`;
 
-  const dInner = subDetails(app, 'me-inner', '내 안의 4가지 성향', `
+  const daystemCard = `<section class="v15-card" data-v15daystem>
+    <div class="v15-k">나를 뜻하는 글자</div>
+    <div class="v15-rows">
+      ${row('나를 뜻하는 글자', `${sd.stemHanja || ''} ${sd.stem || ''} · ${elLab(sd.dayElement)}`)}
+      ${row('기운의 그림', `${sd.stemImage || ''}${sd.stemVerb ? ` — ${sd.stemVerb}` : ''}`)}
+      ${row('겉으로 보이는 나', sd.dayPoint)}
+    </div>
+    <p class="v15-p v15-mt">${sd.stemImage ? `${es(sd.stemImage)}처럼 ` : ''}${es(sd.stemVerb || '')} 쪽으로 삶이 흐르는 사람이에요.</p>
+    <p class="v15-note v15-mt">${es(r.character?.fact || '')}</p>
+  </section>`;
+
+  const innerCard = `<section class="v15-card" data-v15inner>
+    <div class="v15-k">내 안의 4가지 성향</div>
     <div class="v15-taprows">${pillarRows}</div>
-    <p class="v15-note">기둥을 누르면 그 자리의 성향 풀이가 열려요</p>
-  `);
+    <p class="v15-note v15-mt">기둥을 누르면 그 자리의 성향 풀이가 열려요</p>
+  </section>`;
 
-  const dEl = subDetails(app, 'me-elements', '다섯 기운 분포', `
+  const elementsCard = `<section class="v15-card" data-v15elements>
+    <div class="v15-k">다섯 기운 분포</div>
     <div class="v15-bars">${elBars}</div>
     <div class="v15-rows v15-mt">
       ${row('넉넉한 기운', `${sd.strong?.label || ''} — ${sd.strong?.text || ''}`)}
       ${row('비는 기운', `${sd.weak?.label || ''} — ${sd.weak?.text || ''}`)}
     </div>
-    <div class="v15-2box v15-2box-gap v15-mt">
+    <div class="v15-2box v15-2box-gap">
       <div class="v15-mini"><b>채울 기운</b><span>${es(sd.yongsin?.label || '')}</span></div>
       <div class="v15-mini"><b>잘 맞는 일</b><span>${es(fitBits[0] || sd.geukguk?.plain || '')}</span></div>
     </div>
-    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="me-element">기운과 성향 자세히 ›</button>
-  `);
+    ${sd.yongsin?.why ? `<p class="v15-note v15-mt">${es(sd.yongsin.why)}</p>` : ''}
+  </section>`;
 
-  const dDaeun = subDetails(app, 'me-daeun', '10년 큰 운', `
+  const daeunCard = `<section class="v15-card" data-v15daeun>
+    <div class="v15-k">10년 큰 운</div>
     ${cur
-    ? `<div class="v15-mini v15-mini-text"><b>지금 큰 운 · ${cur.startAge}~${cur.endAge}세</b><span>${es(cur.ganzhi || '')} · ${es(godPlain(cur.stemGod))} 큰 운</span><p class="v15-note">${es(clip(cur.tip || sd.strength?.desc || '', 90))}</p></div>`
+    ? `<div class="v15-mini v15-mini-text"><b>지금 큰 운 · ${cur.startAge}~${cur.endAge}세</b><span>${es(cur.ganzhi || '')} · ${es(godPlain(cur.stemGod))} 큰 운</span><p class="v15-note">${es(cur.tip || sd.strength?.desc || '')}</p></div>`
     : `<p class="v15-note">출생시간을 넣으면 10년 큰 운이 열려요</p><button type="button" class="v15-more v15-more-b" data-act="edit-me-time">출생시간 넣기 ›</button>`}
     ${daeunChips ? `<div class="v15-chips v15-mt">${daeunChips}</div>` : ''}
     <div class="v15-rows v15-mt">
       ${row(`올해 운세 · ${year.label || ''}`, clip(year.head || year.body || '', 90))}
-      ${row('이달', `${Array.isArray(sd.month?.pillar) ? sd.month.pillar.join('') : (sd.month?.pillar || '')} · ${godPlain(sd.month?.stemGod) || ''}`)}
+      ${row('이달', `${monPillar} · ${godPlain(mon.stemGod) || ''}`)}
     </div>
-    <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="me-daeun">큰 운 자세히 ›</button>
-  `);
+  </section>`;
+
+  /* 사주 풀이 — 화면 맨 아래 하나뿐인 접이식 */
+  const dayName = `${day.stem || ''}${day.branch || ''}`;
+  const dayWhy = `태어난 날의 두 글자 ${dayName}${josaPart(dayName, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 위 글자 ${day.stem || ''}(${elLab(day.stemElement)})${josaPart(elLab(day.stemElement), '은', '는')} 내가 타고난 성질이고, 아래 글자 ${day.branch || ''}(${elLab(day.branchElement)})${josaPart(elLab(day.branchElement), '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '이라', '라')} ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이에요', '예요')}.`;
+  const relRows = (sd.relations || []).map((x) => row(RELATION_PLAIN[x.type] || x.type, x.text)).join('');
+  const gm = sd.gongmangStory || {};
+  const meSajuInner = `<p class="v15-p">${es(dayWhy)}</p>
+    ${relRows ? `<div class="v15-sec"><div class="v15-k">기둥 사이 관계</div><div class="v15-rows">${relRows}</div></div>` : ''}
+    ${gm.desc ? `<div class="v15-sec"><div class="v15-k">조금 비어 있는 부분</div><p class="v15-p">${es(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v15-ul">${gm.how.map((x) => `<li>${es(x)}</li>`).join('')}</ul>` : ''}</div>` : ''}
+    <p class="v15-note">계산 기준 · ${es(calcBasis(st))}</p>`;
 
   return `${head('나', `${es(st.name || '나')}의 사주`)}
     ${profile}
     ${hero}
     ${traits}
-    ${dPillars}
-    ${dInner}
-    ${dEl}
-    ${dDaeun}
+    ${pillarsCard}
+    ${daystemCard}
+    ${innerCard}
+    ${elementsCard}
+    ${daeunCard}
+    ${sajuFold(app, 'me-saju', meSajuInner)}
     ${ctaRow('me')}
     <button type="button" class="v15-resetme" data-act="v15-reset-me">내 정보 지우고 다시 넣기</button>
     <p class="v15-footnote">재미로 보는 콘텐츠예요 · 내 정보는 이 기기에만 저장돼요</p>`;
@@ -624,6 +697,12 @@ function chemiTodayHtml(app, v) {
     if (['썸', '연인', '배우자'].includes(rel)) return [['life', '사석에서'], ['work', '마주 앉았을 때']];
     return [['life', '편하게'], ['work', '예의 갖춰서']];
   })();
+  const stripSpeaker = (text, name) => {
+    const t = String(text || '');
+    const n = String(name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!n) return t;
+    return t.replace(new RegExp(`^${n}\\s*(님은|님께는|님께|쪽은|쪽 말투는)?\\s*`), '');
+  };
 
   const hero = `<section class="v15-card v15-hero" data-hero="today-us">
     <div class="v15-hero-top">
@@ -638,7 +717,6 @@ function chemiTodayHtml(app, v) {
     <p class="v15-hero-sub">${es(daily.lineQuote || daily.scoreWhy)}</p>
     <div class="v15-hero-foot">
       <span class="v15-tag">${es(a.name)} × ${es(b.name)}</span>
-      <button type="button" class="v15-more" data-act="detail" data-key="chemi-today">오늘 온도차 더 보기 ›</button>
     </div>
   </section>`;
 
@@ -654,54 +732,64 @@ function chemiTodayHtml(app, v) {
     <div class="v15-mini"><b>상대 상태 · ${es(b.name)}</b><span>${es(daily.tempB?.word || '')}</span><em>${es(daily.godB || '')}</em></div>
   </div>`;
 
-  const more = `<details class="v15-card v15-details" data-dkey="chemi-today-more"${detOpen(app, 'chemi-today-more')}>
-    <summary class="v15-sum"><span>자세한 풀이 보기</span><i class="v15-chev" aria-hidden="true">›</i></summary>
-    <div class="v15-dbody">
-      <div class="v15-sec">
-        <div class="v15-k">오늘 둘 사이 하루 이야기</div>
-        <p class="v15-p">${es(story)}</p>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">오늘 핵심 요약</div>
-        <div class="v15-rows">
-          ${row('좋은 대화 시간', golden || daily.timeLabel)}
-          ${row('피할 것', daily.avoidText || daily.avoidTwo)}
-          ${row('온도차', daily.gapWord)}
-          ${row('지금 기운', daily.bondsText)}
-        </div>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">오늘 일상팁 · 하루 4장면</div>
-        <div class="v15-taprows">${basicDeck.map((x, i) => tapRow(`basic-${i + 1}`, x.title, x.sub || x.big || x.mid || '')).join('')}</div>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">${es(familyMetaOf(rel).heading || '둘 사이 속사정')} 6가지</div>
-        <div class="v15-taprows">${detailDeck.map((x) => tapRow(x.key, x.title, x.teaser)).join('')}</div>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">오늘 관계 모드</div>
-        <div class="v15-chips">${modeTabs.map(([k, l]) => `<button type="button" class="v15-chip${mode === k ? ' on' : ''}" data-act="pair-mode" data-key="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
-        <div class="v15-rows v15-mt">
-          ${row(tl.best, golden || daily.planSide)}
-          ${row(tl.worst, avoidHour || '길게 붙는 약속')}
-          ${modeRows.map((r) => row(r.k, r.v)).join('')}
-        </div>
-        <div class="v15-rows v15-mt">
-          ${row(a.name, String(daily.talkA || '').replace(new RegExp(`^${String(a.name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(님은|님께는|님께|쪽은|쪽 말투는)?\\s*`), ''))}
-          ${row(b.name, String(daily.talkB || '').replace(new RegExp(`^${String(b.name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(님은|님께는|님께|쪽은|쪽 말투는)?\\s*`), ''))}
-        </div>
-        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="today-chemi-mode">관계 모드 자세히 ›</button>
-      </div>
-      ${subDetails(app, 'chemi-today-saju', '오늘 둘의 사주 풀이', `<p class="v15-p">${es(saju.lead)}</p><div class="v15-rows">${saju.rows.map(([k, val]) => row(k, val)).join('')}</div>`)}
+  /* v15.1.0 — `오늘 온도차 더 보기` 팝업을 카드로 */
+  const gapCard = `<section class="v15-card" data-v15gap>
+    <div class="v15-k">오늘 온도차</div>
+    <div class="v15-rows">
+      ${row('온도차', daily.gapWord)}
+      ${row('기본 → 오늘', deltaText)}
+      ${row('좋은 대화 시간', golden || daily.timeLabel)}
+      ${row('오늘 둘의 기운', daily.bondsText)}
+      ${row('오늘의 대화 주제', daily.topic)}
     </div>
-  </details>`;
+    ${daily.gapLine ? `<p class="v15-p v15-mt">${es(daily.gapLine)}</p>` : ''}
+    ${daily.scoreWhy ? `<p class="v15-note v15-mt">${es(daily.scoreWhy)}</p>` : ''}
+  </section>`;
 
-  return `${hero}${actsCard}${states}${more}${ctaRow('todayChemi')}`;
+  const storyCard = `<section class="v15-card" data-v15pairstory>
+    <div class="v15-k">오늘 둘 사이 하루 이야기</div>
+    <p class="v15-p">${es(story)}</p>
+  </section>`;
+
+  const basicCard = `<section class="v15-card" data-v15basic>
+    <div class="v15-k">오늘 일상팁 · 하루 4장면</div>
+    <div class="v15-taprows">${basicDeck.map((x) => listRow(x.title, x.sub || x.mid || '')).join('')}</div>
+  </section>`;
+
+  const reasonCard = `<section class="v15-card" data-v15pairreasons>
+    <div class="v15-k">${es(familyMetaOf(rel).heading || '둘 사이 속사정')} 6가지</div>
+    <div class="v15-taprows">${detailDeck.map((x) => listRow(x.title, x.teaser)).join('')}</div>
+  </section>`;
+
+  /* v15.1.0 — 관계 모드도 본문 카드로 (모드 전환 칩만 버튼) */
+  const modeCard = `<section class="v15-card" data-v15mode>
+    <div class="v15-k">오늘 관계 모드</div>
+    <div class="v15-chips">${modeTabs.map(([k, l]) => `<button type="button" class="v15-chip${mode === k ? ' on' : ''}" data-act="pair-mode" data-key="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
+    <div class="v15-rows v15-mt">
+      ${row(tl.best, golden || daily.planSide)}
+      ${row(tl.worst, avoidHour || '길게 붙는 약속')}
+      ${modeRows.map((x) => row(x.k, x.v)).join('')}
+    </div>
+    <div class="v15-rows v15-mt">
+      ${row(a.name, stripSpeaker(daily.talkA, a.name))}
+      ${row(b.name, stripSpeaker(daily.talkB, b.name))}
+    </div>
+  </section>`;
+
+  const sajuFoldHtml = sajuFold(app, 'chemi-today-saju', `<p class="v15-p">${es(saju.lead)}</p><div class="v15-rows v15-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}</div>`);
+
+  return `${hero}${actsCard}${states}${gapCard}${storyCard}${basicCard}${reasonCard}${modeCard}${sajuFoldHtml}${ctaRow('todayChemi')}`;
 }
 
 function chemiBaseHtml(app, v) {
-  const { pair, a, b, rel, fitPoint, point, fightPoint, rem, voice } = v;
-  const tags = (pair.chips || []).slice(0, 3).map((t) => String(t).replace(/^#/, '').replace(/_/g, ' '));
+  const { pair, a, b, rel, fitPoint, point, fightPoint, rem, voice, origin, meet, roleLine } = v;
+  /* v15.1.0 — 길고 어색한 해시태그를 짧게 (#정불 · #불이 흙을 낳는 쪽) */
+  const tags = [
+    `${a.dayStem}${elLab(a.dayElement)}`,
+    `${b.dayStem}${elLab(b.dayElement)}`,
+    elementRelationText(a.dayElement, b.dayElement),
+    RELATION_PLAIN[pair.branchRelation] || pair.branchRelation,
+  ].filter(Boolean);
   const saju = baseSajuRows(v);
   const fitText = fitPoint || point || '';
   const remRows = [
@@ -710,6 +798,8 @@ function chemiBaseHtml(app, v) {
     ['기분 풀기', rem.praise?.say || ''],
     ['어울리는 곳', rem.place || ''],
   ].filter((x) => x[1]);
+  const oneLine = voiceLabelFor(rel, pair.score) || pair.tag || '';
+  const fill = (origin?.fill || []).filter(Boolean);
 
   const hero = `<section class="v15-card v15-hero" data-hero="base">
     <div class="v15-hero-top">
@@ -724,48 +814,58 @@ function chemiBaseHtml(app, v) {
     <p class="v15-hero-sub">${es(pair.band.line)}</p>
     <div class="v15-hero-foot">
       <span class="v15-tag">${es(pair.how?.badge || pair.how?.label || '')}</span>
-      <button type="button" class="v15-more" data-act="detail" data-key="chemi-us">우리 케미 더 보기 ›</button>
     </div>
     <div class="v15-chips v15-mt">${tags.map((t) => `<span class="v15-chip">#${es(t)}</span>`).join('')}</div>
   </section>`;
 
   const fitFight = `<div class="v15-2box" data-v15fitfight>
-    <button type="button" class="v15-mini v15-mini-tap v15-mini-good" data-act="detail" data-key="chemi-fit"><b>잘 맞는 점</b><span>${es(clip(fitText, 90))}</span></button>
-    <button type="button" class="v15-mini v15-mini-tap v15-mini-warn" data-act="detail" data-key="chemi-fight"><b>부딪히는 점</b><span>${es(clip(fightPoint, 90))}</span></button>
+    <div class="v15-mini v15-mini-text v15-mini-good"><b>잘 맞는 점</b><span>${es(clip(fitText, 90))}</span></div>
+    <div class="v15-mini v15-mini-text v15-mini-warn"><b>부딪히는 점</b><span>${es(clip(fightPoint, 90))}</span></div>
   </div>`;
 
   const remedy = `<section class="v15-card" data-v15remedy>
     <div class="v15-k">실전 처방</div>
     <div class="v15-rows">${remRows.map(([k, val]) => row(k, val)).join('')}</div>
-    <button type="button" class="v15-more v15-more-b" data-act="open-prescription">처방 자세히 ›</button>
   </section>`;
 
-  const more = `<details class="v15-card v15-details" data-dkey="chemi-base-more"${detOpen(app, 'chemi-base-more')}>
-    <summary class="v15-sum"><span>자세한 풀이 보기</span><i class="v15-chev" aria-hidden="true">›</i></summary>
-    <div class="v15-dbody">
-      <div class="v15-sec">
-        <div class="v15-k">점수 구성</div>
-        <div class="v15-rows">
-          ${row('나를 뜻하는 글자', `${a.dayStem} · ${b.dayStem} → ${pair.stemLine || pair.stemRelation}`)}
-          ${row('아래 글자', `${a.dayBranch} · ${b.dayBranch} → ${RELATION_PLAIN[pair.branchRelation] || pair.branchRelation}`)}
-          ${row('기운', pair.elementLine || '')}
-        </div>
-        <button type="button" class="v15-more v15-more-b" data-act="detail" data-key="chemi-score">점수 구성 자세히 ›</button>
-      </div>
-      <div class="v15-sec">
-        <div class="v15-k">기운의 결 · 나 vs ${es(b.name)}</div>
-        <div class="v15-twobars">${pairBaseBar(app, v)}</div>
-        <p class="v15-note v15-mt">각 기운의 개수를 나와 ${es(b.name)} 순서로 나란히 비교했어요</p>
-      </div>
-      ${subDetails(app, 'chemi-base-saju', '기본 궁합 사주 풀이', `<p class="v15-p">${es(saju.lead)}</p><div class="v15-rows">${saju.rows.map(([k, val]) => row(k, val)).join('')}</div>`)}
-      <div class="v15-sec">
-        <div class="v15-k">우리 사이 한 줄</div>
-        <p class="v15-p">${es(voiceLabelFor(rel, pair.score) || pair.tag || '')}</p>
-      </div>
+  /* v15.1.0 — `우리 케미 더 보기` 팝업을 카드로 */
+  const usCard = `<section class="v15-card" data-v15us>
+    <div class="v15-k">우리 케미</div>
+    <p class="v15-quote">${es(voice.nickname || '')}</p>
+    ${voice.tag ? `<p class="v15-note v15-mt">${es(voice.tag)}</p>` : ''}
+    <div class="v15-rows v15-mt">
+      ${row('나', `${a.dayStem}${a.dayBranch}일 · ${elLab(a.dayElement)}`)}
+      ${row(b.name, `${b.dayStem}${b.dayBranch}일 · ${elLab(b.dayElement)}`)}
+      ${row('나를 뜻하는 글자', pair.stemLine || pair.stemRelation || '')}
+      ${row('아래 글자', RELATION_PLAIN[pair.branchRelation] || pair.branchRelation || '')}
+      ${row('기운', `${elLab(a.dayElement)} · ${elLab(b.dayElement)}`)}
+      ${roleLine && (roleLine.me || roleLine.other) ? row('관계 주도권', `나 · ${roleLine.me || ''} / ${b.name} · ${roleLine.other || ''}${roleLine.line ? ` — ${roleLine.line}` : ''}`) : ''}
+      ${fill.length ? row('서로 채워주는 자리', fill.join(' ')) : ''}
+      ${voice.fact ? row('이 사이 한 가지', voice.fact) : ''}
     </div>
-  </details>`;
+    ${meet?.line ? `<p class="v15-p v15-mt">${es(meet.line)}</p>` : ''}
+  </section>`;
 
-  return `${hero}${fitFight}${remedy}${more}${ctaRow('chemi')}`;
+  /* v15.1.0 — 점수 구성 · 기운의 결도 본문 카드로 */
+  const scoreCard = `<section class="v15-card" data-v15score>
+    <div class="v15-k">점수 구성</div>
+    <div class="v15-rows">
+      ${row('나를 뜻하는 글자', `${a.dayStem} · ${b.dayStem} → ${pair.stemLine || pair.stemRelation || ''}`)}
+      ${row('아래 글자', `${a.dayBranch} · ${b.dayBranch} → ${RELATION_PLAIN[pair.branchRelation] || pair.branchRelation || ''}`)}
+      ${row('기운', pair.elementLine || '')}
+      ${row('오늘 성향', `상대는 내게 ${godPlain(pair.tenGod || '')}`)}
+    </div>
+    <div class="v15-sec v15-mt">
+      <div class="v15-k">기운의 결 · 나 vs ${es(b.name)}</div>
+      <div class="v15-twobars">${pairBaseBar(app, v)}</div>
+      <p class="v15-note v15-mt">각 기운의 개수를 나와 ${es(b.name)} 순서로 나란히 비교했어요</p>
+    </div>
+    ${oneLine ? `<p class="v15-p v15-mt">${es(oneLine)}</p>` : ''}
+  </section>`;
+
+  const sajuFoldHtml = sajuFold(app, 'chemi-base-saju', `<p class="v15-p">${es(saju.lead)}</p><div class="v15-rows v15-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}</div>`);
+
+  return `${hero}${fitFight}${remedy}${usCard}${scoreCard}${sajuFoldHtml}${ctaRow('chemi')}`;
 }
 
 function chemiView(app) {

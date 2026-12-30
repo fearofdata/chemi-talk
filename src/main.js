@@ -23,7 +23,7 @@ import { sampleByKey } from './content/samples.js';
 import { drawTodayCard, downloadCanvas } from './ui/share.js';
 import { drawTodayLong, drawSajuLong, drawTodayChemiLong, drawChemiLong, warmShareFonts } from './ui/shareLong.js';
 import { SITUATIONS } from './content/archetype.js';
-import { salPlain } from './content/sajuAdvanced.js';
+import { salLabel } from './content/sajuAdvanced.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { renderV15, sheetPairManagerHtml } from './ui/v15.js';
@@ -2056,13 +2056,20 @@ document.addEventListener('click', async (ev) => {
     app.ui.pillar = key;
     const p = sd.panels?.[key];
     const salGroup = sd.sinsalStory?.groups?.find((g) => g.key === key);
-    const salList = salGroup ? [...salGroup.core, ...salGroup.secondary] : [];
+    /* v15.1.0 — 같은 고유명사가 두 이름(예: 화개·화개살)으로 겹치지 않게 이름표 기준으로 한 번만 */
+    const salSeen = new Set();
+    const salList = (salGroup ? [...salGroup.core, ...salGroup.secondary] : []).filter((s) => {
+      const lab = salLabel(s.name);
+      if (!lab || salSeen.has(lab)) return false;
+      salSeen.add(lab);
+      return true;
+    });
     const salBlock = salList.length ? `<div class="divider"></div>
       <div class="tgbox">
         <div class="tgbox-t">이 자리의 타고난 특징</div>
         ${salList.map((s) => `<div class="tgh">
           <div class="tghk">${s.good ? '도움' : '조심'}</div>
-          <div class="tghm"><b>${d.esc(salPlain(s.name))}</b><span>${d.esc(s.plain || '')}</span></div>
+          <div class="tghm"><b>${d.esc(salLabel(s.name))}</b></div>
           <p class="tgdesc">${d.esc(s.at || s.desc || '')}</p>
         </div>`).join('')}
       </div>` : '';
@@ -2941,7 +2948,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '15.0.0',
+  version: '15.1.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

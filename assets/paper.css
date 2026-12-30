@@ -1428,6 +1428,12 @@ details[open] > .v15-subsum .v15-chev { transform: rotate(90deg); }
 .v15-taprow b { font-size: 14px; font-weight: 700; padding-right: 20px; color: var(--v15-ink); }
 .v15-taprow span { font-size: 13px; line-height: 1.5; color: var(--v15-ink-3); padding-right: 20px; word-break: keep-all; }
 .v15-taprow i { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 16px; color: var(--v15-ink-4); }
+/* v15.1.0 — 팝업 없이 본문에 바로 읽히는 목록 · 한마디 · 불릿 */
+.v15-taprow-plain { cursor: default; }
+.v15-taprow-plain b, .v15-taprow-plain span { padding-right: 0; }
+.v15-quote { font-size: 16px; font-weight: 700; line-height: 1.5; color: var(--v15-ink); word-break: keep-all; }
+.v15-ul { margin: 8px 0 0; padding-left: 18px; list-style: disc; display: flex; flex-direction: column; gap: 4px; }
+.v15-ul li { font-size: 13px; line-height: 1.55; color: var(--v15-ink-3); word-break: keep-all; }
 
 /* ── 칩 ───────────────────────────────────────────────────── */
 .v15-chips { display: flex; flex-wrap: wrap; gap: 6px; }
