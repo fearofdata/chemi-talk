@@ -522,50 +522,53 @@ function partnerFormHtml(app) {
   const dr = app.ui.draftPartner || {};
   const rel = RELATIONS.includes(dr.relation) ? dr.relation : '';
   const cal = 'solar';
+  /* v15.1.1 — `상대 추가` 시트(#form-add-person, prefix np)와 겹치지 않는 전용 prefix.
+     폼 안의 ID·data-target·data-seg·data-birth-field·data-leap-seg를 전부 v15np로 맞춘다 */
+  const pf = 'v15np';
   return `<form id="form-v15-add-partner" class="v15-form" autocomplete="off" novalidate>
     <div class="v15-field">
-      <label class="v15-label" for="np-name"><span>상대 이름</span><em>16자까지</em></label>
-      <input class="v15-input" type="text" id="np-name" placeholder="예: 지은" maxlength="16" autocomplete="off"/>
+      <label class="v15-label" for="${pf}-name"><span>상대 이름</span><em>선택 · 16자까지</em></label>
+      <input class="v15-input" type="text" id="${pf}-name" placeholder="예: 지은" maxlength="16" autocomplete="off"/>
     </div>
     <div class="v15-field">
-      <label class="v15-label" for="np-relation"><span>관계</span><em>13종 · 말투가 여기서 갈려요</em></label>
-      ${relationSelectHtml({ value: rel, act: 'relation-select', target: 'np', id: 'np-relation', cls: 'v15-select', placeholder: '관계를 골라 주세요' })}
+      <label class="v15-label" for="${pf}-relation"><span>관계</span><em>13종 · 말투가 여기서 갈려요</em></label>
+      ${relationSelectHtml({ value: rel, act: 'relation-select', target: pf, id: `${pf}-relation`, cls: 'v15-select', placeholder: '관계를 골라 주세요' })}
     </div>
-    <div class="v15-field" data-birth-field="np">
+    <div class="v15-field" data-birth-field="${pf}">
       <div class="v15-label"><span data-cal-label>생년월일</span>
-        <span class="v15-segsm" role="group" aria-label="양력 음력" data-seg="np-cal">
-          <button type="button" data-act="cal" data-target="np" data-value="solar" class="on" aria-pressed="true">양력</button>
-          <button type="button" data-act="cal" data-target="np" data-value="lunar" aria-pressed="false">음력</button>
+        <span class="v15-segsm" role="group" aria-label="양력 음력" data-seg="${pf}-cal">
+          <button type="button" data-act="cal" data-target="${pf}" data-value="solar" class="on" aria-pressed="true">양력</button>
+          <button type="button" data-act="cal" data-target="${pf}" data-value="lunar" aria-pressed="false">음력</button>
         </span>
       </div>
-      <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="np-birth" placeholder="예: 1990.07.02" maxlength="10"/>
-      <span class="v15-segsm" role="group" aria-label="평달 윤달" data-leap-seg="np" hidden>
-        <button type="button" data-act="leap" data-target="np" data-value="0" class="on" aria-pressed="true">평달</button>
-        <button type="button" data-act="leap" data-target="np" data-value="1" aria-pressed="false">윤달</button>
+      <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="${pf}-birth" placeholder="예: 1990.07.02" maxlength="10"/>
+      <span class="v15-segsm" role="group" aria-label="평달 윤달" data-leap-seg="${pf}" hidden>
+        <button type="button" data-act="leap" data-target="${pf}" data-value="0" class="on" aria-pressed="true">평달</button>
+        <button type="button" data-act="leap" data-target="${pf}" data-value="1" aria-pressed="false">윤달</button>
       </span>
-      <input type="hidden" id="np-cal" value="${cal}"/>
-      <input type="hidden" id="np-leap" value="0"/>
-      <p class="birth-note hidden" id="np-cal-note" data-cal-note></p>
+      <input type="hidden" id="${pf}-cal" value="${cal}"/>
+      <input type="hidden" id="${pf}-leap" value="0"/>
+      <p class="birth-note hidden" id="${pf}-cal-note" data-cal-note></p>
     </div>
     <div class="v15-field">
       <div class="v15-label"><span>출생시간</span><em>선택 · 모르면 비워도 돼요</em></div>
       <div class="v15-time">
-        <span class="v15-segsm" role="group" aria-label="오전 오후" data-seg="np-ampm">
-          <button type="button" data-act="ampm" data-target="np" data-value="AM" class="on" aria-pressed="true">오전</button>
-          <button type="button" data-act="ampm" data-target="np" data-value="PM" aria-pressed="false">오후</button>
+        <span class="v15-segsm" role="group" aria-label="오전 오후" data-seg="${pf}-ampm">
+          <button type="button" data-act="ampm" data-target="${pf}" data-value="AM" class="on" aria-pressed="true">오전</button>
+          <button type="button" data-act="ampm" data-target="${pf}" data-value="PM" aria-pressed="false">오후</button>
         </span>
-        <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="np-time" placeholder="예: 0930" maxlength="5"/>
-        <button type="button" class="v15-ghost" data-act="time-none" data-target="np">시간 모름</button>
+        <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="${pf}-time" placeholder="예: 0930" maxlength="5"/>
+        <button type="button" class="v15-ghost" data-act="time-none" data-target="${pf}">시간 모름</button>
       </div>
-      <input type="hidden" id="np-ampm" value="AM"/>
+      <input type="hidden" id="${pf}-ampm" value="AM"/>
     </div>
     <div class="v15-field">
       <div class="v15-label"><span>성별</span><em>필수</em></div>
-      <span class="v15-segsm v15-segsm-wide" role="group" aria-label="성별" data-seg="np">
-        <button type="button" data-act="gender" data-target="np" data-value="F" aria-pressed="false">여성</button>
-        <button type="button" data-act="gender" data-target="np" data-value="M" aria-pressed="false">남성</button>
+      <span class="v15-segsm v15-segsm-wide" role="group" aria-label="성별" data-seg="${pf}">
+        <button type="button" data-act="gender" data-target="${pf}" data-value="F" aria-pressed="false">여성</button>
+        <button type="button" data-act="gender" data-target="${pf}" data-value="M" aria-pressed="false">남성</button>
       </span>
-      <input type="hidden" id="np-gender" value=""/>
+      <input type="hidden" id="${pf}-gender" value=""/>
     </div>
     <button type="submit" class="v15-btn v15-btn-primary v15-btn-lg">케미 보기</button>
   </form>`;

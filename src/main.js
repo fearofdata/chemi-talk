@@ -796,20 +796,24 @@ function render(opts = {}) {
 }
 
 /* ---------------- 폼 값 읽기 ---------------- */
-function readPerson(prefix) {
-  const name = (document.getElementById(`${prefix}-name`)?.value || '').trim();
-  const birthRaw = document.getElementById(`${prefix}-birth`)?.value || '';
-  const timeEl = document.getElementById(`${prefix}-time`);
+/* v15.1.1 — root(제출된 form) 안에서만 찾는다. 문서 전체에서 찾으면 화면에 같이 떠 있는
+   다른 폼의 같은 ID(예: 케미 빈 화면 폼과 `상대 추가` 시트)를 읽어 버린다 */
+function readPerson(prefix, root = document) {
+  const scope = root || document;
+  const q = (id) => scope.querySelector(`#${id}`);
+  const name = (q(`${prefix}-name`)?.value || '').trim();
+  const birthRaw = q(`${prefix}-birth`)?.value || '';
+  const timeEl = q(`${prefix}-time`);
   const timeRaw = timeEl && !timeEl.disabled ? timeEl.value : '';
-  const ampmEl = document.getElementById(`${prefix}-ampm`);
+  const ampmEl = q(`${prefix}-ampm`);
   const ampm = ampmEl?.value === 'PM' ? 'PM' : 'AM';
   /* 성별·관계는 화면에서 고른 값 그대로 — 안 골랐으면 비워 두고 검사에서 걸린다 */
-  const genderEl = document.getElementById(`${prefix}-gender`);
-  const relationEl = document.getElementById(`${prefix}-relation`);
+  const genderEl = q(`${prefix}-gender`);
+  const relationEl = q(`${prefix}-relation`);
   const gender = genderEl ? genderEl.value : 'F';
   const relation = relationEl ? relationEl.value : '친구';
-  const cal = document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar';
-  const leap = cal === 'lunar' && document.getElementById(`${prefix}-leap`)?.value === '1';
+  const cal = q(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar';
+  const leap = cal === 'lunar' && q(`${prefix}-leap`)?.value === '1';
   return {
     name,
     birth: parseBirth(birthRaw),
@@ -879,35 +883,38 @@ async function ensureLunar(p) {
   }
 }
 
-/* 폼 안의 양력 환산 안내를 갱신 */
-function updateBirthNote(prefix) {
-  const noteEl = document.getElementById(`${prefix}-cal-note`);
+/* 폼 안의 양력 환산 안내를 갱신 — v15.1.1 root 스코프 */
+function updateBirthNote(prefix, root = document) {
+  const scope = root || document;
+  const q = (id) => scope.querySelector(`#${id}`);
+  const noteEl = q(`${prefix}-cal-note`);
   if (!noteEl) return;
   const p = {
-    birth: parseBirth(document.getElementById(`${prefix}-birth`)?.value || ''),
-    cal: document.getElementById(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar',
-    leap: document.getElementById(`${prefix}-leap`)?.value === '1',
+    birth: parseBirth(q(`${prefix}-birth`)?.value || ''),
+    cal: q(`${prefix}-cal`)?.value === 'lunar' ? 'lunar' : 'solar',
+    leap: q(`${prefix}-leap`)?.value === '1',
   };
   const txt = p.cal === 'lunar' ? lunarNote(p) : '';
   noteEl.textContent = txt;
   noteEl.classList.toggle('hidden', !txt);
 }
 
-function setCalendar(prefix, cal, leap) {
-  const calEl = document.getElementById(`${prefix}-cal`);
+function setCalendar(prefix, cal, leap, root = document) {
+  const scope = root || document;
+  const calEl = scope.querySelector(`#${prefix}-cal`);
   if (calEl) calEl.value = cal;
-  const leapEl = document.getElementById(`${prefix}-leap`);
+  const leapEl = scope.querySelector(`#${prefix}-leap`);
   if (leapEl) leapEl.value = leap ? '1' : '0';
-  const seg = document.querySelector(`[data-seg="${prefix}-cal"]`);
+  const seg = scope.querySelector(`[data-seg="${prefix}-cal"]`);
   if (seg) seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.value === cal));
-  const leapSeg = document.querySelector(`[data-leap-seg="${prefix}"]`);
+  const leapSeg = scope.querySelector(`[data-leap-seg="${prefix}"]`);
   if (leapSeg) {
     leapSeg.hidden = cal !== 'lunar';
     leapSeg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.value === '1') === Boolean(leap)));
   }
-  const label = document.querySelector(`[data-birth-field="${prefix}"] [data-cal-label]`);
+  const label = scope.querySelector(`[data-birth-field="${prefix}"] [data-cal-label]`);
   if (label) label.textContent = cal === 'lunar' ? '음력 생년월일' : '생년월일';
-  updateBirthNote(prefix);
+  updateBirthNote(prefix, scope);
 }
 
 /* ---------------- 시트 ---------------- */
@@ -1086,21 +1093,23 @@ function stepNext(form) {
   if (!prefix) return;
   const sub = ((step - 1) % 3) + 1;
   const who = prefix === 'me' || prefix === 'em' || prefix === 'hm' || prefix === 'hc' || prefix === 'iv' ? '내' : '상대';
-  /* 내가 아닌 사람은 이름과 관계를 직접 받는다 (내 정보는 비우면 '나') */
-  const needsName = form.id === 'form-add-person' || (form.id === 'form-start-pair' && prefix === 'np');
+  const q = (id) => form.querySelector(`#${id}`);
+  /* v15.1.1 — 상대 이름(별명)은 비워도 된다: 비면 저장 때 '상대'로 채운다. 관계는 상대 쪽이면 필수 */
+  const needsName = form.id === 'form-start-pair' && prefix === 'np';
+  const needsRelation = form.id === 'form-add-person' || (form.id === 'form-start-pair' && prefix === 'np');
   clearFormError(form);
   if (sub === 1) {
-    const name = (document.getElementById(`${prefix}-name`)?.value || '').trim();
+    const name = (q(`${prefix}-name`)?.value || '').trim();
     if (needsName && !name) { formError(form, step, `${who} 이름(별명)을 넣어주세요`, `#${prefix}-name`); return; }
-    if (!document.getElementById(`${prefix}-gender`)?.value) {
+    if (!q(`${prefix}-gender`)?.value) {
       formError(form, step, `${who} 성별을 골라주세요`, `#${prefix}-gender`); return;
     }
-    if (needsName && !document.getElementById(`${prefix}-relation`)?.value) {
+    if (needsRelation && !q(`${prefix}-relation`)?.value) {
       formError(form, step, `${who} 관계를 골라주세요`, `#${prefix}-relation`); return;
     }
   }
   if (sub === 2) {
-    const p = readPerson(prefix);
+    const p = readPerson(prefix, form);
     const check = validatePerson({ ...p, name: p.name || '이름' }, { needName: false, who });
     if (check) { formError(form, step, check, `#${prefix}-birth`); return; }
   }
@@ -1112,7 +1121,7 @@ function sheetAddPersonHtml() {
   return `
     <h2>상대 추가</h2>
     <p class="sub">이름 → 생년월일 → 시간 순서로 넣으면 돼요.</p>
-    ${stepFormHtml({ id: 'form-add-person', prefix: 'np', person: {}, submitLabel: '저장하고 케미 보기', step: 1, withRelation: true })}
+    ${stepFormHtml({ id: 'form-add-person', prefix: 'np', person: {}, submitLabel: '저장하고 케미 보기', step: 1, withRelation: true, needName: false })}
     <div class="divider"></div>
     <p class="small muted" style="margin:0 0 10px">상대 생일을 모르면? 내 초대 링크를 보내면 상대가 직접 넣어요.</p>
     <button class="btn ghost" data-act="copy-invite" data-url="${d.esc(invite)}">초대 링크 복사</button>`;
@@ -1521,7 +1530,7 @@ function mountHome() {
 
 /* 홈 — 내 사주만 넣고 '오늘'로 */
 async function submitHomeMe(form) {
-  const me = readPerson('hm');
+  const me = readPerson('hm', form || document);
   if (!(await ensureLunar(me))) return;
   const err = validatePerson({ ...me, name: me.name || '나' }, { needName: false, who: '내' });
   if (err) { showFormError(form || document.getElementById('form-home-me'), 'hm', err); return; }
@@ -1540,10 +1549,11 @@ async function submitHomeMe(form) {
    (`나 ↻` 뒤에는 상대만 입력, `상대 ↻` 뒤에는 나만 입력) */
 async function submitHomeChemi(form) {
   /* 내 카드가 이미 저장된 요약이면 입력 칸이 없다 — 그때는 저장값을 그대로 쓴다 */
-  const hasMeInputs = Boolean(document.getElementById('hc-birth'));
-  const hasPartnerInputs = Boolean(document.getElementById('hp-birth'));
-  const me = hasMeInputs ? readPerson('hc') : null;
-  const p = hasPartnerInputs ? readPerson('hp') : null;
+  const homeRoot = form || document;
+  const hasMeInputs = Boolean(homeRoot.querySelector('#hc-birth'));
+  const hasPartnerInputs = Boolean(homeRoot.querySelector('#hp-birth'));
+  const me = hasMeInputs ? readPerson('hc', homeRoot) : null;
+  const p = hasPartnerInputs ? readPerson('hp', homeRoot) : null;
   const savedPartnerId = app.state.lastPair?.bId || '';
   const savedPartner = savedPartnerId ? app.state.people.find((x) => x.id === savedPartnerId) : null;
   if (me && !(await ensureLunar(me))) return;
@@ -2108,7 +2118,9 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'gender') {
     const target = el.dataset.target;
-    document.getElementById(`${target}-gender`).value = el.dataset.value;
+    const scope = el.closest('form') || document;
+    const hidden = scope.querySelector(`#${target}-gender`);
+    if (hidden) hidden.value = el.dataset.value;
     el.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
     if (target === 'hp') homeRemember('partner.gender', el.dataset.value);
     else homeSyncPick(target, 'gender', el.dataset.value);
@@ -2118,11 +2130,12 @@ document.addEventListener('click', async (ev) => {
   if (act === 'cal') {
     const target = el.dataset.target;
     const cal = el.dataset.value === 'lunar' ? 'lunar' : 'solar';
-    setCalendar(target, cal, false);
+    const scope = el.closest('form') || document;
+    setCalendar(target, cal, false, scope);
     if (HOME_TWIN[target]) homeSyncPick(target, 'cal', cal);
     else if (target === 'hp') { homeRemember('partner.cal', cal); homeRemember('partner.leap', false); }
     if (cal === 'lunar') {
-      loadLunar().then(() => updateBirthNote(target)).catch(() => {
+      loadLunar().then(() => updateBirthNote(target, scope)).catch(() => {
         d.toast('음력 계산을 불러오지 못했어요 · 연결을 확인해 주세요', { ms: 2800 });
       });
     }
@@ -2132,7 +2145,8 @@ document.addEventListener('click', async (ev) => {
   if (act === 'leap') {
     const target = el.dataset.target;
     const leap = el.dataset.value === '1';
-    setCalendar(target, 'lunar', leap);
+    const scope = el.closest('form') || document;
+    setCalendar(target, 'lunar', leap, scope);
     if (HOME_TWIN[target]) setCalendar(HOME_TWIN[target], 'lunar', leap);
     if (HOME_TWIN[target]) homeRemember('me.leap', leap);
     else if (target === 'hp') homeRemember('partner.leap', leap);
@@ -2171,16 +2185,19 @@ document.addEventListener('click', async (ev) => {
 
   if (act === 'ampm') {
     const target = el.dataset.target;
-    const seg = document.querySelector(`[data-seg="${target}-ampm"]`);
+    const scope = el.closest('form') || document;
+    const seg = scope.querySelector(`[data-seg="${target}-ampm"]`);
     if (seg) seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el));
-    const hidden = document.getElementById(`${target}-ampm`);
+    const hidden = scope.querySelector(`#${target}-ampm`);
     if (hidden) hidden.value = el.dataset.value === 'PM' ? 'PM' : 'AM';
     return;
   }
 
   if (act === 'time-none') {
     const target = el.dataset.target;
-    const input = document.getElementById(`${target}-time`);
+    const scope = el.closest('form') || document;
+    const input = scope.querySelector(`#${target}-time`);
+    if (!input) return;
     input.disabled = !input.disabled;
     if (input.disabled) input.value = '';
     el.textContent = input.disabled ? '시간 입력' : '시간 모름';
@@ -2584,7 +2601,7 @@ document.addEventListener('submit', async (ev) => {
   ev.preventDefault();
 
   if (form.id === 'form-v15-onboard') {
-    const me = readPerson('me');
+    const me = readPerson('me', form);
     if (!(await ensureLunar(me))) return;
     const err = validatePerson({ ...me, name: me.name || '나' }, { needName: false, who: '내' });
     if (err) { showFormError(form, 'me', err); return; }
@@ -2600,10 +2617,10 @@ document.addEventListener('submit', async (ev) => {
   }
 
   if (form.id === 'form-v15-add-partner') {
-    const p = readPerson('np');
+    const p = readPerson('v15np', form);
     if (!(await ensureLunar(p))) return;
-    const err = validatePerson(p, { needRelation: true, who: '상대' });
-    if (err) { showFormError(form, 'np', err); return; }
+    const err = validatePerson({ ...p, name: p.name || '상대' }, { needName: false, needRelation: true, who: '상대' });
+    if (err) { showFormError(form, 'v15np', err); return; }
     const name = p.name || '상대';
     let person = app.state.people.find((x) => x.birth === p.birth && x.name === name && !x.preset);
     if (person) Object.assign(person, { time: p.time, gender: p.gender, relation: p.relation, cal: p.cal, leap: p.leap });
@@ -2627,24 +2644,25 @@ document.addEventListener('submit', async (ev) => {
   if (form.id === 'form-home-chemi') { await submitHomeChemi(form); return; }
 
   if (form.id === 'form-add-person') {
-    const p = readPerson('np');
+    const p = readPerson('np', form);
     if (!(await ensureLunar(p))) return;
-    const err = validatePerson(p, { needRelation: true, who: '상대' });
+    const err = validatePerson({ ...p, name: p.name || '상대' }, { needName: false, needRelation: true, who: '상대' });
     if (err) { showFormError(form, 'np', err); return; }
-    const person = { id: uid(), ...p, preset: null };
+    const name = p.name || '상대';
+    const person = { id: uid(), ...p, name, preset: null };
     app.state.people.push(person);
     app.state.lastPair = { aId: 'me', bId: person.id };
     app.ui.chemiSeg = 'today';
     resetPairCaches();
     save();
     closeSheetTo('chemi', person.id);
-    d.toast(`${p.name} 추가됨`);
+    d.toast(`${name} 추가됨`);
     return;
   }
 
   if (form.id === 'form-edit-person') {
     const id = form.dataset.id;
-    const p = readPerson('ep');
+    const p = readPerson('ep', form);
     if (!(await ensureLunar(p))) return;
     const err = validatePerson(p, { needRelation: true, who: '상대' });
     if (err) { showFormError(form, 'ep', err); return; }
@@ -2659,7 +2677,7 @@ document.addEventListener('submit', async (ev) => {
   }
 
   if (form.id === 'form-edit-me') {
-    const p = readPerson('em');
+    const p = readPerson('em', form);
     if (!(await ensureLunar(p))) return;
     const err = validatePerson({ ...p, name: p.name || '나' }, { needName: false, who: '내' });
     if (err) { showFormError(form, 'em', err); return; }
@@ -2696,7 +2714,7 @@ document.addEventListener('submit', async (ev) => {
   }
 
   if (form.id === 'form-invite') {
-    const p = readPerson('iv');
+    const p = readPerson('iv', form);
     if (!(await ensureLunar(p))) return;
     const err = validatePerson({ ...p, name: p.name || '나' }, { needName: false, who: '내' });
     if (err) { showFormError(form, 'iv', err); return; }
@@ -2719,7 +2737,7 @@ document.addEventListener('change', (ev) => {
   if (!el || !el.dataset) return;
   if (el.dataset.act === 'relation-select') {
     const target = el.dataset.target || '';
-    const hidden = document.getElementById(`${target}-relation`);
+    const hidden = (el.closest('form') || document).querySelector(`#${target}-relation`) || document.getElementById(`${target}-relation`);
     if (hidden) hidden.value = el.value;
     if (target === 'hp') homeRemember('partner.relation', el.value);
     if (el.closest('.pt-home')) scheduleHomePreview();
@@ -2743,18 +2761,18 @@ document.addEventListener('change', (ev) => {
 /* 생년월일이 바뀌면 양력 환산 안내를 바로 갱신 */
 document.addEventListener('change', (ev) => {
   const id = ev.target.id || '';
-  const m = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
+  const m = id.match(/^(me|np|ep|em|iv|hm|hc|hp|v15np)-birth$/);
   if (!m) return;
-  updateBirthNote(m[1]);
+  updateBirthNote(m[1], ev.target.closest('form') || document);
 });
 document.addEventListener('input', (ev) => {
   const id = ev.target.id || '';
-  const m = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
+  const m = id.match(/^(me|np|ep|em|iv|hm|hc|hp|v15np)-birth$/);
   if (!m) return;
   /* 숫자만 받아서 1992.05.14 모양으로 바로 정리한다 */
   const formatted = formatBirthTyping(ev.target.value);
   if (ev.target.value !== formatted) ev.target.value = formatted;
-  updateBirthNote(m[1]);
+  updateBirthNote(m[1], ev.target.closest('form') || document);
 });
 
 /* 홈에서 친 값은 두 패널이 같이 쓴다 */
@@ -2948,7 +2966,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '15.1.0',
+  version: '15.1.1',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

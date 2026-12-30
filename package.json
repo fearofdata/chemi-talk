@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "15.1.0",
-  "description": "SAJU-CHEMI — 3탭 통합(나/오늘/케미) + 단일 세로 스크롤 + 플랫 디자인 · 고유명사 병기 + 자세히 다이어트 (v15.1.0)",
+  "version": "15.1.1",
+  "description": "SAJU-CHEMI — 3탭 통합(나/오늘/케미) + 단일 세로 스크롤 + 플랫 디자인 · 고유명사 병기 + 자세히 다이어트 (v15.1.1)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-why-v1420.mjs && node scripts/test-story-v1421.mjs && node scripts/test-why-v1422.mjs && node scripts/test-close-v1423.mjs && node scripts/test-todaychemi-v1424.mjs && node scripts/test-dedupe-v1425.mjs && node scripts/test-share-v1426.mjs && node scripts/test-share-v1427.mjs && node scripts/test-copy-v1441.mjs && node scripts/test-cache-reset-v1442.mjs && node scripts/test-lucky-v1444.mjs && node scripts/test-today-v1450.mjs && node scripts/test-story-v1460.mjs && node scripts/test-v1510.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-why-v1420.mjs && node scripts/test-story-v1421.mjs && node scripts/test-why-v1422.mjs && node scripts/test-close-v1423.mjs && node scripts/test-todaychemi-v1424.mjs && node scripts/test-dedupe-v1425.mjs && node scripts/test-share-v1426.mjs && node scripts/test-share-v1427.mjs && node scripts/test-copy-v1441.mjs && node scripts/test-cache-reset-v1442.mjs && node scripts/test-lucky-v1444.mjs && node scripts/test-today-v1450.mjs && node scripts/test-story-v1460.mjs && node scripts/test-v1510.mjs && node scripts/test-v1511.mjs",
     "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",

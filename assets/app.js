@@ -9599,7 +9599,7 @@
       return null;
     }
   }
-  var APP_VERSION = "15.1.0";
+  var APP_VERSION = "15.1.1";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -17177,50 +17177,51 @@
     const dr = app2.ui.draftPartner || {};
     const rel = RELATIONS.includes(dr.relation) ? dr.relation : "";
     const cal = "solar";
+    const pf = "v15np";
     return `<form id="form-v15-add-partner" class="v15-form" autocomplete="off" novalidate>
     <div class="v15-field">
-      <label class="v15-label" for="np-name"><span>\uC0C1\uB300 \uC774\uB984</span><em>16\uC790\uAE4C\uC9C0</em></label>
-      <input class="v15-input" type="text" id="np-name" placeholder="\uC608: \uC9C0\uC740" maxlength="16" autocomplete="off"/>
+      <label class="v15-label" for="${pf}-name"><span>\uC0C1\uB300 \uC774\uB984</span><em>\uC120\uD0DD \xB7 16\uC790\uAE4C\uC9C0</em></label>
+      <input class="v15-input" type="text" id="${pf}-name" placeholder="\uC608: \uC9C0\uC740" maxlength="16" autocomplete="off"/>
     </div>
     <div class="v15-field">
-      <label class="v15-label" for="np-relation"><span>\uAD00\uACC4</span><em>13\uC885 \xB7 \uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</em></label>
-      ${relationSelectHtml({ value: rel, act: "relation-select", target: "np", id: "np-relation", cls: "v15-select", placeholder: "\uAD00\uACC4\uB97C \uACE8\uB77C \uC8FC\uC138\uC694" })}
+      <label class="v15-label" for="${pf}-relation"><span>\uAD00\uACC4</span><em>13\uC885 \xB7 \uB9D0\uD22C\uAC00 \uC5EC\uAE30\uC11C \uAC08\uB824\uC694</em></label>
+      ${relationSelectHtml({ value: rel, act: "relation-select", target: pf, id: `${pf}-relation`, cls: "v15-select", placeholder: "\uAD00\uACC4\uB97C \uACE8\uB77C \uC8FC\uC138\uC694" })}
     </div>
-    <div class="v15-field" data-birth-field="np">
+    <div class="v15-field" data-birth-field="${pf}">
       <div class="v15-label"><span data-cal-label>\uC0DD\uB144\uC6D4\uC77C</span>
-        <span class="v15-segsm" role="group" aria-label="\uC591\uB825 \uC74C\uB825" data-seg="np-cal">
-          <button type="button" data-act="cal" data-target="np" data-value="solar" class="on" aria-pressed="true">\uC591\uB825</button>
-          <button type="button" data-act="cal" data-target="np" data-value="lunar" aria-pressed="false">\uC74C\uB825</button>
+        <span class="v15-segsm" role="group" aria-label="\uC591\uB825 \uC74C\uB825" data-seg="${pf}-cal">
+          <button type="button" data-act="cal" data-target="${pf}" data-value="solar" class="on" aria-pressed="true">\uC591\uB825</button>
+          <button type="button" data-act="cal" data-target="${pf}" data-value="lunar" aria-pressed="false">\uC74C\uB825</button>
         </span>
       </div>
-      <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="np-birth" placeholder="\uC608: 1990.07.02" maxlength="10"/>
-      <span class="v15-segsm" role="group" aria-label="\uD3C9\uB2EC \uC724\uB2EC" data-leap-seg="np" hidden>
-        <button type="button" data-act="leap" data-target="np" data-value="0" class="on" aria-pressed="true">\uD3C9\uB2EC</button>
-        <button type="button" data-act="leap" data-target="np" data-value="1" aria-pressed="false">\uC724\uB2EC</button>
+      <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="${pf}-birth" placeholder="\uC608: 1990.07.02" maxlength="10"/>
+      <span class="v15-segsm" role="group" aria-label="\uD3C9\uB2EC \uC724\uB2EC" data-leap-seg="${pf}" hidden>
+        <button type="button" data-act="leap" data-target="${pf}" data-value="0" class="on" aria-pressed="true">\uD3C9\uB2EC</button>
+        <button type="button" data-act="leap" data-target="${pf}" data-value="1" aria-pressed="false">\uC724\uB2EC</button>
       </span>
-      <input type="hidden" id="np-cal" value="${cal}"/>
-      <input type="hidden" id="np-leap" value="0"/>
-      <p class="birth-note hidden" id="np-cal-note" data-cal-note></p>
+      <input type="hidden" id="${pf}-cal" value="${cal}"/>
+      <input type="hidden" id="${pf}-leap" value="0"/>
+      <p class="birth-note hidden" id="${pf}-cal-note" data-cal-note></p>
     </div>
     <div class="v15-field">
       <div class="v15-label"><span>\uCD9C\uC0DD\uC2DC\uAC04</span><em>\uC120\uD0DD \xB7 \uBAA8\uB974\uBA74 \uBE44\uC6CC\uB3C4 \uB3FC\uC694</em></div>
       <div class="v15-time">
-        <span class="v15-segsm" role="group" aria-label="\uC624\uC804 \uC624\uD6C4" data-seg="np-ampm">
-          <button type="button" data-act="ampm" data-target="np" data-value="AM" class="on" aria-pressed="true">\uC624\uC804</button>
-          <button type="button" data-act="ampm" data-target="np" data-value="PM" aria-pressed="false">\uC624\uD6C4</button>
+        <span class="v15-segsm" role="group" aria-label="\uC624\uC804 \uC624\uD6C4" data-seg="${pf}-ampm">
+          <button type="button" data-act="ampm" data-target="${pf}" data-value="AM" class="on" aria-pressed="true">\uC624\uC804</button>
+          <button type="button" data-act="ampm" data-target="${pf}" data-value="PM" aria-pressed="false">\uC624\uD6C4</button>
         </span>
-        <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="np-time" placeholder="\uC608: 0930" maxlength="5"/>
-        <button type="button" class="v15-ghost" data-act="time-none" data-target="np">\uC2DC\uAC04 \uBAA8\uB984</button>
+        <input class="v15-input" type="text" inputmode="numeric" autocomplete="off" id="${pf}-time" placeholder="\uC608: 0930" maxlength="5"/>
+        <button type="button" class="v15-ghost" data-act="time-none" data-target="${pf}">\uC2DC\uAC04 \uBAA8\uB984</button>
       </div>
-      <input type="hidden" id="np-ampm" value="AM"/>
+      <input type="hidden" id="${pf}-ampm" value="AM"/>
     </div>
     <div class="v15-field">
       <div class="v15-label"><span>\uC131\uBCC4</span><em>\uD544\uC218</em></div>
-      <span class="v15-segsm v15-segsm-wide" role="group" aria-label="\uC131\uBCC4" data-seg="np">
-        <button type="button" data-act="gender" data-target="np" data-value="F" aria-pressed="false">\uC5EC\uC131</button>
-        <button type="button" data-act="gender" data-target="np" data-value="M" aria-pressed="false">\uB0A8\uC131</button>
+      <span class="v15-segsm v15-segsm-wide" role="group" aria-label="\uC131\uBCC4" data-seg="${pf}">
+        <button type="button" data-act="gender" data-target="${pf}" data-value="F" aria-pressed="false">\uC5EC\uC131</button>
+        <button type="button" data-act="gender" data-target="${pf}" data-value="M" aria-pressed="false">\uB0A8\uC131</button>
       </span>
-      <input type="hidden" id="np-gender" value=""/>
+      <input type="hidden" id="${pf}-gender" value=""/>
     </div>
     <button type="submit" class="v15-btn v15-btn-primary v15-btn-lg">\uCF00\uBBF8 \uBCF4\uAE30</button>
   </form>`;
@@ -19170,20 +19171,22 @@
       }, 40);
     }
   }
-  function readPerson(prefix) {
+  function readPerson(prefix, root = document) {
     var _a, _b, _c, _d;
-    const name = (((_a = document.getElementById(`${prefix}-name`)) == null ? void 0 : _a.value) || "").trim();
-    const birthRaw = ((_b = document.getElementById(`${prefix}-birth`)) == null ? void 0 : _b.value) || "";
-    const timeEl = document.getElementById(`${prefix}-time`);
+    const scope = root || document;
+    const q3 = (id) => scope.querySelector(`#${id}`);
+    const name = (((_a = q3(`${prefix}-name`)) == null ? void 0 : _a.value) || "").trim();
+    const birthRaw = ((_b = q3(`${prefix}-birth`)) == null ? void 0 : _b.value) || "";
+    const timeEl = q3(`${prefix}-time`);
     const timeRaw = timeEl && !timeEl.disabled ? timeEl.value : "";
-    const ampmEl = document.getElementById(`${prefix}-ampm`);
+    const ampmEl = q3(`${prefix}-ampm`);
     const ampm = (ampmEl == null ? void 0 : ampmEl.value) === "PM" ? "PM" : "AM";
-    const genderEl = document.getElementById(`${prefix}-gender`);
-    const relationEl = document.getElementById(`${prefix}-relation`);
+    const genderEl = q3(`${prefix}-gender`);
+    const relationEl = q3(`${prefix}-relation`);
     const gender = genderEl ? genderEl.value : "F";
     const relation = relationEl ? relationEl.value : "\uCE5C\uAD6C";
-    const cal = ((_c = document.getElementById(`${prefix}-cal`)) == null ? void 0 : _c.value) === "lunar" ? "lunar" : "solar";
-    const leap = cal === "lunar" && ((_d = document.getElementById(`${prefix}-leap`)) == null ? void 0 : _d.value) === "1";
+    const cal = ((_c = q3(`${prefix}-cal`)) == null ? void 0 : _c.value) === "lunar" ? "lunar" : "solar";
+    const leap = cal === "lunar" && ((_d = q3(`${prefix}-leap`)) == null ? void 0 : _d.value) === "1";
     return {
       name,
       birth: parseBirth(birthRaw),
@@ -19244,34 +19247,37 @@
       return false;
     }
   }
-  function updateBirthNote(prefix) {
+  function updateBirthNote(prefix, root = document) {
     var _a, _b, _c;
-    const noteEl = document.getElementById(`${prefix}-cal-note`);
+    const scope = root || document;
+    const q3 = (id) => scope.querySelector(`#${id}`);
+    const noteEl = q3(`${prefix}-cal-note`);
     if (!noteEl) return;
     const p3 = {
-      birth: parseBirth(((_a = document.getElementById(`${prefix}-birth`)) == null ? void 0 : _a.value) || ""),
-      cal: ((_b = document.getElementById(`${prefix}-cal`)) == null ? void 0 : _b.value) === "lunar" ? "lunar" : "solar",
-      leap: ((_c = document.getElementById(`${prefix}-leap`)) == null ? void 0 : _c.value) === "1"
+      birth: parseBirth(((_a = q3(`${prefix}-birth`)) == null ? void 0 : _a.value) || ""),
+      cal: ((_b = q3(`${prefix}-cal`)) == null ? void 0 : _b.value) === "lunar" ? "lunar" : "solar",
+      leap: ((_c = q3(`${prefix}-leap`)) == null ? void 0 : _c.value) === "1"
     };
     const txt = p3.cal === "lunar" ? lunarNote(p3) : "";
     noteEl.textContent = txt;
     noteEl.classList.toggle("hidden", !txt);
   }
-  function setCalendar(prefix, cal, leap) {
-    const calEl = document.getElementById(`${prefix}-cal`);
+  function setCalendar(prefix, cal, leap, root = document) {
+    const scope = root || document;
+    const calEl = scope.querySelector(`#${prefix}-cal`);
     if (calEl) calEl.value = cal;
-    const leapEl = document.getElementById(`${prefix}-leap`);
+    const leapEl = scope.querySelector(`#${prefix}-leap`);
     if (leapEl) leapEl.value = leap ? "1" : "0";
-    const seg = document.querySelector(`[data-seg="${prefix}-cal"]`);
+    const seg = scope.querySelector(`[data-seg="${prefix}-cal"]`);
     if (seg) seg.querySelectorAll("button").forEach((b2) => b2.classList.toggle("on", b2.dataset.value === cal));
-    const leapSeg = document.querySelector(`[data-leap-seg="${prefix}"]`);
+    const leapSeg = scope.querySelector(`[data-leap-seg="${prefix}"]`);
     if (leapSeg) {
       leapSeg.hidden = cal !== "lunar";
       leapSeg.querySelectorAll("button").forEach((b2) => b2.classList.toggle("on", b2.dataset.value === "1" === Boolean(leap)));
     }
-    const label = document.querySelector(`[data-birth-field="${prefix}"] [data-cal-label]`);
+    const label = scope.querySelector(`[data-birth-field="${prefix}"] [data-cal-label]`);
     if (label) label.textContent = cal === "lunar" ? "\uC74C\uB825 \uC0DD\uB144\uC6D4\uC77C" : "\uC0DD\uB144\uC6D4\uC77C";
-    updateBirthNote(prefix);
+    updateBirthNote(prefix, scope);
   }
   var ICON_X = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5 L11.5 11.5 M11.5 2.5 L2.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var sheetOpener = null;
@@ -19431,25 +19437,27 @@
     if (!prefix) return;
     const sub = (step - 1) % 3 + 1;
     const who = prefix === "me" || prefix === "em" || prefix === "hm" || prefix === "hc" || prefix === "iv" ? "\uB0B4" : "\uC0C1\uB300";
-    const needsName = form.id === "form-add-person" || form.id === "form-start-pair" && prefix === "np";
+    const q3 = (id) => form.querySelector(`#${id}`);
+    const needsName = form.id === "form-start-pair" && prefix === "np";
+    const needsRelation = form.id === "form-add-person" || form.id === "form-start-pair" && prefix === "np";
     clearFormError(form);
     if (sub === 1) {
-      const name = (((_a = document.getElementById(`${prefix}-name`)) == null ? void 0 : _a.value) || "").trim();
+      const name = (((_a = q3(`${prefix}-name`)) == null ? void 0 : _a.value) || "").trim();
       if (needsName && !name) {
         formError(form, step, `${who} \uC774\uB984(\uBCC4\uBA85)\uC744 \uB123\uC5B4\uC8FC\uC138\uC694`, `#${prefix}-name`);
         return;
       }
-      if (!((_b = document.getElementById(`${prefix}-gender`)) == null ? void 0 : _b.value)) {
+      if (!((_b = q3(`${prefix}-gender`)) == null ? void 0 : _b.value)) {
         formError(form, step, `${who} \uC131\uBCC4\uC744 \uACE8\uB77C\uC8FC\uC138\uC694`, `#${prefix}-gender`);
         return;
       }
-      if (needsName && !((_c = document.getElementById(`${prefix}-relation`)) == null ? void 0 : _c.value)) {
+      if (needsRelation && !((_c = q3(`${prefix}-relation`)) == null ? void 0 : _c.value)) {
         formError(form, step, `${who} \uAD00\uACC4\uB97C \uACE8\uB77C\uC8FC\uC138\uC694`, `#${prefix}-relation`);
         return;
       }
     }
     if (sub === 2) {
-      const p3 = readPerson(prefix);
+      const p3 = readPerson(prefix, form);
       const check = validatePerson({ ...p3, name: p3.name || "\uC774\uB984" }, { needName: false, who });
       if (check) {
         formError(form, step, check, `#${prefix}-birth`);
@@ -19463,7 +19471,7 @@
     return `
     <h2>\uC0C1\uB300 \uCD94\uAC00</h2>
     <p class="sub">\uC774\uB984 \u2192 \uC0DD\uB144\uC6D4\uC77C \u2192 \uC2DC\uAC04 \uC21C\uC11C\uB85C \uB123\uC73C\uBA74 \uB3FC\uC694.</p>
-    ${stepFormHtml({ id: "form-add-person", prefix: "np", person: {}, submitLabel: "\uC800\uC7A5\uD558\uACE0 \uCF00\uBBF8 \uBCF4\uAE30", step: 1, withRelation: true })}
+    ${stepFormHtml({ id: "form-add-person", prefix: "np", person: {}, submitLabel: "\uC800\uC7A5\uD558\uACE0 \uCF00\uBBF8 \uBCF4\uAE30", step: 1, withRelation: true, needName: false })}
     <div class="divider"></div>
     <p class="small muted" style="margin:0 0 10px">\uC0C1\uB300 \uC0DD\uC77C\uC744 \uBAA8\uB974\uBA74? \uB0B4 \uCD08\uB300 \uB9C1\uD06C\uB97C \uBCF4\uB0B4\uBA74 \uC0C1\uB300\uAC00 \uC9C1\uC811 \uB123\uC5B4\uC694.</p>
     <button class="btn ghost" data-act="copy-invite" data-url="${esc(invite)}">\uCD08\uB300 \uB9C1\uD06C \uBCF5\uC0AC</button>`;
@@ -19774,7 +19782,7 @@ ${pair2.band.line}
     }
   }
   async function submitHomeMe(form) {
-    const me2 = readPerson("hm");
+    const me2 = readPerson("hm", form || document);
     if (!await ensureLunar(me2)) return;
     const err = validatePerson({ ...me2, name: me2.name || "\uB098" }, { needName: false, who: "\uB0B4" });
     if (err) {
@@ -19791,10 +19799,11 @@ ${pair2.band.line}
   }
   async function submitHomeChemi(form) {
     var _a, _b;
-    const hasMeInputs = Boolean(document.getElementById("hc-birth"));
-    const hasPartnerInputs = Boolean(document.getElementById("hp-birth"));
-    const me2 = hasMeInputs ? readPerson("hc") : null;
-    const p3 = hasPartnerInputs ? readPerson("hp") : null;
+    const homeRoot = form || document;
+    const hasMeInputs = Boolean(homeRoot.querySelector("#hc-birth"));
+    const hasPartnerInputs = Boolean(homeRoot.querySelector("#hp-birth"));
+    const me2 = hasMeInputs ? readPerson("hc", homeRoot) : null;
+    const p3 = hasPartnerInputs ? readPerson("hp", homeRoot) : null;
     const savedPartnerId = ((_a = app.state.lastPair) == null ? void 0 : _a.bId) || "";
     const savedPartner = savedPartnerId ? app.state.people.find((x2) => x2.id === savedPartnerId) : null;
     if (me2 && !await ensureLunar(me2)) return;
@@ -20389,7 +20398,9 @@ ${pair2.band.line}
     }
     if (act === "gender") {
       const target = el3.dataset.target;
-      document.getElementById(`${target}-gender`).value = el3.dataset.value;
+      const scope = el3.closest("form") || document;
+      const hidden = scope.querySelector(`#${target}-gender`);
+      if (hidden) hidden.value = el3.dataset.value;
       el3.parentElement.querySelectorAll("button").forEach((b2) => b2.classList.toggle("on", b2 === el3));
       if (target === "hp") homeRemember("partner.gender", el3.dataset.value);
       else homeSyncPick(target, "gender", el3.dataset.value);
@@ -20398,14 +20409,15 @@ ${pair2.band.line}
     if (act === "cal") {
       const target = el3.dataset.target;
       const cal = el3.dataset.value === "lunar" ? "lunar" : "solar";
-      setCalendar(target, cal, false);
+      const scope = el3.closest("form") || document;
+      setCalendar(target, cal, false, scope);
       if (HOME_TWIN[target]) homeSyncPick(target, "cal", cal);
       else if (target === "hp") {
         homeRemember("partner.cal", cal);
         homeRemember("partner.leap", false);
       }
       if (cal === "lunar") {
-        loadLunar().then(() => updateBirthNote(target)).catch(() => {
+        loadLunar().then(() => updateBirthNote(target, scope)).catch(() => {
           toast("\uC74C\uB825 \uACC4\uC0B0\uC744 \uBD88\uB7EC\uC624\uC9C0 \uBABB\uD588\uC5B4\uC694 \xB7 \uC5F0\uACB0\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694", { ms: 2800 });
         });
       }
@@ -20414,7 +20426,8 @@ ${pair2.band.line}
     if (act === "leap") {
       const target = el3.dataset.target;
       const leap = el3.dataset.value === "1";
-      setCalendar(target, "lunar", leap);
+      const scope = el3.closest("form") || document;
+      setCalendar(target, "lunar", leap, scope);
       if (HOME_TWIN[target]) setCalendar(HOME_TWIN[target], "lunar", leap);
       if (HOME_TWIN[target]) homeRemember("me.leap", leap);
       else if (target === "hp") homeRemember("partner.leap", leap);
@@ -20450,15 +20463,18 @@ ${pair2.band.line}
     }
     if (act === "ampm") {
       const target = el3.dataset.target;
-      const seg = document.querySelector(`[data-seg="${target}-ampm"]`);
+      const scope = el3.closest("form") || document;
+      const seg = scope.querySelector(`[data-seg="${target}-ampm"]`);
       if (seg) seg.querySelectorAll("button").forEach((b2) => b2.classList.toggle("on", b2 === el3));
-      const hidden = document.getElementById(`${target}-ampm`);
+      const hidden = scope.querySelector(`#${target}-ampm`);
       if (hidden) hidden.value = el3.dataset.value === "PM" ? "PM" : "AM";
       return;
     }
     if (act === "time-none") {
       const target = el3.dataset.target;
-      const input = document.getElementById(`${target}-time`);
+      const scope = el3.closest("form") || document;
+      const input = scope.querySelector(`#${target}-time`);
+      if (!input) return;
       input.disabled = !input.disabled;
       if (input.disabled) input.value = "";
       el3.textContent = input.disabled ? "\uC2DC\uAC04 \uC785\uB825" : "\uC2DC\uAC04 \uBAA8\uB984";
@@ -20902,7 +20918,7 @@ ${pair2.band.line}
     const form = ev.target;
     ev.preventDefault();
     if (form.id === "form-v15-onboard") {
-      const me2 = readPerson("me");
+      const me2 = readPerson("me", form);
       if (!await ensureLunar(me2)) return;
       const err = validatePerson({ ...me2, name: me2.name || "\uB098" }, { needName: false, who: "\uB0B4" });
       if (err) {
@@ -20920,11 +20936,11 @@ ${pair2.band.line}
       return;
     }
     if (form.id === "form-v15-add-partner") {
-      const p3 = readPerson("np");
+      const p3 = readPerson("v15np", form);
       if (!await ensureLunar(p3)) return;
-      const err = validatePerson(p3, { needRelation: true, who: "\uC0C1\uB300" });
+      const err = validatePerson({ ...p3, name: p3.name || "\uC0C1\uB300" }, { needName: false, needRelation: true, who: "\uC0C1\uB300" });
       if (err) {
-        showFormError(form, "np", err);
+        showFormError(form, "v15np", err);
         return;
       }
       const name = p3.name || "\uC0C1\uB300";
@@ -20953,26 +20969,27 @@ ${pair2.band.line}
       return;
     }
     if (form.id === "form-add-person") {
-      const p3 = readPerson("np");
+      const p3 = readPerson("np", form);
       if (!await ensureLunar(p3)) return;
-      const err = validatePerson(p3, { needRelation: true, who: "\uC0C1\uB300" });
+      const err = validatePerson({ ...p3, name: p3.name || "\uC0C1\uB300" }, { needName: false, needRelation: true, who: "\uC0C1\uB300" });
       if (err) {
         showFormError(form, "np", err);
         return;
       }
-      const person = { id: uid(), ...p3, preset: null };
+      const name = p3.name || "\uC0C1\uB300";
+      const person = { id: uid(), ...p3, name, preset: null };
       app.state.people.push(person);
       app.state.lastPair = { aId: "me", bId: person.id };
       app.ui.chemiSeg = "today";
       resetPairCaches();
       save();
       closeSheetTo("chemi", person.id);
-      toast(`${p3.name} \uCD94\uAC00\uB428`);
+      toast(`${name} \uCD94\uAC00\uB428`);
       return;
     }
     if (form.id === "form-edit-person") {
       const id = form.dataset.id;
-      const p3 = readPerson("ep");
+      const p3 = readPerson("ep", form);
       if (!await ensureLunar(p3)) return;
       const err = validatePerson(p3, { needRelation: true, who: "\uC0C1\uB300" });
       if (err) {
@@ -20989,7 +21006,7 @@ ${pair2.band.line}
       return;
     }
     if (form.id === "form-edit-me") {
-      const p3 = readPerson("em");
+      const p3 = readPerson("em", form);
       if (!await ensureLunar(p3)) return;
       const err = validatePerson({ ...p3, name: p3.name || "\uB098" }, { needName: false, who: "\uB0B4" });
       if (err) {
@@ -21024,7 +21041,7 @@ ${pair2.band.line}
       return;
     }
     if (form.id === "form-invite") {
-      const p3 = readPerson("iv");
+      const p3 = readPerson("iv", form);
       if (!await ensureLunar(p3)) return;
       const err = validatePerson({ ...p3, name: p3.name || "\uB098" }, { needName: false, who: "\uB0B4" });
       if (err) {
@@ -21053,7 +21070,7 @@ ${pair2.band.line}
     if (!el3 || !el3.dataset) return;
     if (el3.dataset.act === "relation-select") {
       const target = el3.dataset.target || "";
-      const hidden = document.getElementById(`${target}-relation`);
+      const hidden = (el3.closest("form") || document).querySelector(`#${target}-relation`) || document.getElementById(`${target}-relation`);
       if (hidden) hidden.value = el3.value;
       if (target === "hp") homeRemember("partner.relation", el3.value);
       if (el3.closest(".pt-home")) scheduleHomePreview();
@@ -21074,17 +21091,17 @@ ${pair2.band.line}
   });
   document.addEventListener("change", (ev) => {
     const id = ev.target.id || "";
-    const m2 = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
+    const m2 = id.match(/^(me|np|ep|em|iv|hm|hc|hp|v15np)-birth$/);
     if (!m2) return;
-    updateBirthNote(m2[1]);
+    updateBirthNote(m2[1], ev.target.closest("form") || document);
   });
   document.addEventListener("input", (ev) => {
     const id = ev.target.id || "";
-    const m2 = id.match(/^(me|np|ep|em|iv|hm|hc|hp)-birth$/);
+    const m2 = id.match(/^(me|np|ep|em|iv|hm|hc|hp|v15np)-birth$/);
     if (!m2) return;
     const formatted = formatBirthTyping(ev.target.value);
     if (ev.target.value !== formatted) ev.target.value = formatted;
-    updateBirthNote(m2[1]);
+    updateBirthNote(m2[1], ev.target.closest("form") || document);
   });
   document.addEventListener("input", (ev) => {
     const el3 = ev.target;
@@ -21310,7 +21327,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "15.1.0",
+    version: "15.1.1",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,
