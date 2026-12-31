@@ -2400,3 +2400,62 @@ html[data-v15="1"] #sheet-root .tghm span { font-family: var(--sans); font-size:
   .v17-radar-svg { width: 148px; }
   .v17-slot-desc { font-size: 10px; }
 }
+
+/* =========================================================================
+   chemi-talk v17.1.0 — 콘텐츠 다양성 개편 (같은 흰 카드·기능색 시스템 위에 얹는다)
+   · 오늘의 테마 운세 6종 (.v171-theme*) — 2열 타일 · 왼쪽 색 띠 없이 상단 점수/상태 배지
+   · 이번 달 좋은 날 · 조심할 날 Top 3 (.v171-daypill*) — 3열 날짜 알약(teal 좋은 날 / coral 조심할 날)
+   · 케미 상황별 한 줄 처방 4종 (.v171-sit*) · 나 주제별 인생 리포트 4종 (.v171-life*)
+   ========================================================================= */
+.v171-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v171-theme { background: var(--tbg, #f8fafc); border-radius: 12px; padding: 10px 10px 11px; min-width: 0; border: 1.5px solid transparent; }
+.v171-theme-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.v171-theme-label { font-size: 12px; font-weight: 800; color: var(--v17-ink); word-break: keep-all; }
+.v171-theme-score { font-size: 17px; font-weight: 900; color: var(--tc, #0d9488); font-variant-numeric: tabular-nums; line-height: 1; flex-shrink: 0; }
+.v171-theme-score small { font-size: 10px; font-weight: 700; color: var(--v17-muted); margin-left: 1px; }
+.v171-theme-state { display: inline-block; margin-top: 5px; font-size: 10.5px; font-weight: 800; color: var(--tc, #0d9488); background: #ffffff; border-radius: 999px; padding: 2px 8px; }
+.v171-theme-bar { margin-top: 6px; height: 5px; border-radius: 999px; background: #ffffff; overflow: hidden; }
+.v171-theme-bar i { display: block; height: 100%; border-radius: 999px; background: var(--tc, #0d9488); }
+.v171-theme-advice { margin-top: 6px; font-size: 11px; line-height: 1.45; color: #4b5563; word-break: keep-all; }
+
+/* 이번 달 Top 3 */
+.v171-top3-k { font-size: 11.5px; font-weight: 800; margin: 12px 0 6px; }
+.v171-sec-head + .v171-top3-k { margin-top: 0; }
+.v171-top3-k.good { color: var(--v17-teal-d); }
+.v171-top3-k.bad { color: var(--v17-coral-d); }
+.v171-top3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.v171-daypill { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 4px 8px; border-radius: 12px; background: #f8fafc; border: 1.5px solid transparent; min-height: 76px; min-width: 0; text-align: center; }
+.v171-daypill.good { background: #f0fdfa; }
+.v171-daypill.bad { background: #fff1f2; }
+.v171-daypill.today { border-color: var(--v17-teal); }
+.v171-daypill-d { font-size: 13px; font-weight: 900; color: var(--v17-ink); font-variant-numeric: tabular-nums; }
+.v171-daypill-d span { font-size: 10px; font-weight: 700; color: var(--v17-muted); margin-left: 2px; }
+.v171-daypill-s { font-size: 16px; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.v171-daypill.good .v171-daypill-s { color: var(--v17-teal-d); }
+.v171-daypill.bad .v171-daypill-s { color: var(--v17-coral-d); }
+.v171-daypill-l { font-style: normal; font-size: 10px; font-weight: 600; color: var(--v17-muted); }
+
+/* 케미 — 상황별 한 줄 처방 */
+.v171-sits { display: flex; flex-direction: column; }
+.v171-sit { padding: 10px 0; border-top: 1px solid #f1f5f9; }
+.v171-sit:first-child { border-top: 0; padding-top: 0; }
+.v171-sit:last-child { padding-bottom: 0; }
+.v171-sit-k { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--v17-ink); }
+.v171-sit-k i { font-style: normal; font-size: 13px; }
+.v171-sit-t { margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: #374151; word-break: keep-all; }
+
+/* 나 — 주제별 인생 리포트 */
+.v171-life { display: flex; flex-direction: column; gap: 9px; }
+.v171-life-item { background: #f8fafc; border-radius: 13px; padding: 12px; min-width: 0; }
+.v171-life-head { display: flex; align-items: center; gap: 6px; }
+.v171-life-head > span[aria-hidden] { font-size: 13px; }
+.v171-life-title { font-size: 11.5px; font-weight: 800; color: var(--v17-teal-d); letter-spacing: .01em; }
+.v171-life-headline { margin-top: 4px; font-size: 14.5px; font-weight: 900; line-height: 1.4; color: var(--v17-ink); word-break: keep-all; }
+.v171-life-body { margin-top: 5px; font-size: 12.5px; line-height: 1.62; color: #374151; word-break: keep-all; overflow-wrap: break-word; }
+.v171-life-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+.v171-life-tags .v17-s-chip { background: #ffffff; font-size: 11px; padding: 5px 9px; }
+
+@media (max-width: 360px) {
+  .v171-theme-advice { font-size: 10.5px; }
+  .v171-daypill-d { font-size: 12px; }
+}

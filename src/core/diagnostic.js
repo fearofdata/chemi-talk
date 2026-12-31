@@ -13,7 +13,7 @@
  *  6) 케미 — 궁합 항목 점수 3개(대화·호흡 / 생활 습관 / 갈등 회복)를 쌍의 실제 값
  *     (score · 아래 글자 관계 · 나를 뜻하는 글자 관계 · 기운 관계 · 열매 기운)으로 계산
  */
-import { computeTodayIljin, GENERATES } from './saju.js';
+import { computeTodayIljin, GENERATES, TEN_GOD_GROUP } from './saju.js';
 import { todayScore } from './todayFortune.js';
 import { FOOD } from '../content/todayHub.js';
 
@@ -22,16 +22,41 @@ const clamp = (n, lo = 30, hi = 97) => Math.max(lo, Math.min(hi, Math.round(n)))
 /* 오행의 수 — 수 1·6, 화 2·7, 목 3·8, 금 4·9, 토 5·10 (전통 배속) */
 export const ELEMENT_NUM = { 수: '1, 6', 화: '2, 7', 목: '3, 8', 금: '4, 9', 토: '5, 10' };
 
-/* 오늘 일진이 내 글자와 만나는 갈래별 보정 (todayScore의 KEY_BASE와 같은 갈래) */
-const KEY_ADJ = {
-  in: { work: 6, cond: 3, people: 2, money: 3 },
-  out: { work: -3, cond: -1, people: 1, money: -2 },
-  same: { work: 2, cond: 0, people: 0, money: 0 },
-  press: { work: -6, cond: -4, people: -3, money: -5 },
-  push: { work: 1, cond: -2, people: -2, money: 4 },
+/* ── v17.1.0 항목별 진단 — 편차 보정 ──────────────────────────
+   v17.0.0 은 네 항목 모두 '오늘 점수 + 작은 보정(±6)'이라 1~2점 차로 뭉쳐 막대 색이 한 가지로 보였다.
+   이제 항목마다 다른 엔진 신호를 넣는다 (v17.0.0 신호에 더해 오늘 위 글자의 십성 갈래·타고난 분포·
+   오늘 기운이 내 빈 기운/넘치는 기운을 채우는지까지). 신호 크기는 항목별로 다르게 잡아,
+   같은 날이라도 '일은 되는데 컨디션은 낮은' 식의 편차가 자연스럽게 드러나게 했다. */
+/* ① 오늘 일진 갈래(relationKey)가 항목마다 다르게 작용하는 폭 */
+const KEY_W = {
+  in: { work: 12, cond: 8, people: 6, money: 2 },
+  out: { work: 4, cond: -6, people: 2, money: -8 },
+  same: { work: 0, cond: 2, people: 0, money: 0 },
+  press: { work: -12, cond: -12, people: -10, money: -10 },
+  push: { work: 4, cond: -4, people: -4, money: 10 },
 };
-/* 아래 글자(일지) 관계 보정 — 12지 서로의 합·충 */
-const BR_ADJ = { 육합: 5, 삼합: 4, 반합: 3, 합: 3, 무관: 0, 해: -2, 파: -3, 형: -4, 충: -6 };
+/* ② 오늘 위 글자가 내게 오는 십성 갈래(비겁/식상/재성/관성/인성) */
+const GOD_W = {
+  비겁: { work: -2, cond: 2, people: 6, money: -8 },
+  식상: { work: 8, cond: -4, people: 8, money: 4 },
+  재성: { work: 4, cond: -2, people: 2, money: 12 },
+  관성: { work: 10, cond: -6, people: 0, money: -4 },
+  인성: { work: 6, cond: 8, people: -4, money: -2 },
+};
+/* ③ 일진 아래 글자와 내 날 글자의 합·충 */
+const BR_W = {
+  육합: { work: 4, cond: 6, people: 10, money: 2 },
+  삼합: { work: 6, cond: 4, people: 8, money: 2 },
+  반합: { work: 4, cond: 3, people: 5, money: 1 },
+  합: { work: 4, cond: 5, people: 8, money: 2 },
+  무관: { work: 0, cond: 0, people: 0, money: 0 },
+  해: { work: -3, cond: -6, people: -8, money: -2 },
+  파: { work: -4, cond: -5, people: -7, money: -4 },
+  형: { work: -5, cond: -7, people: -8, money: -3 },
+  충: { work: -8, cond: -10, people: -12, money: -6 },
+};
+/* 가중치 합을 그대로 다 더하면 상·하한(30·97)에 뭉치는 날이 많아, 90%만 반영해 폭을 정규화한다 */
+const METRIC_GAIN = 0.9;
 
 function addDays(date, n) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
@@ -112,25 +137,39 @@ const clip1 = (text, max = 34) => {
  * @param {Array} points todayFortune.points ([{k,v}])
  * @param {string} tip self.balance.tip
  */
-export function metricOf({ score, key, branchRel, balance, godBars, points, tip }) {
-  const k = KEY_ADJ[key] || KEY_ADJ.same;
-  const br = BR_ADJ[branchRel] ?? 0;
+export function metricOf({ score, key, branchRel, balance, godBars, points, tip, god, todayEl, todayBrEl, me }) {
+  const k = KEY_W[key] || KEY_W.same;
+  const gw = GOD_W[TEN_GOD_GROUP[god] || '비겁'];
+  const bw = BR_W[branchRel] || BR_W.무관;
   const tier = balance?.tier || 'flat';
-  const bot = GOD_ADJ(godBars || []);
+  const g = me?.godCount || {};
+  const n = (x) => Number(g[x] || 0);
+  /* ④ 타고난 분포 — 항목마다 다른 갈래를 본다 */
+  const pan = godBars || [];
+  const godN = (x) => (pan.length ? (pan.find((b) => b.group === x)?.n ?? n(x)) : n(x));
+  const natal = {
+    work: (godN('관성') >= 2 ? 6 : godN('관성') === 0 ? -5 : 0) + (godN('식상') >= 2 ? 4 : 0),
+    cond: tier === 'good' ? 8 : tier === 'low' ? -8 : 0,
+    people: (godN('비겁') >= 3 ? 5 : 0) + (godN('식상') >= 2 ? 4 : 0) - (godN('인성') >= 2 ? 2 : 0),
+    money: (godN('재성') >= 2 ? 8 : godN('재성') === 0 ? -6 : 0) - (godN('비겁') >= 3 ? 6 : 0) + (godN('식상') >= 1 && godN('재성') >= 1 ? 3 : 0),
+  };
+  /* ⑤ 오늘 기운이 내 빈 기운을 채우면 올리고, 넘치는 기운이면 내린다 (컨디션·사람에 반영) */
+  const fills = (todayEl && todayEl === me?.lacking) || (todayBrEl && todayBrEl === me?.lacking) ? 5 : 0;
+  const over = (todayEl && todayEl === me?.dominant) || (todayBrEl && todayBrEl === me?.dominant) ? -4 : 0;
+  const adj = {
+    work: k.work + gw.work + bw.work + natal.work,
+    cond: k.cond + gw.cond + bw.cond + natal.cond + fills + over,
+    people: k.people + gw.people + bw.people + natal.people,
+    money: k.money + gw.money + bw.money + natal.money,
+  };
   const pt = (name) => (points || []).find((x) => String(x.k).includes(name))?.v || '';
   const rows = [
-    { key: 'work', label: '일·집중', score: clamp(score + k.work), note: clip1(pt('일')) },
-    { key: 'cond', label: '컨디션', score: clamp(score + k.cond + Math.round(br * 0.5) + (tier === 'good' ? 3 : tier === 'low' ? -4 : 0)), note: clip1(tip, 30) },
-    { key: 'people', label: '사람', score: clamp(score + k.people + br), note: clip1(pt('사람')) },
-    { key: 'money', label: '돈·소비', score: clamp(score + k.money + Math.round(br * 0.3) + bot), note: clip1(pt('돈')) },
+    { key: 'work', label: '일·집중', score: clamp(score + adj.work * METRIC_GAIN), note: clip1(pt('일')) },
+    { key: 'cond', label: '컨디션', score: clamp(score + adj.cond * METRIC_GAIN), note: clip1(tip, 30) },
+    { key: 'people', label: '사람', score: clamp(score + adj.people * METRIC_GAIN), note: clip1(pt('사람')) },
+    { key: 'money', label: '돈·소비', score: clamp(score + adj.money * METRIC_GAIN), note: clip1(pt('돈')) },
   ];
   return rows.map((r) => ({ ...r, color: scoreColor(r.score) }));
-}
-
-function GOD_ADJ(godBars) {
-  const n = (g) => (godBars.find((b) => b.group === g)?.n ?? 0);
-  const jae = n('재성');
-  return jae >= 2 ? 3 : jae === 0 ? -2 : 0;
 }
 
 /* ── 시간대별 공략 — 갈래(relationKey)마다 서로 다른 짧은 문구 ── */

@@ -2899,6 +2899,12 @@ window.__chemi = {
   },
   calendarData: () => app.calendar,
   calendarDay: () => app.calendarDay,
+  /* v17.1.0 검증용 — 날짜(YYYY-MM-DD) 하나의 하루치(점수·등급·한 줄) */
+  dayInfo: (iso) => {
+    if (!app.me || !iso) return null;
+    const [y, m, dd] = String(iso).split('-').map(Number);
+    return dayOf(app.me, new Date(y, m - 1, dd));
+  },
   pages: () => Array.from(document.querySelectorAll('.page')).map((p) => ({
     no: p.dataset.idx,
     active: p.classList.contains('is-active'),
@@ -2992,7 +2998,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '17.0.0',
+  version: '17.1.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

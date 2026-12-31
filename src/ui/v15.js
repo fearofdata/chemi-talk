@@ -19,7 +19,9 @@
 import { tenGod, branchRelation, godPlain, elementRelationText, ELEMENT_LABEL } from '../core/saju.js';
 import { todayScore } from '../core/todayFortune.js';
 import { dayOf } from '../core/calendarMonth.js';
-import { todaySelfStory, todaySelfSceneDeck, todaySelfDetailDeck, todayHook } from '../core/todayHub.js';
+import { todaySelfStory, todaySelfDetailDeck, todayHook } from '../core/todayHub.js';
+import { themeFortunes, monthTops, situationPrescriptions, lifeReports } from '../core/diversity.js';
+import { THEME_BASIS_NOTE, MONTH_TOP_LABEL, LIFE_META } from '../content/diversity.js';
 import { STEM_IMAGE, RELATION_PLAIN } from '../content/sajuReport.js';
 import { salLabel } from '../content/sajuAdvanced.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
@@ -267,7 +269,6 @@ function todayView(app) {
   const iljin = h.iljinLabel || `${t.stem || ''}${t.branch || ''}일`;
   const lucky = f.lucky || {};
   const story = todaySelfStory(app);
-  const scenes = todaySelfSceneDeck(app);
   const details = todaySelfDetailDeck(app);
   const pts = f.points || [];
   const saju = todaySajuRows(app);
@@ -284,10 +285,16 @@ function todayView(app) {
     godBars: sd.godBars,
     points: pts,
     tip: app.self?.balance?.tip || '',
+    god: tenGod(sd.stem || app.me.dayStem, t.stem),
+    todayEl: t.stemElement,
+    todayBrEl: t.branchElement,
+    me: app.me,
   });
   const slots = slotPlan(h, f);
   const presc = prescriptionOf(app.me, f, t);
   const doneCount = checks.filter((c) => app.checks?.[c.id]).length;
+  const themes = themeFortunes(app);
+  const tops = monthTops(app.me, now);
 
   const topbar = `<header class="v17-top">
     <h1 class="v17-top-t">${es(mdw(now))} · ${es(myName)}님</h1>
@@ -348,6 +355,42 @@ function todayView(app) {
 
   const warn = `<div class="v17-warn" data-v17warn>⚠️ 오늘 피할 것: ${es(h.summary?.mistake || '')}</div>`;
 
+  /* v17.1.0 ② 오늘의 테마 운세 6종 — 테마마다 다른 각도의 조언과 점수·상태 */
+  const themeTint = (score) => (score >= 78 ? '#f0fdfa' : score >= 66 ? '#eff6ff' : score >= 56 ? '#fffbeb' : '#fff1f2');
+  const themeCard = `<section class="v17-card" data-v171themes>
+    <div class="v17-sec-head">
+      <div class="v17-sec-title">오늘의 테마 운세</div>
+      <div class="v17-sec-meta">6가지 주제로 따로 보기</div>
+    </div>
+    <div class="v171-themes">
+      ${themes.map((x) => `<div class="v171-theme" data-theme="${x.key}" data-state="${x.stateKey}" style="--tc:${x.color};--tbg:${themeTint(x.score)}">
+        <div class="v171-theme-top"><span class="v171-theme-label">${x.emoji} ${es(x.label)}</span><span class="v171-theme-score">${x.score}<small>점</small></span></div>
+        <span class="v171-theme-state">${es(x.state)}</span>
+        <div class="v171-theme-bar"><i style="width:${Math.max(6, x.score)}%"></i></div>
+        <div class="v171-theme-advice">${es(x.advice)}</div>
+      </div>`).join('')}
+    </div>
+    <p class="v17-note v17-mt">${es(THEME_BASIS_NOTE)}</p>
+  </section>`;
+
+  /* v17.1.0 ② 이번 달 좋은 날 · 조심할 날 Top 3 — 날짜를 누르면 그날 풀이 시트 */
+  const dayPill = (x, tone) => `<button type="button" class="v171-daypill ${tone}${x.isToday ? ' today' : ''}" data-act="v15-day" data-date="${x.iso}" aria-label="${x.month}월 ${x.day}일 ${es(x.iljin)} ${x.score}점">
+      <span class="v171-daypill-d">${x.month}.${x.day}<span>${WEEK[x.dow]}</span></span>
+      <b class="v171-daypill-s">${x.score}</b>
+      <em class="v171-daypill-l">${x.isToday ? es(MONTH_TOP_LABEL.today) : es(x.iljin)}</em>
+    </button>`;
+  const top3Card = `<section class="v17-card" data-v171month>
+    <div class="v17-sec-head">
+      <div class="v17-sec-title">이번 달 좋은 날 · 조심할 날 Top 3</div>
+      <div class="v17-sec-meta">${tops.month}월</div>
+    </div>
+    <div class="v171-top3-k good">${es(MONTH_TOP_LABEL.good)}</div>
+    <div class="v171-top3" data-top3="good">${tops.good.map((x) => dayPill(x, 'good')).join('')}</div>
+    <div class="v171-top3-k bad">${es(MONTH_TOP_LABEL.bad)}</div>
+    <div class="v171-top3" data-top3="bad">${tops.bad.map((x) => dayPill(x, 'bad')).join('')}</div>
+    <p class="v17-note v17-mt8">${es(MONTH_TOP_LABEL.hint)}</p>
+  </section>`;
+
   /* ── 아래 상세 — 같은 흰 카드로 이어 붙인다 (숨기는 접이식 없음) ── */
 
   const storyCard = `<section class="v17-card" data-v17story>
@@ -360,17 +403,6 @@ function todayView(app) {
     <div class="v17-sub-k">사주 근거</div>
     <p class="v17-p v17-p-sm">${es(saju.lead)}</p>
     <div class="v17-rows v17-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}${row('행운의 자리', [lucky.direction, lucky.place].filter(Boolean).join(' · '))}${row('오늘 결정', `${decMark(dec.code)} ${dec.label}${dec.why ? ` — ${dec.why}` : ''}`)}</div>
-  </section>`;
-
-  const areasCard = `<section class="v17-card" data-v17areas>
-    <div class="v17-sec-head"><div class="v17-sec-title">오늘 일 · 돈 · 사람</div></div>
-    <div class="v17-rows">${pts.map((x) => row(x.k, x.v)).join('')}</div>
-  </section>`;
-
-  const timeCard = `<section class="v17-card" data-v17time>
-    <div class="v17-sec-head"><div class="v17-sec-title">오전 · 오후 · 밤 기분</div><div class="v17-sec-meta">${es(h.golden || '')}</div></div>
-    <div class="v17-rows">${timeRows.map((x) => row(x.k, x.v)).join('')}</div>
-    <button type="button" class="v17-more" data-act="open-flow-sheet">시간대 더 보기 ›</button>
   </section>`;
 
   const checkCard = `<section class="v17-card" data-v17checks data-hub-checklist>
@@ -395,10 +427,9 @@ function todayView(app) {
     </div>
   </section>`;
 
+  /* v17.1.0 — v15 에서 남아 겹치던 `하루 4장면`(장면 4줄)은 걷어내고 `속사정 6가지`만 남긴다 */
   const tipsCard = `<section class="v17-card" data-v17tips>
-    <div class="v17-sec-head"><div class="v17-sec-title">오늘 일상팁 · 하루 4장면</div></div>
-    <div class="v17-taprows">${scenes.map((s) => `<div class="v17-taprow"><b>${es(s.title)}</b><span>${es(s.sub || s.mid || '')}</span></div>`).join('')}</div>
-    <div class="v17-sub-k v17-mt">내 사주 속사정 6가지</div>
+    <div class="v17-sec-head"><div class="v17-sec-title">내 사주 속사정 6가지</div><div class="v17-sec-meta">오늘 하루가 그렇게 된 이유</div></div>
     <div class="v17-taprows">${details.map((s) => `<div class="v17-taprow"><b>${es(s.title)}</b><span>${es(s.teaser)}</span></div>`).join('')}</div>
   </section>`;
 
@@ -407,12 +438,12 @@ function todayView(app) {
   return `${topbar}
     ${hero}
     ${metricCard}
+    ${themeCard}
     ${slotCard}
     ${prescCard}
     ${warn}
+    ${top3Card}
     ${storyCard}
-    ${areasCard}
-    ${timeCard}
     ${checkCard}
     ${tenCard}
     ${nightCard}
@@ -638,11 +669,30 @@ function meView(app) {
     <p class="v17-note v17-mt">계산 기준 · ${es(calcBasis(st))}</p>
   </section>`;
 
+  /* v17.1.0 — 주제별 인생 리포트 4종 */
+  const reps = lifeReports(app);
+  const lifeMeta = Object.fromEntries(LIFE_META.map((m) => [m.key, m]));
+  const lifeCard = `<section class="v17-card" data-v171life>
+    <div class="v17-sec-head">
+      <div class="v17-sec-title">주제별 인생 리포트</div>
+      <div class="v17-sec-meta">사주로 푼 4가지 이야기</div>
+    </div>
+    <div class="v171-life">
+      ${reps.map((x) => `<div class="v171-life-item" data-life="${x.key}">
+        <div class="v171-life-head"><span aria-hidden="true">${lifeMeta[x.key]?.emoji || ''}</span><span class="v171-life-title">${es(lifeMeta[x.key]?.label || x.key)}</span></div>
+        <div class="v171-life-headline">${es(x.headline)}</div>
+        <p class="v171-life-body">${es(x.body)}</p>
+        ${x.tags.length ? `<div class="v171-life-tags">${x.tags.map((tg) => `<span class="v17-s-chip">${es(tg)}</span>`).join('')}</div>` : ''}
+      </div>`).join('')}
+    </div>
+  </section>`;
+
   return `${topbar}
     ${identity}
     ${radarCard}
     ${sinsalCard}
     ${fitFight}
+    ${lifeCard}
     ${daystemCard}
     ${traitsCard}
     ${innerCard}
@@ -836,9 +886,25 @@ function chemiTodayHtml(app, ranked, active) {
 
   const manage = `<button type="button" class="v17-useok" data-act="v15-pair-sheet">사람 · 관계 관리 (관계 바꾸기 · 수정 · 삭제) <span aria-hidden="true">›</span></button>`;
 
+  /* v17.1.0 — 상황별 한 줄 처방 4종 (관계 톤 4가지 × 두 사람 사주 결 3가지) */
+  const sits = situationPrescriptions(app, person, pair);
+  const sitCard = `<section class="v17-card" data-v171sits data-tone="${sits.tone}" data-combo="${sits.combo}">
+    <div class="v17-sec-head">
+      <div class="v17-sec-title">상황별 한 줄 처방</div>
+      <div class="v17-sec-meta">${es(sits.rel)} · ${es(sits.comboTag)}</div>
+    </div>
+    <div class="v171-sits">
+      ${sits.rows.map((r) => `<div class="v171-sit" data-sit="${r.key}">
+        <div class="v171-sit-k"><i aria-hidden="true">${r.icon}</i>${es(r.title)}</div>
+        <div class="v171-sit-t">${es(r.text)}</div>
+      </div>`).join('')}
+    </div>
+  </section>`;
+
   return `${top}
     ${rankCard}
     ${planCard}
+    ${sitCard}
     ${pairScoreCard(pair, app.me, person)}
     ${moreLink}
     ${ctaRow('todayChemi', person.id)}
