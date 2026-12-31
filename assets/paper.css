@@ -1812,3 +1812,170 @@ html[data-v15="1"] #sheet-root .pt-copybox, html[data-v15="1"] #sheet-root .link
 .v15-iconbtn.danger { color: var(--v15-stamp); }
 #sheet-root .v15-select { font-family: var(--sans); letter-spacing: -.01em; }
 #sheet-root .v15-note { font-family: var(--sans); }
+
+/* =========================================================================
+   chemi-talk v16.0.0 — 스토리·장면 중심 에디토리얼 (오늘 / 케미 / 나)
+   · v15.2.0 모노 모눈 노트 다꾸 토큰(모눈 #f5f5f2 · 차콜 #1f2937 · 딥그린 #0f766e ·
+     빨간 도장 #b91c1c · Gaegu 손글씨 · 메모지 #fdf8e6)을 그대로 재사용.
+   · 오늘: SCENE · TODAY 프롤로그 → 세로 시간선 3장면 → 테이프 메모지 → 점선 접이식
+   · 케미: 한 줄 컨트롤 바 → TODAY US 프롤로그 → 2인 대비 카드 → 말풍선 복사
+     → 빨간 취소선 메모 → 점선 접이식
+   · word-break: keep-all 로 `풀/림`, `꼬여/요` 같은 한 글자 줄바꿈 방지.
+   ========================================================================= */
+html[data-v15="1"] {
+  --v16-memo: #fdf8e6;
+  --v16-muted: #6b7280;
+  --v16-teal-soft: #e6f4f1;
+}
+
+/* ── 상단 한 줄 (날짜 · 이름의 오늘 | 일진 · 사주 글자) ────── */
+.v16-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 2px 2px 0; }
+.v16-top-date { font-size: 13px; font-weight: 800; letter-spacing: .01em; color: var(--v15-accent); word-break: keep-all; }
+.v16-top-side { font-size: 12.5px; font-weight: 500; color: var(--v16-muted); white-space: nowrap; }
+
+/* ── 매거진형 프롤로그 — 박스 없이 도장·점수·헤드라인·리드 ──── */
+.v16-prologue { display: flex; flex-direction: column; padding: 2px 2px 18px; border-bottom: 1.5px dashed rgba(31, 41, 55, .22); }
+.v16-pro-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.v16-stamp {
+  flex: 0 0 auto; display: inline-flex; align-items: center; margin-top: 2px;
+  border: 1.5px solid var(--v15-stamp); border-radius: 3px; color: var(--v15-stamp);
+  background: rgba(255, 255, 255, .65); font-size: 10px; font-weight: 900; letter-spacing: .08em;
+  line-height: 1.2; padding: 2px 7px; white-space: nowrap; transform: rotate(-3deg); pointer-events: none;
+}
+.v16-score-badge { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.1; }
+.v16-score-num { font-size: 22px; font-weight: 900; letter-spacing: -.02em; color: var(--v15-ink); font-variant-numeric: tabular-nums; }
+.v16-score-num small { font-size: 12px; font-weight: 800; margin-left: 1px; letter-spacing: 0; }
+.v16-score-sub { margin-top: 2px; font-size: 10.5px; font-weight: 800; color: var(--v15-accent); white-space: nowrap; }
+.v16-score-sub.down { color: var(--v15-stamp); }
+.v16-score-sub.same { color: var(--v16-muted); }
+.v16-headline {
+  margin-top: 8px; font-size: 24px; line-height: 1.32; font-weight: 900; letter-spacing: -.03em;
+  color: var(--v15-ink); word-break: keep-all; overflow-wrap: break-word;
+}
+.v16-headline em { font-style: normal; background: linear-gradient(transparent 58%, rgba(15, 118, 110, .22) 58%); padding: 0 2px; }
+.v16-lead { margin-top: 10px; font-size: 14.5px; line-height: 1.62; color: #374151; word-break: keep-all; overflow-wrap: break-word; }
+.v16-pro-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.v16-me-meta { padding-top: 4px; font-size: 11.5px; font-weight: 700; color: var(--v16-muted); white-space: nowrap; }
+.v16-mt8 { margin-top: 8px; }
+
+/* ── 타임라인 3장면 — 오전 → 피크 → 저녁 ──────────────────── */
+.v16-timeline { position: relative; display: flex; flex-direction: column; gap: 18px; padding: 4px 0 2px 22px; }
+.v16-timeline::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 1.5px; background: rgba(31, 41, 55, .18); }
+.v16-scene { position: relative; }
+.v16-dot {
+  position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; box-sizing: border-box;
+  border-radius: 50%; background: #fff; border: 2px solid var(--v15-ink);
+}
+.v16-scene.peak .v16-dot { background: var(--v15-accent); border-color: var(--v15-accent); box-shadow: 0 0 0 4px rgba(15, 118, 110, .16); }
+.v16-scene-time { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+.v16-scene-hand { font-family: var(--v15-hand); font-size: 16.5px; font-weight: 700; line-height: 1.25; color: var(--v16-muted); }
+.v16-scene.peak .v16-scene-hand { color: var(--v15-accent); }
+.v16-peak-tag {
+  font-family: var(--sans); font-size: 10px; font-weight: 700; line-height: 1.3;
+  background: var(--v15-accent); color: #fff; padding: 2px 7px; border-radius: 99px; white-space: nowrap;
+}
+.v16-scene-text { font-size: 14.5px; line-height: 1.62; color: var(--v15-ink); word-break: keep-all; overflow-wrap: break-word; }
+.v16-scene.peak .v16-scene-card {
+  margin-top: 4px; background: #fff; border: 1.5px solid var(--v15-ink); border-radius: 10px;
+  padding: 11px 13px; box-shadow: 2px 3px 0 rgba(31, 41, 55, .12);
+}
+
+/* ── 테이프 붙은 노란 메모지 — 오늘 딱 하나만 기억하기 ─────── */
+.v16-sticky {
+  position: relative; margin: 22px 0 2px; background: var(--v16-memo);
+  border: 1.5px solid var(--v15-ink); border-radius: 6px; padding: 15px 16px 14px;
+  transform: rotate(-.6deg); box-shadow: 2px 3px 0 rgba(31, 41, 55, .10);
+}
+.v16-sticky-label { font-family: var(--v15-hand); font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--v15-accent); margin-bottom: 4px; }
+.v16-sticky-body { font-size: 14.5px; font-weight: 700; line-height: 1.52; color: var(--v15-ink); word-break: keep-all; overflow-wrap: break-word; }
+.v16-sticky-note { margin-top: 6px; font-family: var(--v15-hand); font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--v15-stamp); word-break: keep-all; }
+
+/* ── 점선 테두리 한 줄 접이식 — 질문 + 열어 보기 ▾ ─────────── */
+details.v16-details { padding: 0; overflow: hidden; background: rgba(255, 255, 255, .55); border: 1.2px dashed rgba(31, 41, 55, .32); border-radius: 8px; box-shadow: none; }
+details.v16-details > .v16-sum { min-height: 46px; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; list-style: none; }
+details.v16-details > .v16-sum::-webkit-details-marker { display: none; }
+.v16-sum-t { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 700; line-height: 1.4; color: var(--v15-ink-3); word-break: keep-all; }
+.v16-sum-r { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--v15-ink-3); white-space: nowrap; }
+.v16-sum-close { display: none; }
+details.v16-details[open] .v16-sum-open { display: none; }
+details.v16-details[open] .v16-sum-close { display: inline; }
+.v16-chev { font-style: normal; font-size: 11px; line-height: 1; display: inline-block; transition: transform .2s ease; }
+details.v16-details[open] .v16-chev { transform: rotate(180deg); }
+.v16-dbody { gap: 16px; }
+.v16-fold-sec { display: flex; flex-direction: column; min-width: 0; }
+.v16-fold-k {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; font-weight: 800; letter-spacing: .01em; color: var(--v15-accent); margin-bottom: 8px;
+}
+.v16-fold-k .v15-handnote { color: var(--v15-pen); }
+
+/* ── 케미 한 줄 컨트롤 바 — 알약(나 × 상대 · 관계 ▾) + 오늘|기본 ── */
+.v16-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
+.v16-pair-pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: 64%; padding: 5px 12px;
+  background: #fff; border: 1.5px solid var(--v15-ink); border-radius: 99px;
+  font-size: 13px; font-weight: 800; color: var(--v15-ink); box-shadow: 2px 2px 0 rgba(31, 41, 55, .10); overflow: hidden;
+}
+.v16-pair-pill b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+.v16-pair-pill .rel { flex: 0 0 auto; font-style: normal; font-weight: 700; color: var(--v15-accent); white-space: nowrap; }
+.v16-pair-pill-empty .rel { color: var(--v15-ink-4); }
+.v16-seg { flex: 0 0 auto; display: inline-flex; background: #fff; border: 1.5px solid var(--v15-ink); border-radius: 99px; overflow: hidden; }
+.v16-seg button { min-height: 34px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: var(--v16-muted); display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.v16-seg button.on { background: var(--v15-ink); color: #fff; font-weight: 800; }
+
+/* ── 2인 대비 카드 — 오늘 나 vs 오늘 상대 ─────────────────── */
+.v16-contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v16-mood { display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1.5px solid var(--v15-ink); border-radius: 10px; padding: 11px 12px; }
+.v16-mood-name { font-size: 11.5px; font-weight: 800; color: var(--v15-accent); margin-bottom: 4px; word-break: keep-all; }
+.v16-mood-line { font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--v15-ink); word-break: keep-all; }
+.v16-mood-hint { margin-top: 4px; font-family: var(--v15-hand); font-size: 15.5px; font-weight: 400; line-height: 1.3; color: var(--v16-muted); word-break: keep-all; overflow-wrap: break-word; }
+
+/* ── 복사 가능한 말풍선 카드 ──────────────────────────────── */
+.v16-say {
+  position: relative; background: #fff; border: 1.5px solid var(--v15-ink); border-radius: 12px;
+  padding: 15px 15px 12px; box-shadow: 2px 3px 0 rgba(31, 41, 55, .12);
+}
+.v16-say-label { font-family: var(--v15-hand); font-size: 16.5px; font-weight: 700; line-height: 1.25; color: var(--v15-accent); margin-bottom: 8px; }
+.v16-bubble {
+  background: var(--v16-teal-soft); border: 1.5px solid var(--v15-accent); border-radius: 14px 14px 14px 3px;
+  padding: 11px 13px; font-size: 14.5px; font-weight: 600; line-height: 1.52; color: var(--v15-ink);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.v16-copy-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.v16-copy-btn {
+  min-height: 34px; padding: 4px 12px; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+  color: var(--v15-accent); background: #fff; border: 1px solid var(--v15-accent); border-radius: 99px;
+}
+.v16-copy-btn.done { background: var(--v15-accent); color: #fff; border-color: var(--v15-accent); }
+
+/* ── 빨간 취소선 메모 — 이 말은 오늘은 참기 ────────────────── */
+.v16-avoid { background: var(--v16-memo); border: 1.5px solid var(--v15-ink); border-radius: 8px; padding: 12px 14px; transform: rotate(.4deg); }
+.v16-avoid-label { font-size: 11.5px; font-weight: 800; color: var(--v15-stamp); margin-bottom: 3px; }
+.v16-avoid-text {
+  font-size: 15px; font-weight: 800; line-height: 1.45; color: #4b5563;
+  text-decoration: line-through; text-decoration-color: var(--v15-stamp); text-decoration-thickness: 2px;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.v16-avoid-why { margin-top: 5px; font-family: var(--v15-hand); font-size: 15.5px; font-weight: 400; line-height: 1.35; color: var(--v15-ink); word-break: keep-all; overflow-wrap: break-word; }
+
+/* ── 기본 궁합 — 같은 에디토리얼 톤 (박스·표 과잉 축소) ─────── */
+.v16-lineblock { display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 0; }
+.v16-line-k { font-size: 16px; font-weight: 900; letter-spacing: -.01em; color: var(--v15-ink); word-break: keep-all; }
+.v16-line-tag {
+  display: inline-flex; align-items: center; margin-left: 4px; padding: 2px 7px; border-radius: 99px;
+  background: var(--v15-accent-soft); border: 1px solid var(--v15-accent-line); color: var(--v15-accent);
+  font-size: 10.5px; font-weight: 800; vertical-align: 2px; white-space: nowrap;
+}
+.v16-line-p { font-size: 14px; line-height: 1.62; color: var(--v15-ink-2); word-break: keep-all; overflow-wrap: break-word; }
+.v16-fitfight { display: flex; flex-direction: column; gap: 12px; padding: 0 2px; }
+.v16-fit { padding: 1px 0 1px 12px; border-left: 3px solid var(--v15-accent); }
+.v16-fit b { display: block; font-size: 11.5px; font-weight: 800; color: var(--v15-accent); margin-bottom: 3px; }
+.v16-fit p { font-size: 14px; line-height: 1.6; color: var(--v15-ink-2); word-break: keep-all; overflow-wrap: break-word; }
+.v16-fit-warn { border-left-color: var(--v15-stamp); }
+.v16-fit-warn b { color: var(--v15-stamp); }
+.v16-remedy { background: #fff; border: 1.5px solid var(--v15-ink); border-radius: 10px; padding: 14px 15px; box-shadow: 2px 3px 0 rgba(31, 41, 55, .10); }
+
+@media (max-width: 360px) {
+  .v16-headline { font-size: 22px; }
+  .v16-score-num { font-size: 20px; }
+}

@@ -7945,6 +7945,42 @@
     const fill2 = (t2) => t2.replace("{iljin}", c2.iljinLabel).replace("{sEl}", el(c2.sEl)).replace("{stem}", c2.me.dayStem || "").replace("{myEl}", el(c2.myEl));
     return `${fill2(c2.pick(STORY_CAUSE[c2.relKey] || STORY_CAUSE.same, "story-cause"))} ${fill2(c2.pick(STORY_SCENE[c2.relKey] || STORY_SCENE.same, "story-scene"))} ${fill2(c2.pick(STORY_CLOSE[c2.relKey] || STORY_CLOSE.same, "story-close"))}`;
   }
+  var TODAY_HOOKS = {
+    in: [
+      "\uBBF8\uB904\uB454 \uC77C\uC774 {{\uC220\uC220 \uD480\uB9AC\uB294}} \uB0A0",
+      "\uBA38\uB9AC\uAC00 \uB9D1\uACE0 {{\uC815\uB9AC\uAC00 \uC798 \uB418\uB294}} \uB0A0",
+      "\uD558\uB098\uB9CC \uB05D\uB0B4\uBA74 {{\uB2E4\uC74C\uC774 \uD3B8\uD574\uC9C0\uB294}} \uB0A0",
+      "\uAE30\uC6B4\uC774 \uC548\uC73C\uB85C \uBAA8\uC5EC {{\uC9D1\uC911\uC774 \uBD99\uB294}} \uB0A0"
+    ],
+    out: [
+      "\uB2E4 \uD574\uC8FC\uACE0 \uB098\uC11C {{\uD63C\uC790 \uD604\uD0C0}} \uC62C \uC218 \uC788\uB294 \uB0A0",
+      "\uC7AC\uC8FC\uAC00 \uC798 \uBCF4\uC5EC\uC11C {{\uBD80\uD0C1\uC774 \uBAB0\uB9AC\uB294}} \uB0A0",
+      "\uC124\uBA85\uD560 \uC77C\uC774 \uB298\uACE0 {{\uB0B4 \uBAAB\uC774 \uBC00\uB9AC\uB294}} \uB0A0",
+      "\uB9D0\uACFC \uC7AC\uC8FC\uAC00 \uBC16\uC73C\uB85C \uB098\uAC00 {{\uC800\uB141\uC5D0 \uD145 \uBE44\uB294}} \uB0A0"
+    ],
+    same: [
+      "\uD3C9\uC18C\uB300\uB85C\uAC00 {{\uC81C\uC77C \uC798 \uD1B5\uD558\uB294}} \uB0A0",
+      "\uD798 \uBE7C\uACE0 \uAC00\uB3C4 {{\uC54C\uC544\uC11C \uAD74\uB7EC\uAC00\uB294}} \uB0A0",
+      "\uCDE8\uD5A5\uC774 \uBE44\uC2B7\uD55C \uC0AC\uB78C\uACFC {{\uB9D0\uC774 \uC798 \uD1B5\uD558\uB294}} \uB0A0",
+      "\uD280\uC9C0\uB3C4 \uAC00\uB77C\uC549\uC9C0\uB3C4 \uC54A\uC740 {{\uACE0\uB978 \uD558\uB8E8}}"
+    ],
+    press: [
+      "\uB9D0\uC774 \uBB34\uAC81\uAC8C \uB4E4\uB824 {{\uD55C \uBC15\uC790 \uB2A6\uCD94\uBA74}} \uC88B\uC740 \uB0A0",
+      "\uACB0\uC815\uC744 \uBBF8\uB8E8\uACE0 {{\uC228 \uACE0\uB974\uBA74}} \uD3B8\uD55C \uB0A0",
+      "\uC791\uC740 \uC77C\uC774 \uD06C\uAC8C \uB290\uAEF4\uC838 {{\uB9D0 \uC544\uB07C\uBA74}} \uC88B\uC740 \uB0A0",
+      "\uB20C\uB9AC\uB294 \uAE30\uC6B4\uC774 \uC640\uC11C {{\uC11C\uB450\uB974\uBA74 \uC9C0\uCE58\uB294}} \uB0A0"
+    ],
+    push: [
+      "\uD55C \uAC1C\uB9CC \uACE8\uB77C \uB05D\uAE4C\uC9C0 \uBC00\uBA74 {{\uC774\uAE30\uB294}} \uB0A0",
+      "\uC870\uAC74\uC740 \uAE00\uB85C \uB0A8\uACA8\uC57C {{\uC548 \uC0C8\uB294}} \uB0A0",
+      "\uB9D0\uB85C \uC774\uAE30\uB824 \uB4E4\uBA74 {{\uC9C0\uB294}} \uB0A0",
+      "\uC560\uB9E4\uD558\uAC8C \uB0A8\uC740 \uC77C \uD558\uB098 {{\uC815\uB9AC\uD558\uAE30 \uC88B\uC740}} \uB0A0"
+    ]
+  };
+  function todayHook(app2) {
+    const c2 = todaySelfCtx(app2);
+    return c2.pick(TODAY_HOOKS[c2.relKey] || TODAY_HOOKS.same, "hook");
+  }
   function todaySelfSceneDeck(app2) {
     var _a, _b, _c;
     const c2 = todaySelfCtx(app2);
@@ -9599,7 +9635,7 @@
       return null;
     }
   }
-  var APP_VERSION = "15.2.0";
+  var APP_VERSION = "16.0.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -13390,11 +13426,11 @@
   function tenGodPanelHtml(sd, key) {
     const p3 = sd && sd.panels ? sd.panels[key] : null;
     if (!p3) return "";
-    const head2 = `<div class="tghead"><span class="tgpill">${es(p3.label)}</span><span class="tgstage">${es(p3.stageText)}</span></div>
+    const head = `<div class="tghead"><span class="tgpill">${es(p3.label)}</span><span class="tgstage">${es(p3.stageText)}</span></div>
     <p class="tglead">${es(p3.lead)}</p>`;
     if (p3.empty) {
       return `<div class="tengod" data-tengod-panel data-pillar="${p3.key}">
-      ${head2}
+      ${head}
       <div class="tgempty">
         <p>\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uB9D0\uB144\xB7\uC18D\uB9C8\uC74C \uC790\uB9AC\uAE4C\uC9C0 \uCC44\uC6CC\uC838\uC694.</p>
         <button type="button" class="btn ghost sm" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uC785\uB825\uD558\uAE30</button>
@@ -13407,7 +13443,7 @@
       <p class="tgdesc">${es(r2.desc)}</p>
       <p class="tgread">${es(r2.read)}</p>
     </div>`).join("");
-    return `<div class="tengod" data-tengod-panel data-pillar="${p3.key}">${head2}<div class="tgrows">${rows2}</div></div>`;
+    return `<div class="tengod" data-tengod-panel data-pillar="${p3.key}">${head}<div class="tgrows">${rows2}</div></div>`;
   }
   function rxItemHtml(app2, it2) {
     if (it2.checks) {
@@ -16625,12 +16661,12 @@
     const inv = app2.invite;
     const done = app2.invitePair;
     const now = app2.todayDate || /* @__PURE__ */ new Date();
-    const head2 = `<div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad24(now.getMonth() + 1)} \xB7 \uCD08\uB300\uC7A5</span></div>`;
+    const head = `<div class="pt-top"><span class="pt-logo-text">SAJU-CHEMI</span><span class="pt-date">${now.getFullYear()}.${pad24(now.getMonth() + 1)} \xB7 \uCD08\uB300\uC7A5</span></div>`;
     if (done) {
       const { pair: pair2 } = done;
       return `<div class="pt-phone"><div class="pt-view on" id="pt-v-invite">
       <div class="pt-home pt-grain">
-        ${head2}
+        ${head}
         <div class="pt-hero">
           <div class="pt-center-h">${es4(pair2.nickname)}</div>
           <div class="pt-sub pt-hero-sub">${es4(pair2.a.name)} \xD7 ${es4(pair2.b.name)} \xB7 ${pair2.score}\uC810 \xB7 ${es4(pair2.band.label)}</div>
@@ -16654,7 +16690,7 @@
     }
     return `<div class="pt-phone"><div class="pt-view on" id="pt-v-invite">
     <div class="pt-home pt-grain">
-      ${head2}
+      ${head}
       <div class="pt-hero">
         <div class="pt-logo-wrap" style="animation:none">
           <div class="pt-logo-box" style="background:var(--pt-earth-bg)">
@@ -16747,11 +16783,11 @@
     return ((_b = (_a = app2.ui) == null ? void 0 : _a.detailsOpen) == null ? void 0 : _b[key]) ? " open" : "";
   };
   var tape2 = (pos = "a") => `<i class="v15-tape v15-tape-${pos}" aria-hidden="true"></i>`;
-  var stamp2 = (text) => `<span class="v15-stamp" aria-hidden="true">${es5(text)}</span>`;
+  var stamp2 = (text) => `<span class="v16-stamp" aria-hidden="true">${es5(text)}</span>`;
+  var hl = (text) => es5(text).replace(/\{\{([\s\S]+?)\}\}/g, "<em>$1</em>");
   function tabbar2(tab) {
     return `<nav class="v15-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${V15_TABS.map(([key, label]) => `<button type="button" role="tab" data-act="tab" data-tab="${key}" class="${tab === key ? "on" : ""}" aria-selected="${tab === key ? "true" : "false"}" aria-current="${tab === key ? "page" : "false"}"><span class="v15-tn">${label}</span></button>`).join("")}</nav>`;
   }
-  var head = (title, sub = "") => `<header class="v15-head"><h1 class="v15-h1">${es5(title)}</h1>${sub ? `<span class="v15-head-sub">${es5(sub)}</span>` : ""}</header>`;
   var row = (k2, v3) => v3 ? `<div class="v15-row"><b>${es5(k2)}</b><span>${es5(v3)}</span></div>` : "";
   function barRow(label, n2, max, color, note = "") {
     const pct = n2 ? Math.max(6, Math.round(n2 / Math.max(1, max) * 100)) : 0;
@@ -16769,6 +16805,9 @@
   }
   function sajuFold(app2, key, inner) {
     return `<details class="v15-card v15-details" data-dkey="${es5(key)}"${detOpen(app2, key)}><summary class="v15-sum"><span>\uC0AC\uC8FC \uD480\uC774</span><i class="v15-chev" aria-hidden="true">\u203A</i></summary><div class="v15-dbody">${inner}</div></details>`;
+  }
+  function storyFold(app2, key, title, inner) {
+    return `<details class="v15-details v16-details" data-dkey="${es5(key)}"${detOpen(app2, key)}><summary class="v15-sum v16-sum"><span class="v16-sum-t">${es5(title)}</span><span class="v16-sum-r"><span class="v16-sum-open">\uC5F4\uC5B4 \uBCF4\uAE30</span><span class="v16-sum-close">\uC811\uAE30</span><i class="v16-chev" aria-hidden="true">\u25BE</i></span></summary><div class="v15-dbody v16-dbody">${inner}</div></details>`;
   }
   function ctaRow(kind) {
     const k2 = ["today", "me", "todayChemi", "chemi"].includes(kind) ? kind : "chemi";
@@ -16895,20 +16934,21 @@
     return `<div class="v15-daystrip">${cells}</div>`;
   }
   function todayView(app2) {
-    var _a, _b, _c, _d, _e2;
-    const h2 = app2.todayHub;
+    var _a, _b, _c, _d, _e2, _f, _g;
+    const h2 = app2.todayHub || {};
     const f2 = app2.todayFortune || {};
     const sd = app2.sajuDetail || {};
     const t2 = app2.today || {};
     const now = app2.todayDate || /* @__PURE__ */ new Date();
     const myName = ((_a = app2.state.me) == null ? void 0 : _a.name) || "\uB098";
-    const checks = ((_c = (((_b = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _b.items) || []).find((i2) => i2.key === "checks")) == null ? void 0 : _c.checks) || [];
-    const timeRows = ((_e2 = (((_d = h2.chapters.find((c2) => c2.key === "day")) == null ? void 0 : _d.items) || []).find((i2) => i2.key === "time")) == null ? void 0 : _e2.rows) || [];
-    const nightItem = (k2) => {
-      var _a2;
-      return (((_a2 = h2.chapters.find((c2) => c2.key === "night")) == null ? void 0 : _a2.items) || []).find((i2) => i2.key === k2) || {};
-    };
-    const dec = h2.summary.decision || {};
+    const chapters = h2.chapters || [];
+    const dayItems = (chapters.find((c2) => c2.key === "day") || {}).items || [];
+    const nightItems = (chapters.find((c2) => c2.key === "night") || {}).items || [];
+    const timeRows = (dayItems.find((i2) => i2.key === "time") || {}).rows || [];
+    const goldenItem = dayItems.find((i2) => i2.key === "golden") || {};
+    const nightItem = (k2) => nightItems.find((i2) => i2.key === k2) || {};
+    const checks = nightItem("checks").checks || [];
+    const dec = ((_b = h2.summary) == null ? void 0 : _b.decision) || {};
     const delta = yesterdayDelta(app2);
     const lucky = f2.lucky || {};
     const story = todaySelfStory(app2);
@@ -16916,108 +16956,104 @@
     const details = todaySelfDetailDeck(app2);
     const pts = f2.points || [];
     const saju = todaySajuRows(app2);
-    const sEl = elLab2(t2.stemElement);
-    const bEl = elLab2(t2.branchElement);
+    const hook = todayHook(app2);
     const iljin = h2.iljinLabel || `${t2.stem || ""}${t2.branch || ""}\uC77C`;
-    const dayP = (sd.pillars || []).find((x2) => x2.isDay) || {};
-    const dayName = `${dayP.stem || ""}${dayP.branch || ""}`;
-    const bite = nightItem("bite");
-    const hero = `<section class="v15-card v15-hero" data-hero="today">
-    ${tape2("a")}
-    <div class="v15-hero-top">
-      <span class="v15-kicker">${es5(mdw(now))} \xB7 \uC624\uB298 \xB7 ${es5(iljin)}</span>
-      ${stamp2("GOOD DAY")}
+    const topbar2 = `<div class="v16-top" data-v16top>
+    <span class="v16-top-date">${es5(mdw(now))} \xB7 ${es5(myName)}\uC758 \uC624\uB298</span>
+    <span class="v16-top-side">${es5(iljin)}</span>
+  </div>`;
+    const prologue = `<section class="v16-prologue" data-v16prologue data-hero="today">
+    <div class="v16-pro-row">
+      ${stamp2("SCENE \xB7 TODAY")}
+      <div class="v16-score-badge">
+        <span class="v16-score-num">${h2.score}<small>\uC810</small></span>
+        ${delta ? `<span class="v16-score-sub ${delta.dir}">${es5(delta.text)}</span>` : ""}
+      </div>
     </div>
-    <div class="v15-score-row">
-      <span class="v15-score">${h2.score}<small>\uC810</small></span>
-      ${delta ? `<span class="v15-delta ${delta.dir}">${es5(delta.text)}</span>` : ""}
-      <span class="v15-pill">${es5(h2.tierWord)}</span>
-    </div>
-    <h2 class="v15-hero-h">${es5(h2.summary.headline || h2.summary.line)}</h2>
-    <p class="v15-hero-sub">${es5(h2.summary.line)}</p>
-    ${h2.golden ? `<p class="v15-memo">\u21B3 ${es5(h2.golden)} \xB7 \uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04 <span aria-hidden="true">\u270E</span></p>` : ""}
-    <div class="v15-hero-foot">
-      <span class="v15-tag">${decMark5(dec.code)} ${es5(dec.label)}</span>
-    </div>
+    <h1 class="v16-headline">${hl(hook)}</h1>
+    <p class="v16-lead">${es5(((_c = h2.summary) == null ? void 0 : _c.headline) || ((_d = h2.summary) == null ? void 0 : _d.line) || "")}</p>
   </section>`;
-    const energyCard = `<section class="v15-card" data-v15energy>
-    <div class="v15-k">\uC624\uB298\uC758 \uAE30\uC6B4</div>
-    <div class="v15-rows">
-      ${row("\uC624\uB298 \uAE30\uC6B4", `${iljin} \xB7 \uC704 ${t2.stem || ""}(${sEl}) \xB7 \uC544\uB798 ${t2.branch || ""}(${bEl})`)}
-      ${row("\uAE30\uC6B4\uC758 \uACB0", f2.elementLine)}
-      ${row("\uC624\uB298 \uACB0\uC815", `${decMark5(dec.code)} ${dec.label}${dec.why ? ` \u2014 ${dec.why}` : ""}`)}
+    const morningText = (timeRows.find((r2) => r2.k === "\uC624\uC804") || {}).v || ((_e2 = scenes[0]) == null ? void 0 : _e2.sub) || "";
+    const nightText = (timeRows.find((r2) => r2.k === "\uBC24") || {}).v || "";
+    const beat = [
+      { key: "am", label: "\uC624\uC804 \xB7 \uD558\uB8E8\uB97C \uC5EC\uB294 \uB54C", text: morningText, peak: false },
+      { key: "peak", label: h2.golden || "\uC624\uB298 \uC81C\uC77C \uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04", text: goldenItem.body || "", peak: true },
+      { key: "pm", label: "\uC800\uB141 \xB7 \uD558\uB8E8\uB97C \uB2EB\uC744 \uB54C", text: nightText, peak: false }
+    ];
+    const timeline = `<section class="v16-timeline" data-v16timeline>${beat.map((s2) => `<div class="v16-scene${s2.peak ? " peak" : ""}" data-scene="${s2.key}">
+      <span class="v16-dot" aria-hidden="true"></span>
+      <div class="v16-scene-time"><span class="v16-scene-hand">${es5(s2.label)}</span>${s2.peak ? '<span class="v16-peak-tag">\uC624\uB298 \uC81C\uC77C \uC798 \uD480\uB9AC\uB294 \uB54C</span>' : ""}</div>
+      ${s2.peak ? `<div class="v16-scene-card"><p class="v16-scene-text">${es5(s2.text)}</p></div>` : `<p class="v16-scene-text">${es5(s2.text)}</p>`}
+    </div>`).join("")}</section>`;
+    const sticky = `<div class="v16-sticky" data-v16sticky>
+    <i class="v15-tape v15-tape-a" aria-hidden="true"></i>
+    <div class="v16-sticky-label">\uC624\uB298 \uB531 \uD558\uB098\uB9CC \uAE30\uC5B5\uD558\uAE30</div>
+    <div class="v16-sticky-body">\u201C${es5(h2.amulet || "")}\u201D \u2014 ${es5(((_f = h2.summary) == null ? void 0 : _f.move) || "")} \xB7 \uACB0\uC815\uC740 ${es5(h2.golden || "")}\uC5D0.</div>
+    <div class="v16-sticky-note">\u203B \uD53C\uD560 \uAC83: ${es5(((_g = h2.summary) == null ? void 0 : _g.mistake) || "")}</div>
+  </div>`;
+    const foldInner = `
+    <div class="v16-fold-sec" data-v15story>
+      <div class="v16-fold-k">\uC624\uB298 \uB0B4 \uD558\uB8E8 \uC804\uCCB4 \uC774\uC57C\uAE30</div>
+      <p class="v15-p">${es5(story)}</p>
+      <div class="v16-fold-k v16-mt8">\uC0AC\uC8FC \uADFC\uAC70</div>
+      <p class="v15-p">${es5(saju.lead)}</p>
+      <div class="v15-rows v16-mt8">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}${row("\uC624\uB298 \uACB0\uC815", `${decMark5(dec.code)} ${dec.label}${dec.why ? ` \u2014 ${dec.why}` : ""}`)}</div>
     </div>
-    <p class="v15-p v15-mt">${f2.elementImage ? `\uC624\uB298 \uAE30\uC6B4\uC740 ${es5(f2.elementImage)} \uAC19\uC740 \uACB0\uC774\uC5D0\uC694. ` : ""}\uC704 \uAE00\uC790 ${es5(t2.stem || "")}(${es5(sEl)})\uC740 \uC624\uB298\uC758 \uAC89, \uC544\uB798 \uAE00\uC790 ${es5(t2.branch || "")}(${es5(bEl)})\uC740 \uC18D\uC774\uACE0, \uC774 \uB450 \uAE00\uC790\uAC00 \uB0B4 \uB0A0 \uAE30\uB465 ${es5(dayName)}${josaPart3(dayName, "\uACFC", "\uC640")} \uB9CC\uB098 \uC624\uB298 \uD558\uB8E8\uC758 \uACF5\uAE30\uAC00 \uB9CC\uB4E4\uC5B4\uC838\uC694.</p>
-  </section>`;
-    const checksCard = `<section class="v15-card v15-checks-card">
-    <div class="v15-k">\uC624\uB298 \uBC14\uB85C \uCC59\uAE38 3\uAC00\uC9C0</div>
-    <div class="v15-checks" data-hub-checklist>
-      ${checks.map((c2, i2) => {
+    <div class="v16-fold-sec">
+      <div class="v16-fold-k">\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24 \uAE30\uBD84</div>
+      <div class="v15-rows">${timeRows.map((x2) => row(x2.k, x2.v)).join("")}</div>
+      <button type="button" class="v15-more v15-more-b" data-act="open-flow-sheet">\uC2DC\uAC04\uB300 \uB354 \uBCF4\uAE30 \u203A</button>
+    </div>
+    <div class="v16-fold-sec" data-v15areas>
+      <div class="v16-fold-k">\uC624\uB298 \uC77C \xB7 \uB3C8 \xB7 \uC0AC\uB78C</div>
+      <div class="v15-rows">${pts.map((x2) => row(x2.k, x2.v)).join("")}</div>
+    </div>
+    <div class="v16-fold-sec" data-v15lucky>
+      <div class="v16-fold-k">\uD589\uC6B4 3\uC885 <span class="v15-handnote">\uC624\uB298 \uCC59\uACA8\uBCF4\uAE30!</span></div>
+      <div class="v15-lucky-grid">
+        <div class="v15-lucky-i"><i class="v15-swatch" style="background:${es5(lucky.colorHex || "#e5e7eb")}"></i><b>\uC0C9</b><span>${es5(lucky.color || "\u2013")}</span></div>
+        <div class="v15-lucky-i"><b>\uBC29\uD5A5</b><span>${es5(lucky.direction || "\u2013")}</span></div>
+        <div class="v15-lucky-i"><b>\uC7A5\uC18C</b><span>${es5(lucky.place || "\u2013")}</span></div>
+      </div>
+      <div class="v15-lucky-time"><b>\uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04</b><span>${es5(h2.golden || "\u2013")}</span></div>
+    </div>
+    <div class="v16-fold-sec">
+      <div class="v16-fold-k">\uC624\uB298 \uBC14\uB85C \uCC59\uAE38 3\uAC00\uC9C0</div>
+      <div class="v15-checks" data-hub-checklist>
+        ${checks.map((c2, i2) => {
       var _a2, _b2;
       return `<button type="button" class="v15-check${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${es5(c2.id)}" aria-pressed="${((_b2 = app2.checks) == null ? void 0 : _b2[c2.id]) ? "true" : "false"}"><i class="v15-num">${i2 + 1}</i><span>${es5(c2.text)}</span></button>`;
     }).join("")}
+      </div>
     </div>
-  </section>`;
-    const timeCard = `<section class="v15-card">
-    <div class="v15-k">\uC624\uC804 \xB7 \uC624\uD6C4 \xB7 \uBC24 \uAE30\uBD84</div>
-    <div class="v15-rows">${timeRows.map((x2) => row(x2.k, x2.v)).join("")}</div>
-    <button type="button" class="v15-more v15-more-b" data-act="open-flow-sheet">\uC2DC\uAC04\uB300 \uB354 \uBCF4\uAE30 \u203A</button>
-  </section>`;
-    const luckyCard = `<section class="v15-card" data-v15lucky>
-    ${tape2("b")}
-    <div class="v15-k v15-krow"><span>\uD589\uC6B4 3\uC885</span><span class="v15-handnote">\uC624\uB298 \uCC59\uACA8\uBCF4\uAE30!</span></div>
-    <div class="v15-lucky-grid">
-      <div class="v15-lucky-i"><i class="v15-swatch" style="background:${es5(lucky.colorHex || "#e5e7eb")}"></i><b>\uC0C9</b><span>${es5(lucky.color || "\u2013")}</span></div>
-      <div class="v15-lucky-i"><b>\uBC29\uD5A5</b><span>${es5(lucky.direction || "\u2013")}</span></div>
-      <div class="v15-lucky-i"><b>\uC7A5\uC18C</b><span>${es5(lucky.place || "\u2013")}</span></div>
+    <div class="v16-fold-sec">
+      <div class="v16-fold-k">\uC7A0\uB4E4\uAE30 \uC804</div>
+      <div class="v15-rows">
+        ${row("\uBE44\uC6B8 \uAC83 \uD558\uB098", nightItem("empty").body)}
+        ${row("\uC7A0\uB4E4\uAE30 \uC804 \uD55C \uC0DD\uAC01", nightItem("night").body)}
+        ${row("\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", nightItem("chance").body)}
+      </div>
     </div>
-    <div class="v15-lucky-time"><b>\uC798 \uD480\uB9AC\uB294 \uC2DC\uAC04</b><span>${es5(h2.golden || "\u2013")}</span></div>
-    <p class="v15-note v15-mt">\uC0C9\uC740 \uAC00\uBC29\xB7\uC637 \uD55C \uC870\uAC01, \uBC29\uD5A5\uC740 \uC549\uB294 \uC790\uB9AC\uB098 \uAC77\uB294 \uAE38, \uC7A5\uC18C\uB294 \uCEE4\uD53C \uD55C \uC794 \uB4E4\uACE0 \uC549\uC744 \uACF3\uC774\uBA74 \uCDA9\uBD84\uD574\uC694.${bite.body ? ` \uAE30\uBD84 \uD480\uB9AC\uB294 \uD55C \uC785 \u2014 ${es5(clip(bite.body, 46))}` : ""}</p>
-  </section>`;
-    const areasCard = `<section class="v15-card" data-v15areas>
-    <div class="v15-k">\uC624\uB298 \uC77C \xB7 \uB3C8 \xB7 \uC0AC\uB78C</div>
-    <div class="v15-rows">${pts.map((x2) => row(x2.k, x2.v)).join("")}</div>
-  </section>`;
-    const storyCard = `<section class="v15-card" data-v15story>
-    <div class="v15-k">\uC624\uB298 \uB0B4 \uD558\uB8E8 \uC804\uCCB4 \uC774\uC57C\uAE30</div>
-    <p class="v15-p">${es5(story)}</p>
-  </section>`;
-    const scenesCard = `<section class="v15-card" data-v15scenes>
-    <div class="v15-k">\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74</div>
-    <div class="v15-taprows">${scenes.map((s2) => listRow(s2.title, s2.sub || s2.mid || "")).join("")}</div>
-  </section>`;
-    const reasonsCard = `<section class="v15-card" data-v15reasons>
-    <div class="v15-k">\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 6\uAC00\uC9C0</div>
-    <div class="v15-taprows">${details.map((s2) => listRow(s2.title, s2.teaser)).join("")}</div>
-  </section>`;
-    const quoteCard = `<section class="v15-card" data-v15quote>
-    <div class="v15-k">\uC624\uB298\uC758 \uD55C\uB9C8\uB514</div>
-    <p class="v15-quote">\u201C${es5(h2.amulet || "")}\u201D</p>
-    <div class="v15-rows v15-mt">
-      ${row("\uBE44\uC6B8 \uAC83 \uD558\uB098", nightItem("empty").body)}
-      ${row("\uC7A0\uB4E4\uAE30 \uC804 \uD55C \uC0DD\uAC01", nightItem("night").body)}
-      ${row("\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", nightItem("chance").body)}
+    <div class="v16-fold-sec" data-v15scenes>
+      <div class="v16-fold-k">\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74</div>
+      <div class="v15-taprows">${scenes.map((s2) => listRow(s2.title, s2.sub || s2.mid || "")).join("")}</div>
     </div>
-  </section>`;
-    const tenDayCard = `<section class="v15-card">
-    <div class="v15-k">\uC55E\uC73C\uB85C 10\uC77C</div>
-    ${tenDayStrip(app2)}
-    <p class="v15-note v15-mt">\u25CB \uC88B\uC740 \uB0A0 \xB7 \u25B3 \uC870\uC2EC\uD560 \uB0A0 \xB7 \uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0 \uD480\uC774\uAC00 \uC5F4\uB824\uC694</p>
-  </section>`;
-    const sajuFoldHtml = sajuFold(app2, "today-saju", `<p class="v15-p">${es5(saju.lead)}</p><div class="v15-rows v15-mt">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>`);
-    return `${head("\uC624\uB298", `${es5(mdw(now))} \xB7 ${es5(myName)}`)}
-    ${hero}
-    ${energyCard}
-    ${checksCard}
-    ${timeCard}
-    ${luckyCard}
-    ${areasCard}
-    ${storyCard}
-    ${scenesCard}
-    ${reasonsCard}
-    ${quoteCard}
-    ${tenDayCard}
-    ${sajuFoldHtml}
+    <div class="v16-fold-sec" data-v15reasons>
+      <div class="v16-fold-k">\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 6\uAC00\uC9C0</div>
+      <div class="v15-taprows">${details.map((s2) => listRow(s2.title, s2.teaser)).join("")}</div>
+    </div>
+    <div class="v16-fold-sec">
+      <div class="v16-fold-k">\uC55E\uC73C\uB85C 10\uC77C</div>
+      ${tenDayStrip(app2)}
+      <p class="v15-note v16-mt8">\u25CB \uC88B\uC740 \uB0A0 \xB7 \u25B3 \uC870\uC2EC\uD560 \uB0A0 \xB7 \uB0A0\uC9DC\uB97C \uB204\uB974\uBA74 \uADF8\uB0A0 \uD480\uC774\uAC00 \uC5F4\uB824\uC694</p>
+    </div>
+    <p class="v15-note">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(app2.state.me || {}))}</p>`;
+    const fold = storyFold(app2, "today-saju", "\uC65C \uC774\uB7F0 \uD558\uB8E8\uAC00 \uB098\uC654\uB294\uC9C0 (\uC0AC\uC8FC \uD480\uC774)", foldInner);
+    return `${topbar2}
+    ${prologue}
+    ${timeline}
+    ${sticky}
+    ${fold}
     ${ctaRow("today")}
     <p class="v15-footnote">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>
     <nav class="v15-seolinks" aria-label="\uC0AC\uC8FC \uAC00\uC774\uB4DC">
@@ -17028,7 +17064,7 @@
     </nav>`;
   }
   function meView(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B, _C;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z;
     const r2 = app2.self || {};
     const sd = app2.sajuDetail || {};
     const st2 = app2.state.me || {};
@@ -17081,25 +17117,27 @@
     const year = sd.year || {};
     const mon = sd.month || {};
     const monPillar = Array.isArray(mon.pillar) ? mon.pillar.join("") : mon.pillar || "";
+    const topbar2 = `<div class="v16-top" data-v16top>
+    <span class="v16-top-date">${es5(st2.name || "\uB098")}\uC758 \uC0AC\uC8FC</span>
+    <span class="v16-top-side">${es5(day.stemHanja || "")}${es5(day.branchHanja || "")} \xB7 ${es5(day.stem || "")}${es5(day.branch || "")}</span>
+  </div>`;
     const profile = `<section class="v15-card v15-profile" data-v15profile>
     <span class="v15-ava" style="background:${EL_BG2[sd.dayElement] || "#eef2f1"}">${es5(initials(st2.name || "\uB098"))}</span>
     <span class="v15-profile-info"><b>${es5(st2.name || "\uB098")}</b><span>${es5(birthLabel(st2))} \xB7 ${st2.gender === "M" ? "\uB0A8\uC131" : "\uC5EC\uC131"} \xB7 ${st2.cal === "lunar" ? "\uC74C\uB825" : "\uC591\uB825"}</span></span>
     <button type="button" class="v15-btn v15-btn-light v15-btn-sm" data-act="open-edit-me">\uC218\uC815</button>
   </section>`;
-    const hero = `<section class="v15-card v15-hero" data-hero="me">
-    ${tape2("a")}
-    <div class="v15-hero-top"><span class="v15-kicker">\uD0C0\uACE0\uB09C \uACB0 \xB7 ${es5(day.stem || "")}${es5(day.branch || "")} \xB7 ${es5(stemImg.image || "")}</span>${stamp2("MY SAJU")}</div>
-    <h2 class="v15-hero-h">${es5(((_f = r2.character) == null ? void 0 : _f.nickname) || "")}</h2>
-    <p class="v15-hero-sub">${es5(((_g = r2.character) == null ? void 0 : _g.fact) || "")}</p>
-    <div class="v15-2box v15-2box-gap">
-      <div class="v15-mini v15-mini-text"><b>\uAC15\uC810</b><span>${es5(((_h = sd.strong) == null ? void 0 : _h.text) || "")}</span></div>
-      <div class="v15-mini v15-mini-text"><b>\uC870\uC2EC</b><span>${es5(((_i = sd.weak) == null ? void 0 : _i.text) || "")}</span></div>
+    const prologue = `<section class="v16-prologue v16-pro-me" data-hero="me" data-v16mepro>
+    <div class="v16-pro-row">
+      ${stamp2("MY SAJU")}
+      <span class="v16-me-meta">${es5(stemImg.image || "")} \uAC19\uC740 \uACB0</span>
     </div>
-    <div class="v15-rows v15-mt">
-      ${row("\uD0C0\uACE0\uB09C \uACB0", (_j = sd.geukguk) == null ? void 0 : _j.plain)}
-      ${row("\uADE0\uD615", (_k = sd.strength) == null ? void 0 : _k.plain)}
+    <h1 class="v16-headline">${es5(((_f = r2.character) == null ? void 0 : _f.nickname) || "")}</h1>
+    <p class="v16-lead">${es5([(_g = r2.character) == null ? void 0 : _g.fact, (_h = sd.geukguk) == null ? void 0 : _h.desc].filter(Boolean).join(" "))}</p>
+    <div class="v16-pro-foot">
+      ${((_i = r2.character) == null ? void 0 : _i.tag) ? `<span class="v15-pill">${es5(r2.character.tag)}</span>` : ""}
+      ${((_j = r2.balance) == null ? void 0 : _j.label) ? `<span class="v15-tag">${es5(r2.balance.label)}</span>` : ""}
+      ${((_k = sd.geukguk) == null ? void 0 : _k.plain) ? `<span class="v15-tag">${es5(sd.geukguk.plain)}</span>` : ""}
     </div>
-    <div class="v15-hero-foot">${((_l = r2.character) == null ? void 0 : _l.tag) ? `<span class="v15-pill">${es5(r2.character.tag)}</span>` : ""}<span class="v15-tag">${es5(((_m = r2.balance) == null ? void 0 : _m.label) || "")}</span></div>
   </section>`;
     const traits = `<section class="v15-card" data-v15traits>
     ${tape2("b")}
@@ -17115,9 +17153,9 @@
     <div class="v15-pillars">${pillarCells}</div>
     <p class="v15-note v15-mt">\uAE30\uB465\uC744 \uB204\uB974\uBA74 \uADF8 \uC790\uB9AC\uC758 \uD480\uC774\uAC00 \uC5F4\uB824\uC694</p>
     <div class="v15-rows v15-mt">
-      ${row("\uD0C0\uACE0\uB09C \uACB0", (_n = sd.geukguk) == null ? void 0 : _n.plain)}
-      ${row("\uADE0\uD615", (_o = sd.strength) == null ? void 0 : _o.plain)}
-      ${row("\uC798 \uB9DE\uB294 \uC77C", fitBits.slice(0, 2).join(" \xB7 ") || ((_p = sd.geukguk) == null ? void 0 : _p.plain))}
+      ${row("\uD0C0\uACE0\uB09C \uACB0", (_l = sd.geukguk) == null ? void 0 : _l.plain)}
+      ${row("\uADE0\uD615", (_m = sd.strength) == null ? void 0 : _m.plain)}
+      ${row("\uC798 \uB9DE\uB294 \uC77C", fitBits.slice(0, 2).join(" \xB7 ") || ((_n = sd.geukguk) == null ? void 0 : _n.plain))}
     </div>
   </section>`;
     const daystemCard = `<section class="v15-card" data-v15daystem>
@@ -17128,7 +17166,6 @@
       ${row("\uAC89\uC73C\uB85C \uBCF4\uC774\uB294 \uB098", sd.dayPoint)}
     </div>
     <p class="v15-p v15-mt">${sd.stemImage ? `${es5(sd.stemImage)}\uCC98\uB7FC ` : ""}${es5(sd.stemVerb || "")} \uCABD\uC73C\uB85C \uC0B6\uC774 \uD750\uB974\uB294 \uC0AC\uB78C\uC774\uC5D0\uC694.</p>
-    <p class="v15-note v15-mt">${es5(((_q = r2.character) == null ? void 0 : _q.fact) || "")}</p>
   </section>`;
     const innerCard = `<section class="v15-card" data-v15inner>
     <div class="v15-k">\uB0B4 \uC548\uC758 4\uAC00\uC9C0 \uC131\uD5A5</div>
@@ -17139,18 +17176,18 @@
     <div class="v15-k">\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC</div>
     <div class="v15-bars">${elBars}</div>
     <div class="v15-rows v15-mt">
-      ${row("\uB109\uB109\uD55C \uAE30\uC6B4", `${((_r = sd.strong) == null ? void 0 : _r.label) || ""} \u2014 ${((_s = sd.strong) == null ? void 0 : _s.text) || ""}`)}
-      ${row("\uBE44\uB294 \uAE30\uC6B4", `${((_t = sd.weak) == null ? void 0 : _t.label) || ""} \u2014 ${((_u = sd.weak) == null ? void 0 : _u.text) || ""}`)}
+      ${row("\uB109\uB109\uD55C \uAE30\uC6B4", `${((_o = sd.strong) == null ? void 0 : _o.label) || ""} \u2014 ${((_p = sd.strong) == null ? void 0 : _p.text) || ""}`)}
+      ${row("\uBE44\uB294 \uAE30\uC6B4", `${((_q = sd.weak) == null ? void 0 : _q.label) || ""} \u2014 ${((_r = sd.weak) == null ? void 0 : _r.text) || ""}`)}
     </div>
     <div class="v15-2box v15-2box-gap">
-      <div class="v15-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_v = sd.yongsin) == null ? void 0 : _v.label) || "")}</span></div>
-      <div class="v15-mini"><b>\uC798 \uB9DE\uB294 \uC77C</b><span>${es5(fitBits[0] || ((_w = sd.geukguk) == null ? void 0 : _w.plain) || "")}</span></div>
+      <div class="v15-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_s = sd.yongsin) == null ? void 0 : _s.label) || "")}</span></div>
+      <div class="v15-mini"><b>\uC798 \uB9DE\uB294 \uC77C</b><span>${es5(fitBits[0] || ((_t = sd.geukguk) == null ? void 0 : _t.plain) || "")}</span></div>
     </div>
-    ${((_x = sd.yongsin) == null ? void 0 : _x.why) ? `<p class="v15-note v15-mt">${es5(sd.yongsin.why)}</p>` : ""}
+    ${((_u = sd.yongsin) == null ? void 0 : _u.why) ? `<p class="v15-note v15-mt">${es5(sd.yongsin.why)}</p>` : ""}
   </section>`;
     const daeunCard = `<section class="v15-card" data-v15daeun>
     <div class="v15-k">10\uB144 \uD070 \uC6B4</div>
-    ${cur ? `<div class="v15-mini v15-mini-text"><b>\uC9C0\uAE08 \uD070 \uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138</b><span>${es5(cur.ganzhi || "")} \xB7 ${es5(godPlain(cur.stemGod))} \uD070 \uC6B4</span><p class="v15-note">${es5(cur.tip || ((_y = sd.strength) == null ? void 0 : _y.desc) || "")}</p></div>` : `<p class="v15-note">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694</p><button type="button" class="v15-more v15-more-b" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30 \u203A</button>`}
+    ${cur ? `<div class="v15-mini v15-mini-text"><b>\uC9C0\uAE08 \uD070 \uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138</b><span>${es5(cur.ganzhi || "")} \xB7 ${es5(godPlain(cur.stemGod))} \uD070 \uC6B4</span><p class="v15-note">${es5(cur.tip || ((_v = sd.strength) == null ? void 0 : _v.desc) || "")}</p></div>` : `<p class="v15-note">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694</p><button type="button" class="v15-more v15-more-b" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30 \u203A</button>`}
     ${daeunChips ? `<div class="v15-chips v15-mt">${daeunChips}</div>` : ""}
     <div class="v15-rows v15-mt">
       ${row(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${year.label || ""}`, clip(year.head || year.body || "", 90))}
@@ -17158,16 +17195,16 @@
     </div>
   </section>`;
     const dayName = `${day.stem || ""}${day.branch || ""}`;
-    const dayWhy = `\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${dayName}${josaPart3(dayName, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab2(day.stemElement)})${josaPart3(elLab2(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab2(day.branchElement)})${josaPart3(elLab2(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_z = sd.strength) == null ? void 0 : _z.plain) || ""}${josaPart3(((_A = sd.strength) == null ? void 0 : _A.plain) || "", "\uC774\uB77C", "\uB77C")} ${((_B = sd.geukguk) == null ? void 0 : _B.plain) || ""}${josaPart3(((_C = sd.geukguk) == null ? void 0 : _C.plain) || "", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`;
+    const dayWhy = `\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${dayName}${josaPart3(dayName, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab2(day.stemElement)})${josaPart3(elLab2(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab2(day.branchElement)})${josaPart3(elLab2(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_w = sd.strength) == null ? void 0 : _w.plain) || ""}${josaPart3(((_x = sd.strength) == null ? void 0 : _x.plain) || "", "\uC774\uB77C", "\uB77C")} ${((_y = sd.geukguk) == null ? void 0 : _y.plain) || ""}${josaPart3(((_z = sd.geukguk) == null ? void 0 : _z.plain) || "", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`;
     const relRows = (sd.relations || []).map((x2) => row(RELATION_PLAIN[x2.type] || x2.type, x2.text)).join("");
     const gm = sd.gongmangStory || {};
     const meSajuInner = `<p class="v15-p">${es5(dayWhy)}</p>
     ${relRows ? `<div class="v15-sec"><div class="v15-k">\uAE30\uB465 \uC0AC\uC774 \uAD00\uACC4</div><div class="v15-rows">${relRows}</div></div>` : ""}
     ${gm.desc ? `<div class="v15-sec"><div class="v15-k">\uC870\uAE08 \uBE44\uC5B4 \uC788\uB294 \uBD80\uBD84</div><p class="v15-p">${es5(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v15-ul">${gm.how.map((x2) => `<li>${es5(x2)}</li>`).join("")}</ul>` : ""}</div>` : ""}
     <p class="v15-note">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>`;
-    return `${head("\uB098", `${es5(st2.name || "\uB098")}\uC758 \uC0AC\uC8FC`)}
+    return `${topbar2}
     ${profile}
-    ${hero}
+    ${prologue}
     ${traits}
     ${pillarsCard}
     ${daystemCard}
@@ -17331,17 +17368,19 @@
     </div>`;
     }).join("");
   }
+  function tempHint(temp) {
+    const s2 = String((temp == null ? void 0 : temp.line) || "");
+    const i2 = s2.indexOf(" \u2014 ");
+    return i2 >= 0 ? s2.slice(i2 + 3).replace(/이에요\.?$/, "").replace(/\.$/, "").trim() : "";
+  }
   function chemiTodayHtml(app2, v3) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const { pair: pair2, a: a2, b: b2, rel, daily, golden, avoidHour, mode } = v3;
     const now = app2.todayDate || /* @__PURE__ */ new Date();
     const sh = daily.scoreShift || {};
-    const deltaText = sh.dir === "up" ? `\uAE30\uBCF8 ${sh.base} \u2192 \uC624\uB298 ${sh.today} \xB7 +${sh.diff}` : sh.dir === "down" ? `\uAE30\uBCF8 ${sh.base} \u2192 \uC624\uB298 ${sh.today} \xB7 ${sh.diff}` : `\uAE30\uBCF8 \uAD81\uD569\uACFC \uBE44\uC2B7`;
-    const acts = [
-      { k: "\uC624\uB298 \uD574\uBCFC \uAC83", v: daily.action || "" },
-      { k: "\uC624\uB298 \uD53C\uD560 \uAC83", v: daily.avoidText || daily.avoidTwo || "" },
-      { k: "\uBA3C\uC800 \uAC74\uB12C \uB9D0", v: daily.opener || "" }
-    ].filter((x2) => x2.v);
+    const diff = Number.isFinite(Number(sh.diff)) ? Number(sh.diff) : 0;
+    const deltaText = diff > 0 ? `\uAE30\uBCF8\uBCF4\uB2E4 +${diff}` : diff < 0 ? `\uAE30\uBCF8\uBCF4\uB2E4 ${diff}` : "\uAE30\uBCF8\uACFC \uBE44\uC2B7";
+    const deltaCls = diff > 0 ? "up" : diff < 0 ? "down" : "same";
     const story = pairDayStory(app2, v3);
     const basicDeck = basicDeckOf(app2, v3, { topic: daily.topic });
     const detailDeck = detailDeckOf(app2, v3);
@@ -17375,75 +17414,98 @@
       if (!n2) return t2;
       return t2.replace(new RegExp(`^${n2}\\s*(\uB2D8\uC740|\uB2D8\uAED8\uB294|\uB2D8\uAED8|\uCABD\uC740|\uCABD \uB9D0\uD22C\uB294)?\\s*`), "");
     };
-    const hero = `<section class="v15-card v15-hero" data-hero="today-us">
-    ${tape2("a")}
-    <div class="v15-hero-top">
-      <span class="v15-kicker">${es5(mdw(now))} \xB7 ${es5(daily.pageLabel || "\uC624\uB298 \uC6B0\uB9AC")} \xB7 ${es5(rel)}</span>
+    const prologue = `<section class="v16-prologue" data-v16uspro data-hero="today-us">
+    <div class="v16-pro-row">
       ${stamp2("TODAY US")}
+      <div class="v16-score-badge">
+        <span class="v16-score-num">${pair2.todayScore}<small>\uC810</small></span>
+        <span class="v16-score-sub ${deltaCls}">${es5(deltaText)}</span>
+      </div>
     </div>
-    <div class="v15-score-row">
-      <span class="v15-score">${pair2.todayScore}<small>\uC810</small></span>
-      <span class="v15-delta ${sh.dir || "same"}">${es5(deltaText)}</span>
-      <span class="v15-pill">${es5(((_a = pair2.todayBand) == null ? void 0 : _a.label) || "")}</span>
-    </div>
-    <h2 class="v15-hero-h">${es5(daily.head)}</h2>
-    <p class="v15-hero-sub">${es5(daily.lineQuote || daily.scoreWhy)}</p>
-    <div class="v15-hero-foot">
-      <span class="v15-tag">${es5(a2.name)} \xD7 ${es5(b2.name)}</span>
-    </div>
+    <h1 class="v16-headline">${es5(daily.head || "")}</h1>
+    <p class="v16-lead">${es5(((_a = daily.tempA) == null ? void 0 : _a.line) || "")} ${es5(((_b = daily.tempB) == null ? void 0 : _b.line) || "")} ${es5(daily.lineQuote || "")}</p>
   </section>`;
-    const actsCard = `<section class="v15-card" data-v15acts>
-    <div class="v15-k">\uC624\uB298 \uBC14\uB85C \uCC59\uAE38 3\uAC00\uC9C0</div>
-    <div class="v15-checks">
-      ${acts.map((x2, i2) => `<div class="v15-check v15-check-ro"><i class="v15-num">${i2 + 1}</i><span><b>${es5(x2.k)}</b> ${es5(x2.v)}</span></div>`).join("")}
+    const contrast = `<div class="v16-contrast" data-v16contrast data-v15states>
+    <div class="v16-mood">
+      <div class="v16-mood-name">\uC624\uB298 ${es5(a2.name)}</div>
+      <div class="v16-mood-line">${es5(((_c = daily.tempA) == null ? void 0 : _c.word) || "")}</div>
+      <div class="v16-mood-hint">${es5(tempHint(daily.tempA))}</div>
     </div>
-  </section>`;
-    const states = `<div class="v15-2box" data-v15states>
-    <div class="v15-mini"><b>\uB0B4 \uC0C1\uD0DC \xB7 ${es5(a2.name)}</b><span>${es5(((_b = daily.tempA) == null ? void 0 : _b.word) || "")}</span><em>${es5(daily.godA || "")}</em></div>
-    <div class="v15-mini"><b>\uC0C1\uB300 \uC0C1\uD0DC \xB7 ${es5(b2.name)}</b><span>${es5(((_c = daily.tempB) == null ? void 0 : _c.word) || "")}</span><em>${es5(daily.godB || "")}</em></div>
+    <div class="v16-mood">
+      <div class="v16-mood-name">\uC624\uB298 ${es5(b2.name)}</div>
+      <div class="v16-mood-line">${es5(((_d = daily.tempB) == null ? void 0 : _d.word) || "")}</div>
+      <div class="v16-mood-hint">${es5(tempHint(daily.tempB))}</div>
+    </div>
   </div>`;
-    const gapCard = `<section class="v15-card" data-v15gap>
-    <div class="v15-k">\uC624\uB298 \uC628\uB3C4\uCC28</div>
-    <div class="v15-rows">
-      ${row("\uC628\uB3C4\uCC28", daily.gapWord)}
-      ${row("\uAE30\uBCF8 \u2192 \uC624\uB298", deltaText)}
-      ${row("\uC88B\uC740 \uB300\uD654 \uC2DC\uAC04", golden || daily.timeLabel)}
-      ${row("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4", daily.bondsText)}
-      ${row("\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", daily.topic)}
-    </div>
-    ${daily.gapLine ? `<p class="v15-p v15-mt">${es5(daily.gapLine)}</p>` : ""}
-    ${daily.scoreWhy ? `<p class="v15-note v15-mt">${es5(daily.scoreWhy)}</p>` : ""}
-  </section>`;
-    const storyCard = `<section class="v15-card" data-v15pairstory>
-    <div class="v15-k">\uC624\uB298 \uB458 \uC0AC\uC774 \uD558\uB8E8 \uC774\uC57C\uAE30</div>
-    <p class="v15-p">${es5(story)}</p>
-  </section>`;
-    const basicCard = `<section class="v15-card" data-v15basic>
-    <div class="v15-k">\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74</div>
-    <div class="v15-taprows">${basicDeck.map((x2) => listRow(x2.title, x2.sub || x2.mid || "")).join("")}</div>
-  </section>`;
-    const reasonCard = `<section class="v15-card" data-v15pairreasons>
-    <div class="v15-k">${es5(familyMetaOf(rel).heading || "\uB458 \uC0AC\uC774 \uC18D\uC0AC\uC815")} 6\uAC00\uC9C0</div>
-    <div class="v15-taprows">${detailDeck.map((x2) => listRow(x2.title, x2.teaser)).join("")}</div>
-  </section>`;
-    const modeCard = `<section class="v15-card" data-v15mode>
-    <div class="v15-k">\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC</div>
-    <div class="v15-chips">${modeTabs.map(([k2, l2]) => `<button type="button" class="v15-chip${mode === k2 ? " on" : ""}" data-act="pair-mode" data-key="${k2}" aria-pressed="${mode === k2}">${l2}</button>`).join("")}</div>
-    <div class="v15-rows v15-mt">
-      ${row(tl.best, golden || daily.planSide)}
-      ${row(tl.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D")}
-      ${modeRows.map((x2) => row(x2.k, x2.v)).join("")}
-    </div>
-    <div class="v15-rows v15-mt">
-      ${row(a2.name, stripSpeaker2(daily.talkA, a2.name))}
-      ${row(b2.name, stripSpeaker2(daily.talkB, b2.name))}
+    const openerText = daily.opener || "";
+    const say = `<section class="v16-say" data-v16say>
+    <i class="v15-tape v15-tape-a" aria-hidden="true"></i>
+    <div class="v16-say-label">\uC624\uB298 \uADF8\uB0E5 \uC774\uB807\uAC8C \uBCF4\uB0B4 \uBCF4\uC138\uC694</div>
+    <div class="v16-bubble">\u201C${es5(openerText)}\u201D</div>
+    <div class="v16-copy-row">
+      <button type="button" class="v16-copy-btn" data-act="copy-opener" data-text="${es5(openerText)}">\uD1A1 \uBB38\uC7A5 \uBCF5\uC0AC</button>
     </div>
   </section>`;
-    const sajuFoldHtml = sajuFold(app2, "chemi-today-saju", `<p class="v15-p">${es5(saju.lead)}</p><div class="v15-rows v15-mt">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>`);
-    return `${hero}${actsCard}${states}${gapCard}${storyCard}${basicCard}${reasonCard}${modeCard}${sajuFoldHtml}${ctaRow("todayChemi")}`;
+    const avoidCard = `<div class="v16-avoid" data-v16avoid>
+    <div class="v16-avoid-label">\uC774 \uB9D0\uC740 \uC624\uB298\uC740 \uCC38\uAE30</div>
+    <div class="v16-avoid-text">${es5(daily.avoidText || daily.avoidTwo || "")}</div>
+    <div class="v16-avoid-why">\u2192 ${es5(daily.caution || "")}</div>
+  </div>`;
+    const foldInner = `
+    <div class="v16-fold-sec">
+      <div class="v16-fold-k">\uC0AC\uC8FC \uADFC\uAC70</div>
+      <p class="v15-p">${es5(saju.lead)}</p>
+      <div class="v15-rows v16-mt8">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>
+    </div>
+    <div class="v16-fold-sec" data-v15gap>
+      <div class="v16-fold-k">\uC624\uB298 \uB458\uC758 \uACF5\uAE30</div>
+      <div class="v15-rows">
+        ${row("\uC628\uB3C4\uCC28", daily.gapWord)}
+        ${row("\uAE30\uBCF8 \u2192 \uC624\uB298", sh.dir === "up" ? `\uAE30\uBCF8 ${sh.base} \u2192 \uC624\uB298 ${sh.today} (+${sh.diff})` : sh.dir === "down" ? `\uAE30\uBCF8 ${sh.base} \u2192 \uC624\uB298 ${sh.today} (${sh.diff})` : "\uAE30\uBCF8 \uAD81\uD569\uACFC \uBE44\uC2B7")}
+        ${row("\uC88B\uC740 \uB300\uD654 \uC2DC\uAC04", golden || daily.timeLabel)}
+        ${row("\uC624\uB298 \uB458\uC758 \uAE30\uC6B4", daily.bondsText)}
+        ${row("\uC624\uB298\uC758 \uB300\uD654 \uC8FC\uC81C", daily.topic)}
+      </div>
+      ${daily.gapLine ? `<p class="v15-p v16-mt8">${es5(daily.gapLine)}</p>` : ""}
+      ${daily.scoreWhy ? `<p class="v15-note v16-mt8">${es5(daily.scoreWhy)}</p>` : ""}
+    </div>
+    <div class="v16-fold-sec" data-v15acts>
+      <div class="v16-fold-k">\uC624\uB298 \uC774\uB807\uAC8C \uD574\uBCF4\uAE30</div>
+      <div class="v15-rows">
+        ${row("\uC624\uB298 \uD574\uBCFC \uAC83", daily.action)}
+        ${row("\uD55C \uAC00\uC9C0 \uB354", daily.action2)}
+      </div>
+    </div>
+    <div class="v16-fold-sec" data-v15mode>
+      <div class="v16-fold-k">\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC</div>
+      <div class="v15-chips">${modeTabs.map(([k2, l2]) => `<button type="button" class="v15-chip${mode === k2 ? " on" : ""}" data-act="pair-mode" data-key="${k2}" aria-pressed="${mode === k2}">${l2}</button>`).join("")}</div>
+      <div class="v15-rows v16-mt8">
+        ${row(tl.best, golden || daily.planSide)}
+        ${row(tl.worst, avoidHour || "\uAE38\uAC8C \uBD99\uB294 \uC57D\uC18D")}
+        ${modeRows.map((x2) => row(x2.k, x2.v)).join("")}
+      </div>
+      <div class="v15-rows v16-mt8">
+        ${row(a2.name, stripSpeaker2(daily.talkA, a2.name))}
+        ${row(b2.name, stripSpeaker2(daily.talkB, b2.name))}
+      </div>
+    </div>
+    <div class="v16-fold-sec" data-v15basic>
+      <div class="v16-fold-k">\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74</div>
+      <div class="v15-taprows">${basicDeck.map((x2) => listRow(x2.title, x2.sub || x2.mid || "")).join("")}</div>
+    </div>
+    <div class="v16-fold-sec" data-v15pairreasons>
+      <div class="v16-fold-k">${es5(familyMetaOf(rel).heading || "\uB458 \uC0AC\uC774 \uC18D\uC0AC\uC815")} 6\uAC00\uC9C0</div>
+      <div class="v15-taprows">${detailDeck.map((x2) => listRow(x2.title, x2.teaser)).join("")}</div>
+    </div>
+    <div class="v16-fold-sec" data-v15pairstory>
+      <div class="v16-fold-k">\uC624\uB298 \uB458 \uC0AC\uC774 \uD558\uB8E8 \uC774\uC57C\uAE30</div>
+      <p class="v15-p">${es5(story)}</p>
+    </div>`;
+    const fold = storyFold(app2, "chemi-today-saju", "\uC65C \uC624\uB298 \uB458\uC774 \uC774\uB7F0 \uACF5\uAE30\uC778\uC9C0 (\uC0AC\uC8FC \uD480\uC774)", foldInner);
+    return `${prologue}${contrast}${say}${avoidCard}${fold}${ctaRow("todayChemi")}`;
   }
   function chemiBaseHtml(app2, v3) {
-    var _a, _b, _c;
+    var _a;
     const { pair: pair2, a: a2, b: b2, rel, fitPoint, point, fightPoint, rem, voice, origin, meet, roleLine } = v3;
     const tags2 = [
       `${a2.dayStem}${elLab2(a2.dayElement)}`,
@@ -17461,65 +17523,69 @@
     ].filter((x2) => x2[1]);
     const oneLine = voiceLabelFor(rel, pair2.score) || pair2.tag || "";
     const fill2 = ((origin == null ? void 0 : origin.fill) || []).filter(Boolean);
-    const hero = `<section class="v15-card v15-hero" data-hero="base">
-    ${tape2("a")}
-    <div class="v15-hero-top">
-      <span class="v15-kicker">${es5(a2.name)} \xD7 ${es5(b2.name)} \xB7 ${es5(rel)} \xB7 \uAE30\uBCF8 \uAD81\uD569</span>
+    const prologue = `<section class="v16-prologue" data-v16basepro data-hero="base">
+    <div class="v16-pro-row">
       ${stamp2("CHEMI")}
+      <div class="v16-score-badge">
+        <span class="v16-score-num">${pair2.score}<small>\uC810</small></span>
+        <span class="v16-score-sub same">\uAE30\uBCF8 \uAD81\uD569 \xB7 ${es5(pair2.band.label)}</span>
+      </div>
     </div>
-    <div class="v15-score-row">
-      <span class="v15-score">${pair2.score}<small>\uC810</small></span>
-      ${pair2.score >= 80 ? '<span class="v15-delta up">\uC544\uC8FC \uC798 \uB9DE\uB294 \uC0AC\uC774</span>' : ""}
-      <span class="v15-pill">${es5(pair2.band.label)}</span>
-    </div>
-    <h2 class="v15-hero-h">${es5(pair2.nickname || pair2.band.label)}</h2>
-    <p class="v15-hero-sub">${es5(pair2.band.line)}</p>
-    <div class="v15-hero-foot">
-      <span class="v15-tag">${es5(((_b = pair2.how) == null ? void 0 : _b.badge) || ((_c = pair2.how) == null ? void 0 : _c.label) || "")}</span>
-    </div>
-    <div class="v15-chips v15-mt">${tags2.map((t2) => `<span class="v15-chip">#${es5(t2)}</span>`).join("")}</div>
+    <h1 class="v16-headline">${es5(pair2.nickname || pair2.band.label)}</h1>
+    <p class="v16-lead">${es5(pair2.band.line || "")}</p>
+    <div class="v15-chips v16-mt8">${tags2.map((t2) => `<span class="v15-chip">#${es5(t2)}</span>`).join("")}</div>
   </section>`;
-    const fitFight = `<div class="v15-2box" data-v15fitfight>
-    <div class="v15-mini v15-mini-text v15-mini-good"><b>\uC798 \uB9DE\uB294 \uC810</b><span>${es5(clip(fitText, 90))}</span></div>
-    <div class="v15-mini v15-mini-text v15-mini-warn"><b>\uBD80\uB52A\uD788\uB294 \uC810</b><span>${es5(clip(fightPoint, 90))}</span></div>
-  </div>`;
-    const remedy = `<section class="v15-card" data-v15remedy>
-    <div class="v15-k">\uC2E4\uC804 \uCC98\uBC29</div>
+    const usLine = `<section class="v16-lineblock" data-v16us>
+    <div class="v16-line-k">${es5(voice.nickname || "")}${voice.tag ? ` <span class="v16-line-tag">${es5(voice.tag)}</span>` : ""}</div>
+    ${voice.fact ? `<p class="v16-line-p">${es5(voice.fact)}</p>` : ""}
+  </section>`;
+    const fitFight = `<section class="v16-fitfight" data-v15fitfight>
+    <div class="v16-fit v16-fit-good"><b>\uC798 \uB9DE\uB294 \uC810</b><p>${es5(clip(fitText, 90))}</p></div>
+    <div class="v16-fit v16-fit-warn"><b>\uBD80\uB52A\uD788\uB294 \uC810</b><p>${es5(clip(fightPoint, 90))}</p></div>
+  </section>`;
+    const remedy = `<section class="v16-remedy" data-v15remedy>
+    <div class="v16-fold-k">\uC2E4\uC804 \uCC98\uBC29</div>
     <div class="v15-rows">${remRows.map(([k2, val]) => row(k2, val)).join("")}</div>
   </section>`;
-    const usCard = `<section class="v15-card" data-v15us>
-    <div class="v15-k">\uC6B0\uB9AC \uCF00\uBBF8</div>
-    <p class="v15-quote">${es5(voice.nickname || "")}</p>
-    ${voice.tag ? `<p class="v15-note v15-mt">${es5(voice.tag)}</p>` : ""}
-    <div class="v15-rows v15-mt">
-      ${row("\uB098", `${a2.dayStem}${a2.dayBranch}\uC77C \xB7 ${elLab2(a2.dayElement)}`)}
-      ${row(b2.name, `${b2.dayStem}${b2.dayBranch}\uC77C \xB7 ${elLab2(b2.dayElement)}`)}
-      ${row("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", pair2.stemLine || pair2.stemRelation || "")}
-      ${row("\uC544\uB798 \uAE00\uC790", RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation || "")}
-      ${row("\uAE30\uC6B4", `${elLab2(a2.dayElement)} \xB7 ${elLab2(b2.dayElement)}`)}
-      ${roleLine && (roleLine.me || roleLine.other) ? row("\uAD00\uACC4 \uC8FC\uB3C4\uAD8C", `\uB098 \xB7 ${roleLine.me || ""} / ${b2.name} \xB7 ${roleLine.other || ""}${roleLine.line ? ` \u2014 ${roleLine.line}` : ""}`) : ""}
-      ${fill2.length ? row("\uC11C\uB85C \uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC", fill2.join(" ")) : ""}
-      ${voice.fact ? row("\uC774 \uC0AC\uC774 \uD55C \uAC00\uC9C0", voice.fact) : ""}
+    const foldInner = `
+    <div class="v16-fold-sec">
+      <div class="v16-fold-k">\uC0AC\uC8FC \uADFC\uAC70</div>
+      <p class="v15-p">${es5(saju.lead)}</p>
+      <div class="v15-rows v16-mt8">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>
     </div>
-    ${(meet == null ? void 0 : meet.line) ? `<p class="v15-p v15-mt">${es5(meet.line)}</p>` : ""}
-  </section>`;
-    const scoreCard = `<section class="v15-card" data-v15score>
-    <div class="v15-k">\uC810\uC218 \uAD6C\uC131</div>
-    <div class="v15-rows">
-      ${row("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${a2.dayStem} \xB7 ${b2.dayStem} \u2192 ${pair2.stemLine || pair2.stemRelation || ""}`)}
-      ${row("\uC544\uB798 \uAE00\uC790", `${a2.dayBranch} \xB7 ${b2.dayBranch} \u2192 ${RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation || ""}`)}
-      ${row("\uAE30\uC6B4", pair2.elementLine || "")}
-      ${row("\uC624\uB298 \uC131\uD5A5", `\uC0C1\uB300\uB294 \uB0B4\uAC8C ${godPlain(pair2.tenGod || "")}`)}
+    <div class="v16-fold-sec" data-v15us>
+      <div class="v16-fold-k">\uC6B0\uB9AC \uCF00\uBBF8</div>
+      <p class="v15-quote">${es5(voice.nickname || "")}</p>
+      ${voice.tag ? `<p class="v15-note v16-mt8">${es5(voice.tag)}</p>` : ""}
+      <div class="v15-rows v16-mt8">
+        ${row("\uB098", `${a2.dayStem}${a2.dayBranch}\uC77C \xB7 ${elLab2(a2.dayElement)}`)}
+        ${row(b2.name, `${b2.dayStem}${b2.dayBranch}\uC77C \xB7 ${elLab2(b2.dayElement)}`)}
+        ${row("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", pair2.stemLine || pair2.stemRelation || "")}
+        ${row("\uC544\uB798 \uAE00\uC790", RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation || "")}
+        ${row("\uAE30\uC6B4", `${elLab2(a2.dayElement)} \xB7 ${elLab2(b2.dayElement)}`)}
+        ${roleLine && (roleLine.me || roleLine.other) ? row("\uAD00\uACC4 \uC8FC\uB3C4\uAD8C", `\uB098 \xB7 ${roleLine.me || ""} / ${b2.name} \xB7 ${roleLine.other || ""}${roleLine.line ? ` \u2014 ${roleLine.line}` : ""}`) : ""}
+        ${fill2.length ? row("\uC11C\uB85C \uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC", fill2.join(" ")) : ""}
+        ${voice.fact ? row("\uC774 \uC0AC\uC774 \uD55C \uAC00\uC9C0", voice.fact) : ""}
+      </div>
+      ${(meet == null ? void 0 : meet.line) ? `<p class="v15-p v16-mt8">${es5(meet.line)}</p>` : ""}
     </div>
-    <div class="v15-sec v15-mt">
-      <div class="v15-k">\uAE30\uC6B4\uC758 \uACB0 \xB7 \uB098 vs ${es5(b2.name)}</div>
-      <div class="v15-twobars">${pairBaseBar(app2, v3)}</div>
-      <p class="v15-note v15-mt">\uAC01 \uAE30\uC6B4\uC758 \uAC1C\uC218\uB97C \uB098\uC640 ${es5(b2.name)} \uC21C\uC11C\uB85C \uB098\uB780\uD788 \uBE44\uAD50\uD588\uC5B4\uC694</p>
-    </div>
-    ${oneLine ? `<p class="v15-p v15-mt">${es5(oneLine)}</p>` : ""}
-  </section>`;
-    const sajuFoldHtml = sajuFold(app2, "chemi-base-saju", `<p class="v15-p">${es5(saju.lead)}</p><div class="v15-rows v15-mt">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>`);
-    return `${hero}${fitFight}${remedy}${usCard}${scoreCard}${sajuFoldHtml}${ctaRow("chemi")}`;
+    <div class="v16-fold-sec" data-v15score>
+      <div class="v16-fold-k">\uC810\uC218 \uAD6C\uC131</div>
+      <div class="v15-rows">
+        ${row("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${a2.dayStem} \xB7 ${b2.dayStem} \u2192 ${pair2.stemLine || pair2.stemRelation || ""}`)}
+        ${row("\uC544\uB798 \uAE00\uC790", `${a2.dayBranch} \xB7 ${b2.dayBranch} \u2192 ${RELATION_PLAIN[pair2.branchRelation] || pair2.branchRelation || ""}`)}
+        ${row("\uAE30\uC6B4", pair2.elementLine || "")}
+        ${row("\uC624\uB298 \uC131\uD5A5", `\uC0C1\uB300\uB294 \uB0B4\uAC8C ${godPlain(pair2.tenGod || "")}`)}
+      </div>
+      <div class="v15-sec v16-mt8">
+        <div class="v16-fold-k">\uAE30\uC6B4\uC758 \uACB0 \xB7 \uB098 vs ${es5(b2.name)}</div>
+        <div class="v15-twobars">${pairBaseBar(app2, v3)}</div>
+        <p class="v15-note v16-mt8">\uAC01 \uAE30\uC6B4\uC758 \uAC1C\uC218\uB97C \uB098\uC640 ${es5(b2.name)} \uC21C\uC11C\uB85C \uB098\uB780\uD788 \uBE44\uAD50\uD588\uC5B4\uC694</p>
+      </div>
+      ${oneLine ? `<p class="v15-p v16-mt8">${es5(oneLine)}</p>` : ""}
+    </div>`;
+    const fold = storyFold(app2, "chemi-base-saju", "\uC65C \uC6B0\uB9AC\uAC00 \uC774\uB807\uAC8C \uB9DE\uB294\uC9C0 (\uC0AC\uC8FC \uD480\uC774)", foldInner);
+    return `${prologue}${usLine}${fitFight}${remedy}${fold}${ctaRow("chemi")}`;
   }
   function chemiView(app2) {
     var _a;
@@ -17529,17 +17595,11 @@
     const people = app2.people || [];
     const pair2 = app2.pair;
     const b2 = (pair2 == null ? void 0 : pair2.b) || null;
-    const segSwitch = `<div class="v15-seg" role="tablist" aria-label="\uCF00\uBBF8 \uBCF4\uAE30">
-    <button type="button" role="tab" data-act="v15-seg" data-seg="today" class="${seg === "today" ? "on" : ""}" aria-selected="${seg === "today" ? "true" : "false"}">\uC624\uB298 \uC6B0\uB9AC</button>
-    <button type="button" role="tab" data-act="v15-seg" data-seg="base" class="${seg === "base" ? "on" : ""}" aria-selected="${seg === "base" ? "true" : "false"}">\uAE30\uBCF8 \uAD81\uD569</button>
+    const segSwitch = `<div class="v16-seg" role="tablist" aria-label="\uCF00\uBBF8 \uBCF4\uAE30">
+    <button type="button" role="tab" data-act="v15-seg" data-seg="today" class="${seg === "today" ? "on" : ""}" aria-selected="${seg === "today" ? "true" : "false"}">\uC624\uB298</button>
+    <button type="button" role="tab" data-act="v15-seg" data-seg="base" class="${seg === "base" ? "on" : ""}" aria-selected="${seg === "base" ? "true" : "false"}">\uAE30\uBCF8</button>
   </div>`;
-    const pairBar = pair2 ? `<div class="v15-card v15-pairbar" data-v15pairbar>
-        <span class="v15-pair-name">${es5(meName)} <i>\xD7</i> ${es5(b2.name)} <em>(${es5(relationOf(b2))})</em></span>
-        <button type="button" class="v15-pairbtn" data-act="v15-pair-sheet" aria-label="\uC0C1\uB300\uC640 \uAD00\uACC4 \uBC14\uAFB8\uAE30">\uC0C1\uB300\xB7\uAD00\uACC4 \uBC14\uAFB8\uAE30 \u25BE</button>
-      </div>` : `<button type="button" class="v15-card v15-pairbar v15-pairbar-empty" data-act="v15-pair-sheet" data-v15pairbar>
-        <span class="v15-pair-name">${es5(meName)} <i>\xD7</i> <em>\uC0C1\uB300\uB97C \uACE8\uB77C \uC8FC\uC138\uC694</em></span>
-        <span class="v15-pairbtn">\uC0C1\uB300\xB7\uAD00\uACC4 \uBC14\uAFB8\uAE30 \u25BE</span>
-      </button>`;
+    const pairPill = pair2 ? `<button type="button" class="v16-pair-pill" data-act="v15-pair-sheet" data-v15pairbar aria-label="\uC0C1\uB300\uC640 \uAD00\uACC4 \uBC14\uAFB8\uAE30"><b>${es5(meName)} \xD7 ${es5(b2.name)}</b><em class="rel">${es5(relationOf(b2))} \u25BE</em></button>` : `<button type="button" class="v16-pair-pill v16-pair-pill-empty" data-act="v15-pair-sheet" data-v15pairbar aria-label="\uC0C1\uB300 \uACE0\uB974\uAE30"><b>${es5(meName)} \xD7 \uC0C1\uB300</b><em class="rel">\uACE0\uB974\uAE30 \u25BE</em></button>`;
     let body = "";
     if (!pair2) {
       if (!people.length) {
@@ -17566,10 +17626,7 @@
         body = chemiTodayHtml(app2, v3);
       }
     }
-    const sub = pair2 ? `${es5(meName)} \xD7 ${es5(b2.name)} \xB7 ${es5(mdw(now))}` : `${es5(meName)} \xB7 ${es5(mdw(now))}`;
-    return `${head("\uCF00\uBBF8", sub)}
-    ${segSwitch}
-    ${pairBar}
+    return `<div class="v16-controls" data-v16controls>${pairPill}${segSwitch}</div>
     ${body}
     <p class="v15-footnote">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>`;
   }
@@ -20618,6 +20675,28 @@ ${pair2.band.line}
       toast(ok === false ? "\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694" : "\uAC74\uB12C \uB9D0\uC744 \uBCF5\uC0AC\uD588\uC5B4\uC694");
       return;
     }
+    if (act === "copy-opener") {
+      const text = el3.dataset.text || "";
+      if (!text) return;
+      const ok = await copyText(text);
+      if (ok === false) {
+        toast("\uBCF5\uC0AC\uAC00 \uC548 \uB410\uC5B4\uC694 \xB7 \uAE38\uAC8C \uB20C\uB7EC \uBCF5\uC0AC\uD574 \uC8FC\uC138\uC694", { ms: 2800 });
+        return;
+      }
+      if (!el3.dataset.label) el3.dataset.label = (el3.textContent || "").trim() || "\uD1A1 \uBB38\uC7A5 \uBCF5\uC0AC";
+      el3.classList.add("done");
+      el3.textContent = "\uBCF5\uC0AC\uB410\uC5B4\uC694 \u2713";
+      toast("\uD1A1 \uBB38\uC7A5\uC744 \uBCF5\uC0AC\uD588\uC5B4\uC694 \xB7 \uBD99\uC5EC\uB123\uAE30\uB85C \uBCF4\uB0B4\uBA74 \uB3FC\uC694", { ms: 2400 });
+      track("copy_opener", { kind: "today_us" });
+      clearTimeout(el3._v16CopyTimer);
+      el3._v16CopyTimer = setTimeout(() => {
+        if (el3.isConnected) {
+          el3.classList.remove("done");
+          el3.textContent = el3.dataset.label;
+        }
+      }, 1800);
+      return;
+    }
     if (act === "pillar") {
       const key = el3.dataset.key;
       const sd = app.sajuDetail;
@@ -21337,7 +21416,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "15.2.0",
+    version: "16.0.0",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,

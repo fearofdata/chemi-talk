@@ -2329,6 +2329,24 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  /* v16.0.0 — 오늘 우리 말풍선 `톡 문장 복사`: 클립보드 복사 + 버튼 라벨·토스트 피드백 */
+  if (act === 'copy-opener') {
+    const text = el.dataset.text || '';
+    if (!text) return;
+    const ok = await d.copyText(text);
+    if (ok === false) { d.toast('복사가 안 됐어요 · 길게 눌러 복사해 주세요', { ms: 2800 }); return; }
+    if (!el.dataset.label) el.dataset.label = (el.textContent || '').trim() || '톡 문장 복사';
+    el.classList.add('done');
+    el.textContent = '복사됐어요 ✓';
+    d.toast('톡 문장을 복사했어요 · 붙여넣기로 보내면 돼요', { ms: 2400 });
+    track('copy_opener', { kind: 'today_us' });
+    clearTimeout(el._v16CopyTimer);
+    el._v16CopyTimer = setTimeout(() => {
+      if (el.isConnected) { el.classList.remove('done'); el.textContent = el.dataset.label; }
+    }, 1800);
+    return;
+  }
+
   if (act === 'pillar') {
     const key = el.dataset.key;
     const sd = app.sajuDetail;
@@ -2966,7 +2984,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '15.2.0',
+  version: '16.0.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,
