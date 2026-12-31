@@ -1680,11 +1680,11 @@ function kakaoShareReady() {
 }
 
 /** 탭별 카톡 카드 제목·설명 — 이름은 저장된 값, 비어 있으면 '나'·'상대' */
-function shareCardContent(kindRaw) {
+function shareCardContent(kindRaw, pairArg = null) {
   const kind = LONG_KINDS.includes(kindRaw) ? kindRaw : 'chemi';
   const myName = String(app.state.me?.name || '').trim() || '나';
-  const partnerName = String(app.pair?.b?.name || '').trim() || '상대';
-  const pair = app.pair;
+  const pair = pairArg || app.pair;
+  const partnerName = String(pair?.b?.name || '').trim() || '상대';
   let title = '';
   let desc = '';
   if (kind === 'today') {
@@ -1715,9 +1715,17 @@ function shareCardContent(kindRaw) {
   };
 }
 
+/** v17 — 케미 탭 버튼이 지목한 사람(data-id)의 오늘 케미 — 없으면 지금 고른 상대(app.pair) */
+function pairForAct(el) {
+  const id = el?.dataset?.id || '';
+  if (!id || !app.me) return app.pair;
+  const person = app.people.find((p) => p.id === id);
+  return person ? analyzePair(app.me, person, app.today) : app.pair;
+}
+
 /** 카톡으로 공유 — Kakao.Share.sendDefault → navigator.share → 링크 복사 순서로 폴백 */
-async function shareKakao(kindRaw) {
-  const c = shareCardContent(kindRaw);
+async function shareKakao(kindRaw, pairArg = null) {
+  const c = shareCardContent(kindRaw, pairArg);
   track('share_kakao', { tab: c.kind });
   initKakao();
   if (kakaoShareReady()) {
@@ -1912,7 +1920,7 @@ document.addEventListener('click', async (ev) => {
     /* v14.1 — 탭마다 그 탭 내용한 이미지 하나 */
     const kind = LONG_KINDS.includes(el.dataset.kind) ? el.dataset.kind : 'chemi';
     await warmShareFonts();
-    const canvas = buildLongCanvas(kind);
+    const canvas = buildLongCanvas(kind, pairForAct(el));
     if (!canvas) return;
     const url = canvas.toDataURL('image/png');
     if (PAIR_LONG.includes(kind)) app.shareDataUrl = url; else app.selfDataUrl = url;
@@ -1942,7 +1950,7 @@ document.addEventListener('click', async (ev) => {
     /* `/전체 이미지 미리보기` — 그 탭의 이미지 한 장만 연다 */
     const kind = LONG_KINDS.includes(el.dataset.kind) ? el.dataset.kind : 'chemi';
     await warmShareFonts();
-    sheetLongShare(kind);
+    sheetLongShare(kind, pairForAct(el));
     return;
   }
   if (act === 'show-today-image') {
@@ -2429,7 +2437,7 @@ document.addEventListener('click', async (ev) => {
   }
   if (act === 'open-share') { sheetShare(); return; }
   if (act === 'open-invite') { sheetInvite(inviteLinkForMe()); return; }
-  if (act === 'share-kakao') { shareKakao(el.dataset.kind || 'chemi'); return; }
+  if (act === 'share-kakao') { shareKakao(el.dataset.kind || 'chemi', pairForAct(el)); return; }
   if (act === 'copy-link') { copyShareLink(el.dataset.kind || 'chemi'); return; }
   if (act === 'close-sheet') { closeSheet(); return; }
   if (act === 'copy-url') { copyUrl(el.dataset.url); return; }
@@ -2984,7 +2992,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '16.0.0',
+  version: '17.0.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,
