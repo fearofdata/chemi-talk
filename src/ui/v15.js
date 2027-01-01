@@ -5,8 +5,8 @@
  *    모눈·종이결·테이프·도장·손글씨·노란 메모지 같은 다꾸 장식은 전부 걷어냈다.
  *  · 오늘: 상단(날짜·이름 + 일진) → 종합 진단(점수·어제 대비·반등 배지·한 줄 진단·5일 SVG 추이)
  *    → 항목별 진단 4개(일·집중/컨디션/사람/돈·소비) → 시간대별 공략 3칸(엔진 골든타임 강조)
- *    → 생활 처방 3칸(색·식사·숫자·방향) → 피할 것 한 줄 → 아래에 하루 이야기·사주 근거·
- *    일·돈·사람·시간대 기분·챙길 3가지·앞으로 10일·잠들기 전·일상팁·속사정을 흰 카드로 이어 붙인다.
+ *    → 생활 처방 3칸(색·식사·숫자·방향) → 이달 Top 3 → 하루 이야기 → 사주 풀이(천간·지지 2×2 기둥 도형)
+ *    → 잠들기 전·속사정을 흰 카드로 이어 붙인다. (v17.3.0 — 오늘 피할 것·챙길 3가지·앞으로 10일 삭제)
  *  · 케미: 상단(`오늘의 인맥 케미` + `+ 사람 추가`) → 오늘 나랑 잘 맞는 순위(저장한 전원 계산·정렬·
  *    누르면 그 사람으로 바뀜) → 선택된 사람 오늘 공략법(오늘 나 vs 오늘 상대 · 보낼 톡 복사 ·
  *    먹을 메뉴·추천 활동 · 피할 말) → 궁합 항목 점수 3개 → 평생 기본 궁합 리포트 전체 보기(같은 흰 카드).
@@ -22,7 +22,7 @@ import { dayOf } from '../core/calendarMonth.js';
 import { todaySelfStory, todaySelfDetailDeck, todayHook } from '../core/todayHub.js';
 import { themeFortunes, monthTops, situationPrescriptions, lifeReports, themeDetail, situationDetail } from '../core/diversity.js';
 import { THEME_BASIS_NOTE, MONTH_TOP_LABEL, LIFE_META } from '../content/diversity.js';
-import { STEM_IMAGE, RELATION_PLAIN } from '../content/sajuReport.js';
+import { STEM_IMAGE, BRANCH_IMAGE, RELATION_PLAIN } from '../content/sajuReport.js';
 import { salLabel } from '../content/sajuAdvanced.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
 import { RELATIONS, relationOf, relationSelectHtml } from '../content/relation.js';
@@ -44,6 +44,96 @@ const elLab = (e) => ELEMENT_LABEL[e] || e || '';
 const EL_BG = { 목: '#f0fdf4', 화: '#fff1f2', 토: '#fffbeb', 금: '#f8fafc', 수: '#eff6ff' };
 const GOD_LINE = { 비겁: '#0d9488', 식상: '#3b82f6', 재성: '#f59e0b', 관성: '#e11d48', 인성: '#8b5cf6' };
 const ELS = ['목', '화', '토', '금', '수'];
+
+/* ── v17.3.0 — 사주 풀이 시각화 (천간·지지 2×2 기둥 블록 도형 + 관계 배지) ──
+   · 사용자 확정 용어: `천간 (위 글자·겉기운)` / `지지 (아래 글자·속기운)`
+   · 공간이 좁은 도형 블록 안에서는 `천간` + 보조 `위·겉기운` 2단 표기 */
+const PILLAR_HINT = '천간 = 말투·분위기 / 지지 = 속마음·현실';
+const EL_TONE = {
+  목: { bg: '#ecfdf5', bd: '#10b981', ink: '#047857' },
+  화: { bg: '#fff1f2', bd: '#f43f5e', ink: '#be123c' },
+  토: { bg: '#fffbeb', bd: '#d97706', ink: '#b45309' },
+  금: { bg: '#f1f5f9', bd: '#64748b', ink: '#334155' },
+  수: { bg: '#eff6ff', bd: '#3b82f6', ink: '#1d4ed8' },
+};
+const EL_KEY = { 나무: '목', 불: '화', 흙: '토', 쇠: '금', 물: '수' };
+const elTone = (e) => EL_TONE[e] || EL_TONE[EL_KEY[e]] || EL_TONE.토;
+const stemHanjaOf = (ch) => (STEM_IMAGE[ch] || {}).hanja || '';
+const branchHanjaOf = (ch) => (BRANCH_IMAGE[ch] || {}).hanja || '';
+const BADGE = {
+  pull: { key: 'pull', label: '끌어당김', tone: 'teal' },
+  clash: { key: 'clash', label: '부딪힘', tone: 'coral' },
+  give: { key: 'give', label: '생해줌', tone: 'blue' },
+  calm: { key: 'calm', label: '무난', tone: 'gray' },
+};
+const GOOD_BR = ['육합', '삼합', '반합', '합'];
+const BAD_BR = ['충', '형', '파', '해'];
+
+/** 오늘(일진) ↔ 나 사이 관계 배지 — 천간 관계 + 지지 관계를 한 단어로 */
+function todayBadge(key, br) {
+  if (BAD_BR.includes(br)) return BADGE.clash;
+  if (GOOD_BR.includes(br)) return BADGE.pull;
+  if (key === 'press' || key === 'push') return BADGE.clash;
+  if (key === 'in' || key === 'out') return BADGE.give;
+  return BADGE.calm;
+}
+
+/** 궁합 두 사람 사이 관계 배지 */
+function pairBadge(pair) {
+  const el = pair?.elementRelation?.type || '비';
+  const br = pair?.branchRelation || '무관';
+  if (el === '극' || BAD_BR.includes(br)) return BADGE.clash;
+  if (GOOD_BR.includes(br)) return BADGE.pull;
+  if (el === '생') return BADGE.give;
+  return BADGE.calm;
+}
+
+/** 기둥 블록 하나 — 천간(위·겉기운) / 지지(아래·속기운)를 2단 라벨로 줄여 쓴다 */
+function pillarBlock(kind, ch, el, hanja) {
+  const tone = elTone(el);
+  const k = kind === 'stem' ? ['천간', '위·겉기운'] : ['지지', '아래·속기운'];
+  return `<div class="v173-blk ${kind}" data-v173block="${kind}" data-el="${es(el)}" style="--elbg:${tone.bg};--elbd:${tone.bd};--elink:${tone.ink}">
+      <span class="v173-blk-k"><b>${k[0]}</b><em>${k[1]}</em></span>
+      <span class="v173-blk-v"><b>${es(ch)}</b>${hanja ? `<i>${es(hanja)}</i>` : ''}</span>
+      <span class="v173-blk-el">${es(el)} 기운</span>
+    </div>`;
+}
+
+const pillarSide = (title, p) => `<div class="v173-side">
+    <div class="v173-side-h">${es(title)}</div>
+    ${pillarBlock('stem', p.stem.ch, p.stem.el, p.stem.hanja)}
+    ${pillarBlock('branch', p.branch.ch, p.branch.el, p.branch.hanja)}
+  </div>`;
+
+/** 2×2 기둥 블록 도형 — 왼쪽(나) 천간·지지 ↔ 가운데 관계 배지 ↔ 오른쪽(오늘·상대) 천간·지지 */
+function pillarDiagram(left, right, badge, label) {
+  return `<div class="v173-diagram" data-v173diagram data-badge="${badge.key}" role="group" aria-label="${es(label)}">
+      ${pillarSide(left.title, left)}
+      <div class="v173-mid">
+        <span class="v173-rel ${badge.tone}" data-rel-badge="${badge.key}">${es(badge.label)}</span>
+        <span class="v173-arrow" aria-hidden="true">↔</span>
+      </div>
+      ${pillarSide(right.title, right)}
+    </div>`;
+}
+
+/** 내 사주 객체 → 기둥 도형 왼쪽 칸 */
+function meSideOf(me, title = '나') {
+  const m = me || {};
+  return {
+    title,
+    stem: { ch: m.dayStem || '', el: elLab(m.dayElement), hanja: stemHanjaOf(m.dayStem) },
+    branch: { ch: m.dayBranch || '', el: elLab(m.dayBranchElement), hanja: branchHanjaOf(m.dayBranch) },
+  };
+}
+const otherSideOf = (p, title) => {
+  const q = p || {};
+  return {
+    title,
+    stem: { ch: q.dayStem || '', el: elLab(q.dayElement), hanja: stemHanjaOf(q.dayStem) },
+    branch: { ch: q.dayBranch || '', el: elLab(q.dayBranchElement), hanja: branchHanjaOf(q.dayBranch) },
+  };
+};
 
 export const V15_TABS = [['me', '나'], ['today', '오늘'], ['chemi', '케미']];
 
@@ -153,7 +243,7 @@ function onboardingView() {
    오늘 탭 — 진단 대시보드 → 아래 흰 카드로 상세
    ══════════════════════════════════════════════════════════ */
 
-function todaySajuRows(app) {
+function todaySajuModel(app) {
   const t = app.today || {};
   const h = app.todayHub || {};
   const sd = app.sajuDetail || {};
@@ -171,29 +261,28 @@ function todaySajuRows(app) {
     합: '서로 묶이는 사이예요', 충: '정면으로 마주 서 부딪히는 사이예요', 형: '서로 예민해지는 사이예요',
     파: '슬그머니 어긋나기 쉬워요', 해: '속으로 상하기 쉬워요', 무관: '서로 부딪히는 데가 없어 호흡이 편해요',
   };
+  const badge = todayBadge(f.relationKey || h.key, br);
+  const left = {
+    title: '나',
+    stem: { ch: sd.stem || '', el: myEl, hanja: sd.stemHanja || stemHanjaOf(sd.stem) },
+    branch: { ch: day.branch || '', el: dayBrEl, hanja: day.branchHanja || branchHanjaOf(day.branch) },
+  };
+  const right = {
+    title: '오늘',
+    stem: { ch: t.stem || '', el: sEl, hanja: stemHanjaOf(t.stem) },
+    branch: { ch: t.branch || '', el: bEl, hanja: branchHanjaOf(t.branch) },
+  };
   return {
-    lead: `오늘 ${iljin}은 위 글자 ${t.stem}(${sEl}) 기운이 나를 뜻하는 글자 ${sd.stem}(${myEl})에게 '${f.relationLabel || ''}' 쪽으로 닿아요. 아래 글자 ${t.branch}(${bEl})는 내 아래 글자 ${day.branch}(${dayBrEl})와 ${brWord[br] || brWord.무관}.`,
+    iljin, badge, left, right, god, br,
+    leads: [
+      `오늘 천간 (위 글자·겉기운) ${t.stem}(${sEl})이 내 천간 ${sd.stem}(${myEl})에게 '${f.relationLabel || ''}' 쪽으로 닿아요.`,
+      `오늘 지지 (아래 글자·속기운) ${t.branch}(${bEl})은 내 지지 ${day.branch}(${dayBrEl})와 ${brWord[br] || brWord.무관}.`,
+    ],
     rows: [
-      ['오늘 기운', `${iljin} · 위 ${t.stem}(${sEl}) · 아래 ${t.branch}(${bEl})`],
-      ['나를 뜻하는 글자', `${sd.stem}(${myEl}) · 나를 뜻하는 글자`],
-      ['내 아래 글자', `${day.branch}(${dayBrEl}) · 내가 발을 딛는 글자`],
       ['오늘 강해지는 기분', `${godPlain(god)} · ${f.relationLabel || ''}`],
       ['오늘의 결', f.elementLine || ''],
     ].filter((x) => x[1]),
   };
-}
-
-function tenDayStrip(app) {
-  const now = app.todayDate || new Date();
-  const cells = Array.from({ length: 10 }, (_, i) => {
-    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    const day = dayOf(app.me, dt);
-    const tone = day.level === 'good' ? 'good' : (day.level === 'bad' || day.level === 'caution') ? 'care' : '';
-    const mark = tone === 'good' ? '○' : tone === 'care' ? '△' : '·';
-    const label = `${dt.getMonth() + 1}월 ${dt.getDate()}일 ${WEEK[dt.getDay()]}요일 · ${day.score}점`;
-    return `<button type="button" class="v17-daycell${i === 0 ? ' today' : ''}${tone ? ` ${tone}` : ''}" data-act="v15-day" data-date="${day.date}" aria-label="${es(label)}"><em>${WEEK[dt.getDay()]}</em><b>${dt.getDate()}</b><i aria-hidden="true">${mark}</i></button>`;
-  }).join('');
-  return `<div class="v17-daystrip">${cells}</div>`;
 }
 
 /** 5일 추이 — 실제 점수로 그리는 인라인 SVG (점 위 숫자와 겹침 없음) */
@@ -264,14 +353,13 @@ function todayView(app) {
   const nightItems = (chapters.find((c) => c.key === 'night') || {}).items || [];
   const timeRows = (dayItems.find((i) => i.key === 'time') || {}).rows || [];
   const nightItem = (k) => nightItems.find((i) => i.key === k) || {};
-  const checks = (nightItem('checks').checks) || [];
   const dec = h.summary?.decision || {};
   const iljin = h.iljinLabel || `${t.stem || ''}${t.branch || ''}일`;
   const lucky = f.lucky || {};
   const story = todaySelfStory(app);
   const details = todaySelfDetailDeck(app);
   const pts = f.points || [];
-  const saju = todaySajuRows(app);
+  const saju = todaySajuModel(app);
   const hook = todayHook(app);
 
   const trend = trendFive(app.me, now);
@@ -292,7 +380,6 @@ function todayView(app) {
   });
   const slots = slotPlan(h, f);
   const presc = prescriptionOf(app.me, f, t);
-  const doneCount = checks.filter((c) => app.checks?.[c.id]).length;
   const themes = themeFortunes(app);
   const tops = monthTops(app.me, now);
 
@@ -353,7 +440,7 @@ function todayView(app) {
     </div>
   </section>`;
 
-  const warn = `<div class="v17-warn" data-v17warn>⚠️ 오늘 피할 것: ${es(h.summary?.mistake || '')}</div>`;
+  /* v17.3.0 — `오늘 피할 것` 경고 바는 걷어냈다 (사용자 지시) */
 
   /* v17.1.0 ② 오늘의 테마 운세 6종 — 테마마다 다른 각도의 조언과 점수·상태
      v17.2.0 — 카드를 누르면 상세 시트(data-act="v17-theme") · 우측 하단 › 로 누를 수 있다는 힌트 */
@@ -396,6 +483,8 @@ function todayView(app) {
 
   /* ── 아래 상세 — 같은 흰 카드로 이어 붙인다 (숨기는 접이식 없음) ── */
 
+  /* v17.3.0 — 근거 시트 제목을 `사주 풀이`로 바꾸고, 긴 줄글 대신 2×2 기둥 블록 도형으로 보여 준다.
+     왼쪽 `나`(천간·지지) ↔ 관계 배지(`끌어당김`·`부딪힘`·`생해줌`·`무난`) ↔ 오른쪽 `오늘`(천간·지지) */
   const storyCard = `<section class="v17-card" data-v17story>
     <div class="v17-sec-head">
       <div class="v17-sec-title">오늘 내 하루 전체 이야기</div>
@@ -403,22 +492,17 @@ function todayView(app) {
     </div>
     <p class="v17-p">${es(story)}</p>
     <div class="v17-amulet">“${es(h.amulet || '')}” — ${es(h.summary?.move || '')} · 결정은 ${es(h.golden || '')}에.</div>
-    <div class="v17-sub-k">사주 근거</div>
-    <p class="v17-p v17-p-sm">${es(saju.lead)}</p>
-    <div class="v17-rows v17-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}${row('행운의 자리', [lucky.direction, lucky.place].filter(Boolean).join(' · '))}${row('오늘 결정', `${decMark(dec.code)} ${dec.label}${dec.why ? ` — ${dec.why}` : ''}`)}</div>
   </section>`;
 
-  const checkCard = `<section class="v17-card" data-v17checks data-hub-checklist>
-    <div class="v17-sec-head"><div class="v17-sec-title">오늘 바로 챙길 3가지</div><div class="v17-sec-meta" data-check-count>${doneCount}/${checks.length}</div></div>
-    <div class="v17-checks">
-      ${checks.map((c, i) => `<button type="button" class="v17-check${app.checks?.[c.id] ? ' on' : ''}" data-act="check-item" data-check="${es(c.id)}" aria-pressed="${app.checks?.[c.id] ? 'true' : 'false'}"><i class="v17-num">${i + 1}</i><span>${es(c.text)}</span></button>`).join('')}
+  const sajuCard = `<section class="v17-card" data-v173saju>
+    <div class="v17-sec-head">
+      <div class="v17-sec-title">사주 풀이</div>
+      <div class="v17-sec-meta">${es(saju.iljin)} · ${es(saju.badge.label)}</div>
     </div>
-  </section>`;
-
-  const tenCard = `<section class="v17-card" data-v17tenday>
-    <div class="v17-sec-head"><div class="v17-sec-title">앞으로 10일</div><div class="v17-sec-meta">날짜를 누르면 그날 풀이</div></div>
-    ${tenDayStrip(app)}
-    <p class="v17-note v17-mt8">○ 좋은 날 · △ 조심할 날 · · 무난한 날</p>
+    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
+    ${pillarDiagram(saju.left, saju.right, saju.badge, '나와 오늘의 천간·지지 기둥 비교')}
+    <p class="v17-p v17-p-sm v17-mt">${es(saju.leads[0])} ${es(saju.leads[1])}</p>
+    <div class="v17-rows v17-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}${row('행운의 자리', [lucky.direction, lucky.place].filter(Boolean).join(' · '))}${row('오늘 결정', `${decMark(dec.code)} ${dec.label}${dec.why ? ` — ${dec.why}` : ''}`)}</div>
   </section>`;
 
   const nightCard = `<section class="v17-card" data-v17night>
@@ -444,11 +528,9 @@ function todayView(app) {
     ${themeCard}
     ${slotCard}
     ${prescCard}
-    ${warn}
     ${top3Card}
     ${storyCard}
-    ${checkCard}
-    ${tenCard}
+    ${sajuCard}
     ${nightCard}
     ${tipsCard}
     ${ctaRow('today')}
@@ -660,12 +742,22 @@ function meView(app) {
 
   /* 사주 풀이 — 이제 접지 않고 흰 카드 본문으로 그대로 읽힌다 */
   const dayName = `${day.stem || ''}${day.branch || ''}`;
-  const dayWhy = `태어난 날의 두 글자 ${dayName}${josaPart(dayName, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 위 글자 ${day.stem || ''}(${elLab(day.stemElement)})${josaPart(elLab(day.stemElement), '은', '는')} 내가 타고난 성질이고, 아래 글자 ${day.branch || ''}(${elLab(day.branchElement)})${josaPart(elLab(day.branchElement), '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '이라', '라')} ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이에요', '예요')}.`;
+  const dayStemEl = elLab(day.stemElement);
+  const dayBranchEl = elLab(day.branchElement);
+  const dayWhy = `태어난 날의 두 글자 ${dayName}${josaPart(dayName, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 천간 (위 글자·겉기운) ${day.stem || ''}(${dayStemEl})${josaPart(dayStemEl, '은', '는')} 내가 타고난 성질이고, 지지 (아래 글자·속기운) ${day.branch || ''}(${dayBranchEl})${josaPart(dayBranchEl, '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '이라', '라')} ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이에요', '예요')}.`;
   const relRows = (sd.relations || []).map((x) => row(RELATION_PLAIN[x.type] || x.type, x.text)).join('');
   const gm = sd.gongmangStory || {};
+  const dayBlocks = `<div class="v173-dayblocks" data-v173dayblocks>
+      ${pillarBlock('stem', day.stem || '', dayStemEl, day.stemHanja || stemHanjaOf(day.stem))}
+      <div class="v173-mean"><b>겉으로 드러나는 나</b><span>${es([sd.stemImage, sd.stemVerb].filter(Boolean).join(' · ') || sd.dayPoint || '')}</span></div>
+      ${pillarBlock('branch', day.branch || '', dayBranchEl, day.branchHanja || branchHanjaOf(day.branch))}
+      <div class="v173-mean"><b>속으로 받쳐 주는 자리</b><span>${es(day.branchImage || sd.dayPoint || '')}</span></div>
+    </div>`;
   const sajuCard = `<section class="v17-card" data-v17saju>
     <div class="v17-sec-head"><div class="v17-sec-title">사주 풀이</div><div class="v17-sec-meta">${es(sd.geukguk?.plain || '')}</div></div>
-    <p class="v17-p">${es(dayWhy)}</p>
+    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
+    ${dayBlocks}
+    <p class="v17-p v17-mt">${es(dayWhy)}</p>
     ${sd.geukguk?.desc ? `<p class="v17-p v17-mt">${es(sd.geukguk.desc)}</p>` : ''}
     ${relRows ? `<div class="v17-sub-k v17-mt">기둥 사이 관계</div><div class="v17-rows">${relRows}</div>` : ''}
     ${gm.desc ? `<div class="v17-sub-k v17-mt">조금 비어 있는 부분</div><p class="v17-p v17-p-sm">${es(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v17-ul">${gm.how.map((x) => `<li>${es(x)}</li>`).join('')}</ul>` : ''}` : ''}
@@ -1002,16 +1094,13 @@ function chemiBaseHtml(app, active) {
   </section>`;
 
   const sajuCard = `<section class="v17-card" data-v17basesaju>
-    <div class="v17-sec-head"><div class="v17-sec-title">사주 근거</div></div>
-    <p class="v17-p v17-p-sm">${es(saju.lead)}</p>
+    <div class="v17-sec-head"><div class="v17-sec-title">사주 풀이</div><div class="v17-sec-meta">${es(pairBadge(pair).label)} · ${es(meName)} × ${es(b.name)}</div></div>
+    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
+    ${pillarDiagram(meSideOf(a, '나'), otherSideOf(b, b.name), pairBadge(pair), `${meName}와 ${b.name}의 천간·지지 기둥 비교`)}
+    <p class="v17-p v17-p-sm v17-mt">${es(saju.lead)}</p>
     <div class="v17-rows v17-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}</div>
     <div class="v17-sub-k v17-mt">두 사람 사이</div>
     <div class="v17-rows">
-      ${row('나', `${a.dayStem}${a.dayBranch}일 · ${elLab(a.dayElement)}`)}
-      ${row(b.name, `${b.dayStem}${b.dayBranch}일 · ${elLab(b.dayElement)}`)}
-      ${row('나를 뜻하는 글자', pair.stemLine || pair.stemRelation || '')}
-      ${row('아래 글자', RELATION_PLAIN[pair.branchRelation] || pair.branchRelation || '')}
-      ${row('기운', `${elLab(a.dayElement)} · ${elLab(b.dayElement)}`)}
       ${roleLine && (roleLine.me || roleLine.other) ? row('관계 주도권', `나 · ${roleLine.me || ''} / ${b.name} · ${roleLine.other || ''}${roleLine.line ? ` — ${roleLine.line}` : ''}`) : ''}
       ${fill.length ? row('서로 채워주는 자리', fill.join(' ')) : ''}
       ${voice?.fact ? row('이 사이 한 가지', voice.fact) : ''}
@@ -1022,8 +1111,8 @@ function chemiBaseHtml(app, active) {
   const scoreCard = `<section class="v17-card" data-v17basescore>
     <div class="v17-sec-head"><div class="v17-sec-title">점수 구성</div></div>
     <div class="v17-rows">
-      ${row('나를 뜻하는 글자', `${a.dayStem} · ${b.dayStem} → ${pair.stemLine || pair.stemRelation || ''}`)}
-      ${row('아래 글자', `${a.dayBranch} · ${b.dayBranch} → ${RELATION_PLAIN[pair.branchRelation] || pair.branchRelation || ''}`)}
+      ${row('천간 (위 글자·겉기운)', `${a.dayStem} · ${b.dayStem} → ${pair.stemLine || pair.stemRelation || ''}`)}
+      ${row('지지 (아래 글자·속기운)', `${a.dayBranch} · ${b.dayBranch} → ${RELATION_PLAIN[pair.branchRelation] || pair.branchRelation || ''}`)}
       ${row('기운', pair.elementLine || '')}
       ${row('오늘 성향', `상대는 내게 ${godPlain(pair.tenGod || '')}`)}
     </div>
@@ -1095,12 +1184,11 @@ function baseSajuRows(v) {
     파: '슬그머니 어긋나기 쉬워요', 해: '속으로 상하기 쉬워요', 무관: '서로 부딪히는 데가 없어 호흡이 편해요',
   };
   return {
-    lead: `나 ${a.dayStem}(${elLab(a.dayElement)}) 나를 뜻하는 글자 · ${a.dayBranch}(${elLab(a.dayBranchElement)}) 아래 글자와 ${b.name} ${b.dayStem}(${elLab(b.dayElement)}) 나를 뜻하는 글자 · ${b.dayBranch}(${elLab(b.dayBranchElement)}) 아래 글자의 궁합이에요. ${pair.elementLine || ''}. ${b.name}${josa(b.name, '은', '는')} 내게 '${godPlain(pair.tenGod || '')}'${josa(godPlain(pair.tenGod || ''), '으로', '로')} 들어와요.`,
+    lead: `${b.name}${josa(b.name, '은', '는')} 내게 '${godPlain(pair.tenGod || '')}'${josa(godPlain(pair.tenGod || ''), '으로', '로')} 들어와요. ${pair.elementLine || ''}.`,
     rows: [
-      ['나', `${a.dayStem}(${elLab(a.dayElement)}) 나를 뜻하는 글자 · ${a.dayBranch}(${elLab(a.dayBranchElement)}) 아래 글자`],
-      [b.name, `${b.dayStem}(${elLab(b.dayElement)}) 나를 뜻하는 글자 · ${b.dayBranch}(${elLab(b.dayBranchElement)}) 아래 글자`],
+      ['천간 (위 글자·겉기운)', `${a.dayStem} · ${b.dayStem} → ${pair.stemLine || pair.stemRelation || ''}`],
+      ['지지 (아래 글자·속기운)', `${a.dayBranch} · ${b.dayBranch} → ${RELATION_PLAIN[pair.branchRelation] || pair.branchRelation || ''}`],
       ['기운', pair.elementLine || ''],
-      ['아래 글자', `${RELATION_PLAIN[pair.branchRelation] || pair.branchRelation} · ${brWord[pair.branchRelation] || ''}`],
       ['오늘 성향', `${b.name}${josa(b.name, '은', '는')} 내게 ${godPlain(pair.tenGod || '')}`],
       ['기본 케미', `${pair.score}점 · ${pair.band.label}`],
     ].filter((x) => x[1]),
@@ -1122,6 +1210,13 @@ const themeBgTint = (score) => (score >= 78 ? '#f0fdfa' : score >= 66 ? '#eff6ff
 export function themeSheetHtml(app, themeKey) {
   const t = themeDetail(app, themeKey);
   if (!t) return '';
+  /* v17.3.0 — 왜 이 점수인지 4갈래에 ±기여 미니 막대 바를 붙인다 (중앙 0축에서 오른쪽 +, 왼쪽 -) */
+  const maxAbs = Math.max(1, ...t.why.rows.map((r) => Math.abs(r.delta)));
+  const barOf = (r) => {
+    const w = r.delta === 0 ? 0 : Math.max(8, Math.round((Math.abs(r.delta) / maxAbs) * 50));
+    const side = r.delta < 0 ? 'right:50%' : 'left:50%';
+    return `<div class="v173-dbar" data-v173bar data-delta="${r.delta}" aria-hidden="true"><i class="${whyDeltaCls(r.delta)}" style="${side};width:${w}%"></i></div>`;
+  };
   return `<h2>${t.emoji} ${es(t.label)}</h2>
     <p class="sub">오늘의 테마 운세 · 6가지 주제로 따로 보기</p>
     <div class="v172-hero" style="--tc:${t.color};--tbg:${themeBgTint(t.score)}">
@@ -1137,12 +1232,14 @@ export function themeSheetHtml(app, themeKey) {
       <p class="pd-p">${es(t.why.lead)}</p>
       <div class="v172-why">
         ${t.why.rows.map((r) => `<div class="v172-why-row" data-why="${r.key}">
-          <div class="v172-why-head"><span class="v172-why-k">${es(r.k)}</span><em class="v172-delta ${whyDeltaCls(r.delta)}">${whyDeltaNum(r.delta)}</em></div>
+          <div class="v172-why-head"><span class="v172-why-k">${es(r.k)}${r.kSub ? ` <em class="v173-ksub">${es(r.kSub)}</em>` : ''}</span><em class="v172-delta ${whyDeltaCls(r.delta)}">${whyDeltaNum(r.delta)}</em></div>
+          ${barOf(r)}
           <div class="v172-why-t">${es(r.text)}</div>
         </div>`).join('')}
       </div>
       <div class="v172-sum">${es(t.why.sumText)}</div>
       ${t.why.clampNote ? `<p class="v172-note">${es(t.why.clampNote)}</p>` : ''}
+      <p class="v172-note v173-hint-sheet">${es(PILLAR_HINT)}</p>
     </div>
     <div class="pd-b" data-v172do>
       <div class="pd-k">오늘 해 볼 것</div>
@@ -1165,6 +1262,15 @@ export function themeSheetHtml(app, themeKey) {
 export function sitSheetHtml(app, person, pair, sitKey) {
   const s = situationDetail(app, person, pair, sitKey);
   if (!s) return '';
+  /* v17.3.0 — `왜 이런지` 안에도 나 × 상대 2×2 기둥 연결 도형 + 오행 컬러 칩 */
+  const me = app?.me || {};
+  const meEl = elLab(me.dayElement);
+  const otherEl = elLab(person?.dayElement);
+  const badge = pairBadge(pair);
+  const chipOf = (who, el) => {
+    const tone = elTone(el);
+    return `<span class="v173-elchip" data-el="${es(el)}" style="--elbg:${tone.bg};--elbd:${tone.bd};--elink:${tone.ink}">${es(who)} · ${es(el)} 기운</span>`;
+  };
   return `<h2>${s.icon} ${es(s.title)}</h2>
     <p class="sub">${es(s.rel)} · ${es(s.name)}님 · 오늘의 케미</p>
     <p class="v172-sit-line" data-v172head>${es(s.headline)}</p>
@@ -1172,6 +1278,11 @@ export function sitSheetHtml(app, person, pair, sitKey) {
     <div class="pd-b" data-v172why>
       <div class="pd-k">왜 이런지</div>
       <p class="pd-p">${es(s.why.lead)}</p>
+      <div class="v173-sitviz" data-v173sitviz>
+        ${pillarDiagram(meSideOf(me, '나'), otherSideOf(person, s.name), badge, `나와 ${s.name}의 천간·지지 기둥 비교`)}
+        <div class="v173-elchips">${chipOf('나', meEl)}${chipOf(s.name, otherEl)}</div>
+        <p class="v173-hint">${es(PILLAR_HINT)}</p>
+      </div>
       <div class="v172-why">
         ${s.why.rows.map((r) => `<div class="v172-why-row" data-why="${r.key}">
           <div class="v172-why-head"><span class="v172-why-k">${es(r.k)}</span></div>

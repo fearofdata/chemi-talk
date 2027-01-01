@@ -2514,3 +2514,58 @@ html[data-v15="1"] #sheet-root .v172-sit-sub { margin-top: 4px; font-size: 13px;
   .v172-sit-t { font-size: 10.5px; }
   .v171-theme-advice { padding-right: 2px; }
 }
+
+/* =========================================================================
+   chemi-talk v17.3.0 — 사주 풀이 시각화 + 정리
+   · 용어: 천간 (위 글자·겉기운) / 지지 (아래 글자·속기운) · 첫 등장에 1줄 도움말(.v173-hint)
+   · 2×2 기둥 블록 도형(.v173-diagram · .v173-side · .v173-blk) ↔ 관계 배지(.v173-rel)
+     끌어당김 teal / 부딪힘 coral / 생해줌 blue / 무난 gray
+   · 테마 상세 시트 ±기여 미니 막대(.v173-dbar) · 케미 상황 시트 기둥 도형(.v173-sitviz) + 오행 컬러 칩(.v173-elchip)
+   ========================================================================= */
+.v173-hint { font-size: 11.5px; font-weight: 700; color: #0f766e; background: #f0fdfa; border-radius: 999px; padding: 4px 10px; display: inline-block; max-width: 100%; word-break: keep-all; }
+.v17-card > .v173-hint { margin-bottom: 10px; }
+
+.v173-diagram { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 6px; margin-top: 6px; }
+.v173-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.v173-side-h { font-size: 11px; font-weight: 900; letter-spacing: .02em; color: var(--v17-muted, #6b7280); text-align: center; }
+.v173-blk { display: flex; flex-direction: column; gap: 2px; min-width: 0; background: var(--elbg, #f8fafc); border: 1.5px solid var(--elbd, #cbd5e1); border-radius: 12px; padding: 7px 8px 6px; }
+.v173-blk-k { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; line-height: 1.15; }
+.v173-blk-k b { font-size: 12px; font-weight: 900; color: var(--elink, #111827); }
+.v173-blk-k em { font-style: normal; font-size: 9.5px; font-weight: 700; color: #6b7280; white-space: nowrap; }
+.v173-blk-v { display: flex; align-items: baseline; gap: 4px; line-height: 1.1; }
+.v173-blk-v b { font-size: 21px; font-weight: 900; color: var(--elink, #111827); }
+.v173-blk-v i { font-style: normal; font-size: 12px; font-weight: 700; color: #6b7280; }
+.v173-blk-el { font-size: 10px; font-weight: 800; color: var(--elink, #111827); opacity: .85; }
+.v173-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 56px; padding: 0 2px; }
+.v173-rel { display: inline-block; font-size: 11px; font-weight: 800; line-height: 1.2; padding: 4px 7px; border-radius: 999px; white-space: nowrap; word-break: keep-all; }
+.v173-rel.teal { background: #ccfbf1; color: #0f766e; }
+.v173-rel.coral { background: #ffe4e6; color: #be123c; }
+.v173-rel.blue { background: #dbeafe; color: #1d4ed8; }
+.v173-rel.gray { background: #f1f5f9; color: #475569; }
+.v173-arrow { font-size: 15px; font-weight: 800; line-height: 1; color: #94a3b8; }
+
+.v173-dayblocks { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 8px 10px; align-items: center; margin-top: 8px; }
+.v173-mean { background: #f8fafc; border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.v173-mean b { display: block; font-size: 11.5px; font-weight: 900; color: var(--v17-ink, #111827); word-break: keep-all; }
+.v173-mean span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: #4b5563; word-break: keep-all; }
+
+html[data-v15="1"] #sheet-root .v173-ksub { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--v17-muted); margin-left: 2px; }
+html[data-v15="1"] #sheet-root .v173-dbar { position: relative; height: 7px; margin: 6px 0 5px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+html[data-v15="1"] #sheet-root .v173-dbar i { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+html[data-v15="1"] #sheet-root .v173-dbar i.up { background: #0d9488; }
+html[data-v15="1"] #sheet-root .v173-dbar i.dn { background: #e11d48; }
+html[data-v15="1"] #sheet-root .v173-dbar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: #94a3b8; opacity: .55; }
+html[data-v15="1"] #sheet-root .v173-hint-sheet { margin-top: 8px; background: #f0fdfa; color: #0f766e; border-radius: 999px; padding: 4px 10px; display: inline-block; font-weight: 700; }
+
+html[data-v15="1"] #sheet-root .v173-sitviz { margin-top: 8px; background: #f8fafc; border-radius: 12px; padding: 10px; }
+html[data-v15="1"] #sheet-root .v173-sitviz .v173-blk { background: var(--elbg, #ffffff); }
+html[data-v15="1"] #sheet-root .v173-elchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+html[data-v15="1"] #sheet-root .v173-elchip { display: inline-block; font-size: 11px; font-weight: 800; color: var(--elink, #111827); background: var(--elbg, #ffffff); border: 1px solid var(--elbd, #cbd5e1); border-radius: 999px; padding: 3px 9px; word-break: keep-all; }
+html[data-v15="1"] #sheet-root .v173-sitviz .v173-hint { margin-top: 8px; font-size: 11px; }
+
+@media (max-width: 360px) {
+  .v173-blk-k em { font-size: 9px; }
+  .v173-blk-v b { font-size: 19px; }
+  .v173-mid { min-width: 48px; }
+  .v173-rel { font-size: 10px; padding: 3px 6px; }
+}

@@ -1869,7 +1869,7 @@ document.addEventListener('click', async (ev) => {
     if (html) openSheet(html);
     return;
   }
-  /* v17.2.0 — 오늘 탭 테마 운세 카드 → 상세 시트 · 케미 탭 상황별 카드 → 상세 시트 (하단은 닫기 단독) */
+  /* v17.3.0 — 오늘 탭 테마 운세 카드 → 상세 시트 · 케미 탭 상황별 카드 → 상세 시트 (하단은 닫기 단독) */
   if (act === 'v17-theme') {
     const key = el.dataset.theme || '';
     if (!app.me || !key) return;
@@ -3018,7 +3018,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '17.2.0',
+  version: '17.3.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

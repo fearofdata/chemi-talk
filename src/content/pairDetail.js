@@ -644,7 +644,7 @@ export function detailDeckOf(app, s) {
   const isWork = fam === 'work';
 
   const d1Teaser = `오늘 ${daily.iljinLabel}의 ${tEl} 기운이 ${a.name}에게 ${daily.godA}, ${b.name}에게 ${daily.godB}로 들어와 ${daily.gapWord}.`;
-  const d2Teaser = `두 사람 아래 글자 ${a.dayBranch}·${b.dayBranch} 사이는 ${RELATION_PLAIN[ps.br] || ps.br}. 오늘 말이 어긋나기 쉬운 지점이 따로 있어요.`;
+  const d2Teaser = `두 사람 지지 (아래 글자·속기운) ${a.dayBranch}·${b.dayBranch} 사이는 ${RELATION_PLAIN[ps.br] || ps.br}. 오늘 말이 어긋나기 쉬운 지점이 따로 있어요.`;
   const d3Teaser = help.helpLine;
   const d4Teaser = `상대 말을 통역하면 ${PROFILE[Q.dom].talk2}. 지금은 “${daily.opener}” 한 마디가 잘 먹혀요.`;
   const d5Teaser = `돈은 ${PROFILE[P.dom].money} 쪽과 ${PROFILE[Q.dom].money} 쪽, ${isWork ? '보고' : '연락'}은 ${PROFILE[Q.dom].contact}.`;

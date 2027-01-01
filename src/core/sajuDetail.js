@@ -129,7 +129,7 @@ export function buildSajuDetail(me, flow, adv) {
     if (key === 'day') {
       const self = DAY_STEM_SELF[p.stem] || DAY_STEM_SELF.갑;
       rows.push({
-        tag: '위 글자',
+        tag: '천간 (위 글자·겉기운)',
         name: '나를 뜻하는 글자 · 나 본인',
         plain: self.plain,
         desc: `${p.stem} · ${(STEM_IMAGE[p.stem] || {}).image || ''}`,
@@ -140,7 +140,7 @@ export function buildSajuDetail(me, flow, adv) {
       const m = TEN_GOD_MEANING[god];
       if (m) {
         rows.push({
-          tag: '위 글자',
+          tag: '천간 (위 글자·겉기운)',
           name: godPlain(god),
           plain: m.plain,
           desc: m.desc,
@@ -152,7 +152,7 @@ export function buildSajuDetail(me, flow, adv) {
     const bm = TEN_GOD_MEANING[branchGod];
     if (bm) {
       rows.push({
-        tag: key === 'day' ? '아래 글자 · 배우자 자리' : '아래 글자',
+        tag: key === 'day' ? '지지 (아래 글자·속기운) · 배우자 자리' : '지지 (아래 글자·속기운)',
         name: godPlain(branchGod),
         plain: bm.plain,
         desc: bm.desc,
@@ -376,7 +376,7 @@ export function buildSajuDetail(me, flow, adv) {
       plain: geukInfo.plain,
       desc: geukInfo.desc,
       fit: geukInfo.fit,
-      basis: monthGod ? `달 기둥 아래 글자 ${monthPillar.branch}의 '${godPlain(monthGod)}' 기준으로 봤어요` : '',
+      basis: monthGod ? `달 기둥 지지 (아래 글자·속기운) ${monthPillar.branch}의 '${godPlain(monthGod)}' 기준으로 봤어요` : '',
       engine: engineGeuk,
       adjusted: Boolean(engineGeuk && !specialGeuk && ['종왕격', '종약격'].includes(engineGeuk)),
     },

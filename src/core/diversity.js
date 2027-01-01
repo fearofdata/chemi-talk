@@ -177,7 +177,7 @@ function themeRow(ctx, m) {
   const whyRows = [
     { key: 'key', k: '오늘 하루 결', name: relLabel, delta: dKey, text: THEME_WHY[m.key].key[key] || '' },
     { key: 'god', k: '오늘 들어오는 기운', name: GOD_GROUP_PLAIN[grp] || grp, delta: dGod, text: THEME_WHY[m.key].god[grp] || '' },
-    { key: 'br', k: '아래 글자 결', name: RELATION_PLAIN[br] || br, delta: dBr, text: THEME_WHY[m.key].br[br] || '' },
+    { key: 'br', k: '지지 결', kSub: '아래 글자·속기운', name: RELATION_PLAIN[br] || br, delta: dBr, text: THEME_WHY[m.key].br[br] || '' },
     { key: 'natal', k: THEME_WHY_LABEL[m.key] || '타고난 분포', name: nat.name, delta: dNatal, text: nat.text },
   ];
   const sumParts = [String(base), ...whyRows.map((r) => (r.delta < 0 ? `- ${Math.abs(r.delta)}` : `+ ${r.delta}`))];
@@ -315,8 +315,8 @@ export function pairWhy(app, person, pair) {
   const grp = TEN_GOD_GROUP[god] || '비겁';
   const rows = [
     { key: 'el', k: '기운', name: `${meEl} · ${otherEl}`, text: elText },
-    { key: 'br', k: '아래 글자', name: RELATION_PLAIN[br] || '', text: PAIR_WHY_BR[br] || PAIR_WHY_BR.무관 },
-    { key: 'stem', k: '위 글자', name: st === '합' ? '서로 합이 맞음' : st === '충' ? '서로 부딪힘' : '특별히 부딪히지 않음', text: PAIR_WHY_STEM[st] || PAIR_WHY_STEM.무관 },
+    { key: 'br', k: '지지 (아래 글자·속기운)', name: RELATION_PLAIN[br] || '', text: PAIR_WHY_BR[br] || PAIR_WHY_BR.무관 },
+    { key: 'stem', k: '천간 (위 글자·겉기운)', name: st === '합' ? '서로 합이 맞음' : st === '충' ? '서로 부딪힘' : '특별히 부딪히지 않음', text: PAIR_WHY_STEM[st] || PAIR_WHY_STEM.무관 },
     { key: 'god', k: '상대가 내게', name: `${GOD_GROUP_PLAIN[grp] || grp} 기운`, text: PAIR_WHY_GOD[grp] || '' },
   ];
   return { rows, elRel, br, stem: st, grp };
