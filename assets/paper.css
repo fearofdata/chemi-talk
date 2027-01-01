@@ -2435,14 +2435,7 @@ html[data-v15="1"] #sheet-root .tghm span { font-family: var(--sans); font-size:
 .v171-daypill.bad .v171-daypill-s { color: var(--v17-coral-d); }
 .v171-daypill-l { font-style: normal; font-size: 10px; font-weight: 600; color: var(--v17-muted); }
 
-/* 케미 — 상황별 한 줄 처방 */
-.v171-sits { display: flex; flex-direction: column; }
-.v171-sit { padding: 10px 0; border-top: 1px solid #f1f5f9; }
-.v171-sit:first-child { border-top: 0; padding-top: 0; }
-.v171-sit:last-child { padding-bottom: 0; }
-.v171-sit-k { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--v17-ink); }
-.v171-sit-k i { font-style: normal; font-size: 13px; }
-.v171-sit-t { margin-top: 3px; font-size: 12.5px; line-height: 1.55; color: #374151; word-break: keep-all; }
+/* 케미 — 상황별 케미 카드는 v17.2.0 절(.v172-sits/.v172-sit*)로 옮겼다 */
 
 /* 나 — 주제별 인생 리포트 */
 .v171-life { display: flex; flex-direction: column; gap: 9px; }
@@ -2458,4 +2451,66 @@ html[data-v15="1"] #sheet-root .tghm span { font-family: var(--sans); font-size:
 @media (max-width: 360px) {
   .v171-theme-advice { font-size: 10.5px; }
   .v171-daypill-d { font-size: 12px; }
+}
+
+/* =========================================================================
+   chemi-talk v17.2.0 — 테마·상황별 상세 시트 (같은 흰 카드·기능색 시스템 위에 얹는다)
+   · 오늘 테마 타일(.v171-theme)이 누를 수 있는 카드가 되며 우측 하단 ›(.v172-go) 표시
+   · 케미 상황별 케미 6종 2열 카드 그리드(.v172-sit*)
+   · 시트 안: 점수 헤드(.v172-hero*) · 왜 이 점수인지 표(.v172-why*) · 합산(.v172-sum)
+     · 해 볼 것(.v172-do) · 피할 것(.v172-avoid) · 시간(.v172-time) · 상황 머리 한 줄(.v172-sit-line)
+   ========================================================================= */
+.v171-theme { position: relative; display: block; width: 100%; text-align: left; cursor: pointer; font-family: inherit; color: inherit; padding-bottom: 18px; }
+.v171-theme:active { opacity: .92; }
+.v171-theme:focus-visible, .v172-sit:focus-visible { outline: 2px solid var(--v17-teal); outline-offset: 2px; }
+.v172-go { position: absolute; right: 9px; bottom: 6px; font-size: 15px; font-weight: 800; line-height: 1; color: var(--tc, #0d9488); opacity: .75; }
+
+.v172-sits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v172-sit { position: relative; display: flex; flex-direction: column; background: #f8fafc; border-radius: 12px; padding: 10px 10px 19px; min-width: 0; cursor: pointer; }
+.v172-sit:active { background: #f1f5f9; }
+.v172-sit-k { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; color: var(--v17-ink); word-break: keep-all; }
+.v172-sit-k i { font-style: normal; font-size: 13px; }
+.v172-sit-t { margin-top: 5px; font-size: 11px; line-height: 1.45; color: #4b5563; word-break: keep-all; flex: 1; }
+.v172-sit-go { position: absolute; right: 9px; bottom: 5px; font-size: 15px; font-weight: 800; line-height: 1; color: var(--v17-teal); opacity: .75; }
+
+/* 시트 — 테마 상세 */
+html[data-v15="1"] #sheet-root .v172-hero { border-radius: 14px; padding: 12px 13px; background: var(--tbg, #f8fafc); }
+html[data-v15="1"] #sheet-root .v172-hero-top { display: flex; align-items: center; gap: 8px; }
+html[data-v15="1"] #sheet-root .v172-score { font-size: 28px; font-weight: 900; line-height: 1; color: var(--tc, #0d9488); font-variant-numeric: tabular-nums; }
+html[data-v15="1"] #sheet-root .v172-score small { font-size: 12px; font-weight: 700; color: var(--v17-muted); margin-left: 2px; }
+html[data-v15="1"] #sheet-root .v172-badge { display: inline-block; font-size: 11px; font-weight: 800; color: var(--tc, #0d9488); background: #ffffff; border-radius: 999px; padding: 3px 9px; }
+html[data-v15="1"] #sheet-root .v172-bar { margin-top: 8px; height: 6px; border-radius: 999px; background: #ffffff; overflow: hidden; }
+html[data-v15="1"] #sheet-root .v172-bar i { display: block; height: 100%; border-radius: 999px; background: var(--tc, #0d9488); }
+html[data-v15="1"] #sheet-root .v172-line { margin-top: 8px; font-size: 14.5px; font-weight: 800; line-height: 1.5; color: var(--v17-ink); word-break: keep-all; }
+
+/* 시트 — 왜 이 점수인지 */
+html[data-v15="1"] #sheet-root .v172-why { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+html[data-v15="1"] #sheet-root .v172-why-row { background: #ffffff; border-radius: 10px; padding: 9px 10px; }
+html[data-v15="1"] #sheet-root .v172-why-head { display: flex; align-items: center; gap: 6px; }
+html[data-v15="1"] #sheet-root .v172-why-k { font-size: 11px; font-weight: 800; color: var(--v17-teal-d); }
+html[data-v15="1"] #sheet-root .v172-delta { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 2px 8px; font-variant-numeric: tabular-nums; }
+html[data-v15="1"] #sheet-root .v172-delta.up { background: #f0fdfa; color: var(--v17-teal-d); }
+html[data-v15="1"] #sheet-root .v172-delta.dn { background: #fff1f2; color: var(--v17-coral-d); }
+html[data-v15="1"] #sheet-root .v172-delta.zero { background: #f1f5f9; color: var(--v17-muted); }
+html[data-v15="1"] #sheet-root .v172-why-t { margin-top: 4px; font-size: 12.5px; font-weight: 500; line-height: 1.55; color: #374151; word-break: keep-all; }
+html[data-v15="1"] #sheet-root .v172-sum { margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--v17-ink); font-variant-numeric: tabular-nums; }
+html[data-v15="1"] #sheet-root .v172-note { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--v17-muted); word-break: keep-all; }
+
+/* 시트 — 해 볼 것 · 피할 것 · 시간 */
+html[data-v15="1"] #sheet-root .v172-do { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+html[data-v15="1"] #sheet-root .v172-do li { position: relative; padding-left: 17px; font-size: 13.5px; font-weight: 600; line-height: 1.55; color: #1f2937; word-break: keep-all; }
+html[data-v15="1"] #sheet-root .v172-do li::before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--v17-teal); font-weight: 900; }
+html[data-v15="1"] #sheet-root .v172-avoid { font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--v17-coral-d); word-break: keep-all; }
+html[data-v15="1"] #sheet-root .v172-time { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+html[data-v15="1"] #sheet-root .v172-time b { font-size: 15px; font-weight: 900; color: var(--v17-teal-d); font-variant-numeric: tabular-nums; }
+html[data-v15="1"] #sheet-root .v172-time span { font-size: 11px; font-weight: 800; color: var(--v17-muted); background: #ffffff; border-radius: 999px; padding: 3px 8px; }
+html[data-v15="1"] #sheet-root .v172-tip { margin-top: 6px; }
+
+/* 시트 — 케미 상황 상세 머리 한 줄 */
+html[data-v15="1"] #sheet-root .v172-sit-line { font-size: 15.5px; font-weight: 900; line-height: 1.5; color: var(--v17-ink); word-break: keep-all; margin-top: 2px; }
+html[data-v15="1"] #sheet-root .v172-sit-sub { margin-top: 4px; font-size: 13px; font-weight: 500; line-height: 1.55; color: #4b5563; word-break: keep-all; }
+
+@media (max-width: 360px) {
+  .v172-sit-t { font-size: 10.5px; }
+  .v171-theme-advice { padding-right: 2px; }
 }

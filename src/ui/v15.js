@@ -20,7 +20,7 @@ import { tenGod, branchRelation, godPlain, elementRelationText, ELEMENT_LABEL } 
 import { todayScore } from '../core/todayFortune.js';
 import { dayOf } from '../core/calendarMonth.js';
 import { todaySelfStory, todaySelfDetailDeck, todayHook } from '../core/todayHub.js';
-import { themeFortunes, monthTops, situationPrescriptions, lifeReports } from '../core/diversity.js';
+import { themeFortunes, monthTops, situationPrescriptions, lifeReports, themeDetail, situationDetail } from '../core/diversity.js';
 import { THEME_BASIS_NOTE, MONTH_TOP_LABEL, LIFE_META } from '../content/diversity.js';
 import { STEM_IMAGE, RELATION_PLAIN } from '../content/sajuReport.js';
 import { salLabel } from '../content/sajuAdvanced.js';
@@ -355,22 +355,25 @@ function todayView(app) {
 
   const warn = `<div class="v17-warn" data-v17warn>⚠️ 오늘 피할 것: ${es(h.summary?.mistake || '')}</div>`;
 
-  /* v17.1.0 ② 오늘의 테마 운세 6종 — 테마마다 다른 각도의 조언과 점수·상태 */
+  /* v17.1.0 ② 오늘의 테마 운세 6종 — 테마마다 다른 각도의 조언과 점수·상태
+     v17.2.0 — 카드를 누르면 상세 시트(data-act="v17-theme") · 우측 하단 › 로 누를 수 있다는 힌트 */
   const themeTint = (score) => (score >= 78 ? '#f0fdfa' : score >= 66 ? '#eff6ff' : score >= 56 ? '#fffbeb' : '#fff1f2');
-  const themeCard = `<section class="v17-card" data-v171themes>
+  const themeCard = `<section class="v17-card" data-v171themes data-v172themes>
     <div class="v17-sec-head">
       <div class="v17-sec-title">오늘의 테마 운세</div>
       <div class="v17-sec-meta">6가지 주제로 따로 보기</div>
     </div>
     <div class="v171-themes">
-      ${themes.map((x) => `<div class="v171-theme" data-theme="${x.key}" data-state="${x.stateKey}" style="--tc:${x.color};--tbg:${themeTint(x.score)}">
+      ${themes.map((x) => `<div class="v171-theme" role="button" tabindex="0" data-act="v17-theme" data-theme="${x.key}" data-state="${x.stateKey}" aria-label="${es(x.label)} ${x.score}점 상세 보기" style="--tc:${x.color};--tbg:${themeTint(x.score)}">
         <div class="v171-theme-top"><span class="v171-theme-label">${x.emoji} ${es(x.label)}</span><span class="v171-theme-score">${x.score}<small>점</small></span></div>
         <span class="v171-theme-state">${es(x.state)}</span>
         <div class="v171-theme-bar"><i style="width:${Math.max(6, x.score)}%"></i></div>
         <div class="v171-theme-advice">${es(x.advice)}</div>
+        <span class="v172-go" aria-hidden="true">›</span>
       </div>`).join('')}
     </div>
     <p class="v17-note v17-mt">${es(THEME_BASIS_NOTE)}</p>
+    <p class="v17-note v17-mt8">카드를 누르면 왜 그 점수인지, 오늘 해 볼 것까지 자세히 열려요</p>
   </section>`;
 
   /* v17.1.0 ② 이번 달 좋은 날 · 조심할 날 Top 3 — 날짜를 누르면 그날 풀이 시트 */
@@ -886,19 +889,22 @@ function chemiTodayHtml(app, ranked, active) {
 
   const manage = `<button type="button" class="v17-useok" data-act="v15-pair-sheet">사람 · 관계 관리 (관계 바꾸기 · 수정 · 삭제) <span aria-hidden="true">›</span></button>`;
 
-  /* v17.1.0 — 상황별 한 줄 처방 4종 (관계 톤 4가지 × 두 사람 사주 결 3가지) */
+  /* v17.1.0 — 상황별 한 줄 처방 4종 (관계 톤 4가지 × 두 사람 사주 결 3가지)
+     v17.2.0 — 상황별 케미 6종 2열 카드 그리드 + 클릭 상세 시트(data-act="v17-sit") */
   const sits = situationPrescriptions(app, person, pair);
-  const sitCard = `<section class="v17-card" data-v171sits data-tone="${sits.tone}" data-combo="${sits.combo}">
+  const sitCard = `<section class="v17-card" data-v172sits data-tone="${sits.tone}" data-combo="${sits.combo}">
     <div class="v17-sec-head">
-      <div class="v17-sec-title">상황별 한 줄 처방</div>
+      <div class="v17-sec-title">상황별 케미</div>
       <div class="v17-sec-meta">${es(sits.rel)} · ${es(sits.comboTag)}</div>
     </div>
-    <div class="v171-sits">
-      ${sits.rows.map((r) => `<div class="v171-sit" data-sit="${r.key}">
-        <div class="v171-sit-k"><i aria-hidden="true">${r.icon}</i>${es(r.title)}</div>
-        <div class="v171-sit-t">${es(r.text)}</div>
+    <div class="v172-sits">
+      ${sits.rows.map((r) => `<div class="v172-sit" role="button" tabindex="0" data-act="v17-sit" data-sit="${r.key}" data-pid="${es(person.id)}" aria-label="${es(r.title)} 상황 자세히 보기">
+        <div class="v172-sit-k"><i aria-hidden="true">${r.icon}</i><span>${es(r.title)}</span></div>
+        <div class="v172-sit-t">${es(r.text)}</div>
+        <span class="v172-sit-go" aria-hidden="true">›</span>
       </div>`).join('')}
     </div>
+    <p class="v17-note v17-mt8">카드를 누르면 그 상황에 건넬 말과 바로 할 행동까지 열려요</p>
   </section>`;
 
   return `${top}
@@ -1099,6 +1105,96 @@ function baseSajuRows(v) {
       ['기본 케미', `${pair.score}점 · ${pair.band.label}`],
     ].filter((x) => x[1]),
   };
+}
+
+/* ══════════════════════════════════════════════════════════
+   v17.2.0 — 상세 시트 (오늘 테마 운세 · 케미 상황별 케미)
+   · 하단은 `닫기` 버튼 하나만 · 복사 버튼은 시트 안 `이럴 때 건넬 말` 블록 안에
+   · 값은 core/diversity.js 의 themeDetail · situationDetail 이 엔진으로 계산한 것만 쓴다
+   ══════════════════════════════════════════════════════════ */
+
+const sheetClose = '<button type="button" class="btn ghost mt8" data-act="close-sheet">닫기</button>';
+const whyDeltaCls = (d) => (d > 0 ? 'up' : d < 0 ? 'dn' : 'zero');
+const whyDeltaNum = (d) => (d > 0 ? `+${d}` : String(d));
+const themeBgTint = (score) => (score >= 78 ? '#f0fdfa' : score >= 66 ? '#eff6ff' : score >= 56 ? '#fffbeb' : '#fff1f2');
+
+/** 오늘 탭 — 테마 운세 상세 시트 (점수·상태 + 핵심 한 줄 → 왜 이 점수인지 → 해 볼 것 2 → 피할 것 → 잘 통하는 시간·팁) */
+export function themeSheetHtml(app, themeKey) {
+  const t = themeDetail(app, themeKey);
+  if (!t) return '';
+  return `<h2>${t.emoji} ${es(t.label)}</h2>
+    <p class="sub">오늘의 테마 운세 · 6가지 주제로 따로 보기</p>
+    <div class="v172-hero" style="--tc:${t.color};--tbg:${themeBgTint(t.score)}">
+      <div class="v172-hero-top">
+        <span class="v172-score">${t.score}<small>점</small></span>
+        <span class="v172-badge">${es(t.state)}</span>
+      </div>
+      <div class="v172-bar"><i style="width:${Math.max(6, t.score)}%"></i></div>
+      <p class="v172-line">${es(t.advice)}</p>
+    </div>
+    <div class="pd-b" data-v172why>
+      <div class="pd-k">왜 이 점수인지</div>
+      <p class="pd-p">${es(t.why.lead)}</p>
+      <div class="v172-why">
+        ${t.why.rows.map((r) => `<div class="v172-why-row" data-why="${r.key}">
+          <div class="v172-why-head"><span class="v172-why-k">${es(r.k)}</span><em class="v172-delta ${whyDeltaCls(r.delta)}">${whyDeltaNum(r.delta)}</em></div>
+          <div class="v172-why-t">${es(r.text)}</div>
+        </div>`).join('')}
+      </div>
+      <div class="v172-sum">${es(t.why.sumText)}</div>
+      ${t.why.clampNote ? `<p class="v172-note">${es(t.why.clampNote)}</p>` : ''}
+    </div>
+    <div class="pd-b" data-v172do>
+      <div class="pd-k">오늘 해 볼 것</div>
+      <ul class="v172-do">${(t.do || []).map((x) => `<li>${es(x)}</li>`).join('')}</ul>
+    </div>
+    <div class="pd-b" data-v172avoid>
+      <div class="pd-k">피할 것</div>
+      <p class="v172-avoid">${es(t.avoid)}</p>
+    </div>
+    <div class="pd-b" data-v172time>
+      <div class="pd-k">잘 통하는 시간 · 작은 팁</div>
+      <div class="v172-time"><b>${es(t.timeRange)}</b><span>${es(t.timeLabel)}</span></div>
+      <p class="pd-p">${es(t.timeText)}</p>
+      <p class="pd-p v172-tip">${es(t.tip)}</p>
+    </div>
+    ${sheetClose}`;
+}
+
+/** 케미 탭 — 상황별 케미 상세 시트 (사주 결+오늘 점수 한 줄 → 왜 이런지 → 건넬 말+복사 → 피할 말·바로 할 행동) */
+export function sitSheetHtml(app, person, pair, sitKey) {
+  const s = situationDetail(app, person, pair, sitKey);
+  if (!s) return '';
+  return `<h2>${s.icon} ${es(s.title)}</h2>
+    <p class="sub">${es(s.rel)} · ${es(s.name)}님 · 오늘의 케미</p>
+    <p class="v172-sit-line" data-v172head>${es(s.headline)}</p>
+    ${s.bandLine ? `<p class="v172-sit-sub">${es(s.bandLine)}</p>` : ''}
+    <div class="pd-b" data-v172why>
+      <div class="pd-k">왜 이런지</div>
+      <p class="pd-p">${es(s.why.lead)}</p>
+      <div class="v172-why">
+        ${s.why.rows.map((r) => `<div class="v172-why-row" data-why="${r.key}">
+          <div class="v172-why-head"><span class="v172-why-k">${es(r.k)}</span></div>
+          <div class="v172-why-t">${es(r.text)}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="pd-b" data-v172talk>
+      <div class="pd-k">이럴 때 건넬 말</div>
+      <div class="v17-talk-box">
+        <div class="v17-talk-text">“${es(s.talk)}”</div>
+        <button type="button" class="v17-copy-btn" data-act="copy-opener" data-kind="sit" data-text="${es(s.talk)}">복사</button>
+      </div>
+      <p class="v172-note">그대로 보내도 되고, 말투만 살짝 바꿔 보내도 좋아요.</p>
+    </div>
+    <div class="pd-b" data-v172act>
+      <div class="pd-k">피할 말 · 바로 할 행동</div>
+      <div class="pd-rows">
+        <div class="pd-row"><span class="pd-rk">피할 말</span><span class="pd-rv">${es(s.avoid)}</span></div>
+        <div class="pd-row"><span class="pd-rk">바로 할 행동</span><span class="pd-rv">${es(s.act)}</span></div>
+      </div>
+    </div>
+    ${sheetClose}`;
 }
 
 function chemiView(app) {

@@ -26,7 +26,7 @@ import { SITUATIONS } from './content/archetype.js';
 import { salLabel } from './content/sajuAdvanced.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
-import { renderV15, sheetPairManagerHtml } from './ui/v15.js';
+import { renderV15, sheetPairManagerHtml, themeSheetHtml, sitSheetHtml } from './ui/v15.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
 import { LEGAL, legalBodyHtml } from './content/legal.js';
 import * as d from './ui/dom.js';
@@ -1869,6 +1869,26 @@ document.addEventListener('click', async (ev) => {
     if (html) openSheet(html);
     return;
   }
+  /* v17.2.0 — 오늘 탭 테마 운세 카드 → 상세 시트 · 케미 탭 상황별 카드 → 상세 시트 (하단은 닫기 단독) */
+  if (act === 'v17-theme') {
+    const key = el.dataset.theme || '';
+    if (!app.me || !key) return;
+    const html = themeSheetHtml(app, key);
+    if (html) openSheet(html);
+    track('theme_sheet', { theme: key });
+    return;
+  }
+  if (act === 'v17-sit') {
+    const sit = el.dataset.sit || '';
+    const pid = el.dataset.pid || '';
+    const person = app.people.find((p) => p.id === pid) || app.pair?.b || null;
+    if (!app.me || !person || !sit) return;
+    const pair = analyzePair(app.me, person, app.today);
+    const html = sitSheetHtml(app, person, pair, sit);
+    if (html) openSheet(html);
+    track('sit_sheet', { sit });
+    return;
+  }
   if (act === 'bento') { toggleBento(el); return; }
   if (act === 'bento-top') {
     const box = el.closest('[data-bento-page]');
@@ -2347,7 +2367,7 @@ document.addEventListener('click', async (ev) => {
     el.classList.add('done');
     el.textContent = '복사됐어요 ✓';
     d.toast('톡 문장을 복사했어요 · 붙여넣기로 보내면 돼요', { ms: 2400 });
-    track('copy_opener', { kind: 'today_us' });
+    track('copy_opener', { kind: el.dataset.kind || 'today_us' });
     clearTimeout(el._v16CopyTimer);
     el._v16CopyTimer = setTimeout(() => {
       if (el.isConnected) { el.classList.remove('done'); el.textContent = el.dataset.label; }
@@ -2998,7 +3018,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '17.1.0',
+  version: '17.2.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,
