@@ -3018,7 +3018,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '17.3.0',
+  version: '17.4.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

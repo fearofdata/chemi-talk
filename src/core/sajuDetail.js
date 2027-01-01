@@ -204,8 +204,13 @@ export function buildSajuDetail(me, flow, adv) {
   }));
   const godTop = workKey(g);
 
-  /* ── 합·충 ── */
+  /* ── 합·충 ──
+     v17.4.0 — 나 탭 사주 풀이의 관계 아크·칩이 기둥 위치를 정확히 이어 그릴 수 있게
+     kind(지지/천간) · a · b(기둥 이름) · type 을 함께 내려준다 */
   const relationLines = (me.relations || []).map((r) => ({
+    kind: r.kind,
+    a: r.a,
+    b: r.b,
     type: r.type,
     text: `${r.a}·${r.b} ${RELATION_PLAIN[r.type] || ''}`,
   }));

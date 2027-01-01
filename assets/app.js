@@ -6644,6 +6644,9 @@
     }));
     const godTop = workKey(g2);
     const relationLines = (me2.relations || []).map((r2) => ({
+      kind: r2.kind,
+      a: r2.a,
+      b: r2.b,
       type: r2.type,
       text: `${r2.a}\xB7${r2.b} ${RELATION_PLAIN[r2.type] || ""}`
     }));
@@ -9571,7 +9574,7 @@
       return null;
     }
   }
-  var APP_VERSION = "17.3.0";
+  var APP_VERSION = "17.4.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -18931,16 +18934,344 @@
         ${labels}
       </svg>`;
   }
+  var V174_GROUP_COLOR = { \uBE44\uAC81: "#e11d48", \uC2DD\uC0C1: "#0d9488", \uC7AC\uC131: "#f59e0b", \uAD00\uC131: "#8b5cf6", \uC778\uC131: "#3b82f6" };
+  var V174_EL_COLOR = { \uBAA9: "#10b981", \uD654: "#f43f5e", \uD1A0: "#f59e0b", \uAE08: "#64748b", \uC218: "#3b82f6" };
+  var V174_EL_CLASS = { \uBAA9: "wood", \uD654: "fire", \uD1A0: "earth", \uAE08: "metal", \uC218: "water" };
+  var V174_STRENGTH_TAG = { strong: "\uAC15\uD55C \uD3B8", weak: "\uC720\uC5F0\uD55C \uD3B8", neutral: "\uADE0\uD615 \uC7A1\uD78C \uD3B8" };
+  var V174_REL_BAD = ["\uCDA9", "\uD615", "\uD30C", "\uD574"];
+  var V174_REL_SHORT = { \uC721\uD569: "\uB04C\uB9AC\uB294 \uACB0", \uC0BC\uD569: "\uD55C \uBC29\uD5A5", \uBC18\uD569: "\uAC19\uC740 \uBC29\uD5A5", \uD569: "\uBB36\uC774\uB294 \uACB0", \uCDA9: "\uBD80\uB52A\uD798", \uD615: "\uC608\uBBFC\uD568", \uD30C: "\uC5B4\uAE0B\uB0A8", \uD574: "\uC0C1\uD568" };
+  var V174_PILLAR_NAME = { hour: "\uB54C \uAE30\uB465", day: "\uB0A0 \uAE30\uB465", month: "\uB2EC \uAE30\uB465", year: "\uD574 \uAE30\uB465" };
+  var V174_STAGE_SCORE = { \uAC74\uB85D: 1, \uC81C\uC655: 1, \uC7A5\uC0DD: 0.85, \uAD00\uB300: 0.8, \uC0AC: 0.6, \uC1E0: 0.55, \uBCD1: 0.45, \uBB18: 0.4, \uC808: 0.3, \uD0DC: 0.4, \uC591: 0.5, \uBAA9\uC695: 0.35 };
+  var V174_KI_MAP = { \uBE44\uACAC: "\uBE44\uAC81", \uAC81\uC7AC: "\uBE44\uAC81", \uC2DD\uC2E0: "\uC2DD\uC0C1", \uC0C1\uAD00: "\uC2DD\uC0C1", \uD3B8\uC7AC: "\uC7AC\uC131", \uC815\uC7AC: "\uC7AC\uC131", \uD3B8\uAD00: "\uAD00\uC131", \uC815\uAD00: "\uAD00\uC131", \uD3B8\uC778: "\uC778\uC131", \uC815\uC778: "\uC778\uC131" };
+  function pct100Of(counts) {
+    const list2 = counts.map((n2) => Math.max(0, Number(n2) || 0));
+    const total = list2.reduce((a2, b2) => a2 + b2, 0);
+    if (total <= 0) return list2.map(() => 0);
+    const raw = list2.map((n2) => n2 / total * 100);
+    const out = raw.map((x2) => Math.floor(x2));
+    let left = 100 - out.reduce((a2, b2) => a2 + b2, 0);
+    const order = raw.map((x2, i2) => ({ i: i2, r: x2 - out[i2] })).sort((a2, b2) => b2.r - a2.r || a2.i - b2.i);
+    for (let k2 = 0; k2 < order.length && left > 0; k2 += 1) {
+      if (list2[order[k2].i] > 0) {
+        out[order[k2].i] += 1;
+        left -= 1;
+      }
+    }
+    return out;
+  }
+  function traitsCardHtml(sd) {
+    const src = sd.godBars || [];
+    const counts = src.map((b2) => Math.max(0, Number(b2.n) || 0));
+    const pcts = pct100Of(counts);
+    const total = counts.reduce((a2, b2) => a2 + b2, 0);
+    const items = src.map((b2, i2) => ({
+      group: b2.group || "",
+      label: b2.label || b2.group || "",
+      n: counts[i2],
+      pct: pcts[i2],
+      color: V174_GROUP_COLOR[b2.group] || "#0d9488"
+    }));
+    const maxN = Math.max(0, ...counts);
+    const top = total > 0 && maxN > 0 ? items.find((x2) => x2.n === maxN) : null;
+    const segs = items.filter((x2) => x2.n > 0 && x2.pct > 0).map((x2) => `<div class="v174-seg" data-group="${es5(x2.group)}" data-pct="${x2.pct}" style="flex:${x2.pct};background:${x2.color}">${x2.pct}%</div>`).join("");
+    const cards = items.map((x2) => `<div class="v174-seg-item${x2.n === maxN && maxN > 0 ? " top" : ""}" data-group="${es5(x2.group)}" data-pct="${x2.pct}">
+      <div class="v174-seg-l"><i class="v174-dot" style="background:${x2.color}"></i>${es5(x2.label)} (${es5(x2.group)})</div>
+      <div class="v174-seg-r">${x2.n}<small>${x2.pct}%</small></div>
+    </div>`).join("");
+    const meta = top ? `${top.label} ${top.pct}% \xB7 \uCD5C\uB2E4` : "\uADE0\uD615";
+    const aria = items.map((x2) => `${x2.label} ${x2.pct}%`).join(", ");
+    const zero = items.some((x2) => x2.n === 0);
+    return `<section class="v17-card" data-v17traits data-v174traits>
+    <div class="v17-sec-head"><div class="v17-sec-title">\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5</div><div class="v17-sec-meta" data-v174top>${es5(meta)}</div></div>
+    <div class="v174-seg-bar" data-v174segbar role="img" aria-label="\uD0C0\uACE0\uB09C \uC131\uD5A5 \uBE44\uC911: ${es5(aria)}">${segs}</div>
+    <div class="v174-seg-grid">${cards}</div>
+    ${zero ? '<p class="v17-note v17-mt8">\uAC1C\uC218\uAC00 0\uC778 \uAC08\uB798\uB294 \uBE44\uC911 \uB9C9\uB300\uC5D0\uC11C \uBE60\uC838\uC694</p>' : ""}
+  </section>`;
+  }
+  function elementsCardHtml(sd) {
+    var _a, _b, _c;
+    const src = sd.bars || [];
+    const counts = src.map((b2) => Math.max(0, Number(b2.n) || 0));
+    const pcts = pct100Of(counts);
+    const total = counts.reduce((a2, b2) => a2 + b2, 0);
+    const maxN = Math.max(0, ...counts);
+    const minN = Math.min(...counts.length ? counts : [0]);
+    const over = sd.overflowing || [];
+    const topIdx = total > 0 && maxN > 0 ? counts.indexOf(maxN) : -1;
+    const top = topIdx >= 0 ? { e: src[topIdx].e, label: src[topIdx].label, n: counts[topIdx], pct: pcts[topIdx], color: V174_EL_COLOR[src[topIdx].e] || "#64748b" } : null;
+    const R2 = 46;
+    const C4 = 2 * Math.PI * R2;
+    let acc = 0;
+    const segs = src.map((b2, i2) => {
+      if (!counts[i2] || pcts[i2] <= 0) return "";
+      const len = pcts[i2] / 100 * C4;
+      const off = -(acc / 100) * C4;
+      acc += pcts[i2];
+      return `<circle class="v174-donut-seg" data-el="${es5(b2.e)}" data-pct="${pcts[i2]}" cx="66" cy="66" r="${R2}" fill="none" stroke="${V174_EL_COLOR[b2.e] || "#94a3b8"}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C4 - len).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 66 66)"/>`;
+    }).join("");
+    const centerText = top ? `${top.label} ${top.pct}%` : "\u2014";
+    const centerSize = centerText.length >= 7 ? 13 : centerText.length >= 6 ? 14 : 17;
+    const rows2 = src.map((b2, i2) => {
+      const miss = counts[i2] === 0;
+      const isOver = over.includes(b2.e) && counts[i2] > 0;
+      const tag = miss ? ["t-miss", "\uBE44\uC5B4 \uC788\uC74C", "miss"] : isOver ? ["t-over", "\uB118\uCE68", "over"] : ["t-ok", "\uC801\uB2F9", "ok"];
+      return `<div class="v174-el-row" data-el="${es5(b2.e)}" data-n="${counts[i2]}">
+        <span class="v174-el-row-l"><i class="v174-dot" style="background:${V174_EL_COLOR[b2.e] || "#94a3b8"}"></i>${es5(b2.label)} (${es5(b2.e)}) \xB7 ${counts[i2]}</span>
+        <span class="v174-el-tag ${tag[0]}" data-tag="${tag[2]}">${tag[1]}</span>
+      </div>`;
+    }).join("");
+    const overLabels = src.filter((b2, i2) => over.includes(b2.e) && counts[i2] > 0).map((b2) => b2.label);
+    const zeros = src.filter((b2, i2) => counts[i2] === 0).map((b2) => b2.label);
+    const underLabels = zeros.length ? zeros : maxN > minN ? src.filter((b2, i2) => counts[i2] === minN).map((b2) => b2.label) : [];
+    const metaParts = [];
+    if (overLabels.length) metaParts.push(`${overLabels.join("/")} \uACFC\uB2E4`);
+    if (underLabels.length) metaParts.push(`${underLabels.join("/")} \uBD80\uC871`);
+    const meta = metaParts.length ? metaParts.join(" \xB7 ") : "\uACE0\uB974\uAC8C \uD37C\uC9D0";
+    const fitBits = String(((_a = sd.geukguk) == null ? void 0 : _a.fit) || "").split(" \xB7 ").filter(Boolean);
+    const aria = src.map((b2, i2) => `${b2.label} ${pcts[i2]}%`).join(", ");
+    return `<section class="v17-card" data-v17elements data-v174elements>
+    <div class="v17-sec-head"><div class="v17-sec-title">\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC</div><div class="v17-sec-meta" data-v174elmeta>${es5(meta)}</div></div>
+    <div class="v174-el-wrap">
+      <svg class="v174-donut" data-v174donut data-top-el="${top ? es5(top.e) : ""}" data-top-pct="${top ? top.pct : 0}" width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC: ${es5(aria)}">
+        <circle cx="66" cy="66" r="${R2}" fill="none" stroke="#e2e8f0" stroke-width="18"/>
+        ${segs}
+        <text x="66" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">\uAC00\uC7A5 \uC13C \uAE30\uC6B4</text>
+        <text class="v174-donut-v" x="66" y="84" text-anchor="middle" font-size="${centerSize}" font-weight="900" fill="${top ? top.color : "#64748b"}">${es5(centerText)}</text>
+      </svg>
+      <div class="v174-el-legend">${rows2}</div>
+    </div>
+    <div class="v174-el-summary">
+      <div class="v174-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_b = sd.yongsin) == null ? void 0 : _b.label) || "")}</span></div>
+      <div class="v174-mini"><b>\uC798 \uB9DE\uB294 \uBC29\uD5A5</b><span>${es5(fitBits[0] || ((_c = sd.geukguk) == null ? void 0 : _c.plain) || "")}</span></div>
+    </div>
+  </section>`;
+  }
+  function daeunWeightOf(item2, sd) {
+    var _a, _b;
+    const yongEl = ((_a = sd.yongsin) == null ? void 0 : _a.element) || "";
+    const sk = ((_b = sd.strength) == null ? void 0 : _b.key) || "neutral";
+    const favorSide = sk === "weak" ? ["\uBE44\uAC81", "\uC778\uC131"] : sk === "strong" ? ["\uC2DD\uC0C1", "\uC7AC\uC131", "\uAD00\uC131"] : null;
+    const godScore = (god) => {
+      const g2 = TEN_GOD_GROUP[god] || V174_KI_MAP[god] || "";
+      if (!favorSide || !g2) return 0.5;
+      return favorSide.includes(g2) ? 1 : 0;
+    };
+    const elAff = (el4) => {
+      if (!el4 || !yongEl) return 0.5;
+      if (el4 === yongEl) return 1;
+      if (GENERATES[el4] === yongEl || GENERATES[yongEl] === el4) return 0.5;
+      return 0;
+    };
+    const stemEl = STEM_ELEMENT[STEMS.indexOf(item2.stem)] || "";
+    const branchEl = BRANCH_ELEMENT[BRANCHES.indexOf(item2.branch)] || "";
+    const fav = (godScore(item2.stemGod) + godScore(item2.branchGod)) / 2;
+    const el3 = (elAff(stemEl) + elAff(branchEl)) / 2;
+    const stage = Number.isFinite(V174_STAGE_SCORE[item2.stage]) ? V174_STAGE_SCORE[item2.stage] : 0.5;
+    const w2 = 0.5 + 0.22 * (fav - 0.5) * 2 + 0.16 * (el3 - 0.5) * 2 + 0.12 * (stage - 0.5) * 2;
+    return Math.max(0.08, Math.min(0.92, w2));
+  }
+  function smoothCurvePath(pts) {
+    if (!pts || pts.length < 2) return "";
+    let d2 = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i2 = 0; i2 < pts.length - 1; i2 += 1) {
+      const p0 = pts[i2 - 1] || pts[i2];
+      const p1 = pts[i2];
+      const p22 = pts[i2 + 1];
+      const p3 = pts[i2 + 2] || p22;
+      const c1x = p1.x + (p22.x - p0.x) / 6;
+      const c1y = p1.y + (p22.y - p0.y) / 6;
+      const c2x = p22.x - (p3.x - p1.x) / 6;
+      const c2y = p22.y - (p3.y - p1.y) / 6;
+      d2 += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p22.x.toFixed(1)} ${p22.y.toFixed(1)}`;
+    }
+    return d2;
+  }
+  function daeunCardHtml(sd) {
+    var _a, _b;
+    const cur = ((_a = sd.daeun) == null ? void 0 : _a.current) || null;
+    const list2 = ((_b = sd.daeun) == null ? void 0 : _b.list) || [];
+    const year = sd.year || {};
+    const mon = sd.month || {};
+    const monPillar = Array.isArray(mon.pillar) ? mon.pillar.join("") : mon.pillar || "";
+    const meta = cur ? `\uC9C0\uAE08 ${cur.startAge}~${cur.endAge}\uC138` : "";
+    const nowBox = cur ? (() => {
+      var _a2;
+      const hanja = `${stemHanjaOf(cur.stem)}${branchHanjaOf(cur.branch)}`;
+      return `<div class="v174-now" data-v174now>
+        <b>\uD604\uC7AC \uB300\uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138</b>
+        <div class="v174-now-t">${es5(cur.ganzhi || "")}${hanja ? `(${es5(hanja)})` : ""} \xB7 ${es5(godPlain(cur.stemGod))}</div>
+        <p>${es5(cur.tip || ((_a2 = sd.strength) == null ? void 0 : _a2.desc) || "")}</p>
+      </div>`;
+    })() : `<p class="v17-note">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694</p><button type="button" class="v17-more" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30 \u203A</button>`;
+    let items = list2.slice(0, 8);
+    if (cur) {
+      const ci = list2.findIndex((x2) => x2.startAge === cur.startAge);
+      if (ci >= 8) items = list2.slice(Math.max(0, ci - 3), ci + 5);
+    }
+    let timeline = "";
+    if (items.length >= 2) {
+      const W4 = 330;
+      const TOP = 26;
+      const BASE = 70;
+      const H3 = 88;
+      const n2 = items.length;
+      const rawW = items.map((it2) => daeunWeightOf(it2, sd));
+      const loW = Math.min(...rawW);
+      const hiW = Math.max(...rawW);
+      const spread = (w2) => hiW - loW < 0.02 ? 0.55 : 0.18 + (w2 - loW) / (hiW - loW) * 0.72;
+      const pts = items.map((it2, i2) => {
+        const w2 = spread(rawW[i2]);
+        const x2 = (i2 + 0.5) * W4 / n2;
+        const y2 = Math.max(22, Math.min(BASE, BASE - w2 * (BASE - TOP)));
+        return { ...it2, w: w2, x: x2, y: y2, cur: Boolean(cur && it2.startAge === cur.startAge), past: Boolean(cur && it2.startAge < cur.startAge) };
+      });
+      const line = smoothCurvePath(pts);
+      const area = `${line} L ${pts[n2 - 1].x.toFixed(1)} ${BASE} L ${pts[0].x.toFixed(1)} ${BASE} Z`;
+      const dots = pts.map((p3) => {
+        if (p3.cur) return `<circle class="v174-tl-dot on" data-age="${p3.startAge}" cx="${p3.x.toFixed(1)}" cy="${p3.y.toFixed(1)}" r="7" fill="#0d9488" stroke="#ffffff" stroke-width="2.5"/>`;
+        return `<circle class="v174-tl-dot" data-age="${p3.startAge}" cx="${p3.x.toFixed(1)}" cy="${p3.y.toFixed(1)}" r="3.5" fill="${p3.past ? "#94a3b8" : "#cbd5e1"}"/>`;
+      }).join("");
+      const curPt = pts.find((p3) => p3.cur);
+      const pin = curPt ? (() => {
+        const px = Math.max(2, Math.min(W4 - 46, curPt.x - 22));
+        return `<g data-v174pin data-age="${curPt.startAge}">
+          <rect x="${px.toFixed(1)}" y="1" width="44" height="14" rx="7" fill="#0f766e"/>
+          <text x="${(px + 22).toFixed(1)}" y="11" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">\uC9C0\uAE08 \uC5EC\uAE30</text>
+        </g>`;
+      })() : "";
+      const ageRow = `<div class="v174-age-row">${pts.map((p3) => `<div class="v174-age-c${p3.cur ? " on" : ""}" data-age="${p3.startAge}"><div class="a">${p3.startAge}~${p3.endAge}</div><div class="g">${es5(p3.ganzhi || "")}</div></div>`).join("")}</div>`;
+      const aria = pts.map((p3) => `${p3.startAge}~${p3.endAge} ${p3.ganzhi}${p3.cur ? " (\uC9C0\uAE08)" : ""}`).join(", ");
+      timeline = `<div class="v174-tl" data-v174timeline>
+        <svg class="v174-tl-svg" viewBox="0 0 ${W4} ${H3}" width="100%" height="${H3}" role="img" aria-label="10\uB144 \uD070 \uC6B4 \uD750\uB984: ${es5(aria)}">
+          <defs>
+            <linearGradient id="v174daeungrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d9488" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#0d9488" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="10" y1="${BASE}" x2="${W4 - 10}" y2="${BASE}" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path class="v174-tl-area" d="${area}" fill="url(#v174daeungrad)"/>
+          <path class="v174-tl-line" data-v174curve d="${line}" fill="none" stroke="#0d9488" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+          ${pin}
+        </svg>
+        ${ageRow}
+      </div>`;
+    }
+    return `<section class="v17-card" data-v17daeun data-v174daeun>
+    <div class="v17-sec-head"><div class="v17-sec-title">10\uB144 \uD070 \uC6B4</div><div class="v17-sec-meta">${es5(meta)}</div></div>
+    ${nowBox}
+    ${timeline}
+    <div class="v17-rows v17-mt">
+      ${row(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${year.label || ""}`, clip(year.head || year.body || "", 90))}
+      ${row("\uC774\uB2EC", `${monPillar} \xB7 ${godPlain(mon.stemGod) || ""}`)}
+    </div>
+  </section>`;
+  }
+  function sajuPuriCardHtml(sd, st2) {
+    var _a, _b, _c, _d, _e2, _f;
+    const order = ["hour", "day", "month", "year"];
+    const byKey = Object.fromEntries((sd.pillars || []).map((p3) => [p3.key, p3]));
+    const day = byKey.day || (sd.pillars || []).find((p3) => p3.isDay) || {};
+    const keyByLabel = Object.fromEntries(Object.entries(PILLAR_LABEL).map(([k2, v3]) => [v3, k2]));
+    const idxOfKey = { hour: 0, day: 1, month: 2, year: 3 };
+    const cols = order.map((k2) => {
+      const p3 = byKey[k2];
+      const name = p3 && p3.label || V174_PILLAR_NAME[k2];
+      const hd = `<div class="v174-p-hd${p3 && p3.isDay ? " me" : ""}">${es5(name)}${p3 && p3.isDay ? " (\uB098)" : ""}</div>`;
+      if (!p3) {
+        return `<div class="v174-p-col" data-col="${k2}">${hd}
+        <div class="v174-blk is-empty" data-v174block="stem"><span class="subk">\uCC9C\uAC04 \xB7 \uC704</span><div class="ch">?</div><span class="el">\uC2DC\uAC04 \uBBF8\uC785\uB825</span></div>
+        <div class="v174-blk is-empty" data-v174block="branch"><span class="subk">\uC9C0\uC9C0 \xB7 \uC544\uB798</span><div class="ch">?</div><span class="el">\uC2DC\uAC04 \uBBF8\uC785\uB825</span></div>
+      </div>`;
+      }
+      const sEl = elLab3(p3.stemElement);
+      const bEl = elLab3(p3.branchElement);
+      return `<div class="v174-p-col" data-col="${k2}">${hd}
+        <div class="v174-blk c-${V174_EL_CLASS[p3.stemElement] || "earth"}" data-v174block="stem" data-el="${es5(p3.stemElement)}"><span class="subk">\uCC9C\uAC04 \xB7 \uC704</span><div class="ch">${es5(p3.stem)}${p3.stemHanja ? `<span class="hj">${es5(p3.stemHanja)}</span>` : ""}</div><span class="el">${es5(sEl)} \uAE30\uC6B4</span></div>
+        <div class="v174-blk c-${V174_EL_CLASS[p3.branchElement] || "earth"}" data-v174block="branch" data-el="${es5(p3.branchElement)}"><span class="subk">\uC9C0\uC9C0 \xB7 \uC544\uB798</span><div class="ch">${es5(p3.branch)}${p3.branchHanja ? `<span class="hj">${es5(p3.branchHanja)}</span>` : ""}</div><span class="el">${es5(bEl)} \uAE30\uC6B4</span></div>
+      </div>`;
+    }).join("");
+    const rels = (sd.relations || []).map((r2) => {
+      const ka = keyByLabel[r2.a] || "";
+      const kb = keyByLabel[r2.b] || "";
+      return { ...r2, ka, kb, ia: ka in idxOfKey ? idxOfKey[ka] : -1, ib: kb in idxOfKey ? idxOfKey[kb] : -1 };
+    });
+    const branchRels = rels.filter((r2) => r2.kind === "\uC9C0\uC9C0" && r2.ia >= 0 && r2.ib >= 0);
+    const stemRels = rels.filter((r2) => r2.kind === "\uCC9C\uAC04" && r2.ka && r2.kb);
+    const W4 = 330;
+    const GAP2 = 6;
+    const colW = (W4 - GAP2 * 3) / 4;
+    const xOfCol = (i2) => i2 * (colW + GAP2) + colW / 2;
+    const arcList = branchRels.map((r2) => {
+      const ia = Math.min(r2.ia, r2.ib);
+      const ib = Math.max(r2.ia, r2.ib);
+      const span = Math.max(1, ib - ia);
+      const depth = 16 + (span - 1) * 18;
+      const x1 = xOfCol(ia);
+      const x2 = xOfCol(ib);
+      const mid = (x1 + x2) / 2;
+      const bad = V174_REL_BAD.includes(r2.type);
+      return { ...r2, x1, x2, mid, depth, bad, color: bad ? "#e11d48" : "#0d9488" };
+    });
+    const maxDepth = arcList.length ? Math.max(...arcList.map((a2) => a2.depth)) : 0;
+    const arcSvg = arcList.length ? (() => {
+      const H3 = maxDepth + 22;
+      const paths = arcList.map((a2) => {
+        const sa = PILLAR_SHORT[a2.ka] || "";
+        const sb = PILLAR_SHORT[a2.kb] || "";
+        const cy = (2 + a2.depth * 2).toFixed(1);
+        return `<g data-v174arcg="${es5(a2.type)}">
+            <path class="v174-arc${a2.bad ? " bad" : " good"}" data-v174arc="${es5(a2.type)}" data-from="${a2.ka}" data-to="${a2.kb}" d="M ${a2.x1.toFixed(1)} 2 Q ${a2.mid.toFixed(1)} ${cy} ${a2.x2.toFixed(1)} 2" fill="none" stroke="${a2.color}" stroke-width="1.8"${a2.bad ? ' stroke-dasharray="4 3"' : ""} stroke-linecap="round"/>
+            <circle cx="${a2.mid.toFixed(1)}" cy="${(2 + a2.depth).toFixed(1)}" r="2.5" fill="${a2.color}"/>
+            <text x="${a2.mid.toFixed(1)}" y="${(2 + a2.depth + 14).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a2.bad ? "#be123c" : "#0f766e"}">${es5(`${sa}\xB7${sb} ${V174_REL_SHORT[a2.type] || a2.type}`)}</text>
+          </g>`;
+      }).join("");
+      return `<svg class="v174-arc-svg" data-v174arcsvg width="100%" height="${H3}" viewBox="0 0 ${W4} ${H3}" role="img" aria-label="\uAE30\uB465 \uC9C0\uC9C0 \uAD00\uACC4: ${es5(branchRels.map((r2) => `${PILLAR_SHORT[r2.ka]}\xB7${PILLAR_SHORT[r2.kb]} ${RELATION_PLAIN[r2.type] || r2.type}`).join(", "))}">${paths}</svg>`;
+    })() : "";
+    const pills = [
+      ...branchRels.map((r2) => {
+        const warn = V174_REL_BAD.includes(r2.type);
+        return `<span class="rel-pill${warn ? " warn" : ""}" data-kind="\uC9C0\uC9C0" data-rel="${es5(r2.type)}">${es5(PILLAR_SHORT[r2.ka])}\xB7${es5(PILLAR_SHORT[r2.kb])} ${es5(RELATION_PLAIN[r2.type] || r2.type)}</span>`;
+      }),
+      ...stemRels.map((r2) => `<span class="rel-pill calm" data-kind="\uCC9C\uAC04" data-rel="${es5(r2.type)}">${es5(PILLAR_SHORT[r2.ka])}\xB7${es5(PILLAR_SHORT[r2.kb])} \uCC9C\uAC04 ${es5(r2.type)}</span>`)
+    ];
+    const relChips = `<div class="v174-relchips" data-v174relchips>${pills.length ? pills.join("") : '<span class="rel-pill calm" data-kind="none">\uAE30\uB465 \uC0AC\uC774\uC5D0 \uBD80\uB52A\uD788\uAC70\uB098 \uBB36\uC774\uB294 \uACB0\uC740 \uC5C6\uC5B4\uC694</span>'}</div>`;
+    const sInfo = sd.strength || {};
+    const rawScore = sInfo.score != null && Number.isFinite(Number(sInfo.score)) ? Number(sInfo.score) : Number(sInfo.innerPct);
+    const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawScore) ? rawScore : 50)));
+    const tag = V174_STRENGTH_TAG[sInfo.key] || "\uADE0\uD615 \uC7A1\uD78C \uD3B8";
+    const gauge = `<div class="v174-balance" data-v174strength data-key="${es5(sInfo.key || "")}" data-score="${score}">
+      <div class="v174-bm-top"><span>\uB0B4 \uD798 \uAC15\uB3C4 (\uC2E0\uAC15/\uC2E0\uC57D)</span><span class="v174-bm-val">${es5(tag)} \xB7 ${score}</span></div>
+      <div class="v174-bm-track"><div class="v174-bm-fill" style="width:${score}%"></div></div>
+      <div class="v174-bm-labels"><span>\uC720\uC5F0\uD568 (\uC2E0\uC57D)</span><span>\uADE0\uD615</span><span>\uC8FC\uB3C4\uD615 (\uC2E0\uAC15)</span></div>
+    </div>`;
+    const dayName = `${day.stem || ""}${day.branch || ""}`;
+    const dayStemEl = elLab3(day.stemElement);
+    const dayBranchEl = elLab3(day.branchElement);
+    const dayWhy = `\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${dayName}${josaPart3(dayName, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uCC9C\uAC04 (\uC704 \uAE00\uC790\xB7\uAC89\uAE30\uC6B4) ${day.stem || ""}(${dayStemEl})${josaPart3(dayStemEl, "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC9C0\uC9C0 (\uC544\uB798 \uAE00\uC790\xB7\uC18D\uAE30\uC6B4) ${day.branch || ""}(${dayBranchEl})${josaPart3(dayBranchEl, "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_a = sd.strength) == null ? void 0 : _a.plain) || ""}${josaPart3(((_b = sd.strength) == null ? void 0 : _b.plain) || "", "\uC774\uB77C", "\uB77C")} ${((_c = sd.geukguk) == null ? void 0 : _c.plain) || ""}${josaPart3(((_d = sd.geukguk) == null ? void 0 : _d.plain) || "", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`;
+    const gm = sd.gongmangStory || {};
+    return `<section class="v17-card" data-v17saju data-v174saju>
+    <div class="v17-sec-head"><div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div><div class="v17-sec-meta">${es5(((_e2 = sd.geukguk) == null ? void 0 : _e2.plain) || "")}</div></div>
+    <p class="v173-hint" data-v173hint>${es5(PILLAR_HINT)}</p>
+    <div class="v174-mat" data-v174mat>${cols}</div>
+    ${arcSvg}
+    ${relChips}
+    ${gauge}
+    <p class="v17-p v17-mt">${es5(dayWhy)}</p>
+    ${((_f = sd.geukguk) == null ? void 0 : _f.desc) ? `<p class="v17-p v17-mt">${es5(sd.geukguk.desc)}</p>` : ""}
+    ${gm.desc ? `<div class="v17-sub-k v17-mt">\uC870\uAE08 \uBE44\uC5B4 \uC788\uB294 \uBD80\uBD84</div><p class="v17-p v17-p-sm">${es5(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v17-ul">${gm.how.map((x2) => `<li>${es5(x2)}</li>`).join("")}</ul>` : ""}` : ""}
+    <p class="v17-note v17-mt">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>
+  </section>`;
+  }
   function meView(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v, _w, _x, _y, _z, _A, _B;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l;
     const r2 = app2.self || {};
     const sd = app2.sajuDetail || {};
     const st2 = app2.state.me || {};
     const day = (sd.pillars || []).find((p3) => p3.isDay) || {};
     const salCore = ((_a = sd.sinsal) == null ? void 0 : _a.core) || [];
     const salSecond = ((_b = sd.sinsal) == null ? void 0 : _b.second) || [];
-    const maxGod = Math.max(1, ...(sd.godBars || []).map((b2) => b2.n));
-    const godBars = (sd.godBars || []).map((b2) => metricRow(b2.label, b2.n, GOD_LINE[b2.group] || "#0d9488", "")).join("");
     const seenSal = /* @__PURE__ */ new Set();
     const salItems = [
       ...salCore.map((s2) => ({ s: s2, on: true })),
@@ -18966,40 +19297,24 @@
       const names = p3 && !p3.empty ? (p3.rows || []).map((x2) => x2.name).filter(Boolean).join(" \xB7 ") : "\uC2DC\uAC04 \uBAA8\uB984";
       return `<button type="button" class="v17-taprow" data-act="pillar-sheet" data-key="${k2}"><b>${es5(p3 && !p3.empty ? p3.label : "\uB54C \uAE30\uB465")}</b><span>${es5(names)}</span><i aria-hidden="true">\u203A</i></button>`;
     }).join("");
-    const maxEl = Math.max(1, ...(sd.bars || []).map((b2) => b2.n));
-    const elBars = (sd.bars || []).map((b2) => {
-      const over = (sd.overflowing || []).includes(b2.e);
-      const empty = (sd.emptyEls || []).includes(b2.e) && b2.n <= 1;
-      const note = empty ? "\uBE44\uC5B4 \uC788\uC5B4\uC694" : over ? "\uB118\uCE58\uB294 \uAE30\uC6B4" : "";
-      return metricRow(b2.label, b2.n, GOD_LINE[b2.e] || GOD_LINE[Object.keys(GOD_LINE)[ELS2.indexOf(b2.e)]] || "#0d9488", note);
-    }).join("");
     const fitBits = String(((_c = sd.geukguk) == null ? void 0 : _c.fit) || "").split(" \xB7 ").filter(Boolean);
-    const cur = (_d = sd.daeun) == null ? void 0 : _d.current;
-    const daeunList = ((_e2 = sd.daeun) == null ? void 0 : _e2.list) || [];
-    const daeunChips = daeunList.slice(0, 8).map((x2) => {
-      const on = cur && x2.startAge === cur.startAge;
-      return `<span class="v17-chip${on ? " on" : ""}">${x2.startAge}~${x2.endAge} ${es5(x2.ganzhi || "")}</span>`;
-    }).join("");
-    const year = sd.year || {};
-    const mon = sd.month || {};
-    const monPillar = Array.isArray(mon.pillar) ? mon.pillar.join("") : mon.pillar || "";
     const dayHanja = `${day.stemHanja || ""}${day.branchHanja || ""}`;
     const birthLine = es5(birthLabel(st2));
     const radar = radarOf(sd);
     const topAxes = radar.axes.slice().sort((a2, b2) => b2.n - a2.n);
-    const strongEl = ((_f = sd.strong) == null ? void 0 : _f.label) ? `${sd.strong.label}` : "";
-    const weakEl = ((_g = sd.weak) == null ? void 0 : _g.label) ? `${sd.weak.label}` : "";
+    const strongEl = ((_d = sd.strong) == null ? void 0 : _d.label) ? `${sd.strong.label}` : "";
+    const weakEl = ((_e2 = sd.weak) == null ? void 0 : _e2.label) ? `${sd.weak.label}` : "";
     const topbar2 = `<header class="v17-top">
     <h1 class="v17-top-t">${es5(st2.name || "\uB098")}\uB2D8 \uC0AC\uC8FC \uB9AC\uD3EC\uD2B8</h1>
     <button type="button" class="v17-topbtn v17-topbtn-gray" data-act="open-edit-me">\uC815\uBCF4 \uC218\uC815</button>
   </header>`;
     const identity = `<section class="v17-card" data-v17id>
     <div class="v17-sec-head">
-      <span class="v17-badge b-teal">${es5(dayHanja)} \xB7 ${es5(((_h = r2.character) == null ? void 0 : _h.nickname) || "")}</span>
+      <span class="v17-badge b-teal">${es5(dayHanja)} \xB7 ${es5(((_f = r2.character) == null ? void 0 : _f.nickname) || "")}</span>
       <span class="v17-sec-meta">${birthLine}</span>
     </div>
-    <div class="v17-me-headline">${es5(((_i = r2.character) == null ? void 0 : _i.tag) || "")}</div>
-    <p class="v17-me-bio">${es5(((_j = r2.character) == null ? void 0 : _j.fact) || "")}</p>
+    <div class="v17-me-headline">${es5(((_g = r2.character) == null ? void 0 : _g.tag) || "")}</div>
+    <p class="v17-me-bio">${es5(((_h = r2.character) == null ? void 0 : _h.fact) || "")}</p>
     <div class="v17-pillar-grid">${pillarCells}</div>
   </section>`;
     const radarCard = `<section class="v17-card" data-v17radar>
@@ -19022,8 +19337,8 @@
     </div>
     <div class="v17-chips">${salChips || '<span class="v17-s-chip">\uB208\uC5D0 \uB744\uB294 \uD2B9\uC9D5\uC740 \uC5C6\uC5B4\uC694</span>'}</div>
   </section>`;
-    const strategyText = fitBits.length ? `${fitBits.slice(0, 3).join(" \xB7 ")} \uCABD\uC5D0\uC11C \uC81C\uC77C \uC798 \uBA39\uD600\uC694.` : ((_k = sd.geukguk) == null ? void 0 : _k.desc) || "";
-    const cautionText = `${((_l = sd.weak) == null ? void 0 : _l.text) || ""}${((_n = (_m = sd.weak) == null ? void 0 : _m.fills) == null ? void 0 : _n[0]) ? ` ${sd.weak.fills[0]}\uBD80\uD130 \uCC59\uAE30\uC138\uC694.` : ""}`.trim();
+    const strategyText = fitBits.length ? `${fitBits.slice(0, 3).join(" \xB7 ")} \uCABD\uC5D0\uC11C \uC81C\uC77C \uC798 \uBA39\uD600\uC694.` : ((_i = sd.geukguk) == null ? void 0 : _i.desc) || "";
+    const cautionText = `${((_j = sd.weak) == null ? void 0 : _j.text) || ""}${((_l = (_k = sd.weak) == null ? void 0 : _k.fills) == null ? void 0 : _l[0]) ? ` ${sd.weak.fills[0]}\uBD80\uD130 \uCC59\uAE30\uC138\uC694.` : ""}`.trim();
     const fitFight = `<section class="v17-card" data-v17fitfight>
     <div class="v17-sec-head"><div class="v17-sec-title">\uD575\uC2EC \uAC15\uC810 vs \uC8FC\uC758\uC810</div></div>
     <div class="v17-two-col">
@@ -19041,58 +19356,14 @@
     </div>
     ${r2.innate ? `<p class="v17-p v17-mt">${es5(r2.innate)}</p>` : ""}
   </section>`;
-    const traitsCard = `<section class="v17-card" data-v17traits>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5</div><div class="v17-sec-meta">${es5(sd.godTopLabel || "")} \uCABD\uC774 \uC81C\uC77C \uB450\uAEBC\uC6CC\uC694</div></div>
-    <div class="v17-bars">${godBars}</div>
-  </section>`;
+    const traitsCard = traitsCardHtml(sd);
     const innerCard = `<section class="v17-card" data-v17inner>
     <div class="v17-sec-head"><div class="v17-sec-title">\uB0B4 \uC548\uC758 4\uAC00\uC9C0 \uC131\uD5A5</div><div class="v17-sec-meta">\uAE30\uB465\uC744 \uB204\uB974\uBA74 \uD480\uC774\uAC00 \uC5F4\uB824\uC694</div></div>
     <div class="v17-taprows">${pillarRows}</div>
   </section>`;
-    const elementsCard = `<section class="v17-card" data-v17elements>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC</div></div>
-    <div class="v17-bars">${elBars}</div>
-    <div class="v17-rows v17-mt">
-      ${row("\uB109\uB109\uD55C \uAE30\uC6B4", `${((_o = sd.strong) == null ? void 0 : _o.label) || ""} \u2014 ${((_p = sd.strong) == null ? void 0 : _p.text) || ""}`)}
-      ${row("\uBE44\uB294 \uAE30\uC6B4", `${((_q = sd.weak) == null ? void 0 : _q.label) || ""} \u2014 ${((_r = sd.weak) == null ? void 0 : _r.text) || ""}`)}
-    </div>
-    <div class="v17-2box v17-mt">
-      <div class="v17-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_s = sd.yongsin) == null ? void 0 : _s.label) || "")}</span></div>
-      <div class="v17-mini"><b>\uC798 \uB9DE\uB294 \uC77C</b><span>${es5(fitBits[0] || ((_t = sd.geukguk) == null ? void 0 : _t.plain) || "")}</span></div>
-    </div>
-    ${((_u = sd.yongsin) == null ? void 0 : _u.why) ? `<p class="v17-note v17-mt">${es5(sd.yongsin.why)}</p>` : ""}
-  </section>`;
-    const daeunCard = `<section class="v17-card" data-v17daeun>
-    <div class="v17-sec-head"><div class="v17-sec-title">10\uB144 \uD070 \uC6B4</div><div class="v17-sec-meta">${cur ? `\uC9C0\uAE08 ${cur.startAge}~${cur.endAge}\uC138` : ""}</div></div>
-    ${cur ? `<div class="v17-mini v17-mini-text"><b>\uC9C0\uAE08 \uD070 \uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138</b><span>${es5(cur.ganzhi || "")} \xB7 ${es5(godPlain(cur.stemGod))} \uD070 \uC6B4</span><p class="v17-note">${es5(cur.tip || ((_v = sd.strength) == null ? void 0 : _v.desc) || "")}</p></div>` : `<p class="v17-note">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694</p><button type="button" class="v17-more" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30 \u203A</button>`}
-    ${daeunChips ? `<div class="v17-chips v17-mt">${daeunChips}</div>` : ""}
-    <div class="v17-rows v17-mt">
-      ${row(`\uC62C\uD574 \uC6B4\uC138 \xB7 ${year.label || ""}`, clip(year.head || year.body || "", 90))}
-      ${row("\uC774\uB2EC", `${monPillar} \xB7 ${godPlain(mon.stemGod) || ""}`)}
-    </div>
-  </section>`;
-    const dayName = `${day.stem || ""}${day.branch || ""}`;
-    const dayStemEl = elLab3(day.stemElement);
-    const dayBranchEl = elLab3(day.branchElement);
-    const dayWhy = `\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${dayName}${josaPart3(dayName, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uCC9C\uAC04 (\uC704 \uAE00\uC790\xB7\uAC89\uAE30\uC6B4) ${day.stem || ""}(${dayStemEl})${josaPart3(dayStemEl, "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC9C0\uC9C0 (\uC544\uB798 \uAE00\uC790\xB7\uC18D\uAE30\uC6B4) ${day.branch || ""}(${dayBranchEl})${josaPart3(dayBranchEl, "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_w = sd.strength) == null ? void 0 : _w.plain) || ""}${josaPart3(((_x = sd.strength) == null ? void 0 : _x.plain) || "", "\uC774\uB77C", "\uB77C")} ${((_y = sd.geukguk) == null ? void 0 : _y.plain) || ""}${josaPart3(((_z = sd.geukguk) == null ? void 0 : _z.plain) || "", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`;
-    const relRows = (sd.relations || []).map((x2) => row(RELATION_PLAIN[x2.type] || x2.type, x2.text)).join("");
-    const gm = sd.gongmangStory || {};
-    const dayBlocks = `<div class="v173-dayblocks" data-v173dayblocks>
-      ${pillarBlock("stem", day.stem || "", dayStemEl, day.stemHanja || stemHanjaOf(day.stem))}
-      <div class="v173-mean"><b>\uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098\uB294 \uB098</b><span>${es5([sd.stemImage, sd.stemVerb].filter(Boolean).join(" \xB7 ") || sd.dayPoint || "")}</span></div>
-      ${pillarBlock("branch", day.branch || "", dayBranchEl, day.branchHanja || branchHanjaOf(day.branch))}
-      <div class="v173-mean"><b>\uC18D\uC73C\uB85C \uBC1B\uCCD0 \uC8FC\uB294 \uC790\uB9AC</b><span>${es5(day.branchImage || sd.dayPoint || "")}</span></div>
-    </div>`;
-    const sajuCard = `<section class="v17-card" data-v17saju>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div><div class="v17-sec-meta">${es5(((_A = sd.geukguk) == null ? void 0 : _A.plain) || "")}</div></div>
-    <p class="v173-hint" data-v173hint>${es5(PILLAR_HINT)}</p>
-    ${dayBlocks}
-    <p class="v17-p v17-mt">${es5(dayWhy)}</p>
-    ${((_B = sd.geukguk) == null ? void 0 : _B.desc) ? `<p class="v17-p v17-mt">${es5(sd.geukguk.desc)}</p>` : ""}
-    ${relRows ? `<div class="v17-sub-k v17-mt">\uAE30\uB465 \uC0AC\uC774 \uAD00\uACC4</div><div class="v17-rows">${relRows}</div>` : ""}
-    ${gm.desc ? `<div class="v17-sub-k v17-mt">\uC870\uAE08 \uBE44\uC5B4 \uC788\uB294 \uBD80\uBD84</div><p class="v17-p v17-p-sm">${es5(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v17-ul">${gm.how.map((x2) => `<li>${es5(x2)}</li>`).join("")}</ul>` : ""}` : ""}
-    <p class="v17-note v17-mt">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>
-  </section>`;
+    const elementsCard = elementsCardHtml(sd);
+    const daeunCard = daeunCardHtml(sd);
+    const sajuCard = sajuPuriCardHtml(sd, st2);
     const reps = lifeReports(app2);
     const lifeMeta = Object.fromEntries(LIFE_META.map((m2) => [m2.key, m2]));
     const lifeCard = `<section class="v17-card" data-v171life>
@@ -23437,7 +23708,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "17.3.0",
+    version: "17.4.0",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,

@@ -1,22 +1,28 @@
 /**
- * chemi-talk v17.0.0 — 「진단 대시보드」 전면 개편 (3탭: 나 / 오늘 / 케미)
+ * chemi-talk v17.4.0 — 「나 탭 시각화 개편」 (진단 대시보드 위에 얹는다)
  *
  *  · 배경 #f3f5f8 · 흰 카드(radius 18 · padding 16 · soft shadow) · 시스템 산세리프.
  *    모눈·종이결·테이프·도장·손글씨·노란 메모지 같은 다꾸 장식은 전부 걷어냈다.
+ *  · v17.4.0 — '나' 탭 4개 섹션을 텍스트·얇은 막대에서 차트·도형 중심으로 바꿨다:
+ *    타고난 성향(100% 누적 비중 바 + 2×2 강조 카드) · 다섯 기운 분포(SVG 도넛 + 범례·상태 배지)
+ *    · 10년 큰 운(현재 대운 강조 카드 + 곡선 타임라인 · `지금 여기` 핀) · 사주 풀이(4기둥 매트릭스
+ *    + 지지 관계 아크·칩 + 내 힘 강도 게이지). 모든 값은 sajuDetail 엔진 계산값으로만 그린다.
  *  · 오늘: 상단(날짜·이름 + 일진) → 종합 진단(점수·어제 대비·반등 배지·한 줄 진단·5일 SVG 추이)
  *    → 항목별 진단 4개(일·집중/컨디션/사람/돈·소비) → 시간대별 공략 3칸(엔진 골든타임 강조)
  *    → 생활 처방 3칸(색·식사·숫자·방향) → 이달 Top 3 → 하루 이야기 → 사주 풀이(천간·지지 2×2 기둥 도형)
- *    → 잠들기 전·속사정을 흰 카드로 이어 붙인다. (v17.3.0 — 오늘 피할 것·챙길 3가지·앞으로 10일 삭제)
+ *    → 잠들기 전·속사정을 흰 카드로 이어 붙인다.
  *  · 케미: 상단(`오늘의 인맥 케미` + `+ 사람 추가`) → 오늘 나랑 잘 맞는 순위(저장한 전원 계산·정렬·
  *    누르면 그 사람으로 바뀜) → 선택된 사람 오늘 공략법(오늘 나 vs 오늘 상대 · 보낼 톡 복사 ·
  *    먹을 메뉴·추천 활동 · 피할 말) → 궁합 항목 점수 3개 → 평생 기본 궁합 리포트 전체 보기(같은 흰 카드).
  *    사람이 0명이면 인라인 상대 입력(v15np prefix 유지) 카드.
- *  · 나: 상단(이름·정보 수정) → 정체성 카드(일주 한자·별명·생일·한 줄·4기둥 그리드·기둥 풀이 팝업)
- *    → 5가지 기운 밸런스(실제 개수 기반 오각 레이더 SVG + 범례 + 한 줄 진단) → 신살·귀인 칩
- *    → 핵심 강점 vs 주의점 → 나를 뜻하는 글자·4가지 성향·다섯 기운 분포·10년 큰 운·사주 풀이.
+ *  · 나: 상단(이름·정보 수정) → 정체성 카드 → 5가지 기운 밸런스(오각 레이더) → 신살·귀인 칩
+ *    → 핵심 강점 vs 주의점 → 주제별 인생 리포트 → 나를 뜻하는 글자 → 타고난 성향·다섯 기운·10년 큰 운·사주 풀이.
  *  · 데이터는 core/diagnostic.js 와 기존 엔진 값만 쓴다 (고정 더미 없음).
  */
-import { tenGod, branchRelation, godPlain, elementRelationText, ELEMENT_LABEL } from '../core/saju.js';
+import {
+  tenGod, branchRelation, godPlain, elementRelationText, ELEMENT_LABEL,
+  TEN_GOD_GROUP, STEMS, BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, GENERATES, PILLAR_LABEL, PILLAR_SHORT,
+} from '../core/saju.js';
 import { todayScore } from '../core/todayFortune.js';
 import { dayOf } from '../core/calendarMonth.js';
 import { todaySelfStory, todaySelfDetailDeck, todayHook } from '../core/todayHub.js';
@@ -578,6 +584,366 @@ function radarSvg(axes) {
       </svg>`;
 }
 
+/* ── v17.4.0 — '나' 탭 시각화 헬퍼 ───────────────────────────
+   · 타고난 성향: 100% 누적 비중 바(.v174-seg-bar) + 2×2 강조 카드(.v174-seg-grid)
+   · 다섯 기운 분포: SVG 도넛 + 범례·상태 배지(넘침/적당/비어 있음) + 미니 요약 2칸
+   · 10년 큰 운: 현재 대운 강조 카드 + 곡선 타임라인 SVG + `지금 여기` 핀
+   · 사주 풀이: 4기둥(때·날·달·해) 매트릭스 + 지지 관계 아크 SVG·칩 + 내 힘 강도 게이지
+   모든 값·비중·글이 엔진(sajuDetail) 계산값으로만 동적 렌더링된다. */
+const V174_GROUP_COLOR = { 비겁: '#e11d48', 식상: '#0d9488', 재성: '#f59e0b', 관성: '#8b5cf6', 인성: '#3b82f6' };
+const V174_EL_COLOR = { 목: '#10b981', 화: '#f43f5e', 토: '#f59e0b', 금: '#64748b', 수: '#3b82f6' };
+const V174_EL_CLASS = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
+const V174_STRENGTH_TAG = { strong: '강한 편', weak: '유연한 편', neutral: '균형 잡힌 편' };
+const V174_REL_BAD = ['충', '형', '파', '해'];
+/* 아크에 붙는 짧은 일상어 라벨 (기술 이름은 data-rel 속성에만 남긴다) */
+const V174_REL_SHORT = { 육합: '끌리는 결', 삼합: '한 방향', 반합: '같은 방향', 합: '묶이는 결', 충: '부딪힘', 형: '예민함', 파: '어긋남', 해: '상함' };
+const V174_PILLAR_NAME = { hour: '때 기둥', day: '날 기둥', month: '달 기둥', year: '해 기둥' };
+const V174_STAGE_SCORE = { 건록: 1, 제왕: 1, 장생: 0.85, 관대: 0.8, 사: 0.6, 쇠: 0.55, 병: 0.45, 묘: 0.4, 절: 0.3, 태: 0.4, 양: 0.5, 목욕: 0.35 };
+const V174_KI_MAP = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' };
+
+/** 개수 배열 → 합계 100인 정수 비중(최대잔여법). 0인 항목은 0%로 남긴다 */
+function pct100Of(counts) {
+  const list = counts.map((n) => Math.max(0, Number(n) || 0));
+  const total = list.reduce((a, b) => a + b, 0);
+  if (total <= 0) return list.map(() => 0);
+  const raw = list.map((n) => (n / total) * 100);
+  const out = raw.map((x) => Math.floor(x));
+  let left = 100 - out.reduce((a, b) => a + b, 0);
+  const order = raw.map((x, i) => ({ i, r: x - out[i] })).sort((a, b) => b.r - a.r || a.i - b.i);
+  for (let k = 0; k < order.length && left > 0; k += 1) {
+    if (list[order[k].i] > 0) { out[order[k].i] += 1; left -= 1; }
+  }
+  return out;
+}
+
+/** 1) 타고난 성향과 특징 — 100% 누적 비중 바 + 2×2 강조 카드 */
+function traitsCardHtml(sd) {
+  const src = sd.godBars || [];
+  const counts = src.map((b) => Math.max(0, Number(b.n) || 0));
+  const pcts = pct100Of(counts);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const items = src.map((b, i) => ({
+    group: b.group || '', label: b.label || b.group || '', n: counts[i], pct: pcts[i],
+    color: V174_GROUP_COLOR[b.group] || '#0d9488',
+  }));
+  const maxN = Math.max(0, ...counts);
+  const top = total > 0 && maxN > 0 ? items.find((x) => x.n === maxN) : null;
+  const segs = items.filter((x) => x.n > 0 && x.pct > 0)
+    .map((x) => `<div class="v174-seg" data-group="${es(x.group)}" data-pct="${x.pct}" style="flex:${x.pct};background:${x.color}">${x.pct}%</div>`).join('');
+  const cards = items.map((x) => `<div class="v174-seg-item${x.n === maxN && maxN > 0 ? ' top' : ''}" data-group="${es(x.group)}" data-pct="${x.pct}">
+      <div class="v174-seg-l"><i class="v174-dot" style="background:${x.color}"></i>${es(x.label)} (${es(x.group)})</div>
+      <div class="v174-seg-r">${x.n}<small>${x.pct}%</small></div>
+    </div>`).join('');
+  const meta = top ? `${top.label} ${top.pct}% · 최다` : '균형';
+  const aria = items.map((x) => `${x.label} ${x.pct}%`).join(', ');
+  const zero = items.some((x) => x.n === 0);
+  return `<section class="v17-card" data-v17traits data-v174traits>
+    <div class="v17-sec-head"><div class="v17-sec-title">타고난 성향과 특징</div><div class="v17-sec-meta" data-v174top>${es(meta)}</div></div>
+    <div class="v174-seg-bar" data-v174segbar role="img" aria-label="타고난 성향 비중: ${es(aria)}">${segs}</div>
+    <div class="v174-seg-grid">${cards}</div>
+    ${zero ? '<p class="v17-note v17-mt8">개수가 0인 갈래는 비중 막대에서 빠져요</p>' : ''}
+  </section>`;
+}
+
+/** 2) 다섯 기운 분포 — SVG 도넛 + 범례·상태 배지 + 미니 요약 2칸 */
+function elementsCardHtml(sd) {
+  const src = sd.bars || [];
+  const counts = src.map((b) => Math.max(0, Number(b.n) || 0));
+  const pcts = pct100Of(counts);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const maxN = Math.max(0, ...counts);
+  const minN = Math.min(...(counts.length ? counts : [0]));
+  const over = sd.overflowing || [];
+  const topIdx = total > 0 && maxN > 0 ? counts.indexOf(maxN) : -1;
+  const top = topIdx >= 0 ? { e: src[topIdx].e, label: src[topIdx].label, n: counts[topIdx], pct: pcts[topIdx], color: V174_EL_COLOR[src[topIdx].e] || '#64748b' } : null;
+  const R = 46;
+  const C = 2 * Math.PI * R;
+  let acc = 0;
+  const segs = src.map((b, i) => {
+    if (!counts[i] || pcts[i] <= 0) return '';
+    const len = (pcts[i] / 100) * C;
+    const off = -(acc / 100) * C;
+    acc += pcts[i];
+    return `<circle class="v174-donut-seg" data-el="${es(b.e)}" data-pct="${pcts[i]}" cx="66" cy="66" r="${R}" fill="none" stroke="${V174_EL_COLOR[b.e] || '#94a3b8'}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 66 66)"/>`;
+  }).join('');
+  const centerText = top ? `${top.label} ${top.pct}%` : '—';
+  const centerSize = centerText.length >= 7 ? 13 : centerText.length >= 6 ? 14 : 17;
+  const rows = src.map((b, i) => {
+    const miss = counts[i] === 0;
+    const isOver = over.includes(b.e) && counts[i] > 0;
+    const tag = miss ? ['t-miss', '비어 있음', 'miss'] : isOver ? ['t-over', '넘침', 'over'] : ['t-ok', '적당', 'ok'];
+    return `<div class="v174-el-row" data-el="${es(b.e)}" data-n="${counts[i]}">
+        <span class="v174-el-row-l"><i class="v174-dot" style="background:${V174_EL_COLOR[b.e] || '#94a3b8'}"></i>${es(b.label)} (${es(b.e)}) · ${counts[i]}</span>
+        <span class="v174-el-tag ${tag[0]}" data-tag="${tag[2]}">${tag[1]}</span>
+      </div>`;
+  }).join('');
+  const overLabels = src.filter((b, i) => over.includes(b.e) && counts[i] > 0).map((b) => b.label);
+  const zeros = src.filter((b, i) => counts[i] === 0).map((b) => b.label);
+  const underLabels = zeros.length ? zeros : (maxN > minN ? src.filter((b, i) => counts[i] === minN).map((b) => b.label) : []);
+  const metaParts = [];
+  if (overLabels.length) metaParts.push(`${overLabels.join('/')} 과다`);
+  if (underLabels.length) metaParts.push(`${underLabels.join('/')} 부족`);
+  const meta = metaParts.length ? metaParts.join(' · ') : '고르게 퍼짐';
+  const fitBits = String(sd.geukguk?.fit || '').split(' · ').filter(Boolean);
+  const aria = src.map((b, i) => `${b.label} ${pcts[i]}%`).join(', ');
+  return `<section class="v17-card" data-v17elements data-v174elements>
+    <div class="v17-sec-head"><div class="v17-sec-title">다섯 기운 분포</div><div class="v17-sec-meta" data-v174elmeta>${es(meta)}</div></div>
+    <div class="v174-el-wrap">
+      <svg class="v174-donut" data-v174donut data-top-el="${top ? es(top.e) : ''}" data-top-pct="${top ? top.pct : 0}" width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="다섯 기운 분포: ${es(aria)}">
+        <circle cx="66" cy="66" r="${R}" fill="none" stroke="#e2e8f0" stroke-width="18"/>
+        ${segs}
+        <text x="66" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">가장 센 기운</text>
+        <text class="v174-donut-v" x="66" y="84" text-anchor="middle" font-size="${centerSize}" font-weight="900" fill="${top ? top.color : '#64748b'}">${es(centerText)}</text>
+      </svg>
+      <div class="v174-el-legend">${rows}</div>
+    </div>
+    <div class="v174-el-summary">
+      <div class="v174-mini"><b>채울 기운</b><span>${es(sd.yongsin?.label || '')}</span></div>
+      <div class="v174-mini"><b>잘 맞는 방향</b><span>${es(fitBits[0] || sd.geukguk?.plain || '')}</span></div>
+    </div>
+  </section>`;
+}
+
+/** 대운 한 칸의 기운 가중치(0~1) — 신강/신약 방향의 십성 + 용신 오행 + 12운성으로 일관되게 계산 */
+function daeunWeightOf(item, sd) {
+  const yongEl = sd.yongsin?.element || '';
+  const sk = sd.strength?.key || 'neutral';
+  const favorSide = sk === 'weak' ? ['비겁', '인성'] : sk === 'strong' ? ['식상', '재성', '관성'] : null;
+  const godScore = (god) => {
+    const g = TEN_GOD_GROUP[god] || V174_KI_MAP[god] || '';
+    if (!favorSide || !g) return 0.5;
+    return favorSide.includes(g) ? 1 : 0;
+  };
+  const elAff = (el) => {
+    if (!el || !yongEl) return 0.5;
+    if (el === yongEl) return 1;
+    if (GENERATES[el] === yongEl || GENERATES[yongEl] === el) return 0.5;
+    return 0;
+  };
+  const stemEl = STEM_ELEMENT[STEMS.indexOf(item.stem)] || '';
+  const branchEl = BRANCH_ELEMENT[BRANCHES.indexOf(item.branch)] || '';
+  const fav = (godScore(item.stemGod) + godScore(item.branchGod)) / 2;
+  const el = (elAff(stemEl) + elAff(branchEl)) / 2;
+  const stage = Number.isFinite(V174_STAGE_SCORE[item.stage]) ? V174_STAGE_SCORE[item.stage] : 0.5;
+  const w = 0.5 + 0.22 * (fav - 0.5) * 2 + 0.16 * (el - 0.5) * 2 + 0.12 * (stage - 0.5) * 2;
+  return Math.max(0.08, Math.min(0.92, w));
+}
+
+/** 점들을 부드러운 3차 베지어 곡선으로 (Catmull-Rom) */
+function smoothCurvePath(pts) {
+  if (!pts || pts.length < 2) return '';
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+/** 3) 10년 큰 운 — 현재 대운 강조 카드 + 곡선 타임라인 SVG + `지금 여기` 핀 */
+function daeunCardHtml(sd) {
+  const cur = sd.daeun?.current || null;
+  const list = sd.daeun?.list || [];
+  const year = sd.year || {};
+  const mon = sd.month || {};
+  const monPillar = Array.isArray(mon.pillar) ? mon.pillar.join('') : (mon.pillar || '');
+  const meta = cur ? `지금 ${cur.startAge}~${cur.endAge}세` : '';
+  const nowBox = cur
+    ? (() => {
+      const hanja = `${stemHanjaOf(cur.stem)}${branchHanjaOf(cur.branch)}`;
+      return `<div class="v174-now" data-v174now>
+        <b>현재 대운 · ${cur.startAge}~${cur.endAge}세</b>
+        <div class="v174-now-t">${es(cur.ganzhi || '')}${hanja ? `(${es(hanja)})` : ''} · ${es(godPlain(cur.stemGod))}</div>
+        <p>${es(cur.tip || sd.strength?.desc || '')}</p>
+      </div>`;
+    })()
+    : `<p class="v17-note">출생시간을 넣으면 10년 큰 운이 열려요</p><button type="button" class="v17-more" data-act="edit-me-time">출생시간 넣기 ›</button>`;
+
+  let items = list.slice(0, 8);
+  if (cur) {
+    const ci = list.findIndex((x) => x.startAge === cur.startAge);
+    if (ci >= 8) items = list.slice(Math.max(0, ci - 3), ci + 5);
+  }
+  let timeline = '';
+  if (items.length >= 2) {
+    const W = 330;
+    const TOP = 26;
+    const BASE = 70;
+    const H = 88;
+    const n = items.length;
+    /* 엔진 가중치(0~1)를 보인 구간 안에서 0.18~0.90으로 펼쳐 곡선의 상·승·하가 눈에 보이게 */
+    const rawW = items.map((it) => daeunWeightOf(it, sd));
+    const loW = Math.min(...rawW);
+    const hiW = Math.max(...rawW);
+    const spread = (w) => (hiW - loW < 0.02 ? 0.55 : 0.18 + ((w - loW) / (hiW - loW)) * 0.72);
+    const pts = items.map((it, i) => {
+      const w = spread(rawW[i]);
+      const x = ((i + 0.5) * W) / n;
+      const y = Math.max(22, Math.min(BASE, BASE - w * (BASE - TOP)));
+      return { ...it, w, x, y, cur: Boolean(cur && it.startAge === cur.startAge), past: Boolean(cur && it.startAge < cur.startAge) };
+    });
+    const line = smoothCurvePath(pts);
+    const area = `${line} L ${pts[n - 1].x.toFixed(1)} ${BASE} L ${pts[0].x.toFixed(1)} ${BASE} Z`;
+    const dots = pts.map((p) => {
+      if (p.cur) return `<circle class="v174-tl-dot on" data-age="${p.startAge}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="#0d9488" stroke="#ffffff" stroke-width="2.5"/>`;
+      return `<circle class="v174-tl-dot" data-age="${p.startAge}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${p.past ? '#94a3b8' : '#cbd5e1'}"/>`;
+    }).join('');
+    const curPt = pts.find((p) => p.cur);
+    const pin = curPt
+      ? (() => {
+        const px = Math.max(2, Math.min(W - 46, curPt.x - 22));
+        return `<g data-v174pin data-age="${curPt.startAge}">
+          <rect x="${px.toFixed(1)}" y="1" width="44" height="14" rx="7" fill="#0f766e"/>
+          <text x="${(px + 22).toFixed(1)}" y="11" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">지금 여기</text>
+        </g>`;
+      })()
+      : '';
+    const ageRow = `<div class="v174-age-row">${pts.map((p) => `<div class="v174-age-c${p.cur ? ' on' : ''}" data-age="${p.startAge}"><div class="a">${p.startAge}~${p.endAge}</div><div class="g">${es(p.ganzhi || '')}</div></div>`).join('')}</div>`;
+    const aria = pts.map((p) => `${p.startAge}~${p.endAge} ${p.ganzhi}${p.cur ? ' (지금)' : ''}`).join(', ');
+    timeline = `<div class="v174-tl" data-v174timeline>
+        <svg class="v174-tl-svg" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="10년 큰 운 흐름: ${es(aria)}">
+          <defs>
+            <linearGradient id="v174daeungrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d9488" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#0d9488" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="10" y1="${BASE}" x2="${W - 10}" y2="${BASE}" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path class="v174-tl-area" d="${area}" fill="url(#v174daeungrad)"/>
+          <path class="v174-tl-line" data-v174curve d="${line}" fill="none" stroke="#0d9488" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+          ${pin}
+        </svg>
+        ${ageRow}
+      </div>`;
+  }
+
+  return `<section class="v17-card" data-v17daeun data-v174daeun>
+    <div class="v17-sec-head"><div class="v17-sec-title">10년 큰 운</div><div class="v17-sec-meta">${es(meta)}</div></div>
+    ${nowBox}
+    ${timeline}
+    <div class="v17-rows v17-mt">
+      ${row(`올해 운세 · ${year.label || ''}`, clip(year.head || year.body || '', 90))}
+      ${row('이달', `${monPillar} · ${godPlain(mon.stemGod) || ''}`)}
+    </div>
+  </section>`;
+}
+
+/** 4) 사주 풀이 — 4기둥(때·날·달·해) 매트릭스 + 지지 관계 아크·칩 + 내 힘 강도 게이지 */
+function sajuPuriCardHtml(sd, st) {
+  const order = ['hour', 'day', 'month', 'year'];
+  const byKey = Object.fromEntries((sd.pillars || []).map((p) => [p.key, p]));
+  const day = byKey.day || (sd.pillars || []).find((p) => p.isDay) || {};
+  const keyByLabel = Object.fromEntries(Object.entries(PILLAR_LABEL).map(([k, v]) => [v, k]));
+  const idxOfKey = { hour: 0, day: 1, month: 2, year: 3 };
+
+  /* 4기둥 매트릭스 — 천간(위) · 지지(아래) 컬러 블록, 때 미입력이면 점선 ? 블록 */
+  const cols = order.map((k) => {
+    const p = byKey[k];
+    const name = (p && p.label) || V174_PILLAR_NAME[k];
+    const hd = `<div class="v174-p-hd${p && p.isDay ? ' me' : ''}">${es(name)}${p && p.isDay ? ' (나)' : ''}</div>`;
+    if (!p) {
+      return `<div class="v174-p-col" data-col="${k}">${hd}
+        <div class="v174-blk is-empty" data-v174block="stem"><span class="subk">천간 · 위</span><div class="ch">?</div><span class="el">시간 미입력</span></div>
+        <div class="v174-blk is-empty" data-v174block="branch"><span class="subk">지지 · 아래</span><div class="ch">?</div><span class="el">시간 미입력</span></div>
+      </div>`;
+    }
+    const sEl = elLab(p.stemElement);
+    const bEl = elLab(p.branchElement);
+    return `<div class="v174-p-col" data-col="${k}">${hd}
+        <div class="v174-blk c-${V174_EL_CLASS[p.stemElement] || 'earth'}" data-v174block="stem" data-el="${es(p.stemElement)}"><span class="subk">천간 · 위</span><div class="ch">${es(p.stem)}${p.stemHanja ? `<span class="hj">${es(p.stemHanja)}</span>` : ''}</div><span class="el">${es(sEl)} 기운</span></div>
+        <div class="v174-blk c-${V174_EL_CLASS[p.branchElement] || 'earth'}" data-v174block="branch" data-el="${es(p.branchElement)}"><span class="subk">지지 · 아래</span><div class="ch">${es(p.branch)}${p.branchHanja ? `<span class="hj">${es(p.branchHanja)}</span>` : ''}</div><span class="el">${es(bEl)} 기운</span></div>
+      </div>`;
+  }).join('');
+
+  /* 지지 관계 — 두 기둥 위치를 곡선으로 잇는 아크 SVG (충·형·파·해 coral 점선 / 합·생 teal 실선) */
+  const rels = (sd.relations || []).map((r) => {
+    const ka = keyByLabel[r.a] || '';
+    const kb = keyByLabel[r.b] || '';
+    return { ...r, ka, kb, ia: ka in idxOfKey ? idxOfKey[ka] : -1, ib: kb in idxOfKey ? idxOfKey[kb] : -1 };
+  });
+  const branchRels = rels.filter((r) => r.kind === '지지' && r.ia >= 0 && r.ib >= 0);
+  const stemRels = rels.filter((r) => r.kind === '천간' && r.ka && r.kb);
+  const W = 330;
+  const GAP = 6;
+  const colW = (W - GAP * 3) / 4;
+  const xOfCol = (i) => i * (colW + GAP) + colW / 2;
+  const arcList = branchRels.map((r) => {
+    const ia = Math.min(r.ia, r.ib);
+    const ib = Math.max(r.ia, r.ib);
+    const span = Math.max(1, ib - ia);
+    const depth = 16 + (span - 1) * 18;
+    const x1 = xOfCol(ia);
+    const x2 = xOfCol(ib);
+    const mid = (x1 + x2) / 2;
+    const bad = V174_REL_BAD.includes(r.type);
+    return { ...r, x1, x2, mid, depth, bad, color: bad ? '#e11d48' : '#0d9488' };
+  });
+  const maxDepth = arcList.length ? Math.max(...arcList.map((a) => a.depth)) : 0;
+  const arcSvg = arcList.length
+    ? (() => {
+      const H = maxDepth + 22;
+      const paths = arcList.map((a) => {
+        const sa = PILLAR_SHORT[a.ka] || '';
+        const sb = PILLAR_SHORT[a.kb] || '';
+        const cy = (2 + a.depth * 2).toFixed(1);
+        return `<g data-v174arcg="${es(a.type)}">
+            <path class="v174-arc${a.bad ? ' bad' : ' good'}" data-v174arc="${es(a.type)}" data-from="${a.ka}" data-to="${a.kb}" d="M ${a.x1.toFixed(1)} 2 Q ${a.mid.toFixed(1)} ${cy} ${a.x2.toFixed(1)} 2" fill="none" stroke="${a.color}" stroke-width="1.8"${a.bad ? ' stroke-dasharray="4 3"' : ''} stroke-linecap="round"/>
+            <circle cx="${a.mid.toFixed(1)}" cy="${(2 + a.depth).toFixed(1)}" r="2.5" fill="${a.color}"/>
+            <text x="${a.mid.toFixed(1)}" y="${(2 + a.depth + 14).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a.bad ? '#be123c' : '#0f766e'}">${es(`${sa}·${sb} ${V174_REL_SHORT[a.type] || a.type}`)}</text>
+          </g>`;
+      }).join('');
+      return `<svg class="v174-arc-svg" data-v174arcsvg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="기둥 지지 관계: ${es(branchRels.map((r) => `${PILLAR_SHORT[r.ka]}·${PILLAR_SHORT[r.kb]} ${RELATION_PLAIN[r.type] || r.type}`).join(', '))}">${paths}</svg>`;
+    })()
+    : '';
+
+  const pills = [
+    ...branchRels.map((r) => {
+      const warn = V174_REL_BAD.includes(r.type);
+      return `<span class="rel-pill${warn ? ' warn' : ''}" data-kind="지지" data-rel="${es(r.type)}">${es(PILLAR_SHORT[r.ka])}·${es(PILLAR_SHORT[r.kb])} ${es(RELATION_PLAIN[r.type] || r.type)}</span>`;
+    }),
+    ...stemRels.map((r) => `<span class="rel-pill calm" data-kind="천간" data-rel="${es(r.type)}">${es(PILLAR_SHORT[r.ka])}·${es(PILLAR_SHORT[r.kb])} 천간 ${es(r.type)}</span>`),
+  ];
+  const relChips = `<div class="v174-relchips" data-v174relchips>${pills.length ? pills.join('') : '<span class="rel-pill calm" data-kind="none">기둥 사이에 부딪히거나 묶이는 결은 없어요</span>'}</div>`;
+
+  /* 내 힘 강도 (신강/신약) 게이지 — 실제 strength.score(없으면 내 편 비율) */
+  const sInfo = sd.strength || {};
+  const rawScore = sInfo.score != null && Number.isFinite(Number(sInfo.score)) ? Number(sInfo.score) : Number(sInfo.innerPct);
+  const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawScore) ? rawScore : 50)));
+  const tag = V174_STRENGTH_TAG[sInfo.key] || '균형 잡힌 편';
+  const gauge = `<div class="v174-balance" data-v174strength data-key="${es(sInfo.key || '')}" data-score="${score}">
+      <div class="v174-bm-top"><span>내 힘 강도 (신강/신약)</span><span class="v174-bm-val">${es(tag)} · ${score}</span></div>
+      <div class="v174-bm-track"><div class="v174-bm-fill" style="width:${score}%"></div></div>
+      <div class="v174-bm-labels"><span>유연함 (신약)</span><span>균형</span><span>주도형 (신강)</span></div>
+    </div>`;
+
+  /* 본문 — 날 기둥 풀이 · 격 설명 · 비어 있는 부분 · 계산 기준 (v17.3.0 유지) */
+  const dayName = `${day.stem || ''}${day.branch || ''}`;
+  const dayStemEl = elLab(day.stemElement);
+  const dayBranchEl = elLab(day.branchElement);
+  const dayWhy = `태어난 날의 두 글자 ${dayName}${josaPart(dayName, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 천간 (위 글자·겉기운) ${day.stem || ''}(${dayStemEl})${josaPart(dayStemEl, '은', '는')} 내가 타고난 성질이고, 지지 (아래 글자·속기운) ${day.branch || ''}(${dayBranchEl})${josaPart(dayBranchEl, '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '이라', '라')} ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이에요', '예요')}.`;
+  const gm = sd.gongmangStory || {};
+  return `<section class="v17-card" data-v17saju data-v174saju>
+    <div class="v17-sec-head"><div class="v17-sec-title">사주 풀이</div><div class="v17-sec-meta">${es(sd.geukguk?.plain || '')}</div></div>
+    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
+    <div class="v174-mat" data-v174mat>${cols}</div>
+    ${arcSvg}
+    ${relChips}
+    ${gauge}
+    <p class="v17-p v17-mt">${es(dayWhy)}</p>
+    ${sd.geukguk?.desc ? `<p class="v17-p v17-mt">${es(sd.geukguk.desc)}</p>` : ''}
+    ${gm.desc ? `<div class="v17-sub-k v17-mt">조금 비어 있는 부분</div><p class="v17-p v17-p-sm">${es(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v17-ul">${gm.how.map((x) => `<li>${es(x)}</li>`).join('')}</ul>` : ''}` : ''}
+    <p class="v17-note v17-mt">계산 기준 · ${es(calcBasis(st))}</p>
+  </section>`;
+}
+
 function meView(app) {
   const r = app.self || {};
   const sd = app.sajuDetail || {};
@@ -585,8 +951,6 @@ function meView(app) {
   const day = (sd.pillars || []).find((p) => p.isDay) || {};
   const salCore = sd.sinsal?.core || [];
   const salSecond = sd.sinsal?.second || [];
-  const maxGod = Math.max(1, ...(sd.godBars || []).map((b) => b.n));
-  const godBars = (sd.godBars || []).map((b) => metricRow(b.label, b.n, GOD_LINE[b.group] || '#0d9488', '')).join('');
 
   /* 시그니처 고유명사 · 쉬운 풀이 병기 (같은 이름표는 한 번만) */
   const seenSal = new Set();
@@ -615,26 +979,10 @@ function meView(app) {
     return `<button type="button" class="v17-taprow" data-act="pillar-sheet" data-key="${k}"><b>${es(p && !p.empty ? p.label : '때 기둥')}</b><span>${es(names)}</span><i aria-hidden="true">›</i></button>`;
   }).join('');
 
-  /* 다섯 기운 분포 */
-  const maxEl = Math.max(1, ...(sd.bars || []).map((b) => b.n));
-  const elBars = (sd.bars || []).map((b) => {
-    const over = (sd.overflowing || []).includes(b.e);
-    const empty = (sd.emptyEls || []).includes(b.e) && b.n <= 1;
-    const note = empty ? '비어 있어요' : (over ? '넘치는 기운' : '');
-    return metricRow(b.label, b.n, GOD_LINE[b.e] || GOD_LINE[Object.keys(GOD_LINE)[ELS.indexOf(b.e)]] || '#0d9488', note);
-  }).join('');
+  /* 다섯 기운 분포 — 잘 맞는 방향(fitBits)는 강점 카드·기운 요약에서 같이 쓴다 */
   const fitBits = String(sd.geukguk?.fit || '').split(' · ').filter(Boolean);
 
-  /* 10년 큰 운 */
-  const cur = sd.daeun?.current;
-  const daeunList = sd.daeun?.list || [];
-  const daeunChips = daeunList.slice(0, 8).map((x) => {
-    const on = cur && x.startAge === cur.startAge;
-    return `<span class="v17-chip${on ? ' on' : ''}">${x.startAge}~${x.endAge} ${es(x.ganzhi || '')}</span>`;
-  }).join('');
-  const year = sd.year || {};
-  const mon = sd.month || {};
-  const monPillar = Array.isArray(mon.pillar) ? mon.pillar.join('') : (mon.pillar || '');
+  /* 정체성 헤드라인용 날 기둥 */
   const dayHanja = `${day.stemHanja || ''}${day.branchHanja || ''}`;
   const birthLine = es(d.birthLabel(st));
 
@@ -704,65 +1052,18 @@ function meView(app) {
     ${r.innate ? `<p class="v17-p v17-mt">${es(r.innate)}</p>` : ''}
   </section>`;
 
-  const traitsCard = `<section class="v17-card" data-v17traits>
-    <div class="v17-sec-head"><div class="v17-sec-title">타고난 성향과 특징</div><div class="v17-sec-meta">${es(sd.godTopLabel || '')} 쪽이 제일 두꺼워요</div></div>
-    <div class="v17-bars">${godBars}</div>
-  </section>`;
+  const traitsCard = traitsCardHtml(sd);
 
   const innerCard = `<section class="v17-card" data-v17inner>
     <div class="v17-sec-head"><div class="v17-sec-title">내 안의 4가지 성향</div><div class="v17-sec-meta">기둥을 누르면 풀이가 열려요</div></div>
     <div class="v17-taprows">${pillarRows}</div>
   </section>`;
 
-  const elementsCard = `<section class="v17-card" data-v17elements>
-    <div class="v17-sec-head"><div class="v17-sec-title">다섯 기운 분포</div></div>
-    <div class="v17-bars">${elBars}</div>
-    <div class="v17-rows v17-mt">
-      ${row('넉넉한 기운', `${sd.strong?.label || ''} — ${sd.strong?.text || ''}`)}
-      ${row('비는 기운', `${sd.weak?.label || ''} — ${sd.weak?.text || ''}`)}
-    </div>
-    <div class="v17-2box v17-mt">
-      <div class="v17-mini"><b>채울 기운</b><span>${es(sd.yongsin?.label || '')}</span></div>
-      <div class="v17-mini"><b>잘 맞는 일</b><span>${es(fitBits[0] || sd.geukguk?.plain || '')}</span></div>
-    </div>
-    ${sd.yongsin?.why ? `<p class="v17-note v17-mt">${es(sd.yongsin.why)}</p>` : ''}
-  </section>`;
+  const elementsCard = elementsCardHtml(sd);
 
-  const daeunCard = `<section class="v17-card" data-v17daeun>
-    <div class="v17-sec-head"><div class="v17-sec-title">10년 큰 운</div><div class="v17-sec-meta">${cur ? `지금 ${cur.startAge}~${cur.endAge}세` : ''}</div></div>
-    ${cur
-    ? `<div class="v17-mini v17-mini-text"><b>지금 큰 운 · ${cur.startAge}~${cur.endAge}세</b><span>${es(cur.ganzhi || '')} · ${es(godPlain(cur.stemGod))} 큰 운</span><p class="v17-note">${es(cur.tip || sd.strength?.desc || '')}</p></div>`
-    : `<p class="v17-note">출생시간을 넣으면 10년 큰 운이 열려요</p><button type="button" class="v17-more" data-act="edit-me-time">출생시간 넣기 ›</button>`}
-    ${daeunChips ? `<div class="v17-chips v17-mt">${daeunChips}</div>` : ''}
-    <div class="v17-rows v17-mt">
-      ${row(`올해 운세 · ${year.label || ''}`, clip(year.head || year.body || '', 90))}
-      ${row('이달', `${monPillar} · ${godPlain(mon.stemGod) || ''}`)}
-    </div>
-  </section>`;
+  const daeunCard = daeunCardHtml(sd);
 
-  /* 사주 풀이 — 이제 접지 않고 흰 카드 본문으로 그대로 읽힌다 */
-  const dayName = `${day.stem || ''}${day.branch || ''}`;
-  const dayStemEl = elLab(day.stemElement);
-  const dayBranchEl = elLab(day.branchElement);
-  const dayWhy = `태어난 날의 두 글자 ${dayName}${josaPart(dayName, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 천간 (위 글자·겉기운) ${day.stem || ''}(${dayStemEl})${josaPart(dayStemEl, '은', '는')} 내가 타고난 성질이고, 지지 (아래 글자·속기운) ${day.branch || ''}(${dayBranchEl})${josaPart(dayBranchEl, '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '이라', '라')} ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이에요', '예요')}.`;
-  const relRows = (sd.relations || []).map((x) => row(RELATION_PLAIN[x.type] || x.type, x.text)).join('');
-  const gm = sd.gongmangStory || {};
-  const dayBlocks = `<div class="v173-dayblocks" data-v173dayblocks>
-      ${pillarBlock('stem', day.stem || '', dayStemEl, day.stemHanja || stemHanjaOf(day.stem))}
-      <div class="v173-mean"><b>겉으로 드러나는 나</b><span>${es([sd.stemImage, sd.stemVerb].filter(Boolean).join(' · ') || sd.dayPoint || '')}</span></div>
-      ${pillarBlock('branch', day.branch || '', dayBranchEl, day.branchHanja || branchHanjaOf(day.branch))}
-      <div class="v173-mean"><b>속으로 받쳐 주는 자리</b><span>${es(day.branchImage || sd.dayPoint || '')}</span></div>
-    </div>`;
-  const sajuCard = `<section class="v17-card" data-v17saju>
-    <div class="v17-sec-head"><div class="v17-sec-title">사주 풀이</div><div class="v17-sec-meta">${es(sd.geukguk?.plain || '')}</div></div>
-    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
-    ${dayBlocks}
-    <p class="v17-p v17-mt">${es(dayWhy)}</p>
-    ${sd.geukguk?.desc ? `<p class="v17-p v17-mt">${es(sd.geukguk.desc)}</p>` : ''}
-    ${relRows ? `<div class="v17-sub-k v17-mt">기둥 사이 관계</div><div class="v17-rows">${relRows}</div>` : ''}
-    ${gm.desc ? `<div class="v17-sub-k v17-mt">조금 비어 있는 부분</div><p class="v17-p v17-p-sm">${es(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v17-ul">${gm.how.map((x) => `<li>${es(x)}</li>`).join('')}</ul>` : ''}` : ''}
-    <p class="v17-note v17-mt">계산 기준 · ${es(calcBasis(st))}</p>
-  </section>`;
+  const sajuCard = sajuPuriCardHtml(sd, st);
 
   /* v17.1.0 — 주제별 인생 리포트 4종 */
   const reps = lifeReports(app);
