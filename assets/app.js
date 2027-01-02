@@ -9574,7 +9574,7 @@
       return null;
     }
   }
-  var APP_VERSION = "17.4.0";
+  var APP_VERSION = "17.4.1";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -18940,9 +18940,101 @@
   var V174_STRENGTH_TAG = { strong: "\uAC15\uD55C \uD3B8", weak: "\uC720\uC5F0\uD55C \uD3B8", neutral: "\uADE0\uD615 \uC7A1\uD78C \uD3B8" };
   var V174_REL_BAD = ["\uCDA9", "\uD615", "\uD30C", "\uD574"];
   var V174_REL_SHORT = { \uC721\uD569: "\uB04C\uB9AC\uB294 \uACB0", \uC0BC\uD569: "\uD55C \uBC29\uD5A5", \uBC18\uD569: "\uAC19\uC740 \uBC29\uD5A5", \uD569: "\uBB36\uC774\uB294 \uACB0", \uCDA9: "\uBD80\uB52A\uD798", \uD615: "\uC608\uBBFC\uD568", \uD30C: "\uC5B4\uAE0B\uB0A8", \uD574: "\uC0C1\uD568" };
+  var V174_ARC = {
+    W: 330,
+    GAP: 6,
+    BASE_DEPTH: 16,
+    SPAN_STEP: 18,
+    LANE_STEP: 8,
+    ROW_H: 16,
+    LABEL_FONT: 9.5,
+    LABEL_PAD: 6,
+    ROW_GAP: 5,
+    TOP_GAP: 4,
+    ASCENT: 11.4,
+    BOTTOM_PAD: 5,
+    EDGE: 2
+  };
+  function arcLabelText(r2) {
+    const sa = PILLAR_SHORT[r2.ka] || "";
+    const sb = PILLAR_SHORT[r2.kb] || "";
+    return `${sa}\xB7${sb} ${V174_REL_SHORT[r2.type] || r2.type}`;
+  }
+  function arcLabelWidth(text) {
+    let w2 = 0;
+    for (const ch of String(text)) {
+      if (ch === " ") w2 += 2.9;
+      else if (ch === "\xB7") w2 += 4.6;
+      else if (ch >= "\uAC00" && ch <= "\uD7A3") w2 += 10;
+      else w2 += 6.2;
+    }
+    return Math.ceil(w2 * 1.03 + V174_ARC.LABEL_PAD);
+  }
+  function layoutBranchArcs(branchRels) {
+    const { W: W4, GAP: GAP2, BASE_DEPTH, SPAN_STEP, LANE_STEP, ROW_H, ROW_GAP, TOP_GAP, ASCENT, BOTTOM_PAD, EDGE } = V174_ARC;
+    const colW = (W4 - GAP2 * 3) / 4;
+    const xOfCol = (i2) => i2 * (colW + GAP2) + colW / 2;
+    const placed = [];
+    const arcs = (branchRels || []).map((r2, index) => {
+      const ia = Math.min(r2.ia, r2.ib);
+      const ib = Math.max(r2.ia, r2.ib);
+      const span = Math.max(1, ib - ia);
+      const x1 = xOfCol(ia);
+      const x2 = xOfCol(ib);
+      const mid = (x1 + x2) / 2;
+      let depth = BASE_DEPTH + (span - 1) * SPAN_STEP;
+      const clash = placed.filter((p3) => p3.span === span && ia < p3.ib && p3.ia < ib);
+      if (clash.length) depth += clash.length * LANE_STEP;
+      const bad = V174_REL_BAD.includes(r2.type);
+      const label = arcLabelText(r2);
+      const item2 = { ...r2, index, ia, ib, span, x1, x2, mid, depth, bad, color: bad ? "#e11d48" : "#0d9488", label, labelW: arcLabelWidth(label) };
+      placed.push(item2);
+      return item2;
+    });
+    const maxArcY = arcs.reduce((m2, a2) => Math.max(m2, 2 + a2.depth + 2.5), 0);
+    const rowBase = (row2) => maxArcY + TOP_GAP + ASCENT + row2 * ROW_H;
+    const order = arcs.slice().sort((a2, b2) => a2.mid - b2.mid || a2.index - b2.index);
+    const rows2 = [];
+    order.forEach((a2) => {
+      const w2 = a2.labelW;
+      const left = Math.max(EDGE, Math.min(W4 - EDGE - w2, a2.mid - w2 / 2));
+      let row2 = 0;
+      for (; row2 < rows2.length; row2 += 1) {
+        const last = rows2[row2][rows2[row2].length - 1];
+        if (left >= last.right + ROW_GAP) break;
+      }
+      if (row2 === rows2.length) rows2.push([]);
+      rows2[row2].push({ left, right: left + w2 });
+      a2.labelX = left + w2 / 2;
+      a2.labelRow = row2;
+      a2.labelY = rowBase(row2);
+    });
+    const H3 = arcs.length ? Math.ceil(rowBase(rows2.length - 1) + BOTTOM_PAD) : 0;
+    return { W: W4, H: H3, arcs };
+  }
   var V174_PILLAR_NAME = { hour: "\uB54C \uAE30\uB465", day: "\uB0A0 \uAE30\uB465", month: "\uB2EC \uAE30\uB465", year: "\uD574 \uAE30\uB465" };
   var V174_STAGE_SCORE = { \uAC74\uB85D: 1, \uC81C\uC655: 1, \uC7A5\uC0DD: 0.85, \uAD00\uB300: 0.8, \uC0AC: 0.6, \uC1E0: 0.55, \uBCD1: 0.45, \uBB18: 0.4, \uC808: 0.3, \uD0DC: 0.4, \uC591: 0.5, \uBAA9\uC695: 0.35 };
   var V174_KI_MAP = { \uBE44\uACAC: "\uBE44\uAC81", \uAC81\uC7AC: "\uBE44\uAC81", \uC2DD\uC2E0: "\uC2DD\uC0C1", \uC0C1\uAD00: "\uC2DD\uC0C1", \uD3B8\uC7AC: "\uC7AC\uC131", \uC815\uC7AC: "\uC7AC\uC131", \uD3B8\uAD00: "\uAD00\uC131", \uC815\uAD00: "\uAD00\uC131", \uD3B8\uC778: "\uC778\uC131", \uC815\uC778: "\uC778\uC131" };
+  var V174_DONUT_R = 46;
+  var V174_DONUT_CX = 66;
+  function donutPointAt(pct) {
+    const p3 = (pct % 100 + 100) % 100 / 100;
+    const a2 = p3 * Math.PI * 2 - Math.PI / 2;
+    return { x: V174_DONUT_CX + V174_DONUT_R * Math.cos(a2), y: V174_DONUT_CX + V174_DONUT_R * Math.sin(a2) };
+  }
+  function donutArcD(startPct, pct) {
+    const R2 = V174_DONUT_R;
+    const fmt2 = (p3) => `${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`;
+    if (pct >= 100) {
+      const top = donutPointAt(startPct);
+      const bot = donutPointAt(startPct + 50);
+      return `M ${fmt2(top)} A ${R2} ${R2} 0 1 1 ${fmt2(bot)} A ${R2} ${R2} 0 1 1 ${fmt2(top)}`;
+    }
+    const p1 = donutPointAt(startPct);
+    const p22 = donutPointAt(startPct + pct);
+    const large = pct * 3.6 > 180 ? 1 : 0;
+    return `M ${fmt2(p1)} A ${R2} ${R2} 0 ${large} 1 ${fmt2(p22)}`;
+  }
   function pct100Of(counts) {
     const list2 = counts.map((n2) => Math.max(0, Number(n2) || 0));
     const total = list2.reduce((a2, b2) => a2 + b2, 0);
@@ -18999,15 +19091,13 @@
     const over = sd.overflowing || [];
     const topIdx = total > 0 && maxN > 0 ? counts.indexOf(maxN) : -1;
     const top = topIdx >= 0 ? { e: src[topIdx].e, label: src[topIdx].label, n: counts[topIdx], pct: pcts[topIdx], color: V174_EL_COLOR[src[topIdx].e] || "#64748b" } : null;
-    const R2 = 46;
-    const C4 = 2 * Math.PI * R2;
+    const R2 = V174_DONUT_R;
     let acc = 0;
     const segs = src.map((b2, i2) => {
       if (!counts[i2] || pcts[i2] <= 0) return "";
-      const len = pcts[i2] / 100 * C4;
-      const off = -(acc / 100) * C4;
+      const d2 = donutArcD(acc, pcts[i2]);
       acc += pcts[i2];
-      return `<circle class="v174-donut-seg" data-el="${es5(b2.e)}" data-pct="${pcts[i2]}" cx="66" cy="66" r="${R2}" fill="none" stroke="${V174_EL_COLOR[b2.e] || "#94a3b8"}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C4 - len).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 66 66)"/>`;
+      return `<path class="v174-donut-seg" data-el="${es5(b2.e)}" data-pct="${pcts[i2]}" d="${d2}" fill="none" stroke="${V174_EL_COLOR[b2.e] || "#94a3b8"}" stroke-width="18" stroke-linecap="butt"/>`;
     }).join("");
     const centerText = top ? `${top.label} ${top.pct}%` : "\u2014";
     const centerSize = centerText.length >= 7 ? 13 : centerText.length >= 6 ? 14 : 17;
@@ -19199,32 +19289,16 @@
     });
     const branchRels = rels.filter((r2) => r2.kind === "\uC9C0\uC9C0" && r2.ia >= 0 && r2.ib >= 0);
     const stemRels = rels.filter((r2) => r2.kind === "\uCC9C\uAC04" && r2.ka && r2.kb);
-    const W4 = 330;
-    const GAP2 = 6;
-    const colW = (W4 - GAP2 * 3) / 4;
-    const xOfCol = (i2) => i2 * (colW + GAP2) + colW / 2;
-    const arcList = branchRels.map((r2) => {
-      const ia = Math.min(r2.ia, r2.ib);
-      const ib = Math.max(r2.ia, r2.ib);
-      const span = Math.max(1, ib - ia);
-      const depth = 16 + (span - 1) * 18;
-      const x1 = xOfCol(ia);
-      const x2 = xOfCol(ib);
-      const mid = (x1 + x2) / 2;
-      const bad = V174_REL_BAD.includes(r2.type);
-      return { ...r2, x1, x2, mid, depth, bad, color: bad ? "#e11d48" : "#0d9488" };
-    });
-    const maxDepth = arcList.length ? Math.max(...arcList.map((a2) => a2.depth)) : 0;
-    const arcSvg = arcList.length ? (() => {
-      const H3 = maxDepth + 22;
-      const paths = arcList.map((a2) => {
-        const sa = PILLAR_SHORT[a2.ka] || "";
-        const sb = PILLAR_SHORT[a2.kb] || "";
+    const arcLayout = branchRels.length ? layoutBranchArcs(branchRels) : { W: V174_ARC.W, H: 0, arcs: [] };
+    const W4 = arcLayout.W;
+    const arcSvg = arcLayout.arcs.length ? (() => {
+      const H3 = arcLayout.H;
+      const paths = arcLayout.arcs.map((a2) => {
         const cy = (2 + a2.depth * 2).toFixed(1);
         return `<g data-v174arcg="${es5(a2.type)}">
             <path class="v174-arc${a2.bad ? " bad" : " good"}" data-v174arc="${es5(a2.type)}" data-from="${a2.ka}" data-to="${a2.kb}" d="M ${a2.x1.toFixed(1)} 2 Q ${a2.mid.toFixed(1)} ${cy} ${a2.x2.toFixed(1)} 2" fill="none" stroke="${a2.color}" stroke-width="1.8"${a2.bad ? ' stroke-dasharray="4 3"' : ""} stroke-linecap="round"/>
             <circle cx="${a2.mid.toFixed(1)}" cy="${(2 + a2.depth).toFixed(1)}" r="2.5" fill="${a2.color}"/>
-            <text x="${a2.mid.toFixed(1)}" y="${(2 + a2.depth + 14).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a2.bad ? "#be123c" : "#0f766e"}">${es5(`${sa}\xB7${sb} ${V174_REL_SHORT[a2.type] || a2.type}`)}</text>
+            <text x="${a2.labelX.toFixed(1)}" y="${a2.labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a2.bad ? "#be123c" : "#0f766e"}">${es5(a2.label)}</text>
           </g>`;
       }).join("");
       return `<svg class="v174-arc-svg" data-v174arcsvg width="100%" height="${H3}" viewBox="0 0 ${W4} ${H3}" role="img" aria-label="\uAE30\uB465 \uC9C0\uC9C0 \uAD00\uACC4: ${es5(branchRels.map((r2) => `${PILLAR_SHORT[r2.ka]}\xB7${PILLAR_SHORT[r2.kb]} ${RELATION_PLAIN[r2.type] || r2.type}`).join(", "))}">${paths}</svg>`;
@@ -23708,7 +23782,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "17.4.0",
+    version: "17.4.1",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,

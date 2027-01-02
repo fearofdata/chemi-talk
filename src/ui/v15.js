@@ -1,5 +1,12 @@
 /**
- * chemi-talk v17.4.0 — 「나 탭 시각화 개편」 (진단 대시보드 위에 얹는다)
+ * chemi-talk v17.4.1 — 「나 탭 시각화 개편」 (진단 대시보드 위에 얹는다)
+ *
+ *  · v17.4.1 — v17.4.0 시각화의 시각 결함 2곳만 수정:
+ *    ① 다섯 기운 도넛: stroke-dasharray/offset 원 → 12시에서 시계 방향으로 도는 호 path(A)로 교체.
+ *       v17.4.0은 마지막 세그먼트의 dashoffset이 패턴 경계에 딱 걸려 브라우저가 위상을 잘못 읽었고,
+ *       12시 경계에서 회색(쇠) 세그먼트가 초록(목) 위로 15°쯤 덧칠돼 뾰족한 꺾임처럼 보였다.
+ *    ② 사주 풀이 지지 관계 아크: 라벨을 자기 아크 정점 아래가 아니라 모든 아크보다 아래 줄에 패킹해,
+ *       더 깊은 아크(예: 날·해 부딪힘)가 다른 라벨(달·해 어긋남)을 가로지르지 않게 했다.
  *
  *  · 배경 #f3f5f8 · 흰 카드(radius 18 · padding 16 · soft shadow) · 시스템 산세리프.
  *    모눈·종이결·테이프·도장·손글씨·노란 메모지 같은 다꾸 장식은 전부 걷어냈다.
@@ -597,12 +604,108 @@ const V174_STRENGTH_TAG = { strong: '강한 편', weak: '유연한 편', neutral
 const V174_REL_BAD = ['충', '형', '파', '해'];
 /* 아크에 붙는 짧은 일상어 라벨 (기술 이름은 data-rel 속성에만 남긴다) */
 const V174_REL_SHORT = { 육합: '끌리는 결', 삼합: '한 방향', 반합: '같은 방향', 합: '묶이는 결', 충: '부딪힘', 형: '예민함', 파: '어긋남', 해: '상함' };
+/* ── v17.4.1 — 지지 관계 아크·라벨 배치 ───────────────────────
+   v17.4.0은 라벨을 자기 아크 정점 아래(2+depth+14)에 두어서, 더 깊은 아크가 다른 아크의 라벨을
+   그대로 관통했다(날·해 부딪힘이 달·해 어긋남 글자 위를 지나감). 이제 라벨은 모든 아크보다
+   아래 줄에서만 가로로 패킹한다 — 어떤 관계 조합이 와도 라벨과 아크 선이 겹치지 않는다. */
+const V174_ARC = {
+  W: 330, GAP: 6, BASE_DEPTH: 16, SPAN_STEP: 18, LANE_STEP: 8,
+  ROW_H: 16, LABEL_FONT: 9.5, LABEL_PAD: 6, ROW_GAP: 5, TOP_GAP: 4, ASCENT: 11.4, BOTTOM_PAD: 5, EDGE: 2,
+};
+/** 아크 위에 붙는 짧은 일상어 라벨 문자열 */
+export function arcLabelText(r) {
+  const sa = PILLAR_SHORT[r.ka] || '';
+  const sb = PILLAR_SHORT[r.kb] || '';
+  return `${sa}·${sb} ${V174_REL_SHORT[r.type] || r.type}`;
+}
+/** 라벨 글자 폭 어림값(보수적). 한글 만자·기호·공백을 나눠 재고 여유분을 더한다 */
+export function arcLabelWidth(text) {
+  let w = 0;
+  for (const ch of String(text)) {
+    if (ch === ' ') w += 2.9;
+    else if (ch === '·') w += 4.6;
+    else if (ch >= '\uAC00' && ch <= '\uD7A3') w += 10.0;
+    else w += 6.2;
+  }
+  return Math.ceil(w * 1.03 + V174_ARC.LABEL_PAD);
+}
+/** 지지 관계 목록 → 아크·라벨 배치(순수 계산). 각 항목에 x1·x2·mid·depth·label·labelX·labelY·labelW */
+export function layoutBranchArcs(branchRels) {
+  const { W, GAP, BASE_DEPTH, SPAN_STEP, LANE_STEP, ROW_H, ROW_GAP, TOP_GAP, ASCENT, BOTTOM_PAD, EDGE } = V174_ARC;
+  const colW = (W - GAP * 3) / 4;
+  const xOfCol = (i) => i * (colW + GAP) + colW / 2;
+  const placed = [];
+  const arcs = (branchRels || []).map((r, index) => {
+    const ia = Math.min(r.ia, r.ib);
+    const ib = Math.max(r.ia, r.ib);
+    const span = Math.max(1, ib - ia);
+    const x1 = xOfCol(ia);
+    const x2 = xOfCol(ib);
+    const mid = (x1 + x2) / 2;
+    let depth = BASE_DEPTH + (span - 1) * SPAN_STEP;
+    /* 같은 두께의 아크가 가로로 겹치면(예: 때~달 · 날~해) 한 칸씩 깊게 해 두 곡선이 한 줄에 붙지 않게 */
+    const clash = placed.filter((p) => p.span === span && ia < p.ib && p.ia < ib);
+    if (clash.length) depth += clash.length * LANE_STEP;
+    const bad = V174_REL_BAD.includes(r.type);
+    const label = arcLabelText(r);
+    const item = { ...r, index, ia, ib, span, x1, x2, mid, depth, bad, color: bad ? '#e11d48' : '#0d9488', label, labelW: arcLabelWidth(label) };
+    placed.push(item);
+    return item;
+  });
+  /* 모든 아크(곡선 stroke + 정점 점 r2.5)보다 아래에서 라벨 줄을 시작한다 */
+  const maxArcY = arcs.reduce((m, a) => Math.max(m, 2 + a.depth + 2.5), 0);
+  const rowBase = (row) => maxArcY + TOP_GAP + ASCENT + row * ROW_H;
+  const order = arcs.slice().sort((a, b) => a.mid - b.mid || a.index - b.index);
+  const rows = [];
+  order.forEach((a) => {
+    const w = a.labelW;
+    const left = Math.max(EDGE, Math.min(W - EDGE - w, a.mid - w / 2));
+    let row = 0;
+    for (; row < rows.length; row += 1) {
+      const last = rows[row][rows[row].length - 1];
+      if (left >= last.right + ROW_GAP) break;
+    }
+    if (row === rows.length) rows.push([]);
+    rows[row].push({ left, right: left + w });
+    a.labelX = left + w / 2;
+    a.labelRow = row;
+    a.labelY = rowBase(row);
+  });
+  const H = arcs.length ? Math.ceil(rowBase(rows.length - 1) + BOTTOM_PAD) : 0;
+  return { W, H, arcs };
+}
 const V174_PILLAR_NAME = { hour: '때 기둥', day: '날 기둥', month: '달 기둥', year: '해 기둥' };
 const V174_STAGE_SCORE = { 건록: 1, 제왕: 1, 장생: 0.85, 관대: 0.8, 사: 0.6, 쇠: 0.55, 병: 0.45, 묘: 0.4, 절: 0.3, 태: 0.4, 양: 0.5, 목욕: 0.35 };
 const V174_KI_MAP = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' };
 
+/* ── v17.4.1 — SVG 도넛 호 지오메트리 ─────────────────────────
+   세그먼트를 dash가 아니라 실제 호(path A)로 그린다. 경계 각도는 누적 비중(정수)에서 바로 계산해
+   이웃 세그먼트가 같은 점 문자열을 공유하므로 12시 닫힘 경계까지 틈·덧칠이 생기지 않는다. */
+export const V174_DONUT_R = 46;
+export const V174_DONUT_CX = 66;
+/** 도넛 위의 각도(12시=0°, 시계 방향) → 좌표 */
+export function donutPointAt(pct) {
+  const p = (((pct % 100) + 100) % 100) / 100;
+  const a = p * Math.PI * 2 - Math.PI / 2;
+  return { x: V174_DONUT_CX + V174_DONUT_R * Math.cos(a), y: V174_DONUT_CX + V174_DONUT_R * Math.sin(a) };
+}
+/** startPct에서 시계 방향으로 pct만큼 도는 호 path d — pct 100이면 두 번의 반원으로 닫힌 고리 */
+export function donutArcD(startPct, pct) {
+  const R = V174_DONUT_R;
+  const fmt = (p) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+  if (pct >= 100) {
+    const top = donutPointAt(startPct);
+    const bot = donutPointAt(startPct + 50);
+    return `M ${fmt(top)} A ${R} ${R} 0 1 1 ${fmt(bot)} A ${R} ${R} 0 1 1 ${fmt(top)}`;
+  }
+  const p1 = donutPointAt(startPct);
+  const p2 = donutPointAt(startPct + pct);
+  const large = pct * 3.6 > 180 ? 1 : 0;
+  return `M ${fmt(p1)} A ${R} ${R} 0 ${large} 1 ${fmt(p2)}`;
+}
+
 /** 개수 배열 → 합계 100인 정수 비중(최대잔여법). 0인 항목은 0%로 남긴다 */
-function pct100Of(counts) {
+export function pct100Of(counts) {
   const list = counts.map((n) => Math.max(0, Number(n) || 0));
   const total = list.reduce((a, b) => a + b, 0);
   if (total <= 0) return list.map(() => 0);
@@ -656,15 +759,13 @@ function elementsCardHtml(sd) {
   const over = sd.overflowing || [];
   const topIdx = total > 0 && maxN > 0 ? counts.indexOf(maxN) : -1;
   const top = topIdx >= 0 ? { e: src[topIdx].e, label: src[topIdx].label, n: counts[topIdx], pct: pcts[topIdx], color: V174_EL_COLOR[src[topIdx].e] || '#64748b' } : null;
-  const R = 46;
-  const C = 2 * Math.PI * R;
+  const R = V174_DONUT_R;
   let acc = 0;
   const segs = src.map((b, i) => {
     if (!counts[i] || pcts[i] <= 0) return '';
-    const len = (pcts[i] / 100) * C;
-    const off = -(acc / 100) * C;
+    const d = donutArcD(acc, pcts[i]);
     acc += pcts[i];
-    return `<circle class="v174-donut-seg" data-el="${es(b.e)}" data-pct="${pcts[i]}" cx="66" cy="66" r="${R}" fill="none" stroke="${V174_EL_COLOR[b.e] || '#94a3b8'}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 66 66)"/>`;
+    return `<path class="v174-donut-seg" data-el="${es(b.e)}" data-pct="${pcts[i]}" d="${d}" fill="none" stroke="${V174_EL_COLOR[b.e] || '#94a3b8'}" stroke-width="18" stroke-linecap="butt"/>`;
   }).join('');
   const centerText = top ? `${top.label} ${top.pct}%` : '—';
   const centerSize = centerText.length >= 7 ? 13 : centerText.length >= 6 ? 14 : 17;
@@ -871,33 +972,17 @@ function sajuPuriCardHtml(sd, st) {
   });
   const branchRels = rels.filter((r) => r.kind === '지지' && r.ia >= 0 && r.ib >= 0);
   const stemRels = rels.filter((r) => r.kind === '천간' && r.ka && r.kb);
-  const W = 330;
-  const GAP = 6;
-  const colW = (W - GAP * 3) / 4;
-  const xOfCol = (i) => i * (colW + GAP) + colW / 2;
-  const arcList = branchRels.map((r) => {
-    const ia = Math.min(r.ia, r.ib);
-    const ib = Math.max(r.ia, r.ib);
-    const span = Math.max(1, ib - ia);
-    const depth = 16 + (span - 1) * 18;
-    const x1 = xOfCol(ia);
-    const x2 = xOfCol(ib);
-    const mid = (x1 + x2) / 2;
-    const bad = V174_REL_BAD.includes(r.type);
-    return { ...r, x1, x2, mid, depth, bad, color: bad ? '#e11d48' : '#0d9488' };
-  });
-  const maxDepth = arcList.length ? Math.max(...arcList.map((a) => a.depth)) : 0;
-  const arcSvg = arcList.length
+  const arcLayout = branchRels.length ? layoutBranchArcs(branchRels) : { W: V174_ARC.W, H: 0, arcs: [] };
+  const W = arcLayout.W;
+  const arcSvg = arcLayout.arcs.length
     ? (() => {
-      const H = maxDepth + 22;
-      const paths = arcList.map((a) => {
-        const sa = PILLAR_SHORT[a.ka] || '';
-        const sb = PILLAR_SHORT[a.kb] || '';
+      const H = arcLayout.H;
+      const paths = arcLayout.arcs.map((a) => {
         const cy = (2 + a.depth * 2).toFixed(1);
         return `<g data-v174arcg="${es(a.type)}">
             <path class="v174-arc${a.bad ? ' bad' : ' good'}" data-v174arc="${es(a.type)}" data-from="${a.ka}" data-to="${a.kb}" d="M ${a.x1.toFixed(1)} 2 Q ${a.mid.toFixed(1)} ${cy} ${a.x2.toFixed(1)} 2" fill="none" stroke="${a.color}" stroke-width="1.8"${a.bad ? ' stroke-dasharray="4 3"' : ''} stroke-linecap="round"/>
             <circle cx="${a.mid.toFixed(1)}" cy="${(2 + a.depth).toFixed(1)}" r="2.5" fill="${a.color}"/>
-            <text x="${a.mid.toFixed(1)}" y="${(2 + a.depth + 14).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a.bad ? '#be123c' : '#0f766e'}">${es(`${sa}·${sb} ${V174_REL_SHORT[a.type] || a.type}`)}</text>
+            <text x="${a.labelX.toFixed(1)}" y="${a.labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a.bad ? '#be123c' : '#0f766e'}">${es(a.label)}</text>
           </g>`;
       }).join('');
       return `<svg class="v174-arc-svg" data-v174arcsvg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="기둥 지지 관계: ${es(branchRels.map((r) => `${PILLAR_SHORT[r.ka]}·${PILLAR_SHORT[r.kb]} ${RELATION_PLAIN[r.type] || r.type}`).join(', '))}">${paths}</svg>`;
