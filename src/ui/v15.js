@@ -1,4 +1,12 @@
 /**
+ * chemi-talk v18.4.0 — 8글자 명리 해독 시트 + 4기둥 한눈 요약 (v18.3.0 「밝은 벤토 해독기」 위에 추가)
+ *
+ *  · v18.4.0 — '나' 탭 해독기 카드(sajuDecoderCardHtml):
+ *    · 표 위 안내 칩 `칸을 눌러 자세히 보기`(시 미상이면 `? 시간 모름 칸도 눌러 안내 보기`)
+ *    · 8칸(4기둥 × 천간·지지) 모두 <button data-act="v184-cell"> — 누르면 src/ui/v184.js 「명리 1장 해독 시트」
+ *    · ① 표 아래 · ② 오행 순환 위에 「4기둥 한눈 요약」(해 → 달 → 날 → 때 4줄 · 누르면 그 기둥 천간 시트 · 날·나 줄 연라임)
+ *    · 칸 안쪽 v183-cell 모양·값은 그대로 (문구·값은 v18.3.0 그대로)
+ *
  * chemi-talk v18.3.0 — '나' 탭 사주 풀이를 1안 「밝은 벤토 해독기」로 교체
  *   (reports/chemi-talk-myeongri-decoder-mockups/1_decoder_light.png · 사용자 선택 "1번으로")
  *
@@ -89,6 +97,7 @@ import {
   stemDecode, branchDecode, elementCycleDecode, relationDecode, strengthMeterDecode, EL_ORDER, EL_NAME,
 } from '../content/myeongriDecoder.js';
 import { salLabel } from '../content/sajuAdvanced.js';
+import { pillarHubHtml } from './v184.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
 import { RELATIONS, relationOf, relationSelectHtml } from '../content/relation.js';
 import { FOOD } from '../content/todayHub.js';
@@ -1058,24 +1067,31 @@ const V183_RING = {
   수: { fill: '#0C4A6E', stroke: '#38BDF8', name: '#FFFFFF', cnt: '#7DD3FC' },
 };
 
-/** ① 8글자 해독 매트릭스 한 칸 — 오행 색 카드 · 자연 이미지 · 한글+한자 · 일상 말 */
+/** ① 8글자 해독 매트릭스 한 칸 — 오행 색 카드 · 자연 이미지 · 한글+한자 · 일상 말
+ *  v18.4.0 — 8칸 모두 탭 가능: 바깥을 <button data-act="v184-cell">로 감싸 명리 해독 시트를 연다 (안쪽 v183-cell 모양 그대로) */
 function v183CellHtml(kind, col, p) {
   const isMe = col.me ? ' me' : '';
+  const kindName = kind === 'stem' ? '천간' : '지지';
+  const plabel = PILLAR_LABEL[col.key] || col.head || '';
   if (!p) {
-    return `<div class="v183-cell is-empty${isMe}" data-v183cell="${col.key}-${kind}">
-      <span class="v183-ico" aria-hidden="true">❔</span><span class="v183-ch">?</span><span class="v183-mean">시간 모름</span>
-    </div>`;
+    return `<button type="button" class="v184-cell${isMe}" data-act="v184-cell" data-key="${col.key}" data-kind="${kind}" aria-label="${es(plabel)} ${kindName} 시간 모름 안내 보기">
+      <div class="v183-cell is-empty${isMe}" data-v183cell="${col.key}-${kind}">
+        <span class="v183-ico" aria-hidden="true">❔</span><span class="v183-ch">?</span><span class="v183-mean">시간 모름</span>
+      </div>
+    </button>`;
   }
   const isStem = kind === 'stem';
   const glyph = isStem ? p.stem : p.branch;
   const el = isStem ? p.stemElement : p.branchElement;
   const dec = isStem ? stemDecode(glyph, Boolean(col.me)) : branchDecode(glyph);
   const hanja = (isStem ? p.stemHanja : p.branchHanja) || dec.hanja;
-  return `<div class="v183-cell c-${V183_EL_CLASS[el] || 'earth'}${isMe}" data-v183cell="${col.key}-${kind}" data-el="${es(el)}" data-glyph="${es(glyph)}" data-ico="${es(dec.icon)}">
-      <span class="v183-ico" aria-hidden="true">${es(dec.icon)}</span>
-      <span class="v183-ch">${es(glyph)}${hanja ? `<small>${es(hanja)}</small>` : ''}</span>
-      <span class="v183-mean">${es(dec.mean)}</span>
-    </div>`;
+  return `<button type="button" class="v184-cell${isMe}" data-act="v184-cell" data-key="${col.key}" data-kind="${kind}" aria-label="${es(plabel)} ${kindName} ${es(glyph)} 명리 해독 보기">
+      <div class="v183-cell c-${V183_EL_CLASS[el] || 'earth'}${isMe}" data-v183cell="${col.key}-${kind}" data-el="${es(el)}" data-glyph="${es(glyph)}" data-ico="${es(dec.icon)}">
+        <span class="v183-ico" aria-hidden="true">${es(dec.icon)}</span>
+        <span class="v183-ch">${es(glyph)}${hanja ? `<small>${es(hanja)}</small>` : ''}</span>
+        <span class="v183-mean">${es(dec.mean)}</span>
+      </div>
+    </button>`;
 }
 
 /** ② 오행 순환 SVG 링 — 다섯 기운 노드(개수) · 가장 많은 기운 글로우 · 0은 점선 · 가장 강한 생(키움) 연결 라임 아크 */
@@ -1189,11 +1205,15 @@ function sajuDecoderCardHtml(sd, st) {
       <span class="v183-sectitle">① 내 8글자 = 인생 시간표 4칸</span>
       <span class="v183-secsub">오른쪽(어릴 때) → 왼쪽(말년)</span>
     </div>
+    <div class="v184-taprow" data-v184taprow>
+      <span class="v184-tapchip" data-v184tapchip>칸을 눌러 자세히 보기 <i aria-hidden="true">›</i></span>${byKey.hour ? '' : '<span class="v184-tapchip is-ghost" data-v184tapchip-empty>? 시간 모름 칸도 눌러 안내 보기</span>'}
+    </div>
     <div class="v183-matrix" data-v183matrix>
       <div class="v183-mhead"></div>${heads}
       <div class="v183-rowlbl">천간<br><span>겉모습</span></div>${stemRow}
       <div class="v183-rowlbl">지지<br><span>속마음</span></div>${branchRow}
     </div>
+    ${pillarHubHtml(sd)}
     <div class="v183-cycle" data-v183cycle data-link="${cyc.link ? `${cyc.link.from}>${cyc.link.to}` : ''}" data-dominant="${cyc.dominant.join(',')}" data-zero="${cyc.zero.join(',')}">
       ${v183RingSvg(cyc)}
       <div class="v183-cycle-tx">

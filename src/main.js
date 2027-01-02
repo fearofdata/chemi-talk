@@ -27,6 +27,7 @@ import { salLabel } from './content/sajuAdvanced.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { renderV15, sheetPairManagerHtml, themeSheetHtml, sitSheetHtml } from './ui/v15.js';
+import { pillarDecodeSheetHtml } from './ui/v184.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
 import { LEGAL, legalBodyHtml } from './content/legal.js';
 import * as d from './ui/dom.js';
@@ -926,7 +927,8 @@ let sheetOpener = null;
 function openSheet(html, opts = {}) {
   const root = document.getElementById('sheet-root');
   /* 시트는 화면 밖 대화 상자 — 스크린리더가 제목부터 읽고, Esc로 닫힌다 */
-  sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  /* opts.replace = 이미 열린 시트의 내용만 바꾼다(8칸 미니 탭 전환) — 열었던 버튼 기억 유지 */
+  if (!opts.replace) sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="닫기">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">케미토크</div>${html}</div></div>`;
   const sheet = root.querySelector('.sheet');
   const title = sheet?.querySelector('h2');
@@ -2121,6 +2123,20 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  /* v18.4.0 — 8글자(4기둥 × 천간·지지) 「명리 1장 해독 시트」 · 시트 안 8칸 미니 탭도 같은 act로 연달아 전환 */
+  if (act === 'v184-cell') {
+    const key = el.dataset.key || '';
+    const kind = el.dataset.kind === 'branch' ? 'branch' : 'stem';
+    if (!app.sajuDetail || !['hour', 'day', 'month', 'year'].includes(key)) return;
+    const html = pillarDecodeSheetHtml(app, key, kind);
+    if (!html) return;
+    app.ui.pillar = key;
+    const inSheet = Boolean(document.querySelector('#sheet-root .sheet-wrap.on'));
+    openSheet(html, { replace: inSheet });
+    track(inSheet ? 'v184_tab' : 'v184_cell', { key, kind });
+    return;
+  }
+
   if (act === 'ilju-detail') {
     const sd = app.sajuDetail;
     if (!sd) return;
@@ -3018,7 +3034,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '18.3.0',
+  version: '18.4.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

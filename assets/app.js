@@ -9574,7 +9574,7 @@
       return null;
     }
   }
-  var APP_VERSION = "18.3.0";
+  var APP_VERSION = "18.4.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -15639,8 +15639,8 @@
   function sinsalOf(p3) {
     var _a, _b, _c, _d, _e2;
     const core = ((_b = (_a = p3 == null ? void 0 : p3.advanced) == null ? void 0 : _a.sinsal) == null ? void 0 : _b.core) || [];
-    const sec = ((_d = (_c = p3 == null ? void 0 : p3.advanced) == null ? void 0 : _c.sinsal) == null ? void 0 : _d.secondary) || [];
-    const list2 = [...new Set([...core, ...sec].map(normalizeSal).filter(Boolean))];
+    const sec2 = ((_d = (_c = p3 == null ? void 0 : p3.advanced) == null ? void 0 : _c.sinsal) == null ? void 0 : _d.secondary) || [];
+    const list2 = [...new Set([...core, ...sec2].map(normalizeSal).filter(Boolean))];
     const has = (k2) => list2.some((x2) => x2.includes(k2));
     return {
       ok: Boolean((_e2 = p3 == null ? void 0 : p3.advanced) == null ? void 0 : _e2.ok),
@@ -18642,9 +18642,461 @@
       drainLabel: drainNamed.length ? `\uD798 \uC4F0\uB294 \uD3B8(${drainNamed.map((e2) => EL_NAME3[e2]).join("+")}) ${drainN}` : `\uD798 \uC4F0\uB294 \uD3B8 ${drainN}`
     };
   }
+  var STEM_META = {
+    \uAC11: { el: "\uBAA9", yy: "\uC591", nature: "\uD558\uB298\uB85C \uACE7\uAC8C \uBED7\uB294 \uD070 \uB098\uBB34", trait: "\uC55E\uC7A5\uC11C\uC11C \uC0C8 \uAE38\uC744 \uC5EC\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uACE7\uAC8C \uBED7\uC5B4 \uC62C\uB77C\uAC00\uB294 \uD070 \uB098\uBB34\uC608\uC694. \uAD6C\uBD80\uB9AC\uAE30\uBCF4\uB2E4 \uC815\uBA74\uC73C\uB85C \uBC00\uACE0 \uB098\uAC00\uB294 \uD798\uC774 \uC788\uC5B4\uC694." },
+    \uC744: { el: "\uBAA9", yy: "\uC74C", nature: "\uBC14\uB78C\uC5D0 \uD718\uC5B4\uB3C4 \uC548 \uB04A\uAE30\uB294 \uB369\uAD74", trait: "\uBD80\uB4DC\uB7FD\uAC8C \uD718\uC5B4 \uACB0\uAD6D \uC704\uB85C \uC62C\uB77C\uAC00\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uC720\uC5F0\uD55C \uB369\uAD74\uACFC \uD480\uC774\uC5D0\uC694. \uC5B4\uB514\uC5D0\uB4E0 \uBD99\uC5B4 \uC62C\uB77C\uAC00\uACE0, \uC798 \uAEBE\uC774\uC9C0 \uC54A\uC544\uC694." },
+    \uBCD1: { el: "\uD654", yy: "\uC591", nature: "\uD558\uB298 \uB192\uC774 \uBE5B\uB098\uB294 \uD0DC\uC591", trait: "\uC228\uAE40\uC5C6\uC774 \uD658\uD558\uAC8C \uB4DC\uB7EC\uB0B4\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uD55C\uB0AE\uC758 \uD0DC\uC591\uCC98\uB7FC \uD658\uD558\uAC8C \uBE44\uCD94\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694. \uC0DD\uAC01\uACFC \uAC10\uC815\uC774 \uC5BC\uAD74\uC5D0 \uADF8\uB300\uB85C \uB4DC\uB7EC\uB098\uC694." },
+    \uC815: { el: "\uD654", yy: "\uC74C", nature: "\uAC00\uAE4C\uC6B4 \uACF3\uC744 \uBC1D\uD788\uB294 \uCD1B\uBD88", trait: "\uACC1\uC744 \uC870\uC6A9\uD788 \uB370\uC6B0\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uC791\uC9C0\uB9CC \uC624\uB798 \uD0C0\uB294 \uCD1B\uBD88\uC774\uC5D0\uC694. \uBA40\uB9AC \uD37C\uC9C0\uAE30\uBCF4\uB2E4 \uAC00\uAE4C\uC6B4 \uC0AC\uB78C\uC758 \uB9C8\uC74C\uC744 \uB370\uC6CC\uC694." },
+    \uBB34: { el: "\uD1A0", yy: "\uC591", nature: "\uC790\uB9AC\uB97C \uAD73\uAC8C \uC9C0\uD0A4\uB294 \uD070 \uC0B0", trait: "\uD754\uB4E4\uB9AC\uC9C0 \uC54A\uACE0 \uC911\uC2EC\uC744 \uC9C0\uD0A4\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uD070 \uC0B0\uCC98\uB7FC \uBB35\uC9C1\uD558\uAC8C \uC790\uB9AC\uB97C \uC9C0\uCF1C\uC694. \uC27D\uAC8C \uC6C0\uC9C1\uC774\uC9C0 \uC54A\uACE0, \uC0AC\uB78C\uB4E4\uC774 \uAE30\uB300\uC5B4 \uC26C\uB294 \uACF3\uC774 \uB3FC\uC694." },
+    \uAE30: { el: "\uD1A0", yy: "\uC74C", nature: "\uC528\uB97C \uD488\uC5B4 \uC2F9\uC744 \uD2D4\uC6B0\uB294 \uD143\uBC2D", trait: "\uD488\uACE0 \uAC00\uAFD4 \uD0A4\uC6CC\uB0B4\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uAE30\uB984\uC9C4 \uD143\uBC2D\uCC98\uB7FC \uB0B4 \uC55E\uC758 \uC0AC\uB78C\uACFC \uC77C\uC744 \uC790\uB77C\uAC8C \uD574\uC694. \uC870\uC6A9\uD788 \uCC59\uAE30\uACE0 \uB4A4\uC5D0\uC11C \uBC1B\uCCD0 \uC918\uC694." },
+    \uACBD: { el: "\uAE08", yy: "\uC591", nature: "\uCE7C\uC744 \uBCBC\uB9AC\uB294 \uB2E8\uB2E8\uD55C \uBC14\uC704", trait: "\uD55C\uBC88 \uC815\uD558\uBA74 \uB05D\uAE4C\uC9C0 \uBC00\uC5B4\uBD99\uC774\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uB2E8\uB2E8\uD55C \uBC14\uC704\uC640 \uC1E0\uC608\uC694. \uC633\uACE0 \uADF8\uB984\uC744 \uAC00\uB9AC\uB294 \uC120\uC774 \uBD84\uBA85\uD558\uACE0, \uC27D\uAC8C \uBB3C\uB7EC\uC11C\uC9C0 \uC54A\uC544\uC694." },
+    \uC2E0: { el: "\uAE08", yy: "\uC74C", nature: "\uB05D\uC744 \uBC18\uB4EF\uD558\uAC8C \uB2E4\uB4EC\uB294 \uCE7C", trait: "\uC12C\uC138\uD558\uAC8C \uB2E4\uB4EC\uC5B4 \uB9C8\uBB34\uB9AC\uD558\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uB0A0\uC774 \uBC18\uB4EF\uD558\uAC8C \uC120 \uCE7C\uC774\uC5D0\uC694. \uC815\uD655\uD558\uACE0 \uAE54\uB054\uD574\uC11C, \uC5B4\uC124\uD508 \uAC83\uC744 \uBABB \uACAC\uB38C\uC694." },
+    \uC784: { el: "\uC218", yy: "\uC591", nature: "\uB113\uAC8C \uD488\uC5C8\uB2E4 \uD06C\uAC8C \uC6C0\uC9C1\uC774\uB294 \uBC14\uB2E4", trait: "\uD06C\uAC8C \uBC1B\uC544\uB4E4\uC774\uACE0 \uBC00\uACE0 \uB098\uAC00\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uD070 \uBC14\uB2E4\uCC98\uB7FC \uD3ED\uC774 \uB113\uC5B4\uC694. \uC791\uC740 \uC77C\uC5D0 \uD754\uB4E4\uB9AC\uC9C0 \uC54A\uACE0 \uD070 \uADF8\uB9BC\uC744 \uBD10\uC694." },
+    \uACC4: { el: "\uC218", yy: "\uC74C", nature: "\uC870\uC6A9\uD788 \uC2A4\uBA70\uB4DC\uB294 \uC774\uC2AC\uBE44", trait: "\uBCF4\uC774\uC9C0 \uC54A\uAC8C \uC2A4\uBA70\uB4E4\uC5B4 \uC790\uB9AC\uB97C \uB9CC\uB4DC\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uC774\uC2AC\uBE44\uCC98\uB7FC \uC18C\uB9AC \uC5C6\uC774 \uC2A4\uBA70\uB4E4\uC5B4\uC694. \uB208\uC5D0 \uB35C \uB744\uC9C0\uB9CC, \uC2DC\uAC04\uC774 \uC9C0\uB098\uBA74 \uBE60\uC838\uB098\uAC00\uAE30 \uC544\uC26C\uC6B4 \uC0AC\uB78C\uC774 \uB3FC\uC694." }
+  };
+  var BRANCH_META = {
+    \uC790: { el: "\uC218", yy: "\uC591", main: "\uACC4", nature: "\uD55C\uBC24\uC911\uC758 \uCC2C \uBB3C", trait: "\uC870\uC6A9\uD788 \uC18D\uC744 \uCC44\uC6B0\uBA70 \uB54C\uB97C \uAE30\uB2E4\uB9AC\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uD558\uB8E8\uAC00 \uB05D\uB098\uB294 \uD55C\uBC24\uC758 \uBB3C\uC774\uC5D0\uC694. \uAC89\uC73C\uB85C \uB5A0\uB4E4\uC9C0 \uC54A\uACE0, \uB9C8\uC74C\uC18D\uC5D0\uC11C \uC0DD\uAC01\uC744 \uC870\uC6A9\uD788 \uD0A4\uC6CC\uC694." },
+    \uCD95: { el: "\uD1A0", yy: "\uC74C", main: "\uAE30", nature: "\uC5BC\uC5B4\uBD99\uC740 \uACA8\uC6B8 \uD759", trait: "\uCC38\uACE0 \uACAC\uB514\uB2E4 \uBD04\uC5D0 \uD798\uC744 \uB0B4\uB294 \uC800\uC7A5\uACE0\uC608\uC694.", desc: "\uACA8\uC6B8\uC758 \uC5BC\uC5B4\uBD99\uC740 \uD759\uC774\uC5D0\uC694. \uAC89\uC740 \uAF41\uAF41 \uAD73\uC5B4 \uBCF4\uC5EC\uB3C4 \uC18D\uC5D0 \uC528\uC557\uC744 \uD488\uACE0 \uBD04\uC744 \uAE30\uB2E4\uB824\uC694." },
+    \uC778: { el: "\uBAA9", yy: "\uC591", main: "\uAC11", nature: "\uC0C8\uBCBD\uC5D0 \uC2F9\uD2B8\uB294 \uB098\uBB34", trait: "\uC0C8 \uC2DC\uC791\uC744 \uD798\uCC28\uAC8C \uBC00\uACE0 \uB098\uAC00\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uD574 \uB728\uAE30 \uC9C1\uC804, \uB9C9 \uC2F9\uC744 \uBC00\uC5B4 \uC62C\uB9AC\uB294 \uB098\uBB34\uC608\uC694. \uC55E\uC5D0 \uC788\uB294 \uAC83\uC744 \uD5A5\uD574 \uD798\uCC28\uAC8C \uBED7\uC5B4 \uB098\uAC00\uC694." },
+    \uBB18: { el: "\uBAA9", yy: "\uC74C", main: "\uC744", nature: "\uBD04\uBCD5\uC758 \uBD80\uB4DC\uB7EC\uC6B4 \uD480", trait: "\uBD80\uB4DC\uB7FD\uAC8C \uC790\uB77C\uBA70 \uC8FC\uBCC0\uC744 \uD3B8\uD558\uAC8C \uD558\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uBD04\uBC14\uB78C\uC5D0 \uD754\uB4E4\uB9AC\uB294 \uD480\uACFC \uD1A0\uB07C\uC758 \uAE30\uC6B4\uC774\uC5D0\uC694. \uC5EC\uB9AC\uACE0 \uBD80\uB4DC\uB7FD\uC9C0\uB9CC, \uBD04\uCC98\uB7FC \uC2F9\uC744 \uD0A4\uC6B0\uB294 \uD798\uC774 \uC788\uC5B4\uC694." },
+    \uC9C4: { el: "\uD1A0", yy: "\uC591", main: "\uBB34", nature: "\uBD04\uBE44 \uBA38\uAE08\uC740 \uC816\uC740 \uD759", trait: "\uBCC0\uD654\uB97C \uD488\uACE0 \uD06C\uAC8C \uB3C4\uC57D\uD558\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uBD04\uBE44\uB97C \uBA38\uAE08\uC740 \uC816\uC740 \uD759\uC774\uC5D0\uC694. \uC6A9\uCC98\uB7FC \uAD6C\uB984\uC744 \uB9CC\uB098 \uD06C\uAC8C \uBCC0\uC2E0\uD558\uB294 \uD798\uC744 \uC228\uAE30\uACE0 \uC788\uC5B4\uC694." },
+    \uC0AC: { el: "\uD654", yy: "\uC74C", main: "\uBCD1", nature: "\uD55C\uB0AE\uC73C\uB85C \uB118\uC5B4\uAC00\uB294 \uB728\uAC70\uC6B4 \uBD88", trait: "\uC18D\uC5D0 \uC5F4\uC744 \uD488\uACE0 \uBC16\uC73C\uB85C \uBED7\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uD55C\uB0AE\uC73C\uB85C \uB118\uC5B4\uAC00\uB294 \uB728\uAC70\uC6B4 \uBD88\uC774\uC5D0\uC694. \uAC89\uC740 \uCC28\uBD84\uD574\uB3C4 \uC18D\uC5D0 \uC5F4\uC774 \uB192\uC544, \uD55C\uBC88 \uAF42\uD788\uBA74 \uB05D\uAE4C\uC9C0 \uAC00\uC694." },
+    \uC624: { el: "\uD654", yy: "\uC591", main: "\uC815", nature: "\uD55C\uC5EC\uB984 \uC815\uC624\uC758 \uBCD5", trait: "\uAC00\uC7A5 \uBC1D\uAC8C \uC9C8\uC8FC\uD558\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uD574\uAC00 \uAC00\uC7A5 \uB192\uC774 \uB72C \uD55C\uC5EC\uB984\uC758 \uBCD5\uC774\uC5D0\uC694. \uBA48\uCD94\uC9C0 \uC54A\uACE0 \uB2EC\uB9AC\uACE0, \uC8FC\uBCC0\uAE4C\uC9C0 \uD658\uD558\uAC8C \uB370\uC6CC\uC694." },
+    \uBBF8: { el: "\uD1A0", yy: "\uC74C", main: "\uAE30", nature: "\uC5EC\uB984 \uB05D\uC758 \uBD80\uB4DC\uB7EC\uC6B4 \uD759", trait: "\uC775\uC5B4 \uAC00\uB294 \uAC83\uC744 \uCC28\uBD84\uD788 \uCC59\uAE30\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uC5EC\uB984\uC758 \uC5F4\uAE30\uB97C \uBA38\uAE08\uC740 \uBD80\uB4DC\uB7EC\uC6B4 \uD759\uC774\uC5D0\uC694. \uC775\uC5B4 \uAC00\uB294 \uAC83\uB4E4\uC744 \uCC28\uBD84\uD558\uAC8C \uC0B4\uD3B4 \uCC59\uACA8\uC694." },
+    \uC2E0: { el: "\uAE08", yy: "\uC591", main: "\uACBD", nature: "\uAC00\uC744 \uC11C\uB9AC\uC758 \uB2E8\uB2E8\uD55C \uC1E0", trait: "\uC7AC\uBE68\uB9AC \uD310\uB2E8\uD558\uACE0 \uAC70\uB450\uC5B4\uB4E4\uC774\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uAC00\uC744 \uC11C\uB9AC\uAC00 \uB0B4\uB9B0 \uB2E8\uB2E8\uD55C \uC1E0\uC608\uC694. \uB208\uCE58\uAC00 \uBE60\uB974\uACE0, \uB54C\uAC00 \uB418\uBA74 \uC7AC\uBE68\uB9AC \uAC70\uB450\uC5B4\uB4E4\uC5EC\uC694." },
+    \uC720: { el: "\uAE08", yy: "\uC74C", main: "\uC2E0", nature: "\uAC00\uC744 \uC800\uB141\uC758 \uBCF4\uC11D\uACFC \uCE7C", trait: "\uBC18\uB4EF\uD558\uACE0 \uC608\uB9AC\uD558\uAC8C \uB9C8\uBB34\uB9AC\uD558\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uC798 \uBCBC\uB9B0 \uCE7C\uACFC \uBCF4\uC11D\uC774\uC5D0\uC694. \uBA4B\uC744 \uC54C\uACE0 \uC815\uD655\uD574\uC11C, \uC5B4\uC124\uD508 \uAC83\uC744 \uC2EB\uC5B4\uD558\uACE0 \uB05D\uC744 \uAE54\uB054\uD558\uAC8C \uB9FA\uC5B4\uC694." },
+    \uC220: { el: "\uD1A0", yy: "\uC591", main: "\uBB34", nature: "\uAC00\uC744 \uB05D\uC758 \uB9C8\uB978 \uD759", trait: "\uD55C\uBC88 \uB0B4 \uD3B8\uC740 \uB05D\uAE4C\uC9C0 \uC9C0\uD0A4\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uAC00\uC744\uC774 \uB05D\uB09C \uB9C8\uB978 \uD759\uC774\uC5D0\uC694. \uD55C\uBC88 \uB0B4 \uD3B8\uC774\uB77C\uACE0 \uD558\uBA74 \uB05D\uAE4C\uC9C0 \uC9C0\uD0A4\uACE0, \uACBD\uACC4\uB3C4 \uB2A6\uCD94\uC9C0 \uC54A\uC544\uC694." },
+    \uD574: { el: "\uC218", yy: "\uC74C", main: "\uC784", nature: "\uACA8\uC6B8\uC758 \uAE4A\uC740 \uBC14\uB2E4", trait: "\uB113\uAC8C \uD488\uACE0 \uB2E4\uC74C \uC2DC\uC791\uC744 \uC900\uBE44\uD558\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694.", desc: "\uACA8\uC6B8\uC758 \uAE4A\uC740 \uBC14\uB2E4\uC608\uC694. \uB2E4 \uB2F4\uC544 \uD488\uC73C\uBA70 \uB2E4\uC74C \uD574 \uBD04\uC744 \uC900\uBE44\uD574\uC694." }
+  };
+  var PILLAR_MEANING = {
+    year: {
+      key: "year",
+      name: "\uD574\xB7\uBC30\uACBD",
+      alias: "\uC5F0\uC8FC",
+      short: "\uD574",
+      hub: "\uC5B4\uB9B4 \uB54C\xB7\uBC30\uACBD",
+      role: "\uC5B4\uB9B4 \uB54C \xB7 \uD0C0\uACE0\uB09C \uBB34\uB300",
+      digest: "\uC5B4\uB9B4 \uB54C\uC758 \uBC14\uD0D5",
+      line: "\uD574\xB7\uBC30\uACBD\uC740 \uD0DC\uC5B4\uB098\uC11C \uC0AC\uD68C\uC5D0 \uB098\uC624\uAE30 \uC804\uAE4C\uC9C0\uC758 \uC790\uB9AC\uC608\uC694. \uC9D1\uC548 \uBD84\uC704\uAE30\uC640 \uC5B4\uB9B4 \uB54C \uC790\uB780 \uD658\uACBD, \uCC98\uC74C \uB9CC\uB09C \uC0AC\uB78C\uC5D0\uAC8C \uBE44\uCE58\uB294 \uCCAB\uC778\uC0C1\uC774 \uB2F4\uACA8\uC694."
+    },
+    month: {
+      key: "month",
+      name: "\uB2EC\xB7\uC77C",
+      alias: "\uC6D4\uC8FC",
+      short: "\uB2EC",
+      hub: "\uC0AC\uD68C\xB7\uC77C",
+      role: "\uC0AC\uD68C \xB7 \uCEE4\uB9AC\uC5B4",
+      digest: "\uC0AC\uD68C\uC5D0\uC11C \uC4F0\uB294 \uD798",
+      line: "\uB2EC\xB7\uC77C\uC740 \uC0AC\uD68C\uC5D0 \uB098\uC628 \uB4A4\uC758 \uC790\uB9AC\uC608\uC694. \uC5B4\uB5A4 \uC77C\uC5D0\uC11C \uD798\uC774 \uB098\uACE0, \uC0AC\uD68C\uC5D0\uC11C \uB0B4\uAC00 \uB9E1\uB294 \uC5ED\uD560\uC774 \uC5EC\uAE30\uC11C \uBCF4\uC5EC\uC694."
+    },
+    day: {
+      key: "day",
+      name: "\uB0A0\xB7\uB098",
+      alias: "\uC77C\uC8FC",
+      short: "\uB0A0",
+      hub: "\uC9C4\uC9DC \uB098",
+      role: "\uC9C4\uC9DC \uB098 \xB7 \uBC30\uC6B0\uC790 \uC790\uB9AC",
+      digest: "\uC9C4\uC9DC \uB098",
+      line: "\uB0A0\xB7\uB098\uB294 \uC0AC\uC8FC\uC758 \uAE30\uC900\uC774 \uB418\uB294 \uC790\uB9AC\uC608\uC694. \uCC9C\uAC04\uC740 \uB098 \uC790\uC2E0, \uC9C0\uC9C0\uB294 \uBC30\uC6B0\uC790 \uC790\uB9AC\uC774\uC790 \uB0B4 \uC18D\uB9C8\uC74C\uC744 \uB9D0\uD574\uC694."
+    },
+    hour: {
+      key: "hour",
+      name: "\uB54C\xB7\uB9D0\uB144",
+      alias: "\uC2DC\uC8FC",
+      short: "\uB54C",
+      hub: "\uB9D0\uB144\xB7\uACB0\uC2E4",
+      role: "\uD6C4\uBC18\uC804 \uBB34\uAE30 \xB7 \uACB0\uC2E4",
+      digest: "\uB9D0\uB144\uC5D0 \uAEBC\uB0B4 \uC4F8 \uD798",
+      line: "\uB54C\xB7\uB9D0\uB144\uC740 \uD63C\uC790 \uC788\uC744 \uB54C\uC640 \uD6C4\uBC18\uC804\uC5D0 \uB4DC\uB7EC\uB098\uB294 \uC790\uB9AC\uC608\uC694. \uC0AC\uB78C\uB4E4\uC774 \uBAA8\uB974\uB294 \uB0B4 \uC9C4\uC9DC \uBAA8\uC2B5\uACFC \uACB0\uC2E4\uC774 \uB2F4\uACA8\uC694."
+    }
+  };
+  var PILLAR_ORDER = ["year", "month", "day", "hour"];
+  var CELL_COLS = ["hour", "day", "month", "year"];
+  var KIND_MEANING = {
+    stem: { name: "\uCC9C\uAC04", pos: "\uAC89\uBAA8\uC2B5", line: "\uCC9C\uAC04\uC740 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098\uB294 \uBAA8\uC2B5\uC774\uC5D0\uC694. \uB9D0\uD22C\uC640 \uD0DC\uB3C4, \uB2E4\uB978 \uC0AC\uB78C\uC774 \uB098\uB97C \uCC98\uC74C \uBD24\uC744 \uB54C \uB290\uB07C\uB294 \uC778\uC0C1\uC774 \uC5EC\uAE30 \uBB36\uC5EC\uC694." },
+    branch: { name: "\uC9C0\uC9C0", pos: "\uC18D\uB9C8\uC74C", line: "\uC9C0\uC9C0\uB294 \uC18D\uB9C8\uC74C\uC774\uC5D0\uC694. \uAC89\uC73C\uB85C \uC548 \uBCF4\uC774\uB294 \uC9C4\uC9DC \uB9C8\uC74C\uACFC, \uB0B4\uAC00 \uC2E4\uC81C\uB85C \uBD80\uB52A\uD788\uB294 \uD604\uC2E4\uACFC \uD658\uACBD\uC774 \uC5EC\uAE30 \uB2F4\uACA8\uC694." }
+  };
+  var DAY_STEM_KIND_LINE = "\uB0A0 \uAE30\uB465\uC758 \uCC9C\uAC04\uC740 \uB2E4\uB978 \uC0AC\uB78C\uC5D0\uAC8C \uBCF4\uC774\uB294 \uAC89\uBAA8\uC2B5\uC774\uAE30 \uC804\uC5D0, \uC0AC\uC8FC \uC5EC\uB35F \uAE00\uC790 \uC804\uCCB4\uC758 \uAE30\uC900\uC774 \uB418\uB294 \uB098 \uC790\uC2E0\uC774\uC5D0\uC694.";
+  var GOD_SHEET = {
+    \uBE44\uACAC: {
+      hanja: "\u6BD4\u80A9",
+      plain: "\uB098\uC640 \uAC19\uC740 \uAE30\uC6B4",
+      one: "\uB098\uC640 \uAC19\uC740 \uAE30\uC6B4\uC774 \uC606\uC5D0 \uC120 \uAD00\uACC4\uC608\uC694. \uB0B4 \uAE30\uC900\uACFC \uB0B4 \uBAAB\uC744 \uC2A4\uC2A4\uB85C \uC9C0\uD0A4\uB294 \uD798\uC774\uC8E0.",
+      stemRead: "\uB098\uC640 \uAC19\uC740 \uAE30\uC6B4\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uB0B4 \uC0DD\uAC01\uACFC \uACE0\uC9D1\uC774 \uB9D0\uD22C\uC5D0 \uADF8\uB300\uB85C \uBB3B\uC5B4\uB098\uC694. \uB0B4 \uBC29\uC2DD\uB300\uB85C \uBC00\uACE0 \uB098\uAC00\uB294 \uD798\uC774 \uC788\uC5B4\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uB0B4 \uBAAB\uACFC \uB0B4 \uC790\uB9AC\uB97C \uB610\uB837\uC774 \uC9C0\uD0A4\uACE0 \uC788\uC5B4\uC694. \uB0A8\uC5D0\uAC8C \uAE30\uB300\uAE30\uBCF4\uB2E4 \uD63C\uC790 \uD574\uB0B4\uB824\uB294 \uB9C8\uC74C\uC774 \uCEE4\uC694."
+    },
+    \uAC81\uC7AC: {
+      hanja: "\u52AB\u8CA1",
+      plain: "\uACA8\uB8E8\uB294 \uAE30\uC6B4",
+      one: "\uB098\uC640 \uAC19\uC740 \uAE30\uC6B4\uC778\uB370 \uC11C\uB85C \uACA8\uB8E8\uB294 \uCABD\uC774\uC5D0\uC694. \uD06C\uAC8C \uC4F0\uACE0 \uD06C\uAC8C \uBC8C\uC774\uB824\uB294 \uC2B9\uBD80\uC695\uC774 \uC5EC\uAE30\uC11C \uB098\uC640\uC694.",
+      stemRead: "\uACA8\uB8E8\uB294 \uAE30\uC6B4\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uC2B9\uBD80\uC695\uACFC \uD070 \uC190\uC774 \uB9D0\uD22C\uC5D0 \uBB3B\uC5B4\uB098\uC694. \uC0AC\uB78C \uC55E\uC5D0\uC11C \uC9C0\uAE30 \uC2EB\uC5B4\uD558\uB294 \uCABD\uC774\uC5D0\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uC695\uC2EC\uACFC \uBC30\uC9F1\uC774 \uC228\uC5B4 \uC788\uC5B4\uC694. \uD06C\uAC8C \uBC8C\uC774\uB824\uB294 \uB9C8\uC74C\uC774 \uC55E\uC11C\uB2C8, \uC2DC\uC791 \uC804\uC5D0 \uBAAB\uC744 \uC815\uD574 \uB450\uBA74 \uC88B\uC544\uC694."
+    },
+    \uC2DD\uC2E0: {
+      hanja: "\u98DF\u795E",
+      plain: "\uD3B8\uD558\uAC8C \uC9D3\uB294 \uC7AC\uC8FC",
+      one: "\uB0B4\uAC00 \uB0B3\uC544\uC11C \uD3B8\uD558\uAC8C \uAEBC\uB0B4 \uB193\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694. \uC5B5\uC9C0\uB85C \uC9DC\uB0B4\uC9C0 \uC54A\uC544\uB3C4 \uC7AC\uC8FC\uAC00 \uC220\uC220 \uB098\uC640\uC694.",
+      stemRead: "\uD3B8\uD558\uAC8C \uC9D3\uB294 \uC7AC\uC8FC\uAC00 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uB9D0\uD22C\uC640 \uD45C\uC815\uC774 \uB290\uAE0B\uD558\uACE0 \uD3B8\uC548\uD574\uC694. \uD568\uAED8 \uC788\uC73C\uBA74 \uC0AC\uB78C\uC774 \uAE34\uC7A5\uC744 \uD480\uC5B4\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uBA39\uACE0 \uB9CC\uB4E4\uACE0 \uC990\uAE30\uB294 \uC7AC\uC8FC\uAC00 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uC88B\uC544\uD558\uB294 \uAC83\uC744 \uC624\uB798 \uBD99\uC7A1\uB294 \uB048\uAE30\uAC00 \uC5EC\uAE30\uC11C \uB098\uC640\uC694."
+    },
+    \uC0C1\uAD00: {
+      hanja: "\u50B7\u5B98",
+      plain: "\uD1A1 \uC3D8\uB294 \uC7AC\uC8FC",
+      one: "\uB0B4\uAC00 \uB0B3\uC558\uB294\uB370 \uD1A1 \uC3D8\uC544 \uBC16\uC73C\uB85C \uB4DC\uB7EC\uB0B4\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694. \uB9D0\uACFC \uC7AC\uCE58\uB85C \uD2C0\uC744 \uC0B4\uC9DD \uD754\uB4E4\uC5B4\uC694.",
+      stemRead: "\uD1A1 \uC3D8\uB294 \uC7AC\uC8FC\uAC00 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uB9D0\uC19C\uC528\uAC00 \uBE60\uB974\uACE0 \uB208\uC5D0 \uB744\uB294 \uB07C\uAC00 \uBCF4\uC5EC\uC694. \uB2E4\uB9CC \uC138\uAC8C \uB098\uAC00\uBA74 \uB9D0\uB85C \uC0AC\uB78C\uC744 \uC0C1\uD558\uAC8C \uD558\uAE30 \uC26C\uC6CC\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uD2C0\uC744 \uC0B4\uC9DD \uAC74\uB4DC\uB9AC\uB294 \uC7AC\uC8FC\uC640 \uBE44\uD310\uD558\uB294 \uB208\uC774 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uB0A8\uC774 \uBABB \uBCF8 \uAC83\uC744 \uBA3C\uC800 \uC9DA\uC5B4\uB0B4\uB294 \uCABD\uC774\uC5D0\uC694."
+    },
+    \uD3B8\uC7AC: {
+      hanja: "\u504F\u8CA1",
+      plain: "\uB113\uAC8C \uB3C4\uB294 \uB3C8",
+      one: "\uB0B4\uAC00 \uB2E4\uB8E8\uB294 \uB3C8 \uAC00\uC6B4\uB370 \uD55C\uACF3\uC5D0 \uBB36\uC774\uC9C0 \uC54A\uACE0 \uB113\uAC8C \uB3C4\uB294 \uCABD\uC774\uC5D0\uC694. \uC0AC\uB78C\uACFC \uD65C\uB3D9\uC744 \uB530\uB77C \uC6C0\uC9C1\uC5EC\uC694.",
+      stemRead: "\uB113\uAC8C \uB3C4\uB294 \uB3C8\uC758 \uAE30\uC6B4\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uD1B5\uC774 \uD06C\uACE0 \uC0AC\uB78C\uC744 \uC798 \uC0AC\uADC0\uC5B4\uC694. \uD55C\uACF3\uC5D0 \uBB36\uC774\uAE30\uBCF4\uB2E4 \uC5EC\uAE30\uC800\uAE30 \uB2E4\uB2C8\uB294 \uCABD\uC774\uC5D0\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uD070\uB3C8\uC744 \uAD74\uB9AC\uACE0 \uC2F6\uC740 \uB9C8\uC74C\uACFC \uC0AC\uB78C \uBCF4\uB294 \uB208\uC774 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uB4E4\uC5B4\uC624\uB294 \uB9CC\uD07C \uB098\uAC00\uB294 \uB3C8\uB3C4 \uCEE4\uC11C \uAD00\uB9AC\uAC00 \uD544\uC694\uD574\uC694."
+    },
+    \uC815\uC7AC: {
+      hanja: "\u6B63\u8CA1",
+      plain: "\uAFB8\uC900\uD788 \uBAA8\uC73C\uB294 \uB3C8",
+      one: "\uB0B4\uAC00 \uB2E4\uB8E8\uB294 \uB3C8 \uAC00\uC6B4\uB370 \uC190\uC5D0 \uAF2D \uC950\uB294 \uCABD\uC774\uC5D0\uC694. \uAFB8\uC900\uD788 \uBAA8\uC73C\uACE0 \uAD00\uB9AC\uD558\uB294 \uC131\uC2E4\uD568\uC774 \uC5EC\uAE30 \uC788\uC5B4\uC694.",
+      stemRead: "\uAFB8\uC900\uD788 \uBAA8\uC73C\uB294 \uB3C8\uC758 \uAE30\uC6B4\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uC57C\uBB34\uC9C0\uACE0 \uC131\uC2E4\uD574 \uBCF4\uC5EC\uC694. \uC0AC\uB78C\uB4E4\uC774 \uB098\uB97C \uBBFF\uACE0 \uC77C\uC744 \uB9E1\uACA8\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uC548\uC804\uD558\uAC8C \uBAA8\uC73C\uB824\uB294 \uB9C8\uC74C\uACFC \uACC4\uD68D\uC131\uC774 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uD070 \uAE30\uD68C \uC55E\uC5D0\uC11C\uB3C4 \uC548\uC804\uD55C \uCABD\uC744 \uBA3C\uC800 \uBCF4\uAC8C \uB3FC\uC694."
+    },
+    \uD3B8\uAD00: {
+      hanja: "\u504F\u5B98",
+      plain: "\uBC00\uC5B4\uBD99\uC774\uB294 \uAE30\uC6B4",
+      one: "\uB098\uB97C \uB204\uB974\uB294 \uAC15\uD55C \uAE30\uC6B4\uC774\uC5D0\uC694. \uC555\uBC15\uC744 \uBC00\uC5B4\uB0B4\uBA70 \uB098\uB97C \uC138\uC6B0\uB294 \uD798\uC774\uC8E0.",
+      stemRead: "\uBC00\uC5B4\uBD99\uC774\uB294 \uAE30\uC6B4\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uAC15\uD558\uACE0 \uCD94\uC9C4\uB825 \uC788\uAC8C \uBCF4\uC5EC\uC694. \uC5B4\uB824\uC6B4 \uC77C \uC55E\uC5D0\uC11C\uB3C4 \uC27D\uAC8C \uBB3C\uB7EC\uC11C\uC9C0 \uC54A\uC544\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uB098\uB97C \uBAB0\uC544\uBD99\uC774\uB294 \uD798\uACFC \uC555\uBC15\uC744 \uACAC\uB514\uB294 \uB048\uAE30\uAC00 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uD63C\uC790 \uB2E4 \uC9CA\uC5B4\uC9C0\uB824\uB2E4 \uC9C0\uCE58\uAE30 \uC26C\uC6CC\uC694."
+    },
+    \uC815\uAD00: {
+      hanja: "\u6B63\u5B98",
+      plain: "\uBC18\uB4EF\uD55C \uADDC\uCE59",
+      one: "\uB098\uB97C \uBC18\uB4EF\uD558\uAC8C \uC138\uC6B0\uB294 \uADDC\uCE59\uC774\uC5D0\uC694. \uCC45\uC784\uACFC \uC608\uC758, \uD3C9\uAC00\uBC1B\uB294 \uC790\uB9AC\uAC00 \uC5EC\uAE30 \uC788\uC5B4\uC694.",
+      stemRead: "\uBC18\uB4EF\uD55C \uADDC\uCE59\uC758 \uAE30\uC6B4\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uC608\uC758\uAC00 \uBC14\uB974\uACE0 \uBBFF\uC74C\uC9C1\uD574 \uBCF4\uC5EC\uC694. \uB9E1\uC740 \uC77C\uC740 \uB05D\uAE4C\uC9C0 \uCC45\uC784\uC838\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uC2A4\uC2A4\uB85C\uC5D0\uAC8C \uC120\uC744 \uAE0B\uB294 \uADDC\uCE59\uACFC \uCC45\uC784\uAC10\uC774 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uB0A8\uC758 \uAE30\uC900\uC5D0 \uB098\uB97C \uB9DE\uCD94\uB2E4 \uC9C0\uCE58\uC9C0 \uC54A\uAC8C \uB0B4 \uAE30\uC900\uC744 \uCC59\uACA8\uC694."
+    },
+    \uD3B8\uC778: {
+      hanja: "\u504F\u5370",
+      plain: "\uB0A8\uB2E4\uB978 \uB208",
+      one: "\uB098\uB97C \uCC44\uC6CC \uC8FC\uB294 \uAE30\uC6B4\uC778\uB370 \uB0A8\uB2E4\uB978 \uBC29\uC2DD\uC73C\uB85C \uB4E4\uC5B4\uC640\uC694. \uC9C1\uAC10\uACFC \uBAB0\uC785, \uD63C\uC790\uB9CC\uC758 \uB208\uC774 \uC5EC\uAE30 \uC788\uC5B4\uC694.",
+      stemRead: "\uB0A8\uB2E4\uB978 \uB208\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uB0A8\uB4E4\uC774 \uC548 \uBCF4\uB294 \uAC83\uC744 \uBA3C\uC800 \uC9DA\uC5B4\uC694. \uB9D0\uD22C\uAC00 \uC870\uAE08\uC740 \uB3C5\uD2B9\uD558\uACE0 \uC790\uAE30\uB9CC\uC758 \uBC29\uC2DD\uC774 \uB69C\uB837\uD574\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uD63C\uC790 \uD30C\uACE0\uB4DC\uB294 \uD638\uAE30\uC2EC\uACFC \uC9C1\uAC10\uC774 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uC0DD\uAC01\uC744 \uC548 \uAEBC\uB0B4\uBA74 \uC544\uBB34\uB3C4 \uBAA8\uB974\uB2C8 \uC911\uAC04\uC5D0 \uD55C \uBC88\uC740 \uB098\uB220\uC694."
+    },
+    \uC815\uC778: {
+      hanja: "\u6B63\u5370",
+      plain: "\uD488\uB294 \uBC30\uC6C0",
+      one: "\uB098\uB97C \uCC44\uC6CC \uC8FC\uACE0 \uD488\uC5B4 \uC8FC\uB294 \uAE30\uC6B4\uC774\uC5D0\uC694. \uBC30\uC6C0\uACFC \uBCF4\uD638, \uB4A4\uC5D0\uC11C \uBC1B\uCCD0 \uC8FC\uB294 \uC0AC\uB78C\uC774 \uC5EC\uAE30 \uC788\uC5B4\uC694.",
+      stemRead: "\uD488\uB294 \uBC30\uC6C0\uC758 \uAE30\uC6B4\uC774 \uAC89\uC73C\uB85C \uB4DC\uB7EC\uB098 \uCC28\uBD84\uD558\uACE0 \uC5B4\uB978\uC2A4\uB7EC\uC6CC \uBCF4\uC5EC\uC694. \uC0AC\uB78C\uC744 \uD3B8\uD558\uAC8C \uD488\uB294 \uD0DC\uB3C4\uAC00 \uBAB8\uC5D0 \uBC30\uC5B4 \uC788\uC5B4\uC694.",
+      branchRead: "\uC18D\uC73C\uB85C\uB294 \uB098\uB97C \uCC44\uC6CC \uC8FC\uB294 \uBC30\uC6C0\uACFC \uBCF4\uD638\uBC1B\uB294 \uAE30\uBD84\uC774 \uC790\uB9AC\uD558\uACE0 \uC788\uC5B4\uC694. \uBC1B\uC544\uB4E4\uC774\uAE30\uB9CC \uD558\uBA74 \uB2A6\uC5B4\uC9C0\uB2C8, \uBC30\uC6B4 \uAC83\uC744 \uBC14\uB85C \uC368\uBA39\uC5B4\uC694."
+    }
+  };
+  var SEC4_OPEN = {
+    "year-stem": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uC5B4\uB9B4 \uB54C\uBD80\uD130 \uB0A8\uC5D0\uAC8C \uBE44\uCE58\uB294 \uCCAB\uC778\uC0C1\uC774\uC5D0\uC694.`,
+    "year-branch": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uC5B4\uB9B4 \uB54C \uBAB8\uC73C\uB85C \uC775\uD78C \uD658\uACBD\uACFC \uC9D1\uC548 \uBD84\uC704\uAE30\uC608\uC694.`,
+    "month-stem": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uC0AC\uD68C\uC5D0\uC11C \uB0A8\uC5D0\uAC8C \uBCF4\uC774\uB294 \uC77C\uD558\uB294 \uD0DC\uB3C4\uC640 \uB9D0\uD22C\uC608\uC694.`,
+    "month-branch": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uC0AC\uD68C\uC5D0\uC11C \uC2E4\uC81C\uB85C \uBD80\uB52A\uD788\uB294 \uC77C\uC758 \uD604\uC2E4\uC774\uC5D0\uC694.`,
+    "day-stem": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uC0AC\uC8FC\uC758 \uAE30\uC900\uC810\uC774\uC790 \uC9C4\uC9DC \uB098 \uC790\uC2E0\uC774\uC5D0\uC694.`,
+    "day-branch": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uB098\uC640 \uAC00\uC7A5 \uAC00\uAE4C\uC774 \uBD99\uB294 \uC0AC\uB78C, \uACE7 \uBC30\uC6B0\uC790 \uC790\uB9AC\uC774\uC790 \uB0B4 \uC18D\uB9C8\uC74C\uC774\uC5D0\uC694.`,
+    "hour-stem": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uC544\uBB34\uB3C4 \uC548 \uBCFC \uB54C \uB4DC\uB7EC\uB098\uB294 \uB9D0\uB144\uC758 \uD0DC\uB3C4\uC608\uC694.`,
+    "hour-branch": (g2, h2) => `${g2}(${h2})${josaOf(g2).topic} \uD6C4\uBC18\uC804\uC5D0 \uAEBC\uB0B4 \uC4F0\uB294 \uBB34\uAE30\uC640 \uACB0\uC2E4\uC774 \uB193\uC774\uB294 \uC790\uB9AC\uC608\uC694.`
+  };
+  var SEC4_CLOSE = {
+    "year-stem": "\uC774 \uCCAB\uC778\uC0C1\uC774 \uD3C9\uC0DD\uC758 \uAE30\uBCF8 \uB9D0\uD22C\uAC00 \uB418\uB2C8, \uC5B4\uB9B4 \uB54C\uC758 \uBC84\uB987\uC744 \uD55C \uBC88 \uB4E4\uC5EC\uB2E4\uBCF4\uBA74 \uC88B\uC544\uC694.",
+    "year-branch": "\uC5B4\uB9B4 \uB54C\uC758 \uD658\uACBD\uC740 \uBC14\uAFC0 \uC218 \uC5C6\uC9C0\uB9CC, \uADF8 \uC548\uC5D0\uC11C \uC775\uD78C \uD798\uC740 \uC5B4\uB978\uC774 \uB3FC\uC11C\uB3C4 \uB0B4 \uD3B8\uC774 \uB3FC\uC694.",
+    "month-stem": "\uC0AC\uD68C\uC5D0\uC11C \uBCF4\uC774\uB294 \uB0B4 \uD0DC\uB3C4\uAC00 \uC77C\uC758 \uAE30\uD68C\uB97C \uB9CC\uB4DC\uB2C8, \uB9D0\uD22C\uB9CC \uB2E4\uB4EC\uC5B4\uB3C4 \uC778\uC0C1\uC774 \uB2EC\uB77C\uC838\uC694.",
+    "month-branch": "\uC77C\uC758 \uD604\uC2E4\uC774 \uC5EC\uAE30 \uAC78\uB824 \uC788\uC73C\uB2C8, \uC774 \uAE00\uC790\uC758 \uC131\uD5A5\uC5D0 \uB9DE\uB294 \uC77C\uC758 \uBAA8\uC591\uC744 \uCC3E\uC544\uBCF4\uC138\uC694.",
+    "day-stem": "\uAC89\uBAA8\uC2B5\uC774 \uC544\uB2C8\uB77C \uB098 \uC790\uC2E0\uC744 \uB9D0\uD558\uB294 \uAE00\uC790\uB77C, \uB2E4\uB978 \uAE00\uC790\uB4E4\uB3C4 \uBAA8\uB450 \uC774 \uAE00\uC790\uC758 \uB208\uC73C\uB85C \uC77D\uC5B4\uC57C \uD574\uC694.",
+    "day-branch": "\uACC1\uC5D0 \uB450\uB294 \uC0AC\uB78C\uC5D0\uAC8C \uC774 \uC18D\uB9C8\uC74C\uC774 \uADF8\uB300\uB85C \uB098\uC624\uB2C8, \uB9C8\uC74C\uC744 \uB9D0\uB85C \uD55C \uBC88 \uAEBC\uB0B4 \uC8FC\uBA74 \uC88B\uC544\uC694.",
+    "hour-stem": "\uC544\uBB34\uB3C4 \uC548 \uBCFC \uB54C\uC758 \uD0DC\uB3C4\uAC00 \uB9D0\uB144\uC758 \uACB0\uC744 \uB9CC\uB4DC\uB2C8, \uD63C\uC790 \uC788\uB294 \uC2DC\uAC04\uC744 \uC798 \uCC59\uACA8\uC694.",
+    "hour-branch": "\uD6C4\uBC18\uC804\uC5D0 \uAEBC\uB0B4 \uC4F0\uB294 \uBB34\uAE30\uAC00 \uC5EC\uAE30 \uC228\uC5B4 \uC788\uC73C\uB2C8, \uC9C0\uAE08\uBD80\uD130 \uC870\uAE08\uC529 \uAC08\uACE0\uB2E6\uC73C\uBA74 \uC88B\uC544\uC694."
+  };
+  var EMPTY_KIND_LINE = {
+    stem: "\uB54C\xB7\uB9D0\uB144\uC758 \uCC9C\uAC04\uC740 \uC544\uBB34\uB3C4 \uC548 \uBCFC \uB54C \uB4DC\uB7EC\uB098\uB294 \uB9D0\uB144\uC758 \uD0DC\uB3C4\uAC00 \uB193\uC774\uB294 \uC790\uB9AC\uC608\uC694.",
+    branch: "\uB54C\xB7\uB9D0\uB144\uC758 \uC9C0\uC9C0\uB294 \uD6C4\uBC18\uC804\uC5D0 \uAEBC\uB0B4 \uC4F0\uB294 \uBB34\uAE30\uC640 \uACB0\uC2E4\uC774 \uB193\uC774\uB294 \uC790\uB9AC\uC608\uC694."
+  };
+  var EMPTY_SEC2 = "\uC544\uC9C1 \uAE00\uC790\uAC00 \uC5C6\uC5B4\uC694. \uB54C \uAE30\uB465\uC740 \uD0DC\uC5B4\uB09C \uC2DC\uB97C \uC54C\uC544\uC57C \uC138\uC6B8 \uC218 \uC788\uC5B4\uC694.";
+  var EMPTY_SEC2_SUB = "\uC2DC\uAC04\uC774 \uC801\uD78C \uC0AC\uB78C\uC740 \uC774 \uC790\uB9AC\uC5D0 \uC790\uC5F0 \uC774\uBBF8\uC9C0\uC640 \uD55C\uC790 \uB450 \uAE00\uC790\uAC00 \uB4E4\uC5B4\uC640\uC694.";
+  var EMPTY_SEC3 = "\uC2DC\uAC04\uC744 \uC54C\uBA74 \uC774 \uC790\uB9AC\uC5D0 \uCC9C\uAC04\uACFC \uC9C0\uC9C0\uAC00 \uD558\uB098\uC529 \uB193\uC5EC, \uB098\uC640 \uC5B4\uB5A4 \uC2ED\uC131(\u5341\u661F)\uC73C\uB85C \uC774\uC5B4\uC9C0\uB294\uC9C0 \uC5EC\uAE30\uC11C \uBCF4\uC5EC\uC694.";
+  var EMPTY_SEC4 = "\uD0DC\uC5B4\uB09C \uC2DC\uB97C \uBAB0\uB77C\uB3C4 \uAD1C\uCC2E\uC544\uC694. \uB098\uBA38\uC9C0 \uC138 \uAE30\uB465\uB9CC\uC73C\uB85C\uB3C4 \uCDA9\uBD84\uD788 \uC77D\uC744 \uC218 \uC788\uC5B4\uC694.";
+  var EMPTY_TIP = "\uB0B4 \uC815\uBCF4\uC5D0\uC11C \uD0DC\uC5B4\uB09C \uC2DC\uB97C \uB123\uC73C\uBA74 \uB54C \uAE30\uB465 \uB450 \uAE00\uC790\uAC00 \uCC44\uC6CC\uC9C0\uACE0, \uC774 \uC790\uB9AC\uC758 \uD574\uC11D\uB3C4 \uC5F4\uB824\uC694.";
+  function emptyCellDecode(key, kind) {
+    const k2 = kind === "branch" ? "branch" : "stem";
+    const pos = PILLAR_MEANING[key] || PILLAR_MEANING.hour;
+    const km = KIND_MEANING[k2];
+    return {
+      empty: true,
+      key: pos.key,
+      kind: k2,
+      title: `${pos.name} \xB7 \uC2DC\uAC04 \uBAA8\uB984`,
+      sub: `${pos.name}(${pos.alias}) \xB7 ${km.name}(${km.pos}) \xB7 \uC544\uC9C1 \uBE44\uC5B4 \uC788\uC5B4\uC694`,
+      pos,
+      sec1: { pill: `${pos.name} \xB7 ${pos.alias}`, role: pos.role, lines: [pos.line, EMPTY_KIND_LINE[k2]] },
+      sec2: { lines: [EMPTY_SEC2, EMPTY_SEC2_SUB] },
+      sec3: { head: "\uC544\uC9C1 \uAD00\uACC4\uB97C \uBCFC \uAE00\uC790\uAC00 \uC5C6\uC5B4\uC694", body: EMPTY_SEC3 },
+      sec4: { lines: [EMPTY_SEC4, EMPTY_TIP] }
+    };
+  }
+  function decodeCell(sd, key, kind) {
+    const k2 = kind === "branch" ? "branch" : "stem";
+    const pos = PILLAR_MEANING[key];
+    if (!pos) return null;
+    const byKey = Object.fromEntries((sd && sd.pillars || []).map((p4) => [p4.key, p4]));
+    const p3 = byKey[key];
+    const glyph = p3 ? k2 === "stem" ? p3.stem : p3.branch : "";
+    if (!glyph) return emptyCellDecode(key, k2);
+    const meta = k2 === "stem" ? STEM_META[glyph] : BRANCH_META[glyph];
+    if (!meta) return emptyCellDecode(key, k2);
+    const dayStem = sd && sd.stem || "";
+    const isDayStem = key === "day" && k2 === "stem";
+    const km = KIND_MEANING[k2];
+    const dec = k2 === "stem" ? stemDecode(glyph, isDayStem) : branchDecode(glyph);
+    const hanja = (k2 === "stem" ? p3.stemHanja : p3.branchHanja) || dec.hanja || "";
+    const dayHanja = (STEM_DECODE[dayStem] || {}).hanja || "";
+    let god = null;
+    let main = "";
+    if (!isDayStem) {
+      main = k2 === "stem" ? glyph : meta.main;
+      god = tenGod(dayStem, main) || null;
+    }
+    const gs = god ? GOD_SHEET[god] : null;
+    const mainHanja = main ? (STEM_DECODE[main] || {}).hanja || "" : "";
+    const dayTag = dayStem ? `${dayStem}(${dayHanja})` : "\uC77C\uAC04";
+    const kindLine = isDayStem ? DAY_STEM_KIND_LINE : km.line;
+    const kindPos = isDayStem ? "\uB098 \uC790\uC2E0" : km.pos;
+    const sec2 = {
+      icon: dec.icon,
+      glyph,
+      hanja,
+      name: k2 === "stem" ? dec.core : dec.mean,
+      mean: dec.mean,
+      el: meta.el,
+      elName: EL_NAME3[meta.el] || meta.el,
+      yy: meta.yy,
+      nature: meta.nature,
+      trait: meta.trait,
+      desc: meta.desc
+    };
+    let sec3;
+    if (isDayStem) {
+      const self2 = DAY_STEM_SELF[glyph] || { plain: "", read: "" };
+      sec3 = {
+        kind: "self",
+        head: "\uB098 \uC790\uC2E0(\uC77C\uAC04) \xB7 \uC0AC\uC8FC\uC758 \uAE30\uC900\uC810",
+        body: `${self2.plain}\uC774\uC5D0\uC694. \uC0AC\uC8FC\uC5D0\uC11C \uB098\uB97C \uAC00\uB9AC\uD0A4\uB294 \uAE30\uC900\uC810\uC774\uB77C, \uB2E4\uB978 \uAE00\uC790\uC758 \uC2ED\uC131(\u5341\u661F)\uB3C4 \uBAA8\uB450 \uC774 \uAE00\uC790\uB97C \uAE30\uC900\uC73C\uB85C \uC815\uD574\uC838\uC694.`,
+        note: "\uB0A0 \uAE30\uB465\uC758 \uCC9C\uAC04\uC740 \uC5B8\uC81C\uB098 \uB098 \uC790\uC2E0(\uC77C\uAC04)\uC774\uC5D0\uC694."
+      };
+    } else {
+      const note = k2 === "stem" ? `\uB0A0\xB7\uCC9C\uAC04\uC778 \uB098 \uC790\uC2E0(\uC77C\uAC04) ${dayTag}${josaOf(dayStem).and}\uC758 \uAD00\uACC4\uB97C \uC2ED\uC131(\u5341\u661F)\uC73C\uB85C \uBCF8 \uAC70\uC608\uC694.` : `\uC9C0\uC9C0\uC758 \uC2ED\uC131\uC740 \uC18D\uC5D0 \uAC00\uC7A5 \uC13C \uAE00\uC790\uC778 \uBCF8\uAE30 ${main}(${mainHanja})${josaOf(main).obj} \uAE30\uC900\uC73C\uB85C \uBD10\uC694.`;
+      sec3 = {
+        kind: k2 === "stem" ? "stem-god" : "branch-god",
+        god,
+        godHanja: gs ? gs.hanja : "",
+        plain: gs ? gs.plain : "",
+        head: gs ? `${gs.plain} \xB7 ${god}(${gs.hanja})` : "",
+        body: gs ? gs.one : "",
+        note,
+        main,
+        mainHanja
+      };
+    }
+    const keyKind = `${key}-${k2}`;
+    const openFn = SEC4_OPEN[keyKind];
+    const openLine = openFn ? openFn(glyph, hanja) : "";
+    const self = isDayStem ? DAY_STEM_SELF[glyph] || null : null;
+    const midLine = isDayStem ? self ? self.read : "" : gs ? k2 === "stem" ? gs.stemRead : gs.branchRead : "";
+    const sec4 = { lines: [openLine, midLine, SEC4_CLOSE[keyKind] || ""].filter(Boolean) };
+    return {
+      empty: false,
+      key,
+      kind: k2,
+      isDayStem,
+      title: `${dec.icon} ${glyph}(${hanja}) \xB7 ${dec.mean}`,
+      sub: `${pos.name}(${pos.alias}) \xB7 ${km.name}(${kindPos}) \xB7 \uBA85\uB9AC \uD574\uB3C5 1\uC7A5`,
+      pos,
+      kindName: km.name,
+      kindPos,
+      label: `${pos.name}(${pos.alias})`,
+      glyph,
+      hanja,
+      icon: dec.icon,
+      god,
+      godPlain: gs ? gs.plain : "",
+      godHanja: gs ? gs.hanja : "",
+      sec1: {
+        pill: `${pos.name} \xB7 ${pos.alias}`,
+        role: pos.role,
+        lines: [pos.line, kindLine]
+      },
+      sec2,
+      sec3,
+      sec4
+    };
+  }
+  function cellTabs(sd) {
+    const byKey = Object.fromEntries((sd && sd.pillars || []).map((p3) => [p3.key, p3]));
+    const out = [];
+    ["stem", "branch"].forEach((kind) => {
+      CELL_COLS.forEach((key) => {
+        const p3 = byKey[key];
+        const glyph = p3 ? kind === "stem" ? p3.stem : p3.branch : "";
+        const meta = glyph ? kind === "stem" ? STEM_META[glyph] : BRANCH_META[glyph] : null;
+        out.push({
+          key,
+          kind,
+          id: `${key}-${kind}`,
+          pos: PILLAR_MEANING[key],
+          kindName: kind === "stem" ? "\uCC9C\uAC04" : "\uC9C0\uC9C0",
+          glyph: glyph || "?",
+          empty: !glyph,
+          icon: glyph ? kind === "stem" ? stemDecode(glyph).icon : branchDecode(glyph).icon : "\u2754",
+          el: meta ? meta.el : ""
+        });
+      });
+    });
+    return out;
+  }
+  function pillarDigest(sd) {
+    const byKey = Object.fromEntries((sd && sd.pillars || []).map((p3) => [p3.key, p3]));
+    const dayStem = sd && sd.stem || "";
+    return PILLAR_ORDER.map((key) => {
+      const pos = PILLAR_MEANING[key];
+      const p3 = byKey[key];
+      if (!p3) {
+        return {
+          key,
+          name: pos.name,
+          hub: pos.hub,
+          short: pos.short,
+          role: pos.role,
+          digest: pos.digest,
+          empty: true,
+          isDay: key === "day",
+          summary: `${pos.digest} \xB7 \uD0DC\uC5B4\uB09C \uC2DC\uB97C \uB123\uC73C\uBA74 \uC774 \uC790\uB9AC\uAC00 \uC5F4\uB824\uC694`,
+          stem: "?",
+          branch: "?",
+          stemIcon: "\u2754",
+          branchIcon: "\u2754"
+        };
+      }
+      const isDay = key === "day";
+      const sDec = stemDecode(p3.stem, isDay);
+      const bDec = branchDecode(p3.branch);
+      const stemGod = isDay ? "\uC77C\uAC04" : p3.stemGod || (dayStem && p3.stem ? tenGod(dayStem, p3.stem) : "");
+      const main = (BRANCH_META[p3.branch] || {}).main || "";
+      const branchGod = p3.branchGod || (dayStem && main ? tenGod(dayStem, main) : "");
+      const stemPlain = isDay ? "\uB098 \uC790\uC2E0" : GOD_PLAIN[stemGod] || "";
+      const branchPlain = GOD_PLAIN[branchGod] || "";
+      const summary = isDay ? `${pos.digest} \xB7 \uAC89\uC740 ${sDec.core}(\uB098 \uC790\uC2E0) \xB7 \uC18D\uC740 ${bDec.mean}\uCC98\uB7FC ${branchPlain}` : `${pos.digest} \xB7 \uAC89\uC740 ${sDec.mean}\uCC98\uB7FC ${stemPlain} \xB7 \uC18D\uC740 ${bDec.mean}\uCC98\uB7FC ${branchPlain}`;
+      return {
+        key,
+        name: pos.name,
+        hub: pos.hub,
+        short: pos.short,
+        role: pos.role,
+        digest: pos.digest,
+        empty: false,
+        isDay,
+        stem: p3.stem,
+        branch: p3.branch,
+        stemIcon: sDec.icon,
+        branchIcon: bDec.icon,
+        stemGod,
+        branchGod,
+        summary
+      };
+    });
+  }
+
+  // src/ui/v184.js
+  var es5 = (t2) => esc(t2);
+  var EL_HANJA4 = { \uBAA9: "\u6728", \uD654: "\u706B", \uD1A0: "\u571F", \uAE08: "\u91D1", \uC218: "\u6C34" };
+  var YY_HANJA = { \uC591: "\u967D", \uC74C: "\u9670" };
+  var SEC_TITLES = {
+    1: "\u2460 \uC774 \uC790\uB9AC\uC758 \uC758\uBBF8",
+    2: "\u2461 \uAE00\uC790 \uC6D0\uD615",
+    3: "\u2462 \uB098(\uC77C\uAC04)\uC640\uC758 \uAD00\uACC4 \u2014 \uC2ED\uC131(\u5341\u661F) \uC27D\uAC8C \uD480\uAE30",
+    4: "\u2463 \uC774 \uC790\uB9AC\uC5D0 \uB193\uC600\uC744 \uB54C\uC758 \uD574\uC11D"
+  };
+  function tabsHtml(sd, key, kind) {
+    const tabs = cellTabs(sd);
+    const btns = tabs.map((t2) => {
+      const on = t2.key === key && t2.kind === kind;
+      const cls = `v184-tab${on ? " on" : ""}${t2.key === "day" ? " me" : ""}${t2.empty ? " is-empty" : ""}`;
+      const col = `${t2.key === "day" ? "\u2605" : ""}${t2.pos.short} ${t2.kindName}`;
+      return `<button type="button" class="${cls}" role="tab" aria-selected="${on ? "true" : "false"}" data-act="v184-cell" data-key="${t2.key}" data-kind="${t2.kind}" data-v184tab="${t2.id}"><span class="v184-tab-top">${es5(col)}</span><b class="v184-tab-ch">${es5(t2.glyph)}</b></button>`;
+    }).join("");
+    return `<div class="v184-tabs" data-v184tabs role="tablist" aria-label="8\uAE00\uC790 \uD574\uB3C5 \uBE60\uB978 \uC774\uB3D9">${btns}</div>`;
+  }
+  function originHtml(c2) {
+    const s2 = c2.sec2;
+    const elHj = EL_HANJA4[s2.el] || "";
+    const yyHj = YY_HANJA[s2.yy] || "";
+    return `<div class="v184-origin" data-v184origin data-el="${es5(s2.el)}" data-yy="${es5(s2.yy)}">
+      <span class="v184-origin-ico" aria-hidden="true">${es5(s2.icon)}</span>
+      <span class="v184-origin-ch"><b>${es5(s2.glyph)}</b><em>${es5(s2.hanja)}</em></span>
+      <span class="v184-origin-tags">
+        <span class="v184-tag t-el">\uC624\uD589 \xB7 ${es5(s2.el)}(${es5(elHj)}) ${es5(s2.elName)}</span>
+        <span class="v184-tag t-yy">\uC74C\uC591 \xB7 ${es5(s2.yy)}(${es5(yyHj)})</span>
+        <span class="v184-tag t-mean">\uB73B \xB7 ${es5(s2.mean)}</span>
+      </span>
+    </div>
+    <p class="v184-nature" data-v184nature>${es5(s2.nature)}</p>
+    <p class="v184-p">${es5(s2.trait)}</p>
+    <p class="v184-p">${es5(s2.desc)}</p>`;
+  }
+  function godHtml(c2) {
+    const s3 = c2.sec3;
+    let badge = "";
+    let sub = "";
+    let title = "";
+    let tag = "";
+    if (s3.kind === "self") {
+      badge = "\uC77C\uAC04";
+      sub = "\uB098";
+      title = "\uB098 \uC790\uC2E0 \xB7 \uC0AC\uC8FC\uC758 \uAE30\uC900\uC810";
+      tag = "\uC0AC\uC8FC\uC758 \uBAA8\uB4E0 \uAD00\uACC4\uAC00 \uC774 \uAE00\uC790\uC5D0\uC11C \uC2DC\uC791\uD574\uC694";
+    } else {
+      badge = s3.god || "";
+      sub = s3.godHanja || "";
+      title = s3.plain || "";
+      tag = "\uC77C\uC0C1 \uB9D0\uB85C \uC774\uB807\uAC8C \uC77D\uC5B4\uC694";
+    }
+    return `<div class="v184-god" data-v184god="${es5(s3.kind === "self" ? "\uC77C\uAC04" : s3.god || "")}">
+      <span class="v184-god-badge"><b>${es5(badge)}</b><small>${es5(sub)}</small></span>
+      <span class="v184-god-txt"><b data-v184godtitle>${es5(title)}</b><em>${es5(tag)}</em></span>
+    </div>
+    <p class="v184-p" data-v184godbody>${es5(s3.body)}</p>
+    <p class="v184-note" data-v184godnote>${es5(s3.note)}</p>`;
+  }
+  function sec(n2, inner) {
+    return `<div class="pd-b v184-sec" data-v184sec="${n2}"><div class="pd-k">${es5(SEC_TITLES[n2])}</div>${inner}</div>`;
+  }
+  function pillarDecodeSheetHtml(app2, key, kind) {
+    const sd = app2 == null ? void 0 : app2.sajuDetail;
+    if (!sd) return "";
+    const c2 = decodeCell(sd, key, kind);
+    if (!c2) return "";
+    const head = c2.empty ? `<h2 data-v184title>${es5(c2.pos.name)} \xB7 \uC2DC\uAC04 \uBAA8\uB984</h2>` : `<h2 data-v184title>${es5(c2.title)}</h2>`;
+    const sub = `<p class="sub" data-v184sub>${es5(c2.sub)}</p>`;
+    const body = c2.empty ? `<div class="v184-sheet" data-v184sheet data-key="${c2.key}" data-kind="${c2.kind}" data-empty="1" data-glyph="" data-god="">` + sec(1, `<div class="v184-role"><span class="v184-role-pill">${es5(c2.sec1.pill)}</span><span class="v184-role-stage">${es5(c2.sec1.role)}</span></div>` + c2.sec1.lines.map((x2) => `<p class="v184-p">${es5(x2)}</p>`).join("")) + sec(2, c2.sec2.lines.map((x2) => `<p class="v184-p">${es5(x2)}</p>`).join("")) + sec(3, `<div class="v184-god" data-v184god="none"><span class="v184-god-badge"><b>?</b><small></small></span><span class="v184-god-txt"><b data-v184godtitle>${es5(c2.sec3.head)}</b><em>\uB54C \uAE30\uB465\uC740 \uD0DC\uC5B4\uB09C \uC2DC\uB97C \uC54C\uC544\uC57C \uC5F4\uB824\uC694</em></span></div><p class="v184-p" data-v184godbody>${es5(c2.sec3.body)}</p>`) + sec(4, c2.sec4.lines.map((x2) => `<p class="v184-p">${es5(x2)}</p>`).join("")) + `</div>` : `<div class="v184-sheet" data-v184sheet data-key="${c2.key}" data-kind="${c2.kind}" data-glyph="${es5(c2.glyph)}" data-god="${es5(c2.isDayStem ? "\uC77C\uAC04" : c2.god || "")}" data-daystem="${c2.isDayStem ? "1" : "0"}">` + sec(1, `<div class="v184-role"><span class="v184-role-pill">${es5(c2.sec1.pill)}</span><span class="v184-role-stage">${es5(c2.sec1.role)}</span></div>` + c2.sec1.lines.map((x2) => `<p class="v184-p">${es5(x2)}</p>`).join("")) + sec(2, originHtml(c2)) + sec(3, godHtml(c2)) + sec(4, `<div class="v184-lines" data-v184lines>${c2.sec4.lines.map((x2) => `<p class="v184-p">${es5(x2)}</p>`).join("")}</div>`) + `</div>`;
+    return `${head}${sub}${tabsHtml(sd, key, kind)}${body}
+    <button type="button" class="btn ghost mt8" data-act="close-sheet">\uB2EB\uAE30</button>`;
+  }
+  function pillarHubHtml(sd) {
+    const rows2 = pillarDigest(sd);
+    const items = rows2.map((r2) => {
+      if (r2.empty) {
+        return `<button type="button" class="v184-hubrow is-empty" data-act="v184-cell" data-key="${r2.key}" data-kind="stem" data-v184row="${r2.key}" data-empty="1"><span class="v184-hubtop"><b class="v184-hubname">${es5(r2.name)}</b><span class="v184-hubstage">${es5(r2.hub)}</span><span class="v184-hubchips"><span class="v184-hubchip is-empty" data-v184chip="none">? \uC2DC\uAC04 \uBAA8\uB984</span></span><i class="v184-hubgo" aria-hidden="true">\u203A</i></span><span class="v184-hubsum">${es5(r2.summary)}</span></button>`;
+      }
+      return `<button type="button" class="v184-hubrow${r2.isDay ? " me" : ""}" data-act="v184-cell" data-key="${r2.key}" data-kind="stem" data-v184row="${r2.key}" data-stemgod="${es5(r2.stemGod || "")}" data-branchgod="${es5(r2.branchGod || "")}"><span class="v184-hubtop"><b class="v184-hubname">${es5(r2.name)}</b><span class="v184-hubstage">${es5(r2.hub)}</span><span class="v184-hubchips"><span class="v184-hubchip" data-v184chip="stem"><i aria-hidden="true">${es5(r2.stemIcon)}</i>${es5(r2.stem)}</span><span class="v184-hubchip" data-v184chip="branch"><i aria-hidden="true">${es5(r2.branchIcon)}</i>${es5(r2.branch)}</span></span><i class="v184-hubgo" aria-hidden="true">\u203A</i></span><span class="v184-hubsum">${es5(r2.summary)}</span></button>`;
+    }).join("");
+    return `<div class="v184-hub" data-v184hub>
+      <div class="v184-hubhead" data-v184hubhead><span class="v184-hubtitle">4\uAE30\uB465 \uD55C\uB208 \uC694\uC57D</span><span class="v184-hubsub">\uD574 \u2192 \uB54C \xB7 \uB204\uB974\uBA74 \uBA85\uB9AC \uD574\uB3C5</span></div>
+      <div class="v184-hubrows" data-v184hubrows>${items}</div>
+    </div>`;
+  }
 
   // src/ui/v15.js
-  var es5 = (t2) => esc(safe(t2));
+  var es6 = (t2) => esc(safe(t2));
   var WEEK = ["\uC77C", "\uC6D4", "\uD654", "\uC218", "\uBAA9", "\uAE08", "\uD1A0"];
   var decMark5 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   var elLab3 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
@@ -18690,22 +19142,22 @@
   function pillarBlock(kind, ch, el3, hanja) {
     const tone = elTone(el3);
     const k2 = kind === "stem" ? ["\uCC9C\uAC04", "\uC704\xB7\uAC89\uAE30\uC6B4"] : ["\uC9C0\uC9C0", "\uC544\uB798\xB7\uC18D\uAE30\uC6B4"];
-    return `<div class="v173-blk ${kind}" data-v173block="${kind}" data-el="${es5(el3)}" style="--elbg:${tone.bg};--elbd:${tone.bd};--elink:${tone.ink}">
+    return `<div class="v173-blk ${kind}" data-v173block="${kind}" data-el="${es6(el3)}" style="--elbg:${tone.bg};--elbd:${tone.bd};--elink:${tone.ink}">
       <span class="v173-blk-k"><b>${k2[0]}</b><em>${k2[1]}</em></span>
-      <span class="v173-blk-v"><b>${es5(ch)}</b>${hanja ? `<i>${es5(hanja)}</i>` : ""}</span>
-      <span class="v173-blk-el">${es5(el3)} \uAE30\uC6B4</span>
+      <span class="v173-blk-v"><b>${es6(ch)}</b>${hanja ? `<i>${es6(hanja)}</i>` : ""}</span>
+      <span class="v173-blk-el">${es6(el3)} \uAE30\uC6B4</span>
     </div>`;
   }
   var pillarSide = (title, p3) => `<div class="v173-side">
-    <div class="v173-side-h">${es5(title)}</div>
+    <div class="v173-side-h">${es6(title)}</div>
     ${pillarBlock("stem", p3.stem.ch, p3.stem.el, p3.stem.hanja)}
     ${pillarBlock("branch", p3.branch.ch, p3.branch.el, p3.branch.hanja)}
   </div>`;
   function pillarDiagram(left, right, badge, label) {
-    return `<div class="v173-diagram" data-v173diagram data-badge="${badge.key}" role="group" aria-label="${es5(label)}">
+    return `<div class="v173-diagram" data-v173diagram data-badge="${badge.key}" role="group" aria-label="${es6(label)}">
       ${pillarSide(left.title, left)}
       <div class="v173-mid">
-        <span class="v173-rel ${badge.tone}" data-rel-badge="${badge.key}">${es5(badge.label)}</span>
+        <span class="v173-rel ${badge.tone}" data-rel-badge="${badge.key}">${es6(badge.label)}</span>
         <span class="v173-arrow" aria-hidden="true">\u2194</span>
       </div>
       ${pillarSide(right.title, right)}
@@ -18713,14 +19165,14 @@
   }
   var V15_TABS = [["me", "\uB098"], ["today", "\uC624\uB298"], ["chemi", "\uCF00\uBBF8"]];
   var mdw = (date) => `${date.getMonth() + 1}.${date.getDate()} ${WEEK[date.getDay()]}`;
-  var hl = (text) => es5(text).replace(/\{\{([\s\S]+?)\}\}/g, "<em>$1</em>");
+  var hl = (text) => es6(text).replace(/\{\{([\s\S]+?)\}\}/g, "<em>$1</em>");
   function tabbar2(tab) {
     return `<nav class="v15-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${V15_TABS.map(([key, label]) => `<button type="button" role="tab" data-act="tab" data-tab="${key}" class="${tab === key ? "on" : ""}" aria-selected="${tab === key ? "true" : "false"}" aria-current="${tab === key ? "page" : "false"}"><span class="v15-tn">${label}</span></button>`).join("")}</nav>`;
   }
-  var row = (k2, v3) => v3 ? `<div class="v17-row"><b>${es5(k2)}</b><span>${es5(v3)}</span></div>` : "";
+  var row = (k2, v3) => v3 ? `<div class="v17-row"><b>${es6(k2)}</b><span>${es6(v3)}</span></div>` : "";
   function ctaRow(kind, pairId = "") {
     const k2 = ["today", "me", "todayChemi", "chemi"].includes(kind) ? kind : "chemi";
-    const id = pairId ? ` data-id="${es5(pairId)}"` : "";
+    const id = pairId ? ` data-id="${es6(pairId)}"` : "";
     return `<div class="v17-cta-row" data-cta="${k2}">
     <button type="button" class="v17-btn v17-btn-primary" data-act="share-image" data-kind="${k2}"${id}>\uACB0\uACFC \uC800\uC7A5</button>
     <button type="button" class="v17-btn v17-btn-kakao" data-act="share-kakao" data-kind="${k2}"${id}>\uCE74\uD1A1 \uACF5\uC720</button>
@@ -18869,10 +19321,10 @@
     }).join("");
     const days = pts.map((p3) => {
       const today = p3.kind === "today";
-      return `<text x="${p3.x.toFixed(1)}" y="81" text-anchor="middle" font-size="10" font-weight="${today ? 800 : 600}" fill="${today ? "#0f766e" : "#6b7280"}">${es5(p3.label)}</text>`;
+      return `<text x="${p3.x.toFixed(1)}" y="81" text-anchor="middle" font-size="10" font-weight="${today ? 800 : 600}" fill="${today ? "#0f766e" : "#6b7280"}">${es6(p3.label)}</text>`;
     }).join("");
     const aria = trend.map((t2) => `${t2.label} ${t2.score}\uC810`).join(", ");
-    return `<svg class="v17-spark" viewBox="0 0 ${W4} 86" width="100%" height="86" role="img" aria-label="\uCD5C\uADFC 5\uC77C \uC810\uC218 \uCD94\uC774: ${es5(aria)}">
+    return `<svg class="v17-spark" viewBox="0 0 ${W4} 86" width="100%" height="86" role="img" aria-label="\uCD5C\uADFC 5\uC77C \uC810\uC218 \uCD94\uC774: ${es6(aria)}">
         <defs>
           <linearGradient id="v17spark" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#0d9488" stop-opacity="0.22"/>
@@ -18888,10 +19340,10 @@
   }
   function metricRow(label, score, color, note, wide = false) {
     return `<div class="v17-metric">
-      <div class="v17-m-label${wide ? " wide" : ""}">${es5(label)}</div>
+      <div class="v17-m-label${wide ? " wide" : ""}">${es6(label)}</div>
       <div class="v17-m-bar-wrap">
         <div class="v17-m-track"><div class="v17-m-fill" style="width:${Math.max(4, Math.min(100, score))}%;background:${color}"></div></div>
-        ${note ? `<div class="v17-m-note">${es5(note)}</div>` : ""}
+        ${note ? `<div class="v17-m-note">${es6(note)}</div>` : ""}
       </div>
       <div class="v17-m-val">${score}</div>
     </div>`;
@@ -18938,21 +19390,21 @@
     const themes = themeFortunes(app2);
     const tops = monthTops(app2.me, now);
     const topbar2 = `<header class="v17-top">
-    <h1 class="v17-top-t">${es5(mdw(now))} \xB7 ${es5(myName)}\uB2D8</h1>
-    <span class="v17-pill">${es5(iljin)}</span>
+    <h1 class="v17-top-t">${es6(mdw(now))} \xB7 ${es6(myName)}\uB2D8</h1>
+    <span class="v17-pill">${es6(iljin)}</span>
   </header>`;
     const hero = `<section class="v17-card v17-hero cd1-hero cd1-hero-today" data-v17hero data-cd1hero="today">
     <div class="v17-sec-head">
       <div class="v17-sec-title">\uC624\uB298\uC758 \uC885\uD569 \uC9C4\uB2E8</div>
-      ${delta ? `<span class="v17-badge ${delta.dir === "down" ? "b-down" : delta.dir === "up" ? "b-up" : "b-teal"}">${es5(delta.text)}</span>` : ""}
+      ${delta ? `<span class="v17-badge ${delta.dir === "down" ? "b-down" : delta.dir === "up" ? "b-up" : "b-teal"}">${es6(delta.text)}</span>` : ""}
     </div>
     <div class="v17-hero-row">
       <div class="v17-score-big"><span class="v17-score-num" data-count="${h2.score}">${h2.score}</span><small>\uC810</small></div>
-      ${look ? `<span class="v17-badge ${look.dir === "up" ? "b-up" : look.dir === "same" ? "b-teal" : "b-mid"}">${es5(look.text)}</span>` : ""}
+      ${look ? `<span class="v17-badge ${look.dir === "up" ? "b-up" : look.dir === "same" ? "b-teal" : "b-mid"}">${es6(look.text)}</span>` : ""}
     </div>
     ${ledScoreHtml(h2.score, "today")}
     <div class="v17-verdict">${hl(hook)}</div>
-    <div class="v17-verdict-sub">${es5(((_f = h2.summary) == null ? void 0 : _f.headline) || "")}</div>
+    <div class="v17-verdict-sub">${es6(((_f = h2.summary) == null ? void 0 : _f.headline) || "")}</div>
     <div class="v17-chart-wrap">${trendSvg(trend)}</div>
   </section>`;
     const metricCard = `<section class="v17-card" data-v17metrics>
@@ -18969,9 +19421,9 @@
     </div>
     <div class="v17-slots">
       ${slots.map((s2) => `<div class="v17-slot${s2.best ? " best" : ""}" data-slot="${s2.key}">
-        <div class="v17-slot-time">${es5(s2.time)}</div>
-        <div class="v17-slot-title">${es5(s2.title)}</div>
-        <div class="v17-slot-desc">${es5(s2.tip)}</div>
+        <div class="v17-slot-time">${es6(s2.time)}</div>
+        <div class="v17-slot-title">${es6(s2.title)}</div>
+        <div class="v17-slot-desc">${es6(s2.tip)}</div>
       </div>`).join("")}
     </div>
   </section>`;
@@ -18981,9 +19433,9 @@
       <div class="v17-sec-meta">\uBC14\uB85C \uC368\uBA39\uAE30</div>
     </div>
     <div class="v17-grid3">
-      <div class="v17-chipbox"><div class="v17-chipbox-k">${es5(presc.color.label)}</div><div class="v17-chipbox-v"><i class="v17-swatch" style="background:${es5(presc.color.hex)}"></i>${es5(presc.color.value)}</div></div>
-      <div class="v17-chipbox"><div class="v17-chipbox-k">${es5(presc.food.label)}</div><div class="v17-chipbox-v">${es5(presc.food.value)}</div></div>
-      <div class="v17-chipbox"><div class="v17-chipbox-k">${es5(presc.numberDir.label)}</div><div class="v17-chipbox-v">${es5(presc.numberDir.value)}<br>${es5(presc.numberDir.sub)}</div></div>
+      <div class="v17-chipbox"><div class="v17-chipbox-k">${es6(presc.color.label)}</div><div class="v17-chipbox-v"><i class="v17-swatch" style="background:${es6(presc.color.hex)}"></i>${es6(presc.color.value)}</div></div>
+      <div class="v17-chipbox"><div class="v17-chipbox-k">${es6(presc.food.label)}</div><div class="v17-chipbox-v">${es6(presc.food.value)}</div></div>
+      <div class="v17-chipbox"><div class="v17-chipbox-k">${es6(presc.numberDir.label)}</div><div class="v17-chipbox-v">${es6(presc.numberDir.value)}<br>${es6(presc.numberDir.sub)}</div></div>
     </div>
   </section>`;
     const themeTint = (score) => score >= 78 ? "#f0fdfa" : score >= 66 ? "#eff6ff" : score >= 56 ? "#fffbeb" : "#fff1f2";
@@ -18993,49 +19445,49 @@
       <div class="v17-sec-meta">6\uAC00\uC9C0 \uC8FC\uC81C\uB85C \uB530\uB85C \uBCF4\uAE30</div>
     </div>
     <div class="v171-themes">
-      ${themes.map((x2) => `<div class="v171-theme" role="button" tabindex="0" data-act="v17-theme" data-theme="${x2.key}" data-state="${x2.stateKey}" aria-label="${es5(x2.label)} ${x2.score}\uC810 \uC0C1\uC138 \uBCF4\uAE30" style="--tc:${x2.color};--tbg:${themeTint(x2.score)}">
-        <div class="v171-theme-top"><span class="v171-theme-label">${x2.emoji} ${es5(x2.label)}</span><span class="v171-theme-score">${x2.score}<small>\uC810</small></span></div>
-        <span class="v171-theme-state">${es5(x2.state)}</span>
+      ${themes.map((x2) => `<div class="v171-theme" role="button" tabindex="0" data-act="v17-theme" data-theme="${x2.key}" data-state="${x2.stateKey}" aria-label="${es6(x2.label)} ${x2.score}\uC810 \uC0C1\uC138 \uBCF4\uAE30" style="--tc:${x2.color};--tbg:${themeTint(x2.score)}">
+        <div class="v171-theme-top"><span class="v171-theme-label">${x2.emoji} ${es6(x2.label)}</span><span class="v171-theme-score">${x2.score}<small>\uC810</small></span></div>
+        <span class="v171-theme-state">${es6(x2.state)}</span>
         <div class="v171-theme-bar"><i style="width:${Math.max(6, x2.score)}%"></i></div>
-        <div class="v171-theme-advice">${es5(x2.advice)}</div>
+        <div class="v171-theme-advice">${es6(x2.advice)}</div>
         <span class="v172-go" aria-hidden="true">\u203A</span>
       </div>`).join("")}
     </div>
-    <p class="v17-note v17-mt">${es5(THEME_BASIS_NOTE)}</p>
+    <p class="v17-note v17-mt">${es6(THEME_BASIS_NOTE)}</p>
     <p class="v17-note v17-mt8">\uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uC65C \uADF8 \uC810\uC218\uC778\uC9C0, \uC624\uB298 \uD574 \uBCFC \uAC83\uAE4C\uC9C0 \uC790\uC138\uD788 \uC5F4\uB824\uC694</p>
   </section>`;
-    const dayPill = (x2, tone) => `<button type="button" class="v171-daypill ${tone}${x2.isToday ? " today" : ""}" data-act="v15-day" data-date="${x2.iso}" aria-label="${x2.month}\uC6D4 ${x2.day}\uC77C ${es5(x2.iljin)} ${x2.score}\uC810">
+    const dayPill = (x2, tone) => `<button type="button" class="v171-daypill ${tone}${x2.isToday ? " today" : ""}" data-act="v15-day" data-date="${x2.iso}" aria-label="${x2.month}\uC6D4 ${x2.day}\uC77C ${es6(x2.iljin)} ${x2.score}\uC810">
       <span class="v171-daypill-d">${x2.month}.${x2.day}<span>${WEEK[x2.dow]}</span></span>
       <b class="v171-daypill-s">${x2.score}</b>
-      <em class="v171-daypill-l">${x2.isToday ? es5(MONTH_TOP_LABEL.today) : es5(x2.iljin)}</em>
+      <em class="v171-daypill-l">${x2.isToday ? es6(MONTH_TOP_LABEL.today) : es6(x2.iljin)}</em>
     </button>`;
     const top3Card = `<section class="v17-card" data-v171month>
     <div class="v17-sec-head">
       <div class="v17-sec-title">\uC774\uBC88 \uB2EC \uC88B\uC740 \uB0A0 \xB7 \uC870\uC2EC\uD560 \uB0A0 Top 3</div>
       <div class="v17-sec-meta">${tops.month}\uC6D4</div>
     </div>
-    <div class="v171-top3-k good">${es5(MONTH_TOP_LABEL.good)}</div>
+    <div class="v171-top3-k good">${es6(MONTH_TOP_LABEL.good)}</div>
     <div class="v171-top3" data-top3="good">${tops.good.map((x2) => dayPill(x2, "good")).join("")}</div>
-    <div class="v171-top3-k bad">${es5(MONTH_TOP_LABEL.bad)}</div>
+    <div class="v171-top3-k bad">${es6(MONTH_TOP_LABEL.bad)}</div>
     <div class="v171-top3" data-top3="bad">${tops.bad.map((x2) => dayPill(x2, "bad")).join("")}</div>
-    <p class="v17-note v17-mt8">${es5(MONTH_TOP_LABEL.hint)}</p>
+    <p class="v17-note v17-mt8">${es6(MONTH_TOP_LABEL.hint)}</p>
   </section>`;
     const storyCard = `<section class="v17-card" data-v17story>
     <div class="v17-sec-head">
       <div class="v17-sec-title">\uC624\uB298 \uB0B4 \uD558\uB8E8 \uC804\uCCB4 \uC774\uC57C\uAE30</div>
-      <div class="v17-sec-meta">${es5(h2.dateLabel || "")}</div>
+      <div class="v17-sec-meta">${es6(h2.dateLabel || "")}</div>
     </div>
-    <p class="v17-p">${es5(story)}</p>
-    <div class="v17-amulet">\u201C${es5(h2.amulet || "")}\u201D \u2014 ${es5(((_g = h2.summary) == null ? void 0 : _g.move) || "")} \xB7 \uACB0\uC815\uC740 ${es5(h2.golden || "")}\uC5D0.</div>
+    <p class="v17-p">${es6(story)}</p>
+    <div class="v17-amulet">\u201C${es6(h2.amulet || "")}\u201D \u2014 ${es6(((_g = h2.summary) == null ? void 0 : _g.move) || "")} \xB7 \uACB0\uC815\uC740 ${es6(h2.golden || "")}\uC5D0.</div>
   </section>`;
     const sajuCard = `<section class="v17-card" data-v173saju>
     <div class="v17-sec-head">
       <div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div>
-      <div class="v17-sec-meta">${es5(saju.iljin)} \xB7 ${es5(saju.badge.label)}</div>
+      <div class="v17-sec-meta">${es6(saju.iljin)} \xB7 ${es6(saju.badge.label)}</div>
     </div>
-    <p class="v173-hint" data-v173hint>${es5(PILLAR_HINT)}</p>
+    <p class="v173-hint" data-v173hint>${es6(PILLAR_HINT)}</p>
     ${pillarDiagram(saju.left, saju.right, saju.badge, "\uB098\uC640 \uC624\uB298\uC758 \uCC9C\uAC04\xB7\uC9C0\uC9C0 \uAE30\uB465 \uBE44\uAD50")}
-    <p class="v17-p v17-p-sm v17-mt">${es5(saju.leads[0])} ${es5(saju.leads[1])}</p>
+    <p class="v17-p v17-p-sm v17-mt">${es6(saju.leads[0])} ${es6(saju.leads[1])}</p>
     <div class="v17-rows v17-mt">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}${row("\uD589\uC6B4\uC758 \uC790\uB9AC", [lucky.direction, lucky.place].filter(Boolean).join(" \xB7 "))}${row("\uC624\uB298 \uACB0\uC815", `${decMark5(dec.code)} ${dec.label}${dec.why ? ` \u2014 ${dec.why}` : ""}`)}</div>
   </section>`;
     const nightCard = `<section class="v17-card" data-v17night>
@@ -19048,9 +19500,9 @@
   </section>`;
     const tipsCard = `<section class="v17-card" data-v17tips>
     <div class="v17-sec-head"><div class="v17-sec-title">\uB0B4 \uC0AC\uC8FC \uC18D\uC0AC\uC815 6\uAC00\uC9C0</div><div class="v17-sec-meta">\uC624\uB298 \uD558\uB8E8\uAC00 \uADF8\uB807\uAC8C \uB41C \uC774\uC720</div></div>
-    <div class="v17-taprows">${details.map((s2) => `<div class="v17-taprow"><b>${es5(s2.title)}</b><span>${es5(s2.teaser)}</span></div>`).join("")}</div>
+    <div class="v17-taprows">${details.map((s2) => `<div class="v17-taprow"><b>${es6(s2.title)}</b><span>${es6(s2.teaser)}</span></div>`).join("")}</div>
   </section>`;
-    const basisLine = `<p class="v17-note v17-center">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(app2.state.me || {}))}</p>`;
+    const basisLine = `<p class="v17-note v17-center">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es6(calcBasis(app2.state.me || {}))}</p>`;
     return `${topbar2}
     ${hero}
     ${themeCard}
@@ -19089,9 +19541,9 @@
     const anchors = ["middle", "start", "middle", "middle", "end"];
     const labels = axes.map((a2, i2) => {
       const [x2, y2] = point(i2, R2 + 15);
-      return `<text x="${x2.toFixed(1)}" y="${(y2 + 4).toFixed(1)}" text-anchor="${anchors[i2]}" font-size="11" font-weight="${a2.n > 0 ? 800 : 600}" fill="${a2.n > 0 ? "#111827" : "#6b7280"}">${es5(a2.label)}</text>`;
+      return `<text x="${x2.toFixed(1)}" y="${(y2 + 4).toFixed(1)}" text-anchor="${anchors[i2]}" font-size="11" font-weight="${a2.n > 0 ? 800 : 600}" fill="${a2.n > 0 ? "#111827" : "#6b7280"}">${es6(a2.label)}</text>`;
     }).join("");
-    return `<svg class="v17-radar-svg" viewBox="-38 -6 236 172" role="img" aria-label="5\uAC00\uC9C0 \uAE30\uC6B4 \uBC38\uB7F0\uC2A4: ${es5(axes.map((a2) => `${a2.label} ${a2.n}`).join(", "))}">
+    return `<svg class="v17-radar-svg" viewBox="-38 -6 236 172" role="img" aria-label="5\uAC00\uC9C0 \uAE30\uC6B4 \uBC38\uB7F0\uC2A4: ${es6(axes.map((a2) => `${a2.label} ${a2.n}`).join(", "))}">
         <polygon points="${poly(R2)}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
         <polygon points="${poly(R2 * 0.55)}" fill="none" stroke="#e2e8f0" stroke-width="1"/>
         ${spokes}
@@ -19170,23 +19622,23 @@
     const order = src.map((b2, i2) => ({ b: b2, i: i2, n: counts[i2] })).sort((x2, y2) => y2.n - x2.n || x2.i - y2.i);
     const cells = [];
     order.forEach(({ b: b2, i: i2 }) => {
-      for (let k2 = 0; k2 < segs[i2]; k2 += 1) cells.push(`<i class="cd1-led-c" data-el="${es5(b2.e)}" style="background:${CD1_EL_DARK[b2.e] || "#CBD5E1"}"></i>`);
+      for (let k2 = 0; k2 < segs[i2]; k2 += 1) cells.push(`<i class="cd1-led-c" data-el="${es6(b2.e)}" style="background:${CD1_EL_DARK[b2.e] || "#CBD5E1"}"></i>`);
     });
     while (cells.length < CD1_LED_N) cells.push('<i class="cd1-led-c" data-el=""></i>');
     const aria = order.map(({ b: b2, i: i2 }) => `${b2.label} ${segs[i2]}\uCE78`).join(", ");
-    return `<div class="cd1-led" data-cd1led="elements" data-count="${CD1_LED_N}" role="img" aria-label="\uAE30\uC6B4 \uBE44\uC911 16\uCE78 \uB9C9\uB300: ${es5(aria)}">${cells.slice(0, CD1_LED_N).join("")}</div>`;
+    return `<div class="cd1-led" data-cd1led="elements" data-count="${CD1_LED_N}" role="img" aria-label="\uAE30\uC6B4 \uBE44\uC911 16\uCE78 \uB9C9\uB300: ${es6(aria)}">${cells.slice(0, CD1_LED_N).join("")}</div>`;
   }
   function ledScoreHtml(score, kind) {
     const on = ledScoreOn(score);
     let cells = "";
     for (let k2 = 0; k2 < CD1_LED_N; k2 += 1) cells += `<i class="cd1-led-c${k2 < on ? " on" : ""}" data-on="${k2 < on ? 1 : 0}"></i>`;
     const word = kind === "chemi" ? "\uC624\uB298 \uCF00\uBBF8" : "\uC624\uB298 \uC810\uC218";
-    return `<div class="cd1-led" data-cd1led="${es5(kind)}" data-count="${CD1_LED_N}" data-on="${on}" role="img" aria-label="${es5(word)} ${on}/16\uCE78">${cells}</div>`;
+    return `<div class="cd1-led" data-cd1led="${es6(kind)}" data-count="${CD1_LED_N}" data-on="${on}" role="img" aria-label="${es6(word)} ${on}/16\uCE78">${cells}</div>`;
   }
   function cd1ElLegend(bars2) {
     const src = bars2 || [];
     const pcts = pct100Of(src.map((b2) => Math.max(0, Number(b2.n) || 0)));
-    return src.map((b2, i2) => ({ ...b2, pct: pcts[i2] })).filter((b2) => b2.n > 0).sort((a2, b2) => b2.n - a2.n).slice(0, 3).map((b2) => `<span class="cd1-elleg" data-el="${es5(b2.e)}"><i style="background:${CD1_EL_DARK[b2.e] || "#CBD5E1"}"></i>${es5(b2.label)} ${b2.pct}%</span>`).join("");
+    return src.map((b2, i2) => ({ ...b2, pct: pcts[i2] })).filter((b2) => b2.n > 0).sort((a2, b2) => b2.n - a2.n).slice(0, 3).map((b2) => `<span class="cd1-elleg" data-el="${es6(b2.e)}"><i style="background:${CD1_EL_DARK[b2.e] || "#CBD5E1"}"></i>${es6(b2.label)} ${b2.pct}%</span>`).join("");
   }
   function cd1StrengthOf(sd) {
     const s2 = (sd == null ? void 0 : sd.strength) || {};
@@ -19204,13 +19656,13 @@
     const str = cd1StrengthOf(sd);
     const dayText = `${day.stem || ""}${day.branch || ""}`;
     return `<section class="cd1-hero cd1-hero-me" data-cd1hero="me">
-    <div class="cd1-hero-label">${es5(dayText)} \xB7 ${es5(st2.name || "\uB098")} \uB2D8</div>
-    <h2 class="cd1-hero-h">${es5(((_a = r2.character) == null ? void 0 : _a.tag) || "")}</h2>
-    ${sd.dayPoint ? `<p class="cd1-hero-sub">${es5(sd.dayPoint)}</p>` : ""}
+    <div class="cd1-hero-label">${es6(dayText)} \xB7 ${es6(st2.name || "\uB098")} \uB2D8</div>
+    <h2 class="cd1-hero-h">${es6(((_a = r2.character) == null ? void 0 : _a.tag) || "")}</h2>
+    ${sd.dayPoint ? `<p class="cd1-hero-sub">${es6(sd.dayPoint)}</p>` : ""}
     ${ledElementsHtml(bars2)}
     <div class="cd1-hero-meta">
       <span class="cd1-hero-legend">${cd1ElLegend(bars2)}</span>
-      <span class="cd1-hero-strength" data-cd1strength="${es5(str.key)}">\uB0B4 \uD798 \uAC15\uB3C4 <b>${es5(str.tag)} ${str.score}</b></span>
+      <span class="cd1-hero-strength" data-cd1strength="${es6(str.key)}">\uB0B4 \uD798 \uAC15\uB3C4 <b>${es6(str.tag)} ${str.score}</b></span>
     </div>
   </section>`;
   }
@@ -19221,13 +19673,13 @@
     const rel = relationOf(person);
     const line = daily.head || ((_a = pair2 == null ? void 0 : pair2.todayBand) == null ? void 0 : _a.line) || "";
     return `<section class="cd1-hero cd1-hero-chemi" data-cd1hero="chemi">
-    <div class="cd1-hero-label">\uC624\uB298 ${es5(person.name)} \uB2D8\uACFC ${es5(rel)}</div>
+    <div class="cd1-hero-label">\uC624\uB298 ${es6(person.name)} \uB2D8\uACFC ${es6(rel)}</div>
     <div class="cd1-hero-score"><span class="cd1-score-num" data-cd1score="${score}">${score}</span><small>%</small></div>
     ${ledScoreHtml(score, "chemi")}
-    <p class="cd1-hero-line">${es5(line)}</p>
+    <p class="cd1-hero-line">${es6(line)}</p>
     <div class="cd1-hero-meta">
       <span class="cd1-hero-legend">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810 \xB7 \uC624\uB298 ${rank}\uC704</span>
-      <span class="cd1-hero-strength">${es5(((_b = pair2 == null ? void 0 : pair2.todayBand) == null ? void 0 : _b.label) || "")}</span>
+      <span class="cd1-hero-strength">${es6(((_b = pair2 == null ? void 0 : pair2.todayBand) == null ? void 0 : _b.label) || "")}</span>
     </div>
   </section>`;
   }
@@ -19245,17 +19697,17 @@
     }));
     const maxN = Math.max(0, ...counts);
     const top = total > 0 && maxN > 0 ? items.find((x2) => x2.n === maxN) : null;
-    const segs = items.filter((x2) => x2.n > 0 && x2.pct > 0).map((x2) => `<div class="v174-seg" data-group="${es5(x2.group)}" data-pct="${x2.pct}" style="flex:${x2.pct};background:${x2.color}">${x2.pct}%</div>`).join("");
-    const cards = items.map((x2) => `<div class="v174-seg-item${x2.n === maxN && maxN > 0 ? " top" : ""}" data-group="${es5(x2.group)}" data-pct="${x2.pct}">
-      <div class="v174-seg-l"><i class="v174-dot" style="background:${x2.color}"></i>${es5(x2.label)} (${es5(x2.group)})</div>
+    const segs = items.filter((x2) => x2.n > 0 && x2.pct > 0).map((x2) => `<div class="v174-seg" data-group="${es6(x2.group)}" data-pct="${x2.pct}" style="flex:${x2.pct};background:${x2.color}">${x2.pct}%</div>`).join("");
+    const cards = items.map((x2) => `<div class="v174-seg-item${x2.n === maxN && maxN > 0 ? " top" : ""}" data-group="${es6(x2.group)}" data-pct="${x2.pct}">
+      <div class="v174-seg-l"><i class="v174-dot" style="background:${x2.color}"></i>${es6(x2.label)} (${es6(x2.group)})</div>
       <div class="v174-seg-r">${x2.n}<small>${x2.pct}%</small></div>
     </div>`).join("");
     const meta = top ? `${top.label} ${top.pct}% \xB7 \uCD5C\uB2E4` : "\uADE0\uD615";
     const aria = items.map((x2) => `${x2.label} ${x2.pct}%`).join(", ");
     const zero = items.some((x2) => x2.n === 0);
     return `<section class="v17-card" data-v17traits data-v174traits>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5</div><div class="v17-sec-meta" data-v174top>${es5(meta)}</div></div>
-    <div class="v174-seg-bar" data-v174segbar role="img" aria-label="\uD0C0\uACE0\uB09C \uC131\uD5A5 \uBE44\uC911: ${es5(aria)}">${segs}</div>
+    <div class="v17-sec-head"><div class="v17-sec-title">\uD0C0\uACE0\uB09C \uC131\uD5A5\uACFC \uD2B9\uC9D5</div><div class="v17-sec-meta" data-v174top>${es6(meta)}</div></div>
+    <div class="v174-seg-bar" data-v174segbar role="img" aria-label="\uD0C0\uACE0\uB09C \uC131\uD5A5 \uBE44\uC911: ${es6(aria)}">${segs}</div>
     <div class="v174-seg-grid">${cards}</div>
     ${zero ? '<p class="v17-note v17-mt8">\uAC1C\uC218\uAC00 0\uC778 \uAC08\uB798\uB294 \uBE44\uC911 \uB9C9\uB300\uC5D0\uC11C \uBE60\uC838\uC694</p>' : ""}
   </section>`;
@@ -19277,7 +19729,7 @@
       if (!counts[i2] || pcts[i2] <= 0) return "";
       const d2 = donutArcD(acc, pcts[i2]);
       acc += pcts[i2];
-      return `<path class="v174-donut-seg" data-el="${es5(b2.e)}" data-pct="${pcts[i2]}" d="${d2}" fill="none" stroke="${V174_EL_COLOR[b2.e] || "#94a3b8"}" stroke-width="18" stroke-linecap="butt"/>`;
+      return `<path class="v174-donut-seg" data-el="${es6(b2.e)}" data-pct="${pcts[i2]}" d="${d2}" fill="none" stroke="${V174_EL_COLOR[b2.e] || "#94a3b8"}" stroke-width="18" stroke-linecap="butt"/>`;
     }).join("");
     const centerText = top ? `${top.label} ${top.pct}%` : "\u2014";
     const centerSize = centerText.length >= 7 ? 13 : centerText.length >= 6 ? 14 : 17;
@@ -19285,8 +19737,8 @@
       const miss = counts[i2] === 0;
       const isOver = over.includes(b2.e) && counts[i2] > 0;
       const tag = miss ? ["t-miss", "\uBE44\uC5B4 \uC788\uC74C", "miss"] : isOver ? ["t-over", "\uB118\uCE68", "over"] : ["t-ok", "\uC801\uB2F9", "ok"];
-      return `<div class="v174-el-row" data-el="${es5(b2.e)}" data-n="${counts[i2]}">
-        <span class="v174-el-row-l"><i class="v174-dot" style="background:${V174_EL_COLOR[b2.e] || "#94a3b8"}"></i>${es5(b2.label)} (${es5(b2.e)}) \xB7 ${counts[i2]}</span>
+      return `<div class="v174-el-row" data-el="${es6(b2.e)}" data-n="${counts[i2]}">
+        <span class="v174-el-row-l"><i class="v174-dot" style="background:${V174_EL_COLOR[b2.e] || "#94a3b8"}"></i>${es6(b2.label)} (${es6(b2.e)}) \xB7 ${counts[i2]}</span>
         <span class="v174-el-tag ${tag[0]}" data-tag="${tag[2]}">${tag[1]}</span>
       </div>`;
     }).join("");
@@ -19300,17 +19752,17 @@
     const fitBits = String(((_a = sd.geukguk) == null ? void 0 : _a.fit) || "").split(" \xB7 ").filter(Boolean);
     const aria = src.map((b2, i2) => `${b2.label} ${pcts[i2]}%`).join(", ");
     return `<section class="v17-card cd1-elcard" data-v17elements data-v174elements>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC</div><div class="v17-sec-meta" data-v174elmeta>${es5(meta)}</div></div>
+    <div class="v17-sec-head"><div class="v17-sec-title">\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC</div><div class="v17-sec-meta" data-v174elmeta>${es6(meta)}</div></div>
     <div class="v174-el-wrap">
-      <svg class="v174-donut" data-v174donut data-top-el="${top ? es5(top.e) : ""}" data-top-pct="${top ? top.pct : 0}" width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC: ${es5(aria)}">
+      <svg class="v174-donut" data-v174donut data-top-el="${top ? es6(top.e) : ""}" data-top-pct="${top ? top.pct : 0}" width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC: ${es6(aria)}">
         <circle cx="66" cy="66" r="${R2}" fill="none" stroke="#e2e8f0" stroke-width="18"/>
         ${segs}
         <text x="66" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">\uAC00\uC7A5 \uC13C \uAE30\uC6B4</text>
-        <text class="v174-donut-v" x="66" y="84" text-anchor="middle" font-size="${centerSize}" font-weight="900" fill="${top ? top.color : "#64748b"}">${es5(centerText)}</text>
+        <text class="v174-donut-v" x="66" y="84" text-anchor="middle" font-size="${centerSize}" font-weight="900" fill="${top ? top.color : "#64748b"}">${es6(centerText)}</text>
       </svg>
       <div class="v174-el-summary">
-        <div class="v174-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_b = sd.yongsin) == null ? void 0 : _b.label) || "")}</span></div>
-        <div class="v174-mini"><b>\uC798 \uB9DE\uB294 \uBC29\uD5A5</b><span>${es5(fitBits[0] || ((_c = sd.geukguk) == null ? void 0 : _c.plain) || "")}</span></div>
+        <div class="v174-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es6(((_b = sd.yongsin) == null ? void 0 : _b.label) || "")}</span></div>
+        <div class="v174-mini"><b>\uC798 \uB9DE\uB294 \uBC29\uD5A5</b><span>${es6(fitBits[0] || ((_c = sd.geukguk) == null ? void 0 : _c.plain) || "")}</span></div>
       </div>
     </div>
     <div class="v174-el-legend">${rows2}</div>
@@ -19369,8 +19821,8 @@
       const hanja = `${stemHanjaOf(cur.stem)}${branchHanjaOf(cur.branch)}`;
       return `<div class="v174-now" data-v174now>
         <b>\uD604\uC7AC \uB300\uC6B4 \xB7 ${cur.startAge}~${cur.endAge}\uC138</b>
-        <div class="v174-now-t">${es5(cur.ganzhi || "")}${hanja ? `(${es5(hanja)})` : ""} \xB7 ${es5(godPlain(cur.stemGod))}</div>
-        <p>${es5(cur.tip || ((_a2 = sd.strength) == null ? void 0 : _a2.desc) || "")}</p>
+        <div class="v174-now-t">${es6(cur.ganzhi || "")}${hanja ? `(${es6(hanja)})` : ""} \xB7 ${es6(godPlain(cur.stemGod))}</div>
+        <p>${es6(cur.tip || ((_a2 = sd.strength) == null ? void 0 : _a2.desc) || "")}</p>
       </div>`;
     })() : `<p class="v17-note">\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694</p><button type="button" class="v17-more" data-act="edit-me-time">\uCD9C\uC0DD\uC2DC\uAC04 \uB123\uAE30 \u203A</button>`;
     let items = list2.slice(0, 8);
@@ -19409,10 +19861,10 @@
           <text x="${(px + 22).toFixed(1)}" y="11" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">\uC9C0\uAE08 \uC5EC\uAE30</text>
         </g>`;
       })() : "";
-      const ageRow = `<div class="v174-age-row">${pts.map((p3) => `<div class="v174-age-c${p3.cur ? " on" : ""}" data-age="${p3.startAge}"><div class="a">${p3.startAge}~${p3.endAge}</div><div class="g">${es5(p3.ganzhi || "")}</div></div>`).join("")}</div>`;
+      const ageRow = `<div class="v174-age-row">${pts.map((p3) => `<div class="v174-age-c${p3.cur ? " on" : ""}" data-age="${p3.startAge}"><div class="a">${p3.startAge}~${p3.endAge}</div><div class="g">${es6(p3.ganzhi || "")}</div></div>`).join("")}</div>`;
       const aria = pts.map((p3) => `${p3.startAge}~${p3.endAge} ${p3.ganzhi}${p3.cur ? " (\uC9C0\uAE08)" : ""}`).join(", ");
       timeline = `<div class="v174-tl" data-v174timeline>
-        <svg class="v174-tl-svg" viewBox="0 0 ${W4} ${H3}" width="100%" height="${H3}" role="img" aria-label="10\uB144 \uD070 \uC6B4 \uD750\uB984: ${es5(aria)}">
+        <svg class="v174-tl-svg" viewBox="0 0 ${W4} ${H3}" width="100%" height="${H3}" role="img" aria-label="10\uB144 \uD070 \uC6B4 \uD750\uB984: ${es6(aria)}">
           <defs>
             <linearGradient id="v174daeungrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#0d9488" stop-opacity="0.26"/>
@@ -19429,7 +19881,7 @@
       </div>`;
     }
     return `<section class="v17-card" data-v17daeun data-v174daeun>
-    <div class="v17-sec-head"><div class="v17-sec-title">10\uB144 \uD070 \uC6B4</div><div class="v17-sec-meta">${es5(meta)}</div></div>
+    <div class="v17-sec-head"><div class="v17-sec-title">10\uB144 \uD070 \uC6B4</div><div class="v17-sec-meta">${es6(meta)}</div></div>
     ${nowBox}
     ${timeline}
     <div class="v17-rows v17-mt">
@@ -19456,21 +19908,27 @@
   };
   function v183CellHtml(kind, col, p3) {
     const isMe = col.me ? " me" : "";
+    const kindName = kind === "stem" ? "\uCC9C\uAC04" : "\uC9C0\uC9C0";
+    const plabel = PILLAR_LABEL[col.key] || col.head || "";
     if (!p3) {
-      return `<div class="v183-cell is-empty${isMe}" data-v183cell="${col.key}-${kind}">
-      <span class="v183-ico" aria-hidden="true">\u2754</span><span class="v183-ch">?</span><span class="v183-mean">\uC2DC\uAC04 \uBAA8\uB984</span>
-    </div>`;
+      return `<button type="button" class="v184-cell${isMe}" data-act="v184-cell" data-key="${col.key}" data-kind="${kind}" aria-label="${es6(plabel)} ${kindName} \uC2DC\uAC04 \uBAA8\uB984 \uC548\uB0B4 \uBCF4\uAE30">
+      <div class="v183-cell is-empty${isMe}" data-v183cell="${col.key}-${kind}">
+        <span class="v183-ico" aria-hidden="true">\u2754</span><span class="v183-ch">?</span><span class="v183-mean">\uC2DC\uAC04 \uBAA8\uB984</span>
+      </div>
+    </button>`;
     }
     const isStem = kind === "stem";
     const glyph = isStem ? p3.stem : p3.branch;
     const el3 = isStem ? p3.stemElement : p3.branchElement;
     const dec = isStem ? stemDecode(glyph, Boolean(col.me)) : branchDecode(glyph);
     const hanja = (isStem ? p3.stemHanja : p3.branchHanja) || dec.hanja;
-    return `<div class="v183-cell c-${V183_EL_CLASS[el3] || "earth"}${isMe}" data-v183cell="${col.key}-${kind}" data-el="${es5(el3)}" data-glyph="${es5(glyph)}" data-ico="${es5(dec.icon)}">
-      <span class="v183-ico" aria-hidden="true">${es5(dec.icon)}</span>
-      <span class="v183-ch">${es5(glyph)}${hanja ? `<small>${es5(hanja)}</small>` : ""}</span>
-      <span class="v183-mean">${es5(dec.mean)}</span>
-    </div>`;
+    return `<button type="button" class="v184-cell${isMe}" data-act="v184-cell" data-key="${col.key}" data-kind="${kind}" aria-label="${es6(plabel)} ${kindName} ${es6(glyph)} \uBA85\uB9AC \uD574\uB3C5 \uBCF4\uAE30">
+      <div class="v183-cell c-${V183_EL_CLASS[el3] || "earth"}${isMe}" data-v183cell="${col.key}-${kind}" data-el="${es6(el3)}" data-glyph="${es6(glyph)}" data-ico="${es6(dec.icon)}">
+        <span class="v183-ico" aria-hidden="true">${es6(dec.icon)}</span>
+        <span class="v183-ch">${es6(glyph)}${hanja ? `<small>${es6(hanja)}</small>` : ""}</span>
+        <span class="v183-mean">${es6(dec.mean)}</span>
+      </div>
+    </button>`;
   }
   function v183RingSvg(cyc) {
     const cx = 58;
@@ -19517,7 +19975,7 @@
     const byKey = Object.fromEntries((sd.pillars || []).map((p3) => [p3.key, p3]));
     const day = byKey.day || (sd.pillars || []).find((p3) => p3.isDay) || {};
     const dayBadge = `${day.stem || ""}${day.branch || ""}`;
-    const heads = V183_COLS.map((c2) => `<div class="v183-phead${c2.me ? " me" : ""}">${es5(c2.head)}</div>`).join("");
+    const heads = V183_COLS.map((c2) => `<div class="v183-phead${c2.me ? " me" : ""}">${es6(c2.head)}</div>`).join("");
     const stemRow = V183_COLS.map((c2) => v183CellHtml("stem", c2, byKey[c2.key])).join("");
     const branchRow = V183_COLS.map((c2) => v183CellHtml("branch", c2, byKey[c2.key])).join("");
     const counts = {};
@@ -19544,11 +20002,11 @@
       const dec = relationDecode(r2.type, { glyph: gA, icon: iA, el: eA }, { glyph: gB, icon: iB, el: eB });
       if (!dec) return;
       const tag = `${isStem ? "\uAC89\uBAA8\uC2B5 " : ""}${PILLAR_SHORT[ka]}\xB7${PILLAR_SHORT[kb]}`;
-      relCards.push(`<div class="v183-rel" data-v183rel="${es5(r2.type)}" data-kind="${es5(r2.kind)}" data-tone="${dec.tone}">
-        <div class="v183-rel-badge b-${dec.tone}"><span class="hj">${es5(dec.hanja)}</span><span class="ko">${es5(dec.ko)}</span></div>
+      relCards.push(`<div class="v183-rel" data-v183rel="${es6(r2.type)}" data-kind="${es6(r2.kind)}" data-tone="${dec.tone}">
+        <div class="v183-rel-badge b-${dec.tone}"><span class="hj">${es6(dec.hanja)}</span><span class="ko">${es6(dec.ko)}</span></div>
         <div class="v183-rel-body">
-          <div class="v183-rel-head"><span class="v183-rel-line">${es5(dec.headline)}</span><span class="v183-rel-tag">${es5(tag)}</span></div>
-          <div class="v183-rel-desc">${es5(dec.desc)}</div>
+          <div class="v183-rel-head"><span class="v183-rel-line">${es6(dec.headline)}</span><span class="v183-rel-tag">${es6(tag)}</span></div>
+          <div class="v183-rel-desc">${es6(dec.desc)}</div>
         </div>
       </div>`);
     });
@@ -19560,35 +20018,39 @@
         <div class="v183-title">\uC0AC\uC8FC \uD480\uC774 \xB7 \uD55C\uB208\uC5D0 \uD574\uB3C5</div>
         <div class="v183-sub">\uD55C\uC790 8\uAE00\uC790\uB97C \uC790\uC5F0 \uC774\uBBF8\uC9C0\uC640 \uC77C\uC0C1 \uB9D0\uB85C \uD480\uC5C8\uC5B4\uC694</div>
       </div>
-      ${dayBadge ? `<span class="v183-badge" data-v183badge>${es5(dayBadge)}</span>` : ""}
+      ${dayBadge ? `<span class="v183-badge" data-v183badge>${es6(dayBadge)}</span>` : ""}
     </div>
     <div class="v183-sechead">
       <span class="v183-sectitle">\u2460 \uB0B4 8\uAE00\uC790 = \uC778\uC0DD \uC2DC\uAC04\uD45C 4\uCE78</span>
       <span class="v183-secsub">\uC624\uB978\uCABD(\uC5B4\uB9B4 \uB54C) \u2192 \uC67C\uCABD(\uB9D0\uB144)</span>
+    </div>
+    <div class="v184-taprow" data-v184taprow>
+      <span class="v184-tapchip" data-v184tapchip>\uCE78\uC744 \uB20C\uB7EC \uC790\uC138\uD788 \uBCF4\uAE30 <i aria-hidden="true">\u203A</i></span>${byKey.hour ? "" : '<span class="v184-tapchip is-ghost" data-v184tapchip-empty>? \uC2DC\uAC04 \uBAA8\uB984 \uCE78\uB3C4 \uB20C\uB7EC \uC548\uB0B4 \uBCF4\uAE30</span>'}
     </div>
     <div class="v183-matrix" data-v183matrix>
       <div class="v183-mhead"></div>${heads}
       <div class="v183-rowlbl">\uCC9C\uAC04<br><span>\uAC89\uBAA8\uC2B5</span></div>${stemRow}
       <div class="v183-rowlbl">\uC9C0\uC9C0<br><span>\uC18D\uB9C8\uC74C</span></div>${branchRow}
     </div>
+    ${pillarHubHtml(sd)}
     <div class="v183-cycle" data-v183cycle data-link="${cyc.link ? `${cyc.link.from}>${cyc.link.to}` : ""}" data-dominant="${cyc.dominant.join(",")}" data-zero="${cyc.zero.join(",")}">
       ${v183RingSvg(cyc)}
       <div class="v183-cycle-tx">
         <span class="v183-cycle-badge">\u2461 \uC624\uD589 \uC21C\uD658</span>
-        <div class="v183-cycle-head" data-v183cyclehead>${es5(cyc.headline)}</div>
-        <div class="v183-cycle-take" data-v183cycletake>${es5(cyc.takeaway)}</div>
+        <div class="v183-cycle-head" data-v183cyclehead>${es6(cyc.headline)}</div>
+        <div class="v183-cycle-take" data-v183cycletake>${es6(cyc.takeaway)}</div>
       </div>
     </div>
     <div class="v183-relsec" data-v183relsec>
       <div class="v183-sechead"><span class="v183-sectitle">\u2462 \uB0B4 \uC0AC\uC8FC \uC18D \uD575\uC2EC \uAD00\uACC4 (\uD55C\uC790 \uBC88\uC5ED)</span></div>
       <div class="v183-rels" data-v183rels>${relBody}</div>
     </div>
-    <div class="v183-bal" data-v183balance data-key="${es5(meter.key)}" data-score="${meter.score}">
-      <div class="v183-bal-head"><span class="v183-bal-title">${es5(meter.heading)}</span><span class="v183-bal-badge">${es5(meter.badge)}</span></div>
+    <div class="v183-bal" data-v183balance data-key="${es6(meter.key)}" data-score="${meter.score}">
+      <div class="v183-bal-head"><span class="v183-bal-title">${es6(meter.heading)}</span><span class="v183-bal-badge">${es6(meter.badge)}</span></div>
       <div class="v183-bal-track"><i class="v183-bal-help" style="width:${meter.helpPct}%"></i><i class="v183-bal-drain" style="width:${meter.drainPct}%"></i></div>
-      <div class="v183-bal-lbls"><span class="v183-bal-helpl">${es5(meter.helpLabel)}</span><span class="v183-bal-drainl">${es5(meter.drainLabel)}</span></div>
+      <div class="v183-bal-lbls"><span class="v183-bal-helpl">${es6(meter.helpLabel)}</span><span class="v183-bal-drainl">${es6(meter.drainLabel)}</span></div>
     </div>
-    <p class="v17-note v17-mt v183-note">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>
+    <p class="v17-note v17-mt v183-note">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es6(calcBasis(st2))}</p>
   </section>`;
   }
   var V182_STEM_TONE = { \uD569: ["ok", "\uB04C\uC5B4\uB2F9\uAE40"], \uCDA9: ["warn", "\uBD80\uB52A\uD798"], \uBB34\uAD00: ["calm", "\uBB34\uB09C"] };
@@ -19626,13 +20088,13 @@
     const stemHj = stemHanjaOf(stem);
     const branchHj = branchHanjaOf(branch);
     return `<div class="v182-pillar${isMe ? " me" : ""}" data-v182pillar="${who}">
-      <div class="v182-p-lbl">${es5(lbl)}</div>
+      <div class="v182-p-lbl">${es6(lbl)}</div>
       <div class="v182-dots">
-        <span class="v182-dot d-${V181_EL_DOT_CLASS[sEl] || "earth"}" data-v182dot="stem" data-el="${es5(sEl)}" style="background:${V181_EL_DOT[sEl] || "#64748B"}"></span>
-        <span class="v182-dot d-${V181_EL_DOT_CLASS[bEl] || "earth"}" data-v182dot="branch" data-el="${es5(bEl)}" style="background:${V181_EL_DOT[bEl] || "#64748B"}"></span>
+        <span class="v182-dot d-${V181_EL_DOT_CLASS[sEl] || "earth"}" data-v182dot="stem" data-el="${es6(sEl)}" style="background:${V181_EL_DOT[sEl] || "#64748B"}"></span>
+        <span class="v182-dot d-${V181_EL_DOT_CLASS[bEl] || "earth"}" data-v182dot="branch" data-el="${es6(bEl)}" style="background:${V181_EL_DOT[bEl] || "#64748B"}"></span>
       </div>
-      <div class="v182-p-top"><span class="v182-p-ico" aria-hidden="true">${es5(stemDecode(stem).icon)}</span><span class="v182-p-ch">${es5(stem)}${stemHj ? `<span class="hj">${es5(stemHj)}</span>` : ""}</span><span class="v182-p-mean" data-v182mean="stem">${es5(stemDecode(stem).core)}</span></div>
-      <div class="v182-p-bot"><span class="v182-p-ico" aria-hidden="true">${es5(branchDecode(branch).icon)}</span><span class="v182-p-ch">${es5(branch)}${branchHj ? `<span class="hj">${es5(branchHj)}</span>` : ""}</span><span class="v182-p-mean" data-v182mean="branch">${es5(branchDecode(branch).mean)}</span></div>
+      <div class="v182-p-top"><span class="v182-p-ico" aria-hidden="true">${es6(stemDecode(stem).icon)}</span><span class="v182-p-ch">${es6(stem)}${stemHj ? `<span class="hj">${es6(stemHj)}</span>` : ""}</span><span class="v182-p-mean" data-v182mean="stem">${es6(stemDecode(stem).core)}</span></div>
+      <div class="v182-p-bot"><span class="v182-p-ico" aria-hidden="true">${es6(branchDecode(branch).icon)}</span><span class="v182-p-ch">${es6(branch)}${branchHj ? `<span class="hj">${es6(branchHj)}</span>` : ""}</span><span class="v182-p-mean" data-v182mean="branch">${es6(branchDecode(branch).mean)}</span></div>
     </div>`;
   }
   function pairNodeBoardHtml(me2, other, pair2, opts = {}) {
@@ -19651,16 +20113,16 @@
     const [stemTone, stemWord] = pairStemTone(stemRel);
     const [brTone, brWord] = pairBranchTone(brRel);
     const [elToneCls, elWord] = pairElementTone(elRel);
-    const nodeOf = (who, name, val, isMe) => `<div class="v182-node${isMe ? " me" : ""}" data-v182node="${who}"><span class="v182-who">${es5(name)}</span> \xB7 ${es5(val)}</div>`;
-    const connRow = (kind, leftVal, rightVal, tone, word, rel, extra = "") => `<div class="v182-conn" data-v182conn="${kind}" data-tone="${tone}" data-rel="${es5(rel)}"${extra}>
+    const nodeOf = (who, name, val, isMe) => `<div class="v182-node${isMe ? " me" : ""}" data-v182node="${who}"><span class="v182-who">${es6(name)}</span> \xB7 ${es6(val)}</div>`;
+    const connRow = (kind, leftVal, rightVal, tone, word, rel, extra = "") => `<div class="v182-conn" data-v182conn="${kind}" data-tone="${tone}" data-rel="${es6(rel)}"${extra}>
       ${nodeOf("me", "\uB098", leftVal, true)}
-      <div class="v182-linewrap"><span class="v182-line ${tone}"></span><span class="v182-mid-pill mp-${tone}">${es5(word)}</span></div>
+      <div class="v182-linewrap"><span class="v182-line ${tone}"></span><span class="v182-mid-pill mp-${tone}">${es6(word)}</span></div>
       ${nodeOf("other", otherName, rightVal, false)}
     </div>`;
     const rows2 = [
       connRow("stem", `${a2.dayStem || ""}(${meEl})`, `${b2.dayStem || ""}(${otherEl})`, stemTone, stemWord, stemRel),
       connRow("branch", `${a2.dayBranch || ""}(${meBrEl})`, `${b2.dayBranch || ""}(${otherBrEl})`, brTone, brWord, brRel),
-      connRow("el", meEl, otherEl, elToneCls, elWord, elRel.type || "\uBE44", ` data-dir="${es5(elRel.direction || "none")}"`)
+      connRow("el", meEl, otherEl, elToneCls, elWord, elRel.type || "\uBE44", ` data-dir="${es6(elRel.direction || "none")}"`)
     ].join("");
     const combo = situationCombo(p3);
     const title = SIT_COMBO_TAG[combo] || "";
@@ -19670,7 +20132,7 @@
     const elLine = p3.elementLine || elementRelationText(a2.dayElement, b2.dayElement);
     const brLine = RELATION_PLAIN[brRel] || RELATION_PLAIN["\uBB34\uAD00"] || "";
     const summary = [elLine, brLine].filter(Boolean).join(" \xB7 ");
-    return `<div class="v182-pair" data-v182pair data-v182ctx="${es5(opts.context || "sheet")}">
+    return `<div class="v182-pair" data-v182pair data-v182ctx="${es6(opts.context || "sheet")}">
     <p class="v173-hint v182-hint" data-v173hint>\uCC9C\uAC04 (\uC704 \uAE00\uC790\xB7\uAC89\uAE30\uC6B4) \xB7 \uC9C0\uC9C0 (\uC544\uB798 \uAE00\uC790\xB7\uC18D\uAE30\uC6B4)</p>
     <div class="v182-strip" data-v182strip>
       <div class="v182-strip-label"><span>\uC704: \uCC9C\uAC04(\uAC89\uAE30\uC6B4)</span><span>\uC544\uB798: \uC9C0\uC9C0(\uC18D\uAE30\uC6B4)</span></div>
@@ -19681,12 +20143,12 @@
     </div>
     <div class="v182-map-title">\uB450 \uC0AC\uB78C \uC0AC\uC774 \uC8FC\uACE0\uBC1B\uB294 \uD798 <span>\uC9C1\uAD00 \uC5F0\uACB0\uC120</span></div>
     <div class="v182-board" data-v182board>${rows2}</div>
-    <div class="v182-power" data-v182power data-score="${score}" data-combo="${es5(combo)}">
+    <div class="v182-power" data-v182power data-score="${score}" data-combo="${es6(combo)}">
       <div class="v182-ring" data-v182ring style="background: conic-gradient(#BFFF00 0 ${score}%, rgba(255,255,255,.15) ${score}% 100%)"><div class="v182-ring-in"><span>${score}</span></div></div>
       <div class="v182-power-txt">
-        <div class="v182-power-k">${es5(scoreLabel)}</div>
-        <h4>${es5(title)}</h4>
-        <p>${es5(summary)}</p>
+        <div class="v182-power-k">${es6(scoreLabel)}</div>
+        <h4>${es6(title)}</h4>
+        <p>${es6(summary)}</p>
       </div>
     </div>
   </div>`;
@@ -19708,7 +20170,7 @@
       seenSal.add(x2.label);
       return true;
     });
-    const salChips = salItems.map((x2) => `<span class="v17-s-chip${x2.on ? " hi" : ""}">${es5(x2.label)}</span>`).join("");
+    const salChips = salItems.map((x2) => `<span class="v17-s-chip${x2.on ? " hi" : ""}">${es6(x2.label)}</span>`).join("");
     const order = ["hour", "day", "month", "year"];
     const byKey = Object.fromEntries((sd.pillars || []).map((p3) => [p3.key, p3]));
     const pillarCells = order.map((k2) => {
@@ -19716,31 +20178,31 @@
       if (!p3) {
         return `<button type="button" class="v17-pillar is-empty" data-act="pillar-sheet" data-key="${k2}"><span class="v17-p-label">\uB54C \uAE30\uB465</span><b class="v17-p-char">?</b><em class="v17-p-kor">\uC2DC\uAC04 \uBAA8\uB984</em></button>`;
       }
-      return `<button type="button" class="v17-pillar${p3.isDay ? " me" : ""}" data-act="pillar-sheet" data-key="${k2}"><span class="v17-p-label">${es5(p3.label)}${p3.isDay ? " (\uB098)" : ""}</span><b class="v17-p-char">${es5(p3.stemHanja)}${es5(p3.branchHanja)}</b><em class="v17-p-kor">${es5(p3.stem)}${es5(p3.branch)}</em></button>`;
+      return `<button type="button" class="v17-pillar${p3.isDay ? " me" : ""}" data-act="pillar-sheet" data-key="${k2}"><span class="v17-p-label">${es6(p3.label)}${p3.isDay ? " (\uB098)" : ""}</span><b class="v17-p-char">${es6(p3.stemHanja)}${es6(p3.branchHanja)}</b><em class="v17-p-kor">${es6(p3.stem)}${es6(p3.branch)}</em></button>`;
     }).join("");
     const pillarRows = ["year", "month", "day", "hour"].map((k2) => {
       var _a2;
       const p3 = (_a2 = sd.panels) == null ? void 0 : _a2[k2];
       const names = p3 && !p3.empty ? (p3.rows || []).map((x2) => x2.name).filter(Boolean).join(" \xB7 ") : "\uC2DC\uAC04 \uBAA8\uB984";
-      return `<button type="button" class="v17-taprow" data-act="pillar-sheet" data-key="${k2}"><b>${es5(p3 && !p3.empty ? p3.label : "\uB54C \uAE30\uB465")}</b><span>${es5(names)}</span><i aria-hidden="true">\u203A</i></button>`;
+      return `<button type="button" class="v17-taprow" data-act="pillar-sheet" data-key="${k2}"><b>${es6(p3 && !p3.empty ? p3.label : "\uB54C \uAE30\uB465")}</b><span>${es6(names)}</span><i aria-hidden="true">\u203A</i></button>`;
     }).join("");
     const fitBits = String(((_c = sd.geukguk) == null ? void 0 : _c.fit) || "").split(" \xB7 ").filter(Boolean);
     const dayHanja = `${day.stemHanja || ""}${day.branchHanja || ""}`;
-    const birthLine = es5(birthLabel(st2));
+    const birthLine = es6(birthLabel(st2));
     const radar = radarOf(sd);
     const topAxes = radar.axes.slice().sort((a2, b2) => b2.n - a2.n);
     const strongEl = ((_d = sd.strong) == null ? void 0 : _d.label) ? `${sd.strong.label}` : "";
     const weakEl = ((_e2 = sd.weak) == null ? void 0 : _e2.label) ? `${sd.weak.label}` : "";
     const topbar2 = `<header class="v17-top">
-    <h1 class="v17-top-t">${es5(st2.name || "\uB098")}\uB2D8 \uC0AC\uC8FC \uB9AC\uD3EC\uD2B8</h1>
+    <h1 class="v17-top-t">${es6(st2.name || "\uB098")}\uB2D8 \uC0AC\uC8FC \uB9AC\uD3EC\uD2B8</h1>
     <button type="button" class="v17-topbtn v17-topbtn-gray" data-act="open-edit-me">\uC815\uBCF4 \uC218\uC815</button>
   </header>`;
     const identity = `<section class="v17-card cd1-id" data-v17id>
     <div class="v17-sec-head">
-      <span class="v17-badge b-teal">${es5(dayHanja)} \xB7 ${es5(((_f = r2.character) == null ? void 0 : _f.nickname) || "")}</span>
+      <span class="v17-badge b-teal">${es6(dayHanja)} \xB7 ${es6(((_f = r2.character) == null ? void 0 : _f.nickname) || "")}</span>
       <span class="v17-sec-meta">${birthLine}</span>
     </div>
-    <p class="v17-me-bio">${es5(((_g = r2.character) == null ? void 0 : _g.fact) || "")}</p>
+    <p class="v17-me-bio">${es6(((_g = r2.character) == null ? void 0 : _g.fact) || "")}</p>
     <div class="v17-pillar-grid">${pillarCells}</div>
   </section>`;
     const radarCard = `<section class="v17-card" data-v17radar>
@@ -19751,10 +20213,10 @@
     <div class="v17-radar-wrap">
       ${radarSvg(radar.axes)}
       <div class="v17-radar-legend">
-        ${topAxes.map((a2) => `<div class="v17-leg-row"><span>${es5(a2.label)}</span><b class="leg-${a2.tone}">${a2.n} \xB7 ${es5(a2.status)}</b></div>`).join("")}
+        ${topAxes.map((a2) => `<div class="v17-leg-row"><span>${es6(a2.label)}</span><b class="leg-${a2.tone}">${a2.n} \xB7 ${es6(a2.status)}</b></div>`).join("")}
       </div>
     </div>
-    ${radar.diag ? `<div class="v17-diag"><b>\uD55C \uC904 \uC9C4\uB2E8:</b> ${es5(radar.diag)}</div>` : ""}
+    ${radar.diag ? `<div class="v17-diag"><b>\uD55C \uC904 \uC9C4\uB2E8:</b> ${es6(radar.diag)}</div>` : ""}
   </section>`;
     const sinsalCard = `<section class="v17-card" data-v17sinsal>
     <div class="v17-sec-head">
@@ -19768,19 +20230,19 @@
     const fitFight = `<section class="v17-card" data-v17fitfight>
     <div class="v17-sec-head"><div class="v17-sec-title">\uD575\uC2EC \uAC15\uC810 vs \uC8FC\uC758\uC810</div></div>
     <div class="v17-two-col">
-      <div class="v17-col-card col-good"><div class="v17-col-h">\u{1F4AA} \uC798 \uBA39\uD788\uB294 \uC804\uB7B5</div><div class="v17-col-t">${es5(strategyText)}</div></div>
-      <div class="v17-col-card col-bad"><div class="v17-col-h">\u26A0\uFE0F \uC870\uC2EC\uD560 \uD328\uD134</div><div class="v17-col-t">${es5(cautionText)}</div></div>
+      <div class="v17-col-card col-good"><div class="v17-col-h">\u{1F4AA} \uC798 \uBA39\uD788\uB294 \uC804\uB7B5</div><div class="v17-col-t">${es6(strategyText)}</div></div>
+      <div class="v17-col-card col-bad"><div class="v17-col-h">\u26A0\uFE0F \uC870\uC2EC\uD560 \uD328\uD134</div><div class="v17-col-t">${es6(cautionText)}</div></div>
     </div>
   </section>`;
     const daystemCard = `<section class="v17-card" data-v17daystem>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790</div><div class="v17-sec-meta">${es5(strongEl ? `\uAC15\uD55C \uAE30\uC6B4 \xB7 ${strongEl}` : "")}</div></div>
+    <div class="v17-sec-head"><div class="v17-sec-title">\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790</div><div class="v17-sec-meta">${es6(strongEl ? `\uAC15\uD55C \uAE30\uC6B4 \xB7 ${strongEl}` : "")}</div></div>
     <div class="v17-rows">
       ${row("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", `${sd.stemHanja || ""} ${sd.stem || ""} \xB7 ${elLab3(sd.dayElement)}`)}
       ${row("\uAE30\uC6B4\uC758 \uADF8\uB9BC", `${sd.stemImage || ""}${sd.stemVerb ? ` \u2014 ${sd.stemVerb}` : ""}`)}
       ${row("\uAC89\uC73C\uB85C \uBCF4\uC774\uB294 \uB098", sd.dayPoint)}
       ${row("\uBD80\uC871\uD55C \uAE30\uC6B4", weakEl ? `${weakEl} \uAE30\uC6B4` : "")}
     </div>
-    ${r2.innate ? `<p class="v17-p v17-mt">${es5(r2.innate)}</p>` : ""}
+    ${r2.innate ? `<p class="v17-p v17-mt">${es6(r2.innate)}</p>` : ""}
   </section>`;
     const traitsCard = traitsCardHtml(sd);
     const innerCard = `<section class="v17-card" data-v17inner>
@@ -19801,10 +20263,10 @@
       ${reps.map((x2) => {
       var _a2, _b2;
       return `<div class="v171-life-item" data-life="${x2.key}">
-        <div class="v171-life-head"><span aria-hidden="true">${((_a2 = lifeMeta[x2.key]) == null ? void 0 : _a2.emoji) || ""}</span><span class="v171-life-title">${es5(((_b2 = lifeMeta[x2.key]) == null ? void 0 : _b2.label) || x2.key)}</span></div>
-        <div class="v171-life-headline">${es5(x2.headline)}</div>
-        <p class="v171-life-body">${es5(x2.body)}</p>
-        ${x2.tags.length ? `<div class="v171-life-tags">${x2.tags.map((tg) => `<span class="v17-s-chip">${es5(tg)}</span>`).join("")}</div>` : ""}
+        <div class="v171-life-head"><span aria-hidden="true">${((_a2 = lifeMeta[x2.key]) == null ? void 0 : _a2.emoji) || ""}</span><span class="v171-life-title">${es6(((_b2 = lifeMeta[x2.key]) == null ? void 0 : _b2.label) || x2.key)}</span></div>
+        <div class="v171-life-headline">${es6(x2.headline)}</div>
+        <p class="v171-life-body">${es6(x2.body)}</p>
+        ${x2.tags.length ? `<div class="v171-life-tags">${x2.tags.map((tg) => `<span class="v17-s-chip">${es6(tg)}</span>`).join("")}</div>` : ""}
       </div>`;
     }).join("")}
     </div>
@@ -19959,44 +20421,44 @@
     ${ranked.map((r2) => {
       const on = r2.person.id === person.id;
       const dd = deltaLabel(r2.diff);
-      return `<button type="button" class="v17-rank-item${on ? " active" : ""}" data-act="v15-pick" data-id="${es5(r2.person.id)}" aria-pressed="${on ? "true" : "false"}">
+      return `<button type="button" class="v17-rank-item${on ? " active" : ""}" data-act="v15-pick" data-id="${es6(r2.person.id)}" aria-pressed="${on ? "true" : "false"}">
         <span class="v17-rank-no">${rankMedal(r2.rank)}</span>
         <span class="v17-rank-info">
-          <span class="v17-rank-name">${es5(r2.person.name)}<span>${es5(relationOf(r2.person))}</span></span>
-          <span class="v17-rank-tip">${es5(r2.tip)}</span>
+          <span class="v17-rank-name">${es6(r2.person.name)}<span>${es6(relationOf(r2.person))}</span></span>
+          <span class="v17-rank-tip">${es6(r2.tip)}</span>
         </span>
-        <span class="v17-rank-score"><b>${r2.score}\uC810</b><span class="${dd.cls}">${es5(dd.text)}</span></span>
+        <span class="v17-rank-score"><b>${r2.score}\uC810</b><span class="${dd.cls}">${es6(dd.text)}</span></span>
       </button>`;
     }).join("")}
   </section>`;
     const planCard = `<section class="v17-card" data-v17plan>
     <div class="v17-sec-head">
-      <div class="v17-sec-title">${rank}\uC704 \xB7 ${es5(person.name)}\uB2D8 \uC624\uB298 \uACF5\uB7B5\uBC95</div>
-      <span class="v17-badge b-teal">${es5(rel)} \xB7 ${score}\uC810</span>
+      <div class="v17-sec-title">${rank}\uC704 \xB7 ${es6(person.name)}\uB2D8 \uC624\uB298 \uACF5\uB7B5\uBC95</div>
+      <span class="v17-badge b-teal">${es6(rel)} \xB7 ${score}\uC810</span>
     </div>
     <div class="v17-vs-row">
       <div class="v17-vs-box">
-        <div class="v17-vs-who">\uC624\uB298 ${es5(meName)}</div>
-        <div class="v17-vs-stat">${myScore}\uC810 \xB7 ${es5(((_b = daily.tempA) == null ? void 0 : _b.word) || "")}</div>
-        <div class="v17-vs-desc">${es5(tempHint(daily.tempA))}</div>
+        <div class="v17-vs-who">\uC624\uB298 ${es6(meName)}</div>
+        <div class="v17-vs-stat">${myScore}\uC810 \xB7 ${es6(((_b = daily.tempA) == null ? void 0 : _b.word) || "")}</div>
+        <div class="v17-vs-desc">${es6(tempHint(daily.tempA))}</div>
       </div>
       <div class="v17-vs-box">
-        <div class="v17-vs-who">\uC624\uB298 ${es5(person.name)}</div>
-        <div class="v17-vs-stat">${theirScore}\uC810 \xB7 ${es5(((_c = daily.tempB) == null ? void 0 : _c.word) || "")}</div>
-        <div class="v17-vs-desc">${es5(tempHint(daily.tempB))}</div>
+        <div class="v17-vs-who">\uC624\uB298 ${es6(person.name)}</div>
+        <div class="v17-vs-stat">${theirScore}\uC810 \xB7 ${es6(((_c = daily.tempB) == null ? void 0 : _c.word) || "")}</div>
+        <div class="v17-vs-desc">${es6(tempHint(daily.tempB))}</div>
       </div>
     </div>
     <div class="v17-sec-title v17-sub-title">\u{1F4AC} \uC624\uB298 \uBC14\uB85C \uBCF4\uB0B4\uAE30 \uC88B\uC740 \uD1A1</div>
     <div class="v17-talk-box">
-      <div class="v17-talk-text">\u201C${es5(daily.opener || "")}\u201D</div>
-      <button type="button" class="v17-copy-btn" data-act="copy-opener" data-text="${es5(daily.opener || "")}">\uBCF5\uC0AC</button>
+      <div class="v17-talk-text">\u201C${es6(daily.opener || "")}\u201D</div>
+      <button type="button" class="v17-copy-btn" data-act="copy-opener" data-text="${es6(daily.opener || "")}">\uBCF5\uC0AC</button>
     </div>
     <div class="v17-pair-grid">
-      <div class="v17-pair-box"><div class="v17-pair-k">\u{1F37D}\uFE0F \uAC19\uC774 \uBA39\uC744 \uBA54\uB274</div><div class="v17-pair-v">${es5(food)}</div></div>
-      <div class="v17-pair-box"><div class="v17-pair-k">\u{1F6B6} \uCD94\uCC9C \uD65C\uB3D9</div><div class="v17-pair-v">${es5(daily.place || "")}</div></div>
+      <div class="v17-pair-box"><div class="v17-pair-k">\u{1F37D}\uFE0F \uAC19\uC774 \uBA39\uC744 \uBA54\uB274</div><div class="v17-pair-v">${es6(food)}</div></div>
+      <div class="v17-pair-box"><div class="v17-pair-k">\u{1F6B6} \uCD94\uCC9C \uD65C\uB3D9</div><div class="v17-pair-v">${es6(daily.place || "")}</div></div>
     </div>
-    <div class="v17-warn">\u{1F6AB} \uC624\uB298 \uD53C\uD560 \uB9D0: \u201C${es5(daily.avoidText || "")}\u201D</div>
-    ${daily.caution ? `<div class="v17-warn-why">\u2192 ${es5(daily.caution)}</div>` : ""}
+    <div class="v17-warn">\u{1F6AB} \uC624\uB298 \uD53C\uD560 \uB9D0: \u201C${es6(daily.avoidText || "")}\u201D</div>
+    ${daily.caution ? `<div class="v17-warn-why">\u2192 ${es6(daily.caution)}</div>` : ""}
   </section>`;
     const moreLink = `<button type="button" class="v17-more-link" data-act="v15-seg" data-seg="base"><span>\uD3C9\uC0DD \uAE30\uBCF8 \uAD81\uD569 \uB9AC\uD3EC\uD2B8 \uC804\uCCB4 \uBCF4\uAE30 (${pair2.score}\uC810)</span><span class="v17-chev" aria-hidden="true">\u203A</span></button>`;
     const manage = `<button type="button" class="v17-useok" data-act="v15-pair-sheet">\uC0AC\uB78C \xB7 \uAD00\uACC4 \uAD00\uB9AC (\uAD00\uACC4 \uBC14\uAFB8\uAE30 \xB7 \uC218\uC815 \xB7 \uC0AD\uC81C) <span aria-hidden="true">\u203A</span></button>`;
@@ -20004,12 +20466,12 @@
     const sitCard = `<section class="v17-card" data-v172sits data-tone="${sits.tone}" data-combo="${sits.combo}">
     <div class="v17-sec-head">
       <div class="v17-sec-title">\uC0C1\uD669\uBCC4 \uCF00\uBBF8</div>
-      <div class="v17-sec-meta">${es5(sits.rel)} \xB7 ${es5(sits.comboTag)}</div>
+      <div class="v17-sec-meta">${es6(sits.rel)} \xB7 ${es6(sits.comboTag)}</div>
     </div>
     <div class="v172-sits">
-      ${sits.rows.map((r2) => `<div class="v172-sit" role="button" tabindex="0" data-act="v17-sit" data-sit="${r2.key}" data-pid="${es5(person.id)}" aria-label="${es5(r2.title)} \uC0C1\uD669 \uC790\uC138\uD788 \uBCF4\uAE30">
-        <div class="v172-sit-k"><i aria-hidden="true">${r2.icon}</i><span>${es5(r2.title)}</span></div>
-        <div class="v172-sit-t">${es5(r2.text)}</div>
+      ${sits.rows.map((r2) => `<div class="v172-sit" role="button" tabindex="0" data-act="v17-sit" data-sit="${r2.key}" data-pid="${es6(person.id)}" aria-label="${es6(r2.title)} \uC0C1\uD669 \uC790\uC138\uD788 \uBCF4\uAE30">
+        <div class="v172-sit-k"><i aria-hidden="true">${r2.icon}</i><span>${es6(r2.title)}</span></div>
+        <div class="v172-sit-t">${es6(r2.text)}</div>
         <span class="v172-sit-go" aria-hidden="true">\u203A</span>
       </div>`).join("")}
     </div>
@@ -20077,28 +20539,28 @@
   </header>`;
     const hero = `<section class="v17-card v17-hero cd1-hero cd1-hero-base" data-v17base data-cd1hero="base">
     <div class="v17-sec-head">
-      <span class="v17-badge b-teal">${es5(meName)} \xD7 ${es5(b2.name)}</span>
-      <span class="v17-sec-meta">${es5(rel)} \xB7 \uAE30\uBCF8 \uAD81\uD569</span>
+      <span class="v17-badge b-teal">${es6(meName)} \xD7 ${es6(b2.name)}</span>
+      <span class="v17-sec-meta">${es6(rel)} \xB7 \uAE30\uBCF8 \uAD81\uD569</span>
     </div>
     <div class="v17-hero-row">
       <div class="v17-score-big"><span class="v17-score-num">${pair2.score}</span><small>\uC810</small></div>
-      <span class="v17-badge b-teal">${es5(pair2.band.label)}</span>
+      <span class="v17-badge b-teal">${es6(pair2.band.label)}</span>
     </div>
     ${ledScoreHtml(pair2.score, "base")}
-    <div class="v17-verdict">${es5(pair2.nickname || pair2.band.label)}</div>
-    <div class="v17-verdict-sub">${es5(pair2.band.line || "")}</div>
-    <div class="v17-chips v17-mt">${tags2.map((t2) => `<span class="v17-s-chip">#${es5(t2)}</span>`).join("")}</div>
+    <div class="v17-verdict">${es6(pair2.nickname || pair2.band.label)}</div>
+    <div class="v17-verdict-sub">${es6(pair2.band.line || "")}</div>
+    <div class="v17-chips v17-mt">${tags2.map((t2) => `<span class="v17-s-chip">#${es6(t2)}</span>`).join("")}</div>
   </section>`;
     const usCard = `<section class="v17-card" data-v17us>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uC6B0\uB9AC \uCF00\uBBF8</div>${(voice == null ? void 0 : voice.tag) ? `<div class="v17-sec-meta">${es5(voice.tag)}</div>` : ""}</div>
-    <div class="v17-quote">${es5((voice == null ? void 0 : voice.nickname) || "")}</div>
-    ${(voice == null ? void 0 : voice.fact) ? `<p class="v17-p v17-mt">${es5(voice.fact)}</p>` : ""}
+    <div class="v17-sec-head"><div class="v17-sec-title">\uC6B0\uB9AC \uCF00\uBBF8</div>${(voice == null ? void 0 : voice.tag) ? `<div class="v17-sec-meta">${es6(voice.tag)}</div>` : ""}</div>
+    <div class="v17-quote">${es6((voice == null ? void 0 : voice.nickname) || "")}</div>
+    ${(voice == null ? void 0 : voice.fact) ? `<p class="v17-p v17-mt">${es6(voice.fact)}</p>` : ""}
   </section>`;
     const fitFight = `<section class="v17-card" data-v17basefit>
     <div class="v17-sec-head"><div class="v17-sec-title">\uC798 \uB9DE\uB294 \uC810 \xB7 \uBD80\uB52A\uD788\uB294 \uC810</div></div>
     <div class="v17-two-col">
-      <div class="v17-col-card col-good"><div class="v17-col-h">\uC798 \uB9DE\uB294 \uC810</div><div class="v17-col-t">${es5(clip(fitText, 90))}</div></div>
-      <div class="v17-col-card col-bad"><div class="v17-col-h">\uBD80\uB52A\uD788\uB294 \uC810</div><div class="v17-col-t">${es5(clip(fightPoint, 90))}</div></div>
+      <div class="v17-col-card col-good"><div class="v17-col-h">\uC798 \uB9DE\uB294 \uC810</div><div class="v17-col-t">${es6(clip(fitText, 90))}</div></div>
+      <div class="v17-col-card col-bad"><div class="v17-col-h">\uBD80\uB52A\uD788\uB294 \uC810</div><div class="v17-col-t">${es6(clip(fightPoint, 90))}</div></div>
     </div>
   </section>`;
     const remedy = `<section class="v17-card" data-v17remedy>
@@ -20106,9 +20568,9 @@
     <div class="v17-rows">${remRows.map(([k2, val]) => row(k2, val)).join("")}</div>
   </section>`;
     const sajuCard = `<section class="v17-card" data-v17basesaju>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div><div class="v17-sec-meta">${es5(pairBadge(pair2).label)} \xB7 ${es5(meName)} \xD7 ${es5(b2.name)}</div></div>
+    <div class="v17-sec-head"><div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div><div class="v17-sec-meta">${es6(pairBadge(pair2).label)} \xB7 ${es6(meName)} \xD7 ${es6(b2.name)}</div></div>
     ${pairNodeBoardHtml(a2, b2, pair2, { context: "base", score: pair2.score, scoreLabel: "\uAE30\uBCF8 \uAD81\uD569 \uC810\uC218" })}
-    <p class="v17-p v17-p-sm v17-mt">${es5(saju.lead)}</p>
+    <p class="v17-p v17-p-sm v17-mt">${es6(saju.lead)}</p>
     <div class="v17-rows v17-mt">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>
     <div class="v17-sub-k v17-mt">\uB450 \uC0AC\uB78C \uC0AC\uC774</div>
     <div class="v17-rows">
@@ -20116,7 +20578,7 @@
       ${fill2.length ? row("\uC11C\uB85C \uCC44\uC6CC\uC8FC\uB294 \uC790\uB9AC", fill2.join(" ")) : ""}
       ${(voice == null ? void 0 : voice.fact) ? row("\uC774 \uC0AC\uC774 \uD55C \uAC00\uC9C0", voice.fact) : ""}
     </div>
-    ${(meet == null ? void 0 : meet.line) ? `<p class="v17-p v17-p-sm v17-mt">${es5(meet.line)}</p>` : ""}
+    ${(meet == null ? void 0 : meet.line) ? `<p class="v17-p v17-p-sm v17-mt">${es6(meet.line)}</p>` : ""}
   </section>`;
     const scoreCard = `<section class="v17-card" data-v17basescore>
     <div class="v17-sec-head"><div class="v17-sec-title">\uC810\uC218 \uAD6C\uC131</div></div>
@@ -20126,19 +20588,19 @@
       ${row("\uAE30\uC6B4", pair2.elementLine || "")}
       ${row("\uC624\uB298 \uC131\uD5A5", `\uC0C1\uB300\uB294 \uB0B4\uAC8C ${godPlain(pair2.tenGod || "")}`)}
     </div>
-    <div class="v17-sub-k v17-mt">\uAE30\uC6B4\uC758 \uACB0 \xB7 \uB098 vs ${es5(b2.name)}</div>
+    <div class="v17-sub-k v17-mt">\uAE30\uC6B4\uC758 \uACB0 \xB7 \uB098 vs ${es6(b2.name)}</div>
     <div class="v17-twobars">${pairBaseBar(v3)}</div>
-    <p class="v17-note v17-mt">\uAC01 \uAE30\uC6B4\uC758 \uAC1C\uC218\uB97C \uB098\uC640 ${es5(b2.name)} \uC21C\uC11C\uB85C \uB098\uB780\uD788 \uBE44\uAD50\uD588\uC5B4\uC694</p>
+    <p class="v17-note v17-mt">\uAC01 \uAE30\uC6B4\uC758 \uAC1C\uC218\uB97C \uB098\uC640 ${es6(b2.name)} \uC21C\uC11C\uB85C \uB098\uB780\uD788 \uBE44\uAD50\uD588\uC5B4\uC694</p>
   </section>`;
     const tipsCard = `<section class="v17-card" data-v17basetips>
     <div class="v17-sec-head"><div class="v17-sec-title">\uC624\uB298 \uC77C\uC0C1\uD301 \xB7 \uD558\uB8E8 4\uC7A5\uBA74</div></div>
-    <div class="v17-taprows">${basicDeck.map((x2) => `<div class="v17-taprow"><b>${es5(x2.title)}</b><span>${es5(x2.sub || x2.mid || "")}</span></div>`).join("")}</div>
-    <div class="v17-sub-k v17-mt">${es5(familyMetaOf(rel).heading || "\uB458 \uC0AC\uC774 \uC18D\uC0AC\uC815")} 6\uAC00\uC9C0</div>
-    <div class="v17-taprows">${detailDeck.map((x2) => `<div class="v17-taprow"><b>${es5(x2.title)}</b><span>${es5(x2.teaser)}</span></div>`).join("")}</div>
+    <div class="v17-taprows">${basicDeck.map((x2) => `<div class="v17-taprow"><b>${es6(x2.title)}</b><span>${es6(x2.sub || x2.mid || "")}</span></div>`).join("")}</div>
+    <div class="v17-sub-k v17-mt">${es6(familyMetaOf(rel).heading || "\uB458 \uC0AC\uC774 \uC18D\uC0AC\uC815")} 6\uAC00\uC9C0</div>
+    <div class="v17-taprows">${detailDeck.map((x2) => `<div class="v17-taprow"><b>${es6(x2.title)}</b><span>${es6(x2.teaser)}</span></div>`).join("")}</div>
   </section>`;
     const storyCard = `<section class="v17-card" data-v17basestory>
     <div class="v17-sec-head"><div class="v17-sec-title">\uC624\uB298 \uB458 \uC0AC\uC774 \uD558\uB8E8 \uC774\uC57C\uAE30</div></div>
-    <p class="v17-p">${es5(story)}</p>
+    <p class="v17-p">${es6(story)}</p>
   </section>`;
     const backLink = `<button type="button" class="v17-more-link" data-act="v15-seg" data-seg="today"><span>\u2039 \uC624\uB298 \uC778\uB9E5 \uC21C\uC704\uB85C \uB3CC\uC544\uAC00\uAE30</span><span class="v17-chev" aria-hidden="true">\u203A</span></button>`;
     return `${top}
@@ -20172,7 +20634,7 @@
       const nb = ((_b = b2.elementCount) == null ? void 0 : _b[e2]) || 0;
       const col = GOD_LINE[e2] || "#0d9488";
       return `<div class="v17-two-bar">
-      <b>${es5(elLab3(e2))}</b>
+      <b>${es6(elLab3(e2))}</b>
       <span class="v17-bar"><i style="width:${na ? Math.max(6, Math.round(na / maxBoth * 100)) : 0}%;background:${col}"></i></span>
       <span class="v17-barn">${na}</span>
       <span class="v17-barn">${nb}</span>
@@ -20224,43 +20686,43 @@
       const side = r2.delta < 0 ? "right:50%" : "left:50%";
       return `<div class="v173-dbar" data-v173bar data-delta="${r2.delta}" aria-hidden="true"><i class="${whyDeltaCls(r2.delta)}" style="${side};width:${w2}%"></i></div>`;
     };
-    return `<h2>${t2.emoji} ${es5(t2.label)}</h2>
+    return `<h2>${t2.emoji} ${es6(t2.label)}</h2>
     <p class="sub">\uC624\uB298\uC758 \uD14C\uB9C8 \uC6B4\uC138 \xB7 6\uAC00\uC9C0 \uC8FC\uC81C\uB85C \uB530\uB85C \uBCF4\uAE30</p>
     <div class="v172-hero" style="--tc:${t2.color};--tbg:${themeBgTint(t2.score)}">
       <div class="v172-hero-top">
         <span class="v172-score">${t2.score}<small>\uC810</small></span>
-        <span class="v172-badge">${es5(t2.state)}</span>
+        <span class="v172-badge">${es6(t2.state)}</span>
       </div>
       <div class="v172-bar"><i style="width:${Math.max(6, t2.score)}%"></i></div>
-      <p class="v172-line">${es5(t2.advice)}</p>
+      <p class="v172-line">${es6(t2.advice)}</p>
     </div>
     <div class="pd-b" data-v172why>
       <div class="pd-k">\uC65C \uC774 \uC810\uC218\uC778\uC9C0</div>
-      <p class="pd-p">${es5(t2.why.lead)}</p>
+      <p class="pd-p">${es6(t2.why.lead)}</p>
       <div class="v172-why">
         ${t2.why.rows.map((r2) => `<div class="v172-why-row" data-why="${r2.key}">
-          <div class="v172-why-head"><span class="v172-why-k">${es5(r2.k)}${r2.kSub ? ` <em class="v173-ksub">${es5(r2.kSub)}</em>` : ""}</span><em class="v172-delta ${whyDeltaCls(r2.delta)}">${whyDeltaNum(r2.delta)}</em></div>
+          <div class="v172-why-head"><span class="v172-why-k">${es6(r2.k)}${r2.kSub ? ` <em class="v173-ksub">${es6(r2.kSub)}</em>` : ""}</span><em class="v172-delta ${whyDeltaCls(r2.delta)}">${whyDeltaNum(r2.delta)}</em></div>
           ${barOf(r2)}
-          <div class="v172-why-t">${es5(r2.text)}</div>
+          <div class="v172-why-t">${es6(r2.text)}</div>
         </div>`).join("")}
       </div>
-      <div class="v172-sum">${es5(t2.why.sumText)}</div>
-      ${t2.why.clampNote ? `<p class="v172-note">${es5(t2.why.clampNote)}</p>` : ""}
-      <p class="v172-note v173-hint-sheet">${es5(PILLAR_HINT)}</p>
+      <div class="v172-sum">${es6(t2.why.sumText)}</div>
+      ${t2.why.clampNote ? `<p class="v172-note">${es6(t2.why.clampNote)}</p>` : ""}
+      <p class="v172-note v173-hint-sheet">${es6(PILLAR_HINT)}</p>
     </div>
     <div class="pd-b" data-v172do>
       <div class="pd-k">\uC624\uB298 \uD574 \uBCFC \uAC83</div>
-      <ul class="v172-do">${(t2.do || []).map((x2) => `<li>${es5(x2)}</li>`).join("")}</ul>
+      <ul class="v172-do">${(t2.do || []).map((x2) => `<li>${es6(x2)}</li>`).join("")}</ul>
     </div>
     <div class="pd-b" data-v172avoid>
       <div class="pd-k">\uD53C\uD560 \uAC83</div>
-      <p class="v172-avoid">${es5(t2.avoid)}</p>
+      <p class="v172-avoid">${es6(t2.avoid)}</p>
     </div>
     <div class="pd-b" data-v172time>
       <div class="pd-k">\uC798 \uD1B5\uD558\uB294 \uC2DC\uAC04 \xB7 \uC791\uC740 \uD301</div>
-      <div class="v172-time"><b>${es5(t2.timeRange)}</b><span>${es5(t2.timeLabel)}</span></div>
-      <p class="pd-p">${es5(t2.timeText)}</p>
-      <p class="pd-p v172-tip">${es5(t2.tip)}</p>
+      <div class="v172-time"><b>${es6(t2.timeRange)}</b><span>${es6(t2.timeLabel)}</span></div>
+      <p class="pd-p">${es6(t2.timeText)}</p>
+      <p class="pd-p v172-tip">${es6(t2.tip)}</p>
     </div>
     ${sheetClose}`;
   }
@@ -20270,36 +20732,36 @@
     const me2 = (app2 == null ? void 0 : app2.me) || (pair2 == null ? void 0 : pair2.a) || {};
     const other = { ...person || (pair2 == null ? void 0 : pair2.b) || {}, name: s2.name };
     const todayScore2 = Number(s2.todayScore) || Number(pair2 == null ? void 0 : pair2.todayScore) || Number(pair2 == null ? void 0 : pair2.score) || 0;
-    return `<h2>${s2.icon} ${es5(s2.title)}</h2>
-    <p class="sub">${es5(s2.rel)} \xB7 ${es5(s2.name)}\uB2D8 \xB7 \uC624\uB298\uC758 \uCF00\uBBF8</p>
-    <p class="v172-sit-line" data-v172head>${es5(s2.headline)}</p>
-    ${s2.bandLine ? `<p class="v172-sit-sub">${es5(s2.bandLine)}</p>` : ""}
+    return `<h2>${s2.icon} ${es6(s2.title)}</h2>
+    <p class="sub">${es6(s2.rel)} \xB7 ${es6(s2.name)}\uB2D8 \xB7 \uC624\uB298\uC758 \uCF00\uBBF8</p>
+    <p class="v172-sit-line" data-v172head>${es6(s2.headline)}</p>
+    ${s2.bandLine ? `<p class="v172-sit-sub">${es6(s2.bandLine)}</p>` : ""}
     <div class="pd-b" data-v172why>
       <div class="pd-k">\uC65C \uC774\uB7F0\uC9C0</div>
-      <p class="pd-p">${es5(s2.why.lead)}</p>
+      <p class="pd-p">${es6(s2.why.lead)}</p>
       <div class="v182-sitviz" data-v182viz>
         ${pairNodeBoardHtml(me2, other, pair2, { context: "sheet", score: todayScore2, scoreLabel: "\uC624\uB298 \uCF00\uBBF8 \uC810\uC218" })}
       </div>
       <div class="v172-why">
         ${s2.why.rows.map((r2) => `<div class="v172-why-row" data-why="${r2.key}">
-          <div class="v172-why-head"><span class="v172-why-k">${es5(r2.k)}</span></div>
-          <div class="v172-why-t">${es5(r2.text)}</div>
+          <div class="v172-why-head"><span class="v172-why-k">${es6(r2.k)}</span></div>
+          <div class="v172-why-t">${es6(r2.text)}</div>
         </div>`).join("")}
       </div>
     </div>
     <div class="pd-b" data-v172talk>
       <div class="pd-k">\uC774\uB7F4 \uB54C \uAC74\uB12C \uB9D0</div>
       <div class="v17-talk-box">
-        <div class="v17-talk-text">\u201C${es5(s2.talk)}\u201D</div>
-        <button type="button" class="v17-copy-btn" data-act="copy-opener" data-kind="sit" data-text="${es5(s2.talk)}">\uBCF5\uC0AC</button>
+        <div class="v17-talk-text">\u201C${es6(s2.talk)}\u201D</div>
+        <button type="button" class="v17-copy-btn" data-act="copy-opener" data-kind="sit" data-text="${es6(s2.talk)}">\uBCF5\uC0AC</button>
       </div>
       <p class="v172-note">\uADF8\uB300\uB85C \uBCF4\uB0B4\uB3C4 \uB418\uACE0, \uB9D0\uD22C\uB9CC \uC0B4\uC9DD \uBC14\uAFD4 \uBCF4\uB0B4\uB3C4 \uC88B\uC544\uC694.</p>
     </div>
     <div class="pd-b" data-v172act>
       <div class="pd-k">\uD53C\uD560 \uB9D0 \xB7 \uBC14\uB85C \uD560 \uD589\uB3D9</div>
       <div class="pd-rows">
-        <div class="pd-row"><span class="pd-rk">\uD53C\uD560 \uB9D0</span><span class="pd-rv">${es5(s2.avoid)}</span></div>
-        <div class="pd-row"><span class="pd-rk">\uBC14\uB85C \uD560 \uD589\uB3D9</span><span class="pd-rv">${es5(s2.act)}</span></div>
+        <div class="pd-row"><span class="pd-rk">\uD53C\uD560 \uB9D0</span><span class="pd-rv">${es6(s2.avoid)}</span></div>
+        <div class="pd-row"><span class="pd-rk">\uBC14\uB85C \uD560 \uD589\uB3D9</span><span class="pd-rv">${es6(s2.act)}</span></div>
       </div>
     </div>
     ${sheetClose}`;
@@ -20324,16 +20786,16 @@
       var _a2, _b;
       const score = (_b = (_a2 = app2.scores) == null ? void 0 : _a2[p3.id]) == null ? void 0 : _b.score;
       const on = p3.id === curId;
-      return `<div class="v15-pm-row${on ? " on" : ""}" data-pm-id="${es5(p3.id)}">
-      <button type="button" class="v15-pm-pick" data-act="v15-pick-person" data-id="${es5(p3.id)}" aria-label="${es5(p3.name)} \uCF00\uBBF8 \uBCF4\uAE30">
-        <span class="v15-ava" style="background:${EL_BG2[p3.dayElement] || "#eef2f1"}">${es5(initials(p3.name))}</span>
-        <span class="v15-pinfo"><b>${es5(p3.name)}${on ? " \xB7 \uBCF4\uACE0 \uC788\uB294 \uC911" : ""}</b><span>${es5(birthLabel(p3.raw || p3))} \xB7 \uC624\uB298 ${score != null ? score : "\u2013"}\uC810</span></span>
+      return `<div class="v15-pm-row${on ? " on" : ""}" data-pm-id="${es6(p3.id)}">
+      <button type="button" class="v15-pm-pick" data-act="v15-pick-person" data-id="${es6(p3.id)}" aria-label="${es6(p3.name)} \uCF00\uBBF8 \uBCF4\uAE30">
+        <span class="v15-ava" style="background:${EL_BG2[p3.dayElement] || "#eef2f1"}">${es6(initials(p3.name))}</span>
+        <span class="v15-pinfo"><b>${es6(p3.name)}${on ? " \xB7 \uBCF4\uACE0 \uC788\uB294 \uC911" : ""}</b><span>${es6(birthLabel(p3.raw || p3))} \xB7 \uC624\uB298 ${score != null ? score : "\u2013"}\uC810</span></span>
         <span class="v15-pm-go" aria-hidden="true">\u203A</span>
       </button>
       <div class="v15-pm-tools">
-        ${relationSelectHtml({ value: relationOf(p3), act: "rel-change", idData: es5(p3.id), cls: "v15-select v15-select-sm", aria: `${p3.name} \uAD00\uACC4 \uBC14\uAFB8\uAE30` })}
-        <button type="button" class="v15-iconbtn" data-act="open-edit-person" data-id="${es5(p3.id)}">\uC218\uC815</button>
-        <button type="button" class="v15-iconbtn danger" data-act="v15-remove-person" data-id="${es5(p3.id)}">\uC0AD\uC81C</button>
+        ${relationSelectHtml({ value: relationOf(p3), act: "rel-change", idData: es6(p3.id), cls: "v15-select v15-select-sm", aria: `${p3.name} \uAD00\uACC4 \uBC14\uAFB8\uAE30` })}
+        <button type="button" class="v15-iconbtn" data-act="open-edit-person" data-id="${es6(p3.id)}">\uC218\uC815</button>
+        <button type="button" class="v15-iconbtn danger" data-act="v15-remove-person" data-id="${es6(p3.id)}">\uC0AD\uC81C</button>
       </div>
     </div>`;
     }).join("");
@@ -20357,31 +20819,31 @@
   }
 
   // src/ui/paperDetail.js
-  var es6 = (t2) => esc(safe(t2));
+  var es7 = (t2) => esc(safe(t2));
   var elLab4 = (e2) => ELEMENT_LABEL[e2] || e2 || "";
   var EL_LINE2 = { \uBAA9: "#65a30d", \uD654: "#ef4444", \uD1A0: "#d97706", \uAE08: "#a8a29e", \uC218: "#38bdf8" };
-  var block = (label, inner, style = "") => `<div class="pd-b"${style ? ` style="${style}"` : ""}>` + (label ? `<div class="pd-k">${es6(label)}</div>` : "") + inner + "</div>";
-  var v2 = (t2, cls = "") => `<div class="pd-v${cls ? ` ${cls}` : ""}">${es6(t2)}</div>`;
-  var p2 = (t2, dim = false) => t2 ? `<p class="pd-p${dim ? " dim" : ""}">${es6(t2)}</p>` : "";
-  var q2 = (t2) => t2 ? `<p class="pd-q">\u201C${es6(t2)}\u201D</p>` : "";
+  var block = (label, inner, style = "") => `<div class="pd-b"${style ? ` style="${style}"` : ""}>` + (label ? `<div class="pd-k">${es7(label)}</div>` : "") + inner + "</div>";
+  var v2 = (t2, cls = "") => `<div class="pd-v${cls ? ` ${cls}` : ""}">${es7(t2)}</div>`;
+  var p2 = (t2, dim = false) => t2 ? `<p class="pd-p${dim ? " dim" : ""}">${es7(t2)}</p>` : "";
+  var q2 = (t2) => t2 ? `<p class="pd-q">\u201C${es7(t2)}\u201D</p>` : "";
   var rows = (items) => {
     const list2 = (items || []).filter((x2) => x2 && x2[0] && x2[1]);
     if (!list2.length) return "";
-    return `<div class="pd-rows">${list2.map(([k2, val]) => `<div class="pd-row"><span class="pd-rk">${es6(k2)}</span><span class="pd-rv">${es6(val)}</span></div>`).join("")}</div>`;
+    return `<div class="pd-rows">${list2.map(([k2, val]) => `<div class="pd-row"><span class="pd-rk">${es7(k2)}</span><span class="pd-rv">${es7(val)}</span></div>`).join("")}</div>`;
   };
   var list = (items) => {
     const l2 = (items || []).filter(Boolean);
-    return l2.length ? `<ul class="pd-list">${l2.map((t2) => `<li>${es6(t2)}</li>`).join("")}</ul>` : "";
+    return l2.length ? `<ul class="pd-list">${l2.map((t2) => `<li>${es7(t2)}</li>`).join("")}</ul>` : "";
   };
   var tags = (items) => {
     const l2 = (items || []).filter(Boolean);
-    return l2.length ? `<div class="pd-tags">${l2.map((t2) => `<span class="pt-chip">${es6(t2)}</span>`).join("")}</div>` : "";
+    return l2.length ? `<div class="pd-tags">${l2.map((t2) => `<span class="pt-chip">${es7(t2)}</span>`).join("")}</div>` : "";
   };
-  var hand2 = (t2) => t2 ? `<span class="pd-hand">${es6(t2)}</span>` : "";
+  var hand2 = (t2) => t2 ? `<span class="pd-hand">${es7(t2)}</span>` : "";
   var close = '<button type="button" class="btn ghost mt8" data-act="close-sheet">\uB2EB\uAE30</button>';
   var bars = (items) => {
     const max = Math.max(1, ...items.map((x2) => x2.n));
-    return `<div class="pd-bars">${items.map((x2) => `<div class="pd-bar"><b>${es6(x2.k)}</b><i style="width:${x2.n ? Math.round(8 + x2.n / max * 68) : 4}px;background:${x2.n ? x2.color || "#a8a29e" : "#d6d3d1"}"></i><span>${x2.n}${x2.note ? ` \xB7 ${es6(x2.note)}` : ""}</span></div>`).join("")}</div>`;
+    return `<div class="pd-bars">${items.map((x2) => `<div class="pd-bar"><b>${es7(x2.k)}</b><i style="width:${x2.n ? Math.round(8 + x2.n / max * 68) : 4}px;background:${x2.n ? x2.color || "#a8a29e" : "#d6d3d1"}"></i><span>${x2.n}${x2.note ? ` \xB7 ${es7(x2.note)}` : ""}</span></div>`).join("")}</div>`;
   };
   var decMark6 = (code) => ({ O: "\u25CB", X: "\xD7", "\u25B3": "\u25B3" })[code] || code || "";
   var item = (h2, ch, k2) => {
@@ -20389,7 +20851,7 @@
     return ((_b = (_a = ((h2 == null ? void 0 : h2.chapters) || []).find((c2) => c2.key === ch)) == null ? void 0 : _a.items) == null ? void 0 : _b.find((i2) => i2.key === k2)) || {};
   };
   var whyBlock = (text) => text ? block("\uC0AC\uC8FC \uD480\uC774", p2(text), "background:#f7fbf2") : "";
-  var whyLine = (text) => text ? `<p class="pd-why"><b>\uC0AC\uC8FC\uB85C \uBCF4\uBA74</b> ${es6(text)}</p>` : "";
+  var whyLine = (text) => text ? `<p class="pd-why"><b>\uC0AC\uC8FC\uB85C \uBCF4\uBA74</b> ${es7(text)}</p>` : "";
   var elCount2 = (sd, e2) => {
     var _a, _b;
     return Number((_b = (_a = ((sd == null ? void 0 : sd.bars) || []).find((b2) => b2.e === e2)) == null ? void 0 : _a.n) != null ? _b : 0);
@@ -20416,7 +20878,7 @@
     const tBranchEl = elLab4(t2 == null ? void 0 : t2.branchElement);
     const dayName = `${day.stem || ""}${day.branch || ""}`;
     return `<h2>\uC624\uB298\uC758 \uAE30\uC6B4</h2>
-    <p class="sub">${es6(h2.dateLabel)} \xB7 ${es6(h2.iljinLabel)} \xB7 ${es6(h2.elementLabel || `${tStemEl} \uAE30\uC6B4`)}</p>
+    <p class="sub">${es7(h2.dateLabel)} \xB7 ${es7(h2.iljinLabel)} \xB7 ${es7(h2.elementLabel || `${tStemEl} \uAE30\uC6B4`)}</p>
     ${hand2(`${h2.tierWord} \xB7 ${h2.score}\uC810 \xB7 ${decMark6(dec.code)} ${dec.label || ""}`)}
     ${block("\uC624\uB298 \uD55C \uC904", v2(h2.summary.headline || h2.summary.line) + p2(h2.summary.line) + p2(f2.elementLine, true))}
     ${block("\uC624\uB298\uC758 \uAE30\uC6B4\uC774 \uD558\uB294 \uC77C", v2(`${tStemEl} \xB7 ${(t2 == null ? void 0 : t2.stem) || ""}${(t2 == null ? void 0 : t2.branch) || ""}\uC77C`) + p2(f2.elementImage) + p2(`\uC704 \uAE00\uC790 ${t2 == null ? void 0 : t2.stem}(${tStemEl})${josaPart3(tStemEl, "\uC740", "\uB294")} \uC624\uB298\uC758 \uAC89, \uC544\uB798 \uAE00\uC790 ${t2 == null ? void 0 : t2.branch}(${tBranchEl})${josaPart3(tBranchEl, "\uC740", "\uB294")} \uC18D\uC774\uC5D0\uC694. \uC774 \uB450 \uAE00\uC790\uAC00 \uB0B4 \uB0A0 \uAE30\uB465 ${dayName}${josaPart3(dayName, "\uACFC", "\uC640")} \uB9CC\uB098 \uC624\uB298 \uD558\uB8E8\uC758 \uACF5\uAE30\uAC00 \uB9CC\uB4E4\uC5B4\uC838\uC694.`))}
@@ -20437,7 +20899,7 @@
     const h2 = app2.todayHub;
     const pts = f2.points || [];
     return `<h2>\uBD84\uC57C\uBCC4 \uC6B4\uC138</h2>
-    <p class="sub">${es6(h2.dateLabel)} \xB7 ${es6(f2.tierLabel || h2.tierWord)} \xB7 ${h2.score}\uC810</p>
+    <p class="sub">${es7(h2.dateLabel)} \xB7 ${es7(f2.tierLabel || h2.tierWord)} \xB7 ${h2.score}\uC810</p>
     ${hand2(`${f2.relationLabel || "\uC624\uB298"} \xB7 \uBD84\uC57C\uB9C8\uB2E4 \uCC59\uAE38 \uAC83 \uD558\uB098\uC529`)}
     ${pts.map((x2) => block(x2.k, p2(x2.v))).join("")}
     ${close}`;
@@ -20453,7 +20915,7 @@
     const sd = app2.sajuDetail;
     const t2 = app2.today || {};
     return `<h2>\uC624\uB298 \uC870\uC2EC\uD560 \uAC83</h2>
-    <p class="sub">${es6(h2.dateLabel)} \xB7 ${es6(dec.label)} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0</p>
+    <p class="sub">${es7(h2.dateLabel)} \xB7 ${es7(dec.label)} \uCABD\uC73C\uB85C \uAE30\uC6B4 \uB0A0</p>
     ${hand2("\uC774 \uD558\uB098\uB9CC \uD53C\uD558\uBA74 \uD558\uB8E8\uAC00 \uD3B8\uD574\uC838\uC694")}
     ${block("\uD53C\uD560 \uC2E4\uC218", v2(h2.summary.mistake) + p2(`\uC624\uB298\uC740 '${dec.label || ""}' \uCABD\uC774\uB77C, \uD3C9\uC18C\uBCF4\uB2E4 \uB9D0\uACFC \uD310\uB2E8\uC774 \uC55E\uC11C\uAE30 \uC26C\uC6CC\uC694.`), "background:#fee2e2")}
     ${block("\uBAB8\uC774 \uBA3C\uC800 \uBCF4\uB0B4\uB294 \uC2E0\uD638", v2((sw == null ? void 0 : sw.label) || "") + p2((sw == null ? void 0 : sw.tip) || h2.summary.line))}
@@ -20461,7 +20923,7 @@
     ${block("\uADF8\uB798\uB3C4 \uAE09\uD558\uBA74 \uC774\uB807\uAC8C", list(DAY_CHECK[level]))}
     ${checks.length ? block("\uC624\uB298 \uCC59\uAE38 \uAC83", checks.map((c2) => {
       var _a2;
-      return `<button class="chk${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${c2.id}"><span class="box" aria-hidden="true"></span><span class="tx">${es6(c2.text)}</span></button>`;
+      return `<button class="chk${((_a2 = app2.checks) == null ? void 0 : _a2[c2.id]) ? " on" : ""}" data-act="check-item" data-check="${c2.id}"><span class="box" aria-hidden="true"></span><span class="tx">${es7(c2.text)}</span></button>`;
     }).join("")) : ""}
     ${block("\uBC94\uC704\uB97C \uC881\uD600 \uB450\uBA74", p2(CALM.calendar, true))}
     ${close}`;
@@ -20506,7 +20968,7 @@
     const sd = app2.sajuDetail || {};
     const t2 = app2.today || {};
     return `<h2>\uC624\uB298\uC758 \uD55C\uB9C8\uB514</h2>
-    <p class="sub">${es6(h2.dateLabel)} \xB7 \uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB9AC\uBA74 \uB418\uB294 \uD55C \uC904</p>
+    <p class="sub">${es7(h2.dateLabel)} \xB7 \uD558\uB8E8 \uD55C \uBC88 \uB5A0\uC62C\uB9AC\uBA74 \uB418\uB294 \uD55C \uC904</p>
     ${block("\uC624\uB298\uC758 \uBD80\uC801", v2(h2.amulet, "lg") + p2("\uC544\uCE68\uC5D0 \uD55C \uBC88, \uC7A0\uB4E4\uAE30 \uC804\uC5D0 \uD55C \uBC88 \uB5A0\uC62C\uB824 \uBCF4\uC138\uC694."), "background:#fef3c7")}
     ${block("\uBE44\uC6B8 \uAC83 \uD558\uB098", p2(item(h2, "night", "empty").body))}
     ${block("\uC740\uADFC\uD788 \uB4E4\uC5B4\uC624\uB294 \uAE30\uD68C", p2(item(h2, "night", "chance").body))}
@@ -20525,7 +20987,7 @@
     const words = item(h2, "people", "words");
     const gap = item(h2, "people", "gap");
     return `<h2>\uC0AC\uB78C \uB9CC\uB0A0 \uB54C</h2>
-    <p class="sub">${es6(h2.dateLabel)} \xB7 \uC624\uB298 \uD1A1\uACFC \uB9CC\uB0A8\uC5D0 \uC4F0\uB294 \uB9D0</p>
+    <p class="sub">${es7(h2.dateLabel)} \xB7 \uC624\uB298 \uD1A1\uACFC \uB9CC\uB0A8\uC5D0 \uC4F0\uB294 \uB9D0</p>
     ${hand2("\uC624\uB298\uC740 \uC774 \uB9D0\uD22C\uAC00 \uC798 \uBA39\uD600\uC694")}
     ${block("\uC624\uB298 \uC798 \uBA39\uD788\uB294 \uB9D0\uD22C", p2(talk.body))}
     ${block("\uC798 \uBD99\uB294 \uC0AC\uB78C \xB7 \uD53C\uD560 \uC0AC\uB78C", p2(match.body))}
@@ -20544,7 +21006,7 @@
     const t2 = app2.today || {};
     if (!w2) {
       return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
-      <p class="sub">${es6(h2.dateLabel)} \xB7 \uCCB4\uC9C8 \uC548\uB0B4</p>
+      <p class="sub">${es7(h2.dateLabel)} \xB7 \uCCB4\uC9C8 \uC548\uB0B4</p>
       ${block("\uC9C0\uAE08\uB3C4 \uBCFC \uC218 \uC788\uB294 \uAC83", v2(h2.summary.line) + p2("\uCD9C\uC0DD\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 \uC624\uB298 \uCEE8\uB514\uC158 \uD328\uD134\uAE4C\uC9C0 \uB9DE\uCDB0 \uB4DC\uB824\uC694."))}
       ${close}`;
     }
@@ -20552,10 +21014,10 @@
     const meals = w2.meals || [];
     const eat = w2.eat || [];
     return `<h2>\uC624\uB298 \uCEE8\uB514\uC158</h2>
-    <p class="sub">${es6(w2.label)} \uCCB4\uC9C8 \xB7 ${es6(cond.label || "\uC624\uB298 \uCEE8\uB514\uC158")}</p>
+    <p class="sub">${es7(w2.label)} \uCCB4\uC9C8 \xB7 ${es7(cond.label || "\uC624\uB298 \uCEE8\uB514\uC158")}</p>
     ${hand2("\uC624\uB298\uC740 \uBAB8\uC774 \uBA3C\uC800\uC608\uC694 \u2014 \uD558\uB098\uB9CC \uCC59\uACA8\uB3C4 \uB2EC\uB77C\uC694")}
     ${block("\uC624\uB298 \uC0C1\uD0DC", v2(cond.line || ((_b = w2.today) == null ? void 0 : _b.line) || "") + p2(w2.body))}
-    ${meals.length ? block("\uC624\uB298 \uB07C\uB2C8", meals.map((m2) => `<div class="pd-row"><span class="pd-rk">${es6(m2.when)}</span><span class="pd-rv">${es6(m2.menu || m2.base)}${m2.extra && !String(m2.menu || "").includes(m2.extra) ? ` \u2014 ${es6(m2.extra)}` : ""}</span></div>`).join("")) : ""}
+    ${meals.length ? block("\uC624\uB298 \uB07C\uB2C8", meals.map((m2) => `<div class="pd-row"><span class="pd-rk">${es7(m2.when)}</span><span class="pd-rv">${es7(m2.menu || m2.base)}${m2.extra && !String(m2.menu || "").includes(m2.extra) ? ` \u2014 ${es7(m2.extra)}` : ""}</span></div>`).join("")) : ""}
     ${block("\uC624\uB298 \uC785\uC5D0", list(eat.map((x2) => `${x2.name || x2}${x2.why ? ` \u2014 ${x2.why}` : ""}`)))}
     ${block("\uC7A0", p2(w2.sleep))}
     ${block("\uC6C0\uC9C1\uC784", p2(w2.workout || (w2.activity || [])[0] || ""))}
@@ -20569,7 +21031,7 @@
     const it2 = (k2) => item(h2, "work", k2);
     const cards = ["worktime", "money", "focus", "distract"].map((k2) => it2(k2)).filter((x2) => x2.body);
     return `<h2>\uC77C\uD558\uACE0 \uB3C8 \uC4F8 \uB54C</h2>
-    <p class="sub">${es6(h2.dateLabel)} \xB7 \uC624\uB298 \uAC78\uB9AC\uB294 \uAC83\uB4E4</p>
+    <p class="sub">${es7(h2.dateLabel)} \xB7 \uC624\uB298 \uAC78\uB9AC\uB294 \uAC83\uB4E4</p>
     ${hand2("\uC77C \uD558\uB098\uB9CC \uACE8\uB77C \uB05D\uAE4C\uC9C0")}
     ${cards.map((x2) => block(x2.title, p2(x2.body))).join("")}
     ${block("\uC624\uB298 \uBC14\uB85C \uD560 \uAC83", v2(h2.summary.move, "lg"), "background:#dcfce7")}
@@ -20586,7 +21048,7 @@
     const sal = sinsal ? [...sinsal.core || [], ...sinsal.secondary || []] : [];
     const hidden = (panel.hidden || []).map((x2) => `${x2.tag || "\uC18D\uB9C8\uC74C"} \u2014 ${godPlain(x2.god || "")}(${elLab4(x2.element)})`);
     return `<h2>\uB0B4 \uB0A0 \uAE30\uB465</h2>
-    <p class="sub">${es6(day.stem)}${es6(day.branch)} \uB0A0 \uAE30\uB465 \xB7 ${es6(sd.dayPoint)} \xB7 ${es6(r2.character.nickname)}</p>
+    <p class="sub">${es7(day.stem)}${es7(day.branch)} \uB0A0 \uAE30\uB465 \xB7 ${es7(sd.dayPoint)} \xB7 ${es7(r2.character.nickname)}</p>
     ${hand2(`\uB098\uB97C \uB73B\uD558\uB294 \uC790\uB9AC \xB7 ${day.stemHanja || ""}${day.branchHanja || ""}`)}
     ${block("\uD55C \uC904\uB85C", v2(sd.dayPoint, "lg") + p2(r2.character.tag) + p2(r2.innate))}
     ${story.headline ? block(`${story.label || "\uB0A0 \uAE30\uB465"} \xB7 ${story.field || ""}`, v2(story.headline) + p2(story.body) + p2(story.clause, true)) : ""}
@@ -20595,7 +21057,7 @@
     ${hidden.length ? block("\uC774 \uCE78\uC758 \uC18D\uB9C8\uC74C", list(hidden)) : ""}
     ${panel.stagePlain ? block("\uAE30\uC6B4\uC758 12\uB2E8\uACC4", v2(stagePlainOf2(panel.stage || "")) + p2(panel.stagePlain)) : ""}
     ${story.hidden ? block("\uAC89\uACFC \uC18D", p2(story.hidden), "background:#dbeafe") : ""}
-    ${sal.length ? block("\uC774 \uC790\uB9AC\uC5D0 \uC788\uB294 \uD0C0\uACE0\uB09C \uD2B9\uC9D5", sal.map((s2) => `<div class="tgh"><span class="tghk">${s2.good ? "\uB3C4\uC6C0" : "\uC870\uC2EC"}</span><span class="tghm"><b>${es6(salLabel(s2.name))}</b></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es6(s2.at || s2.desc || "")}</p>`).join("")) : ""}
+    ${sal.length ? block("\uC774 \uC790\uB9AC\uC5D0 \uC788\uB294 \uD0C0\uACE0\uB09C \uD2B9\uC9D5", sal.map((s2) => `<div class="tgh"><span class="tghk">${s2.good ? "\uB3C4\uC6C0" : "\uC870\uC2EC"}</span><span class="tghm"><b>${es7(salLabel(s2.name))}</b></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es7(s2.at || s2.desc || "")}</p>`).join("")) : ""}
     ${whyBlock(`\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${day.stem || ""}${day.branch || ""}${josaPart3(`${day.stem || ""}${day.branch || ""}`, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab4(day.stemElement)})${josaPart3(elLab4(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab4(day.branchElement)})${josaPart3(elLab4(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_e2 = sd.strength) == null ? void 0 : _e2.plain) || ""}\uC774\uB77C \uACA9\uC740 ${((_f = sd.geukguk) == null ? void 0 : _f.name) || ""}, ${((_g = sd.geukguk) == null ? void 0 : _g.plain) || ""}${josaPart3(((_h = sd.geukguk) == null ? void 0 : _h.plain) || "", "\uC774\uB77C", "\uB77C")} ${sd.dayPoint || ""} \uAC19\uC740 \uACB0\uC774 \uC0B6 \uC804\uBC18\uC5D0 \uAE54\uB824\uC694.`)}
     ${close}`;
   }
@@ -20604,9 +21066,9 @@
     const sd = app2.sajuDetail;
     const day = (sd.pillars || []).find((x2) => x2.isDay) || {};
     const stem = sd.stem;
-    const stemHtml = `<div class="pd-v lg"><span style="font-size:26px">${es6(sd.stemHanja || "")}</span> ${es6(stem)} \xB7 ${es6(elLab4(sd.dayElement))}</div>`;
-    return `<h2>\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${es6(stem)}</h2>
-    <p class="sub">${es6(sd.stemImage || "")} \xB7 ${es6(sd.stemVerb || "")} \uC0AC\uB78C</p>
+    const stemHtml = `<div class="pd-v lg"><span style="font-size:26px">${es7(sd.stemHanja || "")}</span> ${es7(stem)} \xB7 ${es7(elLab4(sd.dayElement))}</div>`;
+    return `<h2>\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${es7(stem)}</h2>
+    <p class="sub">${es7(sd.stemImage || "")} \xB7 ${es7(sd.stemVerb || "")} \uC0AC\uB78C</p>
     ${hand2("\uC0AC\uC8FC\uC5D0\uC11C \uB098 \uC790\uC2E0\uC744 \uB73B\uD558\uB294 \uAE00\uC790")}
     ${block("\uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790", stemHtml + p2(`${sd.stemImage ? `${sd.stemImage}\uCC98\uB7FC ` : ""}${sd.stemVerb || ""} \uCABD\uC73C\uB85C \uC0B6\uC774 \uD750\uB974\uB294 \uC0AC\uB78C\uC774\uB77C\uB294 \uB73B\uC774\uC5D0\uC694.`))}
     ${block("\uAC89\uC73C\uB85C \uBCF4\uC774\uB294 \uB098", v2(sd.dayPoint) + p2(sd.dayElementLabel || elLab4(sd.dayElement)))}
@@ -20620,7 +21082,7 @@
     const r2 = app2.self;
     const sum = ((_a = sd.story) == null ? void 0 : _a.summary) || {};
     return `<h2>\uB0B4 \uBCC4\uBA85</h2>
-    <p class="sub">${es6(r2.character.nickname)} \xB7 ${es6(r2.character.tag)}</p>
+    <p class="sub">${es7(r2.character.nickname)} \xB7 ${es7(r2.character.tag)}</p>
     ${hand2("\uC0AC\uC8FC \uB124 \uAE30\uB465\uC744 \uACB9\uCCD0\uC11C \uBD99\uC778 \uC774\uB984\uC774\uC5D0\uC694")}
     ${sum.headline ? block(`\uB124 \uAE30\uB465 \uD55C \uC904 \xB7 ${sum.title || ""}`, v2(sum.headline)) : ""}
     ${block("\uC774 \uBCC4\uBA85\uC774 \uB098\uC628 \uBC14\uD0D5", rows([
@@ -20646,7 +21108,7 @@
     const life = ((_a = sd.strong) == null ? void 0 : _a.life) || {};
     const wlife = ((_b = sd.weak) == null ? void 0 : _b.life) || {};
     return `<h2>\uAE30\uC6B4\uACFC \uC131\uD5A5</h2>
-    <p class="sub">${es6(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}${((_d = sd.strength) == null ? void 0 : _d.innerPct) != null ? ` \xB7 \uB0B4 \uD3B8 ${sd.strength.innerPct}%` : ((_e2 = sd.strength) == null ? void 0 : _e2.score) != null ? ` \xB7 \uADE0\uD615 ${sd.strength.score}\uC810` : ""}</p>
+    <p class="sub">${es7(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}${((_d = sd.strength) == null ? void 0 : _d.innerPct) != null ? ` \xB7 \uB0B4 \uD3B8 ${sd.strength.innerPct}%` : ((_e2 = sd.strength) == null ? void 0 : _e2.score) != null ? ` \xB7 \uADE0\uD615 ${sd.strength.score}\uC810` : ""}</p>
     ${hand2(`\uAC00\uC7A5 \uB9CE\uC740 \uAE30\uC6B4 ${(sd.overflowing || []).map((e2) => elLab4(e2)).join("\xB7") || ((_f = sd.strong) == null ? void 0 : _f.label) || ""} \xB7 \uAC00\uC7A5 \uC801\uC740 \uAE30\uC6B4 ${(sd.emptyEls || []).map((e2) => elLab4(e2)).join("\xB7") || ((_g = sd.weak) == null ? void 0 : _g.label) || ""}`)}
     ${block("\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC", barHtml + p2("\uD55C\uCABD \uAE30\uC6B4\uC774 \uB9CE\uC73C\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uC5B4 \uC788\uC73C\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694.", true))}
     ${block("\uAE30\uB465 \uC0AC\uC774 \uAD00\uACC4", list((sd.relations || []).map((r2) => `${RELATION_PLAIN[r2.type] || r2.type} \u2014 ${r2.text}`)) + p2("\uBD99\uB294 \uC0AC\uC774\uC640 \uBD80\uB52A\uD788\uB294 \uC0AC\uC774\uAC00 \uC788\uC5B4\uC694. \uC88B\uACE0 \uB098\uC068\uC774 \uC544\uB2C8\uB77C \uC4F0\uB294 \uBC29\uC2DD\uC774 \uB2EC\uB77C\uC694.", true))}
@@ -20662,7 +21124,7 @@
     const monthP = (sd.pillars || []).find((x2) => x2.key === "month") || {};
     const basisText = monthP.branch ? `\uB2EC \uAE30\uB465 \uC544\uB798 \uAE00\uC790 ${monthP.branch}\uC758 ${godPlain(monthP.branchGod || monthP.stemGod || "")} \uC790\uB9AC` : "";
     return `<h2>\uC131\uACA9 \xB7 \uAC15\uC810</h2>
-    <p class="sub">${es6(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 ${es6(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}</p>
+    <p class="sub">${es7(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 ${es7(((_c = sd.strength) == null ? void 0 : _c.plain) || "")}</p>
     ${hand2("\uB0B4 \uD798\uC774 \uC5B4\uB514\uC11C \uC138\uAC8C \uB098\uC624\uB294\uC9C0")}
     ${block("\uAC15\uC810 \uD55C \uC904", v2(((_d = sd.geukguk) == null ? void 0 : _d.plain) || "") + p2((_e2 = sd.geukguk) == null ? void 0 : _e2.desc) + p2(basisText, true))}
     ${block("\uB118\uCE58\uB294 \uAE30\uC6B4\uC774 \uB9CC\uB4DC\uB294 \uAC83", v2(((_f = sd.strong) == null ? void 0 : _f.label) || "") + p2((_g = sd.strong) == null ? void 0 : _g.text) + rows([["\uC131\uACA9", life.personality], ["\uC77C\uD560 \uB54C", life.work], ["\uBAB8", life.condition], ["\uC0AC\uB78C \uC0AC\uC774", life.relation]]), "background:#dcfce7")}
@@ -20678,7 +21140,7 @@
     const sd = app2.sajuDetail;
     const life = ((_a = sd.weak) == null ? void 0 : _a.life) || {};
     return `<h2>\uC57D\uC810 \xB7 \uC870\uC2EC\uD560 \uC810</h2>
-    <p class="sub">${es6(((_b = sd.weak) == null ? void 0 : _b.label) || "")} \uAE30\uC6B4\uC774 \uBE44\uC5B4 \uC788\uB294 \uC790\uB9AC \xB7 \uB0A0 \uAE30\uB465 \uC131\uC9C8\uACFC\uB294 \uB2E4\uB978 \uCE35\uC774\uC5D0\uC694</p>
+    <p class="sub">${es7(((_b = sd.weak) == null ? void 0 : _b.label) || "")} \uAE30\uC6B4\uC774 \uBE44\uC5B4 \uC788\uB294 \uC790\uB9AC \xB7 \uB0A0 \uAE30\uB465 \uC131\uC9C8\uACFC\uB294 \uB2E4\uB978 \uCE35\uC774\uC5D0\uC694</p>
     ${hand2("\uC57D\uC810\uC774 \uC544\uB2C8\uB77C, \uCC44\uC6CC\uC57C \uD560 \uC790\uB9AC\uC608\uC694")}
     ${block("\uBE44\uC5B4 \uC788\uB294 \uAE30\uC6B4", v2(`${((_c = sd.weak) == null ? void 0 : _c.label) || ""} \uAE30\uC6B4\uC774 \uBE44\uBA74 \u2014 ${((_d = sd.weak) == null ? void 0 : _d.text) || ""}`) + p2(`\uB0A0 \uAE30\uB465(${sd.stem}${((_e2 = (sd.pillars || []).find((x2) => x2.isDay)) == null ? void 0 : _e2.branch) || ""})\uC740 ${sd.dayPoint} \uCABD\uC778\uB370, ${((_f = sd.weak) == null ? void 0 : _f.label) || ""} \uC790\uB9AC\uAC00 \uBE44\uC5B4\uC11C \uADF8 \uD798\uC774 \uC57D\uD574\uC9C0\uB294 \uAC70\uC608\uC694. \uB458\uC740 \uB2E4\uB978 \uCE35\uC774\uB77C \uAC19\uC774 \uBD10\uC57C \uD574\uC694.`), "background:#fee2e2")}
     ${block("\uC0DD\uD65C\uC5D0\uC11C \uC774\uB807\uAC8C \uB098\uC640\uC694", rows([["\uC131\uACA9", life.personality], ["\uC77C\uD560 \uB54C", life.work], ["\uBAB8", life.condition], ["\uC0AC\uB78C \uC0AC\uC774", life.relation]]))}
@@ -20693,7 +21155,7 @@
     const areas = Object.fromEntries((sd.areas || []).map((a2) => [a2.key, a2]));
     const fit = String(((_a = sd.geukguk) == null ? void 0 : _a.fit) || "").split(" \xB7 ").filter(Boolean);
     return `<h2>\uC798 \uB9DE\uB294 \uC77C</h2>
-    <p class="sub">${es6(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 \uB0B4 \uC774\uB984\uC744 \uAC78 \uC218 \uC788\uB294 \uC790\uB9AC</p>
+    <p class="sub">${es7(((_b = sd.geukguk) == null ? void 0 : _b.name) || "")} \xB7 \uB0B4 \uC774\uB984\uC744 \uAC78 \uC218 \uC788\uB294 \uC790\uB9AC</p>
     ${hand2("\uC2DC\uD0A4\uB294 \uC77C\uBCF4\uB2E4 \uB0B4\uAC00 \uC815\uD55C \uC77C")}
     ${block("\uB0B4 \uC774\uB984\uC744 \uAC78 \uC77C", v2(fit[0] || ((_c = sd.geukguk) == null ? void 0 : _c.plain) || "") + tags(fit.slice(1)) + p2("\uB0B4 \uC774\uB984\uC744 \uAC78 \uC218 \uC788\uB294 \uC77C\uBD80\uD130 \uACE8\uB77C \uBCF4\uC138\uC694.", true))}
     ${areas.work ? block(areas.work.title, v2(areas.work.head) + p2(areas.work.body)) : ""}
@@ -20706,7 +21168,7 @@
     const sd = app2.sajuDetail;
     const y2 = sd.yongsin || {};
     return `<h2>\uCC44\uC6B8 \uAE30\uC6B4</h2>
-    <p class="sub">${es6(y2.label || "")} \xB7 ${es6(elLab4(y2.element))}</p>
+    <p class="sub">${es7(y2.label || "")} \xB7 ${es7(elLab4(y2.element))}</p>
     ${hand2("\uBAA8\uC790\uB780 \uAC78 \uC5B5\uC9C0\uB85C \uCC44\uC6B0\uC9C0 \uB9D0\uACE0, \uC0DD\uD65C\uC5D0 \uC11E\uC5B4\uC694")}
     ${block("\uC65C \uC774 \uAE30\uC6B4\uC778\uAC00", v2(y2.label || "") + p2(y2.why))}
     ${block("\uC0DD\uD65C\uC5D0\uC11C \uCC44\uC6B0\uB294 \uBC95", list(y2.how || []))}
@@ -20726,7 +21188,7 @@
     ${hand2(cur ? cur.tip : "\uC2DC\uAC04\uC744 \uB123\uC73C\uBA74 10\uB144 \uB2E8\uC704 \uD070 \uC6B4\uB3C4 \uC5F4\uB824\uC694")}
     ${cur ? block(`\uC9C0\uAE08 10\uB144 \xB7 ${cur.startAge}\u2013${cur.endAge}\uC0B4`, v2(`${cur.ganzhi} \xB7 ${godPlain(cur.stemGod)} \uD070 \uC6B4`) + p2(cur.tip) + rows([["\uC704 \uAE00\uC790", `${cur.stem} \xB7 ${godPlain(cur.stemGod)}`], ["\uC544\uB798 \uAE00\uC790", `${cur.branch} \xB7 ${godPlain(cur.branchGod || "")}`], ["\uAE30\uC6B4\uC758 12\uB2E8\uACC4", stagePlainOf2(cur.stage || "")], ["\uD0C0\uACE0\uB09C \uD2B9\uC9D5", (cur.sal || []).map(salLabel).join(" \xB7 ") || "\uC5C6\uC74C"]]), "background:#dcfce7") : ""}
     ${next ? block(`\uB2E4\uC74C 10\uB144 \xB7 ${next.startAge}\u2013${next.endAge}\uC0B4`, v2(`${next.ganzhi} \xB7 ${godPlain(next.stemGod)} \uD070 \uC6B4`) + p2(next.tip)) : ""}
-    ${block("10\uB144\uB9C8\uB2E4 \uBC14\uB00C\uB294 \uD070 \uC6B4", list_.map((x2) => `<div class="pd-row"><span class="pd-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="pd-rv">${es6(x2.ganzhi)} \xB7 ${es6(godPlain(x2.stemGod))}${x2.tip ? ` \u2014 ${es6(x2.tip)}` : ""}</span></div>`).join(""))}
+    ${block("10\uB144\uB9C8\uB2E4 \uBC14\uB00C\uB294 \uD070 \uC6B4", list_.map((x2) => `<div class="pd-row"><span class="pd-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="pd-rv">${es7(x2.ganzhi)} \xB7 ${es7(godPlain(x2.stemGod))}${x2.tip ? ` \u2014 ${es7(x2.tip)}` : ""}</span></div>`).join(""))}
     ${block("\uD070 \uC6B4 \uC77D\uB294 \uBC95", p2("10\uB144\uC740 \uD070 \uBC29\uD5A5\uC774\uC5D0\uC694. \uADF8 \uC548\uC5D0\uC11C \uC62C\uD574\xB7\uC774\uB2EC\uC774 \uC2E4\uC81C \uD558\uB8E8\uB97C \uC815\uD574\uC694. \uADF8\uB798\uC11C \uD070 \uC6B4\uC774 \uC88B\uC544\uB3C4 \uC624\uB298\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uCCB4\uAC10\uC774 \uC548 \uB098\uC694.", true))}
     ${whyBlock(cur ? `\uD070 \uC6B4\uC740 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uC744 \uB530\uB77C 10\uB144\uB9C8\uB2E4 \uD070 \uC790\uB9AC\uAC00 \uBC14\uB00C\uB294 \uC6B4\uC774\uC5D0\uC694. \uC9C0\uAE08\uC740 ${cur.startAge}\u2013${cur.endAge}\uC0B4, ${cur.ganzhi}(${godPlain(cur.stemGod)}) \uD070 \uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab4(sd.dayElement)})\uC5D0\uAC8C '${godPlain(cur.stemGod)}'${josaPart3(godPlain(cur.stemGod), "\uC774", "\uAC00")} \uB4E4\uC5B4\uC624\uB294 10\uB144\uC774\uB77C, \uC774 10\uB144\uC758 \uC0C9\uC774 \uC62C\uD574\uC640 \uC774\uB2EC, \uC624\uB298 \uD558\uB8E8\uC758 \uD310\uB2E8\uAE4C\uC9C0 \uC740\uADFC\uD788 \uAE30\uC6B8\uC5EC\uC694.${next ? ` \uB2E4\uC74C 10\uB144\uC740 ${next.ganzhi}(${godPlain(next.stemGod)}) \uD070 \uC6B4\uC774\uB77C \uADF8\uB54C\uB294 '${godPlain(next.stemGod)}' \uCABD \uACB0\uC774 \uC0B6\uC758 \uC911\uC2EC\uC73C\uB85C \uC62C\uB77C\uC640\uC694.` : ""} \uC774 \uD070 \uD2C0 \uC704\uC5D0\uC11C \uC62C\uD574\uC640 \uC774\uB2EC, \uADF8\uB9AC\uACE0 \uC624\uB298 \uD558\uB8E8\uAC00 \uC6C0\uC9C1\uC774\uB294 \uAC70\uC608\uC694.` : `\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uB300\uB85C 10\uB144 \uB2E8\uC704 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694. \uC9C0\uAE08\uC740 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab4(sd.dayElement)})\uC5D0\uAC8C \uC62C\uD574\uC640 \uC774\uB2EC\uC758 \uAE30\uC6B4\uC774 \uC5B4\uB5BB\uAC8C \uB2FF\uB294\uC9C0\uBD80\uD130 \uD480\uACE0 \uC788\uC5B4\uC694.`)}
     ${close}`;
@@ -20736,12 +21198,12 @@
     const y2 = sd.year || {};
     const m2 = sd.month || {};
     const chips = (app2.yearChips || []).slice(0, 12);
-    return `<h2>${es6(y2.label || "\uC62C\uD574")} \uC6B4\uC138</h2>
-    <p class="sub">${es6(Array.isArray(y2.pillar) ? y2.pillar.join("") : y2.pillar || "")} ${es6(godPlain(y2.stemGod) || "")} \xB7 \uC774\uB2EC ${es6(Array.isArray(m2.pillar) ? m2.pillar.join("") : m2.pillar || "")} ${es6(godPlain(m2.stemGod) || "")}</p>
+    return `<h2>${es7(y2.label || "\uC62C\uD574")} \uC6B4\uC138</h2>
+    <p class="sub">${es7(Array.isArray(y2.pillar) ? y2.pillar.join("") : y2.pillar || "")} ${es7(godPlain(y2.stemGod) || "")} \xB7 \uC774\uB2EC ${es7(Array.isArray(m2.pillar) ? m2.pillar.join("") : m2.pillar || "")} ${es7(godPlain(m2.stemGod) || "")}</p>
     ${hand2("\uC62C\uD574 \uC6B4 \uC548\uC5D0\uC11C \uC774\uB2EC\uC744 \uBD10\uC694")}
     ${block(`\uC62C\uD574 \xB7 ${y2.label || ""}`, v2(y2.head) + p2(y2.body) + rows([["\uAE00\uC790", `${Array.isArray(y2.pillar) ? y2.pillar.join("") : y2.pillar || ""} \xB7 ${godPlain(y2.stemGod) || ""}`], ["\uAE30\uC6B4", elLab4(y2.element)], ["\uAE30\uD68C", y2.chance], ["\uC870\uC2EC", y2.caution], ["\uC544\uB798 \uAE00\uC790", y2.branchLine]]))}
     ${block(`\uC774\uB2EC \xB7 ${m2.label || ""}`, v2(m2.head) + p2(m2.body) + rows([["\uAE00\uC790", `${Array.isArray(m2.pillar) ? m2.pillar.join("") : m2.pillar || ""} \xB7 ${godPlain(m2.stemGod) || ""}`], ["\uAE30\uD68C", m2.chance], ["\uC870\uC2EC", m2.caution], ["\uC544\uB798 \uAE00\uC790", m2.branchLine]]), "background:#fef3c7")}
-    ${chips.length ? block("12\uB2EC \uD55C\uB208\uC5D0", `<div class="ychips">${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="detail" data-key="cal-month" data-arg="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es6(c2.word)}</span><span>${es6(c2.pillar)} \xB7 ${es6(godPlain(c2.stemGod))}</span></button>`).join("")}</div>` + p2("\uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uC774\uC57C\uAE30\uB97C \uB354 \uBCFC \uC218 \uC788\uC5B4\uC694.", true)) : ""}
+    ${chips.length ? block("12\uB2EC \uD55C\uB208\uC5D0", `<div class="ychips">${chips.map((c2) => `<button class="ychip ${c2.level}" data-act="detail" data-key="cal-month" data-arg="${c2.month}"><b>${c2.month}\uC6D4</b><span>${es7(c2.word)}</span><span>${es7(c2.pillar)} \xB7 ${es7(godPlain(c2.stemGod))}</span></button>`).join("")}</div>` + p2("\uB2EC\uC744 \uB204\uB974\uBA74 \uADF8 \uB2EC \uC774\uC57C\uAE30\uB97C \uB354 \uBCFC \uC218 \uC788\uC5B4\uC694.", true)) : ""}
     ${close}`;
   }
   function meBasic(app2) {
@@ -20749,7 +21211,7 @@
     const me2 = app2.state.me || {};
     const sd = app2.sajuDetail;
     return `<h2>\uB0B4 \uC815\uBCF4</h2>
-    <p class="sub">${es6(me2.name || "\uB098")} \xB7 ${es6(birthLabel(me2))}</p>
+    <p class="sub">${es7(me2.name || "\uB098")} \xB7 ${es7(birthLabel(me2))}</p>
     ${hand2("\uC774 \uC815\uBCF4 \uD558\uB098\uB85C \uC624\uB298\xB7\uC0AC\uC8FC\xB7\uCF00\uBBF8\uAC00 \uB2E4 \uD3BC\uCCD0\uC838\uC694")}
     ${block("\uC800\uC7A5\uB41C \uAC12", rows([
       ["\uC774\uB984", me2.name || "\uB098"],
@@ -20811,7 +21273,7 @@
     if (!s2) return "";
     const { pair: pr, a: a2, b: b2, rel, meta, voice, origin, meet, roleLine } = s2;
     return `<h2>\uC6B0\uB9AC \uCF00\uBBF8</h2>
-    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${pr.score}\uC810 ${es6(pr.band.label)}</p>
+    <p class="sub">\uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(rel)} \xB7 ${pr.score}\uC810 ${es7(pr.band.label)}</p>
     ${hand2(voice.nickname)}
     ${block("\uC774 \uC0AC\uC774\uB97C \uD55C \uB9C8\uB514\uB85C", v2(voice.nickname, "lg") + p2(voice.tag) + q2(pr.band.line))}
     ${block("\uB450 \uC0AC\uB78C", rows([
@@ -20838,7 +21300,7 @@
     const elArrow = el3.direction === "theirsToMine" ? " (\uC0C1\uB300\uAC00 \uB0B4\uAC8C)" : el3.direction === "mineToTheirs" ? " (\uB0B4\uAC00 \uC0C1\uB300\uC5D0\uAC8C)" : "";
     const elText = el3.type === "\uBE44" ? `${elLab4(a2.dayElement)}\xB7${elLab4(b2.dayElement)} \uAC19\uC740 \uAE30\uC6B4` : `${elementRelationText(a2.dayElement, b2.dayElement)}${elArrow}`;
     return `<h2>\uC810\uC218 \uAD6C\uC131</h2>
-    <p class="sub">${pr.score}\uC810 \xB7 ${es6(pr.band.label)} \xB7 ${es6(pr.how.label)}</p>
+    <p class="sub">${pr.score}\uC810 \xB7 ${es7(pr.band.label)} \xB7 ${es7(pr.how.label)}</p>
     ${hand2(`\uC624\uB298 ${pr.todayScore}\uC810 \xB7 ${((_a = pr.todayBand) == null ? void 0 : _a.label) || ""}`)}
     ${block("\uCD1D\uC810", `<div class="pd-num">${pr.score}<i>\uC810</i></div>` + p2(pr.band.line) + p2(GLOSS[pairGlossKey(pr)] || "", true))}
     ${block("\uB450 \uC0AC\uB78C \uC0AC\uC774\uC5D0 \uB193\uC778 \uAC83", rows([
@@ -20869,7 +21331,7 @@
     const sits = (meta == null ? void 0 : meta.situations) || SITUATIONS;
     const blocks = s2.sitBlocks || sits.map((x2) => ({ ...x2, point: "", doTogether: "", cheats: [] }));
     return `<h2>\uC798 \uB9DE\uB294 \uC810</h2>
-    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(s2.rel)} \xB7 \uC9C0\uAE08\uC740 '${es6((sits.find((x2) => x2.key === s2.sit) || {}).label || "")}' \uAE30\uC900</p>
+    <p class="sub">\uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(s2.rel)} \xB7 \uC9C0\uAE08\uC740 '${es7((sits.find((x2) => x2.key === s2.sit) || {}).label || "")}' \uAE30\uC900</p>
     ${hand2("\uAC19\uC774 \uC788\uC744 \uB54C \uC0B4\uC544\uB098\uB294 \uCABD")}
     ${block("\uC774 \uC0AC\uC774\uAC00 \uC798 \uB9DE\uB294 \uC9C0\uC810", v2(fitPoint || point))}
     ${block("\uAC19\uC774 \uD558\uBA74 \uC88B\uC740 \uAC83", p2(together))}
@@ -20888,7 +21350,7 @@
     const { b: b2, fightPoint, fightBans, fightCheats, fightAfter, day } = s2;
     const sit2 = (((_a = s2.meta) == null ? void 0 : _a.situations) || SITUATIONS).find((x2) => x2.key === "fight");
     return `<h2>\uBD80\uB52A\uD788\uB294 \uC810</h2>
-    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6((sit2 == null ? void 0 : sit2.label) || "")} \uAE30\uC900</p>
+    <p class="sub">\uB098 \xD7 ${es7(b2.name)} \xB7 ${es7((sit2 == null ? void 0 : sit2.label) || "")} \uAE30\uC900</p>
     ${hand2("\uBD80\uB52A\uD788\uB294 \uC9C0\uC810\uC774 \uC788\uB2E8 \uB73B\uC774\uC9C0, \uC548 \uB9DE\uB294 \uC0AC\uC778\uC740 \uC544\uB2C8\uC5D0\uC694")}
     ${block("\uC5B4\uB514\uC11C \uBD80\uB52A\uD788\uB098", v2(fightPoint), "background:#fee2e2")}
     ${block("\uC774 \uB9D0\uC740 \uAE08\uC9C0", list(fightBans))}
@@ -20905,7 +21367,7 @@
     const { b: b2, voice, day } = s2;
     const lens = voice.lens || {};
     return `<h2>\uB300\uD654 \uBC29\uC2DD</h2>
-    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(voice.nickname)}</p>
+    <p class="sub">\uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(voice.nickname)}</p>
     ${hand2("\uAC19\uC740 \uB9D0\uB3C4 \uC774 \uC0AC\uC774\uC5D0\uC120 \uC774\uB807\uAC8C \uB4E4\uB824\uC694")}
     ${block("\uB0B4\uAC00 \uBCF4\uB294 \uAC83", p2(lens.myLens))}
     ${block(`${b2.name}${josaPart3(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uAC83`, p2(lens.theirLens))}
@@ -20919,8 +21381,8 @@
     if (!s2) return "";
     const { b: b2, rel, daily, mode } = s2;
     const modeWord = todayModeWord(rel, mode);
-    return `<h2>${es6(daily.sceneLabel)}</h2>
-    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)}</p>
+    return `<h2>${es7(daily.sceneLabel)}</h2>
+    <p class="sub">${es7(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(rel)} \xB7 ${es7(modeWord)}</p>
     ${hand2(daily.head)}
     ${block("\uC624\uB298 \uC774 \uC7A5\uBA74", v2(daily.scene), "background:#dbeafe")}
     ${block("\uC624\uB298 \uD55C \uC218", rows([[daily.rowLabels.action, daily.action], [daily.rowLabels.more, daily.action2]]))}
@@ -20932,8 +21394,8 @@
     if (!s2) return "";
     const { b: b2, rel, daily, mode, day } = s2;
     const modeWord = todayModeWord(rel, mode);
-    return `<h2>${es6(daily.cautionLabel)}</h2>
-    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)}</p>
+    return `<h2>${es7(daily.cautionLabel)}</h2>
+    <p class="sub">${es7(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(rel)} \xB7 ${es7(modeWord)}</p>
     ${hand2(daily.gapWord)}
     ${block("\uC624\uB298 \uC870\uC2EC\uD560 \uC7A5\uBA74", v2(daily.caution) + p2(daily.cautionWhy), "background:#fee2e2")}
     ${block(daily.avoidLabel, v2(daily.avoidText), "background:#fee2e2")}
@@ -20952,7 +21414,7 @@
     const modeHand = mode === "work" ? daily.handMode : daily.handLife;
     const modeNote = mode === modeDefault ? "\uC774 \uAD00\uACC4\uC758 \uAE30\uBCF8 \uBCF4\uAE30\uC608\uC694." : "\uB20C\uB7EC\uC11C \uB2E4\uB978 \uCABD\uC73C\uB85C\uB3C4 \uBC14\uAFD4 \uBCFC \uC218 \uC788\uC5B4\uC694.";
     return `<h2>\uC624\uB298 \uAD00\uACC4 \uBAA8\uB4DC</h2>
-    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)}</p>
+    <p class="sub">${es7(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(rel)} \xB7 ${es7(modeWord)}</p>
     ${hand2(((_a = day == null ? void 0 : day.between) == null ? void 0 : _a.head) || daily.head)}
     ${block("\uC9C0\uAE08 \uBCF4\uB294 \uAE30\uC900", v2(`${rel} \xB7 ${modeWord}`) + p2(`${tabs.map((x2) => `'${x2[1]}'`).join(" \xB7 ")} \uC911 \uC9C0\uAE08\uC740 '${modeWord}' \uCABD\uC774\uC5D0\uC694. ${modeNote}`), "background:#fef3c7")}
     ${block(`\uC624\uB298 ${modeWord}`, rows(modeRows.map((r2) => [r2.k, r2.v])) + p2(modeHand, true), "background:var(--pt-wood-bg)")}
@@ -20967,7 +21429,7 @@
     const talkA = stripSpeaker(daily.talkA, a2.name);
     const talkB = stripSpeaker(daily.talkB, b2.name);
     return `<h2>\uC624\uB298 \uD1A1</h2>
-    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(rel)} \xB7 ${es6(modeWord)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
+    <p class="sub">${es7(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(rel)} \xB7 ${es7(modeWord)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
     ${hand2(daily.gapWord)}
     ${block("\uC624\uB298\uC758 \uB9D0\uD22C", rows([[a2.name || "\uB098", talkA], [b2.name, talkB]]) + p2(daily.comfort, true), "background:#dcfce7")}
     ${block(daily.openLabel, q2(daily.opener))}
@@ -20981,7 +21443,7 @@
     if (!s2) return "";
     const { b: b2, closerCheats, closerPoint } = s2;
     return `<h2>\uD568\uAED8\uD558\uBA74 \uC88B\uC740 \uC77C</h2>
-    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 \uC774 \uC0AC\uC774\uAC00 \uC0B4\uC544\uB098\uB294 \uC790\uB9AC</p>
+    <p class="sub">\uB098 \xD7 ${es7(b2.name)} \xB7 \uC774 \uC0AC\uC774\uAC00 \uC0B4\uC544\uB098\uB294 \uC790\uB9AC</p>
     ${hand2("\uAC19\uC774 \uD560 \uAC8C \uC815\uD574\uC9C0\uBA74 \uAD00\uACC4\uAC00 \uD3B8\uD574\uC838\uC694")}
     ${closerPoint ? block("\uB354 \uAC00\uAE4C\uC6CC\uC9C0\uACE0 \uC2F6\uC744 \uB54C", v2(closerPoint) + list(closerCheats)) : ""}
     ${block("\uC5B4\uC6B8\uB9AC\uB294 \uACF3", p2(((_a = s2.rem) == null ? void 0 : _a.place) || "") + p2(`\uD53C\uD560 \uAC83 \u2014 ${((_b = s2.rem) == null ? void 0 : _b.avoid) || ""}`, true))}
@@ -20996,7 +21458,7 @@
     const talk = (day == null ? void 0 : day.talk) || {};
     const sh = (daily == null ? void 0 : daily.scoreShift) || {};
     return `<h2>\uC624\uB298 \uC628\uB3C4\uCC28</h2>
-    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(s2.rel)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
+    <p class="sub">${es7(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(s2.rel)} \xB7 \uC624\uB298 ${pr.todayScore}\uC810</p>
     ${hand2(golden ? `\uACE8\uB4E0\uD0C0\uC784 ${golden}` : (daily == null ? void 0 : daily.gapWord) || "")}
     ${block("\uC624\uB298 \uC628\uB3C4\uCC28", rows([["\uB098", ((_a = daily == null ? void 0 : daily.tempA) == null ? void 0 : _a.line) || ""], [b2.name, ((_b = daily == null ? void 0 : daily.tempB) == null ? void 0 : _b.line) || ""]]) + p2((daily == null ? void 0 : daily.gapLine) || "", true), "background:#dbeafe")}
     ${block("\uAE30\uBCF8 \uAD81\uD569\uC5D0\uC11C \uC624\uB298\uAE4C\uC9C0", v2(`\uAE30\uBCF8 \uAD81\uD569 ${pr.score}\uC810 \u2192 \uC624\uB298 ${pr.todayScore}\uC810 (${sh.label || ""})`) + p2((daily == null ? void 0 : daily.scoreWhy) || ""), "background:#fef3c7")}
@@ -21013,12 +21475,12 @@
     const verdict = (day == null ? void 0 : day.verdict) || "mixed";
     const tone = verdict === "caution" ? "\uC624\uB298\uC740 \uD55C \uBC88 \uB354 \uB450\uACE0 \uD558\uB294 \uCABD\uC774 \uC88B\uC544\uC694." : verdict === "smooth" ? "\uC624\uB298\uC740 \uBC14\uB85C \uD574\uBD10\uB3C4 \uC798 \uBD99\uC5B4\uC694." : "\uC624\uB298\uC740 \uC9E7\uAC8C \uD55C \uBC88\uB9CC \uD574\uBCF4\uC138\uC694.";
     return `<h2>\uC624\uB298 \uCC59\uAE38 \uC810</h2>
-    <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(s2.rel)} \xB7 \uC624\uB298 \uCC59\uAE38 \uC810</p>
+    <p class="sub">\uB098 \xD7 ${es7(b2.name)} \xB7 ${es7(s2.rel)} \xB7 \uC624\uB298 \uCC59\uAE38 \uC810</p>
     ${hand2("\uB9D0\uBCF4\uB2E4 \uD589\uB3D9 \uD558\uB098\uAC00 \uC624\uB298\uC744 \uBC14\uAFD4\uC694")}
     ${block("\uC624\uB298 \uCC59\uAE38 \uC810", v2(second || "\uC9E7\uAC8C \uD55C \uBC88 \uC548\uBD80\uB97C \uB098\uB220 \uBCF4\uC138\uC694"))}
     ${block("\uC65C \uC774\uAC78 \uCC59\uAE30\uB098", p2(fitPoint || point))}
     ${block("\uC624\uB298 \uC774\uB807\uAC8C \uD558\uBA74", p2(`${tone} ${(rem == null ? void 0 : rem.action) ? `\uAC19\uC774 \uD574\uBCFC \uAC83 \u2014 ${rem.action}` : ""}`.trim()))}
-    ${block("\uB2E4\uC74C\uC5D0 \uB610 \uC4F8 \uC218 \uC788\uAC8C", p2(`\uC624\uB298 \uBC18\uC751\uC774 \uC5B4\uB560\uB294\uC9C0 \uD55C \uC904\uB9CC \uB0A8\uACA8 \uBCF4\uC138\uC694. ${es6(b2.name)} \uCABD\uC774 \uD3B8\uD574\uD558\uB294 \uC9C0\uC810\uC774 \uBCF4\uC774\uBA74 \uADF8\uAC8C \uC774 \uC0AC\uC774\uC758 \uADDC\uCE59\uC774 \uB3FC\uC694.`), "background:#fef3c7")}
+    ${block("\uB2E4\uC74C\uC5D0 \uB610 \uC4F8 \uC218 \uC788\uAC8C", p2(`\uC624\uB298 \uBC18\uC751\uC774 \uC5B4\uB560\uB294\uC9C0 \uD55C \uC904\uB9CC \uB0A8\uACA8 \uBCF4\uC138\uC694. ${es7(b2.name)} \uCABD\uC774 \uD3B8\uD574\uD558\uB294 \uC9C0\uC810\uC774 \uBCF4\uC774\uBA74 \uADF8\uAC8C \uC774 \uC0AC\uC774\uC758 \uADDC\uCE59\uC774 \uB3FC\uC694.`), "background:#fef3c7")}
     ${close}`;
   }
   function todayChemiTopics(app2) {
@@ -21030,46 +21492,46 @@
     const push = (label, t2) => {
       if (t2 && !seen.has(t2)) {
         seen.add(t2);
-        out.push(`<div class="pd-row"><span class="pd-rk">${es6(label)}</span><span class="pd-rv">${es6(t2)}</span></div>`);
+        out.push(`<div class="pd-row"><span class="pd-rk">${es7(label)}</span><span class="pd-rv">${es7(t2)}</span></div>`);
       }
     };
     push("\uC624\uB298", daily.topic || "");
     (daily.topics || []).forEach((t2, i2) => push(`\uD654\uC81C ${i2 + 1}`, t2));
     return `<h2>\uC624\uB298 \uB300\uD654 \uD654\uC81C</h2>
-    <p class="sub">${es6(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es6(s2.b.name)} \xB7 ${es6(s2.rel)}</p>
+    <p class="sub">${es7(todayLabel(app2.todayDate))} \xB7 \uB098 \xD7 ${es7(s2.b.name)} \xB7 ${es7(s2.rel)}</p>
     ${hand2("\uC9C8\uBB38 \uD558\uB098\uBA74 \uB300\uD654\uAC00 \uD480\uB824\uC694")}
     ${block("\uC624\uB298 \uD654\uC81C\uB97C \uC5EC\uB294 \uACB0", p2(daily.topicTip || ""))}
     ${block("\uC624\uB298 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uD654\uC81C", out.length ? `<div class="pd-rows">${out.join("")}</div>` : p2("\uC0AC\uB78C\uC744 \uD55C \uBA85 \uB354 \uB123\uC73C\uBA74 \uB300\uD654 \uD654\uC81C\uAC00 \uC5F4\uB824\uC694."))}
     ${close}`;
   }
   function pdBlockHtml(b2) {
-    const paras = (Array.isArray(b2.p) ? b2.p : [b2.p]).filter(Boolean).map((t2) => `<p class="pd-p">${es6(t2)}</p>`).join("");
-    const tagsHtml = b2.tags && b2.tags.length ? `<div class="pd-tags">${b2.tags.map((t2, i2) => `<span class="pt-chip${i2 < (b2.onTags || 0) ? " on" : ""}">${es6(t2)}</span>`).join("")}</div>` : "";
-    const handHtml = b2.hand ? `<span class="pd-hand">${es6(b2.hand)}</span>` : "";
-    const stampHtml = b2.stamp ? `<span class="pd-stamp" aria-hidden="true">${es6(b2.stamp)}</span>` : "";
-    const inner = (b2.v ? `<div class="pd-v${b2.lg ? " lg" : ""}">${es6(b2.v)}</div>` : "") + paras + tagsHtml + (b2.rows && b2.rows.length ? rows(b2.rows) : "") + (b2.why ? whyLine(b2.why) : "") + handHtml + stampHtml;
-    return `<div class="pd-b"${b2.bg ? ` style="background:${b2.bg}"` : ""}>${b2.k ? `<div class="pd-k">${es6(b2.k)}</div>` : ""}${inner}</div>`;
+    const paras = (Array.isArray(b2.p) ? b2.p : [b2.p]).filter(Boolean).map((t2) => `<p class="pd-p">${es7(t2)}</p>`).join("");
+    const tagsHtml = b2.tags && b2.tags.length ? `<div class="pd-tags">${b2.tags.map((t2, i2) => `<span class="pt-chip${i2 < (b2.onTags || 0) ? " on" : ""}">${es7(t2)}</span>`).join("")}</div>` : "";
+    const handHtml = b2.hand ? `<span class="pd-hand">${es7(b2.hand)}</span>` : "";
+    const stampHtml = b2.stamp ? `<span class="pd-stamp" aria-hidden="true">${es7(b2.stamp)}</span>` : "";
+    const inner = (b2.v ? `<div class="pd-v${b2.lg ? " lg" : ""}">${es7(b2.v)}</div>` : "") + paras + tagsHtml + (b2.rows && b2.rows.length ? rows(b2.rows) : "") + (b2.why ? whyLine(b2.why) : "") + handHtml + stampHtml;
+    return `<div class="pd-b"${b2.bg ? ` style="background:${b2.bg}"` : ""}>${b2.k ? `<div class="pd-k">${es7(b2.k)}</div>` : ""}${inner}</div>`;
   }
   function pairPopup(app2, kind, no) {
     const s2 = (app2 == null ? void 0 : app2.pair) ? pairView(app2) : null;
     if (!s2) return "";
     const data = kind === "basic" ? basicPopupOf(app2, s2, no) : detailPopupOf(app2, s2, no);
-    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es6(t2)}</span>`).join("")}</div>` : "";
-    return `<h2>${es6(data.title)}</h2>
-    <p class="sub">${es6(data.sub)}</p>
-    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es6(data.cardrow)}</span></div>
-    ${data.lead ? `<span class="pd-lead">${es6(data.lead)}</span>` : ""}
+    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es7(t2)}</span>`).join("")}</div>` : "";
+    return `<h2>${es7(data.title)}</h2>
+    <p class="sub">${es7(data.sub)}</p>
+    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es7(data.cardrow)}</span></div>
+    ${data.lead ? `<span class="pd-lead">${es7(data.lead)}</span>` : ""}
     ${(data.blocks || []).map(pdBlockHtml).join("")}
     ${tagsHtml}
     ${close}`;
   }
   function todaySelfPopup(app2, kind, no) {
     const data = kind === "scene" ? todaySelfScenePopupOf(app2, no) : todaySelfDetailPopupOf(app2, no);
-    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es6(t2)}</span>`).join("")}</div>` : "";
-    return `<h2>${es6(data.title)}</h2>
-    <p class="sub">${es6(data.sub)}</p>
-    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es6(data.cardrow)}</span></div>
-    ${data.lead ? `<span class="pd-lead">${es6(data.lead)}</span>` : ""}
+    const tagsHtml = (data.tags || []).length ? `<div class="pd-tags">${data.tags.map((t2) => `<span class="pt-chip">${es7(t2)}</span>`).join("")}</div>` : "";
+    return `<h2>${es7(data.title)}</h2>
+    <p class="sub">${es7(data.sub)}</p>
+    <div class="pd-cardrow"><span class="pd-badge">\uC5F4\uB9B0 \uCE74\uB4DC</span><span class="pd-badgesub">${es7(data.cardrow)}</span></div>
+    ${data.lead ? `<span class="pd-lead">${es7(data.lead)}</span>` : ""}
     ${(data.blocks || []).map(pdBlockHtml).join("")}
     ${tagsHtml}
     ${close}`;
@@ -21082,7 +21544,7 @@
     const red = sel.level === "bad" || sel.level === "caution";
     const check = red ? (DAY_CHECK[sel.level === "bad" ? "bad" : "caution"] || [])[0] : "";
     return `<h2>${sel.month}\uC6D4 ${sel.day}\uC77C</h2>
-    <p class="sub">${es6(sel.iljinLabel)} \xB7 ${es6(sel.levelWord)} \xB7 ${sel.score}\uC810</p>
+    <p class="sub">${es7(sel.iljinLabel)} \xB7 ${es7(sel.levelWord)} \xB7 ${sel.score}\uC810</p>
     ${hand2(((_a = sel.decision) == null ? void 0 : _a.label) || "")}
     ${block("\uC774\uB0A0 \uD558\uB8E8", v2(sel.line) + p2(sel.relLine), red ? "background:#fee2e2" : "background:#fef3c7")}
     ${block("\uC774\uB0A0 \uACB0\uC815", v2(`${decMark6((_b = sel.decision) == null ? void 0 : _b.code)} ${((_c = sel.decision) == null ? void 0 : _c.label) || ""}`) + p2(`\uC624\uB298 \uAE30\uC6B4 ${sel.iljinLabel}\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem || ""}(${elLab4(sd.dayElement)})\uC5D0\uAC8C \uB2FF\uB294 \uACB0\uC774\uC5D0\uC694.`, true))}
@@ -21098,7 +21560,7 @@
     const y2 = (_c = (_b = app2.ui.month) == null ? void 0 : _b.y) != null ? _c : app2.todayDate.getFullYear();
     if (!c2) return "";
     return `<h2>${y2}\uB144 ${c2.month}\uC6D4</h2>
-    <p class="sub">${es6(c2.pillar)} ${es6(c2.stemGod)} \xB7 ${es6(c2.word)} \xB7 ${c2.score}\uC810</p>
+    <p class="sub">${es7(c2.pillar)} ${es7(c2.stemGod)} \xB7 ${es7(c2.word)} \xB7 ${c2.score}\uC810</p>
     ${hand2(c2.level === "good" ? "\uBBF8\uB904\uB454 \uAC78 \uAEBC\uB0B4\uAE30 \uC88B\uC740 \uB2EC" : "\uD55C \uBC15\uC790 \uB450\uACE0 \uAC00\uB294 \uB2EC")}
     ${block("\uC774\uB2EC \uC6B4\uC138", v2(`${c2.word} \u2014 ${c2.pillar} ${c2.stemGod}`) + p2(c2.level === "good" ? "\uC0C8\uB85C \uC2DC\uC791\uD558\uB294 \uCABD\uC774 \uC798 \uBD99\uC5B4\uC694. \uC0AC\uB78C \uB9CC\uB098\uB294 \uC790\uB9AC\uB3C4 \uC774 \uB2EC\uC774 \uC88B\uC544\uC694." : "\uD06C\uAC8C \uBC8C\uC774\uAE30\uBCF4\uB2E4 \uC9C0\uD0A4\uB294 \uCABD\uC774 \uD3B8\uD574\uC694. \uD655\uB2F5\uC740 \uD558\uB8E8 \uB450\uACE0 \uD558\uB294 \uAC8C \uC548\uC804\uD574\uC694."))}
     ${block("\uC774\uB2EC\uC758 \uAE00\uC790", rows([["\uB2EC \uAE30\uB465", `${c2.pillar} ${c2.stemGod}`], ["\uC810\uC218", `${c2.score}\uC810`], ["\uD3C9\uAC00", c2.word]]))}
@@ -22039,7 +22501,7 @@
   var sheetOpener = null;
   function openSheet(html, opts = {}) {
     const root = document.getElementById("sheet-root");
-    sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!opts.replace) sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="\uB2EB\uAE30">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">\uCF00\uBBF8\uD1A0\uD06C</div>${html}</div></div>`;
     const sheet = root.querySelector(".sheet");
     const title = sheet == null ? void 0 : sheet.querySelector("h2");
@@ -23157,6 +23619,18 @@ ${pair2.band.line}
     `);
       return;
     }
+    if (act === "v184-cell") {
+      const key = el3.dataset.key || "";
+      const kind = el3.dataset.kind === "branch" ? "branch" : "stem";
+      if (!app.sajuDetail || !["hour", "day", "month", "year"].includes(key)) return;
+      const html = pillarDecodeSheetHtml(app, key, kind);
+      if (!html) return;
+      app.ui.pillar = key;
+      const inSheet = Boolean(document.querySelector("#sheet-root .sheet-wrap.on"));
+      openSheet(html, { replace: inSheet });
+      track(inSheet ? "v184_tab" : "v184_cell", { key, kind });
+      return;
+    }
     if (act === "ilju-detail") {
       const sd = app.sajuDetail;
       if (!sd) return;
@@ -24137,7 +24611,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "18.3.0",
+    version: "18.4.0",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,

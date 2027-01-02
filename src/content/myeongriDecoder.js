@@ -9,6 +9,9 @@
  * 모든 숫자·글자·관계는 사주 엔진 계산값만 받아 만든다 (고정 더미 0).
  */
 
+import { tenGod, GOD_PLAIN } from '../core/saju.js';
+import { DAY_STEM_SELF } from './tenGods.js';
+
 /* ── ① 내 8글자 해독표 ─────────────────────────────────────
    core = 날(나) 자리에 왔을 때의 한 글자 이름, mean = 다른 자리에서 읽는 일상 말 */
 export const STEM_DECODE = {
@@ -241,4 +244,338 @@ export function strengthMeterDecode(strength = {}, elementCount = {}, dayElement
       ? `힘 쓰는 편(${drainNamed.map((e) => EL_NAME[e]).join('+')}) ${drainN}`
       : `힘 쓰는 편 ${drainN}`,
   };
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v18.4.0 — 8글자 명리 해독 시트 (칸 클릭 → 명리 1장 해독) + 4기둥 한눈 요약
+   · 8칸(4기둥 × 천간·지지) 모두 탭 가능 → 바텀 시트에서 8칸을 연달아 본다
+   · 시트 4단: ① 이 자리의 의미 · ② 글자 원형 · ③ 나(일간)와의 관계 — 십성(十星) · ④ 이 자리에 놓였을 때의 해석
+   · 모든 값은 엔진(sd.pillars · sd.stem)과 표준 명리 표(오행·음양·본기·십성)로만 계산한다 (하드코딩 0)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 글자 원형: 오행 · 음양 · 중심 글자(지지 본기) · 자연 이미지 · 일상 뜻풀이 ── */
+export const STEM_META = {
+  갑: { el: '목', yy: '양', nature: '하늘로 곧게 뻗는 큰 나무', trait: '앞장서서 새 길을 여는 기운이에요.', desc: '곧게 뻗어 올라가는 큰 나무예요. 구부리기보다 정면으로 밀고 나가는 힘이 있어요.' },
+  을: { el: '목', yy: '음', nature: '바람에 휘어도 안 끊기는 덩굴', trait: '부드럽게 휘어 결국 위로 올라가는 기운이에요.', desc: '유연한 덩굴과 풀이에요. 어디에든 붙어 올라가고, 잘 꺾이지 않아요.' },
+  병: { el: '화', yy: '양', nature: '하늘 높이 빛나는 태양', trait: '숨김없이 환하게 드러내는 기운이에요.', desc: '한낮의 태양처럼 환하게 비추는 기운이에요. 생각과 감정이 얼굴에 그대로 드러나요.' },
+  정: { el: '화', yy: '음', nature: '가까운 곳을 밝히는 촛불', trait: '곁을 조용히 데우는 기운이에요.', desc: '작지만 오래 타는 촛불이에요. 멀리 퍼지기보다 가까운 사람의 마음을 데워요.' },
+  무: { el: '토', yy: '양', nature: '자리를 굳게 지키는 큰 산', trait: '흔들리지 않고 중심을 지키는 기운이에요.', desc: '큰 산처럼 묵직하게 자리를 지켜요. 쉽게 움직이지 않고, 사람들이 기대어 쉬는 곳이 돼요.' },
+  기: { el: '토', yy: '음', nature: '씨를 품어 싹을 틔우는 텃밭', trait: '품고 가꿔 키워내는 기운이에요.', desc: '기름진 텃밭처럼 내 앞의 사람과 일을 자라게 해요. 조용히 챙기고 뒤에서 받쳐 줘요.' },
+  경: { el: '금', yy: '양', nature: '칼을 벼리는 단단한 바위', trait: '한번 정하면 끝까지 밀어붙이는 기운이에요.', desc: '단단한 바위와 쇠예요. 옳고 그름을 가리는 선이 분명하고, 쉽게 물러서지 않아요.' },
+  신: { el: '금', yy: '음', nature: '끝을 반듯하게 다듬는 칼', trait: '섬세하게 다듬어 마무리하는 기운이에요.', desc: '날이 반듯하게 선 칼이에요. 정확하고 깔끔해서, 어설픈 것을 못 견뎌요.' },
+  임: { el: '수', yy: '양', nature: '넓게 품었다 크게 움직이는 바다', trait: '크게 받아들이고 밀고 나가는 기운이에요.', desc: '큰 바다처럼 폭이 넓어요. 작은 일에 흔들리지 않고 큰 그림을 봐요.' },
+  계: { el: '수', yy: '음', nature: '조용히 스며드는 이슬비', trait: '보이지 않게 스며들어 자리를 만드는 기운이에요.', desc: '이슬비처럼 소리 없이 스며들어요. 눈에 덜 띄지만, 시간이 지나면 빠져나가기 아쉬운 사람이 돼요.' },
+};
+
+/* 지지: 본기(중심 글자)는 표준 명리 표 그대로 — 자계 축기 인갑 묘을 진무 사병 오정 미기 신경 유신 술무 해임 */
+export const BRANCH_META = {
+  자: { el: '수', yy: '양', main: '계', nature: '한밤중의 찬 물', trait: '조용히 속을 채우며 때를 기다리는 기운이에요.', desc: '하루가 끝나는 한밤의 물이에요. 겉으로 떠들지 않고, 마음속에서 생각을 조용히 키워요.' },
+  축: { el: '토', yy: '음', main: '기', nature: '얼어붙은 겨울 흙', trait: '참고 견디다 봄에 힘을 내는 저장고예요.', desc: '겨울의 얼어붙은 흙이에요. 겉은 꽁꽁 굳어 보여도 속에 씨앗을 품고 봄을 기다려요.' },
+  인: { el: '목', yy: '양', main: '갑', nature: '새벽에 싹트는 나무', trait: '새 시작을 힘차게 밀고 나가는 기운이에요.', desc: '해 뜨기 직전, 막 싹을 밀어 올리는 나무예요. 앞에 있는 것을 향해 힘차게 뻗어 나가요.' },
+  묘: { el: '목', yy: '음', main: '을', nature: '봄볕의 부드러운 풀', trait: '부드럽게 자라며 주변을 편하게 하는 기운이에요.', desc: '봄바람에 흔들리는 풀과 토끼의 기운이에요. 여리고 부드럽지만, 봄처럼 싹을 키우는 힘이 있어요.' },
+  진: { el: '토', yy: '양', main: '무', nature: '봄비 머금은 젖은 흙', trait: '변화를 품고 크게 도약하는 기운이에요.', desc: '봄비를 머금은 젖은 흙이에요. 용처럼 구름을 만나 크게 변신하는 힘을 숨기고 있어요.' },
+  사: { el: '화', yy: '음', main: '병', nature: '한낮으로 넘어가는 뜨거운 불', trait: '속에 열을 품고 밖으로 뻗는 기운이에요.', desc: '한낮으로 넘어가는 뜨거운 불이에요. 겉은 차분해도 속에 열이 높아, 한번 꽂히면 끝까지 가요.' },
+  오: { el: '화', yy: '양', main: '정', nature: '한여름 정오의 볕', trait: '가장 밝게 질주하는 기운이에요.', desc: '해가 가장 높이 뜬 한여름의 볕이에요. 멈추지 않고 달리고, 주변까지 환하게 데워요.' },
+  미: { el: '토', yy: '음', main: '기', nature: '여름 끝의 부드러운 흙', trait: '익어 가는 것을 차분히 챙기는 기운이에요.', desc: '여름의 열기를 머금은 부드러운 흙이에요. 익어 가는 것들을 차분하게 살펴 챙겨요.' },
+  신: { el: '금', yy: '양', main: '경', nature: '가을 서리의 단단한 쇠', trait: '재빨리 판단하고 거두어들이는 기운이에요.', desc: '가을 서리가 내린 단단한 쇠예요. 눈치가 빠르고, 때가 되면 재빨리 거두어들여요.' },
+  유: { el: '금', yy: '음', main: '신', nature: '가을 저녁의 보석과 칼', trait: '반듯하고 예리하게 마무리하는 기운이에요.', desc: '잘 벼린 칼과 보석이에요. 멋을 알고 정확해서, 어설픈 것을 싫어하고 끝을 깔끔하게 맺어요.' },
+  술: { el: '토', yy: '양', main: '무', nature: '가을 끝의 마른 흙', trait: '한번 내 편은 끝까지 지키는 기운이에요.', desc: '가을이 끝난 마른 흙이에요. 한번 내 편이라고 하면 끝까지 지키고, 경계도 늦추지 않아요.' },
+  해: { el: '수', yy: '음', main: '임', nature: '겨울의 깊은 바다', trait: '넓게 품고 다음 시작을 준비하는 기운이에요.', desc: '겨울의 깊은 바다예요. 다 담아 품으며 다음 해 봄을 준비해요.' },
+};
+
+/* ── 기둥 위치: 이름 · 별칭 · 담당 영역 ── */
+export const PILLAR_MEANING = {
+  year: {
+    key: 'year', name: '해·배경', alias: '연주', short: '해', hub: '어릴 때·배경', role: '어릴 때 · 타고난 무대', digest: '어릴 때의 바탕',
+    line: '해·배경은 태어나서 사회에 나오기 전까지의 자리예요. 집안 분위기와 어릴 때 자란 환경, 처음 만난 사람에게 비치는 첫인상이 담겨요.',
+  },
+  month: {
+    key: 'month', name: '달·일', alias: '월주', short: '달', hub: '사회·일', role: '사회 · 커리어', digest: '사회에서 쓰는 힘',
+    line: '달·일은 사회에 나온 뒤의 자리예요. 어떤 일에서 힘이 나고, 사회에서 내가 맡는 역할이 여기서 보여요.',
+  },
+  day: {
+    key: 'day', name: '날·나', alias: '일주', short: '날', hub: '진짜 나', role: '진짜 나 · 배우자 자리', digest: '진짜 나',
+    line: '날·나는 사주의 기준이 되는 자리예요. 천간은 나 자신, 지지는 배우자 자리이자 내 속마음을 말해요.',
+  },
+  hour: {
+    key: 'hour', name: '때·말년', alias: '시주', short: '때', hub: '말년·결실', role: '후반전 무기 · 결실', digest: '말년에 꺼내 쓸 힘',
+    line: '때·말년은 혼자 있을 때와 후반전에 드러나는 자리예요. 사람들이 모르는 내 진짜 모습과 결실이 담겨요.',
+  },
+};
+export const PILLAR_ORDER = ['year', 'month', 'day', 'hour'];
+/* 8칸(매트릭스·미니 탭) 순서 — 왼쪽부터 때·날·달·해(어릴 때) */
+export const CELL_COLS = ['hour', 'day', 'month', 'year'];
+
+export const KIND_MEANING = {
+  stem: { name: '천간', pos: '겉모습', line: '천간은 겉으로 드러나는 모습이에요. 말투와 태도, 다른 사람이 나를 처음 봤을 때 느끼는 인상이 여기 묶여요.' },
+  branch: { name: '지지', pos: '속마음', line: '지지는 속마음이에요. 겉으로 안 보이는 진짜 마음과, 내가 실제로 부딪히는 현실과 환경이 여기 담겨요.' },
+};
+const DAY_STEM_KIND_LINE = '날 기둥의 천간은 다른 사람에게 보이는 겉모습이기 전에, 사주 여덟 글자 전체의 기준이 되는 나 자신이에요.';
+
+/* ── 십성(十星): 한자 · 일상 말 · 한 줄 뜻 · 천간/지지에서 읽히는 모습 ── */
+export const GOD_SHEET = {
+  비견: {
+    hanja: '比肩', plain: '나와 같은 기운',
+    one: '나와 같은 기운이 옆에 선 관계예요. 내 기준과 내 몫을 스스로 지키는 힘이죠.',
+    stemRead: '나와 같은 기운이 겉으로 드러나 내 생각과 고집이 말투에 그대로 묻어나요. 내 방식대로 밀고 나가는 힘이 있어요.',
+    branchRead: '속으로는 내 몫과 내 자리를 또렷이 지키고 있어요. 남에게 기대기보다 혼자 해내려는 마음이 커요.',
+  },
+  겁재: {
+    hanja: '劫財', plain: '겨루는 기운',
+    one: '나와 같은 기운인데 서로 겨루는 쪽이에요. 크게 쓰고 크게 벌이려는 승부욕이 여기서 나와요.',
+    stemRead: '겨루는 기운이 겉으로 드러나 승부욕과 큰 손이 말투에 묻어나요. 사람 앞에서 지기 싫어하는 쪽이에요.',
+    branchRead: '속으로는 욕심과 배짱이 숨어 있어요. 크게 벌이려는 마음이 앞서니, 시작 전에 몫을 정해 두면 좋아요.',
+  },
+  식신: {
+    hanja: '食神', plain: '편하게 짓는 재주',
+    one: '내가 낳아서 편하게 꺼내 놓는 기운이에요. 억지로 짜내지 않아도 재주가 술술 나와요.',
+    stemRead: '편하게 짓는 재주가 겉으로 드러나 말투와 표정이 느긋하고 편안해요. 함께 있으면 사람이 긴장을 풀어요.',
+    branchRead: '속으로는 먹고 만들고 즐기는 재주가 자리하고 있어요. 좋아하는 것을 오래 붙잡는 끈기가 여기서 나와요.',
+  },
+  상관: {
+    hanja: '傷官', plain: '톡 쏘는 재주',
+    one: '내가 낳았는데 톡 쏘아 밖으로 드러내는 기운이에요. 말과 재치로 틀을 살짝 흔들어요.',
+    stemRead: '톡 쏘는 재주가 겉으로 드러나 말솜씨가 빠르고 눈에 띄는 끼가 보여요. 다만 세게 나가면 말로 사람을 상하게 하기 쉬워요.',
+    branchRead: '속으로는 틀을 살짝 건드리는 재주와 비판하는 눈이 자리하고 있어요. 남이 못 본 것을 먼저 짚어내는 쪽이에요.',
+  },
+  편재: {
+    hanja: '偏財', plain: '넓게 도는 돈',
+    one: '내가 다루는 돈 가운데 한곳에 묶이지 않고 넓게 도는 쪽이에요. 사람과 활동을 따라 움직여요.',
+    stemRead: '넓게 도는 돈의 기운이 겉으로 드러나 통이 크고 사람을 잘 사귀어요. 한곳에 묶이기보다 여기저기 다니는 쪽이에요.',
+    branchRead: '속으로는 큰돈을 굴리고 싶은 마음과 사람 보는 눈이 자리하고 있어요. 들어오는 만큼 나가는 돈도 커서 관리가 필요해요.',
+  },
+  정재: {
+    hanja: '正財', plain: '꾸준히 모으는 돈',
+    one: '내가 다루는 돈 가운데 손에 꼭 쥐는 쪽이에요. 꾸준히 모으고 관리하는 성실함이 여기 있어요.',
+    stemRead: '꾸준히 모으는 돈의 기운이 겉으로 드러나 야무지고 성실해 보여요. 사람들이 나를 믿고 일을 맡겨요.',
+    branchRead: '속으로는 안전하게 모으려는 마음과 계획성이 자리하고 있어요. 큰 기회 앞에서도 안전한 쪽을 먼저 보게 돼요.',
+  },
+  편관: {
+    hanja: '偏官', plain: '밀어붙이는 기운',
+    one: '나를 누르는 강한 기운이에요. 압박을 밀어내며 나를 세우는 힘이죠.',
+    stemRead: '밀어붙이는 기운이 겉으로 드러나 강하고 추진력 있게 보여요. 어려운 일 앞에서도 쉽게 물러서지 않아요.',
+    branchRead: '속으로는 나를 몰아붙이는 힘과 압박을 견디는 끈기가 자리하고 있어요. 혼자 다 짊어지려다 지치기 쉬워요.',
+  },
+  정관: {
+    hanja: '正官', plain: '반듯한 규칙',
+    one: '나를 반듯하게 세우는 규칙이에요. 책임과 예의, 평가받는 자리가 여기 있어요.',
+    stemRead: '반듯한 규칙의 기운이 겉으로 드러나 예의가 바르고 믿음직해 보여요. 맡은 일은 끝까지 책임져요.',
+    branchRead: '속으로는 스스로에게 선을 긋는 규칙과 책임감이 자리하고 있어요. 남의 기준에 나를 맞추다 지치지 않게 내 기준을 챙겨요.',
+  },
+  편인: {
+    hanja: '偏印', plain: '남다른 눈',
+    one: '나를 채워 주는 기운인데 남다른 방식으로 들어와요. 직감과 몰입, 혼자만의 눈이 여기 있어요.',
+    stemRead: '남다른 눈이 겉으로 드러나 남들이 안 보는 것을 먼저 짚어요. 말투가 조금은 독특하고 자기만의 방식이 뚜렷해요.',
+    branchRead: '속으로는 혼자 파고드는 호기심과 직감이 자리하고 있어요. 생각을 안 꺼내면 아무도 모르니 중간에 한 번은 나눠요.',
+  },
+  정인: {
+    hanja: '正印', plain: '품는 배움',
+    one: '나를 채워 주고 품어 주는 기운이에요. 배움과 보호, 뒤에서 받쳐 주는 사람이 여기 있어요.',
+    stemRead: '품는 배움의 기운이 겉으로 드러나 차분하고 어른스러워 보여요. 사람을 편하게 품는 태도가 몸에 배어 있어요.',
+    branchRead: '속으로는 나를 채워 주는 배움과 보호받는 기분이 자리하고 있어요. 받아들이기만 하면 늦어지니, 배운 것을 바로 써먹어요.',
+  },
+};
+
+/* ── ④ 이 자리에 놓였을 때의 해석 — 자리×글자 첫 문장 + 자리×천간/지지 맺음 문장 ── */
+const SEC4_OPEN = {
+  'year-stem': (g, h) => `${g}(${h})${josaOf(g).topic} 어릴 때부터 남에게 비치는 첫인상이에요.`,
+  'year-branch': (g, h) => `${g}(${h})${josaOf(g).topic} 어릴 때 몸으로 익힌 환경과 집안 분위기예요.`,
+  'month-stem': (g, h) => `${g}(${h})${josaOf(g).topic} 사회에서 남에게 보이는 일하는 태도와 말투예요.`,
+  'month-branch': (g, h) => `${g}(${h})${josaOf(g).topic} 사회에서 실제로 부딪히는 일의 현실이에요.`,
+  'day-stem': (g, h) => `${g}(${h})${josaOf(g).topic} 사주의 기준점이자 진짜 나 자신이에요.`,
+  'day-branch': (g, h) => `${g}(${h})${josaOf(g).topic} 나와 가장 가까이 붙는 사람, 곧 배우자 자리이자 내 속마음이에요.`,
+  'hour-stem': (g, h) => `${g}(${h})${josaOf(g).topic} 아무도 안 볼 때 드러나는 말년의 태도예요.`,
+  'hour-branch': (g, h) => `${g}(${h})${josaOf(g).topic} 후반전에 꺼내 쓰는 무기와 결실이 놓이는 자리예요.`,
+};
+const SEC4_CLOSE = {
+  'year-stem': '이 첫인상이 평생의 기본 말투가 되니, 어릴 때의 버릇을 한 번 들여다보면 좋아요.',
+  'year-branch': '어릴 때의 환경은 바꿀 수 없지만, 그 안에서 익힌 힘은 어른이 돼서도 내 편이 돼요.',
+  'month-stem': '사회에서 보이는 내 태도가 일의 기회를 만드니, 말투만 다듬어도 인상이 달라져요.',
+  'month-branch': '일의 현실이 여기 걸려 있으니, 이 글자의 성향에 맞는 일의 모양을 찾아보세요.',
+  'day-stem': '겉모습이 아니라 나 자신을 말하는 글자라, 다른 글자들도 모두 이 글자의 눈으로 읽어야 해요.',
+  'day-branch': '곁에 두는 사람에게 이 속마음이 그대로 나오니, 마음을 말로 한 번 꺼내 주면 좋아요.',
+  'hour-stem': '아무도 안 볼 때의 태도가 말년의 결을 만드니, 혼자 있는 시간을 잘 챙겨요.',
+  'hour-branch': '후반전에 꺼내 쓰는 무기가 여기 숨어 있으니, 지금부터 조금씩 갈고닦으면 좋아요.',
+};
+
+/* 시 미상(빈 칸) 안내 — 빈 칸은 때 기둥(태어난 시를 모를 때)뿐이다 */
+const EMPTY_KIND_LINE = {
+  stem: '때·말년의 천간은 아무도 안 볼 때 드러나는 말년의 태도가 놓이는 자리예요.',
+  branch: '때·말년의 지지는 후반전에 꺼내 쓰는 무기와 결실이 놓이는 자리예요.',
+};
+const EMPTY_SEC2 = '아직 글자가 없어요. 때 기둥은 태어난 시를 알아야 세울 수 있어요.';
+const EMPTY_SEC2_SUB = '시간이 적힌 사람은 이 자리에 자연 이미지와 한자 두 글자가 들어와요.';
+const EMPTY_SEC3 = '시간을 알면 이 자리에 천간과 지지가 하나씩 놓여, 나와 어떤 십성(十星)으로 이어지는지 여기서 보여요.';
+const EMPTY_SEC4 = '태어난 시를 몰라도 괜찮아요. 나머지 세 기둥만으로도 충분히 읽을 수 있어요.';
+const EMPTY_TIP = '내 정보에서 태어난 시를 넣으면 때 기둥 두 글자가 채워지고, 이 자리의 해석도 열려요.';
+
+/** 빈 칸(시 미상) 해독 모델 — 왜 비었는지 가볍게 설명한다 */
+export function emptyCellDecode(key, kind) {
+  const k = kind === 'branch' ? 'branch' : 'stem';
+  const pos = PILLAR_MEANING[key] || PILLAR_MEANING.hour;
+  const km = KIND_MEANING[k];
+  return {
+    empty: true, key: pos.key, kind: k,
+    title: `${pos.name} · 시간 모름`,
+    sub: `${pos.name}(${pos.alias}) · ${km.name}(${km.pos}) · 아직 비어 있어요`,
+    pos,
+    sec1: { pill: `${pos.name} · ${pos.alias}`, role: pos.role, lines: [pos.line, EMPTY_KIND_LINE[k]] },
+    sec2: { lines: [EMPTY_SEC2, EMPTY_SEC2_SUB] },
+    sec3: { head: '아직 관계를 볼 글자가 없어요', body: EMPTY_SEC3 },
+    sec4: { lines: [EMPTY_SEC4, EMPTY_TIP] },
+  };
+}
+
+/**
+ * 한 칸(기둥 × 천간/지지) 명리 해독 모델
+ * @param {object} sd  sajuDetail (sd.stem = 일간, sd.pillars = 기둥 목록)
+ * @param {'year'|'month'|'day'|'hour'} key
+ * @param {'stem'|'branch'} kind
+ */
+export function decodeCell(sd, key, kind) {
+  const k = kind === 'branch' ? 'branch' : 'stem';
+  const pos = PILLAR_MEANING[key];
+  if (!pos) return null;
+  const byKey = Object.fromEntries(((sd && sd.pillars) || []).map((p) => [p.key, p]));
+  const p = byKey[key];
+  const glyph = p ? (k === 'stem' ? p.stem : p.branch) : '';
+  if (!glyph) return emptyCellDecode(key, k);
+  const meta = k === 'stem' ? STEM_META[glyph] : BRANCH_META[glyph];
+  if (!meta) return emptyCellDecode(key, k);
+
+  const dayStem = (sd && sd.stem) || '';
+  const isDayStem = key === 'day' && k === 'stem';
+  const km = KIND_MEANING[k];
+  const dec = k === 'stem' ? stemDecode(glyph, isDayStem) : branchDecode(glyph);
+  const hanja = (k === 'stem' ? p.stemHanja : p.branchHanja) || dec.hanja || '';
+  const dayHanja = (STEM_DECODE[dayStem] || {}).hanja || '';
+
+  /* 십성 — 천간은 그 글자, 지지는 중심 글자(본기)로 본다 (엔진 tenGod 그대로) */
+  let god = null;
+  let main = '';
+  if (!isDayStem) {
+    main = k === 'stem' ? glyph : meta.main;
+    god = tenGod(dayStem, main) || null;
+  }
+  const gs = god ? GOD_SHEET[god] : null;
+  const mainHanja = main ? ((STEM_DECODE[main] || {}).hanja || '') : '';
+  const dayTag = dayStem ? `${dayStem}(${dayHanja})` : '일간';
+
+  /* ① 이 자리의 의미 */
+  const kindLine = isDayStem ? DAY_STEM_KIND_LINE : km.line;
+  const kindPos = isDayStem ? '나 자신' : km.pos;
+
+  /* ② 글자 원형 */
+  const sec2 = {
+    icon: dec.icon, glyph, hanja,
+    name: k === 'stem' ? dec.core : dec.mean,
+    mean: dec.mean,
+    el: meta.el, elName: EL_NAME[meta.el] || meta.el, yy: meta.yy,
+    nature: meta.nature, trait: meta.trait, desc: meta.desc,
+  };
+
+  /* ③ 나(일간)와의 관계 — 십성 쉽게 풀기 */
+  let sec3;
+  if (isDayStem) {
+    const self = DAY_STEM_SELF[glyph] || { plain: '', read: '' };
+    sec3 = {
+      kind: 'self',
+      head: '나 자신(일간) · 사주의 기준점',
+      body: `${self.plain}이에요. 사주에서 나를 가리키는 기준점이라, 다른 글자의 십성(十星)도 모두 이 글자를 기준으로 정해져요.`,
+      note: '날 기둥의 천간은 언제나 나 자신(일간)이에요.',
+    };
+  } else {
+    const note = k === 'stem'
+      ? `날·천간인 나 자신(일간) ${dayTag}${josaOf(dayStem).and}의 관계를 십성(十星)으로 본 거예요.`
+      : `지지의 십성은 속에 가장 센 글자인 본기 ${main}(${mainHanja})${josaOf(main).obj} 기준으로 봐요.`;
+    sec3 = {
+      kind: k === 'stem' ? 'stem-god' : 'branch-god',
+      god, godHanja: gs ? gs.hanja : '', plain: gs ? gs.plain : '',
+      head: gs ? `${gs.plain} · ${god}(${gs.hanja})` : '',
+      body: gs ? gs.one : '',
+      note,
+      main, mainHanja,
+    };
+  }
+
+  /* ④ 이 자리에 놓였을 때의 해석 */
+  const keyKind = `${key}-${k}`;
+  const openFn = SEC4_OPEN[keyKind];
+  const openLine = openFn ? openFn(glyph, hanja) : '';
+  const self = isDayStem ? (DAY_STEM_SELF[glyph] || null) : null;
+  const midLine = isDayStem ? (self ? self.read : '') : (gs ? (k === 'stem' ? gs.stemRead : gs.branchRead) : '');
+  const sec4 = { lines: [openLine, midLine, SEC4_CLOSE[keyKind] || ''].filter(Boolean) };
+
+  return {
+    empty: false, key, kind: k, isDayStem,
+    title: `${dec.icon} ${glyph}(${hanja}) · ${dec.mean}`,
+    sub: `${pos.name}(${pos.alias}) · ${km.name}(${kindPos}) · 명리 해독 1장`,
+    pos, kindName: km.name, kindPos, label: `${pos.name}(${pos.alias})`,
+    glyph, hanja, icon: dec.icon,
+    god, godPlain: gs ? gs.plain : '', godHanja: gs ? gs.hanja : '',
+    sec1: {
+      pill: `${pos.name} · ${pos.alias}`, role: pos.role,
+      lines: [pos.line, kindLine],
+    },
+    sec2,
+    sec3,
+    sec4,
+  };
+}
+
+/** 8칸 미니 탭 — 왼쪽부터 때·날·달·해 × 천간·지지(위) / 지지(아래) */
+export function cellTabs(sd) {
+  const byKey = Object.fromEntries(((sd && sd.pillars) || []).map((p) => [p.key, p]));
+  const out = [];
+  ['stem', 'branch'].forEach((kind) => {
+    CELL_COLS.forEach((key) => {
+      const p = byKey[key];
+      const glyph = p ? (kind === 'stem' ? p.stem : p.branch) : '';
+      const meta = glyph ? (kind === 'stem' ? STEM_META[glyph] : BRANCH_META[glyph]) : null;
+      out.push({
+        key, kind, id: `${key}-${kind}`,
+        pos: PILLAR_MEANING[key],
+        kindName: kind === 'stem' ? '천간' : '지지',
+        glyph: glyph || '?', empty: !glyph,
+        icon: glyph ? (kind === 'stem' ? stemDecode(glyph).icon : branchDecode(glyph).icon) : '❔',
+        el: meta ? meta.el : '',
+      });
+    });
+  });
+  return out;
+}
+
+/**
+ * 4기둥 한눈 요약 — 해 → 달 → 날 → 때 순서(시간 순) 4줄
+ * 각 줄: 기둥명 · 기운 이름 · 자연 이미지+십성 일상어 한 줄 요약
+ */
+export function pillarDigest(sd) {
+  const byKey = Object.fromEntries(((sd && sd.pillars) || []).map((p) => [p.key, p]));
+  const dayStem = (sd && sd.stem) || '';
+  return PILLAR_ORDER.map((key) => {
+    const pos = PILLAR_MEANING[key];
+    const p = byKey[key];
+    if (!p) {
+      return {
+        key, name: pos.name, hub: pos.hub, short: pos.short, role: pos.role, digest: pos.digest, empty: true, isDay: key === 'day',
+        summary: `${pos.digest} · 태어난 시를 넣으면 이 자리가 열려요`, stem: '?', branch: '?', stemIcon: '❔', branchIcon: '❔',
+      };
+    }
+    const isDay = key === 'day';
+    const sDec = stemDecode(p.stem, isDay);
+    const bDec = branchDecode(p.branch);
+    const stemGod = isDay ? '일간' : (p.stemGod || (dayStem && p.stem ? tenGod(dayStem, p.stem) : ''));
+    const main = (BRANCH_META[p.branch] || {}).main || '';
+    const branchGod = p.branchGod || (dayStem && main ? tenGod(dayStem, main) : '');
+    const stemPlain = isDay ? '나 자신' : (GOD_PLAIN[stemGod] || '');
+    const branchPlain = GOD_PLAIN[branchGod] || '';
+    const summary = isDay
+      ? `${pos.digest} · 겉은 ${sDec.core}(나 자신) · 속은 ${bDec.mean}처럼 ${branchPlain}`
+      : `${pos.digest} · 겉은 ${sDec.mean}처럼 ${stemPlain} · 속은 ${bDec.mean}처럼 ${branchPlain}`;
+    return {
+      key, name: pos.name, hub: pos.hub, short: pos.short, role: pos.role, digest: pos.digest, empty: false, isDay,
+      stem: p.stem, branch: p.branch, stemIcon: sDec.icon, branchIcon: bDec.icon,
+      stemGod, branchGod, summary,
+    };
+  });
 }
