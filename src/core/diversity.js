@@ -259,12 +259,19 @@ export function monthTops(me, date = new Date()) {
   }
   const byGood = days.slice().sort((a, b) => b.score - a.score || a.day - b.day);
   const byBad = days.slice().sort((a, b) => a.score - b.score || a.day - b.day);
+  const goodTop = byGood.slice(0, 3).sort((a, b) => a.day - b.day);
+  const badTop = byBad.slice(0, 3).sort((a, b) => a.day - b.day);
+  /* v18.6.0 — 한 달 미니 히트맵용: 모든 날에 top(좋은 날/조심할 날 Top 3 여부)을 붙여 내보낸다 */
+  const goodSet = new Set(goodTop.map((x) => x.day));
+  const badSet = new Set(badTop.map((x) => x.day));
+  days.forEach((x) => { x.top = goodSet.has(x.day) ? 'good' : badSet.has(x.day) ? 'bad' : ''; });
   return {
     year: y,
     month: m,
     label: `${y}년 ${m}월`,
-    good: byGood.slice(0, 3).sort((a, b) => a.day - b.day),
-    bad: byBad.slice(0, 3).sort((a, b) => a.day - b.day),
+    days,
+    good: goodTop.map((x) => days[x.day - 1] || x),
+    bad: badTop.map((x) => days[x.day - 1] || x),
   };
 }
 

@@ -101,6 +101,9 @@ import { pillarHubHtml } from './v184.js';
 import {
   todayDecoderWrapHtml, themeBasisBlockHtml, chemiDecoderWrapHtml, sitBandHtml, partnerPillarStripHtml,
 } from './v185.js';
+import {
+  monthTop3BodyHtml, storyTimelineHtml, sajuBoardHtml, nightBentoHtml, tipsGridHtml,
+} from './v186.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
 import { RELATIONS, relationOf, relationSelectHtml } from '../content/relation.js';
 import { FOOD } from '../content/todayHub.js';
@@ -544,61 +547,45 @@ function todayView(app) {
     <p class="v17-note v17-mt8">카드를 누르면 왜 그 점수인지, 오늘 해 볼 것까지 자세히 열려요</p>
   </section>`;
 
-  /* v17.1.0 ② 이번 달 좋은 날 · 조심할 날 Top 3 — 날짜를 누르면 그날 풀이 시트 */
-  const dayPill = (x, tone) => `<button type="button" class="v171-daypill ${tone}${x.isToday ? ' today' : ''}" data-act="v15-day" data-date="${x.iso}" aria-label="${x.month}월 ${x.day}일 ${es(x.iljin)} ${x.score}점">
-      <span class="v171-daypill-d">${x.month}.${x.day}<span>${WEEK[x.dow]}</span></span>
-      <b class="v171-daypill-s">${x.score}</b>
-      <em class="v171-daypill-l">${x.isToday ? es(MONTH_TOP_LABEL.today) : es(x.iljin)}</em>
-    </button>`;
-  const top3Card = `<section class="v17-card" data-v171month>
+  /* v18.6.0 ② 이번 달 좋은 날 · 조심할 날 Top 3 — 이달 미니 히트맵 + 1·2·3등 순위 카드 (날짜를 누르면 그날 풀이 시트) */
+  const top3Card = `<section class="v17-card v186-month" data-v171month>
     <div class="v17-sec-head">
       <div class="v17-sec-title">이번 달 좋은 날 · 조심할 날 Top 3</div>
       <div class="v17-sec-meta">${tops.month}월</div>
     </div>
-    <div class="v171-top3-k good">${es(MONTH_TOP_LABEL.good)}</div>
-    <div class="v171-top3" data-top3="good">${tops.good.map((x) => dayPill(x, 'good')).join('')}</div>
-    <div class="v171-top3-k bad">${es(MONTH_TOP_LABEL.bad)}</div>
-    <div class="v171-top3" data-top3="bad">${tops.bad.map((x) => dayPill(x, 'bad')).join('')}</div>
-    <p class="v17-note v17-mt8">${es(MONTH_TOP_LABEL.hint)}</p>
+    ${monthTop3BodyHtml(tops)}
   </section>`;
 
   /* ── 아래 상세 — 같은 흰 카드로 이어 붙인다 (숨기는 접이식 없음) ── */
 
-  /* v17.3.0 — 근거 시트 제목을 `사주 풀이`로 바꾸고, 긴 줄글 대신 2×2 기둥 블록 도형으로 보여 준다.
-     왼쪽 `나`(천간·지지) ↔ 관계 배지(`끌어당김`·`부딪힘`·`생해줌`·`무난`) ↔ 오른쪽 `오늘`(천간·지지) */
-  const storyCard = `<section class="v17-card" data-v17story>
+  /* v18.6.0 — ② 오늘 내 하루 전체 이야기: 3단계 타임라인(오전 → 핵심 → 결정) + 다크 부적 인용 배너 */
+  const storyCard = `<section class="v17-card v186-story" data-v17story>
     <div class="v17-sec-head">
       <div class="v17-sec-title">오늘 내 하루 전체 이야기</div>
       <div class="v17-sec-meta">${es(h.dateLabel || '')}</div>
     </div>
-    <p class="v17-p">${es(story)}</p>
-    <div class="v17-amulet">“${es(h.amulet || '')}” — ${es(h.summary?.move || '')} · 결정은 ${es(h.golden || '')}에.</div>
+    ${storyTimelineHtml(story, h)}
   </section>`;
 
-  const sajuCard = `<section class="v17-card" data-v173saju>
+  /* v18.6.0 — ③ 사주 풀이: v18.5.0 해독기와 겹치는 옛 줄글 표를 빼고 나 ↔ 오늘 1줄 노드 + CD1 2×2 타일로 압축 */
+  const sajuCard = `<section class="v17-card v186-saju" data-v173saju>
     <div class="v17-sec-head">
       <div class="v17-sec-title">사주 풀이</div>
       <div class="v17-sec-meta">${es(saju.iljin)} · ${es(saju.badge.label)}</div>
     </div>
-    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
-    ${pillarDiagram(saju.left, saju.right, saju.badge, '나와 오늘의 천간·지지 기둥 비교')}
-    <p class="v17-p v17-p-sm v17-mt">${es(saju.leads[0])} ${es(saju.leads[1])}</p>
-    <div class="v17-rows v17-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}${row('행운의 자리', [lucky.direction, lucky.place].filter(Boolean).join(' · '))}${row('오늘 결정', `${decMark(dec.code)} ${dec.label}${dec.why ? ` — ${dec.why}` : ''}`)}</div>
+    ${sajuBoardHtml(saju, lucky, dec, h.golden)}
   </section>`;
 
-  const nightCard = `<section class="v17-card" data-v17night>
+  /* v18.6.0 — ④ 잠들기 전: 밤 무드 다크 벤토 카드 3칸 */
+  const nightCard = `<section class="v17-card v186-nightcard" data-v17night>
     <div class="v17-sec-head"><div class="v17-sec-title">잠들기 전</div></div>
-    <div class="v17-rows">
-      ${row('비울 것 하나', nightItem('empty').body)}
-      ${row('잠들기 전 한 생각', nightItem('night').body)}
-      ${row('은근히 들어오는 기회', nightItem('chance').body)}
-    </div>
+    ${nightBentoHtml(nightItem)}
   </section>`;
 
-  /* v17.1.0 — v15 에서 남아 겹치던 `하루 4장면`(장면 4줄)은 걷어내고 `속사정 6가지`만 남긴다 */
-  const tipsCard = `<section class="v17-card" data-v17tips>
+  /* v18.6.0 — ⑤ 내 사주 속사정 6가지: 2×3 시각 벤토 타일 (누르면 상세 시트) */
+  const tipsCard = `<section class="v17-card v186-tipscard" data-v17tips>
     <div class="v17-sec-head"><div class="v17-sec-title">내 사주 속사정 6가지</div><div class="v17-sec-meta">오늘 하루가 그렇게 된 이유</div></div>
-    <div class="v17-taprows">${details.map((s) => `<div class="v17-taprow"><b>${es(s.title)}</b><span>${es(s.teaser)}</span></div>`).join('')}</div>
+    ${tipsGridHtml(details)}
   </section>`;
 
   const basisLine = `<p class="v17-note v17-center">계산 기준 · ${es(calcBasis(app.state.me || {}))}</p>`;

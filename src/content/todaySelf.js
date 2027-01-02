@@ -1007,7 +1007,7 @@ function reason1(c) {
   const yong = c.yongEl || c.lackEl;
   const lack = c.lackEl || yong;
   const strong = c.strongEl || c.me.dominant;
-  const partOf = (e) => (c.sEl === e && c.bEl === e ? '위 글자와 아래 글자 모두' : c.sEl === e ? '위 글자' : c.bEl === e ? '아래 글자' : '');
+  const partOf = (e) => (c.sEl === e && c.bEl === e ? '천간 (위 글자·겉기운)과 지지 (아래 글자·속기운) 모두' : c.sEl === e ? '천간 (위 글자·겉기운)' : c.bEl === e ? '지지 (아래 글자·속기운)' : '');
   const statusText = {
     fill: `오늘 기운이 필요한 ${el(yong)} 기운을 채워줘요`,
     over: `오늘 기운이 넘치는 ${el(strong)} 기운을 더 얹어요`,
@@ -1018,7 +1018,7 @@ function reason1(c) {
   const story = {
     fill: `오늘 ${c.iljinLabel}의 ${partOf(yong)} ${el(yong)} 기운이 내 사주에 모자란 ${josa(el(yong), '을', '를')} 그대로 채워줘요. 평소 힘들었던 정리·결정이 오늘 유독 가볍게 풀려요.`,
     over: `오늘 ${c.iljinLabel}의 ${partOf(strong)} ${el(strong)} 기운이 내 사주에서 이미 넘치는 ${josa(el(strong), '을', '를')} 한 겹 더 얹어요. 기운이 과해지지 않게 일부러 빈 곳을 채워주는 쪽이 좋아요.`,
-    both: `오늘 위 글자는 ${el(c.sEl)}, 아래 글자는 ${el(c.bEl)} 기운이라 채워주는 쪽과 얹는 쪽이 반반 들어와요. 한 번은 내가 나서고, 한 번은 물러서는 식으로 나눠 쓰면 좋아요.`,
+    both: `오늘 천간 (위 글자·겉기운)은 ${el(c.sEl)}, 지지 (아래 글자·속기운)은 ${el(c.bEl)} 기운이라 채워주는 쪽과 얹는 쪽이 반반 들어와요. 한 번은 내가 나서고, 한 번은 물러서는 식으로 나눠 쓰면 좋아요.`,
     lack: `오늘 ${c.iljinLabel}의 ${partOf(lack)} ${el(lack)} 기운이 내 사주에서 가장 적게 자리한 빈 곳에 닿아요. 오늘 이 기운을 하나 곁들이면 빈 곳이 조금은 채워져요.`,
     neutral: `오늘 ${c.iljinLabel}은 ${el(c.sEl)}·${el(c.bEl)} 기운이라 내게 살리는 기운인 ${josa(el(yong), '과', '와')}는 다른 결이에요. 부족한 곳을 억지로 채우기보다 생활에 한 가지만 섞어 보세요.`,
   }[st];
@@ -1036,10 +1036,10 @@ function reason1(c) {
         k: '오늘 강해지는 기분', bg: '#dbeafe',
         v: `${c.todayGodP} · ${c.brGodP}`,
         rows: [
-          ['위 글자', `${c.iljin.stem}(${el(c.sEl)}) → ${c.todayGodP} · ${c.todayGroupP}`],
-          ['아래 글자', `${c.iljin.branch}(${el(c.bEl)}) → ${c.brGodP} · ${c.brGroupP}`],
+          ['천간 (위 글자·겉기운)', `${c.iljin.stem}(${el(c.sEl)}) → ${c.todayGodP} · ${c.todayGroupP}`],
+          ['지지 (아래 글자·속기운)', `${c.iljin.branch}(${el(c.bEl)}) → ${c.brGodP} · ${c.brGroupP}`],
         ],
-        p: `위 글자에서 ${c.todayGodP}${josaPart(c.todayGodP, '이', '가')} 먼저 들어오고, 아래 글자에서 ${c.brGodP}${josaPart(c.brGodP, '이', '가')} 받쳐줘요.`,
+        p: `천간 (위 글자·겉기운)에서 ${c.todayGodP}${josaPart(c.todayGodP, '이', '가')} 먼저 들어오고, 지지 (아래 글자·속기운)에서 ${c.brGodP}${josaPart(c.brGodP, '이', '가')} 받쳐줘요.`,
         stamp: '1/6',
       },
       {
@@ -1068,8 +1068,8 @@ function reason1(c) {
         v: `오늘 ${c.iljinLabel} · ${el(c.sEl)}·${el(c.bEl)} 기운`,
         p: story,
         rows: [
-          ['오늘 위 글자', `${c.iljin.stem} · ${el(c.sEl)} 기운`],
-          ['오늘 아래 글자', `${c.iljin.branch} · ${el(c.bEl)} 기운`],
+          ['오늘 천간 (위 글자·겉기운)', `${c.iljin.stem} · ${el(c.sEl)} 기운`],
+          ['오늘 지지 (아래 글자·속기운)', `${c.iljin.branch} · ${el(c.bEl)} 기운`],
           ['채워주는 기운', `${el(yong)} (${yongN}개)`],
           ['가장 넘치는 기운', `${el(strong)} (${elCount(c.sd, strong)}개)`],
         ],
@@ -1109,14 +1109,14 @@ function reason2(c) {
   const stWord = (st) => (st === '합' ? '서로 묶이는 사이' : st === '충' ? '정면으로 부딪히는 사이' : '');
   const rowsP = c.pillarRels.map((x) => [
     x.label,
-    `${x.pillar.stem}${x.pillar.branch} · 아래 글자 ${RELATION_PLAIN[x.br] || x.br}${x.st !== '무관' ? ` · 위 글자 ${stWord(x.st)}` : ''}`,
+    `${x.pillar.stem}${x.pillar.branch} · 지지 (아래 글자·속기운) ${RELATION_PLAIN[x.br] || x.br}${x.st !== '무관' ? ` · 천간 (위 글자·겉기운) ${stWord(x.st)}` : ''}`,
   ]);
   const main = pm.hit || pm.tie;
   const mainLine = pm.hit
-    ? `오늘 아래 글자 ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 ${pm.hit.label}(${PILLAR_AREA[pm.hit.key].area})의 ${pm.hit.pillar.branch}${josaPart(pm.hit.pillar.branch, '과', '와')} ${RELATION_PLAIN[pm.hit.br] || pm.hit.br}라 부딪혀요. 그 자리에서 먼저 신호가 와요.`
+    ? `오늘 지지 (아래 글자·속기운) ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 ${pm.hit.label}(${PILLAR_AREA[pm.hit.key].area})의 ${pm.hit.pillar.branch}${josaPart(pm.hit.pillar.branch, '과', '와')} ${RELATION_PLAIN[pm.hit.br] || pm.hit.br}라 부딪혀요. 그 자리에서 먼저 신호가 와요.`
     : pm.tie
-      ? `오늘 아래 글자 ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 ${pm.tie.label}(${PILLAR_AREA[pm.tie.key].area})의 ${pm.tie.pillar.branch}${josaPart(pm.tie.pillar.branch, '과', '와')} ${RELATION_PLAIN[pm.tie.br] || pm.tie.br}라 붙어요. 오늘은 이쪽으로 길이 열려요.`
-      : `오늘 아래 글자 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 네 기둥과 크게 부딪히거나 붙지 않아요. 조용히 지나가는 날이에요.`;
+      ? `오늘 지지 (아래 글자·속기운) ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 ${pm.tie.label}(${PILLAR_AREA[pm.tie.key].area})의 ${pm.tie.pillar.branch}${josaPart(pm.tie.pillar.branch, '과', '와')} ${RELATION_PLAIN[pm.tie.br] || pm.tie.br}라 붙어요. 오늘은 이쪽으로 길이 열려요.`
+      : `오늘 지지 (아래 글자·속기운) ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 네 기둥과 크게 부딪히거나 붙지 않아요. 조용히 지나가는 날이에요.`;
   const hitLine = c.gmHitPillars.length
     ? `오늘 비는 글자 ${gmText} 가운데 내 ${c.gmHitPillars.map((k) => `${PILLAR_AREA[k].label}(${c.byKey[k].branch})`).join('·')}에 걸려요. ${c.gmHitPillars.map((k) => `${PILLAR_AREA[k].area} 쪽은 오늘 기대를 크게 걸지 않는 편이 편해요.`).join(' ')}`
     : `오늘 비는 글자 ${c.gm[0]}과 ${c.gm[1]}${josaPart(c.gm[1] || '술', '은', '는')} 내 네 기둥 어디에도 직접 걸리지 않아요. 대신 비어 있는 기운이 닿는 영역에서 조금 조심하면 돼요.`;
@@ -1191,8 +1191,8 @@ function reason3(c) {
         k: '오늘 켜지는 특징', bg: '#dbeafe',
         v: sals.length ? sals.map(salPlain).join(' · ') : '새로 켜지는 특징은 없고, 오늘 유독 잘 띄는 성향 하나만 돕니다',
         p: sals.length
-          ? `오늘 아래 글자 ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 날 기둥 ${c.me.dayStem}${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} 만나 위 특징을 켜요. 어떤 식으로 쓰면 되는지는 아래 블록에서 하나씩 짚어드려요.`
-          : `오늘 아래 글자 ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 날 기둥과 특별한 특징을 새로 켜지는 않아요. 대신 태어난 해 기준으로 오늘 유독 잘 띄는 성향이 한 자리 돌고 있어요.`,
+          ? `오늘 지지 (아래 글자·속기운) ${c.iljin.branch}${josaPart(c.iljin.branch, '이', '가')} 내 날 기둥 ${c.me.dayStem}${c.me.dayBranch}${josaPart(c.me.dayBranch, '과', '와')} 만나 위 특징을 켜요. 어떤 식으로 쓰면 되는지는 아래 블록에서 하나씩 짚어드려요.`
+          : `오늘 지지 (아래 글자·속기운) ${c.iljin.branch}${josaPart(c.iljin.branch, '은', '는')} 내 날 기둥과 특별한 특징을 새로 켜지는 않아요. 대신 태어난 해 기준으로 오늘 유독 잘 띄는 성향이 한 자리 돌고 있어요.`,
         stamp: '3/6',
       },
       ...(sals.length ? sals.slice(0, 2).map((x, i) => ({
@@ -1253,10 +1253,10 @@ function reason4(c) {
         : g === '관성' ? '기준과 순서를 자꾸 되묻고 매달리게 돼요.'
           : '말 없이 혼자 곱씹다가 저녁에 지쳐요.';
   const releases = GROUP_RELEASE[g] || GROUP_RELEASE.비겁;
-  const branch = c.branchRel === '충' ? '오늘 아래 글자가 내 아래 글자와 정면으로 부딪히는 사이라 부딪히는 말이 먼저 나오기 쉬워요.'
-    : c.branchRel === '형' ? '오늘 아래 글자가 내 아래 글자와 서로 예민해지는 사이라 서먹한 감정이 쌓이기 쉬워요.'
-      : c.branchRel === '파' || c.branchRel === '해' ? '오늘 아래 글자가 내 아래 글자와 살짝 걸려서 작은 일이 크게 느껴져요.'
-        : '오늘 아래 글자가 내 아래 글자를 크게 건드리지 않아 감정 기복은 평소보다 적은 편이에요.';
+  const branch = c.branchRel === '충' ? '오늘 지지 (아래 글자·속기운)은 내 지지 (아래 글자·속기운)과 정면으로 부딪히는 사이라 부딪히는 말이 먼저 나오기 쉬워요.'
+    : c.branchRel === '형' ? '오늘 지지 (아래 글자·속기운)은 내 지지 (아래 글자·속기운)과 서로 예민해지는 사이라 서먹한 감정이 쌓이기 쉬워요.'
+      : c.branchRel === '파' || c.branchRel === '해' ? '오늘 지지 (아래 글자·속기운)은 내 지지 (아래 글자·속기운)과 살짝 걸려서 작은 일이 크게 느껴져요.'
+        : '오늘 지지 (아래 글자·속기운)은 내 지지 (아래 글자·속기운)을 크게 건드리지 않아 감정 기복은 평소보다 적은 편이에요.';
   return {
     lead: `오늘은 '${tone}'${josaPart(tone, '이', '가')} 먹혀요. 예민한 순간은 '${trigger}'일 때예요.`,
     blocks: [
@@ -1424,7 +1424,7 @@ function reason6(c) {
         v: `${c.tmLabel} · ${tm.score}점 · ${c.tmTierWord}`,
         rows: [
           ['내일 먼저 드러나는 분위기', `${c.tmGodP} · ${c.tmGroupP}`],
-          ['아래 글자 관계', `${RELATION_PLAIN[tm.branchRel] || tm.branchRel || ''}`],
+          ['지지 (아래 글자·속기운) 관계', `${RELATION_PLAIN[tm.branchRel] || tm.branchRel || ''}`],
           ['오늘과 비교', diffText],
         ],
         p: `${TM_HEAD[tmKey] || '무난한 날'}이에요. ${tmGodEv.day}`,

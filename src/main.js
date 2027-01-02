@@ -27,6 +27,7 @@ import { salLabel } from './content/sajuAdvanced.js';
 import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { renderV15, sheetPairManagerHtml, themeSheetHtml, sitSheetHtml } from './ui/v15.js';
+import { tipSheetHtml } from './ui/v186.js';
 import { pillarDecodeSheetHtml } from './ui/v184.js';
 import { partnerPillarSheetHtml, triangleSheetHtml } from './ui/v185.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
@@ -1872,6 +1873,15 @@ document.addEventListener('click', async (ev) => {
     if (html) openSheet(html);
     return;
   }
+  /* v18.6.0 — 오늘 탭 `내 사주 속사정 6가지` 타일 → 상세 시트 (전체 내용 · 닫기 단독) */
+  if (act === 'v17-tip') {
+    const no = Number(el.dataset.no || 0);
+    if (!app.me || !no) return;
+    const html = tipSheetHtml(app, no);
+    if (html) openSheet(html);
+    track('v17_tip_sheet', { no });
+    return;
+  }
   /* v17.3.0 — 오늘 탭 테마 운세 카드 → 상세 시트 · 케미 탭 상황별 카드 → 상세 시트 (하단은 닫기 단독) */
   if (act === 'v17-theme') {
     const key = el.dataset.theme || '';
@@ -3062,7 +3072,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '18.5.0',
+  version: '18.6.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,
