@@ -579,3 +579,81 @@ export function pillarDigest(sd) {
     };
   });
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v18.5.0 — 상대 기둥 해독 (케미 화면에서 상대 글자 탭 → 명리 1장 해독 시트)
+   · v18.4.0 decodeCell과 같은 4단 구성을 쓰되, ③ 관계의 기준을 '나(내 일간)'로 둔다 —
+     상대의 글자(일간 포함)를 내 일간 기준 십성(十星)으로 읽는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+export function decodePartnerCell(sd, baseStem, key, kind) {
+  const k = kind === 'branch' ? 'branch' : 'stem';
+  const pos = PILLAR_MEANING[key];
+  if (!pos) return null;
+  const byKey = Object.fromEntries(((sd && sd.pillars) || []).map((p) => [p.key, p]));
+  const p = byKey[key];
+  const glyph = p ? (k === 'stem' ? p.stem : p.branch) : '';
+  if (!glyph) return emptyCellDecode(key, k);
+  const meta = k === 'stem' ? STEM_META[glyph] : BRANCH_META[glyph];
+  if (!meta) return emptyCellDecode(key, k);
+
+  const base = baseStem || '';
+  const km = KIND_MEANING[k];
+  const dec = k === 'stem' ? stemDecode(glyph, false) : branchDecode(glyph);
+  const hanja = (k === 'stem' ? p.stemHanja : p.branchHanja) || dec.hanja || '';
+  const baseHanja = (STEM_DECODE[base] || {}).hanja || '';
+  const isDayStem = key === 'day' && k === 'stem';
+  const main = k === 'stem' ? glyph : meta.main;
+  const god = base ? (tenGod(base, main) || null) : null;
+  const gs = god ? GOD_SHEET[god] : null;
+  const mainHanja = main ? ((STEM_DECODE[main] || {}).hanja || '') : '';
+
+  const sec2 = {
+    icon: dec.icon, glyph, hanja,
+    name: k === 'stem' ? dec.core : dec.mean,
+    mean: dec.mean,
+    el: meta.el, elName: EL_NAME[meta.el] || meta.el, yy: meta.yy,
+    nature: meta.nature, trait: meta.trait, desc: meta.desc,
+  };
+  const baseTag = base ? `${base}(${baseHanja})` : '일간';
+  const kindPos = isDayStem ? '일간' : km.pos;
+  const dayLine = '상대의 날 기둥 천간은 그 사람의 기준이 되는 일간이에요. 지금은 내 일간 기준으로 이 글자의 십성(十星)을 읽어요.';
+  const PARTNER_DAY_ROLE = '그 사람 자신 · 배우자 자리';
+  const PARTNER_DAY_LINE = '날·나는 그 사람 사주의 기준이 되는 자리예요. 천간은 그 사람 자신, 지지는 배우자 자리이자 그 사람의 속마음이 담겨요.';
+  const sec1 = {
+    pill: `${pos.name} · ${pos.alias}`, role: key === 'day' ? PARTNER_DAY_ROLE : pos.role,
+    lines: [key === 'day' ? PARTNER_DAY_LINE : pos.line, isDayStem ? dayLine : km.line],
+  };
+  const note = k === 'stem'
+    ? `내 일간 ${baseTag} 기준으로 상대의 ${glyph}(${hanja})${josaOf(glyph).obj} 십성(十星)으로 본 거예요.`
+    : `지지의 십성은 속에 가장 센 글자인 본기 ${main}(${mainHanja})${josaOf(main).obj} 내 일간 ${baseTag} 기준으로 본 거예요.`;
+  const sec3 = gs ? {
+    kind: k === 'stem' ? 'stem-god' : 'branch-god',
+    god, godHanja: gs.hanja, plain: gs.plain,
+    head: `${gs.plain} · ${god}(${gs.hanja})`,
+    body: gs.one, note, main, mainHanja,
+  } : {
+    kind: k === 'stem' ? 'stem-god' : 'branch-god', god: '', godHanja: '', plain: '', head: '', body: '', note, main, mainHanja,
+  };
+  const keyKind = `${key}-${k}`;
+  const openFn = SEC4_OPEN[keyKind];
+  let openLine = openFn ? openFn(glyph, hanja) : '';
+  let closeLine = SEC4_CLOSE[keyKind] || '';
+  if (isDayStem) {
+    openLine = `${glyph}(${hanja})${josaOf(glyph).topic} 그 사람의 기준점이자 진짜 자기 자신이에요.`;
+    closeLine = '겉모습이 아니라 그 사람 자신을 말하는 글자라, 다른 글자들도 이 글자의 눈으로 읽어요.';
+  } else if (key === 'day' && k === 'branch') {
+    openLine = `${glyph}(${hanja})${josaOf(glyph).topic} 곁에 가장 가까이 붙는 사람, 곧 배우자 자리이자 속마음이에요.`;
+  }
+  const midLine = gs ? (k === 'stem' ? gs.stemRead : gs.branchRead) : '';
+  const sec4 = { lines: [openLine, midLine, closeLine].filter(Boolean) };
+
+  return {
+    empty: false, key, kind: k, isDayStem,
+    title: `${dec.icon} ${glyph}(${hanja}) · ${dec.mean}`,
+    sub: `${pos.name}(${pos.alias}) · ${km.name}(${kindPos}) · 명리 해독 1장`,
+    pos, kindName: km.name, kindPos, label: `${pos.name}(${pos.alias})`,
+    glyph, hanja, icon: dec.icon,
+    god, godPlain: gs ? gs.plain : '', godHanja: gs ? gs.hanja : '',
+    sec1, sec2, sec3, sec4,
+  };
+}

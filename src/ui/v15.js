@@ -98,6 +98,9 @@ import {
 } from '../content/myeongriDecoder.js';
 import { salLabel } from '../content/sajuAdvanced.js';
 import { pillarHubHtml } from './v184.js';
+import {
+  todayDecoderWrapHtml, themeBasisBlockHtml, chemiDecoderWrapHtml, sitBandHtml, partnerPillarStripHtml,
+} from './v185.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
 import { RELATIONS, relationOf, relationSelectHtml } from '../content/relation.js';
 import { FOOD } from '../content/todayHub.js';
@@ -478,6 +481,9 @@ function todayView(app) {
     <div class="v17-chart-wrap">${trendSvg(trend)}</div>
   </section>`;
 
+  /* v18.5.0 — 오늘 글자 × 내 8글자 해독 보드 · 점수 분해 · 시간대별 기운 4구간 (다크 히어로 바로 아래) */
+  const decoderWrap = todayDecoderWrapHtml(app);
+
   /* 2. 항목별 진단 4개 */
   const metricCard = `<section class="v17-card" data-v17metrics>
     <div class="v17-sec-head">
@@ -599,6 +605,7 @@ function todayView(app) {
 
   return `${topbar}
     ${hero}
+    ${decoderWrap}
     ${themeCard}
     ${metricCard}
     ${slotCard}
@@ -1348,6 +1355,7 @@ export function pairNodeBoardHtml(me, other, pair, opts = {}) {
         <p>${es(summary)}</p>
       </div>
     </div>
+    ${opts.context === 'base' ? partnerPillarStripHtml(a, b) : ''}
   </div>`;
 }
 
@@ -1713,11 +1721,14 @@ function chemiTodayHtml(app, ranked, active) {
     <p class="v17-note v17-mt8">카드를 누르면 그 상황에 건넬 말과 바로 할 행동까지 열려요</p>
   </section>`;
 
-  /* v18.0.0 CD1 — 최상단 다크 히어로(오늘 케미 % + 16칸 LED) → 상황별 케미 6종 → 순위 → 공략법 */
+  /* v18.0.0 CD1 — 최상단 다크 히어로(오늘 케미 % + 16칸 LED) → 상황별 케미 6종 → 순위 → 공략법
+     v18.5.0 — 히어로 바로 아래 두 사람 명리 해독 묶음(기둥 보드 · 8글자 만남 핵심 3장 · 오늘의 삼각 역학) */
   const heroCard = chemiHeroHtml(active);
+  const decoderWrap = chemiDecoderWrapHtml(app, active);
 
   return `${top}
     ${heroCard}
+    ${decoderWrap}
     ${sitCard}
     ${rankCard}
     ${planCard}
@@ -1959,6 +1970,7 @@ export function themeSheetHtml(app, themeKey) {
       ${t.why.clampNote ? `<p class="v172-note">${es(t.why.clampNote)}</p>` : ''}
       <p class="v172-note v173-hint-sheet">${es(PILLAR_HINT)}</p>
     </div>
+    ${themeBasisBlockHtml(app, themeKey, t)}
     <div class="pd-b" data-v172do>
       <div class="pd-k">오늘 해 볼 것</div>
       <ul class="v172-do">${(t.do || []).map((x) => `<li>${es(x)}</li>`).join('')}</ul>
@@ -1989,6 +2001,7 @@ export function sitSheetHtml(app, person, pair, sitKey) {
     <p class="sub">${es(s.rel)} · ${es(s.name)}님 · 오늘의 케미</p>
     <p class="v172-sit-line" data-v172head>${es(s.headline)}</p>
     ${s.bandLine ? `<p class="v172-sit-sub">${es(s.bandLine)}</p>` : ''}
+    ${sitBandHtml(other, pair)}
     <div class="pd-b" data-v172why>
       <div class="pd-k">왜 이런지</div>
       <p class="pd-p">${es(s.why.lead)}</p>

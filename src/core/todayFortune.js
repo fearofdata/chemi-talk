@@ -9,6 +9,9 @@ import { pick } from './scoring.js';
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 const KEY_BASE = { in: 86, out: 80, same: 74, press: 50, push: 57 };
 const BRANCH_ADJ = { 육합: 6, 삼합: 5, 반합: 3, 합: 4, 무관: 0, 해: -2, 파: -3, 형: -5, 충: -8 };
+/* v18.5.0 — 오늘 점수 분해(점수 카드)가 엔진의 실제 가감 항목을 그대로 보여 줄 수 있게 공개한다 */
+export const TODAY_KEY_BASE = KEY_BASE;
+export const TODAY_BRANCH_ADJ = BRANCH_ADJ;
 
 /** 날짜 등급 — 오늘 탭·달력·상세 시트가 모두 이 한 함수만 쓴다 */
 export function levelOf(score) {
@@ -33,17 +36,22 @@ function waGwa(word) {
 }
 
 /** 오늘 일진이 내 사주와 어떤 호흡인지 + 오늘 지수 */
+export function todayScoreKeyOf(saju, iljin) {
+  const mine = saju.dayElement || '목';
+  const theirs = iljin?.stemElement || '목';
+  if (theirs === mine) return 'same';
+  if (GENERATES[theirs] === mine) return 'in';
+  if (GENERATES[mine] === theirs) return 'out';
+  if (CONTROLS[theirs] === mine) return 'press';
+  if (CONTROLS[mine] === theirs) return 'push';
+  return 'same';
+}
+
 export function todayScore(saju, iljin) {
   const mine = saju.dayElement || '목';
   const theirs = iljin?.stemElement || '목';
 
-  let key = 'same';
-  if (theirs !== mine) {
-    if (GENERATES[theirs] === mine) key = 'in';
-    else if (GENERATES[mine] === theirs) key = 'out';
-    else if (CONTROLS[theirs] === mine) key = 'press';
-    else if (CONTROLS[mine] === theirs) key = 'push';
-  }
+  const key = todayScoreKeyOf(saju, iljin);
 
   const branchRel = branchRelation(iljin?.branch, saju.dayBranch);
   const raw = KEY_BASE[key] + (BRANCH_ADJ[branchRel] ?? 0);

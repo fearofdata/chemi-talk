@@ -28,6 +28,7 @@ import { relationOf } from './content/relation.js';
 import { renderApp, mountPaper, paperDayInner, paperTopics, scrollPaperTo, paperPageIndex, renderInvitePaper, homePreviewInner } from './ui/paper.js';
 import { renderV15, sheetPairManagerHtml, themeSheetHtml, sitSheetHtml } from './ui/v15.js';
 import { pillarDecodeSheetHtml } from './ui/v184.js';
+import { partnerPillarSheetHtml, triangleSheetHtml } from './ui/v185.js';
 import { paperDetailHtml } from './ui/paperDetail.js';
 import { LEGAL, legalBodyHtml } from './content/legal.js';
 import * as d from './ui/dom.js';
@@ -2137,6 +2138,33 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 
+  /* v18.5.0 — 상대 기둥 4칸(케미 기둥 보드 · 기본 궁합 사주 풀이) → 상대 명리 1장 해독 시트(나 기준 십성) */
+  if (act === 'v185-pcell') {
+    const pid = el.dataset.pid || '';
+    const key = el.dataset.key || '';
+    const kind = el.dataset.kind === 'branch' ? 'branch' : 'stem';
+    const person = app.people.find((p) => p.id === pid) || (app.pair?.b?.id === pid ? app.pair.b : null);
+    if (!app.me || !person || !['hour', 'day', 'month', 'year'].includes(key)) return;
+    const html = partnerPillarSheetHtml(app, person, key, kind);
+    if (!html) return;
+    app.ui.pillar = key;
+    const inSheet = Boolean(document.querySelector('#sheet-root .sheet-wrap.on'));
+    openSheet(html, { replace: inSheet });
+    track(inSheet ? 'v185_pcell_tab' : 'v185_pcell', { key, kind });
+    return;
+  }
+  /* v18.5.0 — 오늘의 삼각 역학 카드 → 해독 시트 (기본 궁합 + 오늘 일진 온도 = 오늘 케미) */
+  if (act === 'v185-tri') {
+    const pid = el.dataset.pid || '';
+    const person = app.people.find((p) => p.id === pid) || app.pair?.b || null;
+    if (!app.me || !person) return;
+    const pair = analyzePair(app.me, person, app.today);
+    const html = triangleSheetHtml(app, person, pair);
+    if (html) openSheet(html);
+    track('v185_tri_sheet', {});
+    return;
+  }
+
   if (act === 'ilju-detail') {
     const sd = app.sajuDetail;
     if (!sd) return;
@@ -3034,7 +3062,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '18.4.0',
+  version: '18.5.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

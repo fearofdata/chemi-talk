@@ -44,8 +44,8 @@ const KEY_THEME = {
   push: { love: -4, work: 4, study: 2, health: -4, move: -2, spend: 8 },
 };
 
-/* 오늘 위 글자가 내게 오는 십성 갈래(비겁/식상/재성/관성/인성) */
-const GOD_THEME = {
+/* 오늘 위 글자가 내게 오는 십성 갈래(비겁/식상/재성/관성/인성) — v18.5.0 테마 추천 시간대 계산에도 쓴다 */
+export const GOD_THEME = {
   비겁: { love: -2, work: 0, study: 0, health: 2, move: 2, spend: -8 },
   식상: { love: 10, work: 6, study: 4, health: -4, move: 4, spend: 2 },
   재성: { love: 5, work: 4, study: -2, health: -2, move: 2, spend: 10 },
