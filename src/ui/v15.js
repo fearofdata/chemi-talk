@@ -1,5 +1,14 @@
 /**
- * chemi-talk v17.4.1 — 「나 탭 시각화 개편」 (진단 대시보드 위에 얹는다)
+ * chemi-talk v18.0.0 — CD1 「벤토 × 키네틱」 전 탭 통일 리뉴얼 (진단 대시보드 위에 얹는다)
+ *
+ *  · v18.0.0 — 사용자 최종 승인 CD1(reports/chemi-talk-redesign-v18-mockups/CD1_bento_kinetic.png):
+ *    · 상단 브랜드 `케미토크` + 라임 도트 · 3탭 세그먼트 필(#E6EAF0 · 활성 #0A0A0A/흰 글씨)
+ *    · 세 탭 최상단 다크 히어로(#0A0A0A→#18181B→#1E293B) + 16칸 세그먼트 LED 바(기운 5색 · 점수 네온 라임 #BFFF00)
+ *      — 나: 날 기둥·캐릭터 한 줄 + 기운 비중 LED + 내 힘 강도 / 오늘: 점수 + LED + 한 줄 결론 / 케미: 오늘 케미 % + LED + 한 줄
+ *    · 밝은 벤토 카드(#FFFFFF · 1px #E6EAF0 · 22px · 0 6px 18px rgba(15,23,42,.04)) · Pretendard Variable 800~900
+ *      · 딥올리브 #3F6212 / 연라임 칩 #ECFCCB · 스카이 #38BDF8 / #E0F2FE · 코랄 #F43F5E / #FFE4E6
+ *      · 날 기둥 (나) 블록 네온 라임 · 대운 곡선·`지금 여기` 핀 블랙+라임 · 바텀 시트도 같은 토큰
+ *    · 값·문장은 전부 엔진 계산값 · `흐름`·`리듬`·내부 용어 0 · v17.3.0 삭제 블록 재등장 0
  *
  *  · v17.4.1 — v17.4.0 시각화의 시각 결함 2곳만 수정:
  *    ① 다섯 기운 도넛: stroke-dasharray/offset 원 → 12시에서 시계 방향으로 도는 호 path(A)로 교체.
@@ -197,10 +206,10 @@ const footnote = '<p class="v17-footnote">재미로 보는 콘텐츠예요 · �
    ══════════════════════════════════════════════════════════ */
 
 function onboardingView() {
-  return `<div class="v15-phone v15-onboard-phone">
+  return `<div class="v15-phone cd1-phone v15-onboard-phone">
     <div class="v15-scroll" id="v15-scroll">
       <main class="v15-main v15-onboard" data-v15tab="onboarding">
-        <div class="v17-brand">SAJU-CHEMI</div>
+        ${brandRow()}
         <h1 class="v17-onboard-h">내 생일만 넣으면<br>오늘 진단이 바로 열려요</h1>
         <p class="v17-onboard-sub">가입 없이 이 기기에만 저장돼요. 출생시간은 몰라도 돼요.</p>
         <form id="form-v15-onboard" class="v17-card v15-form" autocomplete="off" novalidate>
@@ -401,8 +410,8 @@ function todayView(app) {
     <span class="v17-pill">${es(iljin)}</span>
   </header>`;
 
-  /* 1. 오늘의 종합 진단 */
-  const hero = `<section class="v17-card v17-hero" data-v17hero>
+  /* 1. 오늘의 종합 진단 — v18.0.0 CD1 다크 히어로 + 16칸 세그먼트 점수 LED 바 */
+  const hero = `<section class="v17-card v17-hero cd1-hero cd1-hero-today" data-v17hero data-cd1hero="today">
     <div class="v17-sec-head">
       <div class="v17-sec-title">오늘의 종합 진단</div>
       ${delta ? `<span class="v17-badge ${delta.dir === 'down' ? 'b-down' : delta.dir === 'up' ? 'b-up' : 'b-teal'}">${es(delta.text)}</span>` : ''}
@@ -411,6 +420,7 @@ function todayView(app) {
       <div class="v17-score-big"><span class="v17-score-num" data-count="${h.score}">${h.score}</span><small>점</small></div>
       ${look ? `<span class="v17-badge ${look.dir === 'up' ? 'b-up' : look.dir === 'same' ? 'b-teal' : 'b-mid'}">${es(look.text)}</span>` : ''}
     </div>
+    ${ledScoreHtml(h.score, 'today')}
     <div class="v17-verdict">${hl(hook)}</div>
     <div class="v17-verdict-sub">${es(h.summary?.headline || '')}</div>
     <div class="v17-chart-wrap">${trendSvg(trend)}</div>
@@ -537,8 +547,8 @@ function todayView(app) {
 
   return `${topbar}
     ${hero}
-    ${metricCard}
     ${themeCard}
+    ${metricCard}
     ${slotCard}
     ${prescCard}
     ${top3Card}
@@ -719,6 +729,115 @@ export function pct100Of(counts) {
   return out;
 }
 
+/* ── v18.0.0 — CD1 「벤토 × 키네틱」 공통 조각 ──────────────────
+   · 16칸 세그먼트 LED 바: 기운 비중(오행 5색 매핑) / 오늘 점수 / 케미 점수 (전부 네온 라임)
+   · 모든 값은 엔진 계산값(개수·점수)에서만 나온다 — 고정 더미 0 */
+export const CD1_LED_N = 16;
+const CD1_EL_DARK = { 목: '#BFFF00', 화: '#F43F5E', 토: '#FBBF24', 금: '#CBD5E1', 수: '#38BDF8' };
+
+/** 개수 배열 → 합 n인 정수 칸(최대잔여법). 0인 항목은 0칸 */
+export function ledAlloc(counts, n = CD1_LED_N) {
+  const list = (counts || []).map((x) => Math.max(0, Number(x) || 0));
+  const total = list.reduce((a, b) => a + b, 0);
+  if (total <= 0) return list.map(() => 0);
+  const raw = list.map((v) => (v / total) * n);
+  const out = raw.map((x) => Math.floor(x));
+  let left = n - out.reduce((a, b) => a + b, 0);
+  const order = raw.map((x, i) => ({ i, r: x - out[i] })).sort((a, b) => b.r - a.r || a.i - b.i);
+  for (let k = 0; k < order.length && left > 0; k += 1) {
+    if (list[order[k].i] > 0) { out[order[k].i] += 1; left -= 1; }
+  }
+  return out;
+}
+
+/** 점수(0~100) → 켜지는 LED 칸 수(0~16) */
+export function ledScoreOn(score) {
+  const s = Math.max(0, Math.min(100, Number(score) || 0));
+  return Math.round((s / 100) * CD1_LED_N);
+}
+
+/** 기운 비중 LED 바 — 오행 5색 매핑 · 항상 16칸 · 개수 많은 기운부터 왼쪽에 */
+function ledElementsHtml(bars) {
+  const src = bars || [];
+  const counts = src.map((b) => Math.max(0, Number(b.n) || 0));
+  const segs = ledAlloc(counts);
+  const order = src.map((b, i) => ({ b, i, n: counts[i] })).sort((x, y) => y.n - x.n || x.i - y.i);
+  const cells = [];
+  order.forEach(({ b, i }) => {
+    for (let k = 0; k < segs[i]; k += 1) cells.push(`<i class="cd1-led-c" data-el="${es(b.e)}" style="background:${CD1_EL_DARK[b.e] || '#CBD5E1'}"></i>`);
+  });
+  while (cells.length < CD1_LED_N) cells.push('<i class="cd1-led-c" data-el=""></i>');
+  const aria = order.map(({ b, i }) => `${b.label} ${segs[i]}칸`).join(', ');
+  return `<div class="cd1-led" data-cd1led="elements" data-count="${CD1_LED_N}" role="img" aria-label="기운 비중 16칸 막대: ${es(aria)}">${cells.slice(0, CD1_LED_N).join('')}</div>`;
+}
+
+/** 점수 LED 바 — 켜진 칸은 네온 라임 · 항상 16칸 */
+function ledScoreHtml(score, kind) {
+  const on = ledScoreOn(score);
+  let cells = '';
+  for (let k = 0; k < CD1_LED_N; k += 1) cells += `<i class="cd1-led-c${k < on ? ' on' : ''}" data-on="${k < on ? 1 : 0}"></i>`;
+  const word = kind === 'chemi' ? '오늘 케미' : '오늘 점수';
+  return `<div class="cd1-led" data-cd1led="${es(kind)}" data-count="${CD1_LED_N}" data-on="${on}" role="img" aria-label="${es(word)} ${on}/16칸">${cells}</div>`;
+}
+
+/** 다크 히어로 위 오행 범례 — 개수 많은 순 상위 3개 (비중은 합 100 정수) */
+function cd1ElLegend(bars) {
+  const src = bars || [];
+  const pcts = pct100Of(src.map((b) => Math.max(0, Number(b.n) || 0)));
+  return src.map((b, i) => ({ ...b, pct: pcts[i] }))
+    .filter((b) => b.n > 0)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 3)
+    .map((b) => `<span class="cd1-elleg" data-el="${es(b.e)}"><i style="background:${CD1_EL_DARK[b.e] || '#CBD5E1'}"></i>${es(b.label)} ${b.pct}%</span>`).join('');
+}
+
+/** 내 힘 강도 수치 요약(강한 편/유연한 편/균형 잡힌 편 · 점수) */
+function cd1StrengthOf(sd) {
+  const s = sd?.strength || {};
+  const raw = s.score != null && Number.isFinite(Number(s.score)) ? Number(s.score) : Number(s.innerPct);
+  const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(raw) ? raw : 50)));
+  return { key: s.key || '', score, tag: V174_STRENGTH_TAG[s.key] || '균형 잡힌 편' };
+}
+
+/** '나' 탭 최상단 다크 히어로 — 날 기둥·캐릭터 한 줄 + 16칸 기운 LED 바 + 내 힘 강도 */
+function meHeroHtml(app) {
+  const sd = app.sajuDetail || {};
+  const r = app.self || {};
+  const st = app.state.me || {};
+  const day = (sd.pillars || []).find((p) => p.isDay) || {};
+  const bars = sd.bars || [];
+  const str = cd1StrengthOf(sd);
+  const dayText = `${day.stem || ''}${day.branch || ''}`;
+  return `<section class="cd1-hero cd1-hero-me" data-cd1hero="me">
+    <div class="cd1-hero-label">${es(dayText)} · ${es(st.name || '나')} 님</div>
+    <h2 class="cd1-hero-h">${es(r.character?.tag || '')}</h2>
+    ${sd.dayPoint ? `<p class="cd1-hero-sub">${es(sd.dayPoint)}</p>` : ''}
+    ${ledElementsHtml(bars)}
+    <div class="cd1-hero-meta">
+      <span class="cd1-hero-legend">${cd1ElLegend(bars)}</span>
+      <span class="cd1-hero-strength" data-cd1strength="${es(str.key)}">내 힘 강도 <b>${es(str.tag)} ${str.score}</b></span>
+    </div>
+  </section>`;
+}
+
+/** '케미' 탭 최상단 다크 히어로 — 오늘 케미 점수(%) + 16칸 LED + 한 줄 */
+function chemiHeroHtml(active) {
+  const { person, pair, v, rank, score } = active;
+  const daily = v?.daily || {};
+  const rel = relationOf(person);
+  const line = daily.head || pair?.todayBand?.line || '';
+  return `<section class="cd1-hero cd1-hero-chemi" data-cd1hero="chemi">
+    <div class="cd1-hero-label">오늘 ${es(person.name)} 님과 ${es(rel)}</div>
+    <div class="cd1-hero-score"><span class="cd1-score-num" data-cd1score="${score}">${score}</span><small>%</small></div>
+    ${ledScoreHtml(score, 'chemi')}
+    <p class="cd1-hero-line">${es(line)}</p>
+    <div class="cd1-hero-meta">
+      <span class="cd1-hero-legend">기본 궁합 ${pair.score}점 · 오늘 ${rank}위</span>
+      <span class="cd1-hero-strength">${es(pair?.todayBand?.label || '')}</span>
+    </div>
+  </section>`;
+}
+
 /** 1) 타고난 성향과 특징 — 100% 누적 비중 바 + 2×2 강조 카드 */
 function traitsCardHtml(sd) {
   const src = sd.godBars || [];
@@ -787,7 +906,7 @@ function elementsCardHtml(sd) {
   const meta = metaParts.length ? metaParts.join(' · ') : '고르게 퍼짐';
   const fitBits = String(sd.geukguk?.fit || '').split(' · ').filter(Boolean);
   const aria = src.map((b, i) => `${b.label} ${pcts[i]}%`).join(', ');
-  return `<section class="v17-card" data-v17elements data-v174elements>
+  return `<section class="v17-card cd1-elcard" data-v17elements data-v174elements>
     <div class="v17-sec-head"><div class="v17-sec-title">다섯 기운 분포</div><div class="v17-sec-meta" data-v174elmeta>${es(meta)}</div></div>
     <div class="v174-el-wrap">
       <svg class="v174-donut" data-v174donut data-top-el="${top ? es(top.e) : ''}" data-top-pct="${top ? top.pct : 0}" width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="다섯 기운 분포: ${es(aria)}">
@@ -796,12 +915,12 @@ function elementsCardHtml(sd) {
         <text x="66" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">가장 센 기운</text>
         <text class="v174-donut-v" x="66" y="84" text-anchor="middle" font-size="${centerSize}" font-weight="900" fill="${top ? top.color : '#64748b'}">${es(centerText)}</text>
       </svg>
-      <div class="v174-el-legend">${rows}</div>
+      <div class="v174-el-summary">
+        <div class="v174-mini"><b>채울 기운</b><span>${es(sd.yongsin?.label || '')}</span></div>
+        <div class="v174-mini"><b>잘 맞는 방향</b><span>${es(fitBits[0] || sd.geukguk?.plain || '')}</span></div>
+      </div>
     </div>
-    <div class="v174-el-summary">
-      <div class="v174-mini"><b>채울 기운</b><span>${es(sd.yongsin?.label || '')}</span></div>
-      <div class="v174-mini"><b>잘 맞는 방향</b><span>${es(fitBits[0] || sd.geukguk?.plain || '')}</span></div>
-    </div>
+    <div class="v174-el-legend">${rows}</div>
   </section>`;
 }
 
@@ -1081,12 +1200,11 @@ function meView(app) {
     <button type="button" class="v17-topbtn v17-topbtn-gray" data-act="open-edit-me">정보 수정</button>
   </header>`;
 
-  const identity = `<section class="v17-card" data-v17id>
+  const identity = `<section class="v17-card cd1-id" data-v17id>
     <div class="v17-sec-head">
       <span class="v17-badge b-teal">${es(dayHanja)} · ${es(r.character?.nickname || '')}</span>
       <span class="v17-sec-meta">${birthLine}</span>
     </div>
-    <div class="v17-me-headline">${es(r.character?.tag || '')}</div>
     <p class="v17-me-bio">${es(r.character?.fact || '')}</p>
     <div class="v17-pillar-grid">${pillarCells}</div>
   </section>`;
@@ -1168,18 +1286,25 @@ function meView(app) {
     </div>
   </section>`;
 
+  /* v18.0.0 CD1 — 최상단 다크 히어로(기운 LED 바) → 다섯 기운·10년 큰 운 벤토 모듈 → 타고난 성향 → 사주 풀이 → 나머지 카드 */
+  const heroCard = meHeroHtml(app);
+  const bentoRow = `<div class="cd1-bento" data-cd1bento="me-giun">
+    ${elementsCard}
+    ${daeunCard}
+  </div>`;
+
   return `${topbar}
+    ${heroCard}
     ${identity}
+    ${bentoRow}
+    ${traitsCard}
+    ${sajuCard}
     ${radarCard}
     ${sinsalCard}
     ${fitFight}
     ${lifeCard}
     ${daystemCard}
-    ${traitsCard}
     ${innerCard}
-    ${elementsCard}
-    ${daeunCard}
-    ${sajuCard}
     ${ctaRow('me')}
     <button type="button" class="v17-resetme" data-act="v15-reset-me">내 정보 지우고 다시 넣기</button>
     ${footnote}`;
@@ -1385,10 +1510,14 @@ function chemiTodayHtml(app, ranked, active) {
     <p class="v17-note v17-mt8">카드를 누르면 그 상황에 건넬 말과 바로 할 행동까지 열려요</p>
   </section>`;
 
+  /* v18.0.0 CD1 — 최상단 다크 히어로(오늘 케미 % + 16칸 LED) → 상황별 케미 6종 → 순위 → 공략법 */
+  const heroCard = chemiHeroHtml(active);
+
   return `${top}
+    ${heroCard}
+    ${sitCard}
     ${rankCard}
     ${planCard}
-    ${sitCard}
     ${pairScoreCard(pair, app.me, person)}
     ${moreLink}
     ${ctaRow('todayChemi', person.id)}
@@ -1446,7 +1575,7 @@ function chemiBaseHtml(app, active) {
     <button type="button" class="v17-topbtn" data-act="open-add">+ 사람 추가</button>
   </header>`;
 
-  const hero = `<section class="v17-card v17-hero" data-v17base>
+  const hero = `<section class="v17-card v17-hero cd1-hero cd1-hero-base" data-v17base data-cd1hero="base">
     <div class="v17-sec-head">
       <span class="v17-badge b-teal">${es(meName)} × ${es(b.name)}</span>
       <span class="v17-sec-meta">${es(rel)} · 기본 궁합</span>
@@ -1455,6 +1584,7 @@ function chemiBaseHtml(app, active) {
       <div class="v17-score-big"><span class="v17-score-num">${pair.score}</span><small>점</small></div>
       <span class="v17-badge b-teal">${es(pair.band.label)}</span>
     </div>
+    ${ledScoreHtml(pair.score, 'base')}
     <div class="v17-verdict">${es(pair.nickname || pair.band.label)}</div>
     <div class="v17-verdict-sub">${es(pair.band.line || '')}</div>
     <div class="v17-chips v17-mt">${tags.map((t) => `<span class="v17-s-chip">#${es(t)}</span>`).join('')}</div>
@@ -1742,11 +1872,16 @@ export function sheetPairManagerHtml(app) {
    화면 한 벌
    ══════════════════════════════════════════════════════════ */
 
+/* v18.0.0 CD1 — 상단 브랜드 줄: `케미토크` + 라임 도트 (모의 시안 그대로) */
+function brandRow() {
+  return `<div class="cd1-brandrow"><span class="cd1-brand">케미토크<span class="cd1-dot" aria-hidden="true"></span></span></div>`;
+}
+
 export function renderV15(app) {
   if (!app.state?.me?.birth) return onboardingView();
   const tab = ['me', 'today', 'chemi'].includes(app.tab) ? app.tab : 'today';
   const body = tab === 'today' ? todayView(app) : tab === 'me' ? meView(app) : chemiView(app);
-  return `<div class="v15-phone"><div class="v15-scroll" id="v15-scroll"><main class="v15-main v15-${tab}" data-v15tab="${tab}">${body}</main></div>${tabbar(tab)}</div>`;
+  return `<div class="v15-phone cd1-phone"><div class="v15-scroll" id="v15-scroll"><main class="v15-main v15-${tab}" data-v15tab="${tab}"><div class="cd1-head">${brandRow()}${tabbar(tab)}</div>${body}</main></div></div>`;
 }
 
 export function mountV15() {

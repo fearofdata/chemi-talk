@@ -2655,3 +2655,443 @@ html[data-v15="1"] #sheet-root .v173-sitviz .v173-hint { margin-top: 8px; font-s
   .v174-seg-l { font-size: 11.5px; }
   .v174-seg-r { font-size: 11.5px; }
 }
+
+/* =========================================================================
+   chemi-talk v18.0.0 — CD1 「벤토 × 키네틱」 전 탭 통일 리뉴얼
+   · 캔버스 #F5F7FA · 밝은 벤토 카드 #FFFFFF (1px solid #E6EAF0 · 22px · 0 6px 18px rgba(15,23,42,.04))
+   · 다크 히어로/강조 카드: linear-gradient(135deg, #0A0A0A 0%, #18181B 68%, #1E293B 100%)
+     (텍스트 #FFFFFF · 보조 #CBD5E1)
+   · 키 컬러(Primary Punch) 네온 라임 #BFFF00 — 다크 위 강조·활성, 밝은 카드 위 날(나) 강조(글자 #0A0A0A)
+     · 딥올리브 보조 텍스트 #3F6212 · 연라임 칩 #ECFCCB
+   · 서브 스카이 #38BDF8 · 칩 #E0F2FE / #0369A1
+   · 경계/주의 코랄 #F43F5E / #BE123C / #FFE4E6
+   · 타이포 Pretendard Variable (헤더 800~900 · 자간 -.03em~-.04em)
+   · 상단 브랜드 `케미토크` + 라임 도트 · 3탭 세그먼트 필(#E6EAF0 · 활성 #0A0A0A/흰 글씨)
+   · 16칸 세그먼트 LED 바(.cd1-led) · 바텀 시트도 같은 토큰(라운드 · 라임 칩 · 닫기 단독)
+   ========================================================================= */
+html[data-v15="1"] {
+  --cd1-bg: #F5F7FA;
+  --cd1-card: #FFFFFF;
+  --cd1-line: #E6EAF0;
+  --cd1-ink: #0A0A0A;
+  --cd1-ink2: #1E293B;
+  --cd1-sub: #64748B;
+  --cd1-hero-sub: #CBD5E1;
+  --cd1-lime: #BFFF00;
+  --cd1-lime-dot: #A3E635;
+  --cd1-olive: #3F6212;
+  --cd1-lime-chip: #ECFCCB;
+  --cd1-sky: #38BDF8;
+  --cd1-sky-chip: #E0F2FE;
+  --cd1-sky-d: #0369A1;
+  --cd1-coral: #F43F5E;
+  --cd1-coral-d: #BE123C;
+  --cd1-coral-chip: #FFE4E6;
+  --cd1-amber: #FBBF24;
+  --cd1-radius: 22px;
+  --cd1-shadow: 0 6px 18px rgba(15, 23, 42, .04);
+  --cd1-hero: linear-gradient(135deg, #0A0A0A 0%, #18181B 68%, #1E293B 100%);
+  --cd1-font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+html[data-v15="1"] .app-shell { background: var(--cd1-bg); }
+.v15-phone.cd1-phone {
+  background: var(--cd1-bg);
+  color: var(--cd1-ink);
+  font-family: var(--cd1-font);
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+}
+.cd1-phone .v15-main { max-width: 520px; padding: 0 16px calc(30px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+.cd1-phone .v15-main.v15-onboard { padding-top: 34px; gap: 14px; }
+
+/* ── 상단 머리 — 브랜드 `케미토크` + 라임 도트 · 3탭 세그먼트 필 ───────── */
+.cd1-phone .cd1-head {
+  position: sticky; top: 0; z-index: 30;
+  margin: 0 -16px 2px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 10px;
+  background: var(--cd1-bg);
+}
+.cd1-brandrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; margin-bottom: 10px; }
+.cd1-brand { display: inline-flex; align-items: center; gap: 6px; font-family: var(--cd1-font); font-size: 16px; font-weight: 900; letter-spacing: -.04em; color: var(--cd1-ink); line-height: 1.1; }
+.cd1-dot { width: 9px; height: 9px; border-radius: 99px; background: var(--cd1-lime-dot); border: 1.5px solid var(--cd1-ink); display: inline-block; flex: none; }
+.cd1-phone .v15-tabbar {
+  position: static; left: auto; right: auto; bottom: auto; z-index: auto;
+  display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 0;
+  margin: 0; padding: 4px;
+  background: #E6EAF0; border: 0; border-top: 0; border-radius: 99px;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.cd1-phone .v15-tabbar button {
+  min-height: 38px; padding: 7px 0; flex-direction: row; align-items: center; justify-content: center; gap: 0;
+  border-radius: 99px; background: transparent;
+  font-family: var(--cd1-font); font-size: 13.5px; font-weight: 800; letter-spacing: -.02em; color: #64748B;
+}
+.cd1-phone .v15-tabbar button::after { display: none; content: none; }
+.cd1-phone .v15-tabbar button.on { background: #0A0A0A; color: #FFFFFF; font-weight: 800; }
+.cd1-phone .v15-tabbar .v15-tn { line-height: 1.2; }
+
+/* ── 상단 한 줄 · 배지 · 버튼 ─────────────────────────────────────────── */
+.cd1-phone .v17-top { padding: 4px 2px 2px; }
+.cd1-phone .v17-top-t { font-family: var(--cd1-font); font-size: 15px; font-weight: 800; letter-spacing: -.03em; color: var(--cd1-ink); }
+.cd1-phone .v17-pill { background: #0A0A0A; color: var(--cd1-lime); font-size: 10.5px; font-weight: 800; letter-spacing: .02em; padding: 5px 10px; }
+.cd1-phone .v17-topbtn { background: #0A0A0A; color: #FFFFFF; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; min-height: 34px; padding: 6px 12px; border-radius: 99px; }
+.cd1-phone .v17-topbtn-gray { background: #E6EAF0; color: var(--cd1-ink); }
+.cd1-phone .v17-badge { font-weight: 800; }
+.cd1-phone .b-teal { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+.cd1-phone .b-blue { background: var(--cd1-sky-chip); color: var(--cd1-sky-d); }
+.cd1-phone .b-up { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+.cd1-phone .b-mid { background: #FEF3C7; color: #92400E; }
+.cd1-phone .b-down { background: var(--cd1-coral-chip); color: var(--cd1-coral-d); }
+
+/* ── 밝은 벤토 카드 ───────────────────────────────────────────────────── */
+.cd1-phone .v17-card { background: var(--cd1-card); border: 1px solid var(--cd1-line); border-radius: var(--cd1-radius); box-shadow: var(--cd1-shadow); padding: 16px; }
+.cd1-phone .v17-sec-title { font-family: var(--cd1-font); font-size: 13px; font-weight: 800; letter-spacing: -.03em; color: var(--cd1-ink); }
+.cd1-phone .v17-sec-meta { font-weight: 700; color: var(--cd1-sub); }
+.cd1-phone .v17-p { color: #334155; }
+.cd1-phone .v17-sub-k { color: var(--cd1-olive); font-weight: 800; }
+.cd1-phone .v17-row b { color: var(--cd1-sub); }
+.cd1-phone .v17-row span { color: #334155; }
+.cd1-phone .v17-note { color: var(--cd1-sub); }
+.cd1-phone .v17-footnote { color: #94A3B8; }
+.cd1-phone .v17-seolinks { color: var(--cd1-sub); }
+.cd1-phone .v17-resetme { color: var(--cd1-sub); }
+
+/* ── 다크 히어로 + 16칸 세그먼트 LED 바 ───────────────────────────────── */
+.cd1-phone .v17-card.cd1-hero, .cd1-phone .cd1-hero {
+  background: var(--cd1-hero); background-image: var(--cd1-hero);
+  color: #FFFFFF; border: 0; border-radius: 26px; padding: 20px;
+  box-shadow: 0 14px 30px rgba(10, 10, 10, .16);
+}
+.cd1-hero .cd1-hero-label { font-size: 11px; font-weight: 800; color: var(--cd1-lime); letter-spacing: .02em; margin-bottom: 8px; }
+.cd1-hero .cd1-hero-h { margin: 0; font-family: var(--cd1-font); font-size: 24px; font-weight: 800; line-height: 1.22; letter-spacing: -.035em; color: #FFFFFF; word-break: keep-all; }
+.cd1-hero .cd1-hero-sub { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--cd1-hero-sub); line-height: 1.5; word-break: keep-all; }
+.cd1-hero .cd1-hero-score { display: flex; align-items: baseline; gap: 2px; }
+.cd1-hero .cd1-score-num { font-size: 52px; font-weight: 900; line-height: 1; letter-spacing: -.05em; color: var(--cd1-lime); font-variant-numeric: tabular-nums; }
+.cd1-hero .cd1-hero-score small { font-size: 20px; font-weight: 800; color: var(--cd1-hero-sub); letter-spacing: 0; }
+.cd1-hero .cd1-hero-line { font-size: 14px; font-weight: 700; line-height: 1.45; color: #FFFFFF; word-break: keep-all; }
+.cd1-hero .cd1-hero-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--cd1-hero-sub); }
+.cd1-hero .cd1-hero-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.cd1-elleg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 700; color: var(--cd1-hero-sub); }
+.cd1-elleg i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+.cd1-hero .cd1-hero-strength { white-space: nowrap; font-size: 11px; font-weight: 700; color: #94A3B8; }
+.cd1-hero .cd1-hero-strength b { color: #FFFFFF; font-weight: 800; margin-left: 2px; }
+.cd1-led { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3.5px; margin: 12px 0 8px; }
+.cd1-led-c { display: block; height: 14px; border-radius: 4px; background: #27272A; }
+.cd1-led-c.on { background: var(--cd1-lime); }
+
+/* 다크 히어로 안 오늘/기본 궁합 카드 부품 */
+.cd1-hero .v17-sec-title { color: var(--cd1-lime); font-size: 10.5px; font-weight: 800; letter-spacing: .06em; }
+.cd1-hero .v17-sec-meta { color: var(--cd1-hero-sub); }
+.cd1-hero .v17-score-big { color: var(--cd1-lime); font-size: 48px; letter-spacing: -.05em; }
+.cd1-hero .v17-score-big small { color: var(--cd1-hero-sub); font-weight: 800; font-size: 17px; }
+.cd1-hero .v17-verdict { color: #FFFFFF; font-size: 15px; font-weight: 800; line-height: 1.42; letter-spacing: -.02em; margin-top: 2px; }
+.cd1-hero .v17-verdict em { color: var(--cd1-lime); background: none; padding: 0; font-weight: 800; }
+.cd1-hero .v17-verdict-sub { color: var(--cd1-hero-sub); font-size: 12.5px; font-weight: 600; }
+.cd1-hero .v17-badge { background: rgba(255, 255, 255, .10); color: var(--cd1-lime); }
+.cd1-hero .v17-badge.b-down { background: rgba(244, 63, 94, .22); color: #FDA4AF; }
+.cd1-hero .v17-badge.b-mid { background: rgba(251, 191, 36, .20); color: #FCD34D; }
+.cd1-hero .v17-badge.b-teal, .cd1-hero .v17-badge.b-up { background: rgba(191, 255, 0, .16); color: var(--cd1-lime); }
+.cd1-hero .v17-badge.b-blue { background: rgba(56, 189, 248, .20); color: #7DD3FC; }
+.cd1-hero .v17-chart-wrap { background: rgba(255, 255, 255, .06); border-radius: 16px; padding: 10px 8px 6px; }
+.cd1-hero .v17-spark stop { stop-color: var(--cd1-lime); }
+.cd1-hero .v17-spark polyline { stroke: var(--cd1-lime); }
+.cd1-hero .v17-spark circle { fill: var(--cd1-lime); stroke: #0A0A0A; }
+.cd1-hero .v17-spark circle[r="3.5"] { fill: #64748B; stroke: none; }
+.cd1-hero .v17-spark text { fill: #CBD5E1; }
+.cd1-phone .cd1-hero .v17-s-chip { background: rgba(255, 255, 255, .10); color: #E2E8F0; }
+
+/* ── 벤토 모듈 (나 탭: 다섯 기운 분포 · 10년 큰 운) ─────────────────── */
+.cd1-phone .cd1-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cd1-phone .cd1-bento > .v17-card { grid-column: 1 / -1; }
+
+/* ── 나 탭 — 정체성 카드 ──────────────────────────────────────────────── */
+.cd1-phone .v17-id .v17-pillar-grid { margin-top: 12px; }
+.cd1-phone .v17-me-bio { color: #334155; }
+.cd1-phone .v17-pillar { background: #F1F5F9; border: 1px solid var(--cd1-line); border-radius: 14px; }
+.cd1-phone .v17-pillar.me { background: var(--cd1-lime); border-color: var(--cd1-lime); }
+.cd1-phone .v17-pillar.me .v17-p-label { color: var(--cd1-ink); font-weight: 800; }
+.cd1-phone .v17-pillar.me .v17-p-char { color: var(--cd1-ink); }
+.cd1-phone .v17-pillar.me .v17-p-kor { color: #1A2E05; }
+.cd1-phone .v17-p-char { color: var(--cd1-ink); }
+
+/* ── 나 탭 — 다섯 기운 분포 (도넛 + 채울 기운 / 잘 맞는 방향 → 범례) ──── */
+.cd1-phone .v174-el-wrap { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: center; }
+.cd1-phone .v174-el-summary { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 0; }
+.cd1-phone .v174-mini { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; padding: 10px 11px; }
+.cd1-phone .v174-mini b { color: var(--cd1-sub); font-weight: 800; }
+.cd1-phone .v174-mini span { color: var(--cd1-ink); font-weight: 800; }
+.cd1-phone .v174-el-legend { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #F1F5F9; }
+.cd1-phone .v174-el-row-l { color: var(--cd1-ink); }
+.cd1-phone .v174-el-tag.t-over { background: var(--cd1-coral-chip); color: var(--cd1-coral-d); }
+.cd1-phone .v174-el-tag.t-ok { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+.cd1-phone .v174-el-tag.t-miss { background: #F1F5F9; color: var(--cd1-sub); }
+
+/* ── 나 탭 — 10년 큰 운 (현재 대운 = 다크, 곡선 = 블랙, 핀 = 블랙+라임) ── */
+.cd1-phone .v174-now { background: var(--cd1-hero); background-image: var(--cd1-hero); color: #FFFFFF; border-radius: 18px; padding: 14px; }
+.cd1-phone .v174-now b { color: var(--cd1-lime); opacity: 1; font-weight: 800; }
+.cd1-phone .v174-now-t { color: #FFFFFF; }
+.cd1-phone .v174-now p { color: var(--cd1-hero-sub); opacity: 1; }
+.cd1-phone #v174daeungrad stop { stop-color: #BFFF00; }
+.cd1-phone .v174-tl-svg > line { stroke: #E6EAF0; }
+.cd1-phone .v174-tl-line { stroke: #0A0A0A; }
+.cd1-phone .v174-tl-dot:not(.on) { fill: #CBD5E1; }
+.cd1-phone .v174-tl-dot.on { fill: var(--cd1-lime); stroke: #0A0A0A; stroke-width: 2; }
+.cd1-phone [data-v174pin] rect { fill: #0A0A0A; }
+.cd1-phone [data-v174pin] text { fill: var(--cd1-lime); }
+.cd1-phone .v174-age-c .a { color: var(--cd1-sub); }
+.cd1-phone .v174-age-c .g { color: var(--cd1-ink); }
+.cd1-phone .v174-age-c.on .a, .cd1-phone .v174-age-c.on .g { color: var(--cd1-olive); }
+
+/* ── 나 탭 — 타고난 성향 (100% 누적 비중 바 + 2×2 카드) ───────────────── */
+.cd1-phone .v174-seg-bar { border-radius: 12px; background: #E6EAF0; }
+.cd1-phone .v174-seg-item { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; }
+.cd1-phone .v174-seg-item.top { background: var(--cd1-lime-chip); border-color: var(--cd1-lime); }
+.cd1-phone .v174-seg-item.top .v174-seg-r small { color: var(--cd1-olive); }
+.cd1-phone .v174-seg-l { color: var(--cd1-ink); }
+.cd1-phone .v174-seg-r { color: var(--cd1-ink); }
+.cd1-phone .v174-seg-r small { color: var(--cd1-sub); }
+
+/* ── 나 탭 — 사주 풀이 4기둥 매트릭스 (날 기둥 (나) = 네온 라임) ───────── */
+.cd1-phone .v173-hint { background: var(--cd1-lime-chip); color: var(--cd1-olive); font-weight: 800; }
+.cd1-phone .v174-p-hd { color: var(--cd1-sub); font-weight: 700; }
+.cd1-phone .v174-p-hd.me { color: var(--cd1-olive); font-weight: 900; }
+.cd1-phone .v174-blk { background: #F1F5F9; border: 1px solid var(--cd1-line); border-radius: 14px; color: var(--cd1-ink); }
+.cd1-phone .v174-blk .subk { color: var(--cd1-sub); }
+.cd1-phone .v174-blk .el { color: var(--cd1-sub); }
+.cd1-phone .v174-blk.c-fire .el { color: var(--cd1-coral-d); }
+.cd1-phone .v174-blk.c-wood .el { color: var(--cd1-olive); }
+.cd1-phone .v174-blk.c-earth .el { color: #B45309; }
+.cd1-phone .v174-blk.c-metal .el { color: #334155; }
+.cd1-phone .v174-blk.c-water .el { color: var(--cd1-sky-d); }
+.cd1-phone .v174-blk.is-empty { background: #FFFFFF; border: 1.5px dashed #CBD5E1; color: #94A3B8; opacity: 1; }
+.cd1-phone .v174-blk.is-empty .el { color: #94A3B8; }
+.cd1-phone .v174-p-col[data-col="day"] .v174-blk { background: var(--cd1-lime); border-color: var(--cd1-lime); color: #0A0A0A; }
+.cd1-phone .v174-p-col[data-col="day"] .v174-blk .subk,
+.cd1-phone .v174-p-col[data-col="day"] .v174-blk .el { color: #0A0A0A; opacity: .82; }
+.cd1-phone .rel-pill { background: var(--cd1-lime-chip); border: 1px solid #D9F99D; color: var(--cd1-olive); }
+.cd1-phone .rel-pill.warn { background: var(--cd1-coral-chip); border-color: #FECDD3; color: var(--cd1-coral-d); }
+.cd1-phone .rel-pill.calm { background: #F1F5F9; border-color: var(--cd1-line); color: #475569; }
+.cd1-phone .v174-balance { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; }
+.cd1-phone .v174-bm-top { color: var(--cd1-ink); }
+.cd1-phone .v174-bm-val { color: var(--cd1-olive); }
+.cd1-phone .v174-bm-track { background: #E6EAF0; }
+.cd1-phone .v174-bm-fill { background: linear-gradient(90deg, #D9F99D, #65A30D); }
+.cd1-phone .v174-bm-labels { color: var(--cd1-sub); }
+
+/* ── 나 탭 — 나머지 카드 (레이더 · 신살 · 강점/주의 · 인생 리포트) ─────── */
+.cd1-phone .v17-radar-svg polygon:nth-of-type(1) { fill: #F8FAFC; stroke: #E2E8F0; }
+.cd1-phone .v17-radar-svg polygon:nth-of-type(2) { stroke: #E6EAF0; }
+.cd1-phone .v17-radar-svg polygon:nth-of-type(3) { fill: rgba(191, 255, 0, .38); stroke: #0A0A0A; }
+.cd1-phone .v17-radar-svg circle { fill: #0A0A0A; }
+.cd1-phone .v17-radar-svg line { stroke: #E2E8F0; }
+.cd1-phone .v17-leg-row span { color: #475569; }
+.cd1-phone .v17-leg-row b { color: var(--cd1-ink); }
+.cd1-phone .v17-leg-row .leg-strong { color: var(--cd1-olive); }
+.cd1-phone .v17-leg-row .leg-empty { color: var(--cd1-coral-d); }
+.cd1-phone .v17-diag { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; color: #334155; }
+.cd1-phone .v17-s-chip { background: #F1F5F9; color: #1E293B; font-weight: 700; }
+.cd1-phone .v17-s-chip.hi { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+.cd1-phone .v17-col-card.col-good { background: var(--cd1-lime-chip); }
+.cd1-phone .v17-col-card.col-bad { background: var(--cd1-coral-chip); }
+.cd1-phone .v17-col-good .v17-col-h, .cd1-phone .v17-col-card.col-good .v17-col-h { color: var(--cd1-olive); }
+.cd1-phone .v17-col-bad .v17-col-h, .cd1-phone .v17-col-card.col-bad .v17-col-h { color: var(--cd1-coral-d); }
+.cd1-phone .v17-col-t { color: #1E293B; }
+.cd1-phone .v171-life-item { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 18px; }
+.cd1-phone .v171-life-title { color: var(--cd1-olive); font-weight: 800; }
+.cd1-phone .v171-life-headline { color: var(--cd1-ink); }
+.cd1-phone .v171-life-tags .v17-s-chip { background: #FFFFFF; border: 1px solid var(--cd1-line); }
+.cd1-phone .v17-taprow b { color: var(--cd1-ink); }
+.cd1-phone .v17-taprow span { color: var(--cd1-sub); }
+.cd1-phone .v17-taprow i { color: #94A3B8; }
+
+/* ── 오늘 탭 — 테마 6종 · 상황별 케미 6종 = 캔버스 위 2열 벤토 카드 ───── */
+.cd1-phone [data-v172themes], .cd1-phone [data-v172sits] {
+  background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 2px;
+}
+.cd1-phone [data-v172themes] > .v17-sec-head, .cd1-phone [data-v172sits] > .v17-sec-head { padding: 0 2px; }
+.cd1-phone [data-v172themes] > .v17-sec-head .v17-sec-title, .cd1-phone [data-v172sits] > .v17-sec-head .v17-sec-title { font-size: 14px; }
+.cd1-phone [data-v172themes] .v171-theme, .cd1-phone [data-v172sits] .v172-sit {
+  background: #FFFFFF; border: 1px solid var(--cd1-line); border-radius: 20px; box-shadow: var(--cd1-shadow);
+  padding: 12px 12px 20px;
+}
+.cd1-phone [data-v172themes] .v171-theme:active, .cd1-phone [data-v172sits] .v172-sit:active { background: #F8FAFC; }
+.cd1-phone [data-v172themes] .v171-theme-label { color: var(--cd1-ink); }
+.cd1-phone [data-v172themes] .v171-theme-score { color: var(--cd1-ink); }
+.cd1-phone [data-v172themes] .v171-theme-score small { color: var(--cd1-sub); }
+.cd1-phone [data-v172themes] .v171-theme-state { background: var(--cd1-lime-chip); color: var(--cd1-olive); font-weight: 800; }
+.cd1-phone [data-v172themes] .v171-theme[data-state="ok"] .v171-theme-state { background: var(--cd1-sky-chip); color: var(--cd1-sky-d); }
+.cd1-phone [data-v172themes] .v171-theme[data-state="warn"] .v171-theme-state { background: #FEF3C7; color: #92400E; }
+.cd1-phone [data-v172themes] .v171-theme[data-state="low"] .v171-theme-state { background: var(--cd1-coral-chip); color: var(--cd1-coral-d); }
+.cd1-phone [data-v172themes] .v171-theme-bar { background: #EDF1F6; }
+.cd1-phone [data-v172themes] .v171-theme-bar i { background: #0A0A0A; }
+.cd1-phone [data-v172themes] .v171-theme[data-state="low"] .v171-theme-bar i { background: var(--cd1-coral); }
+.cd1-phone [data-v172themes] .v172-go { color: #0A0A0A; opacity: .5; }
+.cd1-phone [data-v172themes] .v171-theme-advice { color: #475569; }
+.cd1-phone [data-v172sits] .v172-sit-k { color: var(--cd1-ink); }
+.cd1-phone [data-v172sits] .v172-sit-t { color: #475569; }
+.cd1-phone [data-v172sits] .v172-sit-go { color: var(--cd1-olive); }
+
+/* ── 오늘 탭 — 항목별 진단 · 시간대 · 처방 · Top 3 · 이야기 · 사주 도형 ── */
+.cd1-phone .v17-m-label { color: var(--cd1-ink); }
+.cd1-phone .v17-m-track { background: #EDF1F6; }
+.cd1-phone .v17-m-val { color: var(--cd1-ink); }
+.cd1-phone .v17-slot { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; }
+.cd1-phone .v17-slot.best { background: #0A0A0A; border-color: #0A0A0A; }
+.cd1-phone .v17-slot.best .v17-slot-time { color: var(--cd1-lime); }
+.cd1-phone .v17-slot.best .v17-slot-title { color: #FFFFFF; }
+.cd1-phone .v17-slot.best .v17-slot-desc { color: var(--cd1-hero-sub); }
+.cd1-phone .v17-slot-time { color: var(--cd1-sub); }
+.cd1-phone .v17-slot-desc { color: #475569; }
+.cd1-phone .v17-chipbox { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; }
+.cd1-phone .v17-chipbox-k { color: var(--cd1-sub); }
+.cd1-phone .v17-chipbox-v { color: var(--cd1-ink); }
+.cd1-phone .v171-daypill { background: #F8FAFC; border: 1.5px solid var(--cd1-line); border-radius: 16px; }
+.cd1-phone .v171-daypill.good { background: var(--cd1-lime-chip); border-color: #D9F99D; }
+.cd1-phone .v171-daypill.bad { background: var(--cd1-coral-chip); border-color: #FECDD3; }
+.cd1-phone .v171-daypill.today { border-color: #0A0A0A; }
+.cd1-phone .v171-daypill.good .v171-daypill-s { color: var(--cd1-olive); }
+.cd1-phone .v171-daypill.bad .v171-daypill-s { color: var(--cd1-coral-d); }
+.cd1-phone .v171-daypill-d { color: var(--cd1-ink); }
+.cd1-phone .v171-daypill-l { color: var(--cd1-sub); }
+.cd1-phone .v171-top3-k.good { color: var(--cd1-olive); }
+.cd1-phone .v171-top3-k.bad { color: var(--cd1-coral-d); }
+.cd1-phone .v17-amulet { background: #0A0A0A; color: var(--cd1-lime); border-radius: 16px; font-weight: 800; }
+.cd1-phone .v173-rel.teal { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+.cd1-phone .v173-rel.blue { background: var(--cd1-sky-chip); color: var(--cd1-sky-d); }
+.cd1-phone .v173-rel.coral { background: var(--cd1-coral-chip); color: var(--cd1-coral-d); }
+.cd1-phone .v173-rel.gray { background: #F1F5F9; color: #475569; }
+.cd1-phone .v173-blk { border-radius: 14px; }
+
+/* ── 케미 탭 — 순위 · 공략법 · 궁합 항목 · 더 보기 ────────────────────── */
+.cd1-phone .v17-rank-item { background: #F8FAFC; border: 1.5px solid transparent; border-radius: 16px; }
+.cd1-phone .v17-rank-item.active { background: var(--cd1-lime-chip); border-color: var(--cd1-lime); }
+.cd1-phone .v17-rank-name { color: var(--cd1-ink); }
+.cd1-phone .v17-rank-name span { color: var(--cd1-sub); }
+.cd1-phone .v17-rank-tip { color: #475569; }
+.cd1-phone .v17-rank-score b { color: var(--cd1-ink); }
+.cd1-phone .v17-rank-score .up { color: var(--cd1-olive); }
+.cd1-phone .v17-rank-score .down { color: var(--cd1-coral-d); }
+.cd1-phone .v17-vs-box { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; }
+.cd1-phone .v17-vs-stat { color: var(--cd1-ink); }
+.cd1-phone .v17-vs-desc { color: #475569; }
+.cd1-phone .v17-vs-who { color: var(--cd1-sub); }
+.cd1-phone .v17-talk-box { background: var(--cd1-lime-chip); border-radius: 16px; }
+.cd1-phone .v17-talk-text { color: #0A0A0A; font-weight: 800; }
+.cd1-phone .v17-copy-btn { background: #0A0A0A; color: var(--cd1-lime); }
+.cd1-phone .v17-copy-btn.done { background: var(--cd1-olive); color: #FFFFFF; }
+.cd1-phone .v17-pair-box { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 14px; }
+.cd1-phone .v17-pair-k { color: var(--cd1-sub); }
+.cd1-phone .v17-pair-v { color: var(--cd1-ink); }
+.cd1-phone .v17-warn { background: var(--cd1-coral-chip); color: var(--cd1-coral-d); border-radius: 16px; }
+.cd1-phone .v17-warn-why { color: var(--cd1-sub); }
+.cd1-phone .v17-more-link { background: #FFFFFF; border: 1px solid var(--cd1-line); box-shadow: var(--cd1-shadow); border-radius: 20px; color: var(--cd1-ink); }
+.cd1-phone .v17-chev { color: #94A3B8; }
+.cd1-phone .v17-useok { color: var(--cd1-sub); }
+.cd1-phone .v17-onb-lead { color: var(--cd1-ink); }
+.cd1-phone .v17-quote { color: var(--cd1-ink); }
+.cd1-phone .v17-twobars .v17-bar { background: #EDF1F6; }
+.cd1-phone .v17-two-bar > b { color: var(--cd1-ink); }
+
+/* ── CTA 버튼 · 입력 (온보딩 · 인라인 폼) ─────────────────────────────── */
+.cd1-phone .v17-btn { border-radius: 16px; font-family: var(--cd1-font); font-weight: 800; letter-spacing: -.02em; }
+.cd1-phone .v17-btn-primary { background: var(--cd1-lime); color: #0A0A0A; }
+.cd1-phone .v17-btn-kakao { background: #FEE500; color: #3C1E1E; }
+.cd1-phone .v17-btn-light { background: #FFFFFF; color: var(--cd1-ink); box-shadow: none; border: 1px solid var(--cd1-line); }
+.cd1-phone .v17-onboard-h { color: var(--cd1-ink); letter-spacing: -.035em; }
+.cd1-phone .v17-onboard-sub { color: #475569; }
+.cd1-phone .v15-label { color: var(--cd1-ink); }
+.cd1-phone .v15-label em { color: var(--cd1-sub); }
+.cd1-phone .v15-input { border: 1px solid var(--cd1-line); border-radius: 14px; background: #FFFFFF; color: var(--cd1-ink); }
+.cd1-phone .v15-input:focus { border-color: #0A0A0A; box-shadow: 0 0 0 3px rgba(191, 255, 0, .35); }
+.cd1-phone .v15-segsm { background: #E6EAF0; border: 0; border-radius: 99px; }
+.cd1-phone .v15-segsm button { border-radius: 99px; color: var(--cd1-sub); }
+.cd1-phone .v15-segsm button.on { background: #0A0A0A; color: #FFFFFF; box-shadow: none; border-radius: 99px; }
+.cd1-phone .v15-select { border: 1px solid var(--cd1-line); border-radius: 14px; color: var(--cd1-ink); }
+.cd1-phone .v15-ghost { border: 1px solid var(--cd1-line); border-radius: 14px; color: var(--cd1-ink); background: #FFFFFF; }
+.cd1-phone .v17-more { color: var(--cd1-olive); }
+.cd1-phone .v17-sub-title { color: var(--cd1-ink); }
+
+/* ── 바텀 시트 — 같은 CD1 토큰 (라운드 26 · 라임 칩 · 닫기 단독) ───────── */
+html[data-v15="1"] #sheet-root .sheet-back { background: rgba(10, 10, 10, .55); }
+html[data-v15="1"] #sheet-root .sheet {
+  background: var(--cd1-bg); background-image: none; border: 0;
+  border-radius: 26px 26px 0 0; box-shadow: 0 -14px 40px rgba(10, 10, 10, .22);
+  color: var(--cd1-ink); padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--cd1-font); letter-spacing: -.02em;
+}
+html[data-v15="1"] #sheet-root .sheet-x { width: 34px; height: 34px; border: 1px solid var(--cd1-line); border-radius: 50%; background: #FFFFFF; color: var(--cd1-ink); top: 16px; right: 16px; }
+html[data-v15="1"] #sheet-root .sheet-x:active { color: var(--cd1-ink); border-color: #0A0A0A; box-shadow: none; }
+html[data-v15="1"] #sheet-root .sh-kicker { font-family: var(--cd1-font); font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: var(--cd1-olive); }
+html[data-v15="1"] #sheet-root .sheet h2 { font-family: var(--cd1-font); font-size: 21px; font-weight: 900; letter-spacing: -.03em; color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .sheet .sub { font-size: 12.5px; font-weight: 600; color: var(--cd1-sub); line-height: 1.55; }
+html[data-v15="1"] #sheet-root .sheet .divider { border-top: 1px solid var(--cd1-line); }
+html[data-v15="1"] #sheet-root .sheet .btn { min-height: 50px; border-radius: 16px; border: 1px solid var(--cd1-line); background: #FFFFFF; color: var(--cd1-ink); font-family: var(--cd1-font); font-weight: 800; font-size: 14px; box-shadow: none; }
+html[data-v15="1"] #sheet-root .sheet .btn.primary { background: var(--cd1-lime); color: #0A0A0A; border-color: var(--cd1-lime); }
+html[data-v15="1"] #sheet-root .sheet .btn.ghost { background: #0A0A0A; color: var(--cd1-lime); border-color: #0A0A0A; }
+html[data-v15="1"] #sheet-root .sheet .btn:active { opacity: .94; transform: none; box-shadow: none; }
+html[data-v15="1"] #sheet-root .sheet .pd-b { background: #FFFFFF; border: 1px solid var(--cd1-line); border-radius: 20px; box-shadow: var(--cd1-shadow); padding: 13px 14px; margin-top: 10px; }
+html[data-v15="1"] #sheet-root .sheet .pd-k { font-size: 11.5px; font-weight: 800; letter-spacing: .01em; color: var(--cd1-olive); margin-bottom: 5px; }
+html[data-v15="1"] #sheet-root .sheet .pd-p { color: #334155; }
+html[data-v15="1"] #sheet-root .sheet .pd-rk { color: var(--cd1-sub); }
+html[data-v15="1"] #sheet-root .sheet .pd-rv { color: #334155; }
+html[data-v15="1"] #sheet-root .sheet .pd-list li { color: #334155; }
+html[data-v15="1"] #sheet-root .sheet .pd-list li::before { color: var(--cd1-olive); }
+html[data-v15="1"] #sheet-root .sheet .pd-row { border-top: 1px solid #F1F5F9; }
+html[data-v15="1"] #sheet-root .sheet .pd-badge { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+html[data-v15="1"] #sheet-root .sheet .pd-lead { color: #334155; }
+html[data-v15="1"] #sheet-root .sheet .pd-v { color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .sheet .pd-q { color: var(--cd1-ink); }
+/* 테마 상세 — 다크 히어로 헤더 + 라임 바 */
+html[data-v15="1"] #sheet-root .v172-hero { background: var(--cd1-hero); background-image: var(--cd1-hero); border-radius: 22px; padding: 16px; color: #FFFFFF; box-shadow: 0 10px 24px rgba(10, 10, 10, .16); }
+html[data-v15="1"] #sheet-root .v172-score { color: var(--cd1-lime); font-size: 34px; font-weight: 900; letter-spacing: -.04em; }
+html[data-v15="1"] #sheet-root .v172-score small { color: var(--cd1-hero-sub); font-size: 14px; font-weight: 800; }
+html[data-v15="1"] #sheet-root .v172-badge { background: rgba(191, 255, 0, .16); color: var(--cd1-lime); font-weight: 800; }
+html[data-v15="1"] #sheet-root .v172-bar { background: #27272A; height: 8px; }
+html[data-v15="1"] #sheet-root .v172-bar i { background: var(--cd1-lime); }
+html[data-v15="1"] #sheet-root .v172-line { color: #FFFFFF; font-weight: 800; }
+html[data-v15="1"] #sheet-root .v172-why-row { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 14px; }
+html[data-v15="1"] #sheet-root .v172-why-k { color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .v172-delta.up { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+html[data-v15="1"] #sheet-root .v172-delta.dn { background: var(--cd1-coral-chip); color: var(--cd1-coral-d); }
+html[data-v15="1"] #sheet-root .v172-delta.zero { background: #F1F5F9; color: var(--cd1-sub); }
+html[data-v15="1"] #sheet-root .v172-why-t { color: #334155; }
+html[data-v15="1"] #sheet-root .v173-dbar { background: #EDF1F6; }
+html[data-v15="1"] #sheet-root .v173-dbar i.up { background: #0A0A0A; }
+html[data-v15="1"] #sheet-root .v173-dbar i.dn { background: var(--cd1-coral); }
+html[data-v15="1"] #sheet-root .v172-sum { color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .v172-note { color: var(--cd1-sub); }
+html[data-v15="1"] #sheet-root .v172-do li { color: #1E293B; }
+html[data-v15="1"] #sheet-root .v172-do li::before { color: #65A30D; }
+html[data-v15="1"] #sheet-root .v172-avoid { color: var(--cd1-coral-d); }
+html[data-v15="1"] #sheet-root .v172-time b { color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .v172-time span { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+html[data-v15="1"] #sheet-root .v172-sit-line { color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .v172-sit-sub { color: #475569; }
+html[data-v15="1"] #sheet-root .v173-hint { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+html[data-v15="1"] #sheet-root .v173-sitviz { background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 16px; }
+html[data-v15="1"] #sheet-root .v17-talk-box { background: var(--cd1-lime-chip); border-radius: 16px; }
+html[data-v15="1"] #sheet-root .v17-talk-text { color: #0A0A0A; font-weight: 800; }
+html[data-v15="1"] #sheet-root .v17-copy-btn { background: #0A0A0A; color: var(--cd1-lime); }
+html[data-v15="1"] #sheet-root .sheet .label { color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .inputwrap { border: 1px solid var(--cd1-line); border-radius: 14px; background: #FFFFFF; }
+html[data-v15="1"] #sheet-root .inputwrap:focus-within { border-color: #0A0A0A; box-shadow: 0 0 0 3px rgba(191, 255, 0, .35); }
+html[data-v15="1"] #sheet-root .seg button { border: 1px solid var(--cd1-line); border-radius: 99px; background: #FFFFFF; color: var(--cd1-sub); }
+html[data-v15="1"] #sheet-root .seg button.on { background: var(--cd1-lime-chip); color: var(--cd1-olive); border-color: var(--cd1-lime); }
+html[data-v15="1"] #sheet-root .pt-sel { border: 1px solid var(--cd1-line); border-radius: 14px; color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .pt-chip { background: #F1F5F9; color: #1E293B; }
+html[data-v15="1"] #sheet-root .pt-chip.on { background: var(--cd1-lime-chip); color: var(--cd1-olive); }
+html[data-v15="1"] #sheet-root .v15-pm-row { background: #FFFFFF; border: 1px solid var(--cd1-line); border-radius: 18px; }
+html[data-v15="1"] #sheet-root .v15-pm-row.on { border-color: var(--cd1-lime); background: var(--cd1-lime-chip); }
+html[data-v15="1"] #sheet-root .v15-pminfo b, html[data-v15="1"] #sheet-root .v15-pinfo b { color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .v15-pinfo span { color: var(--cd1-sub); }
+html[data-v15="1"] #sheet-root .v15-iconbtn { border: 1px solid var(--cd1-line); border-radius: 12px; background: #FFFFFF; color: var(--cd1-ink); }
+html[data-v15="1"] #sheet-root .v15-ava { border-radius: 50%; }
+html[data-v15="1"] #sheet-root .v15-select { border: 1px solid var(--cd1-line); border-radius: 12px; color: var(--cd1-ink); background: #FFFFFF; }
+html[data-v15="1"] #sheet-root .v172-sit-go { color: var(--cd1-olive); }
+
+@media (max-width: 360px) {
+  .cd1-phone .v174-el-wrap { grid-template-columns: 120px minmax(0, 1fr); gap: 10px; }
+  .cd1-hero .cd1-hero-h { font-size: 22px; }
+  .cd1-hero .cd1-score-num { font-size: 46px; }
+  .cd1-phone .v15-tabbar button { font-size: 13px; }
+}

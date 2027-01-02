@@ -927,7 +927,7 @@ function openSheet(html, opts = {}) {
   const root = document.getElementById('sheet-root');
   /* 시트는 화면 밖 대화 상자 — 스크린리더가 제목부터 읽고, Esc로 닫힌다 */
   sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="닫기">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">SAJU-CHEMI</div>${html}</div></div>`;
+  root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="닫기">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">케미토크</div>${html}</div></div>`;
   const sheet = root.querySelector('.sheet');
   const title = sheet?.querySelector('h2');
   if (title) {
@@ -3018,7 +3018,7 @@ window.__chemi = {
     try { initialized = Boolean(window.Kakao && window.Kakao.isInitialized()); } catch (e) { initialized = false; }
     return { loaded: Boolean(window.Kakao), initialized };
   },
-  version: '17.4.1',
+  version: '18.0.0',
   /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
   v15: () => ({
     tab: app.tab,

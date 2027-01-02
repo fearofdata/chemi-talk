@@ -9574,7 +9574,7 @@
       return null;
     }
   }
-  var APP_VERSION = "17.4.1";
+  var APP_VERSION = "18.0.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -18572,10 +18572,10 @@
   }
   var footnote = '<p class="v17-footnote">\uC7AC\uBBF8\uB85C \uBCF4\uB294 \uCF58\uD150\uCE20\uC608\uC694 \xB7 \uB0B4 \uC815\uBCF4\uB294 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694</p>';
   function onboardingView() {
-    return `<div class="v15-phone v15-onboard-phone">
+    return `<div class="v15-phone cd1-phone v15-onboard-phone">
     <div class="v15-scroll" id="v15-scroll">
       <main class="v15-main v15-onboard" data-v15tab="onboarding">
-        <div class="v17-brand">SAJU-CHEMI</div>
+        ${brandRow()}
         <h1 class="v17-onboard-h">\uB0B4 \uC0DD\uC77C\uB9CC \uB123\uC73C\uBA74<br>\uC624\uB298 \uC9C4\uB2E8\uC774 \uBC14\uB85C \uC5F4\uB824\uC694</h1>
         <p class="v17-onboard-sub">\uAC00\uC785 \uC5C6\uC774 \uC774 \uAE30\uAE30\uC5D0\uB9CC \uC800\uC7A5\uB3FC\uC694. \uCD9C\uC0DD\uC2DC\uAC04\uC740 \uBAB0\uB77C\uB3C4 \uB3FC\uC694.</p>
         <form id="form-v15-onboard" class="v17-card v15-form" autocomplete="off" novalidate>
@@ -18776,7 +18776,7 @@
     <h1 class="v17-top-t">${es5(mdw(now))} \xB7 ${es5(myName)}\uB2D8</h1>
     <span class="v17-pill">${es5(iljin)}</span>
   </header>`;
-    const hero = `<section class="v17-card v17-hero" data-v17hero>
+    const hero = `<section class="v17-card v17-hero cd1-hero cd1-hero-today" data-v17hero data-cd1hero="today">
     <div class="v17-sec-head">
       <div class="v17-sec-title">\uC624\uB298\uC758 \uC885\uD569 \uC9C4\uB2E8</div>
       ${delta ? `<span class="v17-badge ${delta.dir === "down" ? "b-down" : delta.dir === "up" ? "b-up" : "b-teal"}">${es5(delta.text)}</span>` : ""}
@@ -18785,6 +18785,7 @@
       <div class="v17-score-big"><span class="v17-score-num" data-count="${h2.score}">${h2.score}</span><small>\uC810</small></div>
       ${look ? `<span class="v17-badge ${look.dir === "up" ? "b-up" : look.dir === "same" ? "b-teal" : "b-mid"}">${es5(look.text)}</span>` : ""}
     </div>
+    ${ledScoreHtml(h2.score, "today")}
     <div class="v17-verdict">${hl(hook)}</div>
     <div class="v17-verdict-sub">${es5(((_f = h2.summary) == null ? void 0 : _f.headline) || "")}</div>
     <div class="v17-chart-wrap">${trendSvg(trend)}</div>
@@ -18887,8 +18888,8 @@
     const basisLine = `<p class="v17-note v17-center">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(app2.state.me || {}))}</p>`;
     return `${topbar2}
     ${hero}
-    ${metricCard}
     ${themeCard}
+    ${metricCard}
     ${slotCard}
     ${prescCard}
     ${top3Card}
@@ -19051,6 +19052,96 @@
     }
     return out;
   }
+  var CD1_LED_N = 16;
+  var CD1_EL_DARK = { \uBAA9: "#BFFF00", \uD654: "#F43F5E", \uD1A0: "#FBBF24", \uAE08: "#CBD5E1", \uC218: "#38BDF8" };
+  function ledAlloc(counts, n2 = CD1_LED_N) {
+    const list2 = (counts || []).map((x2) => Math.max(0, Number(x2) || 0));
+    const total = list2.reduce((a2, b2) => a2 + b2, 0);
+    if (total <= 0) return list2.map(() => 0);
+    const raw = list2.map((v3) => v3 / total * n2);
+    const out = raw.map((x2) => Math.floor(x2));
+    let left = n2 - out.reduce((a2, b2) => a2 + b2, 0);
+    const order = raw.map((x2, i2) => ({ i: i2, r: x2 - out[i2] })).sort((a2, b2) => b2.r - a2.r || a2.i - b2.i);
+    for (let k2 = 0; k2 < order.length && left > 0; k2 += 1) {
+      if (list2[order[k2].i] > 0) {
+        out[order[k2].i] += 1;
+        left -= 1;
+      }
+    }
+    return out;
+  }
+  function ledScoreOn(score) {
+    const s2 = Math.max(0, Math.min(100, Number(score) || 0));
+    return Math.round(s2 / 100 * CD1_LED_N);
+  }
+  function ledElementsHtml(bars2) {
+    const src = bars2 || [];
+    const counts = src.map((b2) => Math.max(0, Number(b2.n) || 0));
+    const segs = ledAlloc(counts);
+    const order = src.map((b2, i2) => ({ b: b2, i: i2, n: counts[i2] })).sort((x2, y2) => y2.n - x2.n || x2.i - y2.i);
+    const cells = [];
+    order.forEach(({ b: b2, i: i2 }) => {
+      for (let k2 = 0; k2 < segs[i2]; k2 += 1) cells.push(`<i class="cd1-led-c" data-el="${es5(b2.e)}" style="background:${CD1_EL_DARK[b2.e] || "#CBD5E1"}"></i>`);
+    });
+    while (cells.length < CD1_LED_N) cells.push('<i class="cd1-led-c" data-el=""></i>');
+    const aria = order.map(({ b: b2, i: i2 }) => `${b2.label} ${segs[i2]}\uCE78`).join(", ");
+    return `<div class="cd1-led" data-cd1led="elements" data-count="${CD1_LED_N}" role="img" aria-label="\uAE30\uC6B4 \uBE44\uC911 16\uCE78 \uB9C9\uB300: ${es5(aria)}">${cells.slice(0, CD1_LED_N).join("")}</div>`;
+  }
+  function ledScoreHtml(score, kind) {
+    const on = ledScoreOn(score);
+    let cells = "";
+    for (let k2 = 0; k2 < CD1_LED_N; k2 += 1) cells += `<i class="cd1-led-c${k2 < on ? " on" : ""}" data-on="${k2 < on ? 1 : 0}"></i>`;
+    const word = kind === "chemi" ? "\uC624\uB298 \uCF00\uBBF8" : "\uC624\uB298 \uC810\uC218";
+    return `<div class="cd1-led" data-cd1led="${es5(kind)}" data-count="${CD1_LED_N}" data-on="${on}" role="img" aria-label="${es5(word)} ${on}/16\uCE78">${cells}</div>`;
+  }
+  function cd1ElLegend(bars2) {
+    const src = bars2 || [];
+    const pcts = pct100Of(src.map((b2) => Math.max(0, Number(b2.n) || 0)));
+    return src.map((b2, i2) => ({ ...b2, pct: pcts[i2] })).filter((b2) => b2.n > 0).sort((a2, b2) => b2.n - a2.n).slice(0, 3).map((b2) => `<span class="cd1-elleg" data-el="${es5(b2.e)}"><i style="background:${CD1_EL_DARK[b2.e] || "#CBD5E1"}"></i>${es5(b2.label)} ${b2.pct}%</span>`).join("");
+  }
+  function cd1StrengthOf(sd) {
+    const s2 = (sd == null ? void 0 : sd.strength) || {};
+    const raw = s2.score != null && Number.isFinite(Number(s2.score)) ? Number(s2.score) : Number(s2.innerPct);
+    const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(raw) ? raw : 50)));
+    return { key: s2.key || "", score, tag: V174_STRENGTH_TAG[s2.key] || "\uADE0\uD615 \uC7A1\uD78C \uD3B8" };
+  }
+  function meHeroHtml(app2) {
+    var _a;
+    const sd = app2.sajuDetail || {};
+    const r2 = app2.self || {};
+    const st2 = app2.state.me || {};
+    const day = (sd.pillars || []).find((p3) => p3.isDay) || {};
+    const bars2 = sd.bars || [];
+    const str = cd1StrengthOf(sd);
+    const dayText = `${day.stem || ""}${day.branch || ""}`;
+    return `<section class="cd1-hero cd1-hero-me" data-cd1hero="me">
+    <div class="cd1-hero-label">${es5(dayText)} \xB7 ${es5(st2.name || "\uB098")} \uB2D8</div>
+    <h2 class="cd1-hero-h">${es5(((_a = r2.character) == null ? void 0 : _a.tag) || "")}</h2>
+    ${sd.dayPoint ? `<p class="cd1-hero-sub">${es5(sd.dayPoint)}</p>` : ""}
+    ${ledElementsHtml(bars2)}
+    <div class="cd1-hero-meta">
+      <span class="cd1-hero-legend">${cd1ElLegend(bars2)}</span>
+      <span class="cd1-hero-strength" data-cd1strength="${es5(str.key)}">\uB0B4 \uD798 \uAC15\uB3C4 <b>${es5(str.tag)} ${str.score}</b></span>
+    </div>
+  </section>`;
+  }
+  function chemiHeroHtml(active) {
+    var _a, _b;
+    const { person, pair: pair2, v: v3, rank, score } = active;
+    const daily = (v3 == null ? void 0 : v3.daily) || {};
+    const rel = relationOf(person);
+    const line = daily.head || ((_a = pair2 == null ? void 0 : pair2.todayBand) == null ? void 0 : _a.line) || "";
+    return `<section class="cd1-hero cd1-hero-chemi" data-cd1hero="chemi">
+    <div class="cd1-hero-label">\uC624\uB298 ${es5(person.name)} \uB2D8\uACFC ${es5(rel)}</div>
+    <div class="cd1-hero-score"><span class="cd1-score-num" data-cd1score="${score}">${score}</span><small>%</small></div>
+    ${ledScoreHtml(score, "chemi")}
+    <p class="cd1-hero-line">${es5(line)}</p>
+    <div class="cd1-hero-meta">
+      <span class="cd1-hero-legend">\uAE30\uBCF8 \uAD81\uD569 ${pair2.score}\uC810 \xB7 \uC624\uB298 ${rank}\uC704</span>
+      <span class="cd1-hero-strength">${es5(((_b = pair2 == null ? void 0 : pair2.todayBand) == null ? void 0 : _b.label) || "")}</span>
+    </div>
+  </section>`;
+  }
   function traitsCardHtml(sd) {
     const src = sd.godBars || [];
     const counts = src.map((b2) => Math.max(0, Number(b2.n) || 0));
@@ -19119,7 +19210,7 @@
     const meta = metaParts.length ? metaParts.join(" \xB7 ") : "\uACE0\uB974\uAC8C \uD37C\uC9D0";
     const fitBits = String(((_a = sd.geukguk) == null ? void 0 : _a.fit) || "").split(" \xB7 ").filter(Boolean);
     const aria = src.map((b2, i2) => `${b2.label} ${pcts[i2]}%`).join(", ");
-    return `<section class="v17-card" data-v17elements data-v174elements>
+    return `<section class="v17-card cd1-elcard" data-v17elements data-v174elements>
     <div class="v17-sec-head"><div class="v17-sec-title">\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC</div><div class="v17-sec-meta" data-v174elmeta>${es5(meta)}</div></div>
     <div class="v174-el-wrap">
       <svg class="v174-donut" data-v174donut data-top-el="${top ? es5(top.e) : ""}" data-top-pct="${top ? top.pct : 0}" width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC: ${es5(aria)}">
@@ -19128,12 +19219,12 @@
         <text x="66" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">\uAC00\uC7A5 \uC13C \uAE30\uC6B4</text>
         <text class="v174-donut-v" x="66" y="84" text-anchor="middle" font-size="${centerSize}" font-weight="900" fill="${top ? top.color : "#64748b"}">${es5(centerText)}</text>
       </svg>
-      <div class="v174-el-legend">${rows2}</div>
+      <div class="v174-el-summary">
+        <div class="v174-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_b = sd.yongsin) == null ? void 0 : _b.label) || "")}</span></div>
+        <div class="v174-mini"><b>\uC798 \uB9DE\uB294 \uBC29\uD5A5</b><span>${es5(fitBits[0] || ((_c = sd.geukguk) == null ? void 0 : _c.plain) || "")}</span></div>
+      </div>
     </div>
-    <div class="v174-el-summary">
-      <div class="v174-mini"><b>\uCC44\uC6B8 \uAE30\uC6B4</b><span>${es5(((_b = sd.yongsin) == null ? void 0 : _b.label) || "")}</span></div>
-      <div class="v174-mini"><b>\uC798 \uB9DE\uB294 \uBC29\uD5A5</b><span>${es5(fitBits[0] || ((_c = sd.geukguk) == null ? void 0 : _c.plain) || "")}</span></div>
-    </div>
+    <div class="v174-el-legend">${rows2}</div>
   </section>`;
   }
   function daeunWeightOf(item2, sd) {
@@ -19339,7 +19430,7 @@
   </section>`;
   }
   function meView(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k;
     const r2 = app2.self || {};
     const sd = app2.sajuDetail || {};
     const st2 = app2.state.me || {};
@@ -19382,13 +19473,12 @@
     <h1 class="v17-top-t">${es5(st2.name || "\uB098")}\uB2D8 \uC0AC\uC8FC \uB9AC\uD3EC\uD2B8</h1>
     <button type="button" class="v17-topbtn v17-topbtn-gray" data-act="open-edit-me">\uC815\uBCF4 \uC218\uC815</button>
   </header>`;
-    const identity = `<section class="v17-card" data-v17id>
+    const identity = `<section class="v17-card cd1-id" data-v17id>
     <div class="v17-sec-head">
       <span class="v17-badge b-teal">${es5(dayHanja)} \xB7 ${es5(((_f = r2.character) == null ? void 0 : _f.nickname) || "")}</span>
       <span class="v17-sec-meta">${birthLine}</span>
     </div>
-    <div class="v17-me-headline">${es5(((_g = r2.character) == null ? void 0 : _g.tag) || "")}</div>
-    <p class="v17-me-bio">${es5(((_h = r2.character) == null ? void 0 : _h.fact) || "")}</p>
+    <p class="v17-me-bio">${es5(((_g = r2.character) == null ? void 0 : _g.fact) || "")}</p>
     <div class="v17-pillar-grid">${pillarCells}</div>
   </section>`;
     const radarCard = `<section class="v17-card" data-v17radar>
@@ -19411,8 +19501,8 @@
     </div>
     <div class="v17-chips">${salChips || '<span class="v17-s-chip">\uB208\uC5D0 \uB744\uB294 \uD2B9\uC9D5\uC740 \uC5C6\uC5B4\uC694</span>'}</div>
   </section>`;
-    const strategyText = fitBits.length ? `${fitBits.slice(0, 3).join(" \xB7 ")} \uCABD\uC5D0\uC11C \uC81C\uC77C \uC798 \uBA39\uD600\uC694.` : ((_i = sd.geukguk) == null ? void 0 : _i.desc) || "";
-    const cautionText = `${((_j = sd.weak) == null ? void 0 : _j.text) || ""}${((_l = (_k = sd.weak) == null ? void 0 : _k.fills) == null ? void 0 : _l[0]) ? ` ${sd.weak.fills[0]}\uBD80\uD130 \uCC59\uAE30\uC138\uC694.` : ""}`.trim();
+    const strategyText = fitBits.length ? `${fitBits.slice(0, 3).join(" \xB7 ")} \uCABD\uC5D0\uC11C \uC81C\uC77C \uC798 \uBA39\uD600\uC694.` : ((_h = sd.geukguk) == null ? void 0 : _h.desc) || "";
+    const cautionText = `${((_i = sd.weak) == null ? void 0 : _i.text) || ""}${((_k = (_j = sd.weak) == null ? void 0 : _j.fills) == null ? void 0 : _k[0]) ? ` ${sd.weak.fills[0]}\uBD80\uD130 \uCC59\uAE30\uC138\uC694.` : ""}`.trim();
     const fitFight = `<section class="v17-card" data-v17fitfight>
     <div class="v17-sec-head"><div class="v17-sec-title">\uD575\uC2EC \uAC15\uC810 vs \uC8FC\uC758\uC810</div></div>
     <div class="v17-two-col">
@@ -19457,18 +19547,23 @@
     }).join("")}
     </div>
   </section>`;
+    const heroCard = meHeroHtml(app2);
+    const bentoRow = `<div class="cd1-bento" data-cd1bento="me-giun">
+    ${elementsCard}
+    ${daeunCard}
+  </div>`;
     return `${topbar2}
+    ${heroCard}
     ${identity}
+    ${bentoRow}
+    ${traitsCard}
+    ${sajuCard}
     ${radarCard}
     ${sinsalCard}
     ${fitFight}
     ${lifeCard}
     ${daystemCard}
-    ${traitsCard}
     ${innerCard}
-    ${elementsCard}
-    ${daeunCard}
-    ${sajuCard}
     ${ctaRow("me")}
     <button type="button" class="v17-resetme" data-act="v15-reset-me">\uB0B4 \uC815\uBCF4 \uC9C0\uC6B0\uACE0 \uB2E4\uC2DC \uB123\uAE30</button>
     ${footnote}`;
@@ -19658,10 +19753,12 @@
     </div>
     <p class="v17-note v17-mt8">\uCE74\uB4DC\uB97C \uB204\uB974\uBA74 \uADF8 \uC0C1\uD669\uC5D0 \uAC74\uB12C \uB9D0\uACFC \uBC14\uB85C \uD560 \uD589\uB3D9\uAE4C\uC9C0 \uC5F4\uB824\uC694</p>
   </section>`;
+    const heroCard = chemiHeroHtml(active);
     return `${top}
+    ${heroCard}
+    ${sitCard}
     ${rankCard}
     ${planCard}
-    ${sitCard}
     ${pairScoreCard(pair2, app2.me, person)}
     ${moreLink}
     ${ctaRow("todayChemi", person.id)}
@@ -19716,7 +19813,7 @@
     <h1 class="v17-top-t">\uD3C9\uC0DD \uAE30\uBCF8 \uAD81\uD569 \uB9AC\uD3EC\uD2B8</h1>
     <button type="button" class="v17-topbtn" data-act="open-add">+ \uC0AC\uB78C \uCD94\uAC00</button>
   </header>`;
-    const hero = `<section class="v17-card v17-hero" data-v17base>
+    const hero = `<section class="v17-card v17-hero cd1-hero cd1-hero-base" data-v17base data-cd1hero="base">
     <div class="v17-sec-head">
       <span class="v17-badge b-teal">${es5(meName)} \xD7 ${es5(b2.name)}</span>
       <span class="v17-sec-meta">${es5(rel)} \xB7 \uAE30\uBCF8 \uAD81\uD569</span>
@@ -19725,6 +19822,7 @@
       <div class="v17-score-big"><span class="v17-score-num">${pair2.score}</span><small>\uC810</small></div>
       <span class="v17-badge b-teal">${es5(pair2.band.label)}</span>
     </div>
+    ${ledScoreHtml(pair2.score, "base")}
     <div class="v17-verdict">${es5(pair2.nickname || pair2.band.label)}</div>
     <div class="v17-verdict-sub">${es5(pair2.band.line || "")}</div>
     <div class="v17-chips v17-mt">${tags2.map((t2) => `<span class="v17-s-chip">#${es5(t2)}</span>`).join("")}</div>
@@ -19993,12 +20091,15 @@
       <button type="button" class="v17-btn v17-btn-light" data-act="close-sheet">\uB2EB\uAE30</button>
     </div>`;
   }
+  function brandRow() {
+    return `<div class="cd1-brandrow"><span class="cd1-brand">\uCF00\uBBF8\uD1A0\uD06C<span class="cd1-dot" aria-hidden="true"></span></span></div>`;
+  }
   function renderV15(app2) {
     var _a, _b;
     if (!((_b = (_a = app2.state) == null ? void 0 : _a.me) == null ? void 0 : _b.birth)) return onboardingView();
     const tab = ["me", "today", "chemi"].includes(app2.tab) ? app2.tab : "today";
     const body = tab === "today" ? todayView(app2) : tab === "me" ? meView(app2) : chemiView(app2);
-    return `<div class="v15-phone"><div class="v15-scroll" id="v15-scroll"><main class="v15-main v15-${tab}" data-v15tab="${tab}">${body}</main></div>${tabbar2(tab)}</div>`;
+    return `<div class="v15-phone cd1-phone"><div class="v15-scroll" id="v15-scroll"><main class="v15-main v15-${tab}" data-v15tab="${tab}"><div class="cd1-head">${brandRow()}${tabbar2(tab)}</div>${body}</main></div></div>`;
   }
 
   // src/ui/paperDetail.js
@@ -21685,7 +21786,7 @@
   function openSheet(html, opts = {}) {
     const root = document.getElementById("sheet-root");
     sheetOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="\uB2EB\uAE30">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">SAJU-CHEMI</div>${html}</div></div>`;
+    root.innerHTML = `<div class="sheet-wrap on"><div class="sheet-back" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><button type="button" class="sheet-x" data-act="close-sheet" aria-label="\uB2EB\uAE30">${ICON_X}</button><div class="sheet-grip" aria-hidden="true"></div><div class="sh-kicker" aria-hidden="true">\uCF00\uBBF8\uD1A0\uD06C</div>${html}</div></div>`;
     const sheet = root.querySelector(".sheet");
     const title = sheet == null ? void 0 : sheet.querySelector("h2");
     if (title) {
@@ -23782,7 +23883,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "17.4.1",
+    version: "18.0.0",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,
