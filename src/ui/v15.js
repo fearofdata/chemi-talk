@@ -1,5 +1,17 @@
 /**
- * chemi-talk v18.0.0 — CD1 「벤토 × 키네틱」 전 탭 통일 리뉴얼 (진단 대시보드 위에 얹는다)
+ * chemi-talk v18.1.0 — '나' 탭 `사주 풀이`를 B안 「노드 연결 보드」로 전면 교체
+ *
+ *  · v18.1.0 — 사용자 최종 선택 B안(reports/chemi-talk-saju-puri-mockups/B_node_board.png):
+ *    · 헤더: `사주 풀이` + 블랙/네온 라임 필(일간·별칭, 예: 정유 · 촛불처럼 오래 타는 사람)
+ *    · 4기둥 스트립(#F1F5F9 · 라운드 18): 위 천간(겉기운) / 아래 지지(속기운) · 오행 도트 2개
+ *      · 한글+한자(가운데 점선 구분) · `날 · 나` 기둥만 네온 라임 #BFFF00 + 1.5px #0A0A0A 보더
+ *    · 지지 관계 노드 연결 보드(기존 곡선 SVG 아크 제거): 관계 쌍마다 1행
+ *      [때 · 사] ━ [같은 방향] ━ [날 · 유] · 합=mp-ok(블랙+라임 실선) · 충=mp-warn(코랄 점선)
+ *      · 형·해·파=mp-mid(앰버 점선) · 날·나 노드 = 연라임(.me) · 관계 0건이면 고른 사주 빈 상태 한 줄
+ *    · 다크 미니 링 `내 힘 강도`(#0A0A0A · 라운드 18 · 58px conic-gradient 링 · 점수 네온 라임
+ *      · 동적 라벨 `내 힘 주도형 (신강)` 등 + 핵심 한 줄)
+ *    · 핵심 요약 칩(기운 강함·비어 있음·잘 맞는 방향, flex-wrap) + 계산 기준 작은 각주
+ *    · 값은 전부 사주 엔진(sajuDetail) 계산값 — 시안 예시 숫자·글자 하드코딩 0
  *
  *  · v18.0.0 — 사용자 최종 승인 CD1(reports/chemi-talk-redesign-v18-mockups/CD1_bento_kinetic.png):
  *    · 상단 브랜드 `케미토크` + 라임 도트 · 3탭 세그먼트 필(#E6EAF0 · 활성 #0A0A0A/흰 글씨)
@@ -609,81 +621,7 @@ function radarSvg(axes) {
    모든 값·비중·글이 엔진(sajuDetail) 계산값으로만 동적 렌더링된다. */
 const V174_GROUP_COLOR = { 비겁: '#e11d48', 식상: '#0d9488', 재성: '#f59e0b', 관성: '#8b5cf6', 인성: '#3b82f6' };
 const V174_EL_COLOR = { 목: '#10b981', 화: '#f43f5e', 토: '#f59e0b', 금: '#64748b', 수: '#3b82f6' };
-const V174_EL_CLASS = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
 const V174_STRENGTH_TAG = { strong: '강한 편', weak: '유연한 편', neutral: '균형 잡힌 편' };
-const V174_REL_BAD = ['충', '형', '파', '해'];
-/* 아크에 붙는 짧은 일상어 라벨 (기술 이름은 data-rel 속성에만 남긴다) */
-const V174_REL_SHORT = { 육합: '끌리는 결', 삼합: '한 방향', 반합: '같은 방향', 합: '묶이는 결', 충: '부딪힘', 형: '예민함', 파: '어긋남', 해: '상함' };
-/* ── v17.4.1 — 지지 관계 아크·라벨 배치 ───────────────────────
-   v17.4.0은 라벨을 자기 아크 정점 아래(2+depth+14)에 두어서, 더 깊은 아크가 다른 아크의 라벨을
-   그대로 관통했다(날·해 부딪힘이 달·해 어긋남 글자 위를 지나감). 이제 라벨은 모든 아크보다
-   아래 줄에서만 가로로 패킹한다 — 어떤 관계 조합이 와도 라벨과 아크 선이 겹치지 않는다. */
-const V174_ARC = {
-  W: 330, GAP: 6, BASE_DEPTH: 16, SPAN_STEP: 18, LANE_STEP: 8,
-  ROW_H: 16, LABEL_FONT: 9.5, LABEL_PAD: 6, ROW_GAP: 5, TOP_GAP: 4, ASCENT: 11.4, BOTTOM_PAD: 5, EDGE: 2,
-};
-/** 아크 위에 붙는 짧은 일상어 라벨 문자열 */
-export function arcLabelText(r) {
-  const sa = PILLAR_SHORT[r.ka] || '';
-  const sb = PILLAR_SHORT[r.kb] || '';
-  return `${sa}·${sb} ${V174_REL_SHORT[r.type] || r.type}`;
-}
-/** 라벨 글자 폭 어림값(보수적). 한글 만자·기호·공백을 나눠 재고 여유분을 더한다 */
-export function arcLabelWidth(text) {
-  let w = 0;
-  for (const ch of String(text)) {
-    if (ch === ' ') w += 2.9;
-    else if (ch === '·') w += 4.6;
-    else if (ch >= '\uAC00' && ch <= '\uD7A3') w += 10.0;
-    else w += 6.2;
-  }
-  return Math.ceil(w * 1.03 + V174_ARC.LABEL_PAD);
-}
-/** 지지 관계 목록 → 아크·라벨 배치(순수 계산). 각 항목에 x1·x2·mid·depth·label·labelX·labelY·labelW */
-export function layoutBranchArcs(branchRels) {
-  const { W, GAP, BASE_DEPTH, SPAN_STEP, LANE_STEP, ROW_H, ROW_GAP, TOP_GAP, ASCENT, BOTTOM_PAD, EDGE } = V174_ARC;
-  const colW = (W - GAP * 3) / 4;
-  const xOfCol = (i) => i * (colW + GAP) + colW / 2;
-  const placed = [];
-  const arcs = (branchRels || []).map((r, index) => {
-    const ia = Math.min(r.ia, r.ib);
-    const ib = Math.max(r.ia, r.ib);
-    const span = Math.max(1, ib - ia);
-    const x1 = xOfCol(ia);
-    const x2 = xOfCol(ib);
-    const mid = (x1 + x2) / 2;
-    let depth = BASE_DEPTH + (span - 1) * SPAN_STEP;
-    /* 같은 두께의 아크가 가로로 겹치면(예: 때~달 · 날~해) 한 칸씩 깊게 해 두 곡선이 한 줄에 붙지 않게 */
-    const clash = placed.filter((p) => p.span === span && ia < p.ib && p.ia < ib);
-    if (clash.length) depth += clash.length * LANE_STEP;
-    const bad = V174_REL_BAD.includes(r.type);
-    const label = arcLabelText(r);
-    const item = { ...r, index, ia, ib, span, x1, x2, mid, depth, bad, color: bad ? '#e11d48' : '#0d9488', label, labelW: arcLabelWidth(label) };
-    placed.push(item);
-    return item;
-  });
-  /* 모든 아크(곡선 stroke + 정점 점 r2.5)보다 아래에서 라벨 줄을 시작한다 */
-  const maxArcY = arcs.reduce((m, a) => Math.max(m, 2 + a.depth + 2.5), 0);
-  const rowBase = (row) => maxArcY + TOP_GAP + ASCENT + row * ROW_H;
-  const order = arcs.slice().sort((a, b) => a.mid - b.mid || a.index - b.index);
-  const rows = [];
-  order.forEach((a) => {
-    const w = a.labelW;
-    const left = Math.max(EDGE, Math.min(W - EDGE - w, a.mid - w / 2));
-    let row = 0;
-    for (; row < rows.length; row += 1) {
-      const last = rows[row][rows[row].length - 1];
-      if (left >= last.right + ROW_GAP) break;
-    }
-    if (row === rows.length) rows.push([]);
-    rows[row].push({ left, right: left + w });
-    a.labelX = left + w / 2;
-    a.labelRow = row;
-    a.labelY = rowBase(row);
-  });
-  const H = arcs.length ? Math.ceil(rowBase(rows.length - 1) + BOTTOM_PAD) : 0;
-  return { W, H, arcs };
-}
 const V174_PILLAR_NAME = { hour: '때 기둥', day: '날 기둥', month: '달 기둥', year: '해 기둥' };
 const V174_STAGE_SCORE = { 건록: 1, 제왕: 1, 장생: 0.85, 관대: 0.8, 사: 0.6, 쇠: 0.55, 병: 0.45, 묘: 0.4, 절: 0.3, 태: 0.4, 양: 0.5, 목욕: 0.35 };
 const V174_KI_MAP = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' };
@@ -1056,95 +994,124 @@ function daeunCardHtml(sd) {
   </section>`;
 }
 
-/** 4) 사주 풀이 — 4기둥(때·날·달·해) 매트릭스 + 지지 관계 아크·칩 + 내 힘 강도 게이지 */
-function sajuPuriCardHtml(sd, st) {
+/* ── v18.1.0 — B안 「노드 연결 보드」 (사용자 최종 선택: reports/chemi-talk-saju-puri-mockups/B_node_board.png)
+   · 헤더: `사주 풀이` + 블랙/네온 라임 필(일간·별칭, 엔진 값)
+   · 4기둥 스트립: 위 천간(겉기운) / 아래 지지(속기운) · 오행 도트 2개 · `날 · 나` 기둥만 네온 라임
+   · 노드 연결 보드: 지지(속기운) 관계마다 1행 — 합=mp-ok 실선 · 충=mp-warn 점선 · 형·해·파=mp-mid 점선
+   · 다크 미니 링 `내 힘 강도`: conic-gradient 링 + 점수 + 동적 라벨 + 핵심 한 줄
+   · 핵심 요약 칩(기운 강함·비어 있음·잘 맞는 방향) + 계산 기준 각주
+   모든 값은 사주 엔진(sajuDetail) 계산값으로만 동적 렌더링된다. */
+const V181_EL_DOT = { 목: '#65A30D', 화: '#F43F5E', 토: '#F59E0B', 금: '#64748B', 수: '#3B82F6' };
+const V181_EL_DOT_CLASS = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
+const V181_REL_GOOD = ['육합', '삼합', '반합', '합'];
+const V181_STRENGTH_TITLE = { strong: '내 힘 주도형 (신강)', weak: '내 힘 유연형 (신약)', neutral: '내 힘 균형형' };
+
+function firstSentenceOf(text) {
+  const s = String(text || '').trim();
+  const m = s.match(/^[^.?!]+[.?!]/);
+  return m ? m[0] : s;
+}
+
+function sajuPuriCardHtml(sd, st, nickname = '') {
   const order = ['hour', 'day', 'month', 'year'];
+  const idxOfKey = { hour: 0, day: 1, month: 2, year: 3 };
   const byKey = Object.fromEntries((sd.pillars || []).map((p) => [p.key, p]));
   const day = byKey.day || (sd.pillars || []).find((p) => p.isDay) || {};
-  const keyByLabel = Object.fromEntries(Object.entries(PILLAR_LABEL).map(([k, v]) => [v, k]));
-  const idxOfKey = { hour: 0, day: 1, month: 2, year: 3 };
 
-  /* 4기둥 매트릭스 — 천간(위) · 지지(아래) 컬러 블록, 때 미입력이면 점선 ? 블록 */
+  /* 1) 헤더 우측 필 — 일간(날 기둥 두 글자) · 별칭 (엔진 값) */
+  const dayName = `${day.stem || ''}${day.branch || ''}`;
+  const badgeText = [dayName, String(nickname || '').trim()].filter(Boolean).join(' · ');
+
+  /* 2) 4기둥 스트립 — 위 천간(겉기운) · 아래 지지(속기운), 오행 도트 2개, `날 · 나` 기둥만 네온 라임 */
   const cols = order.map((k) => {
     const p = byKey[k];
-    const name = (p && p.label) || V174_PILLAR_NAME[k];
-    const hd = `<div class="v174-p-hd${p && p.isDay ? ' me' : ''}">${es(name)}${p && p.isDay ? ' (나)' : ''}</div>`;
+    const isMe = k === 'day';
+    const lbl = isMe ? '날 · 나' : PILLAR_SHORT[k];
     if (!p) {
-      return `<div class="v174-p-col" data-col="${k}">${hd}
-        <div class="v174-blk is-empty" data-v174block="stem"><span class="subk">천간 · 위</span><div class="ch">?</div><span class="el">시간 미입력</span></div>
-        <div class="v174-blk is-empty" data-v174block="branch"><span class="subk">지지 · 아래</span><div class="ch">?</div><span class="el">시간 미입력</span></div>
+      return `<div class="v181-pillar is-empty${isMe ? ' me' : ''}" data-v181pillar="${k}" data-col="${k}">
+        <div class="v181-p-lbl">${es(lbl)}</div>
+        <div class="v181-dots"><span class="v181-dot is-empty"></span><span class="v181-dot is-empty"></span></div>
+        <div class="v181-p-top">?</div>
+        <div class="v181-p-bot">?</div>
+        <div class="v181-p-empty">시간 미입력</div>
       </div>`;
     }
-    const sEl = elLab(p.stemElement);
-    const bEl = elLab(p.branchElement);
-    return `<div class="v174-p-col" data-col="${k}">${hd}
-        <div class="v174-blk c-${V174_EL_CLASS[p.stemElement] || 'earth'}" data-v174block="stem" data-el="${es(p.stemElement)}"><span class="subk">천간 · 위</span><div class="ch">${es(p.stem)}${p.stemHanja ? `<span class="hj">${es(p.stemHanja)}</span>` : ''}</div><span class="el">${es(sEl)} 기운</span></div>
-        <div class="v174-blk c-${V174_EL_CLASS[p.branchElement] || 'earth'}" data-v174block="branch" data-el="${es(p.branchElement)}"><span class="subk">지지 · 아래</span><div class="ch">${es(p.branch)}${p.branchHanja ? `<span class="hj">${es(p.branchHanja)}</span>` : ''}</div><span class="el">${es(bEl)} 기운</span></div>
+    const sEl = p.stemElement || '토';
+    const bEl = p.branchElement || '토';
+    return `<div class="v181-pillar${isMe ? ' me' : ''}" data-v181pillar="${k}" data-col="${k}">
+        <div class="v181-p-lbl">${es(lbl)}</div>
+        <div class="v181-dots"><span class="v181-dot d-${V181_EL_DOT_CLASS[sEl] || 'earth'}" data-v181dot="stem" data-el="${es(sEl)}" style="background:${V181_EL_DOT[sEl] || '#64748B'}"></span><span class="v181-dot d-${V181_EL_DOT_CLASS[bEl] || 'earth'}" data-v181dot="branch" data-el="${es(bEl)}" style="background:${V181_EL_DOT[bEl] || '#64748B'}"></span></div>
+        <div class="v181-p-top">${es(p.stem)}${p.stemHanja ? `<span class="hj">${es(p.stemHanja)}</span>` : ''}</div>
+        <div class="v181-p-bot">${es(p.branch)}${p.branchHanja ? `<span class="hj">${es(p.branchHanja)}</span>` : ''}</div>
       </div>`;
   }).join('');
 
-  /* 지지 관계 — 두 기둥 위치를 곡선으로 잇는 아크 SVG (충·형·파·해 coral 점선 / 합·생 teal 실선) */
-  const rels = (sd.relations || []).map((r) => {
-    const ka = keyByLabel[r.a] || '';
-    const kb = keyByLabel[r.b] || '';
-    return { ...r, ka, kb, ia: ka in idxOfKey ? idxOfKey[ka] : -1, ib: kb in idxOfKey ? idxOfKey[kb] : -1 };
-  });
-  const branchRels = rels.filter((r) => r.kind === '지지' && r.ia >= 0 && r.ib >= 0);
-  const stemRels = rels.filter((r) => r.kind === '천간' && r.ka && r.kb);
-  const arcLayout = branchRels.length ? layoutBranchArcs(branchRels) : { W: V174_ARC.W, H: 0, arcs: [] };
-  const W = arcLayout.W;
-  const arcSvg = arcLayout.arcs.length
-    ? (() => {
-      const H = arcLayout.H;
-      const paths = arcLayout.arcs.map((a) => {
-        const cy = (2 + a.depth * 2).toFixed(1);
-        return `<g data-v174arcg="${es(a.type)}">
-            <path class="v174-arc${a.bad ? ' bad' : ' good'}" data-v174arc="${es(a.type)}" data-from="${a.ka}" data-to="${a.kb}" d="M ${a.x1.toFixed(1)} 2 Q ${a.mid.toFixed(1)} ${cy} ${a.x2.toFixed(1)} 2" fill="none" stroke="${a.color}" stroke-width="1.8"${a.bad ? ' stroke-dasharray="4 3"' : ''} stroke-linecap="round"/>
-            <circle cx="${a.mid.toFixed(1)}" cy="${(2 + a.depth).toFixed(1)}" r="2.5" fill="${a.color}"/>
-            <text x="${a.labelX.toFixed(1)}" y="${a.labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a.bad ? '#be123c' : '#0f766e'}">${es(a.label)}</text>
-          </g>`;
-      }).join('');
-      return `<svg class="v174-arc-svg" data-v174arcsvg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="기둥 지지 관계: ${es(branchRels.map((r) => `${PILLAR_SHORT[r.ka]}·${PILLAR_SHORT[r.kb]} ${RELATION_PLAIN[r.type] || r.type}`).join(', '))}">${paths}</svg>`;
-    })()
-    : '';
+  /* 3) 직관 노드 연결 보드 — 지지(속기운) 관계 쌍마다 1행. 곡선 SVG 아크는 쓰지 않는다 */
+  const keyByLabel = Object.fromEntries(Object.entries(PILLAR_LABEL).map(([k, v]) => [v, k]));
+  const relRows = (sd.relations || [])
+    .filter((r) => r.kind === '지지' && keyByLabel[r.a] && keyByLabel[r.b])
+    .map((r) => {
+      const ka = keyByLabel[r.a];
+      const kb = keyByLabel[r.b];
+      const [left, right] = idxOfKey[ka] <= idxOfKey[kb] ? [ka, kb] : [kb, ka];
+      const tone = V181_REL_GOOD.includes(r.type) ? 'ok' : (r.type === '충' ? 'warn' : 'mid');
+      const word = tone === 'ok' ? '같은 방향' : (tone === 'warn' ? '부딪힘' : '어긋남');
+      const nodeOf = (key) => `<div class="v181-node${key === 'day' ? ' me' : ''}" data-v181node="${key}">${es(PILLAR_SHORT[key])} · ${es((byKey[key] || {}).branch || '')}</div>`;
+      return `<div class="v181-conn" data-v181rel="${es(r.type)}" data-tone="${tone}" data-from="${left}" data-to="${right}">
+        ${nodeOf(left)}
+        <div class="v181-linewrap"><span class="v181-line ${tone}"></span><span class="v181-mid-pill mp-${tone}">${word}</span></div>
+        ${nodeOf(right)}
+      </div>`;
+    }).join('');
+  const board = relRows
+    ? `<div class="v181-board" data-v181board>${relRows}</div>`
+    : '<div class="v181-empty" data-v181empty>크게 맞부딪히거나 어긋나는 글자가 없는 고른 사주예요.</div>';
 
-  const pills = [
-    ...branchRels.map((r) => {
-      const warn = V174_REL_BAD.includes(r.type);
-      return `<span class="rel-pill${warn ? ' warn' : ''}" data-kind="지지" data-rel="${es(r.type)}">${es(PILLAR_SHORT[r.ka])}·${es(PILLAR_SHORT[r.kb])} ${es(RELATION_PLAIN[r.type] || r.type)}</span>`;
-    }),
-    ...stemRels.map((r) => `<span class="rel-pill calm" data-kind="천간" data-rel="${es(r.type)}">${es(PILLAR_SHORT[r.ka])}·${es(PILLAR_SHORT[r.kb])} 천간 ${es(r.type)}</span>`),
-  ];
-  const relChips = `<div class="v174-relchips" data-v174relchips>${pills.length ? pills.join('') : '<span class="rel-pill calm" data-kind="none">기둥 사이에 부딪히거나 묶이는 결은 없어요</span>'}</div>`;
-
-  /* 내 힘 강도 (신강/신약) 게이지 — 실제 strength.score(없으면 내 편 비율) */
+  /* 4) 다크 미니 링 — 내 힘 강도 (엔진 strength.key·score + 핵심 한 줄) */
   const sInfo = sd.strength || {};
   const rawScore = sInfo.score != null && Number.isFinite(Number(sInfo.score)) ? Number(sInfo.score) : Number(sInfo.innerPct);
   const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawScore) ? rawScore : 50)));
-  const tag = V174_STRENGTH_TAG[sInfo.key] || '균형 잡힌 편';
-  const gauge = `<div class="v174-balance" data-v174strength data-key="${es(sInfo.key || '')}" data-score="${score}">
-      <div class="v174-bm-top"><span>내 힘 강도 (신강/신약)</span><span class="v174-bm-val">${es(tag)} · ${score}</span></div>
-      <div class="v174-bm-track"><div class="v174-bm-fill" style="width:${score}%"></div></div>
-      <div class="v174-bm-labels"><span>유연함 (신약)</span><span>균형</span><span>주도형 (신강)</span></div>
+  const strTitle = V181_STRENGTH_TITLE[sInfo.key] || '내 힘 균형형';
+  const strLine = firstSentenceOf(sInfo.desc || sInfo.plain || '');
+  const ring = `<div class="v181-power" data-v181strength data-key="${es(sInfo.key || '')}" data-score="${score}">
+      <div class="v181-ring" data-v181ring style="background: conic-gradient(#BFFF00 0 ${score}%, rgba(255,255,255,.15) ${score}% 100%)"><div class="v181-ring-in"><span>${score}</span></div></div>
+      <div class="v181-power-txt">
+        <h4>${es(strTitle)}</h4>
+        ${strLine ? `<p>${es(strLine)}</p>` : ''}
+      </div>
     </div>`;
 
-  /* 본문 — 날 기둥 풀이 · 격 설명 · 비어 있는 부분 · 계산 기준 (v17.3.0 유지) */
-  const dayName = `${day.stem || ''}${day.branch || ''}`;
-  const dayStemEl = elLab(day.stemElement);
-  const dayBranchEl = elLab(day.branchElement);
-  const dayWhy = `태어난 날의 두 글자 ${dayName}${josaPart(dayName, '이', '가')} 바로 나를 뜻하는 날 기둥이에요. 천간 (위 글자·겉기운) ${day.stem || ''}(${dayStemEl})${josaPart(dayStemEl, '은', '는')} 내가 타고난 성질이고, 지지 (아래 글자·속기운) ${day.branch || ''}(${dayBranchEl})${josaPart(dayBranchEl, '은', '는')} 내가 발을 딛고 사는 자리예요. 그 둘이 만나 '${sd.dayPoint || ''}' 쪽으로 읽히고, ${sd.strength?.plain || ''}${josaPart(sd.strength?.plain || '', '이라', '라')} ${sd.geukguk?.plain || ''}${josaPart(sd.geukguk?.plain || '', '이에요', '예요')}.`;
-  const gm = sd.gongmangStory || {};
-  return `<section class="v17-card" data-v17saju data-v174saju>
-    <div class="v17-sec-head"><div class="v17-sec-title">사주 풀이</div><div class="v17-sec-meta">${es(sd.geukguk?.plain || '')}</div></div>
-    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
-    <div class="v174-mat" data-v174mat>${cols}</div>
-    ${arcSvg}
-    ${relChips}
-    ${gauge}
-    <p class="v17-p v17-mt">${es(dayWhy)}</p>
-    ${sd.geukguk?.desc ? `<p class="v17-p v17-mt">${es(sd.geukguk.desc)}</p>` : ''}
-    ${gm.desc ? `<div class="v17-sub-k v17-mt">조금 비어 있는 부분</div><p class="v17-p v17-p-sm">${es(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v17-ul">${gm.how.map((x) => `<li>${es(x)}</li>`).join('')}</ul>` : ''}` : ''}
-    <p class="v17-note v17-mt">계산 기준 · ${es(calcBasis(st))}</p>
+  /* 5) 핵심 요약 칩 — 기운 강함 · 비어 있음(또는 적음) · 잘 맞는 방향 (엔진 값) */
+  const bars = sd.bars || [];
+  const counts = bars.map((b) => Number(b.n) || 0);
+  const maxN = counts.length ? Math.max(...counts) : 0;
+  const minN = counts.length ? Math.min(...counts) : 0;
+  const strongBars = bars.filter((b) => (Number(b.n) || 0) === maxN && maxN > 0);
+  const zeroBars = bars.filter((b) => (Number(b.n) || 0) === 0);
+  const weakBars = zeroBars.length ? zeroBars : bars.filter((b) => (Number(b.n) || 0) === minN);
+  const namesOf = (arr) => arr.map((b) => b.label).join('·');
+  const fitBits = String(sd.geukguk?.fit || '').split(' · ').map((x) => x.trim()).filter(Boolean);
+  const tips = [];
+  if (strongBars.length) tips.push(`<span class="v181-tip" data-v181tip="strong">✓ ${es(namesOf(strongBars))} 기운 ${maxN >= 2 ? '강함' : '가장 많음'} (${maxN}개)</span>`);
+  if (weakBars.length) tips.push(`<span class="v181-tip" data-v181tip="weak">○ ${es(namesOf(weakBars))} ${zeroBars.length ? '비어 있음' : `기운 적음 (${minN}개)`}</span>`);
+  if (fitBits.length) tips.push(`<span class="v181-tip" data-v181tip="fit">→ ${es(fitBits[0])}</span>`);
+  const tipsHtml = tips.length ? `<div class="v181-tips" data-v181tips>${tips.join('')}</div>` : '';
+
+  return `<section class="v17-card v181-saju" data-v17saju data-v181saju>
+    <div class="v17-sec-head">
+      <div class="v17-sec-title">사주 풀이</div>
+      ${badgeText ? `<span class="v181-badge" data-v181badge>${es(badgeText)}</span>` : ''}
+    </div>
+    <p class="v173-hint" data-v173hint>천간 (위 글자·겉기운) · 지지 (아래 글자·속기운)</p>
+    <div class="v181-strip" data-v181strip>
+      <div class="v181-strip-label"><span>위: 천간(겉기운)</span><span>아래: 지지(속기운)</span></div>
+      <div class="v181-strip-row">${cols}</div>
+    </div>
+    <div class="v181-map-title">속기운끼리 주고받는 힘 <span>직관 연결선</span></div>
+    ${board}
+    ${ring}
+    ${tipsHtml}
+    <p class="v17-note v17-mt v181-note">계산 기준 · ${es(calcBasis(st))}</p>
   </section>`;
 }
 
@@ -1266,7 +1233,7 @@ function meView(app) {
 
   const daeunCard = daeunCardHtml(sd);
 
-  const sajuCard = sajuPuriCardHtml(sd, st);
+  const sajuCard = sajuPuriCardHtml(sd, st, r.character?.nickname || '');
 
   /* v17.1.0 — 주제별 인생 리포트 4종 */
   const reps = lifeReports(app);

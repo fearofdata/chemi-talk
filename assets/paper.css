@@ -3095,3 +3095,68 @@ html[data-v15="1"] #sheet-root .v172-sit-go { color: var(--cd1-olive); }
   .cd1-hero .cd1-score-num { font-size: 46px; }
   .cd1-phone .v15-tabbar button { font-size: 13px; }
 }
+
+/* =========================================================================
+   chemi-talk v18.1.0 — '나' 탭 사주 풀이 B안 「노드 연결 보드」
+   (사용자 최종 선택: reports/chemi-talk-saju-puri-mockups/B_node_board.png)
+   · 헤더 우측 필: #0A0A0A + 네온 라임 #BFFF00 (일간·별칭)
+   · 4기둥 스트립: #F1F5F9 · 라운드 18 · 흰 타일 · `날 · 나` 기둥만 네온 라임 + 1.5px #0A0A0A 보더
+   · 노드 연결 행: mp-ok(블랙+라임 실선) · mp-warn(코랄 점선) · mp-mid(앰버 점선) · .me 노드 연라임
+   · 다크 미니 링: #0A0A0A · 라운드 18 · 58px conic-gradient 링 · 점수 네온 라임
+   · 핵심 요약 칩: #F8FAFC · 1px #E2E8F0 · 라운드 10
+   ========================================================================= */
+.cd1-phone .v181-saju .v17-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.cd1-phone .v181-badge { display: inline-flex; align-items: center; max-width: 74%; background: #0A0A0A; color: var(--cd1-lime); font-size: 11px; font-weight: 800; letter-spacing: .01em; padding: 5px 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd1-phone .v181-saju .v173-hint { font-size: 10.5px; padding: 4px 9px; margin-bottom: 10px; }
+.cd1-phone .v181-strip { background: #F1F5F9; border-radius: 18px; padding: 12px 12px 13px; margin-bottom: 13px; }
+.cd1-phone .v181-strip-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+.cd1-phone .v181-strip-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cd1-phone .v181-pillar { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 10px 4px 8px; text-align: center; position: relative; min-width: 0; }
+.cd1-phone .v181-pillar.me { background: var(--cd1-lime); border: 1.5px solid #0A0A0A; box-shadow: 0 4px 12px rgba(163, 230, 53, .35); }
+.cd1-phone .v181-p-lbl { font-size: 10px; font-weight: 800; color: #64748B; margin-bottom: 6px; white-space: nowrap; }
+.cd1-phone .v181-pillar.me .v181-p-lbl { color: #0A0A0A; }
+.cd1-phone .v181-dots { display: flex; justify-content: center; gap: 3px; margin-bottom: 6px; }
+.cd1-phone .v181-dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
+.cd1-phone .v181-dot.is-empty { background: #CBD5E1; }
+.cd1-phone .v181-p-top { font-size: 21px; font-weight: 900; line-height: 1.1; color: #0A0A0A; }
+.cd1-phone .v181-p-bot { font-size: 21px; font-weight: 900; line-height: 1.1; margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(15, 23, 42, .15); color: #0A0A0A; }
+.cd1-phone .v181-p-top .hj, .cd1-phone .v181-p-bot .hj { font-size: 10px; font-weight: 600; color: #64748B; margin-left: 1px; }
+.cd1-phone .v181-pillar.me .v181-p-top .hj, .cd1-phone .v181-pillar.me .v181-p-bot .hj { color: #1A2E05; }
+.cd1-phone .v181-pillar.is-empty { background: #FFFFFF; border: 1.5px dashed #CBD5E1; }
+.cd1-phone .v181-pillar.is-empty .v181-p-top, .cd1-phone .v181-pillar.is-empty .v181-p-bot { color: #94A3B8; }
+.cd1-phone .v181-p-empty { font-size: 8.5px; font-weight: 700; color: #94A3B8; margin-top: 3px; white-space: nowrap; }
+.cd1-phone .v181-map-title { font-size: 12px; font-weight: 800; color: #0F172A; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cd1-phone .v181-map-title span { color: #64748B; font-weight: 600; font-size: 11px; white-space: nowrap; }
+.cd1-phone .v181-board { display: flex; flex-direction: column; gap: 8px; }
+.cd1-phone .v181-conn { display: flex; align-items: center; gap: 8px; }
+.cd1-phone .v181-node { min-width: 58px; flex: 0 0 auto; text-align: center; padding: 6px 6px; border-radius: 12px; font-size: 11.5px; font-weight: 800; background: #F8FAFC; border: 1px solid #E2E8F0; color: #0F172A; white-space: nowrap; }
+.cd1-phone .v181-node.me { background: var(--cd1-lime-chip); border-color: #A3E635; color: #1A2E05; }
+.cd1-phone .v181-linewrap { flex: 1; position: relative; height: 28px; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.cd1-phone .v181-line { position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 99px; }
+.cd1-phone .v181-line.ok { background: #0A0A0A; }
+.cd1-phone .v181-line.warn { background: repeating-linear-gradient(90deg, #F43F5E 0 6px, transparent 6px 10px); }
+.cd1-phone .v181-line.mid { background: repeating-linear-gradient(90deg, #F59E0B 0 6px, transparent 6px 10px); }
+.cd1-phone .v181-mid-pill { position: relative; z-index: 1; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.cd1-phone .v181-mid-pill.mp-ok { background: #0A0A0A; color: var(--cd1-lime); }
+.cd1-phone .v181-mid-pill.mp-warn { background: #F43F5E; color: #FFFFFF; }
+.cd1-phone .v181-mid-pill.mp-mid { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+.cd1-phone .v181-empty { font-size: 12px; font-weight: 600; color: #475569; background: #F8FAFC; border: 1px solid var(--cd1-line); border-radius: 14px; padding: 12px; text-align: center; word-break: keep-all; }
+.cd1-phone .v181-power { margin-top: 12px; background: #0A0A0A; color: #FFFFFF; border-radius: 18px; padding: 13px 14px; display: flex; align-items: center; gap: 14px; }
+.cd1-phone .v181-ring { width: 58px; height: 58px; border-radius: 99px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.cd1-phone .v181-ring-in { width: 42px; height: 42px; border-radius: 99px; background: #0A0A0A; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: var(--cd1-lime); font-variant-numeric: tabular-nums; }
+.cd1-phone .v181-power-txt { min-width: 0; }
+.cd1-phone .v181-power-txt h4 { margin: 0; font-size: 14px; font-weight: 800; color: #FFFFFF; letter-spacing: -.02em; }
+.cd1-phone .v181-power-txt p { margin-top: 3px; font-size: 11.5px; color: #CBD5E1; line-height: 1.45; word-break: keep-all; }
+.cd1-phone .v181-tips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.cd1-phone .v181-tip { display: inline-block; max-width: 100%; font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #334155; white-space: normal; word-break: keep-all; line-height: 1.35; }
+.cd1-phone .v181-saju .v181-note { font-size: 10px; margin-top: 12px; }
+@media (max-width: 360px) {
+  .cd1-phone .v181-strip { padding: 10px 8px 11px; }
+  .cd1-phone .v181-strip-row { gap: 5px; }
+  .cd1-phone .v181-strip-label { font-size: 10px; }
+  .cd1-phone .v181-pillar { padding: 8px 2px 7px; }
+  .cd1-phone .v181-p-top, .cd1-phone .v181-p-bot { font-size: 19px; }
+  .cd1-phone .v181-node { min-width: 50px; font-size: 10.5px; padding: 6px 4px; }
+  .cd1-phone .v181-conn { gap: 5px; }
+  .cd1-phone .v181-mid-pill { font-size: 10px; padding: 3px 7px; }
+}

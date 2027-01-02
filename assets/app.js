@@ -9574,7 +9574,7 @@
       return null;
     }
   }
-  var APP_VERSION = "18.0.0";
+  var APP_VERSION = "18.1.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -18546,13 +18546,6 @@
     return `<nav class="v15-tabbar" role="tablist" aria-label="\uD654\uBA74 \uACE0\uB974\uAE30">${V15_TABS.map(([key, label]) => `<button type="button" role="tab" data-act="tab" data-tab="${key}" class="${tab === key ? "on" : ""}" aria-selected="${tab === key ? "true" : "false"}" aria-current="${tab === key ? "page" : "false"}"><span class="v15-tn">${label}</span></button>`).join("")}</nav>`;
   }
   var row = (k2, v3) => v3 ? `<div class="v17-row"><b>${es5(k2)}</b><span>${es5(v3)}</span></div>` : "";
-  var josaPart3 = (w2, wf, wo) => {
-    const s2 = String(w2 || "").trim();
-    const c2 = s2.charCodeAt(s2.length - 1);
-    const fin = c2 >= 44032 && c2 <= 55203 ? (c2 - 44032) % 28 : 0;
-    if (wf === "\uC73C\uB85C" && fin === 8) return wo;
-    return fin ? wf : wo;
-  };
   function ctaRow(kind, pairId = "") {
     const k2 = ["today", "me", "todayChemi", "chemi"].includes(kind) ? kind : "chemi";
     const id = pairId ? ` data-id="${es5(pairId)}"` : "";
@@ -18937,83 +18930,7 @@
   }
   var V174_GROUP_COLOR = { \uBE44\uAC81: "#e11d48", \uC2DD\uC0C1: "#0d9488", \uC7AC\uC131: "#f59e0b", \uAD00\uC131: "#8b5cf6", \uC778\uC131: "#3b82f6" };
   var V174_EL_COLOR = { \uBAA9: "#10b981", \uD654: "#f43f5e", \uD1A0: "#f59e0b", \uAE08: "#64748b", \uC218: "#3b82f6" };
-  var V174_EL_CLASS = { \uBAA9: "wood", \uD654: "fire", \uD1A0: "earth", \uAE08: "metal", \uC218: "water" };
   var V174_STRENGTH_TAG = { strong: "\uAC15\uD55C \uD3B8", weak: "\uC720\uC5F0\uD55C \uD3B8", neutral: "\uADE0\uD615 \uC7A1\uD78C \uD3B8" };
-  var V174_REL_BAD = ["\uCDA9", "\uD615", "\uD30C", "\uD574"];
-  var V174_REL_SHORT = { \uC721\uD569: "\uB04C\uB9AC\uB294 \uACB0", \uC0BC\uD569: "\uD55C \uBC29\uD5A5", \uBC18\uD569: "\uAC19\uC740 \uBC29\uD5A5", \uD569: "\uBB36\uC774\uB294 \uACB0", \uCDA9: "\uBD80\uB52A\uD798", \uD615: "\uC608\uBBFC\uD568", \uD30C: "\uC5B4\uAE0B\uB0A8", \uD574: "\uC0C1\uD568" };
-  var V174_ARC = {
-    W: 330,
-    GAP: 6,
-    BASE_DEPTH: 16,
-    SPAN_STEP: 18,
-    LANE_STEP: 8,
-    ROW_H: 16,
-    LABEL_FONT: 9.5,
-    LABEL_PAD: 6,
-    ROW_GAP: 5,
-    TOP_GAP: 4,
-    ASCENT: 11.4,
-    BOTTOM_PAD: 5,
-    EDGE: 2
-  };
-  function arcLabelText(r2) {
-    const sa = PILLAR_SHORT[r2.ka] || "";
-    const sb = PILLAR_SHORT[r2.kb] || "";
-    return `${sa}\xB7${sb} ${V174_REL_SHORT[r2.type] || r2.type}`;
-  }
-  function arcLabelWidth(text) {
-    let w2 = 0;
-    for (const ch of String(text)) {
-      if (ch === " ") w2 += 2.9;
-      else if (ch === "\xB7") w2 += 4.6;
-      else if (ch >= "\uAC00" && ch <= "\uD7A3") w2 += 10;
-      else w2 += 6.2;
-    }
-    return Math.ceil(w2 * 1.03 + V174_ARC.LABEL_PAD);
-  }
-  function layoutBranchArcs(branchRels) {
-    const { W: W4, GAP: GAP2, BASE_DEPTH, SPAN_STEP, LANE_STEP, ROW_H, ROW_GAP, TOP_GAP, ASCENT, BOTTOM_PAD, EDGE } = V174_ARC;
-    const colW = (W4 - GAP2 * 3) / 4;
-    const xOfCol = (i2) => i2 * (colW + GAP2) + colW / 2;
-    const placed = [];
-    const arcs = (branchRels || []).map((r2, index) => {
-      const ia = Math.min(r2.ia, r2.ib);
-      const ib = Math.max(r2.ia, r2.ib);
-      const span = Math.max(1, ib - ia);
-      const x1 = xOfCol(ia);
-      const x2 = xOfCol(ib);
-      const mid = (x1 + x2) / 2;
-      let depth = BASE_DEPTH + (span - 1) * SPAN_STEP;
-      const clash = placed.filter((p3) => p3.span === span && ia < p3.ib && p3.ia < ib);
-      if (clash.length) depth += clash.length * LANE_STEP;
-      const bad = V174_REL_BAD.includes(r2.type);
-      const label = arcLabelText(r2);
-      const item2 = { ...r2, index, ia, ib, span, x1, x2, mid, depth, bad, color: bad ? "#e11d48" : "#0d9488", label, labelW: arcLabelWidth(label) };
-      placed.push(item2);
-      return item2;
-    });
-    const maxArcY = arcs.reduce((m2, a2) => Math.max(m2, 2 + a2.depth + 2.5), 0);
-    const rowBase = (row2) => maxArcY + TOP_GAP + ASCENT + row2 * ROW_H;
-    const order = arcs.slice().sort((a2, b2) => a2.mid - b2.mid || a2.index - b2.index);
-    const rows2 = [];
-    order.forEach((a2) => {
-      const w2 = a2.labelW;
-      const left = Math.max(EDGE, Math.min(W4 - EDGE - w2, a2.mid - w2 / 2));
-      let row2 = 0;
-      for (; row2 < rows2.length; row2 += 1) {
-        const last = rows2[row2][rows2[row2].length - 1];
-        if (left >= last.right + ROW_GAP) break;
-      }
-      if (row2 === rows2.length) rows2.push([]);
-      rows2[row2].push({ left, right: left + w2 });
-      a2.labelX = left + w2 / 2;
-      a2.labelRow = row2;
-      a2.labelY = rowBase(row2);
-    });
-    const H3 = arcs.length ? Math.ceil(rowBase(rows2.length - 1) + BOTTOM_PAD) : 0;
-    return { W: W4, H: H3, arcs };
-  }
-  var V174_PILLAR_NAME = { hour: "\uB54C \uAE30\uB465", day: "\uB0A0 \uAE30\uB465", month: "\uB2EC \uAE30\uB465", year: "\uD574 \uAE30\uB465" };
   var V174_STAGE_SCORE = { \uAC74\uB85D: 1, \uC81C\uC655: 1, \uC7A5\uC0DD: 0.85, \uAD00\uB300: 0.8, \uC0AC: 0.6, \uC1E0: 0.55, \uBCD1: 0.45, \uBB18: 0.4, \uC808: 0.3, \uD0DC: 0.4, \uC591: 0.5, \uBAA9\uC695: 0.35 };
   var V174_KI_MAP = { \uBE44\uACAC: "\uBE44\uAC81", \uAC81\uC7AC: "\uBE44\uAC81", \uC2DD\uC2E0: "\uC2DD\uC0C1", \uC0C1\uAD00: "\uC2DD\uC0C1", \uD3B8\uC7AC: "\uC7AC\uC131", \uC815\uC7AC: "\uC7AC\uC131", \uD3B8\uAD00: "\uAD00\uC131", \uC815\uAD00: "\uAD00\uC131", \uD3B8\uC778: "\uC778\uC131", \uC815\uC778: "\uC778\uC131" };
   var V174_DONUT_R = 46;
@@ -19349,88 +19266,105 @@
     </div>
   </section>`;
   }
-  function sajuPuriCardHtml(sd, st2) {
-    var _a, _b, _c, _d, _e2, _f;
+  var V181_EL_DOT = { \uBAA9: "#65A30D", \uD654: "#F43F5E", \uD1A0: "#F59E0B", \uAE08: "#64748B", \uC218: "#3B82F6" };
+  var V181_EL_DOT_CLASS = { \uBAA9: "wood", \uD654: "fire", \uD1A0: "earth", \uAE08: "metal", \uC218: "water" };
+  var V181_REL_GOOD = ["\uC721\uD569", "\uC0BC\uD569", "\uBC18\uD569", "\uD569"];
+  var V181_STRENGTH_TITLE = { strong: "\uB0B4 \uD798 \uC8FC\uB3C4\uD615 (\uC2E0\uAC15)", weak: "\uB0B4 \uD798 \uC720\uC5F0\uD615 (\uC2E0\uC57D)", neutral: "\uB0B4 \uD798 \uADE0\uD615\uD615" };
+  function firstSentenceOf(text) {
+    const s2 = String(text || "").trim();
+    const m2 = s2.match(/^[^.?!]+[.?!]/);
+    return m2 ? m2[0] : s2;
+  }
+  function sajuPuriCardHtml(sd, st2, nickname = "") {
+    var _a;
     const order = ["hour", "day", "month", "year"];
+    const idxOfKey = { hour: 0, day: 1, month: 2, year: 3 };
     const byKey = Object.fromEntries((sd.pillars || []).map((p3) => [p3.key, p3]));
     const day = byKey.day || (sd.pillars || []).find((p3) => p3.isDay) || {};
-    const keyByLabel = Object.fromEntries(Object.entries(PILLAR_LABEL).map(([k2, v3]) => [v3, k2]));
-    const idxOfKey = { hour: 0, day: 1, month: 2, year: 3 };
+    const dayName = `${day.stem || ""}${day.branch || ""}`;
+    const badgeText = [dayName, String(nickname || "").trim()].filter(Boolean).join(" \xB7 ");
     const cols = order.map((k2) => {
       const p3 = byKey[k2];
-      const name = p3 && p3.label || V174_PILLAR_NAME[k2];
-      const hd = `<div class="v174-p-hd${p3 && p3.isDay ? " me" : ""}">${es5(name)}${p3 && p3.isDay ? " (\uB098)" : ""}</div>`;
+      const isMe = k2 === "day";
+      const lbl = isMe ? "\uB0A0 \xB7 \uB098" : PILLAR_SHORT[k2];
       if (!p3) {
-        return `<div class="v174-p-col" data-col="${k2}">${hd}
-        <div class="v174-blk is-empty" data-v174block="stem"><span class="subk">\uCC9C\uAC04 \xB7 \uC704</span><div class="ch">?</div><span class="el">\uC2DC\uAC04 \uBBF8\uC785\uB825</span></div>
-        <div class="v174-blk is-empty" data-v174block="branch"><span class="subk">\uC9C0\uC9C0 \xB7 \uC544\uB798</span><div class="ch">?</div><span class="el">\uC2DC\uAC04 \uBBF8\uC785\uB825</span></div>
+        return `<div class="v181-pillar is-empty${isMe ? " me" : ""}" data-v181pillar="${k2}" data-col="${k2}">
+        <div class="v181-p-lbl">${es5(lbl)}</div>
+        <div class="v181-dots"><span class="v181-dot is-empty"></span><span class="v181-dot is-empty"></span></div>
+        <div class="v181-p-top">?</div>
+        <div class="v181-p-bot">?</div>
+        <div class="v181-p-empty">\uC2DC\uAC04 \uBBF8\uC785\uB825</div>
       </div>`;
       }
-      const sEl = elLab3(p3.stemElement);
-      const bEl = elLab3(p3.branchElement);
-      return `<div class="v174-p-col" data-col="${k2}">${hd}
-        <div class="v174-blk c-${V174_EL_CLASS[p3.stemElement] || "earth"}" data-v174block="stem" data-el="${es5(p3.stemElement)}"><span class="subk">\uCC9C\uAC04 \xB7 \uC704</span><div class="ch">${es5(p3.stem)}${p3.stemHanja ? `<span class="hj">${es5(p3.stemHanja)}</span>` : ""}</div><span class="el">${es5(sEl)} \uAE30\uC6B4</span></div>
-        <div class="v174-blk c-${V174_EL_CLASS[p3.branchElement] || "earth"}" data-v174block="branch" data-el="${es5(p3.branchElement)}"><span class="subk">\uC9C0\uC9C0 \xB7 \uC544\uB798</span><div class="ch">${es5(p3.branch)}${p3.branchHanja ? `<span class="hj">${es5(p3.branchHanja)}</span>` : ""}</div><span class="el">${es5(bEl)} \uAE30\uC6B4</span></div>
+      const sEl = p3.stemElement || "\uD1A0";
+      const bEl = p3.branchElement || "\uD1A0";
+      return `<div class="v181-pillar${isMe ? " me" : ""}" data-v181pillar="${k2}" data-col="${k2}">
+        <div class="v181-p-lbl">${es5(lbl)}</div>
+        <div class="v181-dots"><span class="v181-dot d-${V181_EL_DOT_CLASS[sEl] || "earth"}" data-v181dot="stem" data-el="${es5(sEl)}" style="background:${V181_EL_DOT[sEl] || "#64748B"}"></span><span class="v181-dot d-${V181_EL_DOT_CLASS[bEl] || "earth"}" data-v181dot="branch" data-el="${es5(bEl)}" style="background:${V181_EL_DOT[bEl] || "#64748B"}"></span></div>
+        <div class="v181-p-top">${es5(p3.stem)}${p3.stemHanja ? `<span class="hj">${es5(p3.stemHanja)}</span>` : ""}</div>
+        <div class="v181-p-bot">${es5(p3.branch)}${p3.branchHanja ? `<span class="hj">${es5(p3.branchHanja)}</span>` : ""}</div>
       </div>`;
     }).join("");
-    const rels = (sd.relations || []).map((r2) => {
-      const ka = keyByLabel[r2.a] || "";
-      const kb = keyByLabel[r2.b] || "";
-      return { ...r2, ka, kb, ia: ka in idxOfKey ? idxOfKey[ka] : -1, ib: kb in idxOfKey ? idxOfKey[kb] : -1 };
-    });
-    const branchRels = rels.filter((r2) => r2.kind === "\uC9C0\uC9C0" && r2.ia >= 0 && r2.ib >= 0);
-    const stemRels = rels.filter((r2) => r2.kind === "\uCC9C\uAC04" && r2.ka && r2.kb);
-    const arcLayout = branchRels.length ? layoutBranchArcs(branchRels) : { W: V174_ARC.W, H: 0, arcs: [] };
-    const W4 = arcLayout.W;
-    const arcSvg = arcLayout.arcs.length ? (() => {
-      const H3 = arcLayout.H;
-      const paths = arcLayout.arcs.map((a2) => {
-        const cy = (2 + a2.depth * 2).toFixed(1);
-        return `<g data-v174arcg="${es5(a2.type)}">
-            <path class="v174-arc${a2.bad ? " bad" : " good"}" data-v174arc="${es5(a2.type)}" data-from="${a2.ka}" data-to="${a2.kb}" d="M ${a2.x1.toFixed(1)} 2 Q ${a2.mid.toFixed(1)} ${cy} ${a2.x2.toFixed(1)} 2" fill="none" stroke="${a2.color}" stroke-width="1.8"${a2.bad ? ' stroke-dasharray="4 3"' : ""} stroke-linecap="round"/>
-            <circle cx="${a2.mid.toFixed(1)}" cy="${(2 + a2.depth).toFixed(1)}" r="2.5" fill="${a2.color}"/>
-            <text x="${a2.labelX.toFixed(1)}" y="${a2.labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${a2.bad ? "#be123c" : "#0f766e"}">${es5(a2.label)}</text>
-          </g>`;
-      }).join("");
-      return `<svg class="v174-arc-svg" data-v174arcsvg width="100%" height="${H3}" viewBox="0 0 ${W4} ${H3}" role="img" aria-label="\uAE30\uB465 \uC9C0\uC9C0 \uAD00\uACC4: ${es5(branchRels.map((r2) => `${PILLAR_SHORT[r2.ka]}\xB7${PILLAR_SHORT[r2.kb]} ${RELATION_PLAIN[r2.type] || r2.type}`).join(", "))}">${paths}</svg>`;
-    })() : "";
-    const pills = [
-      ...branchRels.map((r2) => {
-        const warn = V174_REL_BAD.includes(r2.type);
-        return `<span class="rel-pill${warn ? " warn" : ""}" data-kind="\uC9C0\uC9C0" data-rel="${es5(r2.type)}">${es5(PILLAR_SHORT[r2.ka])}\xB7${es5(PILLAR_SHORT[r2.kb])} ${es5(RELATION_PLAIN[r2.type] || r2.type)}</span>`;
-      }),
-      ...stemRels.map((r2) => `<span class="rel-pill calm" data-kind="\uCC9C\uAC04" data-rel="${es5(r2.type)}">${es5(PILLAR_SHORT[r2.ka])}\xB7${es5(PILLAR_SHORT[r2.kb])} \uCC9C\uAC04 ${es5(r2.type)}</span>`)
-    ];
-    const relChips = `<div class="v174-relchips" data-v174relchips>${pills.length ? pills.join("") : '<span class="rel-pill calm" data-kind="none">\uAE30\uB465 \uC0AC\uC774\uC5D0 \uBD80\uB52A\uD788\uAC70\uB098 \uBB36\uC774\uB294 \uACB0\uC740 \uC5C6\uC5B4\uC694</span>'}</div>`;
+    const keyByLabel = Object.fromEntries(Object.entries(PILLAR_LABEL).map(([k2, v3]) => [v3, k2]));
+    const relRows = (sd.relations || []).filter((r2) => r2.kind === "\uC9C0\uC9C0" && keyByLabel[r2.a] && keyByLabel[r2.b]).map((r2) => {
+      const ka = keyByLabel[r2.a];
+      const kb = keyByLabel[r2.b];
+      const [left, right] = idxOfKey[ka] <= idxOfKey[kb] ? [ka, kb] : [kb, ka];
+      const tone = V181_REL_GOOD.includes(r2.type) ? "ok" : r2.type === "\uCDA9" ? "warn" : "mid";
+      const word = tone === "ok" ? "\uAC19\uC740 \uBC29\uD5A5" : tone === "warn" ? "\uBD80\uB52A\uD798" : "\uC5B4\uAE0B\uB0A8";
+      const nodeOf = (key) => `<div class="v181-node${key === "day" ? " me" : ""}" data-v181node="${key}">${es5(PILLAR_SHORT[key])} \xB7 ${es5((byKey[key] || {}).branch || "")}</div>`;
+      return `<div class="v181-conn" data-v181rel="${es5(r2.type)}" data-tone="${tone}" data-from="${left}" data-to="${right}">
+        ${nodeOf(left)}
+        <div class="v181-linewrap"><span class="v181-line ${tone}"></span><span class="v181-mid-pill mp-${tone}">${word}</span></div>
+        ${nodeOf(right)}
+      </div>`;
+    }).join("");
+    const board = relRows ? `<div class="v181-board" data-v181board>${relRows}</div>` : '<div class="v181-empty" data-v181empty>\uD06C\uAC8C \uB9DE\uBD80\uB52A\uD788\uAC70\uB098 \uC5B4\uAE0B\uB098\uB294 \uAE00\uC790\uAC00 \uC5C6\uB294 \uACE0\uB978 \uC0AC\uC8FC\uC608\uC694.</div>';
     const sInfo = sd.strength || {};
     const rawScore = sInfo.score != null && Number.isFinite(Number(sInfo.score)) ? Number(sInfo.score) : Number(sInfo.innerPct);
     const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawScore) ? rawScore : 50)));
-    const tag = V174_STRENGTH_TAG[sInfo.key] || "\uADE0\uD615 \uC7A1\uD78C \uD3B8";
-    const gauge = `<div class="v174-balance" data-v174strength data-key="${es5(sInfo.key || "")}" data-score="${score}">
-      <div class="v174-bm-top"><span>\uB0B4 \uD798 \uAC15\uB3C4 (\uC2E0\uAC15/\uC2E0\uC57D)</span><span class="v174-bm-val">${es5(tag)} \xB7 ${score}</span></div>
-      <div class="v174-bm-track"><div class="v174-bm-fill" style="width:${score}%"></div></div>
-      <div class="v174-bm-labels"><span>\uC720\uC5F0\uD568 (\uC2E0\uC57D)</span><span>\uADE0\uD615</span><span>\uC8FC\uB3C4\uD615 (\uC2E0\uAC15)</span></div>
+    const strTitle = V181_STRENGTH_TITLE[sInfo.key] || "\uB0B4 \uD798 \uADE0\uD615\uD615";
+    const strLine = firstSentenceOf(sInfo.desc || sInfo.plain || "");
+    const ring = `<div class="v181-power" data-v181strength data-key="${es5(sInfo.key || "")}" data-score="${score}">
+      <div class="v181-ring" data-v181ring style="background: conic-gradient(#BFFF00 0 ${score}%, rgba(255,255,255,.15) ${score}% 100%)"><div class="v181-ring-in"><span>${score}</span></div></div>
+      <div class="v181-power-txt">
+        <h4>${es5(strTitle)}</h4>
+        ${strLine ? `<p>${es5(strLine)}</p>` : ""}
+      </div>
     </div>`;
-    const dayName = `${day.stem || ""}${day.branch || ""}`;
-    const dayStemEl = elLab3(day.stemElement);
-    const dayBranchEl = elLab3(day.branchElement);
-    const dayWhy = `\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${dayName}${josaPart3(dayName, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uCC9C\uAC04 (\uC704 \uAE00\uC790\xB7\uAC89\uAE30\uC6B4) ${day.stem || ""}(${dayStemEl})${josaPart3(dayStemEl, "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC9C0\uC9C0 (\uC544\uB798 \uAE00\uC790\xB7\uC18D\uAE30\uC6B4) ${day.branch || ""}(${dayBranchEl})${josaPart3(dayBranchEl, "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_a = sd.strength) == null ? void 0 : _a.plain) || ""}${josaPart3(((_b = sd.strength) == null ? void 0 : _b.plain) || "", "\uC774\uB77C", "\uB77C")} ${((_c = sd.geukguk) == null ? void 0 : _c.plain) || ""}${josaPart3(((_d = sd.geukguk) == null ? void 0 : _d.plain) || "", "\uC774\uC5D0\uC694", "\uC608\uC694")}.`;
-    const gm = sd.gongmangStory || {};
-    return `<section class="v17-card" data-v17saju data-v174saju>
-    <div class="v17-sec-head"><div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div><div class="v17-sec-meta">${es5(((_e2 = sd.geukguk) == null ? void 0 : _e2.plain) || "")}</div></div>
-    <p class="v173-hint" data-v173hint>${es5(PILLAR_HINT)}</p>
-    <div class="v174-mat" data-v174mat>${cols}</div>
-    ${arcSvg}
-    ${relChips}
-    ${gauge}
-    <p class="v17-p v17-mt">${es5(dayWhy)}</p>
-    ${((_f = sd.geukguk) == null ? void 0 : _f.desc) ? `<p class="v17-p v17-mt">${es5(sd.geukguk.desc)}</p>` : ""}
-    ${gm.desc ? `<div class="v17-sub-k v17-mt">\uC870\uAE08 \uBE44\uC5B4 \uC788\uB294 \uBD80\uBD84</div><p class="v17-p v17-p-sm">${es5(gm.desc)}</p>${(gm.how || []).length ? `<ul class="v17-ul">${gm.how.map((x2) => `<li>${es5(x2)}</li>`).join("")}</ul>` : ""}` : ""}
-    <p class="v17-note v17-mt">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>
+    const bars2 = sd.bars || [];
+    const counts = bars2.map((b2) => Number(b2.n) || 0);
+    const maxN = counts.length ? Math.max(...counts) : 0;
+    const minN = counts.length ? Math.min(...counts) : 0;
+    const strongBars = bars2.filter((b2) => (Number(b2.n) || 0) === maxN && maxN > 0);
+    const zeroBars = bars2.filter((b2) => (Number(b2.n) || 0) === 0);
+    const weakBars = zeroBars.length ? zeroBars : bars2.filter((b2) => (Number(b2.n) || 0) === minN);
+    const namesOf = (arr) => arr.map((b2) => b2.label).join("\xB7");
+    const fitBits = String(((_a = sd.geukguk) == null ? void 0 : _a.fit) || "").split(" \xB7 ").map((x2) => x2.trim()).filter(Boolean);
+    const tips = [];
+    if (strongBars.length) tips.push(`<span class="v181-tip" data-v181tip="strong">\u2713 ${es5(namesOf(strongBars))} \uAE30\uC6B4 ${maxN >= 2 ? "\uAC15\uD568" : "\uAC00\uC7A5 \uB9CE\uC74C"} (${maxN}\uAC1C)</span>`);
+    if (weakBars.length) tips.push(`<span class="v181-tip" data-v181tip="weak">\u25CB ${es5(namesOf(weakBars))} ${zeroBars.length ? "\uBE44\uC5B4 \uC788\uC74C" : `\uAE30\uC6B4 \uC801\uC74C (${minN}\uAC1C)`}</span>`);
+    if (fitBits.length) tips.push(`<span class="v181-tip" data-v181tip="fit">\u2192 ${es5(fitBits[0])}</span>`);
+    const tipsHtml = tips.length ? `<div class="v181-tips" data-v181tips>${tips.join("")}</div>` : "";
+    return `<section class="v17-card v181-saju" data-v17saju data-v181saju>
+    <div class="v17-sec-head">
+      <div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div>
+      ${badgeText ? `<span class="v181-badge" data-v181badge>${es5(badgeText)}</span>` : ""}
+    </div>
+    <p class="v173-hint" data-v173hint>\uCC9C\uAC04 (\uC704 \uAE00\uC790\xB7\uAC89\uAE30\uC6B4) \xB7 \uC9C0\uC9C0 (\uC544\uB798 \uAE00\uC790\xB7\uC18D\uAE30\uC6B4)</p>
+    <div class="v181-strip" data-v181strip>
+      <div class="v181-strip-label"><span>\uC704: \uCC9C\uAC04(\uAC89\uAE30\uC6B4)</span><span>\uC544\uB798: \uC9C0\uC9C0(\uC18D\uAE30\uC6B4)</span></div>
+      <div class="v181-strip-row">${cols}</div>
+    </div>
+    <div class="v181-map-title">\uC18D\uAE30\uC6B4\uB07C\uB9AC \uC8FC\uACE0\uBC1B\uB294 \uD798 <span>\uC9C1\uAD00 \uC5F0\uACB0\uC120</span></div>
+    ${board}
+    ${ring}
+    ${tipsHtml}
+    <p class="v17-note v17-mt v181-note">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>
   </section>`;
   }
   function meView(app2) {
-    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k;
+    var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l;
     const r2 = app2.self || {};
     const sd = app2.sajuDetail || {};
     const st2 = app2.state.me || {};
@@ -19527,7 +19461,7 @@
   </section>`;
     const elementsCard = elementsCardHtml(sd);
     const daeunCard = daeunCardHtml(sd);
-    const sajuCard = sajuPuriCardHtml(sd, st2);
+    const sajuCard = sajuPuriCardHtml(sd, st2, ((_l = r2.character) == null ? void 0 : _l.nickname) || "");
     const reps = lifeReports(app2);
     const lifeMeta = Object.fromEntries(LIFE_META.map((m2) => [m2.key, m2]));
     const lifeCard = `<section class="v17-card" data-v171life>
@@ -20145,12 +20079,12 @@
     const c2 = s2.charCodeAt(s2.length - 1);
     return c2 >= 44032 && c2 <= 55203 ? (c2 - 44032) % 28 : 0;
   };
-  var josaPart4 = (w2, withFinal, withoutFinal) => {
+  var josaPart3 = (w2, withFinal, withoutFinal) => {
     const fin = finalOf3(w2);
     if (withFinal === "\uC73C\uB85C" && fin === 8) return withoutFinal;
     return fin !== 0 ? withFinal : withoutFinal;
   };
-  var josa3 = (w2, withFinal, withoutFinal) => `${w2}${josaPart4(w2, withFinal, withoutFinal)}`;
+  var josa3 = (w2, withFinal, withoutFinal) => `${w2}${josaPart3(w2, withFinal, withoutFinal)}`;
   function todayEnergy(app2) {
     const h2 = app2.todayHub;
     const f2 = app2.todayFortune || {};
@@ -20165,7 +20099,7 @@
     <p class="sub">${es6(h2.dateLabel)} \xB7 ${es6(h2.iljinLabel)} \xB7 ${es6(h2.elementLabel || `${tStemEl} \uAE30\uC6B4`)}</p>
     ${hand2(`${h2.tierWord} \xB7 ${h2.score}\uC810 \xB7 ${decMark6(dec.code)} ${dec.label || ""}`)}
     ${block("\uC624\uB298 \uD55C \uC904", v2(h2.summary.headline || h2.summary.line) + p2(h2.summary.line) + p2(f2.elementLine, true))}
-    ${block("\uC624\uB298\uC758 \uAE30\uC6B4\uC774 \uD558\uB294 \uC77C", v2(`${tStemEl} \xB7 ${(t2 == null ? void 0 : t2.stem) || ""}${(t2 == null ? void 0 : t2.branch) || ""}\uC77C`) + p2(f2.elementImage) + p2(`\uC704 \uAE00\uC790 ${t2 == null ? void 0 : t2.stem}(${tStemEl})${josaPart4(tStemEl, "\uC740", "\uB294")} \uC624\uB298\uC758 \uAC89, \uC544\uB798 \uAE00\uC790 ${t2 == null ? void 0 : t2.branch}(${tBranchEl})${josaPart4(tBranchEl, "\uC740", "\uB294")} \uC18D\uC774\uC5D0\uC694. \uC774 \uB450 \uAE00\uC790\uAC00 \uB0B4 \uB0A0 \uAE30\uB465 ${dayName}${josaPart4(dayName, "\uACFC", "\uC640")} \uB9CC\uB098 \uC624\uB298 \uD558\uB8E8\uC758 \uACF5\uAE30\uAC00 \uB9CC\uB4E4\uC5B4\uC838\uC694.`))}
+    ${block("\uC624\uB298\uC758 \uAE30\uC6B4\uC774 \uD558\uB294 \uC77C", v2(`${tStemEl} \xB7 ${(t2 == null ? void 0 : t2.stem) || ""}${(t2 == null ? void 0 : t2.branch) || ""}\uC77C`) + p2(f2.elementImage) + p2(`\uC704 \uAE00\uC790 ${t2 == null ? void 0 : t2.stem}(${tStemEl})${josaPart3(tStemEl, "\uC740", "\uB294")} \uC624\uB298\uC758 \uAC89, \uC544\uB798 \uAE00\uC790 ${t2 == null ? void 0 : t2.branch}(${tBranchEl})${josaPart3(tBranchEl, "\uC740", "\uB294")} \uC18D\uC774\uC5D0\uC694. \uC774 \uB450 \uAE00\uC790\uAC00 \uB0B4 \uB0A0 \uAE30\uB465 ${dayName}${josaPart3(dayName, "\uACFC", "\uC640")} \uB9CC\uB098 \uC624\uB298 \uD558\uB8E8\uC758 \uACF5\uAE30\uAC00 \uB9CC\uB4E4\uC5B4\uC838\uC694.`))}
     ${block("\uC774\uBC88 \uC8FC\uC5D0\uC11C \uC624\uB298", p2(item(h2, "day", "week").body))}
     ${block("\uC624\uB298 \uACB0\uC815", v2(`${decMark6(dec.code)} ${dec.label}`) + p2(dec.why))}
     ${block("\uC810\uC218 \uC77D\uB294 \uBC95", p2(scoreCalm(h2.score)))}
@@ -20342,7 +20276,7 @@
     ${panel.stagePlain ? block("\uAE30\uC6B4\uC758 12\uB2E8\uACC4", v2(stagePlainOf2(panel.stage || "")) + p2(panel.stagePlain)) : ""}
     ${story.hidden ? block("\uAC89\uACFC \uC18D", p2(story.hidden), "background:#dbeafe") : ""}
     ${sal.length ? block("\uC774 \uC790\uB9AC\uC5D0 \uC788\uB294 \uD0C0\uACE0\uB09C \uD2B9\uC9D5", sal.map((s2) => `<div class="tgh"><span class="tghk">${s2.good ? "\uB3C4\uC6C0" : "\uC870\uC2EC"}</span><span class="tghm"><b>${es6(salLabel(s2.name))}</b></span></div><p class="pd-p dim" style="margin:2px 0 6px 0">${es6(s2.at || s2.desc || "")}</p>`).join("")) : ""}
-    ${whyBlock(`\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${day.stem || ""}${day.branch || ""}${josaPart4(`${day.stem || ""}${day.branch || ""}`, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab4(day.stemElement)})${josaPart4(elLab4(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab4(day.branchElement)})${josaPart4(elLab4(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_e2 = sd.strength) == null ? void 0 : _e2.plain) || ""}\uC774\uB77C \uACA9\uC740 ${((_f = sd.geukguk) == null ? void 0 : _f.name) || ""}, ${((_g = sd.geukguk) == null ? void 0 : _g.plain) || ""}${josaPart4(((_h = sd.geukguk) == null ? void 0 : _h.plain) || "", "\uC774\uB77C", "\uB77C")} ${sd.dayPoint || ""} \uAC19\uC740 \uACB0\uC774 \uC0B6 \uC804\uBC18\uC5D0 \uAE54\uB824\uC694.`)}
+    ${whyBlock(`\uD0DC\uC5B4\uB09C \uB0A0\uC758 \uB450 \uAE00\uC790 ${day.stem || ""}${day.branch || ""}${josaPart3(`${day.stem || ""}${day.branch || ""}`, "\uC774", "\uAC00")} \uBC14\uB85C \uB098\uB97C \uB73B\uD558\uB294 \uB0A0 \uAE30\uB465\uC774\uC5D0\uC694. \uC704 \uAE00\uC790 ${day.stem || ""}(${elLab4(day.stemElement)})${josaPart3(elLab4(day.stemElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uD0C0\uACE0\uB09C \uC131\uC9C8\uC774\uACE0, \uC544\uB798 \uAE00\uC790 ${day.branch || ""}(${elLab4(day.branchElement)})${josaPart3(elLab4(day.branchElement), "\uC740", "\uB294")} \uB0B4\uAC00 \uBC1C\uC744 \uB51B\uACE0 \uC0AC\uB294 \uC790\uB9AC\uC608\uC694. \uADF8 \uB458\uC774 \uB9CC\uB098 '${sd.dayPoint || ""}' \uCABD\uC73C\uB85C \uC77D\uD788\uACE0, ${((_e2 = sd.strength) == null ? void 0 : _e2.plain) || ""}\uC774\uB77C \uACA9\uC740 ${((_f = sd.geukguk) == null ? void 0 : _f.name) || ""}, ${((_g = sd.geukguk) == null ? void 0 : _g.plain) || ""}${josaPart3(((_h = sd.geukguk) == null ? void 0 : _h.plain) || "", "\uC774\uB77C", "\uB77C")} ${sd.dayPoint || ""} \uAC19\uC740 \uACB0\uC774 \uC0B6 \uC804\uBC18\uC5D0 \uAE54\uB824\uC694.`)}
     ${close}`;
   }
   function meDaystem(app2) {
@@ -20397,7 +20331,7 @@
     ${block("\uB2E4\uC12F \uAE30\uC6B4 \uBD84\uD3EC", barHtml + p2("\uD55C\uCABD \uAE30\uC6B4\uC774 \uB9CE\uC73C\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uC5B4 \uC788\uC73C\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694.", true))}
     ${block("\uAE30\uB465 \uC0AC\uC774 \uAD00\uACC4", list((sd.relations || []).map((r2) => `${RELATION_PLAIN[r2.type] || r2.type} \u2014 ${r2.text}`)) + p2("\uBD99\uB294 \uC0AC\uC774\uC640 \uBD80\uB52A\uD788\uB294 \uC0AC\uC774\uAC00 \uC788\uC5B4\uC694. \uC88B\uACE0 \uB098\uC068\uC774 \uC544\uB2C8\uB77C \uC4F0\uB294 \uBC29\uC2DD\uC774 \uB2EC\uB77C\uC694.", true))}
     ${((_h = sd.gongmangStory) == null ? void 0 : _h.desc) ? block("\uC870\uAE08 \uBE44\uC5B4 \uC788\uB294 \uBD80\uBD84 (\uD798\uC774 \uB35C \uC2E4\uB9AC\uB294 \uCABD)", p2(sd.gongmangStory.desc) + p2(sd.gongmangStory.metaphor, true) + list(sd.gongmangStory.how || [])) : ""}
-    ${whyBlock(`\uB124 \uAE30\uB465 \uC5EC\uB35F \uAE00\uC790\uC5D0\uC11C ${((_i = sd.strong) == null ? void 0 : _i.label) || ""} \uAE30\uC6B4\uC774 ${elCount2(sd, (_j = sd.strong) == null ? void 0 : _j.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC138\uACE0, ${((_k = sd.weak) == null ? void 0 : _k.label) || ""} \uAE30\uC6B4\uC740 ${elCount2(sd, (_l = sd.weak) == null ? void 0 : _l.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC801\uC5B4\uC694.${(((_m = sd.weak) == null ? void 0 : _m.also) || []).length ? ` \uACB9\uCCD0 \uBE44\uB294 ${(sd.weak.also || []).join("\xB7")} \uC790\uB9AC\uAE4C\uC9C0 \uD568\uAED8 \uBE44\uC5B4 \uC788\uC8E0.` : ""} \uD55C\uCABD\uC774 \uB118\uCE58\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694. \uB0B4 \uC0AC\uC8FC\uB294 \uB0B4 \uD3B8 ${(_o = (_n = sd.strength) == null ? void 0 : _n.innerPct) != null ? _o : "\u2013"}%, \uBC14\uAE65\uC73C\uB85C \uBED7\uB294 \uAE30\uC6B4 ${(_q = (_p = sd.strength) == null ? void 0 : _p.outerPct) != null ? _q : "\u2013"}%\uB77C ${((_r = sd.strength) == null ? void 0 : _r.plain) || ""}${josaPart4(((_s = sd.strength) == null ? void 0 : _s.plain) || "", "\uC73C\uB85C", "\uB85C")} \uC77D\uD788\uACE0, \uC131\uD5A5\uC5D0\uC11C\uB294 ${sd.godTopLabel || ""} \uCABD\uC774 \uAC00\uC7A5 \uB450\uD130\uC6CC\uC694.`)}
+    ${whyBlock(`\uB124 \uAE30\uB465 \uC5EC\uB35F \uAE00\uC790\uC5D0\uC11C ${((_i = sd.strong) == null ? void 0 : _i.label) || ""} \uAE30\uC6B4\uC774 ${elCount2(sd, (_j = sd.strong) == null ? void 0 : _j.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC138\uACE0, ${((_k = sd.weak) == null ? void 0 : _k.label) || ""} \uAE30\uC6B4\uC740 ${elCount2(sd, (_l = sd.weak) == null ? void 0 : _l.e)}\uAC1C\uB85C \uAC00\uC7A5 \uC801\uC5B4\uC694.${(((_m = sd.weak) == null ? void 0 : _m.also) || []).length ? ` \uACB9\uCCD0 \uBE44\uB294 ${(sd.weak.also || []).join("\xB7")} \uC790\uB9AC\uAE4C\uC9C0 \uD568\uAED8 \uBE44\uC5B4 \uC788\uC8E0.` : ""} \uD55C\uCABD\uC774 \uB118\uCE58\uBA74 \uC0B6\uC774 \uADF8\uCABD\uC73C\uB85C \uAE30\uC6B8\uACE0, \uBE44\uBA74 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBA3C\uC800 \uC9C0\uCCD0\uC694. \uB0B4 \uC0AC\uC8FC\uB294 \uB0B4 \uD3B8 ${(_o = (_n = sd.strength) == null ? void 0 : _n.innerPct) != null ? _o : "\u2013"}%, \uBC14\uAE65\uC73C\uB85C \uBED7\uB294 \uAE30\uC6B4 ${(_q = (_p = sd.strength) == null ? void 0 : _p.outerPct) != null ? _q : "\u2013"}%\uB77C ${((_r = sd.strength) == null ? void 0 : _r.plain) || ""}${josaPart3(((_s = sd.strength) == null ? void 0 : _s.plain) || "", "\uC73C\uB85C", "\uB85C")} \uC77D\uD788\uACE0, \uC131\uD5A5\uC5D0\uC11C\uB294 ${sd.godTopLabel || ""} \uCABD\uC774 \uAC00\uC7A5 \uB450\uD130\uC6CC\uC694.`)}
     ${close}`;
   }
   function meStrong(app2) {
@@ -20474,7 +20408,7 @@
     ${next ? block(`\uB2E4\uC74C 10\uB144 \xB7 ${next.startAge}\u2013${next.endAge}\uC0B4`, v2(`${next.ganzhi} \xB7 ${godPlain(next.stemGod)} \uD070 \uC6B4`) + p2(next.tip)) : ""}
     ${block("10\uB144\uB9C8\uB2E4 \uBC14\uB00C\uB294 \uD070 \uC6B4", list_.map((x2) => `<div class="pd-row"><span class="pd-rk">${x2.startAge}\u2013${x2.endAge}\uC0B4</span><span class="pd-rv">${es6(x2.ganzhi)} \xB7 ${es6(godPlain(x2.stemGod))}${x2.tip ? ` \u2014 ${es6(x2.tip)}` : ""}</span></div>`).join(""))}
     ${block("\uD070 \uC6B4 \uC77D\uB294 \uBC95", p2("10\uB144\uC740 \uD070 \uBC29\uD5A5\uC774\uC5D0\uC694. \uADF8 \uC548\uC5D0\uC11C \uC62C\uD574\xB7\uC774\uB2EC\uC774 \uC2E4\uC81C \uD558\uB8E8\uB97C \uC815\uD574\uC694. \uADF8\uB798\uC11C \uD070 \uC6B4\uC774 \uC88B\uC544\uB3C4 \uC624\uB298\uC744 \uB300\uCDA9 \uB118\uAE30\uBA74 \uCCB4\uAC10\uC774 \uC548 \uB098\uC694.", true))}
-    ${whyBlock(cur ? `\uD070 \uC6B4\uC740 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uC744 \uB530\uB77C 10\uB144\uB9C8\uB2E4 \uD070 \uC790\uB9AC\uAC00 \uBC14\uB00C\uB294 \uC6B4\uC774\uC5D0\uC694. \uC9C0\uAE08\uC740 ${cur.startAge}\u2013${cur.endAge}\uC0B4, ${cur.ganzhi}(${godPlain(cur.stemGod)}) \uD070 \uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab4(sd.dayElement)})\uC5D0\uAC8C '${godPlain(cur.stemGod)}'${josaPart4(godPlain(cur.stemGod), "\uC774", "\uAC00")} \uB4E4\uC5B4\uC624\uB294 10\uB144\uC774\uB77C, \uC774 10\uB144\uC758 \uC0C9\uC774 \uC62C\uD574\uC640 \uC774\uB2EC, \uC624\uB298 \uD558\uB8E8\uC758 \uD310\uB2E8\uAE4C\uC9C0 \uC740\uADFC\uD788 \uAE30\uC6B8\uC5EC\uC694.${next ? ` \uB2E4\uC74C 10\uB144\uC740 ${next.ganzhi}(${godPlain(next.stemGod)}) \uD070 \uC6B4\uC774\uB77C \uADF8\uB54C\uB294 '${godPlain(next.stemGod)}' \uCABD \uACB0\uC774 \uC0B6\uC758 \uC911\uC2EC\uC73C\uB85C \uC62C\uB77C\uC640\uC694.` : ""} \uC774 \uD070 \uD2C0 \uC704\uC5D0\uC11C \uC62C\uD574\uC640 \uC774\uB2EC, \uADF8\uB9AC\uACE0 \uC624\uB298 \uD558\uB8E8\uAC00 \uC6C0\uC9C1\uC774\uB294 \uAC70\uC608\uC694.` : `\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uB300\uB85C 10\uB144 \uB2E8\uC704 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694. \uC9C0\uAE08\uC740 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab4(sd.dayElement)})\uC5D0\uAC8C \uC62C\uD574\uC640 \uC774\uB2EC\uC758 \uAE30\uC6B4\uC774 \uC5B4\uB5BB\uAC8C \uB2FF\uB294\uC9C0\uBD80\uD130 \uD480\uACE0 \uC788\uC5B4\uC694.`)}
+    ${whyBlock(cur ? `\uD070 \uC6B4\uC740 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uC744 \uB530\uB77C 10\uB144\uB9C8\uB2E4 \uD070 \uC790\uB9AC\uAC00 \uBC14\uB00C\uB294 \uC6B4\uC774\uC5D0\uC694. \uC9C0\uAE08\uC740 ${cur.startAge}\u2013${cur.endAge}\uC0B4, ${cur.ganzhi}(${godPlain(cur.stemGod)}) \uD070 \uC6B4\uC774 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab4(sd.dayElement)})\uC5D0\uAC8C '${godPlain(cur.stemGod)}'${josaPart3(godPlain(cur.stemGod), "\uC774", "\uAC00")} \uB4E4\uC5B4\uC624\uB294 10\uB144\uC774\uB77C, \uC774 10\uB144\uC758 \uC0C9\uC774 \uC62C\uD574\uC640 \uC774\uB2EC, \uC624\uB298 \uD558\uB8E8\uC758 \uD310\uB2E8\uAE4C\uC9C0 \uC740\uADFC\uD788 \uAE30\uC6B8\uC5EC\uC694.${next ? ` \uB2E4\uC74C 10\uB144\uC740 ${next.ganzhi}(${godPlain(next.stemGod)}) \uD070 \uC6B4\uC774\uB77C \uADF8\uB54C\uB294 '${godPlain(next.stemGod)}' \uCABD \uACB0\uC774 \uC0B6\uC758 \uC911\uC2EC\uC73C\uB85C \uC62C\uB77C\uC640\uC694.` : ""} \uC774 \uD070 \uD2C0 \uC704\uC5D0\uC11C \uC62C\uD574\uC640 \uC774\uB2EC, \uADF8\uB9AC\uACE0 \uC624\uB298 \uD558\uB8E8\uAC00 \uC6C0\uC9C1\uC774\uB294 \uAC70\uC608\uC694.` : `\uCD9C\uC0DD\uC2DC\uAC04\uAE4C\uC9C0 \uB123\uC73C\uBA74 \uD0DC\uC5B4\uB09C \uB2EC\uC758 \uACB0\uB300\uB85C 10\uB144 \uB2E8\uC704 \uD070 \uC6B4\uC774 \uC5F4\uB824\uC694. \uC9C0\uAE08\uC740 \uB098\uB97C \uB73B\uD558\uB294 \uAE00\uC790 ${sd.stem}(${elLab4(sd.dayElement)})\uC5D0\uAC8C \uC62C\uD574\uC640 \uC774\uB2EC\uC758 \uAE30\uC6B4\uC774 \uC5B4\uB5BB\uAC8C \uB2FF\uB294\uC9C0\uBD80\uD130 \uD480\uACE0 \uC788\uC5B4\uC694.`)}
     ${close}`;
   }
   function meYear(app2) {
@@ -20654,7 +20588,7 @@
     <p class="sub">\uB098 \xD7 ${es6(b2.name)} \xB7 ${es6(voice.nickname)}</p>
     ${hand2("\uAC19\uC740 \uB9D0\uB3C4 \uC774 \uC0AC\uC774\uC5D0\uC120 \uC774\uB807\uAC8C \uB4E4\uB824\uC694")}
     ${block("\uB0B4\uAC00 \uBCF4\uB294 \uAC83", p2(lens.myLens))}
-    ${block(`${b2.name}${josaPart4(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uAC83`, p2(lens.theirLens))}
+    ${block(`${b2.name}${josaPart3(b2.name, "\uC774", "\uAC00")} \uBCF4\uB294 \uAC83`, p2(lens.theirLens))}
     ${block("\uD1B5\uC5ED\uD558\uBA74", v2(lens.translated, "lg"), "background:#fef3c7")}
     ${lens.experiment ? block("\uD55C \uBC88 \uD574\uBCFC \uC2E4\uD5D8", p2(lens.experiment), "background:#dcfce7") : ""}
     ${((_a = day == null ? void 0 : day.talk) == null ? void 0 : _a.mood) ? block("\uC624\uB298 \uC774 \uC0AC\uC774 \uACF5\uAE30", p2(day.talk.mood)) : ""}
@@ -23883,7 +23817,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "18.0.0",
+    version: "18.1.0",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,
