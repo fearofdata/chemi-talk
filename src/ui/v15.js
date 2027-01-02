@@ -1,5 +1,21 @@
 /**
- * chemi-talk v18.2.0 — 케미 두 사람 사주 비교를 B안 「노드 연결 보드」로 통일
+ * chemi-talk v18.3.0 — '나' 탭 사주 풀이를 1안 「밝은 벤토 해독기」로 교체
+ *   (reports/chemi-talk-myeongri-decoder-mockups/1_decoder_light.png · 사용자 선택 "1번으로")
+ *
+ *  · v18.3.0 — '나' 탭 사주 풀이(sajuDecoderCardHtml):
+ *    · 헤더 `사주 풀이 · 한눈에 해독` + 부제 `한자 8글자를 자연 이미지와 일상 말로 풀었어요` + 일주 필(정유)
+ *    · ① 내 8글자 = 인생 시간표 4칸: 때·말년 / ★ 날·나(네온 라임 #BFFF00 + #0A0A0A 보더) / 달·일 / 해·배경
+ *      × 천간(겉모습) · 지지(속마음) — 칸마다 오행 색 소프트 카드 · 자연 이미지 · 한글+한자 · 일상 말(나·촛불 등)
+ *    · ② 오행 순환(다크 #0B0D10 카드): SVG 5기운 순환 링(엔진 개수 · 가장 많은 기운 글로우 · 0은 점선 원
+ *      · 가장 강한 생(키움) 연결 라임 아크) + 라임 필 + 동적 제목 한 줄 + 비어 있는 기운 한 줄 풀이
+ *    · ③ 내 사주 속 핵심 관계 (한자 번역): 合 합(블랙+라임) · 沖 충(#FFE4E9/#BE123C) · 刑·害·破(#FEF3C7/#B45309)
+ *      + `사(🐍) + 유(💎) = 자석처럼 붙음` + 기둥 태그 + 1~2문장 일상 풀이 · 관계 0건이면 무난 안내 카드
+ *    · ④ 신강(身强)·신약(身弱)·중화(中和) = 내 배터리 잔량: 주도형/유연형/균형형 점수 필 + 내 편/힘 쓰는 편 2칸 막대
+ *    · 해독표·문구는 src/content/myeongriDecoder.js · 값은 전부 sajuDetail 엔진 계산값 (하드코딩 0)
+ *    · 케미 두 사람 기둥(v182PillarTile)에도 날(천간·지지) 자연 이미지 + 뜻(`🕯️ 정(丁) 촛불` · `💎 유(酉) 보석·칼`) 추가
+ *
+ *  · v18.2.0 — 케미 두 사람 사주 비교를 B안 「노드 연결 보드」로 통일
+ *    (아래 v18.1.0 '나' 탭 사주 풀이는 v18.3.0 해독기로 교체됨 · 토큰은 v182 보드가 그대로 사용)
  *
  *  · v18.2.0 — 케미 상세 시트(상황별 케미 6종 `왜 이런지`)와 케미 탭 기본 궁합 `사주 풀이`의
  *    두 사람 사주 비교 블록을 v18.1.0 '나' 탭에서 검증된 B안 「노드 연결 보드」 토큰으로 통일한다(pairNodeBoardHtml):
@@ -69,6 +85,9 @@ import { todaySelfStory, todaySelfDetailDeck, todayHook } from '../core/todayHub
 import { themeFortunes, monthTops, situationPrescriptions, situationCombo, lifeReports, themeDetail, situationDetail } from '../core/diversity.js';
 import { THEME_BASIS_NOTE, MONTH_TOP_LABEL, LIFE_META, SIT_COMBO_TAG } from '../content/diversity.js';
 import { STEM_IMAGE, BRANCH_IMAGE, RELATION_PLAIN } from '../content/sajuReport.js';
+import {
+  stemDecode, branchDecode, elementCycleDecode, relationDecode, strengthMeterDecode, EL_ORDER, EL_NAME,
+} from '../content/myeongriDecoder.js';
 import { salLabel } from '../content/sajuAdvanced.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
 import { RELATIONS, relationOf, relationSelectHtml } from '../content/relation.js';
@@ -1015,115 +1034,184 @@ function daeunCardHtml(sd) {
    모든 값은 사주 엔진(sajuDetail) 계산값으로만 동적 렌더링된다. */
 const V181_EL_DOT = { 목: '#65A30D', 화: '#F43F5E', 토: '#F59E0B', 금: '#64748B', 수: '#3B82F6' };
 const V181_EL_DOT_CLASS = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
-const V181_REL_GOOD = ['육합', '삼합', '반합', '합'];
-const V181_STRENGTH_TITLE = { strong: '내 힘 주도형 (신강)', weak: '내 힘 유연형 (신약)', neutral: '내 힘 균형형' };
+/* ── v18.3.0 — 1안 · 밝은 벤토 해독기 (reports/chemi-talk-myeongri-decoder-mockups/1_decoder_light.png)
+   · 헤더: `사주 풀이 · 한눈에 해독` + 부제 `한자 8글자를 자연 이미지와 일상 말로 풀었어요` + 일주 필(정유)
+   · ① 내 8글자 = 인생 시간표 4칸: 때·말년 / ★ 날·나(네온 라임) / 달·일 / 해·배경 × 천간(겉모습) · 지지(속마음)
+     · 칸마다 오행 색 소프트 카드 · 자연 이미지 · 한글+한자 · 일상 말(2~5글자, 날 글자는 `나·촛불`)
+   · ② 오행 순환(다크 카드): SVG 다섯 기운 순환 링(엔진 개수 · 가장 많은 기운 글로우 · 0은 점선 · 가장 강한 생 연결 라임 아크)
+     + 라임 필 + 동적 제목 한 줄 + 비어 있는 기운 한 줄 풀이
+   · ③ 내 사주 속 핵심 관계(한자 번역): 관계마다 合/沖/刑/害/破 배지 + `사(🐍) + 유(💎) = 자석처럼 붙음` + 기둥 태그 + 1~2문장 풀이
+   · ④ 신강(身强)·신약(身弱)·중화(中和) = 내 배터리 잔량: 주도형/유연형/균형형 점수 필 + 2칸 비율 막대
+   모든 값은 sajuDetail 엔진 계산값만 쓴다 (하드코딩 0). */
+const V183_COLS = [
+  { key: 'hour', head: '때·말년' },
+  { key: 'day', head: '★ 날·나', me: true },
+  { key: 'month', head: '달·일' },
+  { key: 'year', head: '해·배경' },
+];
+const V183_EL_CLASS = { 목: 'wood', 화: 'fire', 토: 'earth', 금: 'metal', 수: 'water' };
+const V183_RING = {
+  목: { fill: '#064E3B', stroke: '#34D399', name: '#FFFFFF', cnt: '#6EE7B7' },
+  화: { fill: '#881337', stroke: '#FF4D6D', name: '#FFFFFF', cnt: '#FDA4AF' },
+  토: { fill: '#78350F', stroke: '#F59E0B', name: '#FFFFFF', cnt: '#FCD34D' },
+  금: { fill: '#334155', stroke: '#CBD5E1', name: '#FFFFFF', cnt: '#E2E8F0' },
+  수: { fill: '#0C4A6E', stroke: '#38BDF8', name: '#FFFFFF', cnt: '#7DD3FC' },
+};
 
-function firstSentenceOf(text) {
-  const s = String(text || '').trim();
-  const m = s.match(/^[^.?!]+[.?!]/);
-  return m ? m[0] : s;
+/** ① 8글자 해독 매트릭스 한 칸 — 오행 색 카드 · 자연 이미지 · 한글+한자 · 일상 말 */
+function v183CellHtml(kind, col, p) {
+  const isMe = col.me ? ' me' : '';
+  if (!p) {
+    return `<div class="v183-cell is-empty${isMe}" data-v183cell="${col.key}-${kind}">
+      <span class="v183-ico" aria-hidden="true">❔</span><span class="v183-ch">?</span><span class="v183-mean">시간 모름</span>
+    </div>`;
+  }
+  const isStem = kind === 'stem';
+  const glyph = isStem ? p.stem : p.branch;
+  const el = isStem ? p.stemElement : p.branchElement;
+  const dec = isStem ? stemDecode(glyph, Boolean(col.me)) : branchDecode(glyph);
+  const hanja = (isStem ? p.stemHanja : p.branchHanja) || dec.hanja;
+  return `<div class="v183-cell c-${V183_EL_CLASS[el] || 'earth'}${isMe}" data-v183cell="${col.key}-${kind}" data-el="${es(el)}" data-glyph="${es(glyph)}" data-ico="${es(dec.icon)}">
+      <span class="v183-ico" aria-hidden="true">${es(dec.icon)}</span>
+      <span class="v183-ch">${es(glyph)}${hanja ? `<small>${es(hanja)}</small>` : ''}</span>
+      <span class="v183-mean">${es(dec.mean)}</span>
+    </div>`;
 }
 
-function sajuPuriCardHtml(sd, st, nickname = '') {
-  const order = ['hour', 'day', 'month', 'year'];
-  const idxOfKey = { hour: 0, day: 1, month: 2, year: 3 };
+/** ② 오행 순환 SVG 링 — 다섯 기운 노드(개수) · 가장 많은 기운 글로우 · 0은 점선 · 가장 강한 생(키움) 연결 라임 아크 */
+function v183RingSvg(cyc) {
+  const cx = 58;
+  const cy = 56;
+  const R = 35;
+  const pt = (deg, r = R) => {
+    const rad = (deg * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  };
+  let arcs = '';
+  if (cyc.link) {
+    const i = Math.max(0, EL_ORDER.indexOf(cyc.link.from));
+    /* 노드 중심에서 중심까지 그어 두면, 노드 바깥으로 드러나는 호가 가장 길다 */
+    const a1 = -90 + 72 * i;
+    const a2 = -90 + 72 * (i + 1);
+    const [x1, y1] = pt(a1);
+    const [x2, y2] = pt(a2);
+    const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    arcs = `<path class="v183-arc-glow" d="${d}" fill="none" stroke="#BFFF00" stroke-opacity=".26" stroke-width="6.5" stroke-linecap="round"/>`
+      + `<path class="v183-arc" data-v183link="${cyc.link.from}>${cyc.link.to}" d="${d}" fill="none" stroke="#BFFF00" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  const nodes = EL_ORDER.map((e, i) => {
+    const [x, y] = pt(-90 + 72 * i);
+    const c = V183_RING[e];
+    const n = cyc.counts[e];
+    const zero = n === 0;
+    const dom = cyc.dominant.includes(e);
+    const r = dom ? 15 : zero ? 11 : 12.5;
+    const halo = dom ? `<circle class="v183-halo" r="${r + 4}" fill="none" stroke="${c.stroke}" stroke-opacity=".32" stroke-width="3"/>` : '';
+    const ring = zero
+      ? `<circle r="${r}" fill="#1E293B" stroke="${c.stroke}" stroke-opacity=".6" stroke-width="1" stroke-dasharray="2 2"/>`
+      : `<circle r="${r}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="${dom ? 2 : 1.5}"/>`;
+    return `<g class="v183-node${dom ? ' is-dom' : ''}${zero ? ' is-zero' : ''}" data-v183node="${e}" data-n="${n}" data-dom="${dom ? '1' : '0'}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+      ${halo}${ring}
+      <text y="${dom ? -1.5 : -1}" fill="${zero ? '#94A3B8' : c.name}" font-size="${dom ? 8.5 : 8}" font-weight="800" text-anchor="middle">${EL_NAME[e]}</text>
+      <text y="${dom ? 9 : 8}" fill="${c.cnt}" fill-opacity="${zero ? '.85' : '1'}" font-size="${dom ? 9 : 8}" font-weight="900" text-anchor="middle">${n}</text>
+    </g>`;
+  }).join('');
+  return `<svg class="v183-ring" viewBox="0 0 116 110" width="112" height="106" aria-hidden="true">
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      ${arcs}
+      ${nodes}
+      <text x="${cx}" y="59" fill="rgba(255,255,255,0.5)" font-size="7.5" font-weight="700" text-anchor="middle">생(키움)</text>
+    </svg>`;
+}
+
+/** '나' 탭 사주 풀이 — 1안 · 밝은 벤토 해독기 (사주 풀이 · 한눈에 해독) */
+function sajuDecoderCardHtml(sd, st) {
   const byKey = Object.fromEntries((sd.pillars || []).map((p) => [p.key, p]));
   const day = byKey.day || (sd.pillars || []).find((p) => p.isDay) || {};
+  const dayBadge = `${day.stem || ''}${day.branch || ''}`;
 
-  /* 1) 헤더 우측 필 — 일간(날 기둥 두 글자) · 별칭 (엔진 값) */
-  const dayName = `${day.stem || ''}${day.branch || ''}`;
-  const badgeText = [dayName, String(nickname || '').trim()].filter(Boolean).join(' · ');
+  /* ① 8글자 해독 매트릭스 */
+  const heads = V183_COLS.map((c) => `<div class="v183-phead${c.me ? ' me' : ''}">${es(c.head)}</div>`).join('');
+  const stemRow = V183_COLS.map((c) => v183CellHtml('stem', c, byKey[c.key])).join('');
+  const branchRow = V183_COLS.map((c) => v183CellHtml('branch', c, byKey[c.key])).join('');
 
-  /* 2) 4기둥 스트립 — 위 천간(겉기운) · 아래 지지(속기운), 오행 도트 2개, `날 · 나` 기둥만 네온 라임 */
-  const cols = order.map((k) => {
-    const p = byKey[k];
-    const isMe = k === 'day';
-    const lbl = isMe ? '날 · 나' : PILLAR_SHORT[k];
-    if (!p) {
-      return `<div class="v181-pillar is-empty${isMe ? ' me' : ''}" data-v181pillar="${k}" data-col="${k}">
-        <div class="v181-p-lbl">${es(lbl)}</div>
-        <div class="v181-dots"><span class="v181-dot is-empty"></span><span class="v181-dot is-empty"></span></div>
-        <div class="v181-p-top">?</div>
-        <div class="v181-p-bot">?</div>
-        <div class="v181-p-empty">시간 미입력</div>
-      </div>`;
-    }
-    const sEl = p.stemElement || '토';
-    const bEl = p.branchElement || '토';
-    return `<div class="v181-pillar${isMe ? ' me' : ''}" data-v181pillar="${k}" data-col="${k}">
-        <div class="v181-p-lbl">${es(lbl)}</div>
-        <div class="v181-dots"><span class="v181-dot d-${V181_EL_DOT_CLASS[sEl] || 'earth'}" data-v181dot="stem" data-el="${es(sEl)}" style="background:${V181_EL_DOT[sEl] || '#64748B'}"></span><span class="v181-dot d-${V181_EL_DOT_CLASS[bEl] || 'earth'}" data-v181dot="branch" data-el="${es(bEl)}" style="background:${V181_EL_DOT[bEl] || '#64748B'}"></span></div>
-        <div class="v181-p-top">${es(p.stem)}${p.stemHanja ? `<span class="hj">${es(p.stemHanja)}</span>` : ''}</div>
-        <div class="v181-p-bot">${es(p.branch)}${p.branchHanja ? `<span class="hj">${es(p.branchHanja)}</span>` : ''}</div>
-      </div>`;
-  }).join('');
+  /* ② 오행 순환 — 엔진 elementCount(sd.bars) */
+  const counts = {};
+  EL_ORDER.forEach((e) => {
+    const bar = (sd.bars || []).find((b) => b.e === e);
+    counts[e] = Number(bar?.n) || 0;
+  });
+  const cyc = elementCycleDecode(counts, { preferEl: sd.weak?.e || '' });
 
-  /* 3) 직관 노드 연결 보드 — 지지(속기운) 관계 쌍마다 1행. 곡선 SVG 아크는 쓰지 않는다 */
+  /* ③ 핵심 관계 해독 — 엔진 relations (지지·천간 모두) */
   const keyByLabel = Object.fromEntries(Object.entries(PILLAR_LABEL).map(([k, v]) => [v, k]));
-  const relRows = (sd.relations || [])
-    .filter((r) => r.kind === '지지' && keyByLabel[r.a] && keyByLabel[r.b])
-    .map((r) => {
-      const ka = keyByLabel[r.a];
-      const kb = keyByLabel[r.b];
-      const [left, right] = idxOfKey[ka] <= idxOfKey[kb] ? [ka, kb] : [kb, ka];
-      const tone = V181_REL_GOOD.includes(r.type) ? 'ok' : (r.type === '충' ? 'warn' : 'mid');
-      const word = tone === 'ok' ? '같은 방향' : (tone === 'warn' ? '부딪힘' : '어긋남');
-      const nodeOf = (key) => `<div class="v181-node${key === 'day' ? ' me' : ''}" data-v181node="${key}">${es(PILLAR_SHORT[key])} · ${es((byKey[key] || {}).branch || '')}</div>`;
-      return `<div class="v181-conn" data-v181rel="${es(r.type)}" data-tone="${tone}" data-from="${left}" data-to="${right}">
-        ${nodeOf(left)}
-        <div class="v181-linewrap"><span class="v181-line ${tone}"></span><span class="v181-mid-pill mp-${tone}">${word}</span></div>
-        ${nodeOf(right)}
-      </div>`;
-    }).join('');
-  const board = relRows
-    ? `<div class="v181-board" data-v181board>${relRows}</div>`
-    : '<div class="v181-empty" data-v181empty>크게 맞부딪히거나 어긋나는 글자가 없는 고른 사주예요.</div>';
+  const relCards = [];
+  (sd.relations || []).forEach((r) => {
+    const ka = keyByLabel[r.a];
+    const kb = keyByLabel[r.b];
+    if (!ka || !kb) return;
+    const isStem = r.kind === '천간';
+    const pa = byKey[ka] || {};
+    const pb = byKey[kb] || {};
+    const gA = isStem ? pa.stem : pa.branch;
+    const gB = isStem ? pb.stem : pb.branch;
+    const eA = isStem ? pa.stemElement : pa.branchElement;
+    const eB = isStem ? pb.stemElement : pb.branchElement;
+    const iA = isStem ? stemDecode(gA).icon : branchDecode(gA).icon;
+    const iB = isStem ? stemDecode(gB).icon : branchDecode(gB).icon;
+    const dec = relationDecode(r.type, { glyph: gA, icon: iA, el: eA }, { glyph: gB, icon: iB, el: eB });
+    if (!dec) return;
+    const tag = `${isStem ? '겉모습 ' : ''}${PILLAR_SHORT[ka]}·${PILLAR_SHORT[kb]}`;
+    relCards.push(`<div class="v183-rel" data-v183rel="${es(r.type)}" data-kind="${es(r.kind)}" data-tone="${dec.tone}">
+        <div class="v183-rel-badge b-${dec.tone}"><span class="hj">${es(dec.hanja)}</span><span class="ko">${es(dec.ko)}</span></div>
+        <div class="v183-rel-body">
+          <div class="v183-rel-head"><span class="v183-rel-line">${es(dec.headline)}</span><span class="v183-rel-tag">${es(tag)}</span></div>
+          <div class="v183-rel-desc">${es(dec.desc)}</div>
+        </div>
+      </div>`);
+  });
+  const relBody = relCards.length
+    ? relCards.join('')
+    : `<div class="v183-rel-empty" data-v183relempty><b>뚜렷한 충돌 없이 무난한 조합이에요</b><span>글자끼리 크게 부딪히거나 얽히는 데가 없어, 마음 편히 쓸 수 있는 사주예요.</span></div>`;
 
-  /* 4) 다크 미니 링 — 내 힘 강도 (엔진 strength.key·score + 핵심 한 줄) */
-  const sInfo = sd.strength || {};
-  const rawScore = sInfo.score != null && Number.isFinite(Number(sInfo.score)) ? Number(sInfo.score) : Number(sInfo.innerPct);
-  const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawScore) ? rawScore : 50)));
-  const strTitle = V181_STRENGTH_TITLE[sInfo.key] || '내 힘 균형형';
-  const strLine = firstSentenceOf(sInfo.desc || sInfo.plain || '');
-  const ring = `<div class="v181-power" data-v181strength data-key="${es(sInfo.key || '')}" data-score="${score}">
-      <div class="v181-ring" data-v181ring style="background: conic-gradient(#BFFF00 0 ${score}%, rgba(255,255,255,.15) ${score}% 100%)"><div class="v181-ring-in"><span>${score}</span></div></div>
-      <div class="v181-power-txt">
-        <h4>${es(strTitle)}</h4>
-        ${strLine ? `<p>${es(strLine)}</p>` : ''}
+  /* ④ 신강(身强)·신약(身弱)·중화(中和) = 내 배터리 잔량 */
+  const meter = strengthMeterDecode(sd.strength || {}, counts, sd.dayElement || '목');
+
+  return `<section class="v17-card v183-saju" data-v17saju data-v183saju>
+    <div class="v183-head">
+      <div class="v183-head-tx">
+        <div class="v183-title">사주 풀이 · 한눈에 해독</div>
+        <div class="v183-sub">한자 8글자를 자연 이미지와 일상 말로 풀었어요</div>
       </div>
-    </div>`;
-
-  /* 5) 핵심 요약 칩 — 기운 강함 · 비어 있음(또는 적음) · 잘 맞는 방향 (엔진 값) */
-  const bars = sd.bars || [];
-  const counts = bars.map((b) => Number(b.n) || 0);
-  const maxN = counts.length ? Math.max(...counts) : 0;
-  const minN = counts.length ? Math.min(...counts) : 0;
-  const strongBars = bars.filter((b) => (Number(b.n) || 0) === maxN && maxN > 0);
-  const zeroBars = bars.filter((b) => (Number(b.n) || 0) === 0);
-  const weakBars = zeroBars.length ? zeroBars : bars.filter((b) => (Number(b.n) || 0) === minN);
-  const namesOf = (arr) => arr.map((b) => b.label).join('·');
-  const fitBits = String(sd.geukguk?.fit || '').split(' · ').map((x) => x.trim()).filter(Boolean);
-  const tips = [];
-  if (strongBars.length) tips.push(`<span class="v181-tip" data-v181tip="strong">✓ ${es(namesOf(strongBars))} 기운 ${maxN >= 2 ? '강함' : '가장 많음'} (${maxN}개)</span>`);
-  if (weakBars.length) tips.push(`<span class="v181-tip" data-v181tip="weak">○ ${es(namesOf(weakBars))} ${zeroBars.length ? '비어 있음' : `기운 적음 (${minN}개)`}</span>`);
-  if (fitBits.length) tips.push(`<span class="v181-tip" data-v181tip="fit">→ ${es(fitBits[0])}</span>`);
-  const tipsHtml = tips.length ? `<div class="v181-tips" data-v181tips>${tips.join('')}</div>` : '';
-
-  return `<section class="v17-card v181-saju" data-v17saju data-v181saju>
-    <div class="v17-sec-head">
-      <div class="v17-sec-title">사주 풀이</div>
-      ${badgeText ? `<span class="v181-badge" data-v181badge>${es(badgeText)}</span>` : ''}
+      ${dayBadge ? `<span class="v183-badge" data-v183badge>${es(dayBadge)}</span>` : ''}
     </div>
-    <p class="v173-hint" data-v173hint>천간 (위 글자·겉기운) · 지지 (아래 글자·속기운)</p>
-    <div class="v181-strip" data-v181strip>
-      <div class="v181-strip-label"><span>위: 천간(겉기운)</span><span>아래: 지지(속기운)</span></div>
-      <div class="v181-strip-row">${cols}</div>
+    <div class="v183-sechead">
+      <span class="v183-sectitle">① 내 8글자 = 인생 시간표 4칸</span>
+      <span class="v183-secsub">오른쪽(어릴 때) → 왼쪽(말년)</span>
     </div>
-    <div class="v181-map-title">속기운끼리 주고받는 힘 <span>직관 연결선</span></div>
-    ${board}
-    ${ring}
-    ${tipsHtml}
-    <p class="v17-note v17-mt v181-note">계산 기준 · ${es(calcBasis(st))}</p>
+    <div class="v183-matrix" data-v183matrix>
+      <div class="v183-mhead"></div>${heads}
+      <div class="v183-rowlbl">천간<br><span>겉모습</span></div>${stemRow}
+      <div class="v183-rowlbl">지지<br><span>속마음</span></div>${branchRow}
+    </div>
+    <div class="v183-cycle" data-v183cycle data-link="${cyc.link ? `${cyc.link.from}>${cyc.link.to}` : ''}" data-dominant="${cyc.dominant.join(',')}" data-zero="${cyc.zero.join(',')}">
+      ${v183RingSvg(cyc)}
+      <div class="v183-cycle-tx">
+        <span class="v183-cycle-badge">② 오행 순환</span>
+        <div class="v183-cycle-head" data-v183cyclehead>${es(cyc.headline)}</div>
+        <div class="v183-cycle-take" data-v183cycletake>${es(cyc.takeaway)}</div>
+      </div>
+    </div>
+    <div class="v183-relsec" data-v183relsec>
+      <div class="v183-sechead"><span class="v183-sectitle">③ 내 사주 속 핵심 관계 (한자 번역)</span></div>
+      <div class="v183-rels" data-v183rels>${relBody}</div>
+    </div>
+    <div class="v183-bal" data-v183balance data-key="${es(meter.key)}" data-score="${meter.score}">
+      <div class="v183-bal-head"><span class="v183-bal-title">${es(meter.heading)}</span><span class="v183-bal-badge">${es(meter.badge)}</span></div>
+      <div class="v183-bal-track"><i class="v183-bal-help" style="width:${meter.helpPct}%"></i><i class="v183-bal-drain" style="width:${meter.drainPct}%"></i></div>
+      <div class="v183-bal-lbls"><span class="v183-bal-helpl">${es(meter.helpLabel)}</span><span class="v183-bal-drainl">${es(meter.drainLabel)}</span></div>
+    </div>
+    <p class="v17-note v17-mt v183-note">계산 기준 · ${es(calcBasis(st))}</p>
   </section>`;
 }
 
@@ -1174,8 +1262,8 @@ function v182PillarTile(who, lbl, p, isMe) {
         <span class="v182-dot d-${V181_EL_DOT_CLASS[sEl] || 'earth'}" data-v182dot="stem" data-el="${es(sEl)}" style="background:${V181_EL_DOT[sEl] || '#64748B'}"></span>
         <span class="v182-dot d-${V181_EL_DOT_CLASS[bEl] || 'earth'}" data-v182dot="branch" data-el="${es(bEl)}" style="background:${V181_EL_DOT[bEl] || '#64748B'}"></span>
       </div>
-      <div class="v182-p-top">${es(stem)}${stemHj ? `<span class="hj">${es(stemHj)}</span>` : ''}</div>
-      <div class="v182-p-bot">${es(branch)}${branchHj ? `<span class="hj">${es(branchHj)}</span>` : ''}</div>
+      <div class="v182-p-top"><span class="v182-p-ico" aria-hidden="true">${es(stemDecode(stem).icon)}</span><span class="v182-p-ch">${es(stem)}${stemHj ? `<span class="hj">${es(stemHj)}</span>` : ''}</span><span class="v182-p-mean" data-v182mean="stem">${es(stemDecode(stem).core)}</span></div>
+      <div class="v182-p-bot"><span class="v182-p-ico" aria-hidden="true">${es(branchDecode(branch).icon)}</span><span class="v182-p-ch">${es(branch)}${branchHj ? `<span class="hj">${es(branchHj)}</span>` : ''}</span><span class="v182-p-mean" data-v182mean="branch">${es(branchDecode(branch).mean)}</span></div>
     </div>`;
 }
 
@@ -1361,7 +1449,7 @@ function meView(app) {
 
   const daeunCard = daeunCardHtml(sd);
 
-  const sajuCard = sajuPuriCardHtml(sd, st, r.character?.nickname || '');
+  const sajuCard = sajuDecoderCardHtml(sd, st);
 
   /* v17.1.0 — 주제별 인생 리포트 4종 */
   const reps = lifeReports(app);
