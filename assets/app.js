@@ -9574,7 +9574,7 @@
       return null;
     }
   }
-  var APP_VERSION = "18.1.0";
+  var APP_VERSION = "18.2.0";
   var INVITE_TAG = "ic1.";
   var INVITE_KEY = "chemi-talk/invite/v1";
   function xorBytes(bytes, key) {
@@ -18523,22 +18523,6 @@
       ${pillarSide(right.title, right)}
     </div>`;
   }
-  function meSideOf(me2, title = "\uB098") {
-    const m2 = me2 || {};
-    return {
-      title,
-      stem: { ch: m2.dayStem || "", el: elLab3(m2.dayElement), hanja: stemHanjaOf(m2.dayStem) },
-      branch: { ch: m2.dayBranch || "", el: elLab3(m2.dayBranchElement), hanja: branchHanjaOf(m2.dayBranch) }
-    };
-  }
-  var otherSideOf = (p3, title) => {
-    const q3 = p3 || {};
-    return {
-      title,
-      stem: { ch: q3.dayStem || "", el: elLab3(q3.dayElement), hanja: stemHanjaOf(q3.dayStem) },
-      branch: { ch: q3.dayBranch || "", el: elLab3(q3.dayBranchElement), hanja: branchHanjaOf(q3.dayBranch) }
-    };
-  };
   var V15_TABS = [["me", "\uB098"], ["today", "\uC624\uB298"], ["chemi", "\uCF00\uBBF8"]];
   var mdw = (date) => `${date.getMonth() + 1}.${date.getDate()} ${WEEK[date.getDay()]}`;
   var hl = (text) => es5(text).replace(/\{\{([\s\S]+?)\}\}/g, "<em>$1</em>");
@@ -19363,6 +19347,106 @@
     <p class="v17-note v17-mt v181-note">\uACC4\uC0B0 \uAE30\uC900 \xB7 ${es5(calcBasis(st2))}</p>
   </section>`;
   }
+  var V182_STEM_TONE = { \uD569: ["ok", "\uB04C\uC5B4\uB2F9\uAE40"], \uCDA9: ["warn", "\uBD80\uB52A\uD798"], \uBB34\uAD00: ["calm", "\uBB34\uB09C"] };
+  var V182_BR_TONE = {
+    \uC721\uD569: ["ok", "\uB04C\uC5B4\uB2F9\uAE40"],
+    \uC0BC\uD569: ["ok", "\uD55C \uBC29\uD5A5"],
+    \uBC18\uD569: ["ok", "\uAC19\uC740 \uBC29\uD5A5"],
+    \uD569: ["ok", "\uD569"],
+    \uCDA9: ["warn", "\uBD80\uB52A\uD798"],
+    \uD615: ["mid", "\uC5B4\uAE0B\uB0A8"],
+    \uD30C: ["mid", "\uC5B4\uAE0B\uB0A8"],
+    \uD574: ["mid", "\uC5B4\uAE0B\uB0A8"],
+    \uBB34\uAD00: ["calm", "\uBB34\uB09C"]
+  };
+  function pairStemTone(rel) {
+    return V182_STEM_TONE[rel] || V182_STEM_TONE["\uBB34\uAD00"];
+  }
+  function pairBranchTone(rel) {
+    return V182_BR_TONE[rel] || V182_BR_TONE["\uBB34\uAD00"];
+  }
+  function pairElementTone(elRel) {
+    const t2 = (elRel == null ? void 0 : elRel.type) || "\uBE44";
+    const dir = (elRel == null ? void 0 : elRel.direction) || "";
+    if (t2 === "\uC0DD") return ["ok", dir === "theirsToMine" ? "\uB098\uB97C \uC0B4\uB824\uC90C" : "\uB0B4\uAC00 \uC0B4\uB824\uC90C"];
+    if (t2 === "\uADF9") return ["warn", dir === "theirsToMine" ? "\uB098\uB97C \uB204\uB984" : "\uB0B4\uAC00 \uB204\uB984"];
+    if (t2 === "\uBE44") return ["calm", "\uAC19\uC740 \uAE30\uC6B4"];
+    return ["calm", "\uBB34\uB09C"];
+  }
+  function v182PillarTile(who, lbl, p3, isMe) {
+    const q3 = p3 || {};
+    const sEl = q3.dayElement || "\uD1A0";
+    const bEl = q3.dayBranchElement || "\uD1A0";
+    const stem = q3.dayStem || "";
+    const branch = q3.dayBranch || "";
+    const stemHj = stemHanjaOf(stem);
+    const branchHj = branchHanjaOf(branch);
+    return `<div class="v182-pillar${isMe ? " me" : ""}" data-v182pillar="${who}">
+      <div class="v182-p-lbl">${es5(lbl)}</div>
+      <div class="v182-dots">
+        <span class="v182-dot d-${V181_EL_DOT_CLASS[sEl] || "earth"}" data-v182dot="stem" data-el="${es5(sEl)}" style="background:${V181_EL_DOT[sEl] || "#64748B"}"></span>
+        <span class="v182-dot d-${V181_EL_DOT_CLASS[bEl] || "earth"}" data-v182dot="branch" data-el="${es5(bEl)}" style="background:${V181_EL_DOT[bEl] || "#64748B"}"></span>
+      </div>
+      <div class="v182-p-top">${es5(stem)}${stemHj ? `<span class="hj">${es5(stemHj)}</span>` : ""}</div>
+      <div class="v182-p-bot">${es5(branch)}${branchHj ? `<span class="hj">${es5(branchHj)}</span>` : ""}</div>
+    </div>`;
+  }
+  function pairNodeBoardHtml(me2, other, pair2, opts = {}) {
+    var _a;
+    const a2 = me2 || {};
+    const b2 = other || {};
+    const p3 = pair2 || {};
+    const otherName = String(b2.name || "").trim() || "\uC0C1\uB300";
+    const meEl = elLab3(a2.dayElement);
+    const otherEl = elLab3(b2.dayElement);
+    const meBrEl = elLab3(a2.dayBranchElement);
+    const otherBrEl = elLab3(b2.dayBranchElement);
+    const stemRel = p3.stemRelation || "\uBB34\uAD00";
+    const brRel = p3.branchRelation || "\uBB34\uAD00";
+    const elRel = p3.elementRelation || { type: "\uBE44", direction: "same" };
+    const [stemTone, stemWord] = pairStemTone(stemRel);
+    const [brTone, brWord] = pairBranchTone(brRel);
+    const [elToneCls, elWord] = pairElementTone(elRel);
+    const nodeOf = (who, name, val, isMe) => `<div class="v182-node${isMe ? " me" : ""}" data-v182node="${who}"><span class="v182-who">${es5(name)}</span> \xB7 ${es5(val)}</div>`;
+    const connRow = (kind, leftVal, rightVal, tone, word, rel, extra = "") => `<div class="v182-conn" data-v182conn="${kind}" data-tone="${tone}" data-rel="${es5(rel)}"${extra}>
+      ${nodeOf("me", "\uB098", leftVal, true)}
+      <div class="v182-linewrap"><span class="v182-line ${tone}"></span><span class="v182-mid-pill mp-${tone}">${es5(word)}</span></div>
+      ${nodeOf("other", otherName, rightVal, false)}
+    </div>`;
+    const rows2 = [
+      connRow("stem", `${a2.dayStem || ""}(${meEl})`, `${b2.dayStem || ""}(${otherEl})`, stemTone, stemWord, stemRel),
+      connRow("branch", `${a2.dayBranch || ""}(${meBrEl})`, `${b2.dayBranch || ""}(${otherBrEl})`, brTone, brWord, brRel),
+      connRow("el", meEl, otherEl, elToneCls, elWord, elRel.type || "\uBE44", ` data-dir="${es5(elRel.direction || "none")}"`)
+    ].join("");
+    const combo = situationCombo(p3);
+    const title = SIT_COMBO_TAG[combo] || "";
+    const rawScore = opts.score != null ? Number(opts.score) : Number((_a = p3.todayScore) != null ? _a : p3.score);
+    const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawScore) ? rawScore : Number(p3.score) || 0)));
+    const scoreLabel = opts.scoreLabel || "\uCF00\uBBF8 \uC810\uC218";
+    const elLine = p3.elementLine || elementRelationText(a2.dayElement, b2.dayElement);
+    const brLine = RELATION_PLAIN[brRel] || RELATION_PLAIN["\uBB34\uAD00"] || "";
+    const summary = [elLine, brLine].filter(Boolean).join(" \xB7 ");
+    return `<div class="v182-pair" data-v182pair data-v182ctx="${es5(opts.context || "sheet")}">
+    <p class="v173-hint v182-hint" data-v173hint>\uCC9C\uAC04 (\uC704 \uAE00\uC790\xB7\uAC89\uAE30\uC6B4) \xB7 \uC9C0\uC9C0 (\uC544\uB798 \uAE00\uC790\xB7\uC18D\uAE30\uC6B4)</p>
+    <div class="v182-strip" data-v182strip>
+      <div class="v182-strip-label"><span>\uC704: \uCC9C\uAC04(\uAC89\uAE30\uC6B4)</span><span>\uC544\uB798: \uC9C0\uC9C0(\uC18D\uAE30\uC6B4)</span></div>
+      <div class="v182-strip-row">
+        ${v182PillarTile("me", "\uB098", a2, true)}
+        ${v182PillarTile("other", otherName, b2, false)}
+      </div>
+    </div>
+    <div class="v182-map-title">\uB450 \uC0AC\uB78C \uC0AC\uC774 \uC8FC\uACE0\uBC1B\uB294 \uD798 <span>\uC9C1\uAD00 \uC5F0\uACB0\uC120</span></div>
+    <div class="v182-board" data-v182board>${rows2}</div>
+    <div class="v182-power" data-v182power data-score="${score}" data-combo="${es5(combo)}">
+      <div class="v182-ring" data-v182ring style="background: conic-gradient(#BFFF00 0 ${score}%, rgba(255,255,255,.15) ${score}% 100%)"><div class="v182-ring-in"><span>${score}</span></div></div>
+      <div class="v182-power-txt">
+        <div class="v182-power-k">${es5(scoreLabel)}</div>
+        <h4>${es5(title)}</h4>
+        <p>${es5(summary)}</p>
+      </div>
+    </div>
+  </div>`;
+  }
   function meView(app2) {
     var _a, _b, _c, _d, _e2, _f, _g, _h, _i, _j, _k, _l;
     const r2 = app2.self || {};
@@ -19779,8 +19863,7 @@
   </section>`;
     const sajuCard = `<section class="v17-card" data-v17basesaju>
     <div class="v17-sec-head"><div class="v17-sec-title">\uC0AC\uC8FC \uD480\uC774</div><div class="v17-sec-meta">${es5(pairBadge(pair2).label)} \xB7 ${es5(meName)} \xD7 ${es5(b2.name)}</div></div>
-    <p class="v173-hint" data-v173hint>${es5(PILLAR_HINT)}</p>
-    ${pillarDiagram(meSideOf(a2, "\uB098"), otherSideOf(b2, b2.name), pairBadge(pair2), `${meName}\uC640 ${b2.name}\uC758 \uCC9C\uAC04\xB7\uC9C0\uC9C0 \uAE30\uB465 \uBE44\uAD50`)}
+    ${pairNodeBoardHtml(a2, b2, pair2, { context: "base", score: pair2.score, scoreLabel: "\uAE30\uBCF8 \uAD81\uD569 \uC810\uC218" })}
     <p class="v17-p v17-p-sm v17-mt">${es5(saju.lead)}</p>
     <div class="v17-rows v17-mt">${saju.rows.map(([k2, val]) => row(k2, val)).join("")}</div>
     <div class="v17-sub-k v17-mt">\uB450 \uC0AC\uB78C \uC0AC\uC774</div>
@@ -19940,14 +20023,9 @@
   function sitSheetHtml(app2, person, pair2, sitKey) {
     const s2 = situationDetail(app2, person, pair2, sitKey);
     if (!s2) return "";
-    const me2 = (app2 == null ? void 0 : app2.me) || {};
-    const meEl = elLab3(me2.dayElement);
-    const otherEl = elLab3(person == null ? void 0 : person.dayElement);
-    const badge = pairBadge(pair2);
-    const chipOf = (who, el3) => {
-      const tone = elTone(el3);
-      return `<span class="v173-elchip" data-el="${es5(el3)}" style="--elbg:${tone.bg};--elbd:${tone.bd};--elink:${tone.ink}">${es5(who)} \xB7 ${es5(el3)} \uAE30\uC6B4</span>`;
-    };
+    const me2 = (app2 == null ? void 0 : app2.me) || (pair2 == null ? void 0 : pair2.a) || {};
+    const other = { ...person || (pair2 == null ? void 0 : pair2.b) || {}, name: s2.name };
+    const todayScore2 = Number(s2.todayScore) || Number(pair2 == null ? void 0 : pair2.todayScore) || Number(pair2 == null ? void 0 : pair2.score) || 0;
     return `<h2>${s2.icon} ${es5(s2.title)}</h2>
     <p class="sub">${es5(s2.rel)} \xB7 ${es5(s2.name)}\uB2D8 \xB7 \uC624\uB298\uC758 \uCF00\uBBF8</p>
     <p class="v172-sit-line" data-v172head>${es5(s2.headline)}</p>
@@ -19955,10 +20033,8 @@
     <div class="pd-b" data-v172why>
       <div class="pd-k">\uC65C \uC774\uB7F0\uC9C0</div>
       <p class="pd-p">${es5(s2.why.lead)}</p>
-      <div class="v173-sitviz" data-v173sitviz>
-        ${pillarDiagram(meSideOf(me2, "\uB098"), otherSideOf(person, s2.name), badge, `\uB098\uC640 ${s2.name}\uC758 \uCC9C\uAC04\xB7\uC9C0\uC9C0 \uAE30\uB465 \uBE44\uAD50`)}
-        <div class="v173-elchips">${chipOf("\uB098", meEl)}${chipOf(s2.name, otherEl)}</div>
-        <p class="v173-hint">${es5(PILLAR_HINT)}</p>
+      <div class="v182-sitviz" data-v182viz>
+        ${pairNodeBoardHtml(me2, other, pair2, { context: "sheet", score: todayScore2, scoreLabel: "\uC624\uB298 \uCF00\uBBF8 \uC810\uC218" })}
       </div>
       <div class="v172-why">
         ${s2.why.rows.map((r2) => `<div class="v172-why-row" data-why="${r2.key}">
@@ -23817,7 +23893,7 @@ ${pair2.band.line}
       }
       return { loaded: Boolean(window.Kakao), initialized };
     },
-    version: "18.1.0",
+    version: "18.2.0",
     /* v15 검증용 — 3탭(나·오늘·케미) 상태 */
     v15: () => ({
       tab: app.tab,

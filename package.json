@@ -1,8 +1,8 @@
 {
   "name": "chemi-talk-mvp",
   "private": true,
-  "version": "18.1.0",
-  "description": "SAJU-CHEMI — 3탭(나/오늘/케미) v18.1.0 CD1 벤토 × 키네틱 유지 + 나 탭 사주 풀이 B안 「노드 연결 보드」(4기둥 스트립 · 지지 관계 노드 연결 행 · 다크 미니 링 내 힘 강도 · 핵심 요약 칩)",
+  "version": "18.2.0",
+  "description": "SAJU-CHEMI — 3탭(나/오늘/케미) v18.2.0 CD1 벤토 × 키네틱 유지 + 케미 두 사람 사주 비교를 B안 「노드 연결 보드」로 통일(케미 상세 시트·기본 궁합 사주 풀이 — 두 사람 기둥 스트립 · 노드 연결 행 3개 · 다크 미니 링 케미 점수)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -13,7 +13,7 @@
     "validate:lunar": "node scripts/validate-lunar.mjs",
     "check:dist": "node scripts/check-distribution.mjs",
     "test:tengod": "node scripts/test_tengod_data.mjs",
-    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-why-v1420.mjs && node scripts/test-story-v1421.mjs && node scripts/test-why-v1422.mjs && node scripts/test-close-v1423.mjs && node scripts/test-todaychemi-v1424.mjs && node scripts/test-dedupe-v1425.mjs && node scripts/test-share-v1426.mjs && node scripts/test-share-v1427.mjs && node scripts/test-copy-v1441.mjs && node scripts/test-cache-reset-v1442.mjs && node scripts/test-lucky-v1444.mjs && node scripts/test-today-v1450.mjs && node scripts/test-story-v1460.mjs && node scripts/test-v1510.mjs && node scripts/test-v1511.mjs && node scripts/test-v1520.mjs && node scripts/test-v1710.mjs && node scripts/test-v1720.mjs && node scripts/test-v1730.mjs && node scripts/test-v1740.mjs && node scripts/test-v1741.mjs && node scripts/test-v1800.mjs && node scripts/test-v1810.mjs",
+    "test": "node scripts/test-input-parse.mjs && node scripts/test-pair-daily.mjs && node scripts/test-copy.mjs && node scripts/test-relation.mjs && node scripts/check-hanja.mjs && node scripts/validate-lunar.mjs && node scripts/validate-manseryeok.mjs && node scripts/validate-saju-engine.mjs && node scripts/check-distribution.mjs && node scripts/test_tengod_data.mjs && node scripts/test-qa-v122.mjs && node scripts/test-relation-v14.mjs && node scripts/test-why-v1420.mjs && node scripts/test-story-v1421.mjs && node scripts/test-why-v1422.mjs && node scripts/test-close-v1423.mjs && node scripts/test-todaychemi-v1424.mjs && node scripts/test-dedupe-v1425.mjs && node scripts/test-share-v1426.mjs && node scripts/test-share-v1427.mjs && node scripts/test-copy-v1441.mjs && node scripts/test-cache-reset-v1442.mjs && node scripts/test-lucky-v1444.mjs && node scripts/test-today-v1450.mjs && node scripts/test-story-v1460.mjs && node scripts/test-v1510.mjs && node scripts/test-v1511.mjs && node scripts/test-v1520.mjs && node scripts/test-v1710.mjs && node scripts/test-v1720.mjs && node scripts/test-v1730.mjs && node scripts/test-v1740.mjs && node scripts/test-v1741.mjs && node scripts/test-v1800.mjs && node scripts/test-v1810.mjs && node scripts/test-v1820.mjs",
     "verify": "python3 scripts/verify_app_v120.py",
     "verify:v10": "python3 scripts/verify_app.py",
     "verify:v11": "python3 scripts/verify_app_v11.py",

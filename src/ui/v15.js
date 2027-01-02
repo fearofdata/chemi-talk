@@ -1,5 +1,17 @@
 /**
- * chemi-talk v18.1.0 — '나' 탭 `사주 풀이`를 B안 「노드 연결 보드」로 전면 교체
+ * chemi-talk v18.2.0 — 케미 두 사람 사주 비교를 B안 「노드 연결 보드」로 통일
+ *
+ *  · v18.2.0 — 케미 상세 시트(상황별 케미 6종 `왜 이런지`)와 케미 탭 기본 궁합 `사주 풀이`의
+ *    두 사람 사주 비교 블록을 v18.1.0 '나' 탭에서 검증된 B안 「노드 연결 보드」 토큰으로 통일한다(pairNodeBoardHtml):
+ *    · 두 사람 기둥 스트립(.v182-strip #F1F5F9 · 라운드 18): 좌 `나` 기둥(네온 라임 #BFFF00 + 1.5px #0A0A0A 보더)
+ *      / 우 `상대 이름` 기둥(흰 벤토 + 1px #E2E8F0) · 오행 도트 2개(천간·지지) · 위 천간(겉기운) · 점선 · 아래 지지(속기운) · 한글+한자
+ *    · 직관 노드 연결 행 3개(천간·지지·기운): [나 · 정(불)] ━ [중앙 필] ━ [상대 · 무(흙)]
+ *      · mp-ok(블랙+라임 실선)=끌어당김·합·살려줌 · mp-warn(코랄 점선)=부딪힘·충·누름
+ *      · mp-mid(앰버 점선)=어긋남(형·해·파) · mp-calm(회색 실선)=무난·같은 기운
+ *    · 다크 미니 링 `케미 점수`(.v182-power #0A0A0A · 라운드 18 · 56px conic-gradient(#BFFF00 0 X% …))
+ *      + 관계 결 핵심 타이틀(`서로 살려주는 사주 결` 등) + 한 줄 요약
+ *    · 기존 상세 시트 핵심 항목 보존: 왜 이런지 4행 · 건넬 말+복사 · 피할 말·바로 할 행동 · 닫기 단독 · 직장·동료 톤 분리
+ *    · `천간 (위 글자·겉기운) · 지지 (아래 글자·속기운)` 연라임 칩 1회 유지 · 값은 analyzePair·saju 엔진 계산값만 (하드코딩 0)
  *
  *  · v18.1.0 — 사용자 최종 선택 B안(reports/chemi-talk-saju-puri-mockups/B_node_board.png):
  *    · 헤더: `사주 풀이` + 블랙/네온 라임 필(일간·별칭, 예: 정유 · 촛불처럼 오래 타는 사람)
@@ -54,8 +66,8 @@ import {
 import { todayScore } from '../core/todayFortune.js';
 import { dayOf } from '../core/calendarMonth.js';
 import { todaySelfStory, todaySelfDetailDeck, todayHook } from '../core/todayHub.js';
-import { themeFortunes, monthTops, situationPrescriptions, lifeReports, themeDetail, situationDetail } from '../core/diversity.js';
-import { THEME_BASIS_NOTE, MONTH_TOP_LABEL, LIFE_META } from '../content/diversity.js';
+import { themeFortunes, monthTops, situationPrescriptions, situationCombo, lifeReports, themeDetail, situationDetail } from '../core/diversity.js';
+import { THEME_BASIS_NOTE, MONTH_TOP_LABEL, LIFE_META, SIT_COMBO_TAG } from '../content/diversity.js';
 import { STEM_IMAGE, BRANCH_IMAGE, RELATION_PLAIN } from '../content/sajuReport.js';
 import { salLabel } from '../content/sajuAdvanced.js';
 import { familyMetaOf, basicDeckOf, detailDeckOf, pairDayStory } from '../content/pairDetail.js';
@@ -1115,6 +1127,122 @@ function sajuPuriCardHtml(sd, st, nickname = '') {
   </section>`;
 }
 
+/* ── v18.2.0 — 두 사람 사주 비교 「노드 연결 보드」 ──────────────────────
+   v18.1.0 '나' 탭 B안(사주 풀이)의 토큰·구조를 두 사람(나 × 상대) 비교에 재사용한다.
+   · 상단 스트립: 좌 `나` 기둥(네온 라임 #BFFF00 + 1.5px #0A0A0A 보더 강조) / 우 `상대 이름` 기둥(흰 벤토 + 1px #E2E8F0)
+     · 위→아래: 오행 도트 2개(천간·지지) · 천간 한글+한자 · 점선 구분 · 지지 한글+한자
+   · 노드 연결 행: 천간(겉기운) · 지지(속기운) · 기운(오행) 3행 — [나 · 정(불)] ━ [중앙 필] ━ [상대 · 무(흙)]
+     · mp-ok(블랙+라임 실선) 끌어당김·합·살려줌 / mp-warn(코랄 점선) 부딪힘·충·누름
+     · mp-mid(앰버 점선) 어긋남(형·해·파) / mp-calm(회색 실선) 무난·같은 기운
+   · 다크 미니 링 `케미 점수`: #0A0A0A · 라운드 18 · 56px conic-gradient(#BFFF00 0 X% …) 링 + 점수
+     + 관계 결 핵심 타이틀(`서로 살려주는 사주 결` 등) + 한 줄 요약
+   모든 라벨·점수·관계는 analyzePair·saju(situationCombo) 엔진 계산값만 쓴다 (하드코딩 0). */
+const V182_STEM_TONE = { 합: ['ok', '끌어당김'], 충: ['warn', '부딪힘'], 무관: ['calm', '무난'] };
+const V182_BR_TONE = {
+  육합: ['ok', '끌어당김'], 삼합: ['ok', '한 방향'], 반합: ['ok', '같은 방향'], 합: ['ok', '합'],
+  충: ['warn', '부딪힘'], 형: ['mid', '어긋남'], 파: ['mid', '어긋남'], 해: ['mid', '어긋남'], 무관: ['calm', '무난'],
+};
+/** 천간(겉기운) 관계 → [톤, 중앙 필 문구] — 합=끌어당김(ok) · 충=부딪힘(warn) · 무관=무난(calm) */
+export function pairStemTone(rel) {
+  return V182_STEM_TONE[rel] || V182_STEM_TONE['무관'];
+}
+/** 지지(속기운) 관계 → [톤, 중앙 필 문구] — 합류=ok · 충=warn · 형·해·파=mid(어긋남) · 무관=calm(무난) */
+export function pairBranchTone(rel) {
+  return V182_BR_TONE[rel] || V182_BR_TONE['무관'];
+}
+/** 오행(기운) 관계 → [톤, 중앙 필 문구] — 생=ok(살려줌) · 극=warn(누름) · 비=calm(같은 기운) */
+export function pairElementTone(elRel) {
+  const t = elRel?.type || '비';
+  const dir = elRel?.direction || '';
+  if (t === '생') return ['ok', dir === 'theirsToMine' ? '나를 살려줌' : '내가 살려줌'];
+  if (t === '극') return ['warn', dir === 'theirsToMine' ? '나를 누름' : '내가 누름'];
+  if (t === '비') return ['calm', '같은 기운'];
+  return ['calm', '무난'];
+}
+
+function v182PillarTile(who, lbl, p, isMe) {
+  const q = p || {};
+  const sEl = q.dayElement || '토';
+  const bEl = q.dayBranchElement || '토';
+  const stem = q.dayStem || '';
+  const branch = q.dayBranch || '';
+  const stemHj = stemHanjaOf(stem);
+  const branchHj = branchHanjaOf(branch);
+  return `<div class="v182-pillar${isMe ? ' me' : ''}" data-v182pillar="${who}">
+      <div class="v182-p-lbl">${es(lbl)}</div>
+      <div class="v182-dots">
+        <span class="v182-dot d-${V181_EL_DOT_CLASS[sEl] || 'earth'}" data-v182dot="stem" data-el="${es(sEl)}" style="background:${V181_EL_DOT[sEl] || '#64748B'}"></span>
+        <span class="v182-dot d-${V181_EL_DOT_CLASS[bEl] || 'earth'}" data-v182dot="branch" data-el="${es(bEl)}" style="background:${V181_EL_DOT[bEl] || '#64748B'}"></span>
+      </div>
+      <div class="v182-p-top">${es(stem)}${stemHj ? `<span class="hj">${es(stemHj)}</span>` : ''}</div>
+      <div class="v182-p-bot">${es(branch)}${branchHj ? `<span class="hj">${es(branchHj)}</span>` : ''}</div>
+    </div>`;
+}
+
+/** 두 사람(나 × 상대) 사주 비교 — 기둥 스트립 · 노드 연결 행 3개 · 다크 미니 링 케미 점수
+ *  opts: { context: 'sheet' | 'base', score: number, scoreLabel: string } */
+export function pairNodeBoardHtml(me, other, pair, opts = {}) {
+  const a = me || {};
+  const b = other || {};
+  const p = pair || {};
+  const otherName = String(b.name || '').trim() || '상대';
+  const meEl = elLab(a.dayElement);
+  const otherEl = elLab(b.dayElement);
+  const meBrEl = elLab(a.dayBranchElement);
+  const otherBrEl = elLab(b.dayBranchElement);
+
+  const stemRel = p.stemRelation || '무관';
+  const brRel = p.branchRelation || '무관';
+  const elRel = p.elementRelation || { type: '비', direction: 'same' };
+  const [stemTone, stemWord] = pairStemTone(stemRel);
+  const [brTone, brWord] = pairBranchTone(brRel);
+  const [elToneCls, elWord] = pairElementTone(elRel);
+
+  const nodeOf = (who, name, val, isMe) => `<div class="v182-node${isMe ? ' me' : ''}" data-v182node="${who}"><span class="v182-who">${es(name)}</span> · ${es(val)}</div>`;
+  const connRow = (kind, leftVal, rightVal, tone, word, rel, extra = '') => `<div class="v182-conn" data-v182conn="${kind}" data-tone="${tone}" data-rel="${es(rel)}"${extra}>
+      ${nodeOf('me', '나', leftVal, true)}
+      <div class="v182-linewrap"><span class="v182-line ${tone}"></span><span class="v182-mid-pill mp-${tone}">${es(word)}</span></div>
+      ${nodeOf('other', otherName, rightVal, false)}
+    </div>`;
+
+  const rows = [
+    connRow('stem', `${a.dayStem || ''}(${meEl})`, `${b.dayStem || ''}(${otherEl})`, stemTone, stemWord, stemRel),
+    connRow('branch', `${a.dayBranch || ''}(${meBrEl})`, `${b.dayBranch || ''}(${otherBrEl})`, brTone, brWord, brRel),
+    connRow('el', meEl, otherEl, elToneCls, elWord, elRel.type || '비', ` data-dir="${es(elRel.direction || 'none')}"`),
+  ].join('');
+
+  /* 다크 미니 링 — 케미 점수(상황 시트: 오늘 케미 · 기본 궁합: 기본 점수) + 관계 결 타이틀 + 한 줄 요약 */
+  const combo = situationCombo(p);
+  const title = SIT_COMBO_TAG[combo] || '';
+  const rawScore = opts.score != null ? Number(opts.score) : Number(p.todayScore ?? p.score);
+  const score = Math.max(0, Math.min(100, Math.round(Number.isFinite(rawScore) ? rawScore : (Number(p.score) || 0))));
+  const scoreLabel = opts.scoreLabel || '케미 점수';
+  const elLine = p.elementLine || elementRelationText(a.dayElement, b.dayElement);
+  const brLine = RELATION_PLAIN[brRel] || RELATION_PLAIN['무관'] || '';
+  const summary = [elLine, brLine].filter(Boolean).join(' · ');
+
+  return `<div class="v182-pair" data-v182pair data-v182ctx="${es(opts.context || 'sheet')}">
+    <p class="v173-hint v182-hint" data-v173hint>천간 (위 글자·겉기운) · 지지 (아래 글자·속기운)</p>
+    <div class="v182-strip" data-v182strip>
+      <div class="v182-strip-label"><span>위: 천간(겉기운)</span><span>아래: 지지(속기운)</span></div>
+      <div class="v182-strip-row">
+        ${v182PillarTile('me', '나', a, true)}
+        ${v182PillarTile('other', otherName, b, false)}
+      </div>
+    </div>
+    <div class="v182-map-title">두 사람 사이 주고받는 힘 <span>직관 연결선</span></div>
+    <div class="v182-board" data-v182board>${rows}</div>
+    <div class="v182-power" data-v182power data-score="${score}" data-combo="${es(combo)}">
+      <div class="v182-ring" data-v182ring style="background: conic-gradient(#BFFF00 0 ${score}%, rgba(255,255,255,.15) ${score}% 100%)"><div class="v182-ring-in"><span>${score}</span></div></div>
+      <div class="v182-power-txt">
+        <div class="v182-power-k">${es(scoreLabel)}</div>
+        <h4>${es(title)}</h4>
+        <p>${es(summary)}</p>
+      </div>
+    </div>
+  </div>`;
+}
+
 function meView(app) {
   const r = app.self || {};
   const sd = app.sajuDetail || {};
@@ -1578,8 +1706,7 @@ function chemiBaseHtml(app, active) {
 
   const sajuCard = `<section class="v17-card" data-v17basesaju>
     <div class="v17-sec-head"><div class="v17-sec-title">사주 풀이</div><div class="v17-sec-meta">${es(pairBadge(pair).label)} · ${es(meName)} × ${es(b.name)}</div></div>
-    <p class="v173-hint" data-v173hint>${es(PILLAR_HINT)}</p>
-    ${pillarDiagram(meSideOf(a, '나'), otherSideOf(b, b.name), pairBadge(pair), `${meName}와 ${b.name}의 천간·지지 기둥 비교`)}
+    ${pairNodeBoardHtml(a, b, pair, { context: 'base', score: pair.score, scoreLabel: '기본 궁합 점수' })}
     <p class="v17-p v17-p-sm v17-mt">${es(saju.lead)}</p>
     <div class="v17-rows v17-mt">${saju.rows.map(([k, val]) => row(k, val)).join('')}</div>
     <div class="v17-sub-k v17-mt">두 사람 사이</div>
@@ -1745,15 +1872,11 @@ export function themeSheetHtml(app, themeKey) {
 export function sitSheetHtml(app, person, pair, sitKey) {
   const s = situationDetail(app, person, pair, sitKey);
   if (!s) return '';
-  /* v17.3.0 — `왜 이런지` 안에도 나 × 상대 2×2 기둥 연결 도형 + 오행 컬러 칩 */
-  const me = app?.me || {};
-  const meEl = elLab(me.dayElement);
-  const otherEl = elLab(person?.dayElement);
-  const badge = pairBadge(pair);
-  const chipOf = (who, el) => {
-    const tone = elTone(el);
-    return `<span class="v173-elchip" data-el="${es(el)}" style="--elbg:${tone.bg};--elbd:${tone.bd};--elink:${tone.ink}">${es(who)} · ${es(el)} 기운</span>`;
-  };
+  /* v18.2.0 — `왜 이런지` 안의 두 사람 사주 비교를 B안 「노드 연결 보드」로 통일
+     (기둥 스트립 · 노드 연결 행 3개 · 다크 미니 링 오늘 케미 점수). 값은 전부 엔진 계산값 */
+  const me = app?.me || pair?.a || {};
+  const other = { ...(person || pair?.b || {}), name: s.name };
+  const todayScore = Number(s.todayScore) || Number(pair?.todayScore) || Number(pair?.score) || 0;
   return `<h2>${s.icon} ${es(s.title)}</h2>
     <p class="sub">${es(s.rel)} · ${es(s.name)}님 · 오늘의 케미</p>
     <p class="v172-sit-line" data-v172head>${es(s.headline)}</p>
@@ -1761,10 +1884,8 @@ export function sitSheetHtml(app, person, pair, sitKey) {
     <div class="pd-b" data-v172why>
       <div class="pd-k">왜 이런지</div>
       <p class="pd-p">${es(s.why.lead)}</p>
-      <div class="v173-sitviz" data-v173sitviz>
-        ${pillarDiagram(meSideOf(me, '나'), otherSideOf(person, s.name), badge, `나와 ${s.name}의 천간·지지 기둥 비교`)}
-        <div class="v173-elchips">${chipOf('나', meEl)}${chipOf(s.name, otherEl)}</div>
-        <p class="v173-hint">${es(PILLAR_HINT)}</p>
+      <div class="v182-sitviz" data-v182viz>
+        ${pairNodeBoardHtml(me, other, pair, { context: 'sheet', score: todayScore, scoreLabel: '오늘 케미 점수' })}
       </div>
       <div class="v172-why">
         ${s.why.rows.map((r) => `<div class="v172-why-row" data-why="${r.key}">

@@ -3160,3 +3160,65 @@ html[data-v15="1"] #sheet-root .v172-sit-go { color: var(--cd1-olive); }
   .cd1-phone .v181-conn { gap: 5px; }
   .cd1-phone .v181-mid-pill { font-size: 10px; padding: 3px 7px; }
 }
+
+/* =========================================================================
+   chemi-talk v18.2.0 — 케미 두 사람 사주 비교 「노드 연결 보드」 통일
+   (v18.1.0 '나' 탭 사주 풀이 B안 토큰 재사용 — 케미 상세 시트 '왜 이런지' + 기본 궁합 '사주 풀이')
+   · 두 사람 기둥 스트립: #F1F5F9 · 라운드 18 · 좌 `나`(네온 라임 #BFFF00 + 1.5px #0A0A0A 보더)
+     / 우 `상대 이름`(흰 벤토 + 1px #E2E8F0) · 오행 도트 2개(천간·지지) · 위 천간·아래 지지 점선 구분
+   · 노드 연결 행: mp-ok(블랙+라임 실선) · mp-warn(코랄 점선) · mp-mid(앰버 점선) · mp-calm(회색 실선)
+   · 다크 미니 링: #0A0A0A · 라운드 18 · 56px conic-gradient(#BFFF00 0 X% …) 링 · 점수 네온 라임
+   ========================================================================= */
+.v182-pair { display: block; }
+.v182-pair .v182-hint { font-size: 10.5px; padding: 4px 9px; margin: 0 0 10px; }
+.v182-strip { background: #F1F5F9; border-radius: 18px; padding: 12px 12px 13px; margin-bottom: 13px; }
+.v182-strip-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+.v182-strip-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.v182-pillar { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 10px 6px 8px; text-align: center; position: relative; min-width: 0; }
+.v182-pillar.me { background: var(--cd1-lime); border: 1.5px solid #0A0A0A; box-shadow: 0 4px 12px rgba(163, 230, 53, .35); }
+.v182-p-lbl { font-size: 11px; font-weight: 800; color: #64748B; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v182-pillar.me .v182-p-lbl { color: #0A0A0A; }
+.v182-dots { display: flex; justify-content: center; gap: 3px; margin-bottom: 6px; }
+.v182-dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; }
+.v182-p-top { font-size: 22px; font-weight: 900; line-height: 1.1; color: #0A0A0A; }
+.v182-p-bot { font-size: 22px; font-weight: 900; line-height: 1.1; margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(15, 23, 42, .15); color: #0A0A0A; }
+.v182-p-top .hj, .v182-p-bot .hj { font-size: 10px; font-weight: 600; color: #64748B; margin-left: 1px; }
+.v182-pillar.me .v182-p-top .hj, .v182-pillar.me .v182-p-bot .hj { color: #1A2E05; }
+.v182-map-title { font-size: 12px; font-weight: 800; color: #0F172A; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.v182-map-title span { color: #64748B; font-weight: 600; font-size: 11px; white-space: nowrap; }
+.v182-board { display: flex; flex-direction: column; gap: 8px; }
+.v182-conn { display: flex; align-items: center; gap: 8px; }
+.v182-node { min-width: 58px; flex: 0 0 auto; text-align: center; padding: 6px 8px; border-radius: 12px; font-size: 11.5px; font-weight: 800; background: #F8FAFC; border: 1px solid #E2E8F0; color: #0F172A; white-space: nowrap; }
+.v182-node.me { background: var(--cd1-lime-chip); border-color: #A3E635; color: #1A2E05; }
+.v182-who { display: inline-block; max-width: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.v182-linewrap { flex: 1; position: relative; height: 28px; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.v182-line { position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 99px; }
+.v182-line.ok { background: #0A0A0A; }
+.v182-line.warn { background: repeating-linear-gradient(90deg, #F43F5E 0 6px, transparent 6px 10px); }
+.v182-line.mid { background: repeating-linear-gradient(90deg, #F59E0B 0 6px, transparent 6px 10px); }
+.v182-line.calm { background: #CBD5E1; }
+.v182-mid-pill { position: relative; z-index: 1; font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.v182-mid-pill.mp-ok { background: #0A0A0A; color: var(--cd1-lime); }
+.v182-mid-pill.mp-warn { background: #F43F5E; color: #FFFFFF; }
+.v182-mid-pill.mp-mid { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+.v182-mid-pill.mp-calm { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
+.v182-power { margin-top: 12px; background: #0A0A0A; color: #FFFFFF; border-radius: 18px; padding: 13px 14px; display: flex; align-items: center; gap: 14px; }
+.v182-ring { width: 56px; height: 56px; border-radius: 99px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.v182-ring-in { width: 40px; height: 40px; border-radius: 99px; background: #0A0A0A; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: var(--cd1-lime); font-variant-numeric: tabular-nums; }
+.v182-power-txt { min-width: 0; }
+.v182-power-k { font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #94A3B8; margin-bottom: 2px; }
+.v182-power-txt h4 { margin: 0; font-size: 14px; font-weight: 800; color: #FFFFFF; letter-spacing: -.02em; }
+.v182-power-txt p { margin-top: 3px; font-size: 11.5px; color: #CBD5E1; line-height: 1.45; word-break: keep-all; }
+html[data-v15="1"] #sheet-root .v182-sitviz { margin-top: 8px; }
+html[data-v15="1"] #sheet-root .v182-pair .v182-hint { margin-bottom: 10px; }
+@media (max-width: 360px) {
+  .v182-strip { padding: 10px 8px 11px; }
+  .v182-strip-row { gap: 6px; }
+  .v182-strip-label { font-size: 10px; }
+  .v182-pillar { padding: 8px 3px 7px; }
+  .v182-p-top, .v182-p-bot { font-size: 19px; }
+  .v182-node { min-width: 50px; font-size: 10.5px; padding: 6px 5px; }
+  .v182-who { max-width: 42px; }
+  .v182-conn { gap: 5px; }
+  .v182-mid-pill { font-size: 10px; padding: 3px 7px; }
+}
